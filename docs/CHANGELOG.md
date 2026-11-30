@@ -2,6 +2,16 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 35.2 — Tavuk Kümesi, Keçi Ağılı, yem ve sürü altyapısı (kayıt sürümü 42)
+- Sürü altyapısı: `entities/Flock.js` türden bağımsız (`data/herds.js` → `HERD_SPECIES`, çizim kayıt defteri `art/sprites/structuresHerds.js` → `HERD_ART`, `getHerdLayer`, `getHerdAnimalSprite`). `flock: { species, count, youngSeasons }`. Koyun ağılı aynı (hız, gece yatağı, kuzu, itişme); panel satırları `ui/components/herdCards.js`.
+- Tür özellikleri veriyle: keçiler ara sıra ağıldaki kayaların tepesine çıkar (`perchChance`, `perches`), tavuklar gece kümese girip görünmez olur (`roost: 'inside'`), ilkbaharda 2 civciv / 1 oğlak.
+- Yem: `production.feed: { per, keys }`; saf `systems/Herds.js` (`feedPlan`), uygulayan `systems/HerdSystem.js` (BehaviorSystem'de tek satır kanca). Yem yoksa birim üretilmez; besin < nüfus × 4 iken yiyecek yem verilmez (`FEED.guardPerCapita`). `feedShort` / `feedCredit` kayda girmez.
+- **Tavuk Kümesi** (2x2, Mezra): saatte 2 yumurta, yumurta başına 0,5 yiyecek yem; mevsim `coop` (kış 0,5). **Keçi Ağılı** (3x3, Köy, yalnız kayalık yer): saatte 2,5 keçi sütü, yem yok; mevsim `goats` (kış 0,8).
+- Yeni mallar `egg` (Et ve Yumurta, 1,5) ve `goatMilk` (Süt Ürünleri, 1): Hayvansal Ürünler, sofraya girer; liman 2 altın; tüccar "Yumurta Sepeti" (Mezra), "Yumurta Satışı" (Köy). Simge, taşıma demeti, etkinlikler `tendHens` / `herdGoats` (husbandry, açık hava işi).
+- Mallar penceresi: kullanımlarda "Yem" grubu ("Tavuk Kümesi: yumurta başına 0,5"), kaynakta "yem: yiyecek". Kriz / hasar listelerine yeni yapı eklenmedi; otopilot yeni yapıları kurmaz (35.6).
+- `35.1-diet.mjs`'in "bugünkü gıda listesi" ve başlangıç stoğu kontrolleri yeni mallara göre güncellendi (gevşetme değil).
+- Test: `tests/35.2-herds.mjs` (41; kayıt defteri tamlığı dahil). Kapı (`gate --quick`) yeşil, 198 sn; `cycles` temiz.
+
 ## Aşama 35.1 — Kasaba Sofrası altyapısı (kayıt sürümü 42 kalır; isteğe bağlı `c.diet`, `state.diet`)
 - Besin grupları (`data/diet.js`: Tahıl, Süt Ürünleri, Et ve Yumurta, Meyve ve Sebze); gıdaya `foodGroup` (yiyecek ve ekmek Tahıl). Yeni mal ya da yapı yok.
 - Öğün ödemesi (`EconomySystem.consumeFood` → saf `Diet.planMeal`) `foodValue` taşıyan HER malı yer: sakinin son öğünlerinde en az yenen grup önce, grup içinde yüksek değerli gıda önce (bugün: önce ekmek). Handaki aşçının yolu değişmedi. `foodSupply` her çağrıda `foodKeys()` kullanır; `STARTING_RESOURCES` türetildi (yeni mal 0 başlar).
