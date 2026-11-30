@@ -48,6 +48,19 @@ export class RenderQueue {
     this.count++;
   }
 
+  /** (34.4) Kuyruğu boşaltır (çizim katmanı hata verip flush yarıda kalırsa). */
+  clear() {
+    for (let i = 0; i < this.count; i++) {
+      const item = this.items[i];
+      item.image = null;
+      item.draw = null;
+      item.fn = null;
+      item.a = item.b = item.c = null;
+    }
+    this.active.length = 0;
+    this.count = 0;
+  }
+
   flush(renderer) {
     const active = this.active;
     active.length = this.count;

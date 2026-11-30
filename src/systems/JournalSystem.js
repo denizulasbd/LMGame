@@ -20,6 +20,7 @@
 //         lifeStage:retired (çekirdek sakin kuralıyla gönüllü çalışmaya dönen / yeniden emekli olan bilge)
 //   25.2: apprentice:enrolled / proud / crafted (ilk çırak işi) / graduated (Yetkin Usta / Kıdemli Kalfa)
 // Yazılan her kayıt için 'journal:added' yayınlanır (arayüz okunmamış sayacını günceller).
+import { MOVE_TEXT } from '../data/moving.js';
 import { fieldName } from './University.js'; // (32.4)
 import { clubName } from './Clubs.js'; // (32.5)
 import { CLUB_TEXT, CLUBS } from '../data/clubs.js'; // (32.5)
@@ -80,7 +81,11 @@ export class JournalSystem {
     this.unsubscribers = [
       on('population:joined', ({ character }) => this.log(`${character.name} kasabaya katıldı`, 'heart')),
       // (18. aşama) Fırçayla art arda dikilen çit, saksı ve fidanlar günlüğü doldurmasın
-      on('building:placed', ({ building }) => !building.definition.brush && this.log(`${building.name} için şantiye kuruldu`, 'hammer')),
+      on('building:placed', ({ building }) => {
+        if (building.moveFor !== null) this.log(MOVE_TEXT.journalStart(building.name), 'hammer'); // (34.4)
+        else if (!building.definition.brush) this.log(`${building.name} için şantiye kuruldu`, 'hammer');
+      }),
+      on('building:moved', ({ building }) => this.log(MOVE_TEXT.journalDone(building.name), 'hammer')), // (34.4)
       on('building:completed', (building) => {
         if (!building.definition.wonder && !building.definition.brush) this.log(`${building.name} tamamlandı`, 'hammer'); // harikanın ilk aşaması aşağıda
       }),

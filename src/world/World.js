@@ -253,7 +253,10 @@ export class World {
     return object === 'oak' || object === 'pine' || object === 'rock';
   }
 
-  /** Haritaya yapı ekler ve kapladığı karoları doldurur (üzerindeki çakıl / fidan / kütük temizlenir; ağaç ve kaya toplanana kadar durur). */
+  /**
+   * Haritaya yapı ekler ve kapladığı karoları doldurur (üzerindeki çakıl / fidan / kütük temizlenir; ağaç ve kaya toplanana kadar durur).
+   * (34.4) Taşıma şantiyesi (moveFor), taşınan eski yapının hâlâ kapladığı karolara dokunmaz: o karolar yapı taşınana kadar eskinin kalır.
+   */
   addBuilding(building) {
     const { w, h } = BUILDINGS[building.type].size;
     let passable = Boolean(BUILDINGS[building.type].walkable);
@@ -262,6 +265,7 @@ export class World {
     }
     for (let y = building.tileY; y < building.tileY + h; y++) {
       for (let x = building.tileX; x < building.tileX + w; x++) {
+        if (building.moveFor !== null && building.moveFor !== undefined && this.map.getOccupant(x, y) !== 0) continue;
         this.map.setOccupant(x, y, building.id, passable);
         if (!this.hasHarvestable(x, y)) this.map.setObject(x, y, null);
       }
@@ -271,12 +275,41 @@ export class World {
   }
 
   removeBuilding(building) {
-    const { w, h } = BUILDINGS[building.type].size;
-    for (let y = building.tileY; y < building.tileY + h; y++) {
-      for (let x = building.tileX; x < building.tileX + w; x++) this.map.setOccupant(x, y, 0);
-    }
+    this.clearFootprint(building);
     const index = this.buildings.indexOf(building);
     if (index >= 0) this.buildings.splice(index, 1);
+    this.refreshStaticData();
+  }
+
+  /** (34.4) Yapının kapladığı karoların doluluğunu temizler; yalnızca kendi karolarını (başka yapıya ait karoya dokunmaz). */
+  clearFootprint(building) {
+    const { w, h } = BUILDINGS[building.type].size;
+    for (let y = building.tileY; y < building.tileY + h; y++) {
+      for (let x = building.tileX; x < building.tileX + w; x++) {
+        if (this.map.getOccupant(x, y) === building.id) this.map.setOccupant(x, y, 0);
+      }
+    }
+  }
+
+  /**
+   * (34.4) Yapıyı (aynı nesne) yeni karoya geçirir: eski ayak izi boşalır (altındaki zemin görünür), yenisi dolar, piksel konumu ve
+   * yön güncellenir. Taşıma şantiyesi çağıran tarafından önce kaldırılmış olmalı. Yeni karolardaki ağaç / kaya şantiyede temizlenmiştir.
+   */
+  relocateBuilding(building, tileX, tileY, orientation = building.orientation) {
+    this.clearFootprint(building);
+    building.tileX = tileX;
+    building.tileY = tileY;
+    building.x = tileX * CONFIG.TILE_SIZE;
+    building.y = tileY * CONFIG.TILE_SIZE;
+    building.orientation = orientation;
+    const { w, h } = BUILDINGS[building.type].size;
+    const passable = Boolean(BUILDINGS[building.type].walkable);
+    for (let y = tileY; y < tileY + h; y++) {
+      for (let x = tileX; x < tileX + w; x++) {
+        this.map.setOccupant(x, y, building.id, passable);
+        if (!this.hasHarvestable(x, y)) this.map.setObject(x, y, null);
+      }
+    }
     this.refreshStaticData();
   }
 

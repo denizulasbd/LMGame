@@ -27,6 +27,8 @@ import { justiceKey, justiceSection } from './justiceCards.js'; // (32.2)
 import { royalKey, royalSection, renownLines, grantStatusText } from './renownCards.js'; // (32.3)
 import { universityKey, universitySection, academyUniversityLine } from './universityCards.js'; // (32.4)
 import { clubKey, clubSection } from './clubCards.js'; // (32.5)
+import { moveKey, moveSection } from './moveCards.js'; // (34.4)
+import { MOVE_TEXT } from '../../data/moving.js';
 import { BUILDINGS, mendSpec, PROJECT_WORDS } from '../../data/buildings.js';
 import { STORM } from '../../data/dilemmas.js';
 import { RESOURCES, RESOURCE_KEYS, formatCost } from '../../data/resources.js';
@@ -143,6 +145,7 @@ export class BuildingPanel {
     this.royalBox = el('div', { className: 'building-decrees building-royal', hidden: true }); // (32.3) Kraliyet Lütfu
     this.universityBox = el('div', { className: 'building-decrees building-university', hidden: true }); // (32.4) Darülfünun
     this.clubBox = el('div', { className: 'building-decrees building-club', hidden: true }); // (32.5) hobi evleri
+    this.moveBox = el('div', { className: 'building-decrees building-move', hidden: true }); // (34.4) Taşı
     this.expedition = el('div', { className: 'building-decrees building-expedition' });
     this.inscriptions = el('div', { className: 'building-decrees building-inscriptions' });
     this.pickerFor = null; // "İşçi Ata" listesi açık olan yapı
@@ -179,6 +182,7 @@ export class BuildingPanel {
       ]),
       this.description,
       this.progress,
+      this.moveBox, // (34.4) Taşı: panelin üstünde, uzun panellerde kaydırmadan görünsün
       this.people,
       this.cropBox,
       this.crafting,
@@ -333,13 +337,14 @@ export class BuildingPanel {
       royalKey(building, state), // (32.3)
       universityKey(building, state), // (32.4)
       clubKey(building, state), // (32.5)
+      moveKey(building, state), // (34.4)
     ].join('/');
     if (key === this.lastKey) return;
     this.lastKey = key;
 
     const def = BUILDINGS[building.type];
     this.thumb.src = thumbnailURL(building.type, building.upgraded ? 2 : 1, building.ruined, building.definition.wonder ? Math.max(1, building.wonderStage) : 0);
-    this.name.textContent = building.underConstruction ? `Şantiye: ${building.name}` : building.name;
+    this.name.textContent = building.underConstruction ? (building.moveFor !== null ? MOVE_TEXT.siteName(building.name) : `Şantiye: ${building.name}`) : building.name;
     this.badge.textContent = this.badgeText(building);
     this.badge.className = `building-badge${building.upgraded ? ' is-tier2' : ''}${building.ruined ? ' is-ruin' : ''}`;
     this.meta.textContent = def.category ?? 'Kasabanın doğal bir parçası';
@@ -369,6 +374,7 @@ export class BuildingPanel {
     { const nodes = royalSection(building, state); this.royalBox.hidden = !nodes.length; this.royalBox.replaceChildren(...nodes); } // (32.3) ui/components/renownCards.js
     { const nodes = universitySection(building, state); this.universityBox.hidden = !nodes.length; this.universityBox.replaceChildren(...nodes); } // (32.4) ui/components/universityCards.js
     { const nodes = clubSection(building, state, { emit: (n, p) => this.events.emit(n, p) }); this.clubBox.hidden = !nodes.length; this.clubBox.replaceChildren(...nodes); } // (32.5) ui/components/clubCards.js
+    { const nodes = moveSection(building, state, { emit: (n, p) => this.events.emit(n, p) }); this.moveBox.hidden = !nodes.length; this.moveBox.replaceChildren(...nodes); } // (34.4) ui/components/moveCards.js
     this.renderBell(building, state);
     this.renderFeast(building, state);
     this.renderExpedition(building, state);
@@ -383,7 +389,7 @@ export class BuildingPanel {
 
     this.demolishButton.hidden = !def.demolishable && !building.underConstruction;
     this.tradeButton.hidden = !(building.type === 'market' && building.open);
-    this.demolishButton.textContent = building.underConstruction ? 'Şantiyeyi İptal Et' : 'Yık';
+    this.demolishButton.textContent = building.moveFor !== null ? MOVE_TEXT.cancelButton : building.underConstruction ? 'Şantiyeyi İptal Et' : 'Yık';
   }
 
   badgeText(building) {

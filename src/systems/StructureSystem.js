@@ -129,7 +129,7 @@ export class StructureSystem {
     });
     // (13. aşama) Çiçekli çitler yanındakilerle birleşir: yapı eklenip kaldırıldıkça bağlantılar yenilenir
     const refresh = () => this.connectFences();
-    this.unsubscribers = [offSeason, ...['building:placed', 'building:completed', 'building:removed'].map((n) => game.events.on(n, refresh))];
+    this.unsubscribers = [offSeason, ...['building:placed', 'building:completed', 'building:removed', 'building:moved'].map((n) => game.events.on(n, refresh))];
     this.connectFences();
   }
 

@@ -111,10 +111,15 @@ export class HarborSystem {
         if (b.type === 'harbor') this.onBuilt(b);
       }),
       game.events.on('building:removed', (b) => {
-        if (b.type === 'harbor') this.dismissBoat();
+        if (b.type === 'harbor' && !b.underConstruction) this.dismissBoat(); // (34.4) taşıma şantiyesinin kalkması tekneyi kaldırmaz
         this.route = null;
       }),
       game.events.on('building:placed', () => (this.route = null)),
+      game.events.on('building:moved', ({ building }) => {
+        // (34.4) Taşınan liman: tekne eski rotayı bırakır, yeni yerden yeniden gelir
+        if (building.type === 'harbor') this.dismissBoat();
+        this.route = null;
+      }),
     ];
     if (this.trade.boat) this.ensureEntity();
   }

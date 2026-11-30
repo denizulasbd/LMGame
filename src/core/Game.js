@@ -9,6 +9,7 @@ import { SoundEngine } from './SoundEngine.js';
 import { Renderer } from '../rendering/Renderer.js';
 import { GameState } from '../state/GameState.js';
 import { UIManager } from '../ui/UIManager.js';
+import { safely, reportLoopError } from './Safety.js';
 
 export class Game {
   constructor({ canvas, uiRoot }) {
@@ -33,14 +34,20 @@ export class Game {
     this.loop.start();
   }
 
+  // (34.4) Sahne ya da arayüz hata fırlatsa da tuş durumu temizlenir ve ötekisi çalışır (döngü kilitlenmez)
   update(dt) {
-    this.scenes.update(dt);
-    this.input.endFrame();
+    try {
+      this.scenes.update(dt);
+    } catch (error) {
+      reportLoopError('sahne güncellemesi', error);
+    } finally {
+      this.input.endFrame();
+    }
   }
 
   render(alpha) {
-    this.renderer.beginFrame();
-    this.scenes.render(this.renderer, alpha);
-    this.ui.render();
+    safely('kare başlangıcı', () => this.renderer.beginFrame());
+    safely('sahne çizimi', () => this.scenes.render(this.renderer, alpha));
+    safely('arayüz çizimi', () => this.ui.render());
   }
 }

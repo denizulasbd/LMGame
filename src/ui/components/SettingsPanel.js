@@ -28,6 +28,7 @@ export const CONTROLS = [
   [['I'], 'Kasaba Arşivi'],
   [['F'], 'fotoğraf modu'],
   [['W', 'A', 'S', 'D'], 'kamerayı kaydır'],
+  [['Home'], 'kasabaya dön (kamerayı meydana getir)'],
   [['Sağ tık'], 'haritayı sürükle'],
   [['Tekerlek'], 'yakınlaştır / uzaklaştır'],
   [['Boşluk'], 'duraklat'],

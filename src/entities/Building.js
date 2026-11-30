@@ -22,6 +22,8 @@ import { CONFIG } from '../config.js';
 import { Entity } from './Entity.js';
 import { BUILDINGS, PROJECT_WORDS } from '../data/buildings.js';
 import { DAMAGE_KINDS } from '../data/crisis.js';
+import { MOVE_TEXT } from '../data/moving.js';
+import { moveWork } from '../systems/Moving.js';
 import { normalizeCrop } from '../systems/Granary.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import {
@@ -180,6 +182,9 @@ export class Building extends Entity {
     crop = undefined,
     sherbet = 0,
     decor = null,
+    move = null,
+    moveFor = null,
+    moveCost = null,
   }) {
     super({ id, x: tileX * T, y: tileY * T });
     this.type = type;
@@ -248,6 +253,12 @@ export class Building extends Entity {
     // ve görünüm durumu (TownDecorSystem her adımda yazar; kaydedilmez)
     this.decor = decor && typeof decor === 'object' ? { ...decor } : null;
     this.look = null;
+    // (34.4) Yapı taşıma. move: bu yapı taşınıyor ({ siteId }: yeni yerdeki şantiyenin kimliği); eski yapı çalışmaya devam eder.
+    // moveFor / moveCost: bu bir taşıma şantiyesi (taşınan yapının kimliği ve peşin ödenen bedel); bitince asıl yapı yeni yere geçer.
+    this.move = move && Number.isInteger(move.siteId) ? { siteId: move.siteId } : null;
+    this.starter = false; // haritayla gelen başlangıç süsü (taşınamaz; TownScene her açılışta işaretler, kayda girmez)
+    this.moveFor = Number.isInteger(moveFor) ? moveFor : null;
+    this.moveCost = this.moveFor !== null && moveCost && typeof moveCost === 'object' ? { ...moveCost } : null;
   }
 
   /** (18. aşama) Süs fidanının büyüme kademesi: 0 fidan, 1 genç ağaç, 2 ulu ağaç. */
@@ -394,17 +405,31 @@ export class Building extends Entity {
     return { x: this.x + seat.x, y: this.y + seat.y };
   }
 
+  /** Şantiyenin toplam iş miktarı: taşıma şantiyesinde türün buildWork'ünün yarısı (34.4). */
+  get buildWork() {
+    return this.moveFor !== null ? moveWork(this.type) : this.definition.buildWork ?? 1;
+  }
+
   /** İnşaat ilerlemesi 0-1 (şantiye). */
   get buildRatio() {
-    const work = this.definition.buildWork ?? 1;
-    return Math.min(1, this.buildProgress / work);
+    return Math.min(1, this.buildProgress / this.buildWork);
   }
 
   /** Arayüzde (HUD) gösterilecek kısa ad ve ayrıntı. */
   describe(world) {
     if (this.underConstruction) {
-      return { name: `Şantiye: ${this.name}`, detail: `%${Math.floor(this.buildRatio * 100)} tamamlandı` };
+      const label = this.moveFor !== null ? MOVE_TEXT.siteName(this.name) : `Şantiye: ${this.name}`;
+      return { name: label, detail: `%${Math.floor(this.buildRatio * 100)} tamamlandı` };
     }
+    if (this.move && !this.project) {
+      const base = this.describeBase(world);
+      return { ...base, detail: `${MOVE_TEXT.moving}${base.detail ? ` · ${base.detail}` : ''}` };
+    }
+    return this.describeBase(world);
+  }
+
+  /** (34.4'e kadar describe'ın gövdesi) */
+  describeBase(world) {
     if (this.project) {
       const verb = PROJECT_WORDS[this.project.kind].ing;
       return { name: this.name, detail: `${verb}: %${Math.floor(this.projectRatio * 100)}` };
@@ -1049,6 +1074,9 @@ export class Building extends Entity {
       crop: this.crop,
       sherbet: this.sherbet,
       ...(this.decor ? { decor: this.decor } : {}), // (31. aşama) isteğe bağlı: anahtar yalnızca doluyken yazılır
+      // (34.4) isteğe bağlı taşıma alanları (yalnızca taşınırken / taşıma şantiyesinde yazılır; eski kayıtlarda yok)
+      ...(this.move ? { move: this.move } : {}),
+      ...(this.moveFor !== null ? { moveFor: this.moveFor, moveCost: this.moveCost ?? {} } : {}),
     };
   }
 }
