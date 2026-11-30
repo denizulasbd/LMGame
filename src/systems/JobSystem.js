@@ -130,7 +130,7 @@ export class JobSystem {
       x: building.tileX,
       y: building.tileY,
       buildingId: building.id,
-      work: building.definition.buildWork,
+      work: building.buildWork, // (34.4) taşıma şantiyesinde türün işinin yarısı
       progress: building.buildProgress,
     });
   }

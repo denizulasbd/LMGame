@@ -9,6 +9,7 @@
 // Araç değişikliği 'ui:setTool' olarak istenir; asıl mantık scenes/ToolController.js'te.
 // (18. aşama) Yapı listesi üç sekmeye ayrılır: Yapılar, Yol & Zemin (fırçalar), Peyzaj & Dekorasyon. Sekme seçimi
 // tarayıcıda hatırlanır; bir öğe seçilince (ör. kısayolla) onun sekmesine geçilir.
+import { MOVE_TEXT } from '../../data/moving.js';
 import { BUILD_MENU, getBuildDefinition, TILE_BUILDS, buildTabFor } from '../../data/buildings.js';
 import { BUILD_TABS as BASE_TABS } from '../../data/landscape.js';
 import { engineOn } from '../../systems/Engines.js';
@@ -146,17 +147,18 @@ export class BuildMenu {
     this.bar.addEventListener('mouseleave', () => this.showTip(null));
     this.bar.addEventListener('click', () => this.showTip(null));
 
-    game.events.on('tool:changed', ({ tool, buildType, listOpen = true }) => {
+    game.events.on('tool:changed', ({ tool, buildType, listOpen = true, move = null }) => {
       this.tool = tool;
       this.buildType = buildType;
       for (const b of this.toolButtons) b.classList.toggle('is-active', b.dataset.tool === tool);
       for (const item of this.items) item.button.classList.toggle('is-active', item.type === buildType);
       if (tool === 'build' && buildType && buildTabFor(buildType) !== this.tab) this.setTab(buildTabFor(buildType), false);
-      const stripped = tool === 'build' && Boolean(buildType) && !listOpen;
+      const stripped = tool === 'build' && Boolean(buildType) && (!listOpen || Boolean(move)); // (34.4) taşımada liste yok: yalnızca şerit
+      this.stripOpen.hidden = Boolean(move);
       this.itemRow.hidden = tool !== 'build' || stripped;
       this.strip.hidden = !stripped;
       this.hint.hidden = tool === 'select' || stripped;
-      if (stripped) this.fillStrip(buildType);
+      if (stripped) this.fillStrip(buildType, move);
       this.setHint(TOOLS.find((t) => t.tool === tool).hint, null);
     });
     game.events.on('tool:preview', ({ ok, text }) => {
@@ -171,12 +173,12 @@ export class BuildMenu {
   }
 
   /** (30.1) Şeridi seçili yapıyla doldurur (ad, küçük resim, bedel). */
-  fillStrip(type) {
+  fillStrip(type, move = null) {
     const def = getBuildDefinition(type);
     const tileDef = TILE_BUILDS[type];
-    const cost = (tileDef ?? def).cost ?? {};
+    const cost = move ? move.cost : (tileDef ?? def).cost ?? {}; // (34.4) taşıma: yarım bedel
     this.stripThumb.src = thumbnailURL(type);
-    this.stripName.textContent = (tileDef ?? def).name;
+    this.stripName.textContent = move ? `${MOVE_TEXT.strip}: ${move.name}` : (tileDef ?? def).name;
     this.stripCosts.replaceChildren(
       ...(Object.keys(cost).length
         ? Object.entries(cost).map(([r, v]) => el('span', { className: 'build-cost', dataset: { resource: r } }, [el('img', { src: getIconDataURL(RESOURCES[r].icon), alt: RESOURCES[r].name }), String(v)]))

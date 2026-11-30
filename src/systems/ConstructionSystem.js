@@ -7,6 +7,8 @@
 //   - inşaat işi bitince ('job:completed') şantiyeyi gerçek binaya çevirir
 //   - startProject   : (8. aşama) var olan yapıyı Seviye 2'ye yükseltir ya da harabeyi onarır; maliyet
 //                      peşin ödenir, inşaatçılar yapının çevresinde çalışır, yapı bu sırada işlemeye devam eder
+//   - (34.4) startMove / completeMove / cancelMove: yapı taşıma. Yeni yerde yarım bedelli "Taşınıyor" şantiyesi (moveFor) kurulur, eski
+//     yapı çalışmaya devam eder; şantiye bitince AYNI yapı nesnesi yeni yere geçer (kimlik, içindekiler, çalışanlar, stok korunur)
 //   - proje bitince yapı Seviye 2 olur ('building:upgraded') ya da harabe onarılır ('ruin:restored';
 //     erzak kampının hazinesi stoğa eklenir)
 import { isGoldenAge } from './GoldenAge.js';
@@ -29,6 +31,8 @@ import { genitive } from '../utils/turkish.js';
 import { PARCEL_TEXT } from '../data/parcels.js';
 import { CLEARING_TEXT } from '../data/clearing.js';
 import { clearingInfo, clearingNote } from './Clearing.js';
+import { MOVE_TEXT } from '../data/moving.js';
+import { moveCost, moveBlock } from './Moving.js';
 
 const DEMOLISH_REFUND = 0.5;
 const LOCKED_REASON = PARCEL_TEXT.locked; // (34.1) kilitli parsel
@@ -50,16 +54,21 @@ export class ConstructionSystem {
     this.jobs = jobs;
     this.groundAt = groundAt;
     this.baseTileAt = baseTileAt;
-    this.unsubscribe = game.events.on('job:completed', ({ job }) => {
+    const offJob = game.events.on('job:completed', ({ job }) => {
       if (job.type !== 'build') return;
       const building = this.world.getBuilding(job.buildingId);
       if (job.project) this.completeProject(building);
       else this.complete(building);
     });
+    // (34.4) Taşınan yapı (aynı nesne) başka yolla kaybolursa (yangın, yıkım) yeni yerdeki şantiye de iptal olur, bedel döner
+    const offRemoved = game.events.on('building:removed', (building) => {
+      if (building?.move && !building.moveFor) this.dropMoveSite(building);
+    });
+    this.unsubscribers = [offJob, offRemoved];
   }
 
   destroy() {
-    this.unsubscribe();
+    this.unsubscribers.forEach((off) => off());
   }
 
   /** Fare bir karonun üzerindeyken binanın sol üst karosu (fare ayak izinin ortasında kalsın). */
@@ -106,13 +115,16 @@ export class ConstructionSystem {
    * Bir yapının (sol üst köşesi tileX, tileY) buraya kurulup kurulamayacağı.
    * Dönüş: { ok, reason, footprint: [{x,y}], doors: [{x,y}], orientation? }
    */
-  checkPlacement(type, tileX, tileY, { roads: removeRoads = false } = {}) {
+  checkPlacement(type, tileX, tileY, { roads: removeRoads = false, moving = null } = {}) {
     const def = BUILDINGS[type];
     const map = this.world.map;
     const allowed = def.allowedTiles ?? GROUND_TILES;
     const footprint = [];
     // Kasabada tek olabilen yapı, kasaba seviyesi, nüfus, Altın Çağ, Kraliyet Beratı, ganimet: konumdan bağımsız nedenler önce söylenir
-    let reason = this.globalBlock(type);
+    // (34.4) Taşınan yapı zaten kasabada: bu konumdan bağımsız kurallar uygulanmaz; yapının kendi eski yeri engel sayılmaz
+    let reason = moving ? moveBlock(moving) : this.globalBlock(type);
+    if (!reason && moving && moving.tileX === tileX && moving.tileY === tileY) reason = MOVE_TEXT.same;
+    const ownId = moving ? moving.id : 0;
     let orientation = 'right';
     const roads = []; // (34.3) üstüne kurulursa sökülecek yol karoları (yalnızca removeRoads: oyuncunun yerleşim aracı)
 
@@ -122,7 +134,7 @@ export class ConstructionSystem {
         if (reason) continue;
         if (!map.inBounds(x, y)) reason = 'Harita dışına taşıyor';
         else if (!map.isOpen(x, y)) reason = LOCKED_REASON; // (34.1)
-        else if (map.getOccupant(x, y) !== 0) reason = 'Başka bir yapının üstüne kurulamaz';
+        else if (map.getOccupant(x, y) !== 0 && map.getOccupant(x, y) !== ownId) reason = 'Başka bir yapının üstüne kurulamaz';
         else if (!allowed.includes(map.get(x, y)) && !(removeRoads && this.removableRoad(def, x, y))) reason = `${TILE_TYPES[map.get(x, y)].name} üzerine kurulamaz`;
         else {
           if (!allowed.includes(map.get(x, y))) roads.push({ x, y }); // (34.3) yol üstüne inşa: onaylanınca sökülür
@@ -204,8 +216,9 @@ export class ConstructionSystem {
       const starved = this.wouldStarveWork(footprint, reachableAfter());
       if (starved) reason = `${starved.name} ${starved.underConstruction ? 'şantiyesinin' : 'iş yerinin'} son çalışma yerini kapatır: etrafında bir karo açık bırak`;
     }
-    if (!reason && !this.economy.canAfford(def.cost)) {
-      reason = this.economy.shortfall(def.cost);
+    const price = moving ? moveCost(type) : def.cost; // (34.4) taşıma: kuruluş maliyetinin yarısı
+    if (!reason && !this.economy.canAfford(price)) {
+      reason = this.economy.shortfall(price);
     }
     const note = reason ? '' : [clearingNote(clears), roads.length ? CLEARING_TEXT.roads(roads.length) : ''].filter(Boolean).join(' · ');
     return { ok: !reason, reason, footprint, doors, orientation, clears, roads: reason ? [] : roads, note };
@@ -313,15 +326,7 @@ export class ConstructionSystem {
     if (!check.ok) return check;
     const def = BUILDINGS[type];
     this.economy.spend(def.cost);
-    // (34.3) Yol üstüne inşa: alttaki yol karoları sökülür, iade yıkımdaki oranla (küsurat birikir)
-    const refund = {};
-    for (const { x, y } of check.roads) {
-      const tile = this.world.map.get(x, y);
-      const removed = this.tileAfterRemoval(x, y);
-      for (const [r, v] of Object.entries(this.refundFractional(this.tileRefund(x, y)))) refund[r] = (refund[r] ?? 0) + v;
-      this.world.map.set(x, y, removed);
-      this.events.emit('terrain:painted', { x, y, type: null, tile: removed, removed: tile });
-    }
+    const refund = this.removeRoads(check.roads);
     if (def.item) this.world.state.exploration.items[def.item] -= 1; // (16. aşama) egzotik ganimet harcanır
 
     const cabins = this.world.getBuildingsOfType('cabin').length;
@@ -343,6 +348,113 @@ export class ConstructionSystem {
       this.events.emit('toast', { text: `${CLEARING_TEXT.toastRoads(check.roads.length)}${back}`, tone: 'info', icon: 'demolish' });
     }
     return { ok: true, building, cleared, roads: check.roads.length, refund };
+  }
+
+  /** (34.3) Yol üstüne inşa: alttaki yol karoları sökülür, iade yıkımdaki oranla (küsurat birikir). Dönüş: depoya dönen { kaynak: adet }. */
+  removeRoads(roads) {
+    const refund = {};
+    for (const { x, y } of roads) {
+      const tile = this.world.map.get(x, y);
+      const removed = this.tileAfterRemoval(x, y);
+      for (const [r, v] of Object.entries(this.refundFractional(this.tileRefund(x, y)))) refund[r] = (refund[r] ?? 0) + v;
+      this.world.map.set(x, y, removed);
+      this.events.emit('terrain:painted', { x, y, type: null, tile: removed, removed: tile });
+    }
+    return refund;
+  }
+
+  // ---------------------------------------------------------------------------
+  // (34.4) Yapı taşıma
+  // ---------------------------------------------------------------------------
+
+  /** Yapı taşınabilir mi? Taşınamıyorsa nedeni, taşınabiliyorsa null (panel düğmesi ve araç bunu kullanır). */
+  moveBlocker(building) {
+    return moveBlock(building);
+  }
+
+  /** Yapının (sol üst köşesi tileX, tileY olacak şekilde) buraya taşınıp taşınamayacağı: inşa önizlemesiyle aynı kurallar. */
+  checkMove(building, tileX, tileY, { roads = false } = {}) {
+    return this.checkPlacement(building.type, tileX, tileY, { roads, moving: building });
+  }
+
+  /**
+   * Taşıma başlatır: bedelin yarısı peşin ödenir, yeni yerde "Taşınıyor" şantiyesi kurulur; eski yapı yerinde çalışmaya devam eder.
+   * Dönüş: { ok, reason, building: şantiye, cost }
+   */
+  startMove(building, tileX, tileY, { quiet = false, roads = false } = {}) {
+    if (!building) return { ok: false, reason: 'Yapı bulunamadı' };
+    const check = this.checkMove(building, tileX, tileY, { roads });
+    if (!check.ok) return check;
+    const cost = moveCost(building.type);
+    if (!this.economy.spend(cost)) return { ok: false, reason: this.economy.shortfall(cost) };
+    const refund = this.removeRoads(check.roads);
+    const site = new Building({ type: building.type, tileX, tileY, tone: building.tone, orientation: check.orientation, underConstruction: true, moveFor: building.id, moveCost: cost });
+    this.world.addBuilding(site);
+    building.move = { siteId: site.id };
+    this.jobs.createBuildJob(site);
+    const cleared = this.jobs.designateSite(site, check.clears.tiles);
+    this.events.emit('world:blocked', { tiles: check.footprint });
+    this.events.emit('building:placed', { building: site });
+    if (!quiet) {
+      this.events.emit('toast', { text: MOVE_TEXT.placed(building.name, formatCost(cost)), tone: 'info', icon: 'hammer' });
+      if (cleared > 0) this.events.emit('toast', { text: CLEARING_TEXT.toastClearing(cleared), tone: 'info', icon: 'axe' });
+      if (check.roads.length > 0) this.events.emit('toast', { text: CLEARING_TEXT.toastRoads(check.roads.length), tone: 'info', icon: 'demolish' });
+    }
+    return { ok: true, building: site, original: building, cost, cleared, roads: check.roads.length, refund };
+  }
+
+  /** Bu yapının yeni yerdeki taşıma şantiyesi (yoksa null). */
+  moveSiteOf(building) {
+    return building?.move ? this.world.getBuilding(building.move.siteId) : null;
+  }
+
+  /** Taşıma iptali: şantiye kalkar, bedel yıkım iadesi oranında döner, eski yapı yerinde kalır. Dönüş: { ok, refund } */
+  cancelMove(building, { quiet = false } = {}) {
+    const site = this.moveSiteOf(building);
+    if (!site) {
+      if (building) building.move = null;
+      return { ok: false, reason: 'Taşınan yapı yok' };
+    }
+    const result = this.demolish(site, { quiet });
+    return { ...result, ok: true };
+  }
+
+  /** (34.4) Taşınan yapı kayboldu (yıkıldı / yandı): bekleyen taşıma şantiyesi iptal edilir, bedel iade edilir. */
+  dropMoveSite(original) {
+    const site = this.moveSiteOf(original);
+    original.move = null;
+    if (site) this.demolish(site, { quiet: true });
+  }
+
+  /**
+   * Taşıma şantiyesi bitti: AYNI yapı nesnesi yeni yere geçer (kimlik, içindekiler, çalışanlar, sabitlenmiş işçiler, sakinlerin evi, stoklar,
+   * seviye, süs verisi, kulüp, sayaçlar korunur). Eski ayak izi boşalır, içerideki sakinler yeni kapıya alınır, o yapıya giden işler
+   * yeniden planlanır ('building:moved' olayını BehaviorSystem ve JobSystem dinler).
+   */
+  completeMove(site) {
+    const original = this.world.getBuilding(site.moveFor);
+    this.jobs.cancelForBuilding(site.id);
+    const { tileX, tileY, orientation } = site;
+    this.world.removeBuilding(site);
+    this.events.emit('building:removed', site);
+    if (!original) return; // asıl yapı yok (bozuk kayıt): şantiye sessizce kalkar
+    const from = { tileX: original.tileX, tileY: original.tileY, orientation: original.orientation };
+    original.move = null;
+    this.world.relocateBuilding(original, tileX, tileY, orientation);
+    // İçerideki sakinler yeni kapıya alınır (içeridekiler gizli: konumları yeni kapı noktası)
+    for (const id of original.occupants) {
+      const c = this.world.getCharacter(id);
+      if (!c) continue;
+      c.x = original.entrancePoint.x;
+      c.y = original.entrancePoint.y;
+      c.clearPath();
+    }
+    for (const job of this.jobs.jobs) if (job.buildingId === original.id) Object.assign(job, { x: tileX, y: tileY }); // o yapıya giden işler yeni yerde
+    original.visitor = null; // (24.3) yanaşmış gemi / kervan yeni yerde yeniden yanaşır
+    this.world.invalidateSpots(original);
+    this.events.emit('world:blocked', { tiles: [] });
+    this.events.emit('building:moved', { building: original, from });
+    this.events.emit('toast', { text: MOVE_TEXT.done(original.name), tone: 'success', icon: 'hammer' });
   }
 
   /** Kasabada henüz kullanılmayan ilk sokak adı (hepsi kullanıldıysa numaralı). */
@@ -385,6 +497,14 @@ export class ConstructionSystem {
   demolishRefund(building) {
     const def = BUILDINGS[building.type];
     const out = {};
+    if (building.moveFor !== null) {
+      // (34.4) Taşıma şantiyesi: ödenen taşıma bedeli yıkım iadesi oranıyla döner
+      for (const [r, v] of Object.entries(building.moveCost ?? {})) {
+        const n = Math.floor(v * (building.buildProgress === 0 ? 1 : DEMOLISH_REFUND));
+        if (n > 0) out[r] = n;
+      }
+      return out;
+    }
     const add = (cost, ratio) => {
       for (const [r, v] of Object.entries(cost ?? {})) {
         const n = Math.floor(v * ratio);
@@ -401,7 +521,7 @@ export class ConstructionSystem {
     const building = this.world.getBuilding(this.world.map.getOccupant(x, y));
     if (building) {
       const reason = this.demolishBlocker(building);
-      return { ok: !reason, reason: reason ?? `${building.underConstruction ? 'Şantiyeyi iptal et' : 'Yık'}: ${building.name}`, building };
+      return { ok: !reason, reason: reason ?? `${building.moveFor !== null ? 'Taşımayı iptal et' : building.underConstruction ? 'Şantiyeyi iptal et' : 'Yık'}: ${building.name}`, building };
     }
     const tile = this.world.map.get(x, y);
     const removed = this.tileAfterRemoval(x, y);
@@ -486,8 +606,25 @@ export class ConstructionSystem {
     const def = BUILDINGS[building.type];
     const ratio = building.underConstruction && building.buildProgress === 0 ? 1 : DEMOLISH_REFUND;
     const name = building.name;
+    // (34.4) Yıkılan yapı taşınıyorsa önce yeni yerdeki şantiyesi iptal edilir (bedeli iade olur)
+    if (building.move && !building.moveFor) this.dropMoveSite(building);
     this.jobs.cancelForBuilding(building.id);
     this.world.removeBuilding(building);
+    if (building.moveFor !== null) {
+      // (34.4) Taşıma iptali: ödenen taşıma bedeli döner, eski yapı yerinde kalır ve taşıma kaydı silinir
+      const paid = building.moveCost ?? {};
+      this.economy.refund(paid, ratio);
+      const original = this.world.getBuilding(building.moveFor);
+      if (original) original.move = null;
+      const back = {};
+      for (const [r, v] of Object.entries(paid)) {
+        const n = Math.floor(v * ratio);
+        if (n > 0) back[r] = n;
+      }
+      this.events.emit('building:removed', building);
+      if (!quiet) this.events.emit('toast', { text: MOVE_TEXT.cancelled(original?.name ?? name, Object.keys(back).length ? formatCost(back) : ''), tone: 'info', icon: 'demolish' });
+      return { ok: true, ratio };
+    }
     this.economy.refund(def.cost, ratio);
     // (16. aşama) Asma / meşale sökülünce fide / meşale sandığa geri döner
     if (def.item) this.world.state.exploration.items[def.item] = (this.world.state.exploration.items[def.item] ?? 0) + 1;
@@ -507,6 +644,7 @@ export class ConstructionSystem {
   /** İnşaat işi bitti: şantiye gerçek binaya dönüşür. */
   complete(building) {
     if (!building || !building.underConstruction) return;
+    if (building.moveFor !== null) return this.completeMove(building); // (34.4) taşıma şantiyesi: yapı yeni yere geçer
     building.underConstruction = false;
     building.buildProgress = building.definition.buildWork;
     // (18. aşama) Süs fidanı dikildiği andan itibaren iki günde büyür

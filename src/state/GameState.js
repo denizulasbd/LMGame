@@ -780,11 +780,30 @@ function restoreMasterworks(data) {
 }
 
 /**
+ * (34.4) Yarım kalmış taşımaların bağlarını onarır: taşıma şantiyesinin asıl yapısı yoksa (ya da asıl yapı bu şantiyeyi göstermiyorsa)
+ * şantiye ve işleri kalkar, ödenen bedel tamamen iade edilir; şantiyesi olmayan yapının taşıma kaydı silinir. Kayıt kaybı olmaz.
+ */
+function reconcileMoves(next) {
+  const byId = new Map(next.buildings.map((b) => [b.id, b]));
+  const orphans = next.buildings.filter((b) => b.moveFor !== null && byId.get(b.moveFor)?.move?.siteId !== b.id);
+  for (const site of orphans) {
+    for (const [resource, value] of Object.entries(site.moveCost ?? {})) next.resources[resource] = (next.resources[resource] ?? 0) + value;
+    next.buildings.splice(next.buildings.indexOf(site), 1);
+    byId.delete(site.id);
+    next.jobs = next.jobs.filter((j) => j.buildingId !== site.id && j.siteId !== site.id);
+  }
+  for (const b of next.buildings) {
+    if (b.move && byId.get(b.move.siteId)?.moveFor !== b.id) b.move = null;
+  }
+}
+
+/**
  * Kayıttaki kopuk referansları onarır (elle düzenlenmiş ya da yarım yazılmış kayıtlar): var olmayan iş yerine
  * sabitleme kalkar; evi olmayan sakine boş bir yatak bulunur (yoksa evsiz kalır); karşılıksız eş / sevgili bağı
  * çözülür; var olmayan ebeveyn kimlikleri silinir.
  */
 function sanitizeReferences(next) {
+  reconcileMoves(next);
   const buildings = new Map(next.buildings.map((b) => [b.id, b]));
   const people = new Map(next.characters.map((c) => [c.id, c]));
   for (const c of next.characters) {

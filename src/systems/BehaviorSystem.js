@@ -109,6 +109,7 @@ export class BehaviorSystem {
       game.events.on('building:removed', (building) => {
         for (const c of this.world.characters) if (c.workplaceId === building.id) c.workplaceId = null;
       }),
+      game.events.on('building:moved', ({ building }) => this.onBuildingMoved(building)), // (34.4)
       // (32.4) Darülfünun ders zili (14:00): derse gidecek öğrencilerin yarıda kesilebilir işi biter (şalter kapalıyken olay yok)
       game.events.on('university:bell', ({ ids }) => this.interrupt(ids)),
       // (32.5) Kulüp buluşması başladı: uygun üyelerin yalnızca sıradan boş zaman uğraşı biter (randevu, sohbet daveti, teselli, yas,
@@ -974,6 +975,22 @@ export class BehaviorSystem {
       }
       this.endTask(c);
       c.pose = 'stand';
+    }
+  }
+
+  /**
+   * (34.4) Bir yapı taşındı: ona giden / orada çalışan sakinlerin görevi biter ve yeni yerle yeniden planlanır (içeridekiler zaten yeni
+   * kapıda: görevleri sürer). Sabitlenmiş işçiler (workplaceId), evin sahipleri (homeId) ve işçi kayıtları yapı nesnesiyle birlikte kalır.
+   */
+  onBuildingMoved(building) {
+    for (const c of this.world.characters) {
+      const task = c.task;
+      if (!task || c.insideBuildingId === building.id) continue;
+      const job = task.jobId ? this.jobs.getJob(task.jobId) : null;
+      const touches = task.buildingId === building.id || task.workBuildingId === building.id || task.dateBenchId === building.id || job?.buildingId === building.id;
+      if (!touches) continue;
+      this.endTask(c);
+      if (c.visible) c.pose = 'stand';
     }
   }
 

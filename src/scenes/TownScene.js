@@ -5,6 +5,7 @@ import { Scene } from './Scene.js';
 import { ToolController } from './ToolController.js';
 import { CONFIG } from '../config.js';
 import { safely, reportLoopError } from '../core/Safety.js';
+import { MOVE } from '../data/moving.js';
 import { Camera } from '../rendering/Camera.js';
 import { DayNightOverlay, getAmbientColor } from '../rendering/DayNightOverlay.js';
 import { WeatherEffects } from '../rendering/WeatherEffects.js';
@@ -179,10 +180,14 @@ export class TownScene extends Scene {
       purgeStumps(map, state); // (34.3) eski kayıttaki kütükler kalkar, "kütük" aşamasındaki yeniden büyüme kayıtları düşer
       map.occupants.fill(0);
       map.passable.fill(0);
-      for (const building of state.buildings) this.occupyFootprint(building);
+      for (const building of state.buildings) if (building.moveFor === null) this.occupyFootprint(building);
+      for (const building of state.buildings) if (building.moveFor !== null) this.occupyFootprint(building); // (34.4) taşıma şantiyeleri en son
     } else {
       state.buildings = structures.map((record) => new Building(record));
     }
+    // (34.4) Haritayla gelen başlangıç süsleri (meydan havuzu ve banklar) taşınamaz: kimliği, türü ve yeri haritadan üretilenle aynı olanlar
+    // (kayıtta tutulmaz; her açılışta haritadan yeniden hesaplanır)
+    for (const b of state.buildings) b.starter = MOVE.starterTypes.includes(b.type) && structures.some((r) => r.id === b.id && r.type === b.type && r.tileX === b.tileX && r.tileY === b.tileY);
     this.world = new World(map, state, landmarks);
     if (restoring) this.reattachResidents();
     else state.characters = createStartingResidents(this.world, new Random(life + 1), this.currentHour());
@@ -582,7 +587,11 @@ export class TownScene extends Scene {
       }
     }
     for (let y = building.tileY; y < building.tileY + h; y++) {
-      for (let x = building.tileX; x < building.tileX + w; x++) this.map.setOccupant(x, y, building.id, passable);
+      for (let x = building.tileX; x < building.tileX + w; x++) {
+        // (34.4) Taşıma şantiyesi, taşınan eski yapının hâlâ kapladığı karolara dokunmaz (World.addBuilding ile aynı kural)
+        if (building.moveFor !== null && this.map.getOccupant(x, y) !== 0) continue;
+        this.map.setOccupant(x, y, building.id, passable);
+      }
     }
   }
 

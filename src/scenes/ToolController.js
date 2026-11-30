@@ -37,18 +37,21 @@ import { engineOn } from '../systems/Engines.js';
 import { AESTHETIC } from '../data/landscape.js';
 import { aestheticLevel } from '../systems/Landscape.js';
 import { drawHintLabel, wrapText, DANGER_COLOR } from '../rendering/MapLabels.js';
+import { MOVE_TEXT } from '../data/moving.js';
+import { moveCost, moveCostText } from '../systems/Moving.js';
 
 const GHOST_ALPHA = 0.6;
 const T = CONFIG.TILE_SIZE;
 const ROAD_COLOR = 'rgba(70, 150, 240, 0.5)'; // (34.3) sökülecek yol karosu
 const CLEAR_COLOR = 'rgba(240, 160, 40, 0.5)'; // (34.3) temizlenecek ağaç / kaya
+const MOVE_FROM_COLOR = 'rgba(90, 160, 240, 0.28)'; // (34.4) taşınan yapının eski yeri
 const SCAN_BUDGET = 24; // kare başına en çok bu kadar checkPlacement (boyama taraması)
 const NEAREST_RADIUS = 60; // "uygun yer yok" okunun arayacağı en büyük halka (karo)
 const CONFIRM_MS = 4000; // yıkım onayı süresi
 const PAINT_COLOR = 'rgba(126, 224, 110, 0.34)';
 const PAINT_EDGE = 'rgba(206, 255, 160, 0.5)'; // (30.2) her uygun karonun içinde ince (1 px) çerçeve: soluk dolguyu seçilir kılar
 // Önbelleği düşüren olaylar (harita, yapılar, seviye, nüfus); saatlik yenileme geri kalanını yakalar
-const INVALIDATE_EVENTS = ['building:placed', 'building:removed', 'building:completed', 'building:upgraded', 'building:damaged', 'world:blocked', 'terrain:painted', 'job:completed', 'town:tierUp', 'population:joined', 'population:died', 'time:hour', 'exploration:itemGained', 'map:parcelOpened'];
+const INVALIDATE_EVENTS = ['building:placed', 'building:removed', 'building:completed', 'building:moved', 'building:upgraded', 'building:damaged', 'world:blocked', 'terrain:painted', 'job:completed', 'town:tierUp', 'population:joined', 'population:died', 'time:hour', 'exploration:itemGained', 'map:parcelOpened'];
 
 export class ToolController {
   /**
@@ -65,6 +68,7 @@ export class ToolController {
 
     this.tool = 'select';
     this.buildType = null;
+    this.moving = null; // (34.4) taşınmakta olan yapı (taşıma modu: inşa önizlemesiyle aynı yerleştirme)
     this.lastBuildType = 'cabin';
     this.stroke = null;
     this.hovered = null;
@@ -82,6 +86,8 @@ export class ToolController {
 
     this.unsubscribers = [
       game.events.on('ui:setTool', ({ tool, buildType = null }) => this.setTool(tool, buildType)),
+      game.events.on('ui:startMove', ({ id }) => this.startMove(id)), // (34.4)
+      game.events.on('ui:cancelMove', ({ id }) => this.cancelMove(id)),
       game.events.on('ui:buildList', ({ open }) => this.setListOpen(open)),
       ...INVALIDATE_EVENTS.map((name) => game.events.on(name, () => this.version++)),
     ];
@@ -95,13 +101,32 @@ export class ToolController {
     return this.tool !== 'select';
   }
 
-  setTool(tool, buildType = null) {
+  /** (34.4) Panelden "Taşı": yapı taşınabilirse inşa önizlemesinin aynısıyla yeni yer seçilir; değilse nedeni bildirilir. */
+  startMove(id) {
+    const building = this.world.getBuilding(id);
+    if (!building) return;
+    const reason = this.construction.moveBlocker(building);
+    if (reason) {
+      this.events.emit('toast', { text: reason, tone: 'warn', icon: 'hammer' });
+      return;
+    }
+    this.setTool('build', building.type, building);
+  }
+
+  /** (34.4) Panelden "Taşımayı İptal Et". */
+  cancelMove(id) {
+    const building = this.world.getBuilding(id);
+    if (building?.move) this.construction.cancelMove(building);
+  }
+
+  setTool(tool, buildType = null, moving = null) {
     this.finishStroke();
     this.tool = tool;
-    this.buildType = tool === 'build' ? buildType ?? this.lastBuildType : null;
-    if (this.buildType) this.lastBuildType = this.buildType;
+    this.moving = tool === 'build' && moving ? moving : null;
+    this.buildType = tool === 'build' ? (this.moving ? this.moving.type : buildType ?? this.lastBuildType) : null;
+    if (this.buildType && !this.moving) this.lastBuildType = this.buildType;
     // (30.1) Listeden bir yapı seçmek listeyi şeride indirir; aracı düğmeyle / B ile açmak listeyi açar
-    this.listOpen = !(tool === 'build' && buildType);
+    this.listOpen = !(tool === 'build' && (buildType || this.moving));
     this.demolishArm = null;
     this.roadArm = null;
     this.preview = { ok: false, text: '' };
@@ -111,12 +136,13 @@ export class ToolController {
   }
 
   emitChanged() {
-    this.events.emit('tool:changed', { tool: this.tool, buildType: this.buildType, listOpen: this.listOpen });
+    const move = this.moving ? { id: this.moving.id, name: this.moving.name, cost: moveCost(this.moving.type) } : null; // (34.4)
+    this.events.emit('tool:changed', { tool: this.tool, buildType: this.buildType, listOpen: this.listOpen, move });
   }
 
   /** (30.1) Yapı listesini aç / şeride indir ("Listeyi aç" düğmesi, Esc). */
   setListOpen(open) {
-    if (this.tool !== 'build') return;
+    if (this.tool !== 'build' || this.moving) return;
     this.listOpen = Boolean(open) || !this.buildType;
     this.emitChanged();
   }
@@ -130,7 +156,7 @@ export class ToolController {
     if (input.wasPressed('cancel') && this.isActive) {
       // (30.1) Yapı şeridi küçükken Esc önce listeyi geri açar; ikinci Esc aracı bırakır
       // (30.6) Esc hiçbir şey AÇMAZ: sıra açık pencere -> yapı listesi / şerit (aracın kendi arayüzü) -> araç -> seçim
-      if (!engineOn('novicePath') && this.tool === 'build' && this.buildType && !this.listOpen) this.setListOpen(true);
+      if (!engineOn('novicePath') && this.tool === 'build' && this.buildType && !this.listOpen && !this.moving) this.setListOpen(true);
       else this.setTool('select');
       return true;
     }
@@ -167,10 +193,25 @@ export class ToolController {
 
   /** (18. aşama) Sürükleyerek art arda dikilen süs (çit, saksı, fidan) mi? */
   isBrushBuild() {
-    return Boolean(this.buildType && BUILDINGS[this.buildType]?.brush);
+    return Boolean(!this.moving && this.buildType && BUILDINGS[this.buildType]?.brush); // (34.4) taşınan süs fırçayla dizilmez
   }
 
   beginStroke(tile) {
+    if (this.tool === 'build' && this.moving) {
+      // (34.4) Taşıma: inşadaki gibi; yol üstüne ikinci tıklamayla onay, sonuç başarılıysa araç seçime döner
+      const anchor = this.construction.anchorFor(this.buildType, tile.tileX, tile.tileY);
+      const check = this.check(this.buildType, anchor.x, anchor.y);
+      if (check.ok && check.roads.length > 0 && !this.roadArmed(anchor)) {
+        this.roadArm = { key: this.roadKey(anchor), until: performance.now() + ROAD_CONFIRM_MS };
+        this.previewKey = '';
+        return;
+      }
+      this.roadArm = null;
+      const result = this.construction.startMove(this.moving, anchor.x, anchor.y, { roads: true });
+      if (!result.ok) this.events.emit('toast', { text: result.reason, tone: 'warn', icon: 'demolish' });
+      else this.setTool('select');
+      return;
+    }
     if (this.tool === 'build' && !this.isTileBuild() && !this.isBrushBuild()) {
       const anchor = this.construction.anchorFor(this.buildType, tile.tileX, tile.tileY);
       // (34.3) Yol üstüne inşa: ilk tıklama işaretler, 4 sn içinde aynı yere ikinci tıklama sökümü onaylar (31'deki yıkım onayı gibi)
@@ -328,7 +369,7 @@ export class ToolController {
       // (30.1) Yapı yerleştirme önizlemesi pahalıdır (ulaşılabilirlik taraması): yalnızca fare karosu, yapı türü, harita sürümü ya da
       // karşılanabilirlik değişince hesaplanır; durağan fareyle kare başına checkPlacement çağrılmaz
       const tile = this.hovered;
-      const key = `${this.buildType}|${tile ? `${tile.tileX},${tile.tileY}` : '-'}|${this.version}|${this.affordable()}|${this.roadArm ? 1 : 0}`;
+      const key = `${this.buildType}|${this.moving?.id ?? 0}|${tile ? `${tile.tileX},${tile.tileY}` : '-'}|${this.version}|${this.affordable()}|${this.roadArm ? 1 : 0}`;
       if (key !== this.previewKey || !this.previewCache) {
         this.previewKey = key;
         this.previewCache = this.computePreview();
@@ -354,7 +395,7 @@ export class ToolController {
 
   /** Seçili yapının bedeli şu an karşılanıyor mu (önbellek anahtarı; kare başına ayırma yapmaz). */
   affordable() {
-    const cost = BUILDINGS[this.buildType]?.cost ?? TILE_BUILDS[this.buildType]?.cost;
+    const cost = this.moving ? moveCost(this.buildType) : BUILDINGS[this.buildType]?.cost ?? TILE_BUILDS[this.buildType]?.cost; // (34.4) taşıma: yarım bedel
     if (!cost) return true;
     const resources = this.world.state.resources;
     for (const r in cost) if ((resources[r] ?? 0) < cost[r]) return false;
@@ -364,7 +405,7 @@ export class ToolController {
   /** Sayaçlı checkPlacement: boyama taramasının ve önizlemenin tek giriş noktası. */
   check(type, x, y) {
     this.checks++;
-    return this.construction.checkPlacement(type, x, y, { roads: true }); // (34.3) oyuncu yol üstüne de kurabilir (onayla)
+    return this.construction.checkPlacement(type, x, y, { roads: true, moving: this.moving }); // (34.3) oyuncu yol üstüne de kurabilir (onayla); (34.4) taşımada yapının kendi yeri engel değil
   }
 
   // ---------------------------------------------------------------------------
@@ -401,7 +442,7 @@ export class ToolController {
       return;
     }
     const afford = this.affordable();
-    const key = `${this.buildType}|${this.version}|${afford}`;
+    const key = `${this.buildType}|${this.moving?.id ?? 0}|${this.version}|${afford}`;
     if (key !== p.key) {
       p.key = key;
       p.results.clear();
@@ -410,7 +451,7 @@ export class ToolController {
       p.rect = null;
       p.nearest = undefined;
       p.searching = null;
-      p.blocked = !afford || Boolean(this.construction.globalBlock(this.buildType));
+      p.blocked = !afford || Boolean(this.moving ? this.construction.moveBlocker(this.moving) : this.construction.globalBlock(this.buildType));
     }
     if (p.blocked) {
       p.visibleOk = 0;
@@ -519,9 +560,10 @@ export class ToolController {
       // (34.3) Yol üstüne inşa: "2 yol karosu sökülecek"; işaretlenmişse "onaylamak için yeniden tıkla"
       const armed = check.ok && check.roads.length > 0 && this.roadArmed(anchor);
       const note = !check.ok ? '' : armed ? [clearingNote(check.clears), CLEARING_TEXT.roadsConfirm(check.roads.length)].filter(Boolean).join(' · ') : check.note;
+      const head = this.moving ? MOVE_TEXT.hint(this.moving.name, moveCostText(this.buildType)) : `${def.name} · ${formatCost(def.cost)}`;
       return {
         ok: check.ok,
-        text: check.ok ? `${def.name} · ${formatCost(def.cost)}${biome}${beauty}${note ? ` · ${note}` : ''} · ${how}` : check.reason,
+        text: check.ok ? `${head}${biome}${beauty}${note ? ` · ${note}` : ''}${this.moving ? '' : ` · ${how}`}` : check.reason,
         note,
         clears: check.ok ? check.clears.tiles : null,
         roads: check.ok ? check.roads : null,
@@ -581,6 +623,8 @@ export class ToolController {
         frame: Math.floor(env.time * 1.4),
       });
       const baseY = (anchor.y + def.size.h) * T;
+      // (34.4) Taşınan yapının eski yeri mavi işaretlenir
+      if (this.moving) renderer.fillRect(this.moving.tileX * T, this.moving.tileY * T, def.size.w * T, def.size.h * T, MOVE_FROM_COLOR);
       renderer.drawImageAlpha(sprite, anchor.x * T, baseY - sprite.height, GHOST_ALPHA);
       drawAreaCursor(renderer, anchor.x, anchor.y, def.size.w, def.size.h, env.time, ok);
       for (const door of this.preview.doors ?? []) {
