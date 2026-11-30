@@ -329,7 +329,7 @@ const open = async (opts) => {
     game.events.emit('ui:setTaxRate', { rate: 'heavy' });
     hud.lastBuffs = '';
     hud.renderWelfare(st);
-    hud.renderGoodsDetail(st);
+    hud.renderResourceTips(st);
     await frame();
     const targets = [...document.querySelectorAll('.hud-buffs .buff-chip.is-action'), hud.pulseWrap, hud.populationWrap, hud.welfareRow, ...Object.values(hud.resources).filter((r) => r.box.isConnected && !r.box.closest('[hidden]')).map((r) => r.box)];
     const tipBox = document.querySelector('.hover-tip');
@@ -380,12 +380,12 @@ const open = async (opts) => {
     st.pantry.credit = 0;
     sc.discontent.lowWarned = false;
     sc.discontent.checkPantry();
-    hud.renderGoodsDetail(st);
+    hud.renderResourceTips(st);
     const ok2 = !hud.foodDays.hidden && hud.foodDays.textContent === '≈ 2,5 gün' && !hud.resources.food.box.classList.contains('is-famine') && cards.length === 0 && hud.resources.food.box.title.includes('≈ 2,5 gün yeter');
     st.resources.food = 30;
     sc.discontent.checkPantry();
     sc.discontent.checkPantry();
-    hud.renderGoodsDetail(st);
+    hud.renderResourceTips(st);
     const red = hud.resources.food.box.classList.contains('is-famine') && hud.foodDays.textContent === '≈ 0,7 gün';
     const dir = sc.storyDirector;
     const card = S.makeCard('pantry:low', cards[0] ?? {}, { state: st });
