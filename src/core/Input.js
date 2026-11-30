@@ -29,6 +29,7 @@ const KEY_BINDINGS = {
   toggleStats: ['KeyI'],
   toggleCinematic: ['KeyF'],
   toggleEmotions: ['KeyM'], // (29.8) Duygu Katmanı
+  homeCamera: ['Home'], // (34.4) kamerayı kasaba meydanına getir
 };
 
 const BOUND_CODES = new Set(Object.values(KEY_BINDINGS).flat());
@@ -79,13 +80,10 @@ export class Input {
         this.pressedThisFrame.clear();
       }
     });
-    window.addEventListener('blur', () => {
-      this.keys.clear();
-      this.stopDrag();
-      if (this.mouse.leftHeld) {
-        this.mouse.leftHeld = false;
-        this.pendingLeftRelease = true;
-      }
+    // (34.4) Sekme odağı kaybolunca (blur) ya da sekme gizlenince basılı tuşlar bırakılır (kamera kaymaya devam etmesin)
+    window.addEventListener('blur', () => this.releaseAll());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.releaseAll();
     });
   }
 
@@ -156,6 +154,17 @@ export class Input {
       },
       { passive: false }
     );
+  }
+
+  /** (34.4) Basılı bütün tuşları ve fareyi bırakır. */
+  releaseAll() {
+    this.keys.clear();
+    this.pressedThisFrame.clear();
+    this.stopDrag();
+    if (this.mouse.leftHeld) {
+      this.mouse.leftHeld = false;
+      this.pendingLeftRelease = true;
+    }
   }
 
   stopDrag() {

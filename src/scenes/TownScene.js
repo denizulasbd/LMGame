@@ -4,6 +4,7 @@
 import { Scene } from './Scene.js';
 import { ToolController } from './ToolController.js';
 import { CONFIG } from '../config.js';
+import { safely, reportLoopError } from '../core/Safety.js';
 import { Camera } from '../rendering/Camera.js';
 import { DayNightOverlay, getAmbientColor } from '../rendering/DayNightOverlay.js';
 import { WeatherEffects } from '../rendering/WeatherEffects.js';
@@ -661,27 +662,50 @@ export class TownScene extends Scene {
 
   update(dt) {
     this.animationTime += dt;
-    if (this.attract) this.driftCamera();
-    else {
-      this.handleTimeControls();
-      this.handleCamera(dt);
+    // (34.4) Döngü güvenliği: her bölüm kendi başına korunur; biri hata fırlatırsa o bölüm bu adım atlanır, oyun durmaz
+    safely('kamera denetimi', () => this.validateCamera());
+    safely('kamera ve zaman girdisi', () => {
+      if (this.attract) this.driftCamera();
+      else {
+        this.handleTimeControls();
+        this.handleCamera(dt);
+      }
+    });
+
+    let tick = null;
+    try {
+      this.timeSystem.update(dt);
+      tick = this.timeSystem.getTick(dt);
+    } catch (error) {
+      reportLoopError('zaman sistemi', error);
+    }
+    if (tick) {
+      for (const system of this.systems) {
+        try {
+          system.update(tick);
+        } catch (error) {
+          reportLoopError(`sistem: ${system?.constructor?.name ?? '?'}`, error);
+        }
+      }
+      // (27.1) Konuşma balonlarının süresi çizimde değil simülasyonda düşer (başsız ve çizimli koşu aynı adımda biter)
+      safely('konuşma balonları', () => updateSpeechBubbles(this.world.characters, this.world.guests, tick.dtSeconds));
+      safely('hava ve ortam', () => {
+        const { renderer } = this.game;
+        const season = getSeason(this.game.state.time.day);
+        this.weatherFx.update(dt, this.game.state.weather, this.camera, renderer, this.map, season.key, tick.gameMinutes);
+        if (this.weatherFx.takeLightning()) this.game.events.emit('weather:lightning', {});
+        this.leaves.update(dt, season.key === 'autumn', this.camera, renderer, this.map);
+        this.fireflies.update(dt, this.map);
+        this.audio.update(dt, tick.hour);
+      });
     }
 
-    this.timeSystem.update(dt);
-    const tick = this.timeSystem.getTick(dt);
-    for (const system of this.systems) system.update(tick);
-    // (27.1) Konuşma balonlarının süresi çizimde değil simülasyonda düşer (başsız ve çizimli koşu aynı adımda biter)
-    updateSpeechBubbles(this.world.characters, this.world.guests, tick.dtSeconds);
+    safely('hikâye kartı kuyruğu', () => this.storyDirector.sync()); // (30.2) hikâye kartı kuyruğu (oyun saati işleri); zar çekmez, simülasyona yazmaz
+    safely('araçlar ve seçim', () => this.updateInteraction(dt));
+  }
 
-    const { renderer } = this.game;
-    const season = getSeason(this.game.state.time.day);
-    this.weatherFx.update(dt, this.game.state.weather, this.camera, renderer, this.map, season.key, tick.gameMinutes);
-    if (this.weatherFx.takeLightning()) this.game.events.emit('weather:lightning', {});
-    this.leaves.update(dt, season.key === 'autumn', this.camera, renderer, this.map);
-    this.fireflies.update(dt, this.map);
-    this.audio.update(dt, tick.hour);
-
-    this.storyDirector.sync(); // (30.2) hikâye kartı kuyruğu (oyun saati işleri); zar çekmez, simülasyona yazmaz
+  /** Araçlar, seçim ve imleç (güncellemenin girdiye bağlı kısmı). */
+  updateInteraction(dt) {
     if (this.attract) {
       this.drainInput();
       return;
@@ -746,6 +770,7 @@ export class TownScene extends Scene {
   handleCamera(dt) {
     const { input, renderer } = this.game;
     const camera = this.camera;
+    if (input.wasPressed('homeCamera')) this.returnToTown(); // (34.4) Home: kasabaya dön
 
     // Klavye: ekranda sabit hızda kaysın diye yakınlaştırmaya bölünür
     // (30.6) hız pencere genişliğiyle ölçeklenir (geniş ekranda yavaş kalmaz) ve bir tuşa tek basış bile en az PAN_MIN_TILES karo kaydırır
@@ -799,9 +824,8 @@ export class TownScene extends Scene {
     this.clampCamera(camera);
   }
 
-  /** (34.1) Kamera açık alanın LOCKED_VIEW.cameraMargin karo ötesine kadar gider, dünyanın kenarında durur. */
-  clampCamera(camera) {
-    const { renderer } = this.game;
+  /** (34.1) Kameranın gidebileceği dikdörtgen (piksel): açık alanın LOCKED_VIEW.cameraMargin karo ötesi, dünyanın kenarında durur. */
+  cameraRect() {
     const map = this.map;
     const m = LOCKED_VIEW.cameraMargin;
     const o = map.openBounds;
@@ -810,7 +834,45 @@ export class TownScene extends Scene {
     const y0 = Math.max(map.y0, o.y0 - m);
     const x1 = Math.min(map.x1, o.x1 + m);
     const y1 = Math.min(map.y1, o.y1 + m);
-    camera.clamp((x1 - x0) * T, (y1 - y0) * T, renderer.width, renderer.height, x0 * T, y0 * T);
+    return { left: x0 * T, top: y0 * T, width: (x1 - x0) * T, height: (y1 - y0) * T };
+  }
+
+  clampCamera(camera) {
+    const { renderer } = this.game;
+    const r = this.cameraRect();
+    camera.clamp(r.width, r.height, renderer.width, renderer.height, r.left, r.top);
+  }
+
+  /**
+   * (34.4) Kamera bozulduysa (x / y / yakınlaştırma sayı değil, ya da görünümün ortası izinli dikdörtgenin dışında) kasaba meydanına
+   * döner. Normal gezintide kamera hep sınırlandığı için bu yalnızca bir hatadan sonra çalışır. Dönüş: sıfırlandıysa true.
+   */
+  validateCamera() {
+    const camera = this.camera;
+    const { renderer } = this.game;
+    let bad = !Number.isFinite(camera.x) || !Number.isFinite(camera.y) || !Number.isFinite(camera.zoom) || camera.zoom < CONFIG.MIN_ZOOM || camera.zoom > CONFIG.MAX_ZOOM;
+    if (!bad) {
+      const r = this.cameraRect();
+      const cx = camera.x + renderer.width / camera.zoom / 2;
+      const cy = camera.y + renderer.height / camera.zoom / 2;
+      bad = cx < r.left || cx > r.left + r.width || cy < r.top || cy > r.top + r.height;
+    }
+    if (!bad) return false;
+    if (!Number.isFinite(camera.zoom) || camera.zoom < CONFIG.MIN_ZOOM || camera.zoom > CONFIG.MAX_ZOOM) camera.zoom = CONFIG.DEFAULT_ZOOM;
+    this.returnToTown();
+    return true;
+  }
+
+  /** (34.4) Kamerayı kasaba meydanına getirir (Home kısayolu ve bozulma kurtarması); takip bırakılır. */
+  returnToTown() {
+    const { renderer } = this.game;
+    const { plaza } = this.world.landmarks;
+    const size = CONFIG.TILE_SIZE;
+    this.setFollow(null);
+    this.focusId = null;
+    this.camera.centerOn(plaza.centerX * size, plaza.centerY * size, renderer.width, renderer.height);
+    this.clampCamera(this.camera);
+    this.game.events.emit('camera:moved', {});
   }
 
   /**
@@ -1006,7 +1068,26 @@ export class TownScene extends Scene {
   // Çizim
   // ---------------------------------------------------------------------------
 
+  /**
+   * (34.4) Bir çizim katmanı: hata fırlatırsa konsola bir kez yazılır, o kare için yalnızca bu katman atlanır; çizim durumu
+   * (dönüşüm, saydamlık) bir sonraki katman için temizlenir. space: 'world' (kamera uygulanır) ya da 'screen' (ekran koordinatı).
+   */
+  layer(name, space, draw) {
+    const renderer = this.game.renderer;
+    try {
+      if (space === 'screen') renderer.resetCamera();
+      else renderer.applyCamera(this.camera);
+      draw();
+    } catch (error) {
+      reportLoopError(`çizim katmanı: ${name}`, error);
+      renderer.ctx.globalAlpha = 1;
+      renderer.resetCamera();
+    }
+  }
+
   render(renderer) {
+    // (34.4) Kamera bozulduysa (NaN, dünya dışı) çizimden önce meydana döner
+    safely('kamera denetimi', () => this.validateCamera());
     const hour = this.timeSystem.getHourFloat();
     const weather = this.game.state.weather;
     const season = getSeason(this.game.state.time.day);
@@ -1030,96 +1111,131 @@ export class TownScene extends Scene {
     // (14. aşama) süren mevsim festivalinin teması (kışın fenerler parıldar, şölen ateşi harlanır)
     env.festivalTheme = this.game.state.events.festival.active ? this.game.state.events.festival.theme ?? null : null;
     const view = this.camera.getViewBounds(renderer.width, renderer.height);
+    const queue = this.queue;
+    const layer = (name, space, draw) => this.layer(name, space, draw);
 
-    renderer.applyCamera(this.camera);
-    this.map.renderGround(renderer, this.camera, this.animationTime, season.key, { wet: env.raining });
-    this.weatherFx.drawGround(renderer);
-    if (!this.cinematic) this.drawSelectionGround(renderer);
+    layer('zemin', 'world', () => {
+      this.map.renderGround(renderer, this.camera, this.animationTime, season.key, { wet: env.raining });
+      this.weatherFx.drawGround(renderer);
+      if (!this.cinematic) this.drawSelectionGround(renderer);
+    });
 
     // Derinlik sıralı katman: ağaçlar, kayalar, yapılar ve karakterler birlikte sıralanır
-    this.map.queueObjects(this.queue, renderer, this.camera, season.key);
-    for (const building of this.world.buildings) {
-      if (building.isVisible(view)) building.queueDraw(this.queue, env);
-    }
-    for (const character of this.world.characters) character.queueDraw(this.queue);
-    for (const visitor of this.world.visitors) visitor.queueDraw(this.queue);
-    for (const guest of this.world.guests) {
-      guest.queueDraw(this.queue);
-      this.guestFx.queue(this.queue, guest, this.game.state.activeGuest?.type, env.time);
-    }
-    for (const animal of this.game.state.animals) animal.queueDraw(this.queue, env);
-    for (const boat of this.world.boats ?? []) boat.queueDraw(this.queue, env);
-    this.queueFestivalDecor(env);
-    this.queue.flush(renderer);
+    layer('nesneler', 'world', () => this.map.queueObjects(queue, renderer, this.camera, season.key));
+    layer('yapılar', 'world', () => {
+      for (const building of this.world.buildings) {
+        if (!building.isVisible(view)) continue;
+        try {
+          building.queueDraw(queue, env);
+        } catch (error) {
+          reportLoopError(`yapı çizimi: ${building.type}`, error); // bir yapının hatası ötekileri saklamaz
+        }
+      }
+    });
+    layer('canlılar', 'world', () => {
+      for (const character of this.world.characters) character.queueDraw(queue);
+      for (const visitor of this.world.visitors) visitor.queueDraw(queue);
+      for (const guest of this.world.guests) {
+        guest.queueDraw(queue);
+        this.guestFx.queue(queue, guest, this.game.state.activeGuest?.type, env.time);
+      }
+      for (const animal of this.game.state.animals) animal.queueDraw(queue, env);
+      for (const boat of this.world.boats ?? []) boat.queueDraw(queue, env);
+    });
+    layer('şenlik süsleri', 'world', () => this.queueFestivalDecor(env));
+    layer('derinlik kuyruğu', 'world', () => {
+      try {
+        queue.flush(renderer);
+      } finally {
+        queue.clear(); // kuyruk yarıda kalırsa bir sonraki kareye artık öğe taşınmasın
+      }
+    });
 
-    for (const building of this.world.buildings) building.drawEffects(renderer, env);
-    for (const character of this.world.characters) character.drawEffects(renderer, this.animationTime);
-    for (const boat of this.world.boats ?? []) boat.drawEffects(renderer, this.animationTime);
-    this.leaves.draw(renderer);
-    this.weatherFx.drawClouds(renderer, this.camera, weather, this.map, this.animationTime);
-    this.weatherFx.drawMist(renderer, this.camera, weather, this.map, this.animationTime);
-    this.map.renderLocked(renderer, this.camera); // (34.1) kilitli parseller soluk ve sisli, açık alanın kenarında ince çizgi
-    if (!this.cinematic) this.drawParcelFrames(renderer); // (34.2) üstüne gelinen / kart açık parsel çerçevesi, satın alma sevinci
+    layer('yapı efektleri', 'world', () => {
+      for (const building of this.world.buildings) building.drawEffects(renderer, env);
+    });
+    layer('karakter efektleri', 'world', () => {
+      for (const character of this.world.characters) character.drawEffects(renderer, this.animationTime);
+      for (const boat of this.world.boats ?? []) boat.drawEffects(renderer, this.animationTime);
+    });
+    layer('yapraklar ve bulutlar', 'world', () => {
+      this.leaves.draw(renderer);
+      this.weatherFx.drawClouds(renderer, this.camera, weather, this.map, this.animationTime);
+      this.weatherFx.drawMist(renderer, this.camera, weather, this.map, this.animationTime);
+    });
+    layer('kilitli parseller', 'world', () => {
+      this.map.renderLocked(renderer, this.camera); // (34.1) kilitli parseller soluk ve sisli, açık alanın kenarında ince çizgi
+      if (!this.cinematic) this.drawParcelFrames(renderer); // (34.2) üstüne gelinen / kart açık parsel çerçevesi, satın alma sevinci
+    });
 
-    const lights = this.lights ?? (this.lights = []);
-    lights.length = 0;
-    for (const building of this.world.buildings) building.collectLights(lights, env);
-    const festivalVenue = this.festivalVenue();
-    if (festivalVenue) this.festivalFx.collectLights(lights, festivalVenue, env.festivalTheme, this.game.state.seasonFestival);
-    const fair = currentFair(this.game.state);
-    const fairSite = fair ? fairVenue(this.world) : null;
-    if (fair && fairSite) this.fairDecor.collectLights(lights, fairSite, fair.type, fair.phase, currentFeastOf(this.game.state));
-    this.dayNight.render(renderer, this.camera, hour, lights, weather, season.tint);
+    layer('gece ve ışıklar', 'world', () => {
+      const lights = this.lights ?? (this.lights = []);
+      lights.length = 0;
+      for (const building of this.world.buildings) building.collectLights(lights, env);
+      const festivalVenue = this.festivalVenue();
+      if (festivalVenue) this.festivalFx.collectLights(lights, festivalVenue, env.festivalTheme, this.game.state.seasonFestival);
+      const fair = currentFair(this.game.state);
+      const fairSite = fair ? fairVenue(this.world) : null;
+      if (fair && fairSite) this.fairDecor.collectLights(lights, fairSite, fair.type, fair.phase, currentFeastOf(this.game.state));
+      this.dayNight.render(renderer, this.camera, hour, lights, weather, season.tint);
+    });
 
     // Atmosferin üstü: ateşböcekleri, yağmur, balonlar, iş işaretleri, araç önizlemesi ve imleç gece de net görünsün
-    renderer.applyCamera(this.camera);
-    this.fireflies.draw(renderer, view, fireflyIntensity(weather, hour), this.animationTime, season.fireflies);
-    if (festivalVenue) this.festivalFx.draw(renderer, festivalVenue, this.animationTime, env.festivalTheme, this.game.state.seasonFestival);
-    if (fair && fairSite) this.fairDecor.draw(renderer, fairSite, this.animationTime, fair.type, fair.phase, currentFeastOf(this.game.state));
-    const party = this.game.state.social.party;
-    if (party && this.game.state.totalMinutes < party.until) this.confetti.draw(renderer, party, this.animationTime, view);
-    const ageParty = this.game.state.goldenAge?.celebration;
-    if (ageParty && this.game.state.totalMinutes < ageParty.until) this.ageConfetti.draw(renderer, ageParty, this.animationTime, view);
-    const feast = this.game.state.heirloom?.feast;
-    if (feast && this.game.state.totalMinutes < feast.until) this.heirloomConfetti.draw(renderer, feast, this.animationTime, view);
-    for (const guest of this.world.guests) this.guestFx.drawNotes(renderer, guest, this.animationTime);
-    this.chimeWaves.draw(renderer, towerOf(this.game.state), this.animationTime);
-    renderer.resetCamera();
-    const daylight = 1 - Math.min(1, getAmbientColor(hour).a / 0.55);
-    this.weatherFx.drawRain(renderer, this.camera, weather, daylight);
-    this.weatherFx.drawLightning(renderer);
-    renderer.applyCamera(this.camera);
-    for (const building of this.world.buildings) building.drawOverlay(renderer, env);
-    if (!this.cinematic) drawJobMarkers(renderer, this.jobs.jobs, this.animationTime);
-    for (const character of this.world.characters) character.drawOverlay(renderer);
-    for (const visitor of this.world.visitors) visitor.drawOverlay(renderer);
-    for (const guest of this.world.guests) guest.drawOverlay(renderer);
-    for (const animal of this.game.state.animals) animal.drawOverlay(renderer);
+    layer('atmosfer üstü', 'world', () => {
+      const festivalVenue = this.festivalVenue();
+      const fair = currentFair(this.game.state);
+      const fairSite = fair ? fairVenue(this.world) : null;
+      this.fireflies.draw(renderer, view, fireflyIntensity(weather, hour), this.animationTime, season.fireflies);
+      if (festivalVenue) this.festivalFx.draw(renderer, festivalVenue, this.animationTime, env.festivalTheme, this.game.state.seasonFestival);
+      if (fair && fairSite) this.fairDecor.draw(renderer, fairSite, this.animationTime, fair.type, fair.phase, currentFeastOf(this.game.state));
+      const party = this.game.state.social.party;
+      if (party && this.game.state.totalMinutes < party.until) this.confetti.draw(renderer, party, this.animationTime, view);
+      const ageParty = this.game.state.goldenAge?.celebration;
+      if (ageParty && this.game.state.totalMinutes < ageParty.until) this.ageConfetti.draw(renderer, ageParty, this.animationTime, view);
+      const feast = this.game.state.heirloom?.feast;
+      if (feast && this.game.state.totalMinutes < feast.until) this.heirloomConfetti.draw(renderer, feast, this.animationTime, view);
+      for (const guest of this.world.guests) this.guestFx.drawNotes(renderer, guest, this.animationTime);
+      this.chimeWaves.draw(renderer, towerOf(this.game.state), this.animationTime);
+    });
+    layer('yağmur ve şimşek', 'screen', () => {
+      const daylight = 1 - Math.min(1, getAmbientColor(hour).a / 0.55);
+      this.weatherFx.drawRain(renderer, this.camera, weather, daylight);
+      this.weatherFx.drawLightning(renderer);
+    });
+    layer('yapı üst katmanı', 'world', () => {
+      for (const building of this.world.buildings) building.drawOverlay(renderer, env);
+      if (!this.cinematic) drawJobMarkers(renderer, this.jobs.jobs, this.animationTime);
+      for (const character of this.world.characters) character.drawOverlay(renderer);
+      for (const visitor of this.world.visitors) visitor.drawOverlay(renderer);
+      for (const guest of this.world.guests) guest.drawOverlay(renderer);
+      for (const animal of this.game.state.animals) animal.drawOverlay(renderer);
+    });
     // (25.2) Usta / çırak / bilge konuşma baloncukları (ekran koordinatında, net yazı)
-    renderer.resetCamera();
-    // (29.8) balon sınırı 12: öncelik seçili sakin (konuşma, düşünce), sonra konuşmalar, sonra düşünceler
-    const budget = this.expression.beginFrame();
-    const sel = this.selectedId;
-    const minutes = this.game.state.totalMinutes;
-    drawSpeechBubbles(renderer, this.camera, this.world.characters, budget, sel, 1);
-    drawThoughtBubbles(renderer, this.camera, this.world.characters, minutes, budget, sel, 1);
-    drawSpeechBubbles(renderer, this.camera, this.world.characters, budget, sel, 2);
-    drawSpeechBubbles(renderer, this.camera, this.world.guests, budget, sel, 2); // (26.3) ozanın şarkıları, seyyahın masalları
-    drawThoughtBubbles(renderer, this.camera, this.world.characters, minutes, budget, sel, 2);
-    if (!this.cinematic) this.expression.draw(renderer, this.camera, this.game.state, this.animationTime, sel, this.hoveredCharacterId);
-    renderer.applyCamera(this.camera);
+    layer('balonlar', 'screen', () => {
+      // (29.8) balon sınırı 12: öncelik seçili sakin (konuşma, düşünce), sonra konuşmalar, sonra düşünceler
+      const budget = this.expression.beginFrame();
+      const sel = this.selectedId;
+      const minutes = this.game.state.totalMinutes;
+      drawSpeechBubbles(renderer, this.camera, this.world.characters, budget, sel, 1);
+      drawThoughtBubbles(renderer, this.camera, this.world.characters, minutes, budget, sel, 1);
+      drawSpeechBubbles(renderer, this.camera, this.world.characters, budget, sel, 2);
+      drawSpeechBubbles(renderer, this.camera, this.world.guests, budget, sel, 2); // (26.3) ozanın şarkıları, seyyahın masalları
+      drawThoughtBubbles(renderer, this.camera, this.world.characters, minutes, budget, sel, 2);
+      if (!this.cinematic) this.expression.draw(renderer, this.camera, this.game.state, this.animationTime, sel, this.hoveredCharacterId);
+    });
     if (this.cinematic) {
       renderer.resetCamera();
       return; // fotoğraf modunda imleç, seçim ve araç önizlemesi çizilmez
     }
-    this.drawSelectedBuilding(renderer);
-
-    if (this.tools.isActive) {
-      this.tools.render(renderer, env, this.camera);
-    } else if (this.hovered && this.hoveredCharacterId === null) {
-      const { tileX, tileY } = this.hovered;
-      drawTileCursor(renderer, tileX, tileY, this.animationTime, this.map.isBuildable(tileX, tileY));
-    }
+    layer('seçim, araç ve imleç', 'world', () => {
+      this.drawSelectedBuilding(renderer);
+      if (this.tools.isActive) {
+        this.tools.render(renderer, env, this.camera);
+      } else if (this.hovered && this.hoveredCharacterId === null) {
+        const { tileX, tileY } = this.hovered;
+        drawTileCursor(renderer, tileX, tileY, this.animationTime, this.map.isBuildable(tileX, tileY));
+      }
+    });
     renderer.resetCamera();
   }
 

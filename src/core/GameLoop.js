@@ -1,5 +1,8 @@
 // Sabit adımlı simülasyon + değişken hızlı çizim döngüsü.
 // update() her zaman aynı dt ile çağrılır; bu, simülasyonu deterministik tutar.
+// (34.4) Güncelleme ya da çizim hata fırlatsa da döngü durmaz: hata bir kez konsola yazılır, kare atlanır, bir sonraki kare istenir.
+import { safely } from './Safety.js';
+
 export class GameLoop {
   constructor({ tickRate, update, render }) {
     this.step = 1 / tickRate;
@@ -29,11 +32,11 @@ export class GameLoop {
     this.accumulator += delta;
 
     while (this.accumulator >= this.step) {
-      this.update(this.step);
       this.accumulator -= this.step;
+      safely('güncelleme', () => this.update(this.step));
     }
 
-    this.render(this.accumulator / this.step);
+    safely('çizim', () => this.render(this.accumulator / this.step));
     requestAnimationFrame(this.frame);
   }
 }
