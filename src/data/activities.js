@@ -407,6 +407,22 @@ export const ACTIVITIES = {
     tool: 'crook',
     bubbles: ['note', 'heart', 'sparkle'],
   },
+  // (35.2) Tavuk Kümesi ve Keçi Ağılı
+  tendHens: {
+    kind: 'work',
+    travelLabel: 'Kümese gidiyor',
+    label: 'Tavuklara yem serpiyor',
+    pose: 'tend',
+    bubbles: ['note', 'heart'],
+  },
+  herdGoats: {
+    kind: 'work',
+    travelLabel: 'Keçi ağılına gidiyor',
+    label: 'Keçileri kayalıkta otlatıyor',
+    pose: 'tend',
+    tool: 'crook',
+    bubbles: ['note', 'heart', 'sparkle'],
+  },
   bake: {
     kind: 'work',
     travelLabel: 'Değirmene ve fırına gidiyor',

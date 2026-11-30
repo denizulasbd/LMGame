@@ -6,13 +6,16 @@
 //   getHerdAnimalSprite(species, pose, facing, young, variant) : pose stand | walk0 | walk1 | graze0 | graze1 | sleep
 // Koyun girdileri structuresFarm.js'i çağırır (koyun çizimi değişmedi); tavuk ve keçi structuresHerdsArt.js'te.
 import { SHEEP_FARM_ART, getSheepFarmLayer, getSheepFarmSprite, getSheepSprite } from './structuresFarm.js';
+import { COOP_ART, GOAT_PEN_ART, getCoopLayer, getCoopSprite, getGoatPenLayer, getGoatPenSprite, getChickenSprite, getGoatSprite } from './structuresHerdsArt.js';
 
-export const HERD_ART = { sheepFarm: SHEEP_FARM_ART };
+export const HERD_ART = { sheepFarm: SHEEP_FARM_ART, chickenCoop: COOP_ART, goatPen: GOAT_PEN_ART };
 
-const LAYERS = { sheepFarm: getSheepFarmLayer };
-const FULL = { sheepFarm: getSheepFarmSprite };
+const LAYERS = { sheepFarm: getSheepFarmLayer, chickenCoop: getCoopLayer, goatPen: getGoatPenLayer };
+const FULL = { sheepFarm: getSheepFarmSprite, chickenCoop: getCoopSprite, goatPen: getGoatPenSprite };
 const ANIMALS = {
   sheep: (pose, facing, young) => getSheepSprite(pose, facing, young),
+  goat: (pose, facing, young) => getGoatSprite(pose, facing, young),
+  chicken: (pose, facing, young, variant) => getChickenSprite(pose, facing, young, variant),
 };
 
 /** Sürü yapısının katmanı ('back' | 'front'). */

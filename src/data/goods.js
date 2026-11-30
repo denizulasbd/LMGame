@@ -43,6 +43,7 @@ export const GOODS_LIVE = { wood: 'heating' };
 // Kullanım gruplarının pencere başlıkları (Goods.js -> goodsUses alan adlarıyla aynı)
 export const GOODS_USE_GROUPS = [
   ['processing', 'İşleme'],
+  ['feed', 'Yem'], // (35.2) production.feed
   ['items', 'Eşya'],
   ['buildings', 'Yapı'],
   ['research', 'Araştırma'],
@@ -86,6 +87,8 @@ export const GOODS_TEXT = {
   regionalLocked: 'kasaba bu malı üretince gemiler sormaya başlar',
   regionalOpen: 'gemiler sırayla soruyor',
   buildingUse: (name, amount) => `${name} inşası ×${amount}`,
+  feedUse: (name, product, per) => `${name}: ${product} başına ${String(per).replace('.', ',')}`, // (35.2)
+  feedSource: (feeds) => `yem: ${feeds}`, // (35.2)
   itemUse: (name, amount) => `${name} ×${amount}`,
   levelName: (name, level) => `${name} (${level}. kademe)`,
   provisionsUse: (name, n) => `${name}: ${n} erzak (önce ekmek, sonra yiyecek)`,

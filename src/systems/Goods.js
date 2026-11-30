@@ -103,7 +103,8 @@ export function goodsSources(state, key) {
     const def = BUILDINGS[type];
     const access = buildingStatus(state, type);
     const crop = (def.crops ?? []).find((c) => CROPS[c]?.resource === key);
-    const detail = crop && def.production?.resource !== key ? `ekim tercihi: ${CROPS[crop].shortName}` : '';
+    const feed = def.production?.resource === key ? def.production.feed : null; // (35.2) yem isteyen yapı
+    const detail = crop && def.production?.resource !== key ? `ekim tercihi: ${CROPS[crop].shortName}` : feed ? GOODS_TEXT.feedSource(feed.keys.map((k) => lower(nameOf(k))).join(', ')) : '';
     const input = def.processing?.output?.[key] !== undefined ? GOODS_TEXT.convert(amountsText(def.processing.input, true), amountsText(def.processing.output, true)) : '';
     const have = state.buildings.filter((b) => b.type === type && b.functional).length;
     return { type, name: def.name, detail, input, status: access.status, statusText: access.tail, canBuild: access.canBuild, have };
@@ -120,10 +121,13 @@ export function goodsSources(state, key) {
 const usesCache = new Map();
 
 function computeUses(key) {
-  const out = { processing: [], items: [], buildings: [], research: [], projects: [], notes: [] };
+  const out = { processing: [], feed: [], items: [], buildings: [], research: [], projects: [], notes: [] };
   for (const def of Object.values(BUILDINGS)) {
     const need = def.processing?.input?.[key];
     if (need !== undefined) out.processing.push({ name: def.name, amount: need, text: `${def.name}: ${GOODS_TEXT.convert(amountsText(def.processing.input, true), amountsText(def.processing.output, true))}` });
+    // (35.2) Yem: "Tavuk Kümesi: yumurta başına 0,5"
+    const feed = def.production?.feed;
+    if (feed?.keys.includes(key)) out.feed.push({ name: def.name, amount: feed.per, text: GOODS_TEXT.feedUse(def.name, lower(nameOf(def.production.resource)), feed.per) });
   }
   for (const def of Object.values(EQUIPMENT)) {
     const need = def.cost?.[key];
@@ -152,7 +156,7 @@ function computeUses(key) {
   return out;
 }
 
-/** Neyin girdisi: { processing, items, buildings, research, projects, notes } (her girdi { name, amount, text }). */
+/** Neyin girdisi: { processing, feed, items, buildings, research, projects, notes } (her girdi { name, amount, text }). */
 export function goodsUses(key) {
   if (!usesCache.has(key)) usesCache.set(key, computeUses(key));
   return usesCache.get(key);

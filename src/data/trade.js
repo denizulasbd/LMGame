@@ -31,6 +31,9 @@ export const TRADE_OFFERS = [
   // Köy (2. seviye): işlenmiş mallar
   { id: 'woolBale', give: { food: 12 }, get: { wool: 6 }, stock: 2, minTier: 2, name: 'Yün Balyası' },
   { id: 'ironIngots', give: { stone: 12 }, get: { iron: 4 }, stock: 2, minTier: 2, name: 'Demir Külçesi' },
+  // (35.2) yumurta: ucuz giriş (Mezra) ve Köy'de satış
+  { id: 'eggBasket', give: { wood: 10 }, get: { egg: 8 }, stock: 2, name: 'Yumurta Sepeti' },
+  { id: 'sellEggs', give: { egg: 12 }, get: { stone: 10 }, stock: 2, minTier: 2, name: 'Yumurta Satışı' },
   // Kasaba (3. seviye): kervan; ekmek getirir, kasabanın yün ve demir fazlasını alır
   { id: 'breadBasket', give: { wood: 14 }, get: { bread: 6 }, stock: 2, minTier: 3, name: 'Ekmek Sepeti' },
   { id: 'sellWool', give: { wool: 8 }, get: { food: 16 }, stock: 2, minTier: 3, name: 'Yün Satışı' },
@@ -92,7 +95,7 @@ export const MERCHANT = {
 //   grandVoyage  : (14. aşama) Büyük İhracat Seferi fermanı: fiyat (altın), bekleme, kapasite katı, geçici sınır, değer bonusu
 // ---------------------------------------------------------------------------
 export const EXPORT = {
-  values: { wood: 1, stone: 1, food: 1, wool: 3, iron: 4, bread: 3, cloth: 6, sherbet: 7 }, // (24.3) kumaş ve fıçı şerbeti limanla da gider
+  values: { wood: 1, stone: 1, food: 1, wool: 3, iron: 4, bread: 3, cloth: 6, sherbet: 7, egg: 2, goatMilk: 2 }, // (24.3) kumaş ve fıçı şerbeti limanla da gider; (35.2) yumurta, keçi sütü
   thresholds: [null, 250, 400, 550],
   defaultThreshold: 400,
   crate: { perResource: 40, minStock: 100 },

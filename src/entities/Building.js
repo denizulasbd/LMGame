@@ -89,6 +89,8 @@ const BASELINE_INSET = {
   ancientFountain: 3,
   workshop: 2,
   sheepFarm: 2,
+  chickenCoop: 2, // (35.2)
+  goatPen: 2,
   mill: 3,
   ironMine: 2,
   townHall: 3,

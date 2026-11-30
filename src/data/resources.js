@@ -85,6 +85,27 @@ export const RESOURCES = {
     processed: true,
     hint: "Zanaat Atölyesi demir ve altından döker. Ulu Saat Kulesi'nin Mekanizma & Çan aşamasında kullanılır",
   },
+  // (35.2) Tavuk Kümesi ve Keçi Ağılı: sofraya girer (Et ve Yumurta, Süt Ürünleri) ya da limanda / tüccarda satılır
+  egg: {
+    name: 'Yumurta',
+    longName: 'Taze Yumurta',
+    icon: 'egg',
+    processed: true,
+    category: 'animal',
+    foodValue: 1.5,
+    foodGroup: 'protein',
+    hint: 'Tavuk Kümesi yumurtlar (tavuklar kilerden yem yer). Sofraya Et ve Yumurta olarak girer ya da satılır',
+  },
+  goatMilk: {
+    name: 'Keçi Sütü',
+    longName: 'Taze Keçi Sütü',
+    icon: 'goatMilk',
+    processed: true,
+    category: 'animal',
+    foodValue: 1,
+    foodGroup: 'dairy',
+    hint: 'Kayalıktaki Keçi Ağılı sağar; keçiler yem istemez. Sofraya Süt Ürünleri olarak girer ya da satılır',
+  },
   gold: {
     name: 'Altın',
     longName: 'Kasaba Hazinesi',
