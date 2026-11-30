@@ -486,7 +486,10 @@ export async function installMonitor(page) {
           const tp = s.tradePost;
           if (tp.ship) {
             if (now > tp.ship.leavesAt + 120) broke('ticaret gemisi / kervanı ayrılma vaktini aştı');
-            if (tp.ship.contracts.length !== 3) broke(`ticaret gemisinde ${tp.ship.contracts.length} sözleşme`);
+            // (35.1) 3 sabit / dönen talep + en çok 1 Yöresel Talep (yalnız kasabanın ürettiği yöresel bir mal için)
+            const extra = tp.ship.contracts.slice(3);
+            const regional = window.__tradeMod.regionalKeys?.(s) ?? [];
+            if (tp.ship.contracts.length < 3 || extra.length > 1 || extra.some((c) => !regional.includes(c.resource))) broke(`ticaret gemisinde ${tp.ship.contracts.length} sözleşme`);
             if (!s.buildings.some((b) => b.type === 'tradingPost')) broke('iskele yokken gemi / kervan var');
           }
           for (const [r, v] of Object.entries(tp.market)) if (!(v >= 0.55 && v < 1)) broke(`geçersiz pazar çarpanı ${r}: ${v}`);

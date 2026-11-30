@@ -16,9 +16,8 @@ export const DIET = {
   richGroups: 3, // ... bunlarda en az bu kadar farklı grup
 };
 
-// Pencere ve ipucu metinleri (arayüz kodunda gömülü metin olmasın)
+// Mallar penceresindeki "Sofra" ipucu satırları (başlık metni data/goods.js -> GOODS_TEXT.dietHeader)
 export const DIET_TEXT = {
-  header: (n) => `Sofra: dün ${n} çeşit`,
   groupEaten: (name, n) => `✓ ${name} · dün ${n} öğün`,
   groupNoFood: (name) => `✗ ${name} · henüz bu gruptan gıda yok`,
   groupNotStocked: (name) => `✗ ${name} · kilerde yok`,

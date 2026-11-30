@@ -9,6 +9,8 @@
 //     stayHours     : rıhtımda / konakta kalma süresi (24 saat)
 //   CONTRACTS       : ihracat talepleri (her ziyarette 3 tane): Kumaş ve Fıçı Şerbeti her zaman, üçüncüsü sırayla Ekmek, Erzak, Yün
 //     qty / gold    : teslim edilecek birim ve karşılığındaki taban altın (pazar çarpanıyla çarpılır)
+//     regional      : (35.1, isteğe bağlı) kasaba bu malı en az bir kez ürettiyse ziyaretlere sırayla 4. talep olarak eklenir
+//                     ("Yöresel Talep"; 35.x yeni ürünleri). Altını da EXPORT.values × qty'nin en az CONTRACT_MIN_PREMIUM katıdır
 //   MARKET          : pazar doygunluğu
 //     streak        : aynı mal bu kadar kez peş peşe ihraç edilince ...
 //     drop          : ... o malın fiyat çarpanı bu kadar düşer (her ek satışta yeniden)
@@ -35,6 +37,8 @@ export const CONTRACTS = {
 };
 export const FIXED_CONTRACTS = ['cloth', 'sherbet'];
 export const ROTATING_CONTRACTS = ['bread', 'food', 'wool'];
+// (35.1) Yöresel Talep: regional: true girdilerden, kasabanın ürettiği mallar sırayla (ziyaret başına slots tane, bugün 1)
+export const REGIONAL_CONTRACT = { slots: 1, title: 'Yöresel Talep' };
 
 export const MARKET = {
   streak: 3,

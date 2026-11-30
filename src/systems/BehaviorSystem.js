@@ -533,13 +533,15 @@ export class BehaviorSystem {
       return;
     }
     if (task.activity === 'meal' || task.activity === 'homeDinner') {
-      const paid = this.economy.consumeFood(MEAL_FOOD_COST);
+      const paid = this.economy.consumeFood(MEAL_FOOD_COST, { history: c.diet }); // (35.1) en az yenen besin grubundan
       if (!paid.ok) {
         // Yolda stok bitti: kapıdan çıkıp başka çare arasın
         this.endTask(c);
         return;
       }
       task.bread = paid.bread; // taze ekmekle yemek: biraz da keyif verir
+      task.groups = paid.groups;
+      this.events.emit('meal:eaten', { character: c, groups: paid.groups }); // (35.1) DietSystem: sofra hafızası
     }
     c.visible = false;
     c.pose = 'hidden';

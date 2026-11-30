@@ -31,6 +31,7 @@ import { coldProtection } from './Equipment.js';
 import { isRainActive } from '../data/weather.js';
 import { getSeason } from '../data/seasons.js';
 import { foodSupply } from './TownStatus.js';
+import { richTable } from './Diet.js';
 import { addMemory } from './MemorySystem.js';
 import { genitive } from '../utils/turkish.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
@@ -235,7 +236,7 @@ export class MoodletSystem {
     if (!c || !task || c.role) return;
     const activity = task.activity;
     if (activity === 'innMeal') return void this.feast(c, 'feast_inn');
-    if (activity === 'meal' || activity === 'eat') return void (task.bread ? null : this.ration(c));
+    if (activity === 'meal' || activity === 'eat') return void this.onMeal(c, task);
     if (task.grieve) this.stats.grieved += 1;
     if (MOOD_RULES.warmVenues.includes(activity) && !c.mood.grief) {
       const strong = c.traits.some((t) => MOOD_RULES.chatStrong.traits.includes(t)) || MOOD_RULES.chatStrong.quirks.includes(c.quirk);
@@ -264,6 +265,18 @@ export class MoodletSystem {
     removeMoodlet(c, 'raw_ration');
     const strong = c.traits?.some((t) => MOOD_RULES.feastStrongTraits.includes(t));
     this.apply(c, 'feast_bliss', { reason, tier: strong ? 'major' : 'minor' });
+  }
+
+  /**
+   * (35.1) Öğün bitti: ekmeksiz ve yalnız tahıllı öğünde Kuru Tayın (eskisi gibi); son öğünleri çeşitliyse Zengin Sofra
+   * (Kuru Tayın'ı siler).
+   */
+  onMeal(c, task) {
+    const varied = (task.groups ?? []).some((g) => g !== 'grain');
+    if (!task.bread && !varied) this.ration(c);
+    if (!richTable(c.diet)) return;
+    removeMoodlet(c, 'raw_ration');
+    this.apply(c, 'rich_table', { reason: 'rich_table' });
   }
 
   /** Kuru Tayın: kışın ya da kıtlıkta ekmeksiz / çeşitsiz soğuk erzak. */

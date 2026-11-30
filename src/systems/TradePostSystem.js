@@ -90,7 +90,7 @@ export class TradePostSystem {
       arrivedAt: now,
       leavesAt: now + VISIT.stayHours * 60,
       mode: visitor.mode,
-      contracts: contractsFor(tp.visits),
+      contracts: contractsFor(tp.visits, this.state), // (35.1) yöresel mal üretildiyse 4. talep
       stock: Object.fromEntries(Object.entries(IMPORTS).map(([k, d]) => [k, d.stock])),
       sold: [],
     };

@@ -63,6 +63,8 @@ export const GOODS_TEXT = {
   sections: { storage: 'Depo', sources: 'Nereden gelir', uses: 'Neler üretilir / nerede kullanılır', prices: 'Satış ve takas' },
   storage: (amount, limit) => `${amount} / ${limit}`,
   foodValue: (v) => `1 birim = ${String(v).replace('.', ',')} yiyecek değeri`,
+  foodGroup: (name) => `Besin grubu: ${name}`, // (35.1)
+  dietHeader: (n) => `Sofra: dün ${n} çeşit`, // (35.1) başlıkta; ipucu satırları data/diet.js -> DIET_TEXT
   today: (n) => `bugün +${n}`,
   working: (n) => `${n} yapı çalışıyor`,
   noneWorking: 'şu an çalışan yapı yok',
@@ -80,6 +82,9 @@ export const GOODS_TEXT = {
   exportNoHarbor: (value) => `Liman ihracatı: birim başı ${value} altın (Büyük Ticaret Limanı kurulunca)`,
   contract: (qty, gold, buyer) => `Sözleşme: ${qty} birim → ${gold} altın · ${buyer}`,
   contractSaturated: (pct) => `pazar doygun: %${pct}`,
+  regional: (qty, gold, buyer) => `Yöresel Talep: ${qty} birim → ${gold} altın · ${buyer}`, // (35.1)
+  regionalLocked: 'kasaba bu malı üretince gemiler sormaya başlar',
+  regionalOpen: 'gemiler sırayla soruyor',
   buildingUse: (name, amount) => `${name} inşası ×${amount}`,
   itemUse: (name, amount) => `${name} ×${amount}`,
   levelName: (name, level) => `${name} (${level}. kademe)`,

@@ -8,7 +8,7 @@
 import { el } from '../dom.js';
 import { modalHeader } from '../dockButton.js';
 import { getAnyIconURL } from '../../art/ui/index.js';
-import { goodsCatalog, goodsDetail, goodsKeys } from '../../systems/Goods.js';
+import { goodsCatalog, goodsDetail, goodsKeys, goodsDiet } from '../../systems/Goods.js';
 import { GOODS_UI, GOODS_TEXT, GOODS_USE_GROUPS } from '../../data/goods.js';
 
 function readPref(key, fallback) {
@@ -49,6 +49,8 @@ export class GoodsPanel {
     this.sectionsKey = '';
     this.cards = new Map(); // key -> { button, amount, fill }
 
+    this.dietInfo = el('span', { className: 'goods-diet' }); // (35.1) Sofra: dün N çeşit (ipucunda gruplar)
+    this.dietKey = '';
     this.treasury = el('span', { className: 'goods-treasury' });
     this.filterButtons = GOODS_UI.filters.map((id) => {
       const b = noFocus(el('button', { className: 'hud-btn goods-filter-btn', type: 'button', text: GOODS_TEXT.filters[id], dataset: { filter: id } }));
@@ -62,7 +64,7 @@ export class GoodsPanel {
     this.sections = el('div', { className: 'goods-sections' });
     this.detail.append(this.head, this.storage, this.sections);
     this.window = el('div', { className: 'panel goods-window ui-interactive', hidden: true }, [
-      modalHeader(GOODS_TEXT.title, () => this.setOpen(false), { icon: 'bread', extra: [this.treasury] }),
+      modalHeader(GOODS_TEXT.title, () => this.setOpen(false), { icon: 'bread', extra: [this.dietInfo, this.treasury] }),
       el('div', { className: 'goods-filter' }, this.filterButtons.map(([, b]) => b)),
       el('div', { className: 'goods-layout' }, [this.list, this.detail]),
     ]);
@@ -119,6 +121,13 @@ export class GoodsPanel {
     const keys = catalog.flatMap((c) => c.items.map((i) => i.key));
     if (!keys.includes(this.selected)) this.selected = keys[0] ?? null; // kayıtlı seçim artık yoksa ilk mala düş
     this.treasury.textContent = GOODS_TEXT.treasury(fmt(state.resources.gold ?? 0));
+    const diet = goodsDiet(state);
+    const dietKey = `${diet.text}|${diet.tip}`;
+    if (dietKey !== this.dietKey) {
+      this.dietKey = dietKey;
+      this.dietInfo.textContent = diet.text;
+      this.dietInfo.title = diet.tip;
+    }
     for (const [id, b] of this.filterButtons) b.classList.toggle('is-active', id === this.filter);
     this.renderGrid(catalog);
     this.renderDetail(state);
@@ -223,7 +232,7 @@ export class GoodsPanel {
     this.storageFill.style.width = `${Number.isFinite(d.limit) && d.limit > 0 ? Math.min(100, (d.amount / d.limit) * 100) : 0}%`;
     this.storage.classList.toggle('is-full', d.amount >= d.limit);
     this.storage.classList.toggle('is-empty', d.amount === 0);
-    const extra = [d.foodValue ? GOODS_TEXT.foodValue(d.foodValue) : null, d.heating ? GOODS_TEXT.heating(String(d.heating).replace('.', ',')) : null].filter(Boolean);
+    const extra = [d.foodValue ? GOODS_TEXT.foodValue(d.foodValue) : null, d.foodGroup ? GOODS_TEXT.foodGroup(d.foodGroup.name) : null, d.heating ? GOODS_TEXT.heating(String(d.heating).replace('.', ',')) : null].filter(Boolean);
     const extraKey = extra.join('|');
     if (extraKey !== this.storageExtraKey) {
       this.storageExtraKey = extraKey;
@@ -282,7 +291,10 @@ export class GoodsPanel {
     if (p.export) sell.push(row(p.harborBuilt ? GOODS_TEXT.exportLine(p.export.value) : GOODS_TEXT.exportNoHarbor(p.export.value)));
     if (p.contract) {
       const saturated = p.contract.multiplier < 1 ? ` · ${GOODS_TEXT.contractSaturated(Math.round(p.contract.multiplier * 100))}` : '';
-      sell.push(row(`${GOODS_TEXT.contract(p.contract.qty, p.contract.gold, p.contract.buyer)}${saturated}`));
+      const line = p.contract.regional
+        ? `${GOODS_TEXT.regional(p.contract.qty, p.contract.gold, p.contract.buyer)} (${p.contract.produced ? GOODS_TEXT.regionalOpen : GOODS_TEXT.regionalLocked})`
+        : GOODS_TEXT.contract(p.contract.qty, p.contract.gold, p.contract.buyer);
+      sell.push(row(`${line}${saturated}`));
     }
     for (const m of p.merchantSell) sell.push(row(m.text));
     if (p.import) sell.push(row(p.import.text));

@@ -22,6 +22,7 @@ import { PROFESSIONS } from '../data/apprenticeship.js';
 import { sanitizeLifespan } from '../data/lifeStages.js';
 import { CONFIG } from '../config.js';
 import { Entity } from './Entity.js';
+import { sanitizeDiet } from '../systems/Diet.js';
 import { bodyKind, walkPeriod, computeBodyOffset, displayFacing, drawBodyDecor } from '../rendering/BodyLanguage.js';
 import { NEED_KEYS } from '../data/characters.js';
 import { CHILDREN } from '../data/family.js';
@@ -112,6 +113,7 @@ export class Character extends Entity {
     quirk = null,
     lastNews = null,
     dinnerDay = null,
+    diet = [],
     lastDateAt = null,
     coins = null,
     inventory = [],
@@ -195,6 +197,7 @@ export class Character extends Entity {
     this.quirk = typeof quirk === 'string' ? quirk : null;
     this.lastNews = lastNews && typeof lastNews.text === 'string' ? { ...lastNews } : null;
     this.dinnerDay = Number.isFinite(dinnerDay) ? dinnerDay : null;
+    this.diet = sanitizeDiet(diet); // (35.1) son öğünlerde yenen besin grupları (Kasaba Sofrası; kayda girer, eski kayıtta boş)
     this.lastDateAt = Number.isFinite(lastDateAt) ? lastDateAt : null;
     // 21. aşama: kişisel kese ve çanta (kayda girer; eski kayıtlarda başlangıç harçlığı)
     this.coins = Number.isFinite(coins) ? Math.max(0, Math.floor(coins)) : startingCoins(growsUpAt !== null);
@@ -673,6 +676,7 @@ export class Character extends Entity {
       quirk: this.quirk,
       lastNews: this.lastNews,
       dinnerDay: this.dinnerDay,
+      diet: this.diet,
       lastDateAt: this.lastDateAt,
       coins: this.coins,
       inventory: this.inventory,
