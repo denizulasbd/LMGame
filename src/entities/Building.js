@@ -55,8 +55,11 @@ import {
   BANDSTAND_ART,
   SIGNPOST_ART,
   getGazeboLayer,
-  getSheepFarmLayer,
+  HERD_ART,
+  getHerdLayer,
 } from '../art/sprites/index.js';
+import { HERD_SPECIES, HERD_TEXT } from '../data/herds.js';
+import { RESOURCES } from '../data/resources.js';
 import { getBubbleSprite, BUBBLE_WIDTH, BUBBLE_HEIGHT, getIconSprite } from '../art/ui/index.js';
 import { winterize } from '../art/seasons.js';
 import { PEACE_FOUNTAIN_ART, ROYAL_ARCHIVE_ART } from '../art/sprites/structuresRoyal.js'; // (32.3)
@@ -219,7 +222,9 @@ export class Building extends Entity {
     this.processStatus = null; // değirmen-fırın: neden boşta olduğu (StructureSystem yazar)
     this.extraBuffers = {}; // yan ürünün (ağılda yiyecek, madende taş) henüz depoya girmemiş küsuratı
     this.extraToday = 0; // bugün gelen yan ürün
-    this.flock = null; // ağıldaki koyunlar (yalnızca görsel; StructureSystem kurar ve günceller)
+    this.flock = null; // ağıldaki hayvanlar (yalnızca görsel; StructureSystem kurar ve günceller; entities/Flock.js)
+    this.feedShort = null; // (35.2) yem durumu: null | 'none' (kilerde yem yok) | 'guard' (kiler kıt, yem verilmiyor); kayda girmez
+    this.feedCredit = 0; // (35.2) kesirli yem alacağı (HerdSystem; kayda girmez)
     this.sailPhase = (this.id * 0.37) % 6; // değirmen kanatlarının açısı (kare cinsinden; gerçek zamanla döner)
     this.sailClock = null;
     // 11. aşama: şifacı kulübesindeki şifalı ot ve iksir stoğu; fırtına / kurt hasarı
@@ -467,9 +472,14 @@ export class Building extends Entity {
       if (this.processStatus) return { name: this.name, detail: this.processStatus };
       return { name: this.name, detail: `Bugün ${this.producedToday} sıcak ekmek · ${this.active ? 'fırın yanıyor' : 'kanatlar rüzgârda dönüyor'}` };
     }
-    if (this.type === 'sheepFarm') {
-      const count = this.flock ? this.flock.sheep.length + (this.flock.lamb ? 1 : 0) : this.definition.flock.sheep;
-      return { name: this.name, detail: `${count} koyun · bugün ${this.producedToday} yün${this.active ? ' · çoban başında' : ''}` };
+    if (this.definition.flock) {
+      // (35.2) Sürü yapıları: "5 tavuk · bugün 12 yumurta · yem serpiliyor" (yem eksikse kısa uyarı)
+      const def = this.definition.flock;
+      const count = this.flock ? this.flock.animals.length + this.flock.young.length : def.count;
+      const text = HERD_TEXT[this.type] ?? {};
+      const product = (RESOURCES[this.definition.production.resource].name ?? '').toLocaleLowerCase('tr');
+      const short = this.feedShort === 'guard' ? HERD_TEXT.feed.shortGuard : this.feedShort === 'none' ? HERD_TEXT.feed.shortNone : null;
+      return { name: this.name, detail: HERD_TEXT.detail(count, HERD_SPECIES[def.species].plural, this.producedToday, product, short ?? (this.active ? text.keeper : null)) };
     }
     if (this.type === 'townHall') {
       return { name: this.name, detail: 'Kasabanın iş ve inşaat verimi +%15 · her sabah erzak dengesi · fermanlar' };
@@ -567,14 +577,15 @@ export class Building extends Entity {
 
   /** Görseli derinlik kuyruğuna ekler (karolarının alt kenarına hizalı). */
   queueDraw(queue, env) {
-    // Koyun ağılı: arka katman (otlak, ahır, yan çitler) + koyunlar + ön çit; koyunlar çitin arkasında kalır
-    if (this.type === 'sheepFarm' && !this.underConstruction) {
-      const back = getSheepFarmLayer('back', env.season);
-      const front = getSheepFarmLayer('front', env.season);
+    // Sürü yapıları (koyun ağılı, 35.2'den beri kümes ve keçi ağılı): arka katman (zemin, barınak, yan çitler) + hayvanlar + ön çit;
+    // hayvanlar çitin arkasında kalır
+    if (this.definition.flock && HERD_ART[this.type] && !this.underConstruction) {
+      const back = getHerdLayer(this.type, 'back', env.season);
+      const front = getHerdLayer(this.type, 'front', env.season);
       const top = this.y + this.height - back.height;
       queue.addImage(this.y + 4, back, this.x, top);
       this.flock?.queueDraw(queue, this.x, this.y);
-      queue.addImage(this.y + this.height - BASELINE_INSET.sheepFarm, front, this.x, top);
+      queue.addImage(this.y + this.height - BASELINE_INSET[this.type], front, this.x, top);
       return;
     }
     // (13. aşama) Çardak: arka katman (döşeme, kafes, banklar) + oturanlar + ön katman (direkler, çatı)
@@ -754,8 +765,8 @@ export class Building extends Entity {
       const icon = this.damageKind === 'fire' || this.damageKind === 'raid' ? 'repair' : 'storm';
       renderer.drawImage(getIconSprite(icon), Math.round(this.center.x) - 4, this.y + this.height - this.currentSprite(env).height - 6 + bob);
     }
-    if (this.type === 'sheepFarm' && this.flock) {
-      this.drawSleepingSheep(renderer, env);
+    if (this.flock) {
+      this.drawSleepingSheep(renderer, env); // (35.2) yalnız sleepZ türlerinde uyuyan var
       return;
     }
     if (this.type !== 'cabin' || !env.sleepingHomes.has(this.id)) return;
@@ -863,11 +874,11 @@ export class Building extends Entity {
     renderer.fillRect(x, y, 1, 2, '#9be3f2');
   }
 
-  /** Uyuyan koyunların başının üstünde yavaşça yükselen küçük "z" harfleri. */
+  /** Uyuyan hayvanların (koyun, keçi) başının üstünde yavaşça yükselen küçük "z" harfleri. */
   drawSleepingSheep(renderer, env) {
     const sleepers = this.flock.sleepers();
     sleepers.forEach((s, i) => {
-      if (s.lamb || i % 2 === 1) return; // hepsinde değil: kalabalık görünmesin
+      if (s.young || i % 2 === 1) return; // hepsinde değil: kalabalık görünmesin (yavrularda yok)
       const phase = (env.time * 0.35 + i * 0.41 + this.id * 0.13) % 1;
       const x = Math.round(this.x + s.x + 3 + phase * 3);
       const y = Math.round(this.y + s.y - 8 - phase * 6);

@@ -28,6 +28,7 @@ import { royalKey, royalSection, renownLines, grantStatusText } from './renownCa
 import { universityKey, universitySection, academyUniversityLine } from './universityCards.js'; // (32.4)
 import { clubKey, clubSection } from './clubCards.js'; // (32.5)
 import { moveKey, moveSection } from './moveCards.js'; // (34.4)
+import { herdLines } from './herdCards.js'; // (35.2)
 import { MOVE_TEXT } from '../../data/moving.js';
 import { BUILDINGS, mendSpec, PROJECT_WORDS } from '../../data/buildings.js';
 import { STORM } from '../../data/dilemmas.js';
@@ -1351,6 +1352,7 @@ export class BuildingPanel {
         lines.push(`★ Başusta Üretimi: ${gm.map((c) => c.name).join(', ')} · her ${GRANDMASTER.saveEvery}. üretim hammaddesiz (Tasarruf Şansı)${mw ? ' · usta işi eser ihtimali 2 kat (Yüksek Eser İhtimali)' : ''}`);
       }
     }
+    if (def.flock) lines.push(...herdLines(building, state)); // (35.2) sürü yapıları (koyun, tavuk, keçi): ui/components/herdCards.js
     switch (building.type) {
       case 'cabin': {
         const people = state.characters.filter((c) => c.homeId === building.id);
@@ -1384,15 +1386,6 @@ export class BuildingPanel {
         lines.push('Alet demirden, palto ve çanta yünden yapılır; üreten yapı yoksa eski usulle odun, taş ve yiyecekten');
         lines.push('Sakinler boşta kalan ekipmanı buradan ya da kilerden alıp kuşanır');
         break;
-      case 'sheepFarm': {
-        const flock = building.flock;
-        const lambs = flock?.lamb ? 1 : 0;
-        if (building.damaged) lines.push('Kurtlar çiti yıktı, koyunların çoğu dağıldı: ağılda 2 koyun kaldı');
-        else lines.push(`Ağılda ${flock ? flock.sheep.length : def.flock.sheep} koyun${lambs ? ' ve annesinin peşinden koşan bir kuzu' : ''}`);
-        if (flock?.sleepers().length) lines.push('Koyunlar ahırın önünde uyuyor');
-        lines.push('İlkbaharda kırkım bereketli; kışın koyunlar ahırda, yün azalır');
-        break;
-      }
       case 'healerHut': {
         const spec = def.apothecary;
         const nature = building.natureFactor ?? 1;
