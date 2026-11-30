@@ -2,9 +2,9 @@
 //   Sol  : kasaba adı ve unvanı (tıklayınca ad değişir), seviye arması ve dört seviye pipi (üzerine gelince sonraki
 //          seviyenin koşulları)
 //   Orta : mevsim ve günü, gün / saat, gün evresi ve hava simgesi, Duraklat ve 1x / 2x / 4x, ses düğmesi
-//   Sağ  : Odun / Taş / Yiyecek (miktar / depo, değişince +5 / -10 vurgusu), Kasaba Hazinesi (Altın), açılır "Mallar"
-//          listesi (Yün, Demir, Ekmek, Keten, Şerbetçiotu: depo, üreticiler ve bugünkü üretim; açık / kapalı tercihi hatırlanır), refah
-//          göstergesi ve nüfus (üzerine gelince göç koşulları)
+//   Sağ  : tek "Mallar" düğmesi (E; bütün mallar geniş pencerede, bkz. GoodsPanel), yanında Yiyecek (miktar, değişince
+//          +5 / -10 vurgusu, "≈ N gün" rozeti), Kasaba Hazinesi (Altın), refah göstergesi ve nüfus (üzerine gelince göç koşulları).
+//          Yiyecek dışındaki malların değişimi "+3 Yün" biçiminde Mallar düğmesinin yanında çıkar (35.0)
 //   Altında: etkin kasaba bonusları ve uyarılar (ısınma, hasta, sefer, fırtına, festival) küçük çipler hâlinde.
 // (21. aşama) Refah göstergesinin yanında küçük kalkanla Yönetim Güveni (üzerine gelince güven ve isyan durumu); durum
 // çiplerinde açık dilekçeler (tıklayınca dilekçe sahibi seçilir) ve isyan alarmı (tıklayınca meydan havuzu / Belediye
@@ -18,7 +18,9 @@ import { activePopulation } from '../../systems/LifeStages.js';
 import { CONFIG } from '../../config.js';
 import { getDayPhase } from '../../systems/TimeSystem.js';
 import { getIconDataURL, getAnyIconURL } from '../../art/ui/index.js';
-import { RESOURCES, RESOURCE_KEYS, BASE_RESOURCE_KEYS, GOODS_KEYS } from '../../data/resources.js';
+import { RESOURCES, RESOURCE_KEYS } from '../../data/resources.js';
+import { GOODS_UI, GOODS_TEXT } from '../../data/goods.js'; // (35.0)
+import { pinnedGoods } from '../../systems/Goods.js'; // (35.0)
 import { BUILDINGS } from '../../data/buildings.js';
 import { TOWN_TIERS } from '../../data/town.js';
 import { describeWeather } from '../../data/weather.js';
@@ -52,13 +54,13 @@ import { DECREES, TAX_RATES } from '../../data/crown.js';
 import { levyPlan } from '../../systems/Crown.js';
 import { formatRemaining } from '../../systems/Petitions.js';
 import { raidHoursLeft, defenseStatus } from '../../systems/Crisis.js';
-import { productionOf, storageLimit } from '../../systems/Granary.js';
+import { storageLimit } from '../../systems/Granary.js';
 import { TOWN_BUFFS } from '../../data/town.js';
 import { getCharacterPortraitURL } from '../../art/sprites/index.js';
 import { moodMarkOf, markIconURL, MOOD_MARKS } from '../../rendering/ExpressionLayer.js';
 import { adoptTip } from './HoverTip.js';
 import { engineOn } from '../../systems/Engines.js';
-import { goldTooltip, goodsHint } from '../../systems/Money.js';
+import { goldTooltip } from '../../systems/Money.js';
 import { reasonsText } from '../../systems/Loyalty.js';
 import { DISCONTENT } from '../../data/loyalty.js';
 
@@ -105,47 +107,6 @@ function buffEffect(b) {
 const DELTA_MERGE_MS = 500; // bu süre içindeki değişiklikler tek vurguda toplanır
 const DELTA_VISIBLE_MS = 1400;
 const WELFARE_REFRESH_MS = 500; // refah ve nüfus bilgisinin yenilenme aralığı
-const GOODS_PREF_KEY = 'lmgame.hud.goodsExpanded'; // işlenmiş mallar satırı açık mı (tarayıcıda hatırlanır)
-
-function readGoodsPreference() {
-  try {
-    return localStorage.getItem(GOODS_PREF_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function writeGoodsPreference(expanded) {
-  try {
-    localStorage.setItem(GOODS_PREF_KEY, expanded ? '1' : '0');
-  } catch {
-    /* depolama erişilemez: tercih yalnızca bu oturumda geçerli */
-  }
-}
-
-/**
- * Bir malın üreticileri ve bugünkü üretimi: { count, today }. Üretim yapısının ana ürünü (producedToday),
- * yan ürünü (extraToday) ve işleme yapısının ürünü sayılır.
- */
-function producersOf(state, resource) {
-  let count = 0;
-  let today = 0;
-  for (const b of state.buildings) {
-    if (!b.functional) continue;
-    const def = BUILDINGS[b.type];
-    if (productionOf(b)?.resource === resource) {
-      count++;
-      today += b.producedToday;
-    } else if (def.production?.extra?.[resource] !== undefined) {
-      count++;
-      today += b.extraToday ?? 0;
-    } else if (def.processing?.output[resource] !== undefined) {
-      count++;
-      today += b.producedToday;
-    }
-  }
-  return { count, today };
-}
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -158,7 +119,6 @@ export class Hud {
     this.lastControls = '';
 
     this.build(game);
-    this.setGoodsExpanded(readGoodsPreference());
 
     game.events.on('resources:changed', ({ resource, delta }) => this.showDelta(resource, delta));
     game.events.on('audio:muteChanged', (muted) => {
@@ -449,7 +409,6 @@ export class Hud {
       this.chipList = list;
       this.buffs.hidden = chips.length === 0 && rest.length === 0;
       this.buffs.replaceChildren(...chips, this.moreWrap);
-      this.resources.wood.box.title = heating > 0 ? `Odun · ısınma gideri −${heating}/gün\n${RESOURCES.wood.hint}` : `Odun\n${RESOURCES.wood.hint}`;
     }
   }
 
@@ -481,74 +440,58 @@ export class Hud {
     this.tierBadge.classList.toggle('is-ready', Boolean(next) && checks.every((c) => c.ok));
   }
 
-  /** İşlenmiş mallar satırı: açıkken her malın üreticileri ve bugünkü üretimi; Yiyecek ipucunda toplam besin. */
-  renderGoodsDetail(state) {
+  /** Yiyecek ipucu (toplam besin, "≈ N gün yeter", kıtlık) ve altın ipucu (hazine, gelir kalemleri, altın yolları). */
+  renderResourceTips(state) {
     const supply = Math.floor(foodSupply(state));
     const bread = state.resources.bread ?? 0;
     // (30.3) Kıtlık görünür olsun: "≈ N gün yeter" (stok ÷ son 2 günün günlük tüketimi); kritikse sayacın yanında, 1 günün altında kırmızı
     const famine = engineOn('discontent') ? this.game.scenes?.current?.discontent ?? null : null;
     const days = famine ? famine.foodDays() : Infinity;
     const daysLine = famine ? (Number.isFinite(days) ? `\n≈ ${formatDays(days)} gün yeter (son 2 günün tüketimine göre)` : '\nKaç gün yeteceği yarın belli olur (dünkü tüketim kaydı yok)') : '';
-    this.resources.food.box.title = bread > 0
+    // (35.0) Yiyecek kutusu sabitlenmemişse ipucu ve kıtlık işareti Mallar düğmesinde durur
+    const foodHost = this.resources.food?.box ?? this.goodsToggle;
+    const foodTip = bread > 0
       ? `Yiyecek · kilerdeki toplam besin değeri ${supply} (${bread} ekmek × 2,5 dahil)${daysLine}\n${RESOURCES.food.hint}`
       : `Yiyecek${daysLine}\n${RESOURCES.food.hint}`;
+    if (this.resources.food) foodHost.title = foodTip;
     const critical = Boolean(famine) && days < DISCONTENT.famine.criticalDays;
     this.foodDays.hidden = !critical;
     if (critical) this.foodDays.textContent = `≈ ${formatDays(days)} gün`;
-    this.resources.food.box.classList.toggle('is-famine', Boolean(famine) && days < DISCONTENT.famine.redBelowDays);
-    this.resources.food.box.classList.toggle('is-scarce', critical);
-    for (const key of GOODS_KEYS) {
+    foodHost.classList.toggle('is-famine', Boolean(famine) && days < DISCONTENT.famine.redBelowDays);
+    foodHost.classList.toggle('is-scarce', critical);
+    for (const key of RESOURCE_KEYS) {
+      if (!RESOURCES[key].treasury || !this.resources[key]) continue;
       const slot = this.resources[key];
-      if (RESOURCES[key].treasury) {
-        // Kasaba Hazinesi (12. aşama): depo sınırı yok; liman teknelerinin getirdiği altın
-        const trade = state.trade;
-        const text = trade.shipments ? `${trade.shipments} sefer · +${trade.goldEarned}` : 'liman teknesi bekleniyor';
-        if (slot.detail.textContent !== text) slot.detail.textContent = text;
-        slot.box.title = `${RESOURCES[key].longName}: ${state.resources[key]} (sınırsız)\n${RESOURCES[key].hint}\n${trade.shipments ? `${trade.shipments} ihracat seferinden toplam ${trade.goldEarned} altın` : 'Henüz ihracat yapılmadı'}`;
-        // (30.6) altın sayacının ipucu: son 3 günün gelir kalemleri, yaklaşan ödemeler ve altın kazanma yolları (açık / kilitli)
-        if (engineOn('novicePath')) slot.box.title = goldTooltip(state, this.game.scenes?.current?.economy?.ledger).join('\n');
-        continue;
-      }
-      const { count, today } = producersOf(state, key);
-      // (30.6) üreten yapı yoksa hangi yapının ürettiği ve hangi seviyede açıldığı; yapı açıksa satıra tıklamak inşa menüsünde onu seçer
-      const hint = !count && engineOn('novicePath') ? goodsHint(state, key) : null;
-      const text = count ? `${count} yapı · bugün +${today}` : hint ? hint.detail : 'üreten yapı yok';
-      if (hint) {
-        slot.box.dataset.build = hint.type ?? '';
-        slot.box.classList.toggle('is-linked', Boolean(hint.type));
-      } else {
-        delete slot.box.dataset.build;
-        slot.box.classList.remove('is-linked');
-      }
+      // Kasaba Hazinesi (12. aşama): depo sınırı yok; liman teknelerinin getirdiği altın
+      const trade = state.trade;
+      const text = trade.shipments ? `${trade.shipments} sefer · +${trade.goldEarned}` : 'liman teknesi bekleniyor';
       if (slot.detail.textContent !== text) slot.detail.textContent = text;
-      slot.box.title = `${RESOURCES[key].longName}: ${state.resources[key]}/${storageLimit(state, key)}\n${RESOURCES[key].hint}\n${count ? `${count} yapı üretiyor, bugün +${today}` : 'Henüz üreten yapı yok'}`;
+      slot.box.title = `${RESOURCES[key].longName}: ${state.resources[key]} (sınırsız)\n${RESOURCES[key].hint}\n${trade.shipments ? `${trade.shipments} ihracat seferinden toplam ${trade.goldEarned} altın` : 'Henüz ihracat yapılmadı'}`;
+      // (30.6) altın sayacının ipucu: son 3 günün gelir kalemleri, yaklaşan ödemeler ve altın kazanma yolları (açık / kilitli)
+      if (engineOn('novicePath')) slot.box.title = goldTooltip(state, this.game.scenes?.current?.economy?.ledger).join('\n');
     }
   }
 
-  /** "Mallar" açılır listesi (Yün, Demir, Ekmek, Keten, Şerbetçiotu: depo, üreticiler, bugünkü üretim); tercih hatırlanır. */
-  setGoodsExpanded(expanded) {
-    this.goodsExpanded = expanded;
-    this.goodsMenu.hidden = !expanded;
-    this.goodsToggle.classList.toggle('is-active', expanded);
-    this.goodsToggle.title = expanded ? 'İşlenmiş malları gizle' : 'İşlenmiş mallar: Yün, Demir, Ekmek, Keten, Şerbetçiotu, Kumaş, Fıçı Şerbeti (depo ve üreticiler)';
-    for (const key of GOODS_KEYS) this.resources[key].last = ''; // miktar metni yeniden yazılsın
-    writeGoodsPreference(expanded);
-  }
-
-  /** Kaynak değişince yanında yükselip kaybolan +5 / -10 vurgusu. */
+  /**
+   * Kaynak değişince yanında yükselip kaybolan +5 / -10 vurgusu. Üst çubukta kutusu olan mallarda (Yiyecek, Altın) kendi
+   * kutusunun yanında; ötekilerde (35.0) "Mallar" düğmesinin yanında "+3 Yün" biçiminde.
+   */
   showDelta(resource, delta) {
-    const slot = this.resources[resource];
-    if (!slot) return;
+    const own = this.resources[resource];
+    const def = RESOURCES[resource];
+    if (!own && (!def || def.treasury)) return;
+    const slot = own ?? (this.goodsDeltas[resource] ??= {});
+    const label = (value) => (own ? formatDelta(value) : `${formatDelta(value)} ${def.name}`);
     const now = performance.now();
     const recent = slot.lastDelta && now - slot.lastDelta.at < DELTA_MERGE_MS && Math.sign(slot.lastDelta.value) === Math.sign(delta);
     if (recent) {
       slot.lastDelta.value += delta;
       slot.lastDelta.at = now;
-      slot.lastDelta.node.textContent = formatDelta(slot.lastDelta.value);
+      slot.lastDelta.node.textContent = label(slot.lastDelta.value);
       return;
     }
-    const node = el('span', { className: `resource-delta ${delta > 0 ? 'is-gain' : 'is-loss'}`, text: formatDelta(delta) });
-    slot.box.append(node);
+    const node = el('span', { className: `resource-delta ${delta > 0 ? 'is-gain' : 'is-loss'}`, text: label(delta) });
+    (own ? own.box : this.goodsDeltaLayer).append(node);
     slot.lastDelta = { value: delta, at: now, node };
     setTimeout(() => node.remove(), DELTA_VISIBLE_MS);
   }
@@ -660,43 +603,35 @@ export class Hud {
     this.lastBuffs = '';
     this.welfareAt = -Infinity; // ilk karede hemen çizilsin
 
+    // (35.0) Üst çubukta yalnız sabitlenen mallar (GOODS_UI.pinned: Yiyecek) ve Kasaba Hazinesi (Altın) kutu olarak durur;
+    // ötekiler tek "Mallar" düğmesinin açtığı pencerede (GoodsPanel).
     this.resources = {};
-    const resourceBox = (key, goods) => {
+    this.goodsDeltas = {};
+    const resourceBox = (key, pinned) => {
       const amount = el('span', { className: 'resource-amount' });
       const detail = el('span', { className: 'resource-detail' });
-      const box = adoptTip(el('span', { className: `resource${goods ? ' is-goods' : ''}`, title: `${RESOURCES[key].name}\n${RESOURCES[key].hint}` }, [
+      const box = adoptTip(el('span', { className: `resource${pinned ? ' is-pinned' : ''}`, dataset: { resource: key }, title: `${RESOURCES[key].name}\n${RESOURCES[key].hint}` }, [
         el('img', { className: 'resource-icon', src: getIconDataURL(RESOURCES[key].icon), alt: '' }),
-        el('span', { className: 'resource-text' }, [
-          ...(goods ? [el('span', { className: 'resource-name', text: RESOURCES[key].name })] : []),
-          amount,
-          ...(goods ? [detail] : []),
-        ]),
+        el('span', { className: 'resource-text' }, [amount]), // (35.0) ayrıntı satırı yok (detail yalnız metin deposu)
       ]));
       this.resources[key] = { box, amount, detail, last: '' };
-      if (goods) {
-        // (30.6) üreten yapı yokken ve yapı açıkken satıra tıklamak inşa menüsünde o yapıyı seçer
+      if (pinned) {
+        // sabitlenen mala tıklamak Mallar penceresini o mal seçili açar
         box.addEventListener('mousedown', (e) => e.preventDefault());
-        box.addEventListener('click', () => {
-          const type = box.dataset.build;
-          if (!type) return;
-          this.setGoodsExpanded(false);
-          game.events.emit('ui:setTool', { tool: 'build', buildType: type });
-        });
+        box.addEventListener('click', () => game.events.emit('ui:openGoods', { resource: key }));
       }
       return box;
     };
-    // Temel kaynaklar ve hazine üst çubukta; işlenmiş mallar açılır listede
-    const goodsKeys = GOODS_KEYS.filter((k) => !RESOURCES[k].treasury);
-    const treasuryKeys = GOODS_KEYS.filter((k) => RESOURCES[k].treasury);
-    const resourceBoxes = [...BASE_RESOURCE_KEYS, ...treasuryKeys].map((key) => resourceBox(key, false));
+    const pinnedBoxes = pinnedGoods().map((key) => resourceBox(key, true));
+    const treasuryBoxes = RESOURCE_KEYS.filter((k) => RESOURCES[k].treasury).map((key) => resourceBox(key, false));
     this.foodDays = el('span', { className: 'resource-days', hidden: true }); // (30.3) "≈ N gün"
-    this.resources.food.box.append(this.foodDays);
-    this.goodsSummary = el('span', { className: 'goods-summary' });
-    this.goodsToggle = button('', '', () => this.setGoodsExpanded(!this.goodsExpanded));
+    this.resources.food?.box.append(this.foodDays);
+    this.goodsToggle = button('', GOODS_TEXT.toggleTip, () => game.events.emit('ui:toggleGoods'));
     this.goodsToggle.classList.add('goods-toggle');
-    this.goodsToggle.append(el('img', { className: 'hud-btn-icon', src: getIconDataURL(RESOURCES.bread.icon), alt: '' }), el('span', { text: 'Mallar' }), this.goodsSummary, el('span', { className: 'goods-caret', text: '▾' }));
-    this.goodsMenu = el('div', { className: 'hud-goods-menu', hidden: true }, goodsKeys.map((key) => resourceBox(key, true)));
-    this.goodsWrap = el('span', { className: 'hud-goods' }, [this.goodsToggle, this.goodsMenu]);
+    this.goodsToggle.append(el('img', { className: 'hud-btn-icon', src: getIconDataURL(GOODS_UI.toggleIcon), alt: '' }), el('span', { text: GOODS_TEXT.toggleLabel }));
+    if (!this.resources.food) this.goodsToggle.append(this.foodDays);
+    this.goodsDeltaLayer = el('span', { className: 'goods-deltas' });
+    this.goodsWrap = el('span', { className: 'hud-goods' }, [this.goodsToggle, this.goodsDeltaLayer]);
 
     const zone = (cls, children) => el('div', { className: `hud-zone ${cls}` }, children);
     this.element = el('div', { className: 'panel hud topbar ui-interactive' }, [
@@ -708,7 +643,7 @@ export class Hud {
         this.pausedBadge,
         this.muteButton,
       ]),
-      zone('hud-zone-res', [...resourceBoxes, this.goodsWrap, this.welfareRow, this.pulseWrap, this.renownBadge.element, this.populationWrap]),
+      zone('hud-zone-res', [this.goodsWrap, ...pinnedBoxes, ...treasuryBoxes, this.welfareRow, this.pulseWrap, this.renownBadge.element, this.populationWrap]),
       this.under,
     ]);
     // (30.3) üst çubuğun öteki ipuçları da özel ipucu bileşeniyle
@@ -805,26 +740,23 @@ export class Hud {
       this.lastTownName = game.state.townName;
       this.renderTitle(game.state);
       this.renderWelfare(game.state);
-      this.renderGoodsDetail(game.state);
+      this.renderResourceTips(game.state);
       // (30.6) üst çubuğun altındaki çipler (olaylar, izlenenler) bildirimlerle çakışmasın: bildirimler çiplerin altından başlar
       const root = this.element.closest('#ui-layer');
       if (root) root.style.setProperty('--ui-under-h', `${this.under.hidden || !this.under.offsetHeight ? 0 : this.under.offsetHeight + 8}px`);
     }
-    for (const key of RESOURCE_KEYS) {
-      const slot = this.resources[key];
+    for (const [key, slot] of Object.entries(this.resources)) {
       const treasury = Boolean(RESOURCES[key].treasury); // hazinenin (altın) depo sınırı yok
-      const compact = (RESOURCES[key].processed && !this.goodsExpanded) || treasury;
-      const limit = storageLimit(game.state, key); // (24. aşama) tarımsal kaynaklarda Ürün Silosu dahil
-      const text = compact ? String(game.state.resources[key]) : `${game.state.resources[key]}/${limit}`;
+      const have = game.state.resources[key] ?? 0;
+      const text = String(have); // (35.0) üst çubukta yalnız miktar; depo sınırı Mallar penceresinde
       if (text !== slot.last) {
         slot.last = text;
         slot.amount.textContent = text;
-        slot.box.classList.toggle('is-full', !treasury && game.state.resources[key] >= limit);
-        slot.box.classList.toggle('is-empty', game.state.resources[key] === 0);
+        slot.box.classList.toggle('is-full', !treasury && have >= storageLimit(game.state, key)); // (24. aşama) tarımsal kaynaklarda Ürün Silosu dahil
+        slot.box.classList.toggle('is-empty', have === 0);
       }
     }
     this.renderWatch(game.state);
-    this.renderGoodsSummary(game.state);
   }
 
   /** (30.2) Yakından izlenen sakinlerin küçük portreleri: ruh hali işareti, ipucunda etkinlik; tıklayınca seçer. */
@@ -847,13 +779,6 @@ export class Hud {
         return b;
       })
     );
-  }
-
-  /** "Mallar" düğmesinin yanında işlenmiş malların toplamı (açılır liste kapalıyken bir bakışta). */
-  renderGoodsSummary(state) {
-    const total = GOODS_KEYS.filter((k) => !RESOURCES[k].treasury).reduce((a, k) => a + (state.resources[k] ?? 0), 0);
-    const text = String(total);
-    if (this.goodsSummary.textContent !== text) this.goodsSummary.textContent = text;
   }
 
   renderTime(time) {

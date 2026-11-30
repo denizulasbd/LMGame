@@ -1746,14 +1746,15 @@ const PAGE_HELPERS = () => {
       town: hud.querySelector('.hud-town-name')?.textContent,
       speeds: [...hud.querySelectorAll('.hud-speed button[data-speed]')].map((x) => x.textContent.trim()),
       pause: Boolean(hud.querySelector('.hud-speed button:not([data-speed])')),
-      resources: hud.querySelectorAll('.hud-zone-res .resource:not(.is-goods)').length,
+      resources: hud.querySelectorAll('.hud-zone-res .resource').length,
+      goods: Boolean(hud.querySelector('.hud-zone-res .goods-toggle')), // (35.0) tek Mallar düğmesi
       welfare: Boolean(hud.querySelector('.hud-welfare')),
       mute: Boolean(hud.querySelector('.hud-mute')),
     };
   });
   pass(
-    'üst çubuk tek satır: kasaba adı, zaman ve hız, kaynaklar ve refah',
-    bar.h <= 52 && bar.zones.every(Boolean) && bar.town && bar.speeds.join() === '1x,2x,4x' && bar.pause && bar.resources >= 4 && bar.welfare && bar.mute,
+    'üst çubuk tek satır: kasaba adı, zaman ve hız, Mallar düğmesi, yiyecek ve altın, refah',
+    bar.h <= 52 && bar.zones.every(Boolean) && bar.town && bar.speeds.join() === '1x,2x,4x' && bar.pause && bar.resources >= 2 && bar.goods && bar.welfare && bar.mute,
     JSON.stringify(bar)
   );
   await page.click('.hud-speed [data-speed="2"]');

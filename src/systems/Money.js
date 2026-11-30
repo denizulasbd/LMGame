@@ -87,6 +87,18 @@ export function producerTypes(resource) {
 }
 
 /**
+ * (35.0) Bir yapının kurulabilirlik durumu: { status: 'open' | 'locked' | 'needs', tail, canBuild }.
+ * locked: kasaba seviyesi yetmiyor ("Köy seviyesinde açılır"); needs: önce başka yapı gerekir; open: şimdi kurulabilir.
+ */
+export function buildingStatus(state, type) {
+  const def = BUILDINGS[type];
+  const locked = Boolean(def.requiresTier && tierOf(state) < def.requiresTier);
+  const unmet = !locked && Boolean(def.requiresBuilding && !state.buildings.some((b) => b.type === def.requiresBuilding.type && b.functional));
+  const tail = locked ? `${tierName(def.requiresTier)} seviyesinde açılır` : unmet ? `önce ${BUILDINGS[def.requiresBuilding.type].name} gerekir` : 'şimdi kurulabilir';
+  return { status: locked ? 'locked' : unmet ? 'needs' : 'open', tail, canBuild: !locked && !unmet };
+}
+
+/**
  * Mallar listesi satırı: üreten yapı yokken "Yün · Koyun Ağılı üretir (Köy seviyesinde açılır)".
  * { text, type, open } — type: tıklayınca inşa menüsünde seçilecek yapı (kilitliyse null).
  */
@@ -96,14 +108,11 @@ export function goodsHint(state, resource) {
   if (!types.length) return { text: `${name} · üreten yapı yok`, detail: 'üreten yapı yok', type: null, open: false };
   const type = types[0];
   const def = BUILDINGS[type];
-  const tier = tierOf(state);
   const crop = (def.crops ?? []).find((c) => CROPS[c]?.resource === resource);
   const label = crop && def.production?.resource !== resource ? `${def.name} (ekim tercihi: ${CROPS[crop].shortName})` : def.name;
-  const locked = def.requiresTier && tier < def.requiresTier;
-  const unmet = !locked && def.requiresBuilding && !state.buildings.some((b) => b.type === def.requiresBuilding.type && b.functional);
-  const tail = locked ? `${tierName(def.requiresTier)} seviyesinde açılır` : unmet ? `önce ${BUILDINGS[def.requiresBuilding.type].name} gerekir` : 'şimdi kurulabilir';
-  const detail = `${label} üretir (${tail})`;
-  return { text: `${name} · ${detail}`, detail, type: locked || unmet ? null : type, open: !locked };
+  const access = buildingStatus(state, type);
+  const detail = `${label} üretir (${access.tail})`;
+  return { text: `${name} · ${detail}`, detail, type: access.canBuild ? type : null, open: access.status !== 'locked' };
 }
 
 /** Hazine ya da taş "kuruduğunda" önerilecek en kolay altın yolu (rehber kartı). */

@@ -39,7 +39,7 @@ await wait(400);
 await shot('01-altin-ipucu');
 await page.mouse.move(640, 500);
 
-// 2. Mallar listesi: hangi yapı üretir, hangi seviyede açılır; açık olana tıklanır
+// 2. Mallar penceresi (35.0): hangi yapı üretir, hangi seviyede açılır; açık olana tıklanır
 await page.evaluate(() => { game.state.buildings = game.state.buildings.filter((b) => !['mill', 'sheepFarm', 'ironMine'].includes(b.type)); game.state.town.tier = 1; });
 await wait(700);
 await page.click('.goods-toggle');

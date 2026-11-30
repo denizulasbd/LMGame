@@ -26,6 +26,7 @@ export const CONTROLS = [
   [['O'], 'Kasaba Hedefleri'],
   [['J'], 'Kasaba Günlüğü'],
   [['I'], 'Kasaba Arşivi'],
+  [['E'], 'Mallar penceresi (bütün mallar, kategorilere göre)'], // (35.0)
   [['F'], 'fotoğraf modu'],
   [['W', 'A', 'S', 'D'], 'kamerayı kaydır'],
   [['Home'], 'kasabaya dön (kamerayı meydana getir)'],
