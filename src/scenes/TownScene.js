@@ -91,6 +91,7 @@ import { CrownSystem } from '../systems/CrownSystem.js';
 import { DesertionSystem } from '../systems/DesertionSystem.js';
 import { CrisisSystem } from '../systems/CrisisSystem.js';
 import { GranarySystem } from '../systems/GranarySystem.js';
+import { DietSystem } from '../systems/DietSystem.js';
 import { RefinerySystem } from '../systems/RefinerySystem.js';
 import { TradePostSystem } from '../systems/TradePostSystem.js';
 import { getFestivalDecorSprite } from '../art/sprites/index.js';
@@ -267,6 +268,8 @@ export class TownScene extends Scene {
     this.crisis = new CrisisSystem(this.game, this.world, { economy: this.economy, trust: this.trust, construction: this.construction, social: this.social }, new Random(life + 26), { attract: this.attract });
     // (24. aşama) Tarımsal çeşitlilik: bahçenin ekim tercihi, Ürün Silosu ve silosuz kasabada mahsul bozulması (rastgelelik yok)
     this.granary = new GranarySystem(this.game, this.world, { economy: this.economy });
+    // (35.1) Kasaba Sofrası: sakinlerin sofra hafızası ve kasabanın günlük sofra kaydı (rastgelelik yok)
+    this.diet = new DietSystem(this.game, this.world);
     // (24.2) Katma değerli üretim: handa fıçı şerbeti, Şerbet Testisi (tezgâh ve mahzen işleme yapısıdır; rastgelelik yok)
     this.refinery = new RefinerySystem(this.game, this.world, { economy: this.economy });
     // (24.3) Dış ticaret: Ticaret İskelesi / Kervan Konağı, ihracat sözleşmeleri, pazar doygunluğu, ithalat (rastgelelik yok)
@@ -440,6 +443,7 @@ export class TownScene extends Scene {
       this.desertion,
       this.crisis,
       this.granary,
+      this.diet,
       this.refinery,
       this.tradePost,
       this.lifeStages,

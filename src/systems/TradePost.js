@@ -1,7 +1,9 @@
 // (24.3) Dış ticaretin saf hesapları (durum değiştirmez). Sayılar data/tradePost.js'te.
 //   emptyTradePost() / restoreTradePost(data) : kayıttaki dış ticaret durumu
 //   nextArrival(total, days)  : total dakikasından en az days gün sonraki varış saati (oyun dakikası)
-//   contractsFor(visit)       : o ziyaretin üç ihracat talebi (Kumaş, Fıçı Şerbeti + sırayla Ekmek / Erzak / Yün)
+//   contractsFor(visit, state): o ziyaretin üç ihracat talebi (Kumaş, Fıçı Şerbeti + sırayla Ekmek / Erzak / Yün); (35.1) state
+//                               verilirse ve kasaba yöresel bir mal ürettiyse sona sırayla bir "Yöresel Talep"
+//   regionalKeys(state)       : (35.1) kasabanın en az bir kez ürettiği yöresel (regional: true) mallar, CONTRACTS sırasıyla
 //   priceMultiplier(state, r) : malın pazar çarpanı (doygunluk; 1 = tam fiyat)
 //   contractPrice(state, c)   : sözleşmenin şu anki altın karşılığı
 //   contractStatus(state, i)  : i. sözleşme tamamlanabilir mi { ok, reason, gold }
@@ -9,7 +11,7 @@
 //   shipDocked(state)         : gemi / kervan şu an kasabada mı
 import { RESOURCES } from '../data/resources.js';
 import { doctrineContractMultiplier } from './Doctrine.js';
-import { VISIT, CONTRACTS, FIXED_CONTRACTS, ROTATING_CONTRACTS, MARKET, IMPORTS } from '../data/tradePost.js';
+import { VISIT, CONTRACTS, FIXED_CONTRACTS, ROTATING_CONTRACTS, REGIONAL_CONTRACT, MARKET, IMPORTS } from '../data/tradePost.js';
 import { storageLimit } from './Granary.js';
 
 export function emptyTradePost() {
@@ -63,9 +65,17 @@ export function intervalFor(visit) {
   return list[visit % list.length];
 }
 
-/** Ziyaretin talepleri: Kumaş, Fıçı Şerbeti ve sırayla Ekmek / Erzak / Yün. */
-export function contractsFor(visit) {
+/** (35.1) Kasabanın en az bir kez ürettiği yöresel mallar (CONTRACTS sırasıyla). */
+export function regionalKeys(state) {
+  const goods = state?.stats?.goods ?? {};
+  return Object.keys(CONTRACTS).filter((k) => CONTRACTS[k].regional && (goods[k] ?? 0) > 0);
+}
+
+/** Ziyaretin talepleri: Kumaş, Fıçı Şerbeti ve sırayla Ekmek / Erzak / Yün; (35.1) varsa sırayla bir Yöresel Talep. */
+export function contractsFor(visit, state = null) {
   const kinds = [...FIXED_CONTRACTS, ROTATING_CONTRACTS[visit % ROTATING_CONTRACTS.length]];
+  const regional = state ? regionalKeys(state) : [];
+  for (let i = 0; i < Math.min(REGIONAL_CONTRACT.slots, regional.length); i++) kinds.push(regional[(visit + i) % regional.length]);
   return kinds.map((resource) => ({ resource, qty: CONTRACTS[resource].qty, gold: CONTRACTS[resource].gold, done: false }));
 }
 

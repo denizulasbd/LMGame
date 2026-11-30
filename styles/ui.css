@@ -5636,6 +5636,7 @@ kbd {
 .modal-window.goods-window { display: flex; flex-direction: column; width: min(920px, 94vw); height: min(620px, 100%); overflow: hidden; padding-bottom: 10px; }
 .goods-window .modal-header { flex: none; position: static; }
 .goods-treasury { font-size: 14px; font-weight: 600; color: var(--ui-highlight); white-space: nowrap; }
+.goods-diet { font-size: 13px; white-space: nowrap; margin-right: 10px; cursor: help; } /* (35.1) */
 .goods-filter { flex: none; display: flex; gap: 6px; margin-bottom: 8px; }
 .goods-filter-btn { font-size: 13px; padding: 1px 10px 2px; }
 .goods-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }

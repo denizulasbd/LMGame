@@ -28,6 +28,7 @@ import { emptyTax, emptyCrown, emptyExodus } from '../systems/Crown.js';
 import { TAX_RATES, DECREES, REPUTATION } from '../data/crown.js';
 import { emptyCrisis } from '../systems/Crisis.js';
 import { emptyGranary, restoreGranary } from '../systems/Granary.js';
+import { emptyDiet, restoreDiet } from '../systems/Diet.js';
 import { emptyLifeStages, restoreLifeStages } from '../systems/LifeStages.js';
 import { emptyApprenticeshipState, restoreApprenticeshipState } from '../systems/Apprenticeship.js';
 import { emptyTradePost, restoreTradePost } from '../systems/TradePost.js';
@@ -217,6 +218,7 @@ export class GameState {
     this.crisis = emptyCrisis();
     // (24. aşama) silosuz kasabada bozulan mahsul sayaçları, bozulma küsuratı ve ekim tercihi değişiklikleri (GranarySystem)
     this.granary = emptyGranary();
+    this.diet = emptyDiet(); // (35.1) Kasaba Sofrası: { day, today, yesterday } grup -> yenen öğün (DietSystem; eski kayıtta boş)
     // (24.3) dış ticaret: gemi / kervan takvimi, aktif sözleşmeler, pazar çarpanları, sayaçlar (TradePostSystem)
     this.tradePost = emptyTradePost();
     this.lifeStages = emptyLifeStages(); // (25.1) yaşam evresi sayaçları
@@ -318,6 +320,7 @@ export class GameState {
       exodus: this.exodus,
       crisis: this.crisis,
       granary: this.granary,
+      diet: this.diet,
       tradePost: this.tradePost,
       lifeStages: this.lifeStages,
       apprenticeship: this.apprenticeship,
@@ -455,6 +458,7 @@ export class GameState {
     next.crisis = restoreCrisis(data.crisis);
     // (24. aşama) eski kayıtlarda (sürüm 2-20) silo / bozulma durumu yok: boş başlar; bahçeler Buğday ekili açılır (Building)
     next.granary = restoreGranary(data.granary);
+    next.diet = restoreDiet(data.diet); // (35.1) eski kayıtta yok: boş başlar
     // (24.3) eski kayıtlarda (sürüm 2-22) dış ticaret yok: boş başlar (iskele kurulunca takvim kurulur)
     next.tradePost = restoreTradePost(data.tradePost);
     next.lifeStages = restoreLifeStages(data.lifeStages);

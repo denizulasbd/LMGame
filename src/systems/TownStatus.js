@@ -11,7 +11,8 @@ import { silkPrestige } from './Luxury.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { HAPPINESS_WEIGHTS, HAPPINESS_LEVELS, IMMIGRATION, TOWN_BUFFS, TOWN_TIERS, TITLE_WORDS, CIVIC_PROJECTS } from '../data/town.js';
 import { EXPEDITION } from '../data/dilemmas.js';
-import { RESOURCES, FOOD_KEYS } from '../data/resources.js';
+import { RESOURCES } from '../data/resources.js';
+import { foodKeys, dietVariety } from './Diet.js'; // (35.1) gıda sayılan mallar her çağrıda (çalışma anında eklenen gıda da)
 import { masterworkHappiness } from './Masterworks.js';
 import { clothWelfare } from './Refinery.js';
 import { aestheticWelfareMultiplier } from './Landscape.js';
@@ -175,10 +176,10 @@ export function immigrationBreakdown(state) {
 // Yiyecek değeri (10. aşama)
 // ---------------------------------------------------------------------------
 
-/** Kasabanın toplam yiyecek değeri: yiyecek + ekmek × 2,5 + dilimlenmiş ekmekten artan pay. */
+/** Kasabanın toplam yiyecek değeri: Σ gıda × foodValue (yiyecek + ekmek × 2,5 + ...) + dilimlenmiş ekmekten artan pay. */
 export function foodSupply(state) {
   let total = state.pantry?.credit ?? 0;
-  for (const key of FOOD_KEYS) total += (state.resources[key] ?? 0) * RESOURCES[key].foodValue;
+  for (const key of foodKeys()) total += (state.resources[key] ?? 0) * RESOURCES[key].foodValue;
   return total;
 }
 
@@ -208,7 +209,7 @@ export function isTownBuilding(building) {
   return Boolean(def.buildable) && def.category !== 'Süsleme';
 }
 
-/** Kasaba seviyesi ölçütleri: { population, buildings, upgraded, welfare, townHall } */
+/** Kasaba seviyesi ölçütleri: { population, buildings, upgraded, welfare, townHall, dietGroups } */
 export function townMetrics(state) {
   return {
     population: activePopulation(state),
@@ -216,6 +217,7 @@ export function townMetrics(state) {
     upgraded: state.buildings.filter((b) => b.functional && b.upgraded).length,
     welfare: state.town?.welfare ?? townHappiness(state),
     townHall: state.buildings.filter((b) => b.functional && BUILDINGS[b.type].civic).length,
+    dietGroups: dietVariety(state), // (35.1) dün yenen besin grubu sayısı (35.6'da seviye koşulu olacak)
   };
 }
 
@@ -225,6 +227,7 @@ const METRIC_LABELS = {
   upgraded: { name: 'Seviye 2 yapı', icon: 'star' },
   welfare: { name: 'Ortalama refah', icon: 'smile', percent: true },
   townHall: { name: 'Belediye Konağı', icon: 'tierTown' },
+  dietGroups: { name: 'Sofra çeşidi', icon: 'food' }, // (35.1)
 };
 
 /**

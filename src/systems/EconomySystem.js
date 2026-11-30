@@ -6,13 +6,15 @@
 //     (HUD +5 / -10 vurgularını bu olaydan çizer)
 //   - Depo dolunca ya da kasabanın yiyeceği (ekmek dahil) bitince bir kez bildirim gösterilir
 //   - Yiyecek değeri: ekmek 2,5 yiyecek sayılır. Öğünler consumeFood ile ödenir: önce kesilmiş ekmekten
-//     artan pay (state.pantry.credit), sonra ekmek, en son ham yiyecek; handaki aşçı ise önce ham yiyecek
-//     kullanır. Bir ekmek dilimlenince artan yiyecek değeri pay olarak saklanır, hiçbir şey kaybolmaz.
+//     artan pay (state.pantry.credit), sonra (35.1) sakinin en az yediği besin grubundan, grup içinde önce ekmek,
+//     sonra ham yiyecek (Diet.planMeal); handaki aşçı ise önce ham yiyecek kullanır.
+//     Bir ekmek dilimlenince artan yiyecek değeri pay olarak saklanır, hiçbir şey kaybolmaz.
 //   - Üretim yapıları produce() ile ekler: işlenmiş malların toplam üretimi state.stats.goods'a yazılır,
 //     kasabanın ilk yünü / demiri / ekmeği için 'goods:firstProduced' { resource, building } yayınlanır
 import { RESOURCES, BASE_STORAGE_CAPACITY, sourceHint } from '../data/resources.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { foodSupply } from './TownStatus.js';
+import { planMeal, foodGroupOf } from './Diet.js';
 import { civicStorageBonus } from './CivicSystem.js';
 import { storageLimit, isAgricultural } from './Granary.js';
 import { woodStoreCapacity } from './TownDecor.js';
@@ -106,7 +108,7 @@ export class EconomySystem {
         this.events.emit('resource:depleted', { resource });
       }
     }
-    if (cost.food || cost.bread) this.checkHunger();
+    if (Object.keys(cost).some((k) => RESOURCES[k]?.foodValue)) this.checkHunger(); // (35.1) her gıda
     return true;
   }
 
@@ -178,43 +180,25 @@ export class EconomySystem {
   }
 
   /**
-   * units yiyecek değerini öder. Öğünler önce ekmek yer (preferRaw: false); handaki aşçı önce ham yiyecek
-   * kullanır (preferRaw: true). Yetmiyorsa hiçbir şey harcamaz.
-   * Dönüş: { ok, bread } — bread: ödemenin bir kısmı ekmekten mi karşılandı
+   * units yiyecek değerini öder. (35.1) Öğünler en az yenen besin grubundan yer (history: sakinin son öğün grupları,
+   * Diet.planMeal); grup içinde önce yüksek değerli gıda (ekmek, sonra yiyecek). Handaki aşçı önce ham yiyecek kullanır
+   * (preferRaw: true). Yetmiyorsa hiçbir şey harcamaz.
+   * Dönüş: { ok, bread, groups, items } — bread: ödemenin bir kısmı ekmekten mi; groups: yenen besin grupları; items: harcanan mallar
    */
-  consumeFood(units, { preferRaw = false } = {}) {
-    if (!this.canFeed(units)) return { ok: false, bread: false };
+  consumeFood(units, { preferRaw = false, history = [] } = {}) {
+    if (!this.canFeed(units)) return { ok: false, bread: false, groups: [], items: {} };
     if (preferRaw && Number.isInteger(units) && this.amount('food') >= units) {
       this.spend({ food: units });
-      return { ok: true, bread: false };
+      return { ok: true, bread: false, groups: [foodGroupOf('food')], items: { food: units } };
     }
     const pantry = this.state.pantry;
-    const breadValue = RESOURCES.bread.foodValue;
-    let need = units;
-    let usedBread = false;
-    const takeCredit = () => {
-      const take = Math.min(pantry.credit, need);
-      pantry.credit -= take;
-      need -= take;
-    };
-    takeCredit();
-    while (need > EPSILON && this.amount('bread') > 0) {
-      this.spend({ bread: 1 });
-      pantry.credit += breadValue;
-      usedBread = true;
-      takeCredit();
-    }
-    if (need > EPSILON) {
-      // Kalan pay ham yiyecekten; tam birim harcanır, artanı pay olarak saklanır
-      const whole = Math.ceil(need - EPSILON);
-      this.spend({ food: whole });
-      pantry.credit += whole - need;
-      need = 0;
-    }
-    if (pantry.credit < EPSILON) pantry.credit = 0;
+    const plan = planMeal(this.state.resources, pantry.credit, units, history);
+    if (!plan.ok) return { ok: false, bread: false, groups: [], items: {} };
+    this.spend(plan.spend);
+    pantry.credit = plan.credit;
     this.eaten = (Number.isFinite(this.eaten) ? this.eaten : 0) + (Number.isFinite(units) ? units : 0); // (30.3) yenen yiyecek değeri (Halkın Nabzı: "≈ N gün yeter"; yalnızca sayaç, kaydedilmez)
     this.checkHunger();
-    return { ok: true, bread: usedBread };
+    return { ok: true, bread: plan.bread, groups: plan.groups, items: plan.spend };
   }
 
   /** Kasabanın yiyeceği (ekmek dahil) bitince bir kez uyarır. */

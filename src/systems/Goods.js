@@ -9,7 +9,9 @@
 //   goodsDetail(state, key)   : yukarıdakilerin hepsi + depo, bugünkü üretim, ısınma gideri
 //   pinnedGoods()             : üst çubukta ayrı duran mallar (GOODS_UI.pinned)
 // Yeni mal: yalnız data/resources.js'e girdi + category. Burada hiçbir mal adı sabit yazılmaz.
-import { RESOURCES, FOOD_KEYS } from '../data/resources.js';
+import { RESOURCES } from '../data/resources.js';
+import { foodKeys, foodGroupOf, dietSummary, dietVariety } from './Diet.js';
+import { FOOD_GROUPS, DIET_TEXT } from '../data/diet.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { CROPS } from '../data/crops.js';
 import { EQUIPMENT } from '../data/equipment.js';
@@ -144,7 +146,7 @@ function computeUses(key) {
         out.projects.push({ name, amount: level.cost[key], text: GOODS_TEXT.itemUse(name, level.cost[key]) });
       }
     });
-    if (def.provisions && FOOD_KEYS.includes(key)) out.projects.push({ name: def.name, amount: def.provisions, text: GOODS_TEXT.provisionsUse(def.name, def.provisions) });
+    if (def.provisions && foodKeys().includes(key)) out.projects.push({ name: def.name, amount: def.provisions, text: GOODS_TEXT.provisionsUse(def.name, def.provisions) });
   }
   for (const note of GOODS_NOTES[key] ?? []) out.notes.push({ name: note, amount: 0, text: note });
   return out;
@@ -166,7 +168,7 @@ export function goodsPrices(state, key) {
   return {
     harborBuilt: state.buildings.some((b) => b.type === 'harbor' && b.functional),
     export: exportValue !== undefined ? { value: exportValue } : null,
-    contract: contractDef ? { qty: contractDef.qty, gold: contractDef.gold, buyer: contractDef.buyer, title: contractDef.title, multiplier } : null,
+    contract: contractDef ? { qty: contractDef.qty, gold: contractDef.gold, buyer: contractDef.buyer, title: contractDef.title, multiplier, regional: Boolean(contractDef.regional), produced: (state.stats?.goods?.[key] ?? 0) > 0 } : null,
     merchantSell: offers('give').map((o) => ({ id: o.id, text: GOODS_TEXT.merchantSell(amountsText(o.give), amountsText(o.get ?? {}), tierNameOf(o.minTier)) })),
     merchantBuy: offers('get').map((o) => ({ id: o.id, text: GOODS_TEXT.merchantBuy(amountsText(o.give), amountsText(o.get), tierNameOf(o.minTier)) })),
     import: imp?.get?.[key] !== undefined ? { gold: imp.give.gold, qty: imp.get[key], text: GOODS_TEXT.importLine(amountsText(imp.give), amountsText(imp.get)) } : null,
@@ -194,6 +196,7 @@ export function goodsDetail(state, key) {
     amount: state.resources[key] ?? 0,
     limit: limitOf(state, key),
     foodValue: def.foodValue ?? null,
+    foodGroup: def.foodValue > 0 ? { key: foodGroupOf(key), name: FOOD_GROUPS[foodGroupOf(key)].name } : null, // (35.1)
     today,
     producing: count,
     heating: GOODS_LIVE[key] === 'heating' ? heatingCost(state) : null,
@@ -201,4 +204,14 @@ export function goodsDetail(state, key) {
     uses: goodsUses(key),
     prices: goodsPrices(state, key),
   };
+}
+
+/** (35.1) Pencere başlığındaki Sofra özeti: { text, tip } (dün yenen grup sayısı; ipucunda her grup bir satır). */
+export function goodsDiet(state) {
+  const lines = dietSummary(state).map((g) => {
+    if (g.yesterday > 0) return DIET_TEXT.groupEaten(g.name, g.yesterday);
+    if (!g.available) return DIET_TEXT.groupNoFood(g.name);
+    return g.inStock ? DIET_TEXT.groupInStock(g.name) : DIET_TEXT.groupNotStocked(g.name);
+  });
+  return { text: GOODS_TEXT.dietHeader(dietVariety(state)), tip: [...lines, DIET_TEXT.tipFooter].join('\n') };
 }

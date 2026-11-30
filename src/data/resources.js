@@ -6,6 +6,7 @@
 //                      "tükendi" yazılmaz (zanaatkâr son parçayı kullandıkça her seferinde yazmasın)
 //   foodValue        : 1 birimin yiyecek değeri. Ekmek 2,5'tir: öğünler ve göç koşulu ekmeği bu değerle sayar
 //                      (bkz. EconomySystem.consumeFood, TownStatus.foodSupply)
+//   foodGroup        : (35.1) besin grubu (data/diet.js -> FOOD_GROUPS)
 //   longName / hint  : HUD ipucu ve panellerdeki uzun ad / ne işe yaradığı
 //   Kumaş, Fıçı Şerbeti: (24.2) Dokuma Tezgâhı ve Şerbethane'nin işlediği katma değerli ürünler (data/refinery.js)
 //   Keten, Şerbetçiotu : (24. aşama) bahçenin ekim tercihiyle yetişen tarımsal hammaddeler (data/crops.js)
@@ -14,7 +15,7 @@
 export const RESOURCES = {
   wood: { name: 'Odun', icon: 'wood', category: 'basic', hint: 'İnşaat, ısınma ve zanaat malzemesi' },
   stone: { name: 'Taş', icon: 'stone', category: 'basic', hint: 'İnşaat ve yükseltme malzemesi' },
-  food: { name: 'Yiyecek', icon: 'food', category: 'food', foodValue: 1, hint: 'Öğünler, handaki sıcak yemek ve fırındaki ekmek' },
+  food: { name: 'Yiyecek', icon: 'food', category: 'food', foodValue: 1, foodGroup: 'grain', hint: 'Öğünler, handaki sıcak yemek ve fırındaki ekmek' },
   wool: {
     name: 'Yün',
     longName: 'Yün ve Kumaş',
@@ -38,6 +39,7 @@ export const RESOURCES = {
     category: 'food',
     processed: true,
     foodValue: 2.5,
+    foodGroup: 'grain',
     hint: 'Yel Değirmeni ve Fırın 1 yiyecekten 1 sıcak ekmek yapar: her ekmek 2,5 yiyecek değerindedir',
   },
   // (24. aşama) Sebze Bahçesi'nin ekim tercihiyle yetişen tarımsal hammaddeler (gıda değildir; Ürün Silosu'nda saklanır)
@@ -97,15 +99,17 @@ export const RESOURCE_KEYS = Object.keys(RESOURCES);
 // Temel kaynaklar ve işlenmiş mallar (HUD bunları iki satırda gösterir)
 export const BASE_RESOURCE_KEYS = RESOURCE_KEYS.filter((k) => !RESOURCES[k].processed);
 export const GOODS_KEYS = RESOURCE_KEYS.filter((k) => RESOURCES[k].processed);
-// Yiyecek yerine sayılan kaynaklar (yiyecek, ekmek)
+// Yiyecek yerine sayılan kaynaklar (yiyecek, ekmek). Modül yüklenirken hesaplanır: yeni kod systems/Diet.js -> foodKeys() kullanır
 export const FOOD_KEYS = RESOURCE_KEYS.filter((k) => RESOURCES[k].foodValue);
 
-export const STARTING_RESOURCES = { wood: 30, stone: 20, food: 25, wool: 0, iron: 0, bread: 0, flax: 0, hops: 0, cloth: 0, sherbet: 0, gears: 0, gold: 0 };
+// Yeni oyunun başlangıç stoğu: yazılmayan her mal 0 başlar (yeni eklenen mal da)
+const START = { wood: 30, stone: 20, food: 25 };
+export const STARTING_RESOURCES = Object.fromEntries(RESOURCE_KEYS.map((k) => [k, START[k] ?? 0]));
 
 // Depo binası olmadan her kaynaktan saklanabilecek miktar (her Kiler buna eklenir)
 export const BASE_STORAGE_CAPACITY = 100;
 
-// Kilerden / evden yenen bir öğünün maliyeti (yiyecek değeri; ekmek varsa önce ekmek yenir)
+// Kilerden / evden yenen bir öğünün maliyeti (yiyecek değeri; en az yenen besin grubundan, grup içinde önce ekmek yenir)
 export const MEAL_FOOD_COST = 3;
 
 /** "Odun 25, Taş 10" gibi okunabilir maliyet metni. */
