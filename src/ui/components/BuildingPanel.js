@@ -182,6 +182,7 @@ export class BuildingPanel {
       ]),
       this.description,
       this.progress,
+      this.moveBox, // (34.4) Taşı: panelin üstünde, uzun panellerde kaydırmadan görünsün
       this.people,
       this.cropBox,
       this.crafting,
@@ -208,7 +209,6 @@ export class BuildingPanel {
       this.lines,
       this.upgrade,
       this.tradeButton,
-      this.moveBox,
       this.demolishButton,
     ]);
 

@@ -330,6 +330,32 @@ const out = await page.evaluate(async () => {
     }
   } else check('liman: bu haritada liman kurulamadı (kıyı yok), atlandı', true);
 
+  // --- 9. ARAÇ: Taşı düğmesi olayı -> inşa önizlemesinin aynısı, yarım bedel; Esc vazgeçer; tıklayınca şantiye
+  {
+    const sc4 = game.scenes.current;
+    const tools = sc4.tools;
+    sim.give({ wood: 60, stone: 30 });
+    const home = game.state.buildings.find((b) => b.type === 'cabin' && b.functional && !b.move && !b.starter);
+    game.events.emit('ui:startMove', { id: home.id });
+    check('araç: Taşı -> inşa aracı taşıma modunda, tür aynı', tools.tool === 'build' && tools.moving === home && tools.buildType === 'cabin');
+    const tgt = findTarget(home);
+    tools.hovered = { tileX: tgt.x + 0, tileY: tgt.y + 0 };
+    tools.update(tools.hovered, sc4.toolView);
+    check('araç: önizleme taşıma bedelini (yarım) yazar', tools.preview.ok && tools.preview.text.includes(M.moveCostText('cabin').split(' + ')[0]) && tools.preview.text.includes('taşı'), tools.preview.text);
+    game.events.emit('ui:setTool', { tool: 'select' });
+    check('araç: seçime dönünce taşıma modu kapanır', tools.moving === null && tools.tool === 'select');
+    game.events.emit('ui:startMove', { id: game.state.buildings.find((b) => b.type === 'fountain').id });
+    check('araç: taşınamaz yapıda mod açılmaz', tools.tool === 'select');
+    const w9 = game.state.resources.wood;
+    game.events.emit('ui:startMove', { id: home.id });
+    const anchor = sc4.construction.anchorFor('cabin', tgt.x, tgt.y);
+    tools.beginStroke({ tileX: tgt.x, tileY: tgt.y });
+    const placed = game.state.buildings.find((b) => b.moveFor === home.id);
+    check('araç: tıklayınca şantiye kurulur, araç seçime döner, bedel yarım', Boolean(placed) && tools.tool === 'select' && game.state.resources.wood < w9, `${anchor.x},${anchor.y}`);
+    game.events.emit('ui:cancelMove', { id: home.id });
+    check('araç: panelden "Taşımayı İptal Et" şantiyeyi kaldırır', !game.state.buildings.some((b) => b.moveFor === home.id) && home.move === null);
+  }
+
   return out;
 });
 results.push(...out);

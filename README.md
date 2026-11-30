@@ -98,6 +98,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | `B` / dock'ta **İnşa Et** | İnşa et aracı (dock'un üstünde açılan listeden yapı seç, haritada tıkla; yolu sürükleyerek döşe; düğmeye yeniden basmak aracı bırakır) |
 | `H` / dock'ta **Topla** | Kaynak topla aracı (ağaç, kaya, çalı üzerinde sürükle; emirliden başlarsan kaldırır) |
 | `X` / dock'ta **Yık** | Yık / iptal aracı (yapı, şantiye, yol, toplama emri) |
+| Yapı panelinde **Taşı** (34.4) | Yapıyı başka yere taşı: bedel kuruluş maliyetinin yarısı (peşin), süre inşanın yarısı; yer seçimi inşa önizlemesiyle aynı (eski yer mavi, yapı kendi yerine çakışsa da kaydırılabilir). Eski yapı bu sırada çalışır; **Taşımayı İptal Et** bedeli iade eder. Ulu Saat Kulesi, kadim harabeler, meydan havuzu ve bankları, hasarlı / yanan / yükseltilen / inşaatı süren yapılar taşınamaz (düğme pasif, neden yazılı) |
 | Sağ üstteki **Kasaba Sakinleri** çekmecesinde bir isim | Sakini seç ve kamerayı ona kaydır; bilgi kartı sağ altta açılır |
 | Çekmecenin başlığındaki ▸ / kapalıyken kenardaki sekme | Sakinler listesini sağa doğru kapat / sağdan kayarak aç (seçim hatırlanır) |
 | `Esc` / pencerenin ya da kartın ✕ düğmesi | Önce açık pencereyi, sonra aracı, sonra seçimi bırak |
@@ -114,6 +115,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Üst çubukta mevsim çipi ("Sonbahar 2/4") | Hangi mevsimde ve kaçıncı gününde olduğun; üzerine gelince yıl |
 | Ayarlar: **Kaydet** / **Yükle** / **Yeni Harita** | Oyunu kaydet, son kayda dön, rastgele yeni haritayla baştan başla (onay ister) |
 | WASD / ok tuşları | Kamerayı kaydır (takibi bırakır) |
+| `Home` (34.4) | Kasabaya dön: kamera meydana gelir (takip bırakılır); kamera bozulursa kendiliğinden de meydana döner |
 | Sağ (veya orta) tık + sürükle | Haritayı sürükle |
 | Fare tekerleği, `+` / `-` | Yakınlaştır / uzaklaştır (2x – 6x) |
 | Boşluk | Zamanı durdur / devam ettir |
