@@ -155,20 +155,21 @@ export class Flock {
   /** Yavru annesinin yanında koşturur; gece annesinin dibinde yatar (ya da onunla kümese girer). */
   stepYoung(young, mother, dt, night) {
     young.anim += dt;
+    if (night && mother.state === 'inside') {
+      // Kümese annesiyle girer: doğrudan kapıya yürür
+      young.tx = mother.x;
+      young.ty = mother.y;
+      if (young.state !== 'inside') young.state = this.moveToward(young, dt, this.species.youngSpeed, 1) ? 'inside' : 'walk';
+      return;
+    }
     const { x: sideX, y: backY } = this.species.youngOffset;
     const side = mother.facing === 'left' ? sideX : -sideX;
     young.tx = mother.x + side;
     young.ty = mother.y + backY;
     const arrived = this.moveToward(young, dt, this.species.youngSpeed, 2);
-    const resting = mother.state === 'sleep' || mother.state === 'inside';
-    if (night && resting) {
-      if (mother.state === 'inside') {
-        // Kümese annesiyle girer
-        young.tx = mother.x;
-        young.ty = mother.y;
-        young.state = this.moveToward(young, dt, this.species.youngSpeed, 1) ? 'inside' : 'walk';
-      } else young.state = arrived ? 'sleep' : 'walk';
-    } else if (!arrived) young.state = 'walk';
+    const resting = mother.state === 'sleep';
+    if (night && resting) young.state = arrived ? 'sleep' : 'walk';
+    else if (!arrived) young.state = 'walk';
     else if (young.state === 'walk' || young.state === 'sleep' || young.state === 'inside') {
       young.state = mother.state === 'graze' ? 'graze' : 'idle';
       young.facing = mother.facing;
