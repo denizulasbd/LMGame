@@ -2,6 +2,16 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 35.1 — Kasaba Sofrası altyapısı (kayıt sürümü 42 kalır; isteğe bağlı `c.diet`, `state.diet`)
+- Besin grupları (`data/diet.js`: Tahıl, Süt Ürünleri, Et ve Yumurta, Meyve ve Sebze); gıdaya `foodGroup` (yiyecek ve ekmek Tahıl). Yeni mal ya da yapı yok.
+- Öğün ödemesi (`EconomySystem.consumeFood` → saf `Diet.planMeal`) `foodValue` taşıyan HER malı yer: sakinin son öğünlerinde en az yenen grup önce, grup içinde yüksek değerli gıda önce (bugün: önce ekmek). Handaki aşçının yolu değişmedi. `foodSupply` her çağrıda `foodKeys()` kullanır; `STARTING_RESOURCES` türetildi (yeni mal 0 başlar).
+- Sakin sofra hafızası `c.diet` (son 6 grup) ve kasabanın günlük kaydı `state.diet` (`DietSystem`, `meal:eaten` / `time:newDay`). Son 3 öğünde 3 farklı grup yiyene **Zengin Sofra** keyfi; Kuru Tayın yalnız ekmeksiz ve yalnız tahıllı öğünde (bugünkü koşullar aynı).
+- Seviye ölçütü `dietGroups` ("Sofra çeşidi", dün yenen grup sayısı) hazır; hiçbir seviyeye koşul olarak EKLENMEDİ (35.6).
+- Mallar penceresi: başlıkta "Sofra: dün N çeşit" (ipucunda gruplar), gıda ayrıntısında "Besin grubu". Ziyafet (`Feast.js`) şimdilik yalnız yiyecek / ekmek kullanır (35.6).
+- Yöresel Talep altyapısı: `CONTRACTS` girdisine isteğe bağlı `regional: true`; kasaba o malı ürettiyse gemi / kervan sırayla 4. talep getirir (`TradePost.regionalKeys`, `contractsFor(visit, state)`). Bugün böyle mal yok: gemiler eskisi gibi 3 talep. `monitor.mjs` 4. talebi yalnız yöresel malda kabul eder.
+- Eşdeğerlik: `tests/35.1-diet.mjs` eski öğün algoritmasını 1536 durumda gerçek `consumeFood` ile karşılaştırır (birebir aynı); otopilot 42 × 15 gün özeti main ile aynı. Moodlet sayısı 34 oldu: altı eski testin sayım kontrolü 33 → 34 güncellendi (gevşetme değil).
+- Kapı (`gate --quick`) yeşil, 163 sn; compat örneği 654/654; `cycles` temiz. Test: `tests/35.1-diet.mjs` (24).
+
 ## Aşama 35.0 — Mallar penceresi (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
 - Üst çubuktaki Odun / Taş kutuları ve "Mallar ▾" açılır listesi kalktı: yerine tek **Mallar** düğmesi (kısayol `E`; `ui:toggleGoods` / `ui:openGoods`). Yiyecek (`GOODS_UI.pinned`) ve Altın üst çubukta ayrı kalır; yiyecek kutusu yalnız miktar gösterir, tıklayınca pencere yiyecek seçili açılır. Aynı ipucu, `is-famine` / `is-scarce` ve "≈ N gün" rozeti. Sabitlenmemiş malın +N / −N vurgusu "+3 Yün" biçiminde Mallar düğmesinin yanında çıkar.
 - Pencere (`ui/components/GoodsPanel.js`, ModalHost; oyun durmaz): solda kategori başlıkları altında kart ızgarası (simge, ad, miktar / sınır, çubuk; üreticisi kilitli mal soluk "Kilitli"), sağda ayrıntı: depo, nereden gelir (+ **İnşa et**), nerede kullanılır, satış ve takas; odunda kışın ısınma gideri. Süzgeç Tümü / Elde olanlar; seçim ve süzgeç yalnız `localStorage`. Altın mal sayılmaz, başlıkta "Hazine: N altın". 700 px altında tek sütun.

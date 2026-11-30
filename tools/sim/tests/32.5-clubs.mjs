@@ -80,9 +80,9 @@ const historyRun = async (enginesOff) => {
     const rngStates = () => Object.entries(sc).filter(([, v]) => v && typeof v === 'object' && (v.rng instanceof Random || v.dice instanceof Random)).map(([k, v]) => `${k}:${(v.rng ?? v.dice).state}`).join(',') + `|beh:${sc.behavior.brain.rng.state}`;
 
     // ---- 1. veri ve kilit
-    c('veri: kapasite 6, eşik 3, en az 3 üye, Kasaba (3), Sosyal, altınsız, tek, menüde; kart tablosu 8, kayıt 42, moodlet 33',
+    c('veri: kapasite 6, eşik 3, en az 3 üye, Kasaba (3), Sosyal, altınsız, tek, menüde; kart tablosu 8, kayıt 42, moodlet 34 (35.1)',
       CD.CLUB.capacity === 6 && CD.CLUB.threshold === 3 && CD.CLUB.minSession === 3 && CD.CLUB_KEYS.every((k) => B.BUILDINGS[k].requiresTier === 3 && B.BUILDINGS[k].category === 'Sosyal' && !B.BUILDINGS[k].cost.gold && B.BUILDINGS[k].unique && !B.BUILDINGS[k].workers && B.BUILD_MENU.includes(k)) &&
-      SD.STORY_TABLE_VERSION === 8 && CONFIG.SAVE_VERSION === 42 && Object.keys(MD.MOODLETS).length === 33 && IT.ITEMS.handkerchief && !IT.ITEMS.handkerchief.value);
+      SD.STORY_TABLE_VERSION === 8 && CONFIG.SAVE_VERSION === 42 && Object.keys(MD.MOODLETS).length === 34 && IT.ITEMS.handkerchief && !IT.ITEMS.handkerchief.value);
     st.town.tier = 2;
     const locked = sc.construction.globalBlock('gardenClub');
     st.town.tier = 3;
