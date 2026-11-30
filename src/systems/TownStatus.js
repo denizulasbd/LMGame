@@ -11,7 +11,8 @@ import { silkPrestige } from './Luxury.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { HAPPINESS_WEIGHTS, HAPPINESS_LEVELS, IMMIGRATION, TOWN_BUFFS, TOWN_TIERS, TITLE_WORDS, CIVIC_PROJECTS } from '../data/town.js';
 import { EXPEDITION } from '../data/dilemmas.js';
-import { RESOURCES, FOOD_KEYS } from '../data/resources.js';
+import { RESOURCES } from '../data/resources.js';
+import { foodKeys } from './Diet.js'; // (35.1) gıda sayılan mallar her çağrıda (çalışma anında eklenen gıda da)
 import { masterworkHappiness } from './Masterworks.js';
 import { clothWelfare } from './Refinery.js';
 import { aestheticWelfareMultiplier } from './Landscape.js';
@@ -175,10 +176,10 @@ export function immigrationBreakdown(state) {
 // Yiyecek değeri (10. aşama)
 // ---------------------------------------------------------------------------
 
-/** Kasabanın toplam yiyecek değeri: yiyecek + ekmek × 2,5 + dilimlenmiş ekmekten artan pay. */
+/** Kasabanın toplam yiyecek değeri: Σ gıda × foodValue (yiyecek + ekmek × 2,5 + ...) + dilimlenmiş ekmekten artan pay. */
 export function foodSupply(state) {
   let total = state.pantry?.credit ?? 0;
-  for (const key of FOOD_KEYS) total += (state.resources[key] ?? 0) * RESOURCES[key].foodValue;
+  for (const key of foodKeys()) total += (state.resources[key] ?? 0) * RESOURCES[key].foodValue;
   return total;
 }
 

@@ -9,7 +9,8 @@
 //   goodsDetail(state, key)   : yukarıdakilerin hepsi + depo, bugünkü üretim, ısınma gideri
 //   pinnedGoods()             : üst çubukta ayrı duran mallar (GOODS_UI.pinned)
 // Yeni mal: yalnız data/resources.js'e girdi + category. Burada hiçbir mal adı sabit yazılmaz.
-import { RESOURCES, FOOD_KEYS } from '../data/resources.js';
+import { RESOURCES } from '../data/resources.js';
+import { foodKeys } from './Diet.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { CROPS } from '../data/crops.js';
 import { EQUIPMENT } from '../data/equipment.js';
@@ -144,7 +145,7 @@ function computeUses(key) {
         out.projects.push({ name, amount: level.cost[key], text: GOODS_TEXT.itemUse(name, level.cost[key]) });
       }
     });
-    if (def.provisions && FOOD_KEYS.includes(key)) out.projects.push({ name: def.name, amount: def.provisions, text: GOODS_TEXT.provisionsUse(def.name, def.provisions) });
+    if (def.provisions && foodKeys().includes(key)) out.projects.push({ name: def.name, amount: def.provisions, text: GOODS_TEXT.provisionsUse(def.name, def.provisions) });
   }
   for (const note of GOODS_NOTES[key] ?? []) out.notes.push({ name: note, amount: 0, text: note });
   return out;
