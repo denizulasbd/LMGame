@@ -98,6 +98,7 @@ export class BehaviorSystem {
     this.crisis = services.crisis ?? null; // (23. aşama)
     this.apprenticeship = services.apprenticeship ?? null; // (25.2)
     this.university = services.university ?? null; // (32.4)
+    this.herds = services.herds ?? null; // (35.2) yem (HerdSystem)
     this.state = game.state;
     this.brain = new Brain(world, rng, services);
     this.unsubscribers = [
@@ -749,9 +750,10 @@ export class BehaviorSystem {
     if (!production) return false;
     // Verim (oduncu için çevredeki ağaç sayısı) StructureSystem'de hesaplanır; Bereket Boynuzu yiyeceği artırır
     building.productionBuffer += (production.perHour / 60) * amount * building.efficiency * relicProductionMultiplier(this.state, production.resource);
-    const whole = Math.floor(building.productionBuffer);
+    let whole = Math.floor(building.productionBuffer);
     if (whole > 0) {
       building.productionBuffer -= whole;
+      if (production.feed && this.herds) whole = this.herds.feed(building, whole); // (35.2) yem: beslenemeyen birim üretilmez
       building.producedToday += this.economy.produce(production.resource, whole, building);
     }
     // Yan ürün (ağılda süt-peynir, madende taş): aynı verimle, kendi küsuratıyla

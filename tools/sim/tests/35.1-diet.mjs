@@ -74,9 +74,11 @@ const out = await page.evaluate(async () => {
   check(`eski oyunla birebir aynı öğün (${cases} durum)`, !bad.length && cases === 1536, bad.slice(0, 3).join(' | '));
 
   // ---- 2. Başlangıç stoğu eskisiyle aynı
-  const OLD_START = { wood: 30, stone: 20, food: 25, wool: 0, iron: 0, bread: 0, flax: 0, hops: 0, cloth: 0, sherbet: 0, gears: 0, gold: 0 };
+  // (35.2) yumurta ve keçi sütü eklendi: eski anahtarlar aynı sırada ve değerde, yeniler 0 (altın en sonda)
+  const OLD_START = { wood: 30, stone: 20, food: 25, wool: 0, iron: 0, bread: 0, flax: 0, hops: 0, cloth: 0, sherbet: 0, gears: 0, egg: 0, goatMilk: 0, gold: 0 };
   check('STARTING_RESOURCES eski elle yazılmış listeyle aynı (anahtar, sıra, değer)', JSON.stringify(STARTING_RESOURCES) === JSON.stringify(OLD_START), JSON.stringify(STARTING_RESOURCES));
-  check('bugün gıdalar yalnız yiyecek ve ekmek, ikisi de Tahıl', JSON.stringify(Diet.foodKeys()) === '["food","bread"]' && Diet.foodGroupOf('food') === 'grain' && Diet.foodGroupOf('bread') === 'grain', Diet.foodKeys().join());
+  const FOODS_NOW = '["food","bread","egg","goatMilk"]'; // (35.2)
+  check('gıdalar: yiyecek ve ekmek Tahıl, yumurta Et ve Yumurta, keçi sütü Süt Ürünleri', JSON.stringify(Diet.foodKeys()) === FOODS_NOW && Diet.foodGroupOf('food') === 'grain' && Diet.foodGroupOf('bread') === 'grain' && Diet.foodGroupOf('egg') === 'protein' && Diet.foodGroupOf('goatMilk') === 'dairy', Diet.foodKeys().join());
 
   // ---- 3. Çalışma anında eklenen gıdalar
   RESOURCES.testCheese = { name: 'Test Peyniri', icon: 'food', foodValue: 2, foodGroup: 'dairy', category: 'food', processed: true };
@@ -174,7 +176,7 @@ const out = await page.evaluate(async () => {
   delete RESOURCES.testEgg;
   delete st.resources.testCheese;
   delete st.resources.testEgg;
-  check('temizlik: gıdalar yeniden yalnız yiyecek ve ekmek', JSON.stringify(Diet.foodKeys()) === '["food","bread"]' && !TP.regionalKeys(st).length);
+  check('temizlik: gıdalar yeniden eski listede', JSON.stringify(Diet.foodKeys()) === FOODS_NOW && !TP.regionalKeys(st).length);
 
   // ---- 11. 1 gün gerçek oyun: sakinler yer, kayıt sayar
   sim.give({ food: 200 });

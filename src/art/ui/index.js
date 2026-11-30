@@ -534,6 +534,30 @@ Object.assign(ICONS, {
     '..KKKKK..',
   ],
   // (24. aşama) Keten: mavi çiçekli, iple bağlanmış lif demeti
+  // (35.2) Yumurta: sepette bir beyaz, bir kahverengi yumurta
+  egg: [
+    '.........',
+    '..KK.KK..',
+    '.KuuKEEK.',
+    '.Ku6KEXK.',
+    'KXXXXXXXK',
+    'KwXwXwXwK',
+    '.KwXwXwK.',
+    '..KKKKK..',
+    '.........',
+  ],
+  // (35.2) Keçi Sütü: küçük süt güğümü, ağzında süt
+  goatMilk: [
+    '...KKK...',
+    '..KqqqK..',
+    '...KrK...',
+    '..KquqK..',
+    '.KqqqqrK.',
+    '.KRRRRRK.',
+    '.KqqqqrK.',
+    '.KqqqqrK.',
+    '..KKKKK..',
+  ],
   flax: [
     '.c.a.c...',
     'cacvcac..',
@@ -1400,6 +1424,8 @@ const CARRY_BUNDLES = {
   sherbet: ['..KKKK..', '.KXEXwK.', 'QQQQQQQQ', '.KXEXwK.', '..KKKK..'],
   flax: ['.c.a.c..', 'KvKvKvK.', 'KvXXXvK.', 'KvKvKvK.', '.KKKKK..'],
   hops: ['..KKKK..', '.KlFmFK.', 'KFmlFlFK', 'KfFlfFfK', '.KKKKKK.'],
+  egg: ['.KK.KK..', 'KuuKEEK.', 'KXXXXXXK', 'KwXwXwXK', '.KKKKKK.'], // (35.2)
+  goatMilk: ['..KKKK..', '.KquurK.', 'KRRRRRRK', 'KqqqqqrK', '.KKKKKK.'], // (35.2)
 };
 
 export function getCarrySprite(resource) {

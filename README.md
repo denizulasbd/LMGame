@@ -981,6 +981,8 @@ dosyalarındadır; mantık `EconomySystem`, `BehaviorSystem`, `CraftingSystem`, 
 | **Yün** (Yün ve Kumaş) | Koyun Ağılı | Kışlık palto (3 yün + 1 odun) ve sırt çantası (2 yün + 2 odun) |
 | **Demir** (Demir Cevheri) | Demir Madeni | Sağlam (çelik başlı) alet (2 demir + 2 odun), Belediye Konağı (8 demir) |
 | **Ekmek** (Un ve Ekmek) | Yel Değirmeni ve Fırın | Öğünlerde önce ekmek yenir: 1 ekmek **2,5 yiyecek** değerindedir |
+| **Yumurta** (35.2) | Tavuk Kümesi | Sofra (Et ve Yumurta, 1,5 yiyecek değeri) ya da satış (liman 2 altın, tüccar) |
+| **Keçi Sütü** (35.2) | Keçi Ağılı | Sofra (Süt Ürünleri, 1 yiyecek değeri) ya da satış (liman 2 altın) |
 
 - **HUD:** Odun / Taş / Yiyecek satırının altında **Mallar** satırı vardır. Özet görünümde yalnızca simge ve miktar,
   ▸ ile açılınca her malın depo doluluğu, kaç yapının ürettiği ve bugünkü üretimi görünür. Seçim tarayıcıda
@@ -997,6 +999,8 @@ dosyalarındadır; mantık `EconomySystem`, `BehaviorSystem`, `CraftingSystem`, 
 | Yapı | Boyut | Maliyet | Ne işe yarar? |
 |---|---|---|---|
 | Koyun Ağılı | 3x3 | Odun 30, Taş 8, Yiyecek 10 | 1 **çoban** kapının önünde değneğiyle durur. Kişi başı saatte **+2 yün** ve yan ürün olarak **+1 yiyecek** (süt-peynir). İlkbaharda kırkım bereketi **%125**, kışın koyunlar ahırda: **%60**. Bereketli toprakta **+%20**. |
+| Tavuk Kümesi (35.2) | 2x2 | Odun 20, Taş 4 | 1 bakıcı; saatte **+2 yumurta**. Yumurta başına kilerden **0,5 yiyecek** yem yer; yem yoksa ya da kiler kıtken (besin < nüfus × 4) yumurtlamaz. İlkbahar %120, kış %50. |
+| Keçi Ağılı (35.2) | 3x3 | Odun 30, Taş 15 | **Köy**'de açılır; yalnız kayalık yere (6 karo içinde en az 2 kaya / çakıl). 1 çoban; saatte **+2,5 keçi sütü**, yem istemez. Kış %80. |
 | Yel Değirmeni ve Fırın | 3x3 | Odun 40, Taş 35 | **Köy** seviyesinde açılır; önce bir Sebze Bahçesi gerekir. 1 **fırıncı** fırının ağzında çalışır: saatte **4 yiyecek → 4 ekmek** (10 yiyecek değeri). Kışın da çalışır. Kilerde yiyecek yoksa ya da ekmek deposu doluysa boşta kalır, panel nedenini yazar. |
 | Demir Madeni | 3x3 | Odun 40, Taş 20 | **Kayalık Tepe**'ye (ayak izinin en az 3 karosu) ya da kayaların yanına (6 karo içinde en az 3 kaya / çakıl) kurulur. 2 **madenci** tünelin iki yanında kazma sallar: kişi başı saatte **+1,5 demir** ve **+1 taş**. Kayalık tepede **+%20**. |
 | Belediye Konağı | 3x3 | Odun 60, Taş 80, Demir 8 | **Kasaba** seviyesinde açılır; kasabada yalnızca bir tane olur. Tüm iş ve inşaat verimi **+%15**, refaha kalıcı **+3**. Her sabah 07:00'de vergi ve erzak defterini tutar: temel kaynaklardan deposu en az %50 dolu olanın %15'ini (en çok 12) deposu %30'un altına düşene 1'e 1 aktarır; bildirim ve günlüğe yazılır. |

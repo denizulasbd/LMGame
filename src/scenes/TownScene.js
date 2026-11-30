@@ -91,6 +91,7 @@ import { CrownSystem } from '../systems/CrownSystem.js';
 import { DesertionSystem } from '../systems/DesertionSystem.js';
 import { CrisisSystem } from '../systems/CrisisSystem.js';
 import { GranarySystem } from '../systems/GranarySystem.js';
+import { HerdSystem } from '../systems/HerdSystem.js'; // (35.2)
 import { DietSystem } from '../systems/DietSystem.js';
 import { RefinerySystem } from '../systems/RefinerySystem.js';
 import { TradePostSystem } from '../systems/TradePostSystem.js';
@@ -268,6 +269,8 @@ export class TownScene extends Scene {
     this.crisis = new CrisisSystem(this.game, this.world, { economy: this.economy, trust: this.trust, construction: this.construction, social: this.social }, new Random(life + 26), { attract: this.attract });
     // (24. aşama) Tarımsal çeşitlilik: bahçenin ekim tercihi, Ürün Silosu ve silosuz kasabada mahsul bozulması (rastgelelik yok)
     this.granary = new GranarySystem(this.game, this.world, { economy: this.economy });
+    // (35.2) Yem: kümes gibi yem isteyen yapılar kilerden yer; kiler kıtken yiyecek yem verilmez (rastgelelik yok)
+    this.herds = new HerdSystem(this.game, this.world, { economy: this.economy });
     // (35.1) Kasaba Sofrası: sakinlerin sofra hafızası ve kasabanın günlük sofra kaydı (rastgelelik yok)
     this.diet = new DietSystem(this.game, this.world);
     // (24.2) Katma değerli üretim: handa fıçı şerbeti, Şerbet Testisi (tezgâh ve mahzen işleme yapısıdır; rastgelelik yok)
@@ -306,6 +309,7 @@ export class TownScene extends Scene {
       apprenticeship: this.apprenticeship,
       university: this.university,
       clubs: this.clubs, // (32.5)
+      herds: this.herds, // (35.2)
     });
     this.saves = new SaveSystem(this.game, {
       captureTerrain: () => diffTerrain(this.baseTerrain, this.map),

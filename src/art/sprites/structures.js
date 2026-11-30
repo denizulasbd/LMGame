@@ -23,6 +23,7 @@ import {
 } from './structuresTier2.js';
 import { getWorkshopSprite } from './structuresCraft.js';
 import { getSheepFarmSprite } from './structuresFarm.js';
+import { getHerdFullSprite } from './structuresHerds.js'; // (35.2)
 import { getMillSprite, getIronMineSprite } from './structuresIndustry.js';
 import { getTownHallSprite } from './structuresCivic.js';
 import { getHealerHutSprite } from './structuresHealth.js';
@@ -654,7 +655,7 @@ export function getConstructionSiteSprite(w, h, stage, type = null, orientation 
 // Kışın her yapı karla örtülür (çatılar beyazlar, tepelere kar yığılır); çalı ve bahçe kendi kış
 // çizimlerini kullanır (bahçenin Seviye 2'si Cam Sera ise kışın da yeşildir, yalnızca çatısı karlanır).
 // ---------------------------------------------------------------------------
-const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'sheepFarm', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden']);
+const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'sheepFarm', 'chickenCoop', 'goatPen', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden']);
 
 // Kışın karla örtülen çatı renkleri (açık / ana / koyu ton) ve çatının bittiği satır.
 // Kulübenin üç çatı tonu (kiremit, arduvaz, yosun) hepsi listede; ahırın yalnızca saçakları.
@@ -759,6 +760,9 @@ function getBaseStructureSprite(type, state) {
       return getLanternSprite(Boolean(state.lit ?? state.windowsLit));
     case 'sheepFarm':
       return getSheepFarmSprite(state.season ?? 'summer');
+    case 'chickenCoop': // (35.2)
+    case 'goatPen':
+      return getHerdFullSprite(type, state.season ?? 'summer');
     case 'mill':
       return getMillSprite(state.sailFrame ?? 1, Boolean(state.active), state.frame ?? 0, Boolean(state.windowsLit), state.season);
     case 'ironMine':

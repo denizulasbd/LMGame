@@ -54,7 +54,10 @@ import { engineOn } from '../systems/Engines.js';
 //                      madende taş)
 //   processing   : { perHour, input, output } işleme yapısı: çalışan saatte perHour kez stoktan input'u alıp
 //                  output'u üretir (değirmen: 1 yiyecek -> 1 ekmek). Malzeme yoksa ya da depo doluysa boşta kalır
-//   flock        : { sheep, lambSeasons } ağılda dolaşan koyun sayısı ve kuzuların görüldüğü mevsimler (görsel)
+//   production.feed : (35.2) { per, keys } her ürün birimi için kilerden per yem (keys sırasıyla) yenir; yem yoksa o birim
+//                  üretilmez. foodValue'su olan yem kiler kıtken verilmez (data/herds.js -> FEED; systems/HerdSystem.js)
+//   flock        : { species, count, youngSeasons } ağılda dolaşan hayvanın türü (data/herds.js -> HERD_SPECIES), sayısı ve
+//                  yavruların görüldüğü mevsimler (yalnız görsel; çizimi art/sprites/structuresHerds.js -> HERD_ART) (35.2)
 //   requires.biome : { tile, min } yakında yeterli nesne yoksa ayak izinde en az min karo bu biyomsa da olur
 //                  (demir madeni: kayalık tepe ya da kayaların yanı)
 //   requiresTier : kasaba bu seviyeye ulaşınca kilidi açılır (data/town.js -> TOWN_TIERS; değirmen Köy,
@@ -305,7 +308,53 @@ export const BUILDINGS = {
     workPoints: [{ x: 24, y: 52 }],
     workFacing: 'up',
     production: { resource: 'wool', perHour: 2, extra: { food: 1 }, seasonal: 'pasture' },
-    flock: { sheep: 4, lambSeasons: ['spring'] },
+    flock: { species: 'sheep', count: 4, youngSeasons: ['spring'] },
+  },
+  // --- 35.2: Tavuk Kümesi ve Keçi Ağılı (sürü: data/herds.js; yem: production.feed) ---
+  chickenCoop: {
+    name: 'Tavuk Kümesi',
+    size: { w: 2, h: 2 },
+    spots: 'front',
+    buildable: true,
+    demolishable: true,
+    category: 'Hayvancılık',
+    description:
+      'Küçük ahşap kümes ve çitle çevrili avlu. Tavuklar gagalar, civcivler peşlerinden koşar. Kilerden yem yer (yumurta başına 0,5 yiyecek); yem yoksa ya da kiler kıtken yumurtlamaz. Kışın az yumurtlar.',
+    cost: { wood: 20, stone: 4 },
+    buildWork: 110,
+    workers: 1,
+    workActivity: 'tendHens',
+    // Bakıcı avlunun kapısının önünde, tavuklara dönük durur
+    workPoints: [{ x: 16, y: 35 }],
+    workFacing: 'up',
+    production: { resource: 'egg', perHour: 2, seasonal: 'coop', feed: { per: 0.5, keys: ['food'] } },
+    flock: { species: 'chicken', count: 5, youngSeasons: ['spring'] },
+  },
+  goatPen: {
+    name: 'Keçi Ağılı',
+    size: { w: 3, h: 3 },
+    spots: 'front',
+    buildable: true,
+    demolishable: true,
+    category: 'Hayvancılık',
+    description:
+      'Kayalık yamaçta taş duvarlı ağıl. Keçiler kayalara tırmanır, kayalıkta otlar: yem istemez. Kışa dayanıklıdır ama az süt verir.',
+    cost: { wood: 30, stone: 15 },
+    buildWork: 170,
+    workers: 1,
+    workActivity: 'herdGoats',
+    workPoints: [{ x: 24, y: 52 }],
+    workFacing: 'up',
+    production: { resource: 'goatMilk', perHour: 2.5, seasonal: 'goats' },
+    flock: { species: 'goat', count: 4, youngSeasons: ['spring'] },
+    requiresTier: 2,
+    requires: {
+      nearObjects: ['rock', 'pebbles'],
+      radius: 6,
+      min: 2,
+      biome: { tile: 'rocky', min: 2 },
+      reason: 'Kayalık bir yere kurulmalı (6 karo içinde en az 2 kaya / çakıl)',
+    },
   },
   mill: {
     name: 'Yel Değirmeni ve Fırın',
@@ -1295,6 +1344,8 @@ export const BUILD_MENU = [
   'ironMine',
   'garden',
   'sheepFarm',
+  'chickenCoop',
+  'goatPen',
   'mill',
   'fishingPier',
   'storage',
