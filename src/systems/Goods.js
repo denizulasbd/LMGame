@@ -27,7 +27,8 @@ import { heatingPerDay } from './HeatingSystem.js';
 const tierNameOf = (tier) => (tier && tier > 1 ? TOWN_TIERS[Math.min(TOWN_TIERS.length, tier) - 1]?.name ?? '' : '');
 const nameOf = (key) => RESOURCES[key]?.name ?? key;
 const lower = (s) => s.toLocaleLowerCase('tr');
-const amountsText = (map) => Object.entries(map).map(([k, v]) => `${v} ${lower(nameOf(k))}`).join(' + ');
+// cap: dönüşüm satırlarında ad olduğu gibi ("2 Keten → 1 Kumaş"), takas satırlarında küçük harfle ("12 yiyecek → 6 yün")
+const amountsText = (map, cap = false) => Object.entries(map).map(([k, v]) => `${v} ${cap ? nameOf(k) : lower(nameOf(k))}`).join(' + ');
 
 export function goodsCategoryOf(key) {
   const category = RESOURCES[key]?.category;
@@ -101,7 +102,7 @@ export function goodsSources(state, key) {
     const access = buildingStatus(state, type);
     const crop = (def.crops ?? []).find((c) => CROPS[c]?.resource === key);
     const detail = crop && def.production?.resource !== key ? `ekim tercihi: ${CROPS[crop].shortName}` : '';
-    const input = def.processing?.output?.[key] !== undefined ? GOODS_TEXT.convert(amountsText(def.processing.input), amountsText(def.processing.output)) : '';
+    const input = def.processing?.output?.[key] !== undefined ? GOODS_TEXT.convert(amountsText(def.processing.input, true), amountsText(def.processing.output, true)) : '';
     const have = state.buildings.filter((b) => b.type === type && b.functional).length;
     return { type, name: def.name, detail, input, status: access.status, statusText: access.tail, canBuild: access.canBuild, have };
   });
@@ -120,7 +121,7 @@ function computeUses(key) {
   const out = { processing: [], items: [], buildings: [], research: [], projects: [], notes: [] };
   for (const def of Object.values(BUILDINGS)) {
     const need = def.processing?.input?.[key];
-    if (need !== undefined) out.processing.push({ name: def.name, amount: need, text: GOODS_TEXT.convert(amountsText(def.processing.input), amountsText(def.processing.output)) });
+    if (need !== undefined) out.processing.push({ name: def.name, amount: need, text: `${def.name}: ${GOODS_TEXT.convert(amountsText(def.processing.input, true), amountsText(def.processing.output, true))}` });
   }
   for (const def of Object.values(EQUIPMENT)) {
     const need = def.cost?.[key];

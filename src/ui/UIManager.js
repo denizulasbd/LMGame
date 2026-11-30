@@ -28,6 +28,7 @@ import { CelebrationModal } from './components/CelebrationModal.js';
 import { TitleMenu } from './components/TitleMenu.js';
 import { DilemmaModal } from './components/DilemmaModal.js';
 import { StatsPanel } from './components/StatsPanel.js';
+import { GoodsPanel } from './components/GoodsPanel.js'; // (35.0)
 import { SettingsPanel } from './components/SettingsPanel.js';
 import { CrisisModal } from './components/CrisisModal.js';
 import { MapTooltip } from './components/MapTooltip.js';
@@ -73,6 +74,7 @@ export class UIManager {
       new MilestonePanel(game),
       new TownJournal(game),
       new StatsPanel(game),
+      new GoodsPanel(game), // (35.0) Mallar penceresi (E)
       new SettingsPanel(game),
       new CaseModal(game), // (32.2) dava dosyası (oyunu durdurmaz)
       new RoyalLetter(game), // (32.3) Kraliyet Lütufnamesi (oyunu durdurmaz)

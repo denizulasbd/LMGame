@@ -112,7 +112,7 @@ const open = async (opts) => {
     sc.economy.add('gold', 55, 'export');
     const tip = Mo.goldTooltip(st, sc.economy.ledger).join('\n');
     game.render(0);
-    const goldBox = [...document.querySelectorAll('.hud .resource')].find((b) => b.querySelector('.resource-icon')?.src && b.title.includes('Altın kazanmanın yolları'));
+    const goldBox = [...document.querySelectorAll('.hud .resource[data-resource="gold"]')].find((b) => b.querySelector('.resource-icon')?.src && b.title.includes('Altın kazanmanın yolları'));
     const snap = JSON.stringify(sc.saves.snapshot());
     c('altın ipucu: son 3 gün gelir kalemleri (vergi 30, ihracat 55), yaklaşan Krallık Vergisi, her yolun açık / kilitli durumu; kayda girmez', /vergi 30/.test(tip) && /ihracat 55/.test(tip) && /Yaklaşan: Krallık Vergisi \d+ altın/.test(tip) && /✓ İç vergi/.test(tip) && /✗ Ticaret Limanı ihracatı: kilitli · Kasaba seviyesinde Büyük Ticaret Limanı açılır/.test(tip) && Boolean(goldBox) && !snap.includes('ledger'), tip.split('\n').slice(0, 4).join(' | '));
     st.town.tier = 3;
@@ -127,9 +127,13 @@ const open = async (opts) => {
     sim.give({ wool: 0, bread: 0 });
     await new Promise((r) => setTimeout(r, 650));
     game.render(0);
-    const rowOf = (name) => [...document.querySelectorAll('.hud-goods-menu .resource')].find((b) => b.querySelector('.resource-name')?.textContent === name);
     const bread1 = Mo.goodsHint(st, 'bread');
-    const breadRow = rowOf('Ekmek')?.textContent ?? '';
+    // (35.0) Mallar penceresi: ekmek kartı seçilince ayrıntıda üretici yapının kilidi yazar
+    document.querySelector('.goods-toggle').click();
+    game.render(0);
+    document.querySelector('.goods-card[data-resource="bread"]')?.click();
+    const breadRow = document.querySelector('.goods-detail')?.textContent ?? '';
+    document.querySelector('.goods-toggle').click();
     st.town.tier = 2;
     sim.place('garden');
     const bread2 = Mo.goodsHint(st, 'bread');
@@ -140,10 +144,12 @@ const open = async (opts) => {
     await new Promise((r) => setTimeout(r, 650));
     game.render(0);
     document.querySelector('.goods-toggle').click();
-    const row2 = [...document.querySelectorAll('.hud-goods-menu .resource')].find((b) => b.querySelector('.resource-name')?.textContent === 'Yün');
-    const linked = row2?.dataset.build;
-    row2?.click();
-    c('Mallar: yapı açıksa satıra tıklamak inşa menüsünde o yapıyı seçer', linked === 'sheepFarm' && sc.tools.tool === 'build' && sc.tools.buildType === 'sheepFarm', `${linked} ${sc.tools.tool} ${sc.tools.buildType}`);
+    game.render(0);
+    document.querySelector('.goods-card[data-resource="wool"]')?.click();
+    const buildBtn = document.querySelector('.goods-build[data-build="sheepFarm"]');
+    const linked = buildBtn?.dataset.build;
+    buildBtn?.click();
+    c('Mallar: yapı açıksa ayrıntıdaki "İnşa et" inşa menüsünde o yapıyı seçer ve pencereyi kapatır', linked === 'sheepFarm' && sc.tools.tool === 'build' && sc.tools.buildType === 'sheepFarm' && document.querySelector('.goods-window').hidden === true, `${linked} ${sc.tools.tool} ${sc.tools.buildType}`);
     sc.tools.setTool('select');
     st.town.tier = 1;
 
@@ -210,7 +216,7 @@ const open = async (opts) => {
     st.resources.food = 20;
     await new Promise((r) => setTimeout(r, 650));
     game.render(0);
-    const foodBox = [...document.querySelectorAll('.hud .resource')].find((b) => /^Yiyecek/.test(b.title));
+    const foodBox = [...document.querySelectorAll('.hud .resource[data-resource="food"]')].find((b) => /^Yiyecek/.test(b.title));
     c('yiyecek tahmini: tüketim kaydı yokken nüfus x günlük ihtiyaçtan "≈ N gün yeter" (ilk günden, ipucunda); kayıt yoksa ve nüfus bilinmiyorsa tahmin yok', Math.abs(days0 - 40 / (8 * CD.LEVY.everyDays * 0 + 8 * 3.5)) < 1e-9 * 1000 && days1 === Infinity && /≈ [\d,]+ gün yeter/.test(foodBox?.title ?? ''), `${days0} | ${(foodBox?.title ?? '').split('\n')[1]}`);
 
     // ---- 11. şalter kapalıyken: eski davranış (başlangıç yiyeceği, tahmin yok, yiyecek adımı yok)

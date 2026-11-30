@@ -2172,19 +2172,15 @@ button.relation-row:hover {
   box-shadow: inset 0 0 0 1px var(--ui-line), inset -1px -1px 0 1px #ffb84d;
 }
 
-/* ---------- İşlenmiş mallar satırı (HUD): özet / açık görünüm ---------- */
+/* ---------- Kaynak metni (HUD) ---------- */
 .resource-text {
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
 }
 
-.resource-name,
-.resource-detail {
-  display: none;
-}
-
 .hud-goods {
+  position: relative;
   flex-wrap: wrap;
   gap: 6px;
 }
@@ -2194,48 +2190,6 @@ button.relation-row:hover {
   padding: 0 5px;
   font-size: 12px;
   line-height: 18px;
-}
-
-.resource.is-goods {
-  font-size: 13px;
-  padding: 0 5px 0 2px;
-  border-width: 2px;
-  border-style: dashed;
-}
-
-.resource.is-goods .resource-icon {
-  width: 16px;
-  height: 16px;
-}
-
-.hud-goods.is-expanded {
-  align-items: stretch;
-}
-
-.hud-goods.is-expanded .resource.is-goods {
-  flex: 1 1 100%;
-  border-style: solid;
-  padding: 2px 6px 2px 3px;
-}
-
-.hud-goods.is-expanded .resource-text {
-  flex: 1;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  column-gap: 8px;
-}
-
-.hud-goods.is-expanded .resource-name {
-  display: inline;
-  min-width: 46px;
-}
-
-.hud-goods.is-expanded .resource-detail {
-  display: inline;
-  margin-left: auto;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--ui-wood-dark);
 }
 
 /* İnşa menüsü: kasaba seviyesiyle açılan yapı (kilitliyken seviye adı rozet olarak görünür) */
@@ -3196,67 +3150,6 @@ kbd {
 
 .hud-pop.is-full .hud-population {
   color: var(--ui-warn);
-}
-
-/* "Mallar" açılır listesi */
-.hud-goods {
-  position: relative;
-}
-
-.goods-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.goods-summary {
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.goods-caret {
-  font-size: 10px;
-  opacity: 0.7;
-}
-
-.hud-goods-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 210px;
-  padding: 6px;
-  background: var(--ui-paper-solid);
-  border: 2px solid var(--ui-line);
-  border-radius: var(--ui-radius);
-  box-shadow: inset 0 0 0 1px var(--ui-frame), 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-
-.hud.topbar .hud-goods-menu .resource {
-  height: auto;
-  padding: 4px 6px;
-}
-
-.hud.topbar .hud-goods-menu .resource-text {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 6px;
-  width: 100%;
-}
-
-.hud-goods-menu .resource-name {
-  display: inline;
-  font-weight: 600;
-}
-
-.hud-goods-menu .resource-detail {
-  display: block;
-  grid-column: 1 / -1;
-  font-size: 11px;
-  color: var(--ui-ink-soft);
 }
 
 /* Durum çipleri: üst çubuğun hemen altında */
@@ -5269,12 +5162,10 @@ kbd {
 }
 
 #ui-layer .resource-amount,
-#ui-layer .resource-detail,
 #ui-layer .hud-season,
 #ui-layer .hud-day,
 #ui-layer .hud-clock,
 #ui-layer .hud-speed .hud-btn,
-#ui-layer .goods-summary,
 #ui-layer .welfare-value,
 #ui-layer .hud-population,
 #ui-layer .dock-badge,
@@ -5492,8 +5383,6 @@ kbd {
 /* (30.6) Para ve Akış */
 .goal-blocker { display: block; margin-top: 3px; font-size: 12px; color: #8e3a2a; font-weight: bold; }
 .goal-blocker::before { content: '✗ '; }
-.hud-goods-menu .resource.is-linked { cursor: pointer; }
-.hud-goods-menu .resource.is-linked .resource-detail { text-decoration: underline dotted; }
 
 /* (Erişilebilirlik) Kaydırma okları: kayan panellerin solunda ▲ / ▼ (Ayarlar > Erişilebilirlik) */
 .scroll-arrows-layer {
@@ -5734,3 +5623,66 @@ kbd {
 .parcel-actions { display: flex; gap: 6px; margin-top: 2px; }
 .parcel-buy:disabled { opacity: 0.45; cursor: not-allowed; }
 .parcel-buy:not(:disabled) { border-color: var(--ui-highlight); }
+
+/* (35.0) Mallar penceresi */
+.goods-toggle { display: inline-flex; align-items: center; gap: 4px; }
+.goods-toggle.is-famine { border-color: var(--ui-bad); animation: famine-blink 0.9s steps(2, jump-none) infinite; }
+.goods-toggle:has(.resource-days:not([hidden])) { position: relative; }
+.goods-deltas { position: absolute; right: 100%; top: 0; display: flex; flex-direction: column; align-items: flex-end; margin-right: 6px; pointer-events: none; white-space: nowrap; }
+.goods-deltas .resource-delta { position: static; }
+.hud-zone-res .resource.is-pinned { cursor: pointer; }
+.hud-zone-res .resource.is-pinned:hover { filter: brightness(1.12); }
+
+.modal-window.goods-window { display: flex; flex-direction: column; width: min(920px, 94vw); height: min(620px, 100%); overflow: hidden; padding-bottom: 10px; }
+.goods-window .modal-header { flex: none; position: static; }
+.goods-treasury { font-size: 14px; font-weight: 600; color: var(--ui-highlight); white-space: nowrap; }
+.goods-filter { flex: none; display: flex; gap: 6px; margin-bottom: 8px; }
+.goods-filter-btn { font-size: 13px; padding: 1px 10px 2px; }
+.goods-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
+.goods-list, .goods-detail { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.goods-detail { padding: 8px 10px; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: inset 0 0 0 1px var(--ui-frame); }
+.goods-category { margin-bottom: 10px; }
+.goods-category-title { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--ui-highlight); }
+.goods-category-title img { width: 16px; height: 16px; image-rendering: pixelated; }
+.goods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 6px; }
+.goods-card { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 6px; row-gap: 2px; align-items: center; padding: 5px 6px; font-family: var(--ui-font); font-size: 13px; color: var(--ui-ink); text-align: left; cursor: pointer; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-frame); }
+.goods-card:hover { filter: brightness(1.12); }
+.goods-card.is-selected { background: var(--ui-card-hi); border-color: var(--ui-highlight); }
+.goods-card.is-full { border-color: var(--ui-warn); }
+.goods-card.is-empty .goods-card-amount { color: var(--ui-bad); }
+.goods-card.is-locked { opacity: 0.55; }
+.goods-card-icon { grid-row: 1 / 3; width: 24px; height: 24px; image-rendering: pixelated; }
+.goods-card-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goods-card-amount { font-variant-numeric: tabular-nums; }
+.goods-card-lock { position: absolute; top: 2px; right: 4px; font-size: 10px; color: var(--ui-ink-soft); }
+.goods-bar { grid-column: 1 / -1; display: block; height: 4px; background: rgba(0, 0, 0, 0.4); border-radius: 2px; overflow: hidden; }
+.goods-bar-wide { height: 6px; margin: 3px 0 4px; }
+.goods-bar-fill { display: block; height: 100%; background: var(--ui-ok); }
+.goods-card.is-full .goods-bar-fill, .goods-storage.is-full .goods-bar-fill { background: var(--ui-warn); }
+.goods-detail-head { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 4px; align-items: center; margin-bottom: 8px; }
+.goods-detail-icon { width: 40px; height: 40px; image-rendering: pixelated; }
+.goods-detail-name { font-size: 17px; font-weight: 600; color: var(--ui-highlight); }
+.goods-detail-category { font-size: 12px; color: var(--ui-ink-soft); }
+.goods-detail-hint { grid-column: 1 / -1; font-size: 13px; color: var(--ui-ink-soft); }
+.goods-section, .goods-storage { margin-bottom: 8px; }
+.goods-section-title { margin-bottom: 3px; font-size: 13px; font-weight: 600; color: var(--ui-highlight); }
+.goods-use-title { margin: 4px 0 2px; font-size: 12px; font-weight: 600; color: var(--ui-ink-soft); }
+.goods-storage-text { font-size: 14px; font-variant-numeric: tabular-nums; }
+.goods-storage.is-empty .goods-storage-text { color: var(--ui-bad); }
+.goods-row { padding: 2px 0; font-size: 13px; line-height: 1.35; }
+.goods-row.has-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.goods-row-main { font-weight: 600; }
+.goods-row-status { font-size: 12px; color: var(--ui-ink-soft); }
+.goods-row-status.is-open { color: var(--ui-ok); }
+.goods-row-status.is-locked { color: var(--ui-warn); }
+.goods-row-sub { flex-basis: 100%; font-size: 12px; color: var(--ui-ink-soft); }
+.goods-row-note { font-size: 12px; color: var(--ui-ink-soft); }
+.goods-build { margin-left: auto; padding: 0 8px 1px; font-size: 12px; }
+.goods-empty { padding: 10px 4px; font-size: 13px; color: var(--ui-ink-soft); }
+
+@media (max-width: 700px) {
+  .modal-window.goods-window { overflow-y: auto; height: auto; }
+  .goods-layout { display: block; }
+  .goods-list, .goods-detail { overflow: visible; }
+  .goods-detail { margin-top: 8px; }
+}

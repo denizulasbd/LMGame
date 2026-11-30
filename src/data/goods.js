@@ -21,6 +21,7 @@ export const GOODS_UI = {
   prefKey: 'lmgame.goods.selected',
   filterPrefKey: 'lmgame.goods.filter',
   narrowPx: 700,
+  toggleIcon: 'bread', // üst çubuktaki Mallar düğmesinin simgesi (resources.js simge adı)
   filters: ['all', 'owned'],
   defaultFilter: 'all',
 };
