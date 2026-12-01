@@ -15,6 +15,7 @@ import { FOOD_GROUPS, DIET_TEXT } from '../data/diet.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { CROPS } from '../data/crops.js';
 import { FIELD_CROPS, FIELD_TEXT } from '../data/fields.js';
+import { isPerennial } from './Fields.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import { RESEARCH } from '../data/research.js';
 import { CIVIC_PROJECTS, TOWN_TIERS } from '../data/town.js';
@@ -113,7 +114,7 @@ export function goodsSources(state, key) {
     const detail = crop && def.production?.resource !== key
       ? `ekim tercihi: ${CROPS[crop].shortName}`
       : fieldCrop
-        ? FIELD_TEXT.goodsDetail
+        ? (isPerennial(fieldCrop) ? FIELD_TEXT.perennialGoodsDetail : FIELD_TEXT.goodsDetail)
         : feed
           ? GOODS_TEXT.feedSource(feed.keys.map((k) => lower(nameOf(k))).join(', '))
           : '';

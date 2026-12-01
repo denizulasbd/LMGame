@@ -26,6 +26,7 @@ import { getSheepFarmSprite } from './structuresFarm.js';
 import { getHerdFullSprite } from './structuresHerds.js'; // (35.2)
 import { getDairySprite } from './structuresDairyArt.js'; // (35.3)
 import { getFieldSprite } from './structuresFieldArt.js'; // (35.4)
+import { getOrchardSprite, getVineyardSprite } from './structuresOrchardArt.js'; // (35.5)
 import { getMillSprite, getIronMineSprite } from './structuresIndustry.js';
 import { getTownHallSprite } from './structuresCivic.js';
 import { getHealerHutSprite } from './structuresHealth.js';
@@ -657,7 +658,7 @@ export function getConstructionSiteSprite(w, h, stage, type = null, orientation 
 // Kışın her yapı karla örtülür (çatılar beyazlar, tepelere kar yığılır); çalı ve bahçe kendi kış
 // çizimlerini kullanır (bahçenin Seviye 2'si Cam Sera ise kışın da yeşildir, yalnızca çatısı karlanır).
 // ---------------------------------------------------------------------------
-const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'field', 'sheepFarm', 'chickenCoop', 'goatPen', 'cowBarn', 'dairy', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden']);
+const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'field', 'orchard', 'vineyard', 'sheepFarm', 'chickenCoop', 'goatPen', 'cowBarn', 'dairy', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden']);
 
 // Kışın karla örtülen çatı renkleri (açık / ana / koyu ton) ve çatının bittiği satır.
 // Kulübenin üç çatı tonu (kiremit, arduvaz, yosun) hepsi listede; ahırın yalnızca saçakları.
@@ -735,6 +736,10 @@ function getBaseStructureSprite(type, state) {
       return getGardenSprite(state.season, state.crop ?? 'grain');
     case 'field': // (35.4)
       return getFieldSprite(state.season ?? 'summer', state.fieldStage ?? 'ripe', state.fieldCrop ?? 'wheat', state.growth ?? 1);
+    case 'orchard': // (35.5)
+      return getOrchardSprite(state.season ?? 'summer', state.fieldStage ?? 'ripe', state.fieldMature ?? true, state.growth ?? 1);
+    case 'vineyard': // (35.5)
+      return getVineyardSprite(state.season ?? 'autumn', state.fieldStage ?? 'ripe', state.fieldMature ?? true, state.growth ?? 1);
     case 'storage':
       return getStorageSprite();
     // 24. aşama: tarımsal depolama

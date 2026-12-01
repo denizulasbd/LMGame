@@ -618,6 +618,30 @@ Object.assign(ICONS, {
     '.....KOK.',
     '......K..',
   ],
+  // (35.5) Meyve: kırmızı elma ve sarı armut
+  fruit: [
+    '..x...x..',
+    '..Kv.Kv..',
+    '.KKK.KK..',
+    'KoZKKPPK.',
+    'KooKPYYPK',
+    'KooKPPPPK',
+    'KoUKPYYPK',
+    '.KK.KKKK.',
+    '.........',
+  ],
+  // (35.5) Üzüm: yapraklı mor üzüm salkımı
+  grapes: [
+    '...xxvV..',
+    '..KvxvvK.',
+    '.KKiKllK.',
+    'KiilmlilK',
+    'KmlilmmlK',
+    '.KmlmmlK.',
+    '..KlmmK..',
+    '...KmK...',
+    '....K....',
+  ],
   flax: [
     '.c.a.c...',
     'cacvcac..',
@@ -1491,6 +1515,8 @@ const CARRY_BUNDLES = {
   goatCheese: ['...KKK..', '.KuuuuK.', 'Kuu6uu6K', 'K666666K', '.KKKKKK.'], // (35.3)
   barley: ['.y.S.y..', 'KSySySK.', 'KzXXXzK.', 'KSsSsSK.', '.KKKKK..'], // (35.4)
   vegetables: ['.K....K.', '.KKKKKK.', 'KvVOovvK', 'KXwXwXwK', '.KKKKKK.'], // (35.4)
+  fruit: ['.K....K.', '.KKKKKK.', 'KoZPPYoK', 'KXwXwXwK', '.KKKKKK.'], // (35.5)
+  grapes: ['.K....K.', '.KKKKKK.', 'KmilmliK', 'KXwXwXwK', '.KKKKKK.'], // (35.5)
 };
 
 export function getCarrySprite(resource) {

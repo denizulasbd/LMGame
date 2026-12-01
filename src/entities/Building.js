@@ -79,6 +79,8 @@ const BASELINE_INSET = {
   lumberHut: 2,
   garden: 2,
   field: 2, // (35.4)
+  orchard: 2, // (35.5)
+  vineyard: 2,
   storage: 2,
   inn: 2,
   market: 2,
@@ -581,6 +583,7 @@ export class Building extends Entity {
       crop: this.crop,
       fieldStage: this.field?.stage, // (35.4)
       fieldCrop: this.field?.crop ?? this.field?.next,
+      fieldMature: this.field?.mature, // (35.5)
       growth: this.field?.progress,
       docked: Boolean(this.visitor),
       look: this.look,
