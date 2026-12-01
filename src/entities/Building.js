@@ -92,6 +92,8 @@ const BASELINE_INSET = {
   sheepFarm: 2,
   chickenCoop: 2, // (35.2)
   goatPen: 2,
+  cowBarn: 2, // (35.3)
+  dairy: 2,
   mill: 3,
   ironMine: 2,
   townHall: 3,
@@ -141,7 +143,7 @@ const SITE_BASELINE_INSET = 2;
 const RECENT_WORKERS_EXTRA = 2; // panelde çalışan yuvasından bu kadar fazla "son çalışan" hatırlanır
 
 // Animasyon kare hızı (kare / saniye): ateş titrer, tabela ve flama sallanır, çiçekler eğilir
-const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, well: 1.5 };
+const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, dairy: 3, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, well: 1.5 };
 const DEFAULT_FRAME_RATE = 3;
 const MAX_OVERHANG = 70; // yapıların karolarının üstüne taşabileceği en fazla piksel (görünürlük testi; harika 64)
 // Değirmen kanatları: saniyede kaç kare (çeyrek tur = MILL_ART.sailFrames kare) döner

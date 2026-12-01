@@ -21,7 +21,7 @@ import { CLOCK_GEAR } from '../data/goldenAge.js';
 import { EXPORT, TRADE_OFFERS } from '../data/trade.js';
 import { CONTRACTS, IMPORTS } from '../data/tradePost.js';
 import { GOODS_CATEGORIES, HIDDEN_CATEGORIES, GOODS_UI, GOODS_NOTES, GOODS_LIVE, GOODS_TEXT } from '../data/goods.js';
-import { productionOf, storageLimit } from './Granary.js';
+import { productionOf, storageLimit, spoilRuleOf, hasGranary } from './Granary.js';
 import { processingOf, processingEntries } from './Recipes.js';
 import { producerTypes, goodsHint, buildingStatus } from './Money.js';
 import { priceMultiplier } from './TradePost.js';
@@ -193,6 +193,10 @@ export function goodsDetail(state, key) {
   const def = RESOURCES[key];
   const { count, today } = producersOf(state, key);
   const category = goodsCategoryOf(key);
+  const rule = spoilRuleOf(key);
+  const spoil = rule
+    ? { safeStock: rule.safeStock, perHour: rule.perHour, when: rule.when, granary: rule.granary, protected: Boolean(rule.granary && hasGranary(state)) }
+    : null;
   return {
     key,
     name: def.name,
@@ -205,6 +209,7 @@ export function goodsDetail(state, key) {
     limit: limitOf(state, key),
     foodValue: def.foodValue ?? null,
     foodGroup: def.foodValue > 0 ? { key: foodGroupOf(key), name: FOOD_GROUPS[foodGroupOf(key)].name } : null, // (35.1)
+    spoil, // (35.3)
     today,
     producing: count,
     heating: GOODS_LIVE[key] === 'heating' ? heatingCost(state) : null,

@@ -7,15 +7,17 @@
 // Koyun girdileri structuresFarm.js'i çağırır (koyun çizimi değişmedi); tavuk ve keçi structuresHerdsArt.js'te.
 import { SHEEP_FARM_ART, getSheepFarmLayer, getSheepFarmSprite, getSheepSprite } from './structuresFarm.js';
 import { COOP_ART, GOAT_PEN_ART, getCoopLayer, getCoopSprite, getGoatPenLayer, getGoatPenSprite, getChickenSprite, getGoatSprite } from './structuresHerdsArt.js';
+import { COW_BARN_ART, getCowBarnLayer, getCowBarnSprite, getCowSprite } from './structuresDairyArt.js'; // (35.3)
 
-export const HERD_ART = { sheepFarm: SHEEP_FARM_ART, chickenCoop: COOP_ART, goatPen: GOAT_PEN_ART };
+export const HERD_ART = { sheepFarm: SHEEP_FARM_ART, chickenCoop: COOP_ART, goatPen: GOAT_PEN_ART, cowBarn: COW_BARN_ART };
 
-const LAYERS = { sheepFarm: getSheepFarmLayer, chickenCoop: getCoopLayer, goatPen: getGoatPenLayer };
-const FULL = { sheepFarm: getSheepFarmSprite, chickenCoop: getCoopSprite, goatPen: getGoatPenSprite };
+const LAYERS = { sheepFarm: getSheepFarmLayer, chickenCoop: getCoopLayer, goatPen: getGoatPenLayer, cowBarn: getCowBarnLayer };
+const FULL = { sheepFarm: getSheepFarmSprite, chickenCoop: getCoopSprite, goatPen: getGoatPenSprite, cowBarn: getCowBarnSprite };
 const ANIMALS = {
   sheep: (pose, facing, young) => getSheepSprite(pose, facing, young),
   goat: (pose, facing, young) => getGoatSprite(pose, facing, young),
   chicken: (pose, facing, young, variant) => getChickenSprite(pose, facing, young, variant),
+  cow: (pose, facing, young, variant) => getCowSprite(pose, facing, young, variant),
 };
 
 /** Sürü yapısının katmanı ('back' | 'front'). */

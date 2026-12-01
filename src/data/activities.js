@@ -423,6 +423,24 @@ export const ACTIVITIES = {
     tool: 'crook',
     bubbles: ['note', 'heart', 'sparkle'],
   },
+  // (35.3) İnek Ahırı ve Mandıra
+  tendCows: {
+    kind: 'work',
+    travelLabel: 'İnek ahırına gidiyor',
+    label: 'İnekleri sağıyor',
+    pose: 'tend',
+    tool: 'crook',
+    bubbles: ['note', 'heart'],
+  },
+  makeCheese: {
+    kind: 'work',
+    travelLabel: 'Mandıraya gidiyor',
+    label: 'Peynir mayalıyor',
+    idleLabel: 'Mandırada süt bekliyor',
+    pose: 'work',
+    tool: 'ladle',
+    bubbles: ['sparkle', 'note'],
+  },
   bake: {
     kind: 'work',
     travelLabel: 'Değirmene ve fırına gidiyor',

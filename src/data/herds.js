@@ -15,6 +15,7 @@ export const HERD_SPECIES = {
   sheep: { name: 'koyun', plural: 'koyun', young: 'kuzu', speed: 5, youngSpeed: 8, separation: 7, stepSeconds: 0.18, youngPerFlock: 1, youngOffset: { x: 7, y: 3 }, sleepZ: true },
   goat: { name: 'keçi', plural: 'keçi', young: 'oğlak', speed: 6, youngSpeed: 9, separation: 7, stepSeconds: 0.16, youngPerFlock: 1, youngOffset: { x: 6, y: 3 }, sleepZ: true, perchChance: 0.25 },
   chicken: { name: 'tavuk', plural: 'tavuk', young: 'civciv', speed: 9, youngSpeed: 10, separation: 4, stepSeconds: 0.12, youngPerFlock: 2, youngOffset: { x: 4, y: 2 }, roost: 'inside' },
+  cow: { name: 'inek', plural: 'inek', young: 'buzağı', speed: 3.5, youngSpeed: 6, separation: 10, stepSeconds: 0.22, youngPerFlock: 1, youngOffset: { x: 9, y: 4 }, sleepZ: true },
 };
 
 // Gece (saat): hayvanlar yataklarına / kümese döner
@@ -54,6 +55,15 @@ export const HERD_TEXT = {
     sleeping: 'Keçiler barınağın önünde uyuyor',
     seasonLine: 'Kayalıkta otlarlar, yem istemezler; kışa dayanıklıdırlar',
     damaged: 'Ağılın duvarı yıkıldı, keçilerin çoğu dağıldı: ağılda 2 keçi kaldı',
+  },
+  cowBarn: {
+    place: 'Ahırda',
+    keeper: 'süt sağılıyor',
+    youngLine: 've annesinin peşinde yürüyen bir buzağı',
+    sleeping: 'İnekler ahır kapısının önünde uyuyor',
+    seasonLine: 'İlkbaharda otlak taze, süt bol; kışın süt azalır ve yem iki katına çıkar',
+    damaged: 'Ahırın çiti yıkıldı, ineklerin çoğu dağıldı: avluda 2 inek kaldı',
+    feedGuard: 'Kiler kıt: ineklere yem verilmiyor',
   },
   feed: {
     rule: (perUnit, product, feedName, note = '') => `Yem: kilerden ${product} başına ${perUnit} ${feedName}${note ? ` (${note})` : ''}`,

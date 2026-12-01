@@ -93,5 +93,9 @@ export const GOODS_TEXT = {
   levelName: (name, level) => `${name} (${level}. kademe)`,
   provisionsUse: (name, n) => `${name}: ${n} erzak (önce ekmek, sonra yiyecek)`,
   gearCast: 'Kadim Dişli dökümü',
+  spoilMilk: (safe, pct) => `Bekledikçe ekşir: kilerde ${safe}'i aşan sütün saatte %${pct}'ü bozulur`,
+  spoilAlways: (safe, pct) => `Bekledikçe bozulur: kilerde ${safe}'i aşan kısmın saatte %${pct}'ü bozulur`,
+  spoilCrop: (safe, pct) => `Yağmurda ve kışın bozulur: silosuzken ${safe}'i aşan mahsulün saatte %${pct}'ü bozulur`,
+  spoilProtected: 'Ürün Silosu korur: yağmurda ve kışın bozulmaz',
   empty: 'Bir mal seç.',
 };

@@ -49,11 +49,12 @@ const out = await page.evaluate(async () => {
   // ---- 1. Kayıt defteri tamlığı
   const noIcon = Object.keys(RESOURCES).filter((k) => !RESOURCES[k].treasury && !tryDraw(() => ({ width: getIconDataURL(RESOURCES[k].icon) ? 1 : 0, height: 1 })));
   check('her malın (hazine hariç) simgesi var', !noIcon.length, noIcon.join());
+  const { allOutputs } = await import('/src/systems/Recipes.js');
   const produced = new Set();
   for (const def of Object.values(BUILDINGS)) {
     if (def.production?.resource) produced.add(def.production.resource);
     for (const k of Object.keys(def.production?.extra ?? {})) produced.add(k);
-    for (const k of Object.keys(def.processing?.output ?? {})) produced.add(k);
+    for (const k of allOutputs(def)) produced.add(k);
   }
   const noCarry = [...produced].filter((k) => !tryDraw(() => getCarrySprite(k)));
   check('yapıların ürettiği her malın taşıma demeti var', !noCarry.length, noCarry.join());
@@ -65,7 +66,7 @@ const out = await page.evaluate(async () => {
   check('her workActivity etkinliklerde; üreten yapılarınki beceri eşlemesinde var', !noAct.length, noAct.join());
   const herds = Object.entries(BUILDINGS).filter(([, d]) => d.flock);
   const badHerd = herds.filter(([t, d]) => !HERD_ART[t] || !HERD_SPECIES[d.flock.species] || !tryDraw(() => getHerdLayer(t, 'back', 'winter')) || !tryDraw(() => getHerdLayer(t, 'front', 'summer')));
-  check(`flock'lu her yapının HERD_ART ve HERD_SPECIES girdisi var (${herds.map(([t]) => t).join(', ')})`, herds.length === 3 && !badHerd.length, badHerd.map(([t]) => t).join());
+  check(`flock'lu her yapının HERD_ART ve HERD_SPECIES girdisi var (${herds.map(([t]) => t).join(', ')})`, herds.length === 4 && !badHerd.length, badHerd.map(([t]) => t).join());
   const poses = ['stand', 'walk0', 'walk1', 'graze0', 'graze1', 'sleep'];
   const badPose = [];
   for (const sp of Object.keys(HERD_SPECIES)) for (const young of [false, true]) for (const p of poses) for (const v of [0, 1]) {

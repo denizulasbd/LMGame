@@ -34,6 +34,9 @@ export const CONTRACTS = {
   bread: { qty: 25, gold: 105, title: 'Ekmek Talebi', buyer: 'Garnizon fırını' },
   food: { qty: 40, gold: 75, title: 'Erzak Talebi', buyer: 'Kervan kumanyası' },
   wool: { qty: 15, gold: 65, title: 'Yün Talebi', buyer: 'Şehir terzileri' },
+  // (35.3) ilk Yöresel Talepler: kasaba ürettiğinde gemiler 4. talep olarak sırayla ister
+  cowCheese: { qty: 8, gold: 105, title: 'Peynir Talebi', buyer: 'Şehir mahzeni', regional: true },
+  goatCheese: { qty: 6, gold: 95, title: 'Tulum Peyniri Talebi', buyer: 'Saray mutfağı', regional: true },
 };
 export const FIXED_CONTRACTS = ['cloth', 'sherbet'];
 export const ROTATING_CONTRACTS = ['bread', 'food', 'wool'];

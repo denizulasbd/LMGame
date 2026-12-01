@@ -207,7 +207,7 @@ export class GoodsPanel {
       );
     }
     this.renderStorage(d);
-    const sectionsKey = JSON.stringify([d.key, d.today, d.producing, d.heating, d.foodValue, d.sources, d.uses, d.prices]);
+    const sectionsKey = JSON.stringify([d.key, d.today, d.producing, d.heating, d.foodValue, d.spoil, d.sources, d.uses, d.prices]);
     if (sectionsKey !== this.sectionsKey) {
       this.sectionsKey = sectionsKey;
       this.sections.replaceChildren(...this.buildSections(d));
@@ -232,7 +232,19 @@ export class GoodsPanel {
     this.storageFill.style.width = `${Number.isFinite(d.limit) && d.limit > 0 ? Math.min(100, (d.amount / d.limit) * 100) : 0}%`;
     this.storage.classList.toggle('is-full', d.amount >= d.limit);
     this.storage.classList.toggle('is-empty', d.amount === 0);
-    const extra = [d.foodValue ? GOODS_TEXT.foodValue(d.foodValue) : null, d.foodGroup ? GOODS_TEXT.foodGroup(d.foodGroup.name) : null, d.heating ? GOODS_TEXT.heating(String(d.heating).replace('.', ',')) : null].filter(Boolean);
+    const spoilText = d.spoil
+      ? d.spoil.protected
+        ? GOODS_TEXT.spoilProtected
+        : d.spoil.when === 'always'
+          ? (d.foodGroup?.key === 'dairy' ? GOODS_TEXT.spoilMilk : GOODS_TEXT.spoilAlways)(d.spoil.safeStock, String(Math.round(d.spoil.perHour * 1000) / 10).replace('.', ','))
+          : GOODS_TEXT.spoilCrop(d.spoil.safeStock, String(Math.round(d.spoil.perHour * 1000) / 10).replace('.', ','))
+      : null;
+    const extra = [
+      d.foodValue ? GOODS_TEXT.foodValue(d.foodValue) : null,
+      d.foodGroup ? GOODS_TEXT.foodGroup(d.foodGroup.name) : null,
+      spoilText,
+      d.heating ? GOODS_TEXT.heating(String(d.heating).replace('.', ',')) : null,
+    ].filter(Boolean);
     const extraKey = extra.join('|');
     if (extraKey !== this.storageExtraKey) {
       this.storageExtraKey = extraKey;
