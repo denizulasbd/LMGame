@@ -740,8 +740,8 @@ function getBaseStructureSprite(type, state) {
       return getFieldSprite(state.season ?? 'summer', state.fieldStage ?? 'ripe', state.fieldCrop ?? 'wheat', state.growth ?? 1);
     case 'orchard': // (35.5)
       return getOrchardSprite(state.season ?? 'summer', state.fieldStage ?? 'ripe', state.fieldMature ?? true, state.growth ?? 1);
-    case 'vineyard': // (35.5)
-      return getVineyardSprite(state.season ?? 'autumn', state.fieldStage ?? 'ripe', state.fieldMature ?? true, state.growth ?? 1);
+    case 'vineyard': // (35.5, 35.6)
+      return getVineyardSprite(state.season ?? 'autumn', state.fieldStage ?? 'ripe', state.fieldMature ?? true, state.growth ?? 1, Boolean(state.vintage));
     case 'storage':
       return getStorageSprite();
     // 24. aşama: tarımsal depolama

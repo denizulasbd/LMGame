@@ -381,7 +381,7 @@ function drawTrellisRow(g, ry, season, mode, rowIndex, showGrapes, cutClusters) 
   }
 }
 
-function buildVineyardRows(season, stage, mature, step) {
+function buildVineyardRows(season, stage, mature, step, vintage = false) {
   const { width: W, height: H } = VINEYARD_ART;
   const g = new CharGrid(W, H);
   const frozen = season === 'winter';
@@ -425,7 +425,13 @@ function buildVineyardRows(season, stage, mature, step) {
     drawTrellisRow(g, ry, season, mode, ri, showGrapes, cutClusters);
   });
 
-  if (!frozen && stage === 'harvesting') {
+  if (!frozen && vintage) {
+    // (35.6) Bağbozumu: sıraların yanında 3 dolu üzüm sepeti
+    drawGrapeBasket(g, 8, 20);
+    drawGrapeBasket(g, 50, 34);
+    drawGrapeBasket(g, 20, H - 9);
+    if (stage === 'harvesting' && step >= 1) drawGrapeBasket(g, 39, H - 9);
+  } else if (!frozen && stage === 'harvesting') {
     drawGrapeBasket(g, 20, H - 9);
     if (step >= 1) drawGrapeBasket(g, 39, H - 9);
   }
@@ -434,9 +440,10 @@ function buildVineyardRows(season, stage, mature, step) {
 }
 
 /**
- * Bağ görseli (64x54). Önbellek anahtarı en çok 3 ilerleme basamağına yuvarlanır.
+ * Bağ görseli (64x54). Önbellek anahtarı en çok 3 ilerleme basamağına yuvarlanır;
+ * vintage yalnızca olgun / hasat (kış dışı) iken anahtara eklenir.
  */
-export function getVineyardSprite(season = 'autumn', stage = 'ripe', mature = true, growth = 1) {
+export function getVineyardSprite(season = 'autumn', stage = 'ripe', mature = true, growth = 1, vintage = false) {
   const s = season === 'spring' || season === 'summer' || season === 'autumn' || season === 'winter' ? season : 'autumn';
   const st = stage ?? 'ripe';
   const isMat = st === 'ripe' || st === 'harvesting' ? true : Boolean(mature);
@@ -455,5 +462,6 @@ export function getVineyardSprite(season = 'autumn', stage = 'ripe', mature = tr
     step = Math.min(2, Math.max(0, Math.floor(gVal * 3)));
     stateKey = `harvesting:${step}`;
   }
-  return getSprite(`building:vineyard:${s}:${stateKey}`, () => buildVineyardRows(s, st, isMat, step));
+  const v = Boolean(vintage) && s !== 'winter' && (st === 'ripe' || st === 'harvesting');
+  return getSprite(`building:vineyard:${s}:${stateKey}${v ? ':v' : ''}`, () => buildVineyardRows(s, st, isMat, step, v));
 }

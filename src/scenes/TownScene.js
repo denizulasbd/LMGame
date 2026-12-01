@@ -93,6 +93,7 @@ import { CrisisSystem } from '../systems/CrisisSystem.js';
 import { GranarySystem } from '../systems/GranarySystem.js';
 import { FieldSystem } from '../systems/FieldSystem.js'; // (35.4)
 import { CellarSystem } from '../systems/CellarSystem.js'; // (35.6)
+import { VintageSystem } from '../systems/VintageSystem.js'; // (35.6)
 import { RecipeSystem } from '../systems/RecipeSystem.js'; // (35.3)
 import { HerdSystem } from '../systems/HerdSystem.js'; // (35.2)
 import { DietSystem } from '../systems/DietSystem.js';
@@ -276,6 +277,8 @@ export class TownScene extends Scene {
     this.fields = new FieldSystem(this.game, this.world, { economy: this.economy });
     // (35.6) Şaraphane mahzeni: şarap payını fıçıya alır, gün dönümünde yıllanmış şarap çıkarır (rastgelelik yok)
     this.cellar = new CellarSystem(this.game, this.world, { economy: this.economy });
+    // (35.6) Bağbozumu: bağ olgunlaşınca ek el, hasatta >= 1 saat çalışanlara keyif ve anı (rastgelelik yok)
+    this.vintage = new VintageSystem(this.game, this.world, { moodlets: this.moodlets });
     // (35.3) İşleme yapılarında tarif seçimi (Mandıra; rastgelelik yok)
     this.recipes = new RecipeSystem(this.game, this.world);
     // (35.2) Yem: kümes gibi yem isteyen yapılar kilerden yer; kiler kıtken yiyecek yem verilmez (rastgelelik yok)
@@ -351,6 +354,7 @@ export class TownScene extends Scene {
       this.weather,
       this.structures,
       this.fields, // (35.4) tarlaların boşta / durum güncellemesi StructureSystem'den sonra gelir
+      this.vintage, // (35.6) Bağbozumu: çalışan saatlerini ve toplanan üzümü izler
       this.landscape,
       this.research,
       this.university, // (32.4) yalnızca yapının boşta durumu (şalter kapalıyken hiçbir şey yapmaz)
@@ -460,6 +464,7 @@ export class TownScene extends Scene {
       this.granary,
       this.fields,
       this.cellar,
+      this.vintage,
       this.recipes,
       this.diet,
       this.refinery,

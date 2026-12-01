@@ -28,6 +28,7 @@ import { normalizeCrop } from '../systems/Granary.js';
 import { normalizeRecipe } from '../systems/Recipes.js';
 import { normalizeField, fieldStatus } from '../systems/Fields.js';
 import { normalizeCellar } from '../systems/Cellar.js'; // (35.6)
+import { VINTAGE } from '../data/wine.js'; // (35.6)
 import { EQUIPMENT } from '../data/equipment.js';
 import {
   getStructureSprite,
@@ -274,6 +275,8 @@ export class Building extends Entity {
     // (35.6) Şaraphane mahzeni (pay, fıçılar, sayaç); şaraphane olmayan yapılarda null
     this.cellar = normalizeCellar(type, cellar);
     this.agedToday = 0; // (35.6) bugün mahzenden çıkan yıllanmış şarap (kayda girmez)
+    this.vintage = false; // (35.6) Bağbozumu (kayda girmez; yüklemede VintageSystem yeniden kurar)
+    this.vintageHelpers = null; // (35.6) Bağbozumunda >= 1 saat çalışanlar Set (kayda girmez)
     // 24.2: handaki fıçı şerbeti (RefinerySystem kasaba deposundan taşır); eski kayıtlarda 0
     this.visitor = null; // (24.3) iskelede yanaşan gemi / kervan { mode, x, y, side } (TradePostSystem yazar; kayda girmez)
     this.sherbet = type === 'inn' ? Math.max(0, Math.floor(Number(sherbet) || 0)) : 0;
@@ -357,10 +360,10 @@ export class Building extends Entity {
     return this.stat('capacity', 0);
   }
 
-  /** Aynı anda çalışabilecek kişi sayısı (Kereste Atölyesi 2; Gözcü Kulesi 1-2 bekçi). */
+  /** Aynı anda çalışabilecek kişi sayısı (Kereste Atölyesi 2; Gözcü Kulesi 1-2 bekçi; Bağbozumu +4 ek el). */
   get workerSlots() {
     if (this.definition.guard) return this.functional && !this.damaged && !this.isBurning ? this.guardSlots : 0;
-    return this.stat('workers', 0);
+    return this.stat('workers', 0) + (this.vintage ? VINTAGE.extraHands : 0);
   }
 
   /** (23. aşama) Hasarlı mı? `damaged` ile aynı bayrak (fırtına, yangın ya da baskın hasarı). */
@@ -591,6 +594,7 @@ export class Building extends Entity {
       fieldCrop: this.field?.crop ?? this.field?.next,
       fieldMature: this.field?.mature, // (35.5)
       growth: this.field?.progress,
+      vintage: Boolean(this.vintage), // (35.6)
       docked: Boolean(this.visitor),
       look: this.look,
     });
