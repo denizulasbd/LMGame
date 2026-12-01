@@ -57,11 +57,37 @@ export function hasGranary(state) {
   return (state.granaryCapacity ?? 0) > 0;
 }
 
-/** Silosuz kasabada h saatte bozulacak miktar (yalnızca güvenli stoğun üstü; silo varsa 0). */
+/**
+ * (35.3) Bütün bozulma kuralları (her çağrıda hesaplanır):
+ * - SPOILAGE.keys -> { key, perHour, safeStock, when: 'damp', granary: true }
+ * - RESOURCES[k].spoil -> { key, ...spoil, granary: false } (aynı anahtarda malın kuralı kazanır)
+ */
+export function spoilRules() {
+  const map = new Map();
+  for (const key of SPOILAGE.keys) {
+    map.set(key, { key, perHour: SPOILAGE.perHour, safeStock: SPOILAGE.safeStock, when: 'damp', granary: true });
+  }
+  for (const [key, def] of Object.entries(RESOURCES)) {
+    if (def?.spoil) map.set(key, { key, ...def.spoil, granary: false });
+  }
+  return [...map.values()];
+}
+
+/** Tek bir kaynağın bozulma kuralı (bozulmuyorsa null). */
+export function spoilRuleOf(resource) {
+  const def = RESOURCES[resource];
+  if (def?.spoil) return { key: resource, ...def.spoil, granary: false };
+  if (SPOILAGE.keys.includes(resource)) return { key: resource, perHour: SPOILAGE.perHour, safeStock: SPOILAGE.safeStock, when: 'damp', granary: true };
+  return null;
+}
+
+/** Kurala göre h saatte bozulacak miktar (yalnızca güvenli stoğun üstü; granary:true kurallar silo varken 0). */
 export function spoilageAt(state, resource, hours = 1) {
-  if (hasGranary(state) || !SPOILAGE.keys.includes(resource)) return 0;
-  const excess = (state.resources[resource] ?? 0) - SPOILAGE.safeStock;
-  return excess > 0 ? excess * SPOILAGE.perHour * hours : 0;
+  const rule = spoilRuleOf(resource);
+  if (!rule) return 0;
+  if (rule.granary && hasGranary(state)) return 0;
+  const excess = (state.resources[resource] ?? 0) - rule.safeStock;
+  return excess > 0 ? excess * rule.perHour * hours : 0;
 }
 
 /** Kayıttaki silo / bozulma durumu (eski kayıtlarda boş). */
@@ -72,7 +98,7 @@ export function emptyGranary() {
 export function restoreGranary(data) {
   const out = emptyGranary();
   if (!data || typeof data !== 'object') return out;
-  for (const key of SPOILAGE.keys) {
+  for (const { key } of spoilRules()) {
     const spoiled = Math.floor(Number(data.spoiled?.[key]) || 0);
     if (spoiled > 0) out.spoiled[key] = spoiled;
     const buffer = Number(data.buffers?.[key]) || 0;

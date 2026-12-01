@@ -23,6 +23,8 @@ import { wellGardenMultiplier } from './Crisis.js';
 import { scarecrowGardenMultiplier } from './TownDecor.js';
 import { storageLimit } from './Granary.js';
 import { luxuryHungry } from './Refinery.js';
+import { PASTURE } from '../data/herds.js';
+import { processingOf } from './Recipes.js';
 
 const MIN_TREE_EFFICIENCY = 0.25; // oduncunun çevresinde hiç ağaç yokken bile biraz üretir
 
@@ -52,7 +54,7 @@ export function biomeFor(type) {
 /**
  * Bir üretim yapısının verim çarpanları ve toplamı. Sistem toplamı verim olarak kullanır, çarpanlar
  * yapının `factors` alanında Yapı Bilgi Paneli için durur.
- * Dönüş: { seasonal, seasonalRaw, trees, rain, biome, biomeName, biomeFull, upgrade, total }
+ * Dönüş: { seasonal, seasonalRaw, trees, pasture, rain, biome, biomeName, biomeFull, upgrade, total }
  */
 export function productionFactors(building, world, raining, season) {
   const production = BUILDINGS[building.type].production;
@@ -63,6 +65,12 @@ export function productionFactors(building, world, raining, season) {
   if (production.needsTrees) {
     const count = world.countTreesNear(building.tileX + 1, building.tileY + 1, production.needsTrees.radius);
     trees = clamp(count / production.needsTrees.ideal, MIN_TREE_EFFICIENCY, 1);
+  }
+  let pasture = 1;
+  if (production.needsPasture) {
+    const { w, h } = BUILDINGS[building.type].size;
+    const count = world.countPastureNear(building.tileX + Math.floor(w / 2), building.tileY + Math.floor(h / 2), production.needsPasture.radius);
+    pasture = clamp(count / production.needsPasture.ideal, PASTURE.minEfficiency, 1);
   }
   const rain = raining && production.rainBonus ? 1 + production.rainBonus : 1;
   const bonus = biomeBonus(world.map, building.type, building.tileX, building.tileY);
@@ -81,6 +89,7 @@ export function productionFactors(building, world, raining, season) {
     seasonal,
     seasonalRaw,
     trees,
+    pasture,
     rain,
     biome,
     biomeName: tile?.name ?? null,
@@ -91,7 +100,7 @@ export function productionFactors(building, world, raining, season) {
     vineCount,
     well,
     scarecrow,
-    total: seasonal * trees * rain * biome * upgrade * scheme * vines * well * scarecrow,
+    total: seasonal * trees * pasture * rain * biome * upgrade * scheme * vines * well * scarecrow,
   };
 }
 
@@ -207,7 +216,7 @@ export class StructureSystem {
       }
       building.frozen = Boolean(def.production?.seasonal) && building.efficiency <= 0;
       if (!def.crafting && !def.processing && !def.apothecary) building.idle = false;
-      if (def.processing) this.updateProcessing(building, def.processing);
+      if (def.processing) this.updateProcessing(building, processingOf(building, this.state.resources));
       if (def.apothecary) this.updateApothecary(building, def.apothecary);
       if (building.isBurning) {
         building.idle = true;

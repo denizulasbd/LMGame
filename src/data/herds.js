@@ -24,6 +24,9 @@ export const HERD_NIGHT = { from: 20.5, to: 5.5 };
 // YİYECEK yem verilmez (yalnız foodValue'su olan yem için; ileride arpa gibi gıda olmayan yem bu kuraldan etkilenmez)
 export const FEED = { guardPerCapita: 4 };
 
+// (35.3) Otlak verimi (needsPasture): boş grass / meadow karosu sayısına göre; alt sınır 0,4
+export const PASTURE = { minEfficiency: 0.4, tiles: ['grass', 'meadow'] };
+
 // Panel ve harita üstü ayrıntı metinleri. Yapı başına: place (panel satırının başı), keeper (çalışan), youngLine (yavru satırı),
 // sleeping (gece satırı), seasonLine (mevsim notu), damaged (hasarlı ağıl), feedGuard (kiler kıtken yem satırı)
 export const HERD_TEXT = {
@@ -53,7 +56,9 @@ export const HERD_TEXT = {
     damaged: 'Ağılın duvarı yıkıldı, keçilerin çoğu dağıldı: ağılda 2 keçi kaldı',
   },
   feed: {
-    rule: (perUnit, product, feedName) => `Yem: kilerden ${product} başına ${perUnit} ${feedName}`,
+    rule: (perUnit, product, feedName, note = '') => `Yem: kilerden ${product} başına ${perUnit} ${feedName}${note ? ` (${note})` : ''}`,
+    winterDouble: 'kışın iki kat',
+    winterMore: (x) => `kışın ×${x}`,
     none: (feedName) => `Yem yok: kilerde ${feedName} bekleniyor`,
     guard: 'Kiler kıt: hayvanlara yem verilmiyor', // yapının feedGuard metni yoksa
     shortNone: 'yem yok',

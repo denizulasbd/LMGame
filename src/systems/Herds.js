@@ -13,6 +13,12 @@ export function feedGuardOk(supply, population) {
   return supply >= population * FEED.guardPerCapita;
 }
 
+/** (35.3) Bu mevsimde ürün birimi başına etkin yem miktarı (feed.seasonal yoksa feed.per). */
+export function effectiveFeedPer(feed, seasonKey) {
+  const mult = feed.seasonal?.[seasonKey] ?? 1;
+  return feed.per * mult;
+}
+
 /**
  * units ürün birimi için yem planı. k ≤ units birim için gereken k × per yem, keys sırasıyla stoktan karşılanır;
  * kesirli yem credit'te (önceden ödenmiş, henüz yenmemiş yem) birikir. guardOk === false iken yiyecek değeri olan

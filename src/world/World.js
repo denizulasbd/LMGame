@@ -3,6 +3,7 @@
 // şuraya yol?"). Sistemler ve yapay zekâ doğrudan dizilerle değil bu sınıfla çalışır.
 import { CONFIG } from '../config.js';
 import { BUILDINGS } from '../data/buildings.js';
+import { PASTURE } from '../data/herds.js';
 import { findPath, pathCost } from '../utils/pathfinding.js';
 import { pierLandingTiles, accessTiles } from './footprint.js';
 
@@ -61,6 +62,7 @@ export class World {
     this.reachable = seed ? this.map.computeReachable(seed.x, seed.y) : new Uint8Array(this.map.width * this.map.height);
     this.spotCache = new Map();
     this.treeCountCache = new Map();
+    this.pastureCountCache = new Map();
 
     this.riverbankSpots = [];
     this.flowerSpots = [];
@@ -332,6 +334,22 @@ export class World {
       this.treeCountCache.set(key, count);
     }
     return this.treeCountCache.get(key);
+  }
+
+  /** (35.3) Çevredeki boş otlak karosu sayısı (inek ahırı verimi için; harita / yapı değişince önbellek temizlenir). */
+  countPastureNear(cx, cy, radius) {
+    const key = `${cx},${cy},${radius}`;
+    if (!this.pastureCountCache.has(key)) {
+      let count = 0;
+      for (let y = cy - radius; y <= cy + radius; y++) {
+        for (let x = cx - radius; x <= cx + radius; x++) {
+          const ground = this.map.get(x, y);
+          if (PASTURE.tiles.includes(ground) && !this.map.getObject(x, y) && this.map.getOccupant(x, y) === 0) count++;
+        }
+      }
+      this.pastureCountCache.set(key, count);
+    }
+    return this.pastureCountCache.get(key);
   }
 
   /** Bir karodaki nesneye (ağaç, kaya) uzanmak için durulabilecek komşu karolar. */

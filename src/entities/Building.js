@@ -25,6 +25,7 @@ import { DAMAGE_KINDS } from '../data/crisis.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { moveWork } from '../systems/Moving.js';
 import { normalizeCrop } from '../systems/Granary.js';
+import { normalizeRecipe } from '../systems/Recipes.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import {
   getStructureSprite,
@@ -185,6 +186,7 @@ export class Building extends Entity {
     label = null,
     plantedAt = null,
     crop = undefined,
+    recipe = undefined,
     sherbet = 0,
     decor = null,
     move = null,
@@ -253,6 +255,8 @@ export class Building extends Entity {
     this.growth = 1; // süs fidanı: 0-1 büyüme (LandscapeSystem her adımda yazar)
     // 24. aşama: bahçenin ekim tercihi (data/crops.js); eski kayıtlarda (sürüm 2-20) ve geçersiz değerde Buğday / Sebze
     this.crop = normalizeCrop(type, crop);
+    // (35.3) işleme yapılarının seçili tarifi (Mandıra); eski kayıtta yoksa varsayılan ('auto'), tarifsizde null
+    this.recipe = normalizeRecipe(type, recipe);
     // 24.2: handaki fıçı şerbeti (RefinerySystem kasaba deposundan taşır); eski kayıtlarda 0
     this.visitor = null; // (24.3) iskelede yanaşan gemi / kervan { mode, x, y, side } (TradePostSystem yazar; kayda girmez)
     this.sherbet = type === 'inn' ? Math.max(0, Math.floor(Number(sherbet) || 0)) : 0;
@@ -1085,6 +1089,7 @@ export class Building extends Entity {
       label: this.label,
       plantedAt: this.plantedAt,
       crop: this.crop,
+      ...(this.recipe ? { recipe: this.recipe } : {}), // (35.3) isteğe bağlı: tarif seçen yapılarda yazılır (eski kayıtta yok -> 'auto')
       sherbet: this.sherbet,
       ...(this.decor ? { decor: this.decor } : {}), // (31. aşama) isteğe bağlı: anahtar yalnızca doluyken yazılır
       // (34.4) isteğe bağlı taşıma alanları (yalnızca taşınırken / taşıma şantiyesinde yazılır; eski kayıtlarda yok)

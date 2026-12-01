@@ -48,6 +48,7 @@ import { spiceWorkMultiplier, relicProductionMultiplier, relicXpMultiplier } fro
 import { buffMultiplier, isBuffActive } from './TownStatus.js';
 import { LUXURY_GOODS } from '../data/luxury.js';
 import { workBonus, addExperience } from './SkillSystem.js';
+import { processingOf } from './Recipes.js';
 import { isFreezing } from './HeatingSystem.js';
 import { equipmentWorkSpeed } from './Equipment.js';
 import { arePartners } from './RelationshipSystem.js';
@@ -840,19 +841,20 @@ export class BehaviorSystem {
    * Malzeme biter ya da ürünün deposu dolarsa iş biter (fırıncı başka işe geçer; yapı boşta kalır).
    */
   process(building, amount, worker = null) {
-    const processing = building.definition.processing;
+    const processing = processingOf(building, this.state.resources);
     building.productionBuffer += (processing.perHour / 60) * amount;
     while (building.productionBuffer >= 1) {
-      const room = Object.keys(processing.output).every((r) => this.economy.room(r) > 0);
+      const current = processingOf(building, this.state.resources);
+      const room = Object.keys(current.output).every((r) => this.economy.room(r) > 0);
       // (28.2) Başusta kendi mesleğinin yapısında her 5. üretimi hammaddesiz yapar (deterministik sayaç)
       const free = room && grandmasterFreeDue(worker, building);
-      if (!room || (!free && !this.economy.spend(processing.input))) {
+      if (!room || (!free && !this.economy.spend(current.input))) {
         building.productionBuffer = 0;
         return false;
       }
       if (grandmasterCommit(worker, building, free)) this.noteGrandmasterSaved(worker, building);
       building.productionBuffer -= 1;
-      for (const [resource, value] of Object.entries(processing.output)) {
+      for (const [resource, value] of Object.entries(current.output)) {
         building.producedToday += this.economy.produce(resource, value, building);
       }
       this.events.emit('processing:made', { building });
