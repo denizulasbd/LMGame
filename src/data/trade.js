@@ -36,6 +36,9 @@ export const TRADE_OFFERS = [
   { id: 'sellEggs', give: { egg: 12 }, get: { stone: 10 }, stock: 2, minTier: 2, name: 'Yumurta Satışı' },
   // (35.3) peynir: Köy'de alış ve Kasaba'da demir karşılığı satış
   { id: 'cheeseWheel', give: { wood: 16 }, get: { cowCheese: 3 }, stock: 2, minTier: 2, name: 'Peynir Tekerleği' },
+  // (35.4) arpa ve sebze: Mezra'da ucuz arpa çuvalı, Köy'de sebze satışı
+  { id: 'barleySack', give: { wood: 10 }, get: { barley: 20 }, stock: 2, name: 'Arpa Çuvalı' },
+  { id: 'sellVegetables', give: { vegetables: 15 }, get: { wood: 18 }, stock: 2, minTier: 2, name: 'Sebze Satışı' },
   // Kasaba (3. seviye): kervan; ekmek getirir, kasabanın yün ve demir fazlasını alır
   { id: 'breadBasket', give: { wood: 14 }, get: { bread: 6 }, stock: 2, minTier: 3, name: 'Ekmek Sepeti' },
   { id: 'sellWool', give: { wool: 8 }, get: { food: 16 }, stock: 2, minTier: 3, name: 'Yün Satışı' },
@@ -98,7 +101,7 @@ export const MERCHANT = {
 //   grandVoyage  : (14. aşama) Büyük İhracat Seferi fermanı: fiyat (altın), bekleme, kapasite katı, geçici sınır, değer bonusu
 // ---------------------------------------------------------------------------
 export const EXPORT = {
-  values: { wood: 1, stone: 1, food: 1, wool: 3, iron: 4, bread: 3, cloth: 6, sherbet: 7, egg: 2, goatMilk: 2, milk: 2, cowCheese: 9, goatCheese: 11 }, // (24.3) kumaş ve fıçı şerbeti; (35.2) yumurta, keçi sütü; (35.3) inek sütü, peynirler
+  values: { wood: 1, stone: 1, food: 1, wool: 3, iron: 4, bread: 3, cloth: 6, sherbet: 7, egg: 2, goatMilk: 2, milk: 2, cowCheese: 9, goatCheese: 11, barley: 1, vegetables: 2 }, // (24.3) kumaş, şerbet; (35.2) yumurta, keçi sütü; (35.3) inek sütü, peynirler; (35.4) arpa, sebze
   thresholds: [null, 250, 400, 550],
   defaultThreshold: 400,
   crate: { perResource: 40, minStock: 100 },

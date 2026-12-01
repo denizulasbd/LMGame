@@ -73,6 +73,7 @@ import { MOOD_RULES, GRIEVE_LABEL, GRIEVE_FALLBACK } from '../data/moodlets.js';
 import { genitive } from '../utils/turkish.js';
 import { TEMPERAMENT } from '../data/temperament.js';
 import { clubBellInterrupts } from './Clubs.js'; // (32.6a)
+import { fieldWorkLabel } from './Fields.js'; // (35.4)
 
 const INTERRUPTIBLE_KINDS = new Set(['social', 'leisure', 'idle', 'work']);
 const TOWER_BUBBLES = ['hammer', 'hammer', 'sweat', 'sparkle']; // (20. aşama) Ulu Saat Kulesi şantiyesinde
@@ -100,6 +101,7 @@ export class BehaviorSystem {
     this.apprenticeship = services.apprenticeship ?? null; // (25.2)
     this.university = services.university ?? null; // (32.4)
     this.herds = services.herds ?? null; // (35.2) yem (HerdSystem)
+    this.fields = services.fields ?? null; // (35.4) Büyük Tarla (FieldSystem)
     this.state = game.state;
     this.brain = new Brain(world, rng, services);
     this.unsubscribers = [
@@ -448,6 +450,7 @@ export class BehaviorSystem {
     if ((task.activity === 'bake' || task.activity === 'weave' || task.activity === 'brewSherbet') && building?.idle) label = activity.idleLabel;
     // (24. aşama) bahçıvan seçili mahsulde çalışır (Buğday'da eski metin kalır)
     if (task.activity === 'farm' && building && cropOf(building) && cropOf(building) !== DEFAULT_CROP) label = CROPS[cropOf(building)].label;
+    if (task.activity === 'fieldWork' && building?.field) label = fieldWorkLabel(building.field) ?? label; // (35.4)
     if (task.activity === 'build' && building?.project) label = `${PROJECT_WORDS[building.project.kind].doing}: {target}`;
     if (task.activity === 'craft') label = building?.craft ? label.replace('{item}', this.crafting.currentItemName(building)) : activity.idleLabel;
     if (task.activity === 'teach' && !this.state.research?.active) label = activity.teachLabel;
@@ -745,6 +748,7 @@ export class BehaviorSystem {
     }
     // (24.2) Lüks atölye boşa düştüyse (kasaba açlıkta, malzeme yok) dokumacı / mahzen ustası işi bırakıp gıdaya döner
     if (building.definition.luxury && building.idle) return false;
+    if (building.definition.field) return this.fields.work(building, amount, c); // (35.4) Büyük Tarla
     // (13. aşama) Güneş Saati Küresi üretim ve işleme yapılarında verimi artırır
     if (building.definition.processing) return this.process(building, amount * relicProductionMultiplier(this.state) * (building.type === 'mill' ? schemeBakeMultiplier(this.state) : 1), c);
     const production = productionOf(building); // (24. aşama) bahçede seçili mahsulün ürünü ve verimi

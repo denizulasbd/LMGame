@@ -139,6 +139,25 @@ export const RESOURCES = {
     foodGroup: 'dairy',
     hint: 'Mandıra keçi sütünden yapar; bozulmaz, sofrada değerlidir ve gemiler Yöresel Talep olarak ister',
   },
+  // (35.4) Büyük Tarla ürünleri: arpa (ucuz hayvan yemi, gıda değil) ve sebze (sofrada Meyve ve Sebze)
+  barley: {
+    name: 'Arpa',
+    longName: 'Arpa Tanesi',
+    icon: 'barley',
+    processed: true,
+    category: 'crop',
+    hint: "Büyük Tarla'da yetişir. Tavuk ve ineklerin yemi: kiler kıtken de verilir",
+  },
+  vegetables: {
+    name: 'Sebze',
+    longName: 'Taze Sebze',
+    icon: 'vegetables',
+    processed: true,
+    category: 'crop',
+    foodValue: 1.5,
+    foodGroup: 'produce',
+    hint: "Büyük Tarla'da yetişir. Sofraya Meyve ve Sebze grubunu getirir ya da satılır",
+  },
   gold: {
     name: 'Altın',
     longName: 'Kasaba Hazinesi',

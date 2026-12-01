@@ -50,19 +50,21 @@ const out = await page.evaluate(async () => {
   const noIcon = Object.keys(RESOURCES).filter((k) => !RESOURCES[k].treasury && !tryDraw(() => ({ width: getIconDataURL(RESOURCES[k].icon) ? 1 : 0, height: 1 })));
   check('her malın (hazine hariç) simgesi var', !noIcon.length, noIcon.join());
   const { allOutputs } = await import('/src/systems/Recipes.js');
+  const { fieldOutputs } = await import('/src/systems/Fields.js');
   const produced = new Set();
   for (const def of Object.values(BUILDINGS)) {
     if (def.production?.resource) produced.add(def.production.resource);
     for (const k of Object.keys(def.production?.extra ?? {})) produced.add(k);
     for (const k of allOutputs(def)) produced.add(k);
+    for (const k of fieldOutputs(def)) produced.add(k);
   }
   const noCarry = [...produced].filter((k) => !tryDraw(() => getCarrySprite(k)));
   check('yapıların ürettiği her malın taşıma demeti var', !noCarry.length, noCarry.join());
   const menuBuildings = BUILD_MENU.filter((t) => BUILDINGS[t]);
   const noArt = menuBuildings.filter((t) => !['spring', 'summer', 'autumn', 'winter'].every((season) => tryDraw(() => getStructureSprite(t, { season }))));
   check(`inşa menüsündeki her yapının tam görseli çiziliyor (${menuBuildings.length} yapı, 4 mevsim)`, !noArt.length, noArt.join());
-  // Beceri eşlemesi üretim / işleme yapılarının işleri için (Gözcü Kulesi'nin nöbeti bir meslek becerisi değildir)
-  const noAct = Object.values(BUILDINGS).filter((d) => d.workActivity && (!ACTIVITIES[d.workActivity] || ((d.production || d.processing) && !ACTIVITY_SKILLS[d.workActivity]))).map((d) => d.workActivity);
+  // Beceri eşlemesi üretim / işleme / tarla yapılarının işleri için (Gözcü Kulesi'nin nöbeti bir meslek becerisi değildir)
+  const noAct = Object.values(BUILDINGS).filter((d) => d.workActivity && (!ACTIVITIES[d.workActivity] || ((d.production || d.processing || d.field) && !ACTIVITY_SKILLS[d.workActivity]))).map((d) => d.workActivity);
   check('her workActivity etkinliklerde; üreten yapılarınki beceri eşlemesinde var', !noAct.length, noAct.join());
   const herds = Object.entries(BUILDINGS).filter(([, d]) => d.flock);
   const badHerd = herds.filter(([t, d]) => !HERD_ART[t] || !HERD_SPECIES[d.flock.species] || !tryDraw(() => getHerdLayer(t, 'back', 'winter')) || !tryDraw(() => getHerdLayer(t, 'front', 'summer')));
@@ -100,21 +102,24 @@ const out = await page.evaluate(async () => {
   const eggs = (st.stats.goods.egg ?? 0) - egg0;
   check('yazın kümes yumurtlar; harcanan yem ≈ yumurta × 0,5 (±1)', eggs > 0 && Math.abs(fedFood - eggs * 0.5) <= 1 && coop.feedShort === null, `${eggs} yumurta, ${fedFood} yiyecek yem`);
   check('kümeste 5 tavuk; yazın civciv yok', coop.flock?.animals.length === 5 && coop.flock.young.length === 0, `${coop.flock?.animals.length} / ${coop.flock?.young.length}`);
-  check('panelde yem satırı: "Yem: kilerden yumurta başına 0,5 yiyecek"', herdLines(coop, st).includes('Yem: kilerden yumurta başına 0,5 yiyecek'), herdLines(coop, st).join(' | '));
+  check('panelde yem satırı: "Yem: kilerden yumurta başına 0,5 arpa / yiyecek"', herdLines(coop, st).includes('Yem: kilerden yumurta başına 0,5 arpa / yiyecek'), herdLines(coop, st).join(' | '));
   check('harita ayrıntısı: "5 tavuk · bugün N yumurta"', /^5 tavuk · bugün \d+ yumurta/.test(coop.describe(sc().world).detail), coop.describe(sc().world).detail);
 
-  // Yiyecek yok (ama kiler başka gıdayla dolu): yumurta yok, feedShort 'none' (ilk saat önceden ödenmiş yarım yemi bitirir)
+  // Yiyecek ve arpa yok (ama kiler başka gıdayla dolu): yumurta yok, feedShort 'none' (ilk saat önceden ödenmiş yarım yemi bitirir)
   const noFood = () => {
+    st.resources.barley = 0;
     st.resources.food = 0;
     st.resources.bread = 80;
   };
   stepHours(1, noFood);
   const egg1 = st.stats.goods.egg ?? 0;
   stepHours(4, noFood);
-  check('kilerde yiyecek yokken yumurta artmaz, feedShort = none, panel "Yem yok"', (st.stats.goods.egg ?? 0) === egg1 && coop.feedShort === 'none' && herdLines(coop, st).some((l) => /^Yem yok: kilerde yiyecek bekleniyor/.test(l)), `${(st.stats.goods.egg ?? 0) - egg1} yumurta, ${coop.feedShort}`);
-  // Kiler kıt (besin değeri nüfus × 4'ün altında ama 0 değil): yem verilmez
+  check('kilerde arpa ve yiyecek yokken yumurta artmaz, feedShort = none, panel "Yem yok"', (st.stats.goods.egg ?? 0) === egg1 && coop.feedShort === 'none' && herdLines(coop, st).some((l) => /^Yem yok: kilerde arpa \/ yiyecek bekleniyor/.test(l)), `${(st.stats.goods.egg ?? 0) - egg1} yumurta, ${coop.feedShort}`);
+  // Kiler kıt (besin değeri nüfus × 4'ün altında ama 0 değil, arpa da yok): yem verilmez
   const egg2 = st.stats.goods.egg ?? 0;
   const lowFood = () => {
+    st.resources.barley = 0;
+    st.resources.vegetables = 0;
     st.resources.food = 6;
     st.resources.bread = 0;
     st.resources.egg = 0;
@@ -237,7 +242,7 @@ const out = await page.evaluate(async () => {
   eggCard?.click();
   game.render(0);
   const detail = q('.goods-detail')?.textContent ?? '';
-  check('Yumurta "Hayvansal Ürünler" altında; kaynak Tavuk Kümesi (yem: yiyecek); Besin grubu Et ve Yumurta', eggCard?.closest('.goods-category')?.dataset.category === 'animal' && /Tavuk Kümesi/.test(detail) && /yem: yiyecek/.test(detail) && /Besin grubu: Et ve Yumurta/.test(detail), detail.slice(0, 300));
+  check('Yumurta "Hayvansal Ürünler" altında; kaynak Tavuk Kümesi (yem: arpa, yiyecek); Besin grubu Et ve Yumurta', eggCard?.closest('.goods-category')?.dataset.category === 'animal' && /Tavuk Kümesi/.test(detail) && /yem: arpa, yiyecek/.test(detail) && /Besin grubu: Et ve Yumurta/.test(detail), detail.slice(0, 300));
   q('.goods-card[data-resource="food"]')?.click();
   game.render(0);
   const feedGroup = q('.goods-use-group[data-group="feed"]')?.textContent ?? '';

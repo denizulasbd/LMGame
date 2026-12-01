@@ -2,6 +2,15 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 35.4 — Büyük Tarla: ekim, büyüme, toplu hasat; arpa yem, sebze sofra (kayıt sürümü 42; isteğe bağlı building.field)
+- Döngülü tarım (`data/fields.js`, saf `systems/Fields.js`, `systems/FieldSystem.js`): `fallow → sowing → growing → ripe → harvesting → fallow`. Ekim yalnız ilkbahar/yaz; büyürken günde 1 işçi-saati bakım yeter (sonra `idle`, işçiler başka işe gider; bakımsız hız ×0,6, yağmur ×1,25, verim tabanı %60). Kiler dolunca hasat duraklar (Silo uyarısı); kışın olgun/biçilen hasat yarıya iner, olgunlaşmayan ekin yatar.
+- **Büyük Tarla** (4x4, Köy, 2 işçi, `fieldWork` → `farming`, açık hava): inşa menüsünde Sebze Bahçesi'nin yanında; `building.field` isteğe bağlı kaydedilir (tarla olmayan yapılara yazılmaz). Panel (`ui/components/fieldCards.js`): aşama/durum, ilerleme çubuğu, kış/kiler uyarısı, "Sıradaki ekim" (`ui:setFieldCrop`, ekili ekine dokunmaz).
+- Çizim (`art/sprites/structuresFieldArt.js`, `OWN_WINTER_ART`): sürülmüş 7 karık, taş-ahşap bordür, sol üst alet sundurması; nadas, ekim, 3 boy büyüme, 3 ekin olgun, kısmen biçilmiş hasat ve karlı kış.
+- Yeni mallar: **Arpa** (`barley`, Tarım, gıda değil) ve **Sebze** (`vegetables`, Tarım, `foodValue: 1,5`, `foodGroup: 'produce'` — ilk Meyve ve Sebze ürünü). İkisi de `AGRI_KEYS` ve `SPOILAGE.keys` içinde (Silo +150 ve koruma); simge + taşıma demeti eklendi.
+- Yem ve ticaret: Tavuk Kümesi ve İnek Ahırı önce arpa yer (`feed.keys = ['barley', 'food']`); arpa gıda olmadığından kiler kıtken de verilir; `herdCards.js` çoklu yemi gösterir (`arpa / yiyecek`). Liman `barley` 1, `vegetables` 2 altın; tüccar "Arpa Çuvalı" (Mezra) ve "Sebze Satışı" (Köy).
+- `35.1-diet.mjs` mal/gıda listesi ve `35.2-herds.mjs` yem metinleri + `fieldOutputs` taşıma demeti tamlığı güncellendi (gevşetme değil).
+- Test: `tests/35.4-field.mjs` (18); `cycles` temiz; `gate --quick` (527 sn) tüm 35 aşama testi, `compat --sample` (654/654) ve otopilot 15 gün bekçisi (0 sorun) geçti.
+
 ## Aşama 35.3 — İnek Ahırı, Mandıra, süt bozulması (kayıt sürümü 42; isteğe bağlı building.recipe)
 - Genel bozulma (`systems/Granary.js` → `spoilRules`, `spoilRuleOf`, `GranarySystem.spoil`): ham mahsuller (`food`, `flax`, `hops`) eskisiyle birebir aynı (silosuz yağmurda / kışın, 80 üstü saatte %0,4); `RESOURCES[*].spoil` taşıyan sütler (`milk`, `goatMilk`) silodan bağımsız her zaman ekşir (15 üstü saatte %3). Türe göre ayrı günlük bildirim (`data/crops.js` → `SPOIL_NOTICES`).
 - Tarif seçimi (`systems/Recipes.js`, `systems/RecipeSystem.js`, `data/recipes.js`, `ui/components/recipeCards.js`): `building.recipe` isteğe bağlı (`'auto'` / tarif anahtarı; tarifsiz yapılarda `null`, kayda yazılmaz). `'auto'` girdisi karşılanabilenlerden stoğu en çok olanı işler. Değirmen, dokuma, şerbethane aynı.

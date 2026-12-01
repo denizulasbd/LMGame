@@ -215,7 +215,7 @@ export class StructureSystem {
         building.efficiency = building.factors.total;
       }
       building.frozen = Boolean(def.production?.seasonal) && building.efficiency <= 0;
-      if (!def.crafting && !def.processing && !def.apothecary) building.idle = false;
+      if (!def.crafting && !def.processing && !def.apothecary && !def.field) building.idle = false;
       if (def.processing) this.updateProcessing(building, processingOf(building, this.state.resources));
       if (def.apothecary) this.updateApothecary(building, def.apothecary);
       if (building.isBurning) {
@@ -232,7 +232,7 @@ export class StructureSystem {
       // Biri gerçekten çalışırken (yolda değil) ocak, iskele, değirmen ve fırın canlanır; Bilge çalışırken
       // Bilgelik Evi'nin kubbesinden dürbün uzanır (limanın vinci HarborSystem'de, tekne yanaşınca çalışır)
       building.active =
-        (def.production !== undefined || def.kitchen !== undefined || def.crafting !== undefined || def.processing !== undefined || def.apothecary !== undefined || def.academy !== undefined) &&
+        (def.production !== undefined || def.kitchen !== undefined || def.crafting !== undefined || def.processing !== undefined || def.apothecary !== undefined || def.academy !== undefined || def.field !== undefined) &&
         [...building.workerIds].some((id) => {
           const task = this.world.getCharacter(id)?.task;
           return task?.phase === 'perform';

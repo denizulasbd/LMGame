@@ -30,6 +30,7 @@ export const ACTIVITY_SKILLS = {
   mine: 'masonry',
   quarry: 'masonry',
   farm: 'farming',
+  fieldWork: 'farming', // (35.4)
   forage: 'farming',
   fish: 'fishing',
   cook: 'cooking',
