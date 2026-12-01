@@ -988,6 +988,8 @@ dosyalarındadır; mantık `EconomySystem`, `BehaviorSystem`, `CraftingSystem`, 
 | **Keçi Peyniri** (35.3) | Mandıra | Bozulmaz; sofra (Süt Ürünleri, 3,5 yiyecek değeri), liman (11 altın), tüccar ve **Yöresel Talep** |
 | **Arpa** (35.4) | Büyük Tarla | Hayvanların ucuz yemi (gıda değil): Tavuk Kümesi ve İnek Ahırı önce arpa yer, kiler kıtken de verilir; liman (1 altın), tüccar |
 | **Sebze** (35.4) | Büyük Tarla | Sofra (**Meyve ve Sebze**, 1,5 yiyecek değeri), liman (2 altın) ve tüccar |
+| **Meyve** (35.5) | Meyve Bahçesi | Sofra (**Meyve ve Sebze**, 1,5 yiyecek değeri), liman (2 altın) ve tüccar; silosuzken yağmurda / kışın bozulur |
+| **Üzüm** (35.5) | Bağ | Şaraplık üzüm (**gıda değil**; Şaraphane yakında); bekledikçe ezilir (silo varken de 30 üstü saatte %2), liman (2 altın) ve tüccar |
 
 - **HUD:** Odun / Taş / Yiyecek satırının altında **Mallar** satırı vardır. Özet görünümde yalnızca simge ve miktar,
   ▸ ile açılınca her malın depo doluluğu, kaç yapının ürettiği ve bugünkü üretimi görünür. Seçim tarayıcıda
@@ -1008,6 +1010,8 @@ dosyalarındadır; mantık `EconomySystem`, `BehaviorSystem`, `CraftingSystem`, 
 | Keçi Ağılı (35.2) | 3x3 | Odun 30, Taş 15 | **Köy**'de açılır; yalnız kayalık yere (6 karo içinde en az 2 kaya / çakıl). 1 çoban; saatte **+2,5 keçi sütü**, yem istemez. Kış %80. |
 | İnek Ahırı (35.3) | 4x3 | Odun 60, Taş 30, Yiyecek 20 | **Köy**'de açılır; 2 işçi, kişi başı saatte **+3 inek sütü**. Çevresinde boş otlak (çimen / çayır) ister (azaldıkça verim %40'a kadar düşer). Süt başına **0,25 arpa / yiyecek** (önce arpa) yem yer (**kışın iki kat**). İlkbahar %110, kış %70; Bereketli Toprak'ta **+%25**. |
 | Büyük Tarla (35.4) | 4x4 | Odun 35, Taş 10 | **Köy**'de açılır; 2 işçi. **Döngülü tarım**: ilkbahar/yaz ekimi → büyüme (günlük kısa bakım; büyürken işçiler başka işe gider; yağmur +%25) → **toplu hasat**. Panelden **Arpa / Sebze / Buğday** seçilir; kış gelmeden biçilmeyen olgun ekin yarıya iner, olgunlaşmamış ekin yatar. |
+| Meyve Bahçesi (35.5) | 4x4 | Odun 40, Taş 10, Yiyecek 15 | **Köy**'de açılır; 2 işçi. **Çok yıllık**: fidanlar bir kez dikilir (10 sa), 6 günde olgunlaşır; sonra her yaz ve sonbahar 2 günde kendiliğinden **50 meyve** bağlar (nadasa dönmez). Kışın ağaçlar ölmez, dalda kalan meyve donar. |
+| Bağ (35.5) | 4x3 | Odun 50, Taş 25 | **Kasaba**'da açılır; güneşli yamaç (çayır ya da kayalık yakını) ister; 2 işçi. **Çok yıllık**: asmalar 10 günde olgunlaşır; her sonbahar tek ve büyük **110 üzüm** hasadı verir (gıda değil, satılır; Şaraphane yakında). Kışın asmalar ölmez. |
 | Yel Değirmeni ve Fırın | 3x3 | Odun 40, Taş 35 | **Köy** seviyesinde açılır; önce bir Sebze Bahçesi gerekir. 1 **fırıncı** fırının ağzında çalışır: saatte **4 yiyecek → 4 ekmek** (10 yiyecek değeri). Kışın da çalışır. Kilerde yiyecek yoksa ya da ekmek deposu doluysa boşta kalır, panel nedenini yazar. |
 | Mandıra (35.3) | 3x2 | Odun 40, Taş 30 | **Köy**'de açılır; 1 **peynirci** saatte 2 kez **3 süt → 1 peynir** yapar. Panelden **Otomatik / İnek Peyniri / Keçi Peyniri** tarifi seçilir (otomatikte elde hangi süt çoksa). Peynir bozulmaz. |
 | Demir Madeni | 3x3 | Odun 40, Taş 20 | **Kayalık Tepe**'ye (ayak izinin en az 3 karosu) ya da kayaların yanına (6 karo içinde en az 3 kaya / çakıl) kurulur. 2 **madenci** tünelin iki yanında kazma sallar: kişi başı saatte **+1,5 demir** ve **+1 taş**. Kayalık tepede **+%20**. |

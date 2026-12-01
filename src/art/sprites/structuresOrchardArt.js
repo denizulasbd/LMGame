@@ -365,15 +365,16 @@ function drawTrellisRow(g, ry, season, mode, rowIndex, showGrapes, cutClusters) 
     for (let x = x0 + 5; x < x1 - 4; x += 9) g.set(x, ry - 8, 'H');
   }
 
-  // Üzüm salkımları (mor salkım: m/l/i ters üçgen)
+  // Üzüm salkımları (mor salkım: dolgun ters üçgen + koyu kontur, sonbahar yapraklarından seçilir)
   if (showGrapes) {
     let ci = 0;
     for (let x = x0 + 5; x < x1 - 4; x += 7) {
       if (ci >= cutClusters) {
-        const gy = ry - 4 + (ci % 2);
-        g.set(x - 1, gy, 'm').set(x, gy, 'i').set(x + 1, gy, 'l');
-        g.set(x - 1, gy + 1, 'm').set(x, gy + 1, 'l').set(x + 1, gy + 1, 'm');
-        g.set(x, gy + 2, 'm');
+        const gy = ry - 5 + (ci % 2);
+        g.set(x - 1, gy, 'i').set(x, gy, 'l').set(x + 1, gy, 'm');
+        g.set(x - 1, gy + 1, 'l').set(x, gy + 1, 'i').set(x + 1, gy + 1, 'm');
+        g.set(x - 1, gy + 2, 'm').set(x, gy + 2, 'l').set(x + 1, gy + 2, 'm');
+        g.set(x, gy + 3, 'K');
       }
       ci++;
     }
