@@ -91,6 +91,7 @@ import { CrownSystem } from '../systems/CrownSystem.js';
 import { DesertionSystem } from '../systems/DesertionSystem.js';
 import { CrisisSystem } from '../systems/CrisisSystem.js';
 import { GranarySystem } from '../systems/GranarySystem.js';
+import { FieldSystem } from '../systems/FieldSystem.js'; // (35.4)
 import { RecipeSystem } from '../systems/RecipeSystem.js'; // (35.3)
 import { HerdSystem } from '../systems/HerdSystem.js'; // (35.2)
 import { DietSystem } from '../systems/DietSystem.js';
@@ -270,6 +271,8 @@ export class TownScene extends Scene {
     this.crisis = new CrisisSystem(this.game, this.world, { economy: this.economy, trust: this.trust, construction: this.construction, social: this.social }, new Random(life + 26), { attract: this.attract });
     // (24. aşama) Tarımsal çeşitlilik: bahçenin ekim tercihi, Ürün Silosu ve silosuz kasabada mahsul bozulması (rastgelelik yok)
     this.granary = new GranarySystem(this.game, this.world, { economy: this.economy });
+    // (35.4) Büyük Tarla: ekim -> büyüme -> bakım -> toplu hasat, kış kaybı (rastgelelik yok)
+    this.fields = new FieldSystem(this.game, this.world, { economy: this.economy });
     // (35.3) İşleme yapılarında tarif seçimi (Mandıra; rastgelelik yok)
     this.recipes = new RecipeSystem(this.game, this.world);
     // (35.2) Yem: kümes gibi yem isteyen yapılar kilerden yer; kiler kıtken yiyecek yem verilmez (rastgelelik yok)
@@ -313,6 +316,7 @@ export class TownScene extends Scene {
       university: this.university,
       clubs: this.clubs, // (32.5)
       herds: this.herds, // (35.2)
+      fields: this.fields, // (35.4)
     });
     this.saves = new SaveSystem(this.game, {
       captureTerrain: () => diffTerrain(this.baseTerrain, this.map),
@@ -343,6 +347,7 @@ export class TownScene extends Scene {
     this.systems = [
       this.weather,
       this.structures,
+      this.fields, // (35.4) tarlaların boşta / durum güncellemesi StructureSystem'den sonra gelir
       this.landscape,
       this.research,
       this.university, // (32.4) yalnızca yapının boşta durumu (şalter kapalıyken hiçbir şey yapmaz)
@@ -450,6 +455,7 @@ export class TownScene extends Scene {
       this.desertion,
       this.crisis,
       this.granary,
+      this.fields,
       this.recipes,
       this.diet,
       this.refinery,

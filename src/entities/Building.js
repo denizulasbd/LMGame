@@ -26,6 +26,7 @@ import { MOVE_TEXT } from '../data/moving.js';
 import { moveWork } from '../systems/Moving.js';
 import { normalizeCrop } from '../systems/Granary.js';
 import { normalizeRecipe } from '../systems/Recipes.js';
+import { normalizeField, fieldStatus } from '../systems/Fields.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import {
   getStructureSprite,
@@ -189,6 +190,7 @@ export class Building extends Entity {
     plantedAt = null,
     crop = undefined,
     recipe = undefined,
+    field = undefined,
     sherbet = 0,
     decor = null,
     move = null,
@@ -259,6 +261,10 @@ export class Building extends Entity {
     this.crop = normalizeCrop(type, crop);
     // (35.3) işleme yapılarının seçili tarifi (Mandıra); eski kayıtta yoksa varsayılan ('auto'), tarifsizde null
     this.recipe = normalizeRecipe(type, recipe);
+    // (35.4) Büyük Tarla döngüsü (ekim -> büyüme -> toplu hasat); tarla olmayan yapılarda null
+    this.field = normalizeField(type, field);
+    this.fieldTend = 0; // (35.4) bugünkü bakım süresi (saat, kayda girmez)
+    this.fieldHarvestBuf = 0; // (35.4) hasat küsuratı (kayda girmez)
     // 24.2: handaki fıçı şerbeti (RefinerySystem kasaba deposundan taşır); eski kayıtlarda 0
     this.visitor = null; // (24.3) iskelede yanaşan gemi / kervan { mode, x, y, side } (TradePostSystem yazar; kayda girmez)
     this.sherbet = type === 'inn' ? Math.max(0, Math.floor(Number(sherbet) || 0)) : 0;
@@ -475,6 +481,9 @@ export class Building extends Entity {
     if (this.type === 'workshop') {
       if (this.craft) return { name: this.name, detail: `${(EQUIPMENT[this.craft.item] ?? CLOCK_GEAR).name}: %${Math.floor(this.craftRatio * 100)}` };
       return { name: this.name, detail: this.craftStatus ?? 'Zanaatkâr bekleniyor' };
+    }
+    if (this.field) {
+      return { name: this.name, detail: fieldStatus(this, world.state)?.short ?? '' };
     }
     if (this.type === 'mill') {
       if (this.processStatus) return { name: this.name, detail: this.processStatus };
@@ -1092,6 +1101,7 @@ export class Building extends Entity {
       plantedAt: this.plantedAt,
       crop: this.crop,
       ...(this.recipe ? { recipe: this.recipe } : {}), // (35.3) isteğe bağlı: tarif seçen yapılarda yazılır (eski kayıtta yok -> 'auto')
+      ...(this.field ? { field: { ...this.field } } : {}), // (35.4) isteğe bağlı: Büyük Tarla döngü durumu (eski kayıtta tarla yok)
       sherbet: this.sherbet,
       ...(this.decor ? { decor: this.decor } : {}), // (31. aşama) isteğe bağlı: anahtar yalnızca doluyken yazılır
       // (34.4) isteğe bağlı taşıma alanları (yalnızca taşınırken / taşıma şantiyesinde yazılır; eski kayıtlarda yok)

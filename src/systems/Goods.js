@@ -14,6 +14,7 @@ import { foodKeys, foodGroupOf, dietSummary, dietVariety } from './Diet.js';
 import { FOOD_GROUPS, DIET_TEXT } from '../data/diet.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { CROPS } from '../data/crops.js';
+import { FIELD_CROPS, FIELD_TEXT } from '../data/fields.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import { RESEARCH } from '../data/research.js';
 import { CIVIC_PROJECTS, TOWN_TIERS } from '../data/town.js';
@@ -54,7 +55,7 @@ function limitOf(state, key) {
 
 /**
  * Bir malın üreticileri ve bugünkü üretimi: { count, today }. Üretim yapısının ana ürünü (producedToday),
- * yan ürünü (extraToday) ve işleme yapısının ürünü sayılır.
+ * yan ürünü (extraToday), işleme yapısının ürünü ve döngülü tarla ekinleri sayılır.
  */
 export function producersOf(state, resource) {
   let count = 0;
@@ -69,6 +70,9 @@ export function producersOf(state, resource) {
       count++;
       today += b.extraToday ?? 0;
     } else if (processingOf(b, state.resources)?.output?.[resource] !== undefined) {
+      count++;
+      today += b.producedToday;
+    } else if (b.field && FIELD_CROPS[b.field.crop ?? b.field.next]?.resource === resource) {
       count++;
       today += b.producedToday;
     }
@@ -104,8 +108,15 @@ export function goodsSources(state, key) {
     const def = BUILDINGS[type];
     const access = buildingStatus(state, type);
     const crop = (def.crops ?? []).find((c) => CROPS[c]?.resource === key);
+    const fieldCrop = (def.field?.crops ?? []).find((c) => FIELD_CROPS[c]?.resource === key); // (35.4)
     const feed = def.production?.resource === key ? def.production.feed : null; // (35.2) yem isteyen yapı
-    const detail = crop && def.production?.resource !== key ? `ekim tercihi: ${CROPS[crop].shortName}` : feed ? GOODS_TEXT.feedSource(feed.keys.map((k) => lower(nameOf(k))).join(', ')) : '';
+    const detail = crop && def.production?.resource !== key
+      ? `ekim tercihi: ${CROPS[crop].shortName}`
+      : fieldCrop
+        ? FIELD_TEXT.goodsDetail
+        : feed
+          ? GOODS_TEXT.feedSource(feed.keys.map((k) => lower(nameOf(k))).join(', '))
+          : '';
     const entry = processingEntries(def).find((e) => e.output?.[key] !== undefined);
     const input = entry ? GOODS_TEXT.convert(amountsText(entry.input, true), amountsText(entry.output, true)) : '';
     const have = state.buildings.filter((b) => b.type === type && b.functional).length;
