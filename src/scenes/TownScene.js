@@ -92,6 +92,7 @@ import { DesertionSystem } from '../systems/DesertionSystem.js';
 import { CrisisSystem } from '../systems/CrisisSystem.js';
 import { GranarySystem } from '../systems/GranarySystem.js';
 import { FieldSystem } from '../systems/FieldSystem.js'; // (35.4)
+import { CellarSystem } from '../systems/CellarSystem.js'; // (35.6)
 import { RecipeSystem } from '../systems/RecipeSystem.js'; // (35.3)
 import { HerdSystem } from '../systems/HerdSystem.js'; // (35.2)
 import { DietSystem } from '../systems/DietSystem.js';
@@ -273,6 +274,8 @@ export class TownScene extends Scene {
     this.granary = new GranarySystem(this.game, this.world, { economy: this.economy });
     // (35.4) Büyük Tarla: ekim -> büyüme -> bakım -> toplu hasat, kış kaybı (rastgelelik yok)
     this.fields = new FieldSystem(this.game, this.world, { economy: this.economy });
+    // (35.6) Şaraphane mahzeni: şarap payını fıçıya alır, gün dönümünde yıllanmış şarap çıkarır (rastgelelik yok)
+    this.cellar = new CellarSystem(this.game, this.world, { economy: this.economy });
     // (35.3) İşleme yapılarında tarif seçimi (Mandıra; rastgelelik yok)
     this.recipes = new RecipeSystem(this.game, this.world);
     // (35.2) Yem: kümes gibi yem isteyen yapılar kilerden yer; kiler kıtken yiyecek yem verilmez (rastgelelik yok)
@@ -456,6 +459,7 @@ export class TownScene extends Scene {
       this.crisis,
       this.granary,
       this.fields,
+      this.cellar,
       this.recipes,
       this.diet,
       this.refinery,

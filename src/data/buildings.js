@@ -753,6 +753,34 @@ export const BUILDINGS = {
     },
     requiresTier: 3,
   },
+  // (35.6) Şaraphane: 4 üzüm -> 1 şarap; seçilen pay mahzende yıllanıp Yıllanmış Şarap olur
+  winery: {
+    name: 'Şaraphane',
+    size: { w: 3, h: 3 },
+    spots: 'front',
+    buildable: true,
+    demolishable: true,
+    category: 'Zanaat',
+    description:
+      'Taş mahzenli şaraphane. Şarapçı 4 üzümden 1 şarap yapar; seçilen pay mahzende fıçılara girer ve 8 günde Yıllanmış Şarap olur. Lüks iş: temel işler doluyken çalışılır.',
+    cost: { wood: 50, stone: 45, iron: 6 },
+    buildWork: 240,
+    workers: 1,
+    workActivity: 'makeWine',
+    workFacing: 'up',
+    luxury: true,
+    processing: {
+      perHour: 1,
+      input: { grapes: 4 },
+      output: { wine: 1 },
+      worker: 'şarapçı',
+      waiting: 'kilerde üzüm yok (Bağ sonbaharda hasat verir)',
+      active: 'Üzümler eziliyor, şıra fıçılara akıyor',
+      ready: 'Hazır: şarapçı mesaide gelir',
+    },
+    cellar: { capacity: 12, ageDays: 8, output: 'agedWine' },
+    requiresTier: 3,
+  },
   // --- 24. aşama: tarımsal çeşitlilik ---
   silo: {
     name: 'Ürün Silosu',
@@ -1489,6 +1517,7 @@ export const BUILD_MENU = [
   'inn',
   'loom',
   'brewery',
+  'winery',
   'workshop',
   'healerHut',
   'market',

@@ -176,7 +176,24 @@ export const RESOURCES = {
     processed: true,
     category: 'crop',
     spoil: { perHour: 0.02, safeStock: 30, when: 'always' },
-    hint: 'Bağda sonbaharda toplanır. Şaraplık üzüm: sofrada yenmez, Şaraphane (yakında) şarap yapar; bekleyince ezilir',
+    hint: 'Bağda sonbaharda toplanır. Şaraplık üzüm: sofrada yenmez, Şaraphane şarap yapar; bekleyince ezilir',
+  },
+  // (35.6) Şaraphane ürünleri: gıda değil; değeri ticaret ve zaman (mahzende yıllanma)
+  wine: {
+    name: 'Şarap',
+    longName: 'Genç Şarap',
+    icon: 'wine',
+    processed: true,
+    category: 'craft',
+    hint: 'Şaraphane 4 üzümden 1 şarap yapar; hemen satılabilir ya da mahzende bekleyip Yıllanmış Şarap olur',
+  },
+  agedWine: {
+    name: 'Yıllanmış Şarap',
+    longName: 'Mahzende Yıllanmış Şarap',
+    icon: 'agedWine',
+    processed: true,
+    category: 'craft',
+    hint: 'Şaraphane mahzeninde yıllanmış şarap: limanda yüksek fiyata gider ve gemiler Yöresel Talep olarak ister',
   },
   gold: {
     name: 'Altın',

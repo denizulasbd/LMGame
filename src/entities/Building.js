@@ -27,6 +27,7 @@ import { moveWork } from '../systems/Moving.js';
 import { normalizeCrop } from '../systems/Granary.js';
 import { normalizeRecipe } from '../systems/Recipes.js';
 import { normalizeField, fieldStatus } from '../systems/Fields.js';
+import { normalizeCellar } from '../systems/Cellar.js'; // (35.6)
 import { EQUIPMENT } from '../data/equipment.js';
 import {
   getStructureSprite,
@@ -138,6 +139,7 @@ const BASELINE_INSET = {
   // 24.2
   loom: 2,
   brewery: 2,
+  winery: 2, // (35.6)
   // 24.3
   tradingPost: 2,
 };
@@ -147,7 +149,7 @@ const SITE_BASELINE_INSET = 2;
 const RECENT_WORKERS_EXTRA = 2; // panelde çalışan yuvasından bu kadar fazla "son çalışan" hatırlanır
 
 // Animasyon kare hızı (kare / saniye): ateş titrer, tabela ve flama sallanır, çiçekler eğilir
-const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, dairy: 3, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, well: 1.5 };
+const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, winery: 2.5, dairy: 3, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, well: 1.5 };
 const DEFAULT_FRAME_RATE = 3;
 const MAX_OVERHANG = 70; // yapıların karolarının üstüne taşabileceği en fazla piksel (görünürlük testi; harika 64)
 // Değirmen kanatları: saniyede kaç kare (çeyrek tur = MILL_ART.sailFrames kare) döner
@@ -194,6 +196,7 @@ export class Building extends Entity {
     crop = undefined,
     recipe = undefined,
     field = undefined,
+    cellar = undefined,
     sherbet = 0,
     decor = null,
     move = null,
@@ -268,6 +271,9 @@ export class Building extends Entity {
     this.field = normalizeField(type, field);
     this.fieldTend = 0; // (35.4) bugünkü bakım süresi (saat, kayda girmez)
     this.fieldHarvestBuf = 0; // (35.4) hasat küsuratı (kayda girmez)
+    // (35.6) Şaraphane mahzeni (pay, fıçılar, sayaç); şaraphane olmayan yapılarda null
+    this.cellar = normalizeCellar(type, cellar);
+    this.agedToday = 0; // (35.6) bugün mahzenden çıkan yıllanmış şarap (kayda girmez)
     // 24.2: handaki fıçı şerbeti (RefinerySystem kasaba deposundan taşır); eski kayıtlarda 0
     this.visitor = null; // (24.3) iskelede yanaşan gemi / kervan { mode, x, y, side } (TradePostSystem yazar; kayda girmez)
     this.sherbet = type === 'inn' ? Math.max(0, Math.floor(Number(sherbet) || 0)) : 0;
@@ -1109,6 +1115,7 @@ export class Building extends Entity {
       crop: this.crop,
       ...(this.recipe ? { recipe: this.recipe } : {}), // (35.3) isteğe bağlı: tarif seçen yapılarda yazılır (eski kayıtta yok -> 'auto')
       ...(this.field ? { field: { ...this.field } } : {}), // (35.4) isteğe bağlı: Büyük Tarla döngü durumu (eski kayıtta tarla yok)
+      ...(this.cellar ? { cellar: { share: this.cellar.share, casks: [...this.cellar.casks], counter: this.cellar.counter } } : {}), // (35.6) isteğe bağlı: Şaraphane mahzeni (eski kayıtta yok)
       sherbet: this.sherbet,
       ...(this.decor ? { decor: this.decor } : {}), // (31. aşama) isteğe bağlı: anahtar yalnızca doluyken yazılır
       // (34.4) isteğe bağlı taşıma alanları (yalnızca taşınırken / taşıma şantiyesinde yazılır; eski kayıtlarda yok)

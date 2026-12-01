@@ -47,6 +47,7 @@ export const TRADE_OFFERS = [
   { id: 'sellIron', give: { iron: 6 }, get: { stone: 18 }, stock: 2, minTier: 3, name: 'Demir Satışı' },
   { id: 'sellCheese', give: { goatCheese: 4 }, get: { iron: 5 }, stock: 2, minTier: 3, name: 'Tulum Satışı' },
   { id: 'sellGrapes', give: { grapes: 20 }, get: { stone: 15 }, stock: 2, minTier: 3, name: 'Üzüm Satışı' },
+  { id: 'sellAgedWine', give: { agedWine: 2 }, get: { iron: 8 }, stock: 1, minTier: 3, name: 'Yıllanmış Şarap Takası' },
   // Gelişmiş Şehir (4. seviye): büyük kervan ve lonca ustaları
   { id: 'cityCaravan', give: { food: 30, wood: 20 }, get: { iron: 10, wool: 10 }, stock: 1, minTier: 4, name: 'Şehir Kervanı' },
   {
@@ -104,7 +105,7 @@ export const MERCHANT = {
 //   grandVoyage  : (14. aşama) Büyük İhracat Seferi fermanı: fiyat (altın), bekleme, kapasite katı, geçici sınır, değer bonusu
 // ---------------------------------------------------------------------------
 export const EXPORT = {
-  values: { wood: 1, stone: 1, food: 1, wool: 3, iron: 4, bread: 3, cloth: 6, sherbet: 7, egg: 2, goatMilk: 2, milk: 2, cowCheese: 9, goatCheese: 11, barley: 1, vegetables: 2, fruit: 2, grapes: 2 }, // (24.3) kumaş, şerbet; (35.2) yumurta, keçi sütü; (35.3) inek sütü, peynirler; (35.4) arpa, sebze; (35.5) meyve, üzüm
+  values: { wood: 1, stone: 1, food: 1, wool: 3, iron: 4, bread: 3, cloth: 6, sherbet: 7, egg: 2, goatMilk: 2, milk: 2, cowCheese: 9, goatCheese: 11, barley: 1, vegetables: 2, fruit: 2, grapes: 2, wine: 14, agedWine: 32 }, // (24.3) kumaş, şerbet; (35.2) yumurta, keçi sütü; (35.3) inek sütü, peynirler; (35.4) arpa, sebze; (35.5) meyve, üzüm; (35.6) şarap, yıllanmış şarap
   thresholds: [null, 250, 400, 550],
   defaultThreshold: 400,
   crate: { perResource: 40, minStock: 100 },

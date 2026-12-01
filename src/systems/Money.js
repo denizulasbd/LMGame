@@ -82,6 +82,7 @@ export function producerTypes(resource) {
       || def.production?.extra?.[resource] !== undefined
       || allOutputs(def).includes(resource)
       || fieldOutputs(def).includes(resource)
+      || (def.cellar && (def.cellar.output ?? 'agedWine') === resource)
       || (def.crops ?? []).some((c) => CROPS[c]?.resource === resource);
     if (makes) out.push(type);
   }

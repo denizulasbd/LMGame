@@ -41,6 +41,7 @@ import { ITEMS } from '../data/citizens.js';
 import { PROFESSIONS } from '../data/apprenticeship.js';
 import { HEIRLOOMS } from '../data/heirloom.js';
 import { PARCEL_TEXT } from '../data/parcels.js'; // (34.2)
+import { WINE_TEXT } from '../data/wine.js'; // (35.6)
 
 // İşlenmiş malların ilk üretimi
 const FIRST_GOODS_TEXT = {
@@ -52,6 +53,9 @@ const FIRST_GOODS_TEXT = {
   cloth: 'Dokuma Tezgâhı\'ndan ilk top keten kumaş çıktı: terzi tezgâhında kışlık giysiler dikilecek',
   sherbet: 'Şerbethane\'nin mahzeninden ilk fıçı şerbet çıktı: handa kadehler kalkacak',
   hops: 'Bahçeden ilk şerbetçiotu salkımları ve tatlı meyveler toplandı: hanın şerbeti için kokulu bir hasat',
+  // (35.6) Şaraphane
+  wine: WINE_TEXT.firstWine,
+  agedWine: WINE_TEXT.firstAged,
 };
 
 // (15. aşama) barışılan yer; 'chat' sohbet edilen herhangi bir yer
