@@ -189,6 +189,23 @@ export const BUILDINGS = {
       seasonalFloor: 0.6,
     },
   },
+  // (35.4) Büyük Tarla: döngülü tarım (ekim -> büyüme -> günlük bakım -> toplu hasat; data/fields.js)
+  field: {
+    name: 'Büyük Tarla',
+    size: { w: 4, h: 4 },
+    spots: 'ring',
+    buildable: true,
+    demolishable: true,
+    category: 'Üretim',
+    description:
+      'Geniş sürülmüş tarla. Döngülü çalışır: ekim, günlük kısa bakım ve toplu hasat (büyürken işçiler başka işe gider). Panelden sıradaki ekin (Arpa, Sebze, Buğday) seçilir; kış gelmeden kaldırılmayan hasat yarıya iner.',
+    cost: { wood: 35, stone: 10 },
+    buildWork: 160,
+    workers: 2,
+    workActivity: 'fieldWork',
+    requiresTier: 2,
+    field: { crops: ['barley', 'vegetables', 'wheat'], defaultCrop: 'wheat' },
+  },
   quarry: {
     name: 'Taş Ocağı',
     size: { w: 3, h: 3 },
@@ -319,7 +336,7 @@ export const BUILDINGS = {
     demolishable: true,
     category: 'Hayvancılık',
     description:
-      'Küçük ahşap kümes ve çitle çevrili avlu. Tavuklar gagalar, civcivler peşlerinden koşar. Kilerden yem yer (yumurta başına 0,5 yiyecek); yem yoksa ya da kiler kıtken yumurtlamaz. Kışın az yumurtlar.',
+      'Küçük ahşap kümes ve çitle çevrili avlu. Tavuklar gagalar, civcivler peşlerinden koşar. Kilerden yem yer (yumurta başına 0,5 arpa / yiyecek); önce arpa yer, yem yoksa ya da kiler kıtken yumurtlamaz. Kışın az yumurtlar.',
     cost: { wood: 20, stone: 4 },
     buildWork: 110,
     workers: 1,
@@ -327,7 +344,7 @@ export const BUILDINGS = {
     // Bakıcı avlunun kapısının önünde, tavuklara dönük durur
     workPoints: [{ x: 16, y: 35 }],
     workFacing: 'up',
-    production: { resource: 'egg', perHour: 2, seasonal: 'coop', feed: { per: 0.5, keys: ['food'] } },
+    production: { resource: 'egg', perHour: 2, seasonal: 'coop', feed: { per: 0.5, keys: ['barley', 'food'] } },
     flock: { species: 'chicken', count: 5, youngSeasons: ['spring'] },
   },
   goatPen: {
@@ -365,7 +382,7 @@ export const BUILDINGS = {
     demolishable: true,
     category: 'Hayvancılık',
     description:
-      'Kırmızı-kahve ahşap ahır ve çitli otlak avlusu. En çok sütü verir ama çevresinde boş çimen / çayır ister (sıkışık yerde verim düşer). Kilerden yem yer, kışın iki kat; Bereketli Toprak\'ta +%25 verimli.',
+      'Kırmızı-kahve ahşap ahır ve çitli otlak avlusu. En çok sütü verir ama çevresinde boş çimen / çayır ister (sıkışık yerde verim düşer). Kilerden yem yer (önce arpa, yoksa yiyecek), kışın iki kat; Bereketli Toprak\'ta +%25 verimli.',
     cost: { wood: 60, stone: 30, food: 20 },
     buildWork: 260,
     workers: 2,
@@ -381,7 +398,7 @@ export const BUILDINGS = {
       perHour: 3,
       seasonal: 'cattle',
       needsPasture: { radius: 4, ideal: 24 },
-      feed: { per: 0.25, keys: ['food'], seasonal: { winter: 2 } },
+      feed: { per: 0.25, keys: ['barley', 'food'], seasonal: { winter: 2 } },
     },
     flock: { species: 'cow', count: 3, youngSeasons: ['spring'] },
   },
@@ -1416,6 +1433,7 @@ export const BUILD_MENU = [
   'quarry',
   'ironMine',
   'garden',
+  'field',
   'sheepFarm',
   'chickenCoop',
   'goatPen',

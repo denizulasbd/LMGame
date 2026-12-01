@@ -375,6 +375,15 @@ export const ACTIVITIES = {
     tool: 'hoe',
     bubbles: ['sparkle', 'note'],
   },
+  // (35.4) Büyük Tarla (ekim / bakım / hasat metni aşamaya göre FieldSystem tarafından yazılır)
+  fieldWork: {
+    kind: 'work',
+    travelLabel: 'Tarlaya gidiyor',
+    label: 'Tarlada çalışıyor',
+    pose: 'work',
+    tool: 'hoe',
+    bubbles: ['sparkle', 'note'],
+  },
   quarry: {
     kind: 'work',
     travelLabel: 'Taş ocağına gidiyor',

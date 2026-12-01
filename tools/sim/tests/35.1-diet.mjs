@@ -74,11 +74,11 @@ const out = await page.evaluate(async () => {
   check(`eski oyunla birebir aynı öğün (${cases} durum)`, !bad.length && cases === 1536, bad.slice(0, 3).join(' | '));
 
   // ---- 2. Başlangıç stoğu eskisiyle aynı
-  // (35.2, 35.3) yeni mallar eklendi: eski anahtarlar aynı sırada ve değerde, yeniler 0 (altın en sonda)
-  const OLD_START = { wood: 30, stone: 20, food: 25, wool: 0, iron: 0, bread: 0, flax: 0, hops: 0, cloth: 0, sherbet: 0, gears: 0, egg: 0, goatMilk: 0, milk: 0, cowCheese: 0, goatCheese: 0, gold: 0 };
+  // (35.2, 35.3, 35.4) yeni mallar eklendi: eski anahtarlar aynı sırada ve değerde, yeniler 0 (altın en sonda)
+  const OLD_START = { wood: 30, stone: 20, food: 25, wool: 0, iron: 0, bread: 0, flax: 0, hops: 0, cloth: 0, sherbet: 0, gears: 0, egg: 0, goatMilk: 0, milk: 0, cowCheese: 0, goatCheese: 0, barley: 0, vegetables: 0, gold: 0 };
   check('STARTING_RESOURCES eski elle yazılmış listeyle aynı (anahtar, sıra, değer)', JSON.stringify(STARTING_RESOURCES) === JSON.stringify(OLD_START), JSON.stringify(STARTING_RESOURCES));
-  const FOODS_NOW = '["food","bread","egg","goatMilk","milk","cowCheese","goatCheese"]'; // (35.2, 35.3)
-  check('gıdalar: yiyecek ve ekmek Tahıl, yumurta Et ve Yumurta, sütler ve peynirler Süt Ürünleri', JSON.stringify(Diet.foodKeys()) === FOODS_NOW && Diet.foodGroupOf('food') === 'grain' && Diet.foodGroupOf('bread') === 'grain' && Diet.foodGroupOf('egg') === 'protein' && Diet.foodGroupOf('goatMilk') === 'dairy' && Diet.foodGroupOf('milk') === 'dairy' && Diet.foodGroupOf('cowCheese') === 'dairy' && Diet.foodGroupOf('goatCheese') === 'dairy', Diet.foodKeys().join());
+  const FOODS_NOW = '["food","bread","egg","goatMilk","milk","cowCheese","goatCheese","vegetables"]'; // (35.2, 35.3, 35.4)
+  check('gıdalar: yiyecek ve ekmek Tahıl, yumurta Et ve Yumurta, sütler ve peynirler Süt Ürünleri, sebze Meyve ve Sebze', JSON.stringify(Diet.foodKeys()) === FOODS_NOW && Diet.foodGroupOf('food') === 'grain' && Diet.foodGroupOf('bread') === 'grain' && Diet.foodGroupOf('egg') === 'protein' && Diet.foodGroupOf('goatMilk') === 'dairy' && Diet.foodGroupOf('milk') === 'dairy' && Diet.foodGroupOf('cowCheese') === 'dairy' && Diet.foodGroupOf('goatCheese') === 'dairy' && Diet.foodGroupOf('vegetables') === 'produce', Diet.foodKeys().join());
 
   // ---- 3. Çalışma anında eklenen gıdalar
   RESOURCES.testCheese = { name: 'Test Peyniri', icon: 'food', foodValue: 2, foodGroup: 'dairy', category: 'food', processed: true };

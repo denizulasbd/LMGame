@@ -13,7 +13,7 @@ export function feedLine(building, state = null) {
   const def = building.definition;
   const feed = def.production?.feed;
   if (!feed) return null;
-  const feedName = lower(RESOURCES[feed.keys[0]]?.name);
+  const feedName = feed.keys.map((k) => lower(RESOURCES[k]?.name)).filter(Boolean).join(' / ');
   if (building.feedShort === 'guard') return HERD_TEXT[building.type]?.feedGuard ?? HERD_TEXT.feed.guard;
   if (building.feedShort === 'none') return HERD_TEXT.feed.none(feedName);
   const seasonKey = state ? getSeason(state.time.day).key : null;

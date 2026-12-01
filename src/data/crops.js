@@ -47,11 +47,11 @@ export const CROPS = {
 export const CROP_KEYS = Object.keys(CROPS);
 export const DEFAULT_CROP = 'grain';
 
-// Tarımsal kaynaklar: Ürün Silosu bunların depo kapasitesini artırır (Buğday / yiyecek, Un / ekmek, Keten, Şerbetçiotu)
-export const AGRI_KEYS = ['food', 'bread', 'flax', 'hops'];
+// Tarımsal kaynaklar: Ürün Silosu bunların depo kapasitesini artırır (Buğday / yiyecek, Un / ekmek, Keten, Şerbetçiotu, Arpa, Sebze)
+export const AGRI_KEYS = ['food', 'bread', 'flax', 'hops', 'barley', 'vegetables'];
 
 export const SPOILAGE = {
-  keys: ['food', 'flax', 'hops'],
+  keys: ['food', 'flax', 'hops', 'barley', 'vegetables'],
   safeStock: 80,
   perHour: 0.004,
 };
