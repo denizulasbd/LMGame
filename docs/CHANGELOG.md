@@ -2,6 +2,16 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 35.3 — İnek Ahırı, Mandıra, süt bozulması (kayıt sürümü 42; isteğe bağlı building.recipe)
+- Genel bozulma (`systems/Granary.js` → `spoilRules`, `spoilRuleOf`, `GranarySystem.spoil`): ham mahsuller (`food`, `flax`, `hops`) eskisiyle birebir aynı (silosuz yağmurda / kışın, 80 üstü saatte %0,4); `RESOURCES[*].spoil` taşıyan sütler (`milk`, `goatMilk`) silodan bağımsız her zaman ekşir (15 üstü saatte %3). Türe göre ayrı günlük bildirim (`data/crops.js` → `SPOIL_NOTICES`).
+- Tarif seçimi (`systems/Recipes.js`, `systems/RecipeSystem.js`, `data/recipes.js`, `ui/components/recipeCards.js`): `building.recipe` isteğe bağlı (`'auto'` / tarif anahtarı; tarifsiz yapılarda `null`, kayda yazılmaz). `'auto'` girdisi karşılanabilenlerden stoğu en çok olanı işler. Değirmen, dokuma, şerbethane aynı.
+- Otlak verimi ve mevsimlik yem: `World.countPastureNear` (önbellekli, boş `grass`/`meadow` karoları; `PASTURE.minEfficiency = 0.4`) `StructureSystem.productionFactors`'a dahil. `feed.seasonal` (`Herds.effectiveFeedPer`, `HerdSystem.feed`): kışın iki kat yem; panelde "kışın iki kat" notu.
+- **İnek Ahırı** (4x3, Köy, 2 işçi, `tendCows`): saatte 3 inek sütü, otlak verimi (yarıçap 4, ideal 24), süt başı 0,25 yiyecek yem (kışın ×2), mevsim `cattle`, Bereketli Toprak +%25; 3 inek + ilkbaharda 1 buzağı (`structuresDairyArt.js`, `HERD_ART.cowBarn`).
+- **Mandıra** (3x2, Köy, 1 işçi, `makeCheese`): saatte 2 kez 3 süt → 1 peynir (`cowCheese` / `goatCheese` / `auto`); beyaz badanalı taş yapı, mavi pencere pervazları, süt güğümleri ve peynir rafı.
+- Yeni mallar `milk` (Hayvansal, 1, Süt Ürünleri), `cowCheese` / `goatCheese` (Gıda, 3,5, Süt Ürünleri; bozulmaz); simge + taşıma demeti. Mallar penceresinde süt / mahsul bozulma satırı ve iki peynir tarifi ayrı görünür.
+- Ticaret ve ilk **Yöresel Talep**: liman `milk` 2, `cowCheese` 9, `goatCheese` 11 altın; tüccar "Peynir Tekerleği" / "Tulum Satışı"; `CONTRACTS` `cowCheese` (8→105) ve `goatCheese` (6→95, `regional: true`, prim ≥ 1,4).
+- Test: `tests/35.3-dairy.mjs` (26; 144 durumlu mahsul bozulma eşdeğerliği dahil). `35.1-diet.mjs` mal / gıda listesi ve `35.2-herds.mjs` sürü sayısı yeni mallarla güncellendi (gevşetme değil). `cycles` temiz; `gate --quick` (566 sn) tüm 34 aşama testi ve `compat --sample` (654/654) geçti.
+
 ## Aşama 35.2 — Tavuk Kümesi, Keçi Ağılı, yem ve sürü altyapısı (kayıt sürümü 42)
 - Sürü altyapısı: `entities/Flock.js` türden bağımsız (`data/herds.js` → `HERD_SPECIES`, çizim kayıt defteri `art/sprites/structuresHerds.js` → `HERD_ART`, `getHerdLayer`, `getHerdAnimalSprite`). `flock: { species, count, youngSeasons }`. Koyun ağılı aynı (hız, gece yatağı, kuzu, itişme); panel satırları `ui/components/herdCards.js`.
 - Tür özellikleri veriyle: keçiler ara sıra ağıldaki kayaların tepesine çıkar (`perchChance`, `perches`), tavuklar gece kümese girip görünmez olur (`roost: 'inside'`), ilkbaharda 2 civciv / 1 oğlak.
