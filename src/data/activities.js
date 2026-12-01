@@ -384,6 +384,23 @@ export const ACTIVITIES = {
     tool: 'hoe',
     bubbles: ['sparkle', 'note'],
   },
+  // (35.5) Meyve Bahçesi ve Bağ (dikim / bakım / hasat metni aşamaya göre FieldSystem tarafından yazılır)
+  orchardWork: {
+    kind: 'work',
+    travelLabel: 'Meyve bahçesine gidiyor',
+    label: 'Meyve ağaçlarına bakıyor',
+    pose: 'work',
+    tool: 'hoe',
+    bubbles: ['sparkle', 'note'],
+  },
+  vineyardWork: {
+    kind: 'work',
+    travelLabel: 'Bağa gidiyor',
+    label: 'Asmaları budayıp bağlıyor',
+    pose: 'work',
+    tool: 'hoe',
+    bubbles: ['sparkle', 'note'],
+  },
   quarry: {
     kind: 'work',
     travelLabel: 'Taş ocağına gidiyor',

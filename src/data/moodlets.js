@@ -106,7 +106,7 @@ export const MOOD_RULES = {
   lonelySocial: 40, // Sosyal Kelebek'te eşik
   recover: 10, // ihtiyaç eşiğin bu kadar üstüne çıkınca moodlet silinir
   hangryGrumpyQuarrel: 2, // Huysuz + aç: atışma olasılığı çarpanı
-  outdoorWork: ['farm', 'fieldWork', 'forage', 'herd', 'tendHens', 'herdGoats', 'tendCows', 'chop', 'fish', 'gatherHerbs'],
+  outdoorWork: ['farm', 'fieldWork', 'orchardWork', 'vineyardWork', 'forage', 'herd', 'tendHens', 'herdGoats', 'tendCows', 'chop', 'fish', 'gatherHerbs'],
   aestheticAt: 2.5, // "güzel sokak" eşiği (data/landscape.js -> AESTHETIC.pleasantThreshold ile aynı)
   shakenRadius: 96, // piksel: kazaya tanık olma uzaklığı
   neglectTrust: 50, // güven bunun altındaysa "Sesimiz Duyulmadı" işi de yavaşlatır

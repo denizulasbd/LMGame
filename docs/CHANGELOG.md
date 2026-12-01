@@ -2,6 +2,14 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 35.5 — Meyve Bahçesi ve Bağ: çok yıllık ekin (kayıt sürümü 42; building.field'e isteğe bağlı alanlar)
+- Çok yıllık ekinler (`data/fields.js`, `systems/Fields.js`, `systems/FieldSystem.js`): `perennial` (`matureDays`, `harvestSeasons`, `regrowDays`); bir kez dikilir (`sowWork`), gençlikte günlük kısa bakım ister (yağmur bonusu yok, kışın ölmez uykuya yatar), olgunlaşınca hasat mevsimlerinde kendiliğinden meyve bağlar ve hasattan sonra nadasa dönmez; kışın dalda kalan ürün 1. gün yarıya iner, ertesi gün tamamen donar (ağaç kalır). Tek yıllık tarla davranışı değişmedi (`plantedDay` / `mature` / `harvestsThisSeason` yalnızca çok yıllıkta yazılır).
+- **Meyve Bahçesi** (4x4, Köy, 2 işçi, `orchardWork` → `farming`, 6 günde olgun, yaz ve sonbahar 2 günde 50 meyve) ve **Bağ** (4x3, Kasaba, 2 işçi, güneşli yamaç şartı, `vineyardWork` → `farming`, 10 günde olgun, yalnız sonbahar 110 üzüm); inşa menüsünde `field`'in ardından; panel (`fieldCards.js`) başlık "Bahçe Durumu", yaş satırı, kış uyarısı, ekin seçimi gizli.
+- Yeni mallar: **Meyve** (`fruit`, Tarım, `foodValue: 1,5`, `produce`, Silo korur) ve **Üzüm** (`grapes`, Tarım, **gıda değil**, `spoil: { perHour: 0,02, safeStock: 30, when: 'always' }` — silo varken de ezilir). Liman ikisi 2 altın; tüccar "Meyve Kasası" (Köy) ve "Üzüm Satışı" (Kasaba); Yöresel Talep yok.
+- Çizim (`art/sprites/structuresOrchardArt.js`, `OWN_WINTER_ART`): Meyve Bahçesi (64x72, 3x3 ağaç, ilkbahar çiçek, elma-armut, kışın karlı dallar), Bağ (64x54, 3 sıra tel-direk, sonbahar mor salkımlar, karlı direkler); `ICONS` ve `CARRY_BUNDLES` (`fruit`, `grapes`).
+- `35.1-diet.mjs` mal/gıda listeleri yeni mallarla güncellendi (gevşetme değil); `README.md` mal ve yapı tabloları güncellendi.
+- Test: `tests/35.5-orchard.mjs` (18); `cycles` temiz; `gate --quick` (546 sn) tüm 36 aşama testi, `compat --sample` (654/654) ve otopilot 15 gün bekçisi geçti.
+
 ## Aşama 35.4 — Büyük Tarla: ekim, büyüme, toplu hasat; arpa yem, sebze sofra (kayıt sürümü 42; isteğe bağlı building.field)
 - Döngülü tarım (`data/fields.js`, saf `systems/Fields.js`, `systems/FieldSystem.js`): `fallow → sowing → growing → ripe → harvesting → fallow`. Ekim yalnız ilkbahar/yaz; büyürken günde 1 işçi-saati bakım yeter (sonra `idle`, işçiler başka işe gider; bakımsız hız ×0,6, yağmur ×1,25, verim tabanı %60). Kiler dolunca hasat duraklar (Silo uyarısı); kışın olgun/biçilen hasat yarıya iner, olgunlaşmayan ekin yatar.
 - **Büyük Tarla** (4x4, Köy, 2 işçi, `fieldWork` → `farming`, açık hava): inşa menüsünde Sebze Bahçesi'nin yanında; `building.field` isteğe bağlı kaydedilir (tarla olmayan yapılara yazılmaz). Panel (`ui/components/fieldCards.js`): aşama/durum, ilerleme çubuğu, kış/kiler uyarısı, "Sıradaki ekim" (`ui:setFieldCrop`, ekili ekine dokunmaz).

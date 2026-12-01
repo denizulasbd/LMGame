@@ -450,7 +450,7 @@ export class BehaviorSystem {
     if ((task.activity === 'bake' || task.activity === 'weave' || task.activity === 'brewSherbet') && building?.idle) label = activity.idleLabel;
     // (24. aşama) bahçıvan seçili mahsulde çalışır (Buğday'da eski metin kalır)
     if (task.activity === 'farm' && building && cropOf(building) && cropOf(building) !== DEFAULT_CROP) label = CROPS[cropOf(building)].label;
-    if (task.activity === 'fieldWork' && building?.field) label = fieldWorkLabel(building.field) ?? label; // (35.4)
+    if (building?.field && task.activity === building.definition.workActivity) label = fieldWorkLabel(building.field) ?? label; // (35.4, 35.5)
     if (task.activity === 'build' && building?.project) label = `${PROJECT_WORDS[building.project.kind].doing}: {target}`;
     if (task.activity === 'craft') label = building?.craft ? label.replace('{item}', this.crafting.currentItemName(building)) : activity.idleLabel;
     if (task.activity === 'teach' && !this.state.research?.active) label = activity.teachLabel;

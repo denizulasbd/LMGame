@@ -158,6 +158,26 @@ export const RESOURCES = {
     foodGroup: 'produce',
     hint: "Büyük Tarla'da yetişir. Sofraya Meyve ve Sebze grubunu getirir ya da satılır",
   },
+  // (35.5) Meyve Bahçesi ve Bağ: meyve sofrada Meyve ve Sebze, üzüm gıda değil (şaraplık; bekleyince ezilir)
+  fruit: {
+    name: 'Meyve',
+    longName: 'Taze Meyve',
+    icon: 'fruit',
+    processed: true,
+    category: 'crop',
+    foodValue: 1.5,
+    foodGroup: 'produce',
+    hint: "Meyve Bahçesi'nde yaz ve sonbaharda toplanır. Sofraya Meyve ve Sebze grubunu getirir ya da satılır",
+  },
+  grapes: {
+    name: 'Üzüm',
+    longName: 'Şaraplık Üzüm',
+    icon: 'grapes',
+    processed: true,
+    category: 'crop',
+    spoil: { perHour: 0.02, safeStock: 30, when: 'always' },
+    hint: 'Bağda sonbaharda toplanır. Şaraplık üzüm: sofrada yenmez, Şaraphane (yakında) şarap yapar; bekleyince ezilir',
+  },
   gold: {
     name: 'Altın',
     longName: 'Kasaba Hazinesi',

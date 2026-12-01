@@ -19,6 +19,7 @@ export { SHEEP_FARM_ART, getSheepFarmLayer, getSheepSprite } from './structuresF
 export { HERD_ART, getHerdLayer, getHerdFullSprite, getHerdAnimalSprite } from './structuresHerds.js'; // (35.2)
 export { DAIRY_ART, getDairySprite } from './structuresDairyArt.js'; // (35.3)
 export { FIELD_ART, getFieldSprite } from './structuresFieldArt.js'; // (35.4)
+export { ORCHARD_ART, VINEYARD_ART, getOrchardSprite, getVineyardSprite } from './structuresOrchardArt.js'; // (35.5)
 export { MILL_ART, IRON_MINE_ART } from './structuresIndustry.js';
 export { TOWN_HALL_ART } from './structuresCivic.js';
 export { HEALER_ART } from './structuresHealth.js';
