@@ -7,6 +7,7 @@
 //   pasture     : koyun ağılı üretim çarpanı (10. aşama: ilkbaharda kırkım bereketi, kışın ahırda az yün)
 //   coop        : (35.2) tavuk kümesi üretim çarpanı (ilkbaharda bol yumurta, kışın yarıya iner)
 //   goats       : (35.2) keçi ağılı üretim çarpanı (kayalıkta otlar, kışa dayanıklı)
+//   cattle      : (35.3) inek ahırı üretim çarpanı (ilkbaharda taze otlak, kışın azalır)
 //   berries     : böğürtlen çalısının yenilenme ve toplama verimi çarpanı (kışın 0 = donar)
 //   growth      : kütük / fidan büyüme çarpanı
 //   cold        : kış: ısınma için odun yakılır, dışarıdakiler üşür
@@ -33,6 +34,7 @@ export const SEASONS = [
     pasture: 1.25, // kırkım mevsimi
     coop: 1.2,
     goats: 1.15,
+    cattle: 1.1,
     berries: 1,
     growth: 1.3,
     weather: { rainy: 1.1 },
@@ -53,6 +55,7 @@ export const SEASONS = [
     pasture: 1,
     coop: 1,
     goats: 1,
+    cattle: 1,
     berries: 1,
     growth: 1,
     weather: { rainy: 0.5, cloudy: 0.8 },
@@ -73,6 +76,7 @@ export const SEASONS = [
     pasture: 1,
     coop: 0.9,
     goats: 1,
+    cattle: 1,
     berries: 1.35,
     growth: 0.8,
     weather: { rainy: 1.4, cloudy: 1.2 },
@@ -93,6 +97,7 @@ export const SEASONS = [
     pasture: 0.6, // koyunlar ahırda, samanla beslenir
     coop: 0.5,
     goats: 0.8,
+    cattle: 0.7,
     berries: 0,
     growth: 0,
     cold: true,

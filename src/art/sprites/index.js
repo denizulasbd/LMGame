@@ -17,6 +17,7 @@ export { STONE_HOUSE_ART, WATCHTOWER_ART } from './structuresTier2.js';
 export { WORKSHOP_ART } from './structuresCraft.js';
 export { SHEEP_FARM_ART, getSheepFarmLayer, getSheepSprite } from './structuresFarm.js';
 export { HERD_ART, getHerdLayer, getHerdFullSprite, getHerdAnimalSprite } from './structuresHerds.js'; // (35.2)
+export { DAIRY_ART, getDairySprite } from './structuresDairyArt.js'; // (35.3)
 export { MILL_ART, IRON_MINE_ART } from './structuresIndustry.js';
 export { TOWN_HALL_ART } from './structuresCivic.js';
 export { HEALER_ART } from './structuresHealth.js';

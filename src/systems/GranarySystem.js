@@ -9,11 +9,18 @@
 //                  bozulan miktar state.granary.spoiled'a yazılır; günde bir kez bildirim gösterilir. Silo kurulunca hiçbir
 //                  mahsul bozulmaz. Rastgelelik yoktur (oyunun hiçbir üretecine dokunmaz).
 // Durum: state.granary (kayda girer).
-import { CROPS, SPOILAGE } from '../data/crops.js';
+import { CROPS, SPOIL_NOTICES } from '../data/crops.js';
 import { RESOURCES } from '../data/resources.js';
 import { isRainActive } from '../data/weather.js';
 import { getSeason } from '../data/seasons.js';
-import { canChooseCrop, normalizeCrop, spoilageAt, emptyGranary } from './Granary.js';
+import { canChooseCrop, normalizeCrop, spoilRules, spoilageAt, emptyGranary } from './Granary.js';
+
+function noticeKindOf(rule) {
+  if (rule.notice && SPOIL_NOTICES[rule.notice]) return rule.notice;
+  if (rule.granary) return 'crop';
+  if (RESOURCES[rule.key]?.foodGroup === 'dairy') return 'dairy';
+  return 'other';
+}
 
 export class GranarySystem {
   /**
@@ -27,7 +34,7 @@ export class GranarySystem {
     this.world = world;
     this.economy = economy;
     this.state.granary ??= emptyGranary();
-    this.noticeDay = null;
+    this.noticeDays = {};
     this.unsubscribers = [
       game.events.on('ui:setCrop', ({ buildingId, crop }) => this.setCrop(this.world.getBuilding(buildingId), crop)),
       game.events.on('time:hour', () => this.spoil()),
@@ -56,30 +63,38 @@ export class GranarySystem {
     return isRainActive(this.state.weather) || getSeason(this.state.time.day).key === 'winter';
   }
 
-  /** Saatlik bozulma (silo varsa ya da hava kuruysa hiçbir şey olmaz). Dönüş: { kaynak: bozulan } */
+  /** Saatlik bozulma (her kural kendi when koşuluna göre işler). Dönüş: { kaynak: bozulan } */
   spoil(hours = 1) {
     const out = {};
-    if (!this.spoilWeather()) return out;
+    const byKind = {};
+    const damp = this.spoilWeather();
     const g = this.state.granary;
-    for (const key of SPOILAGE.keys) {
-      const amount = spoilageAt(this.state, key, hours);
+    for (const rule of spoilRules()) {
+      if (rule.when === 'damp' && !damp) continue;
+      const amount = spoilageAt(this.state, rule.key, hours);
       if (amount <= 0) continue;
-      g.buffers[key] = (g.buffers[key] ?? 0) + amount;
-      const whole = Math.floor(g.buffers[key]);
+      g.buffers[rule.key] = (g.buffers[rule.key] ?? 0) + amount;
+      const whole = Math.floor(g.buffers[rule.key]);
       if (whole <= 0) continue;
-      g.buffers[key] -= whole;
-      const lost = Math.min(whole, this.state.resources[key] ?? 0);
+      g.buffers[rule.key] -= whole;
+      const lost = Math.min(whole, this.state.resources[rule.key] ?? 0);
       if (lost <= 0) continue;
-      this.economy.spend({ [key]: lost });
-      g.spoiled[key] = (g.spoiled[key] ?? 0) + lost;
-      out[key] = lost;
+      this.economy.spend({ [rule.key]: lost });
+      g.spoiled[rule.key] = (g.spoiled[rule.key] ?? 0) + lost;
+      out[rule.key] = lost;
+      const kind = noticeKindOf(rule);
+      (byKind[kind] ??= {})[rule.key] = lost;
     }
     if (Object.keys(out).length) {
       this.events.emit('granary:spoiled', { lost: out });
-      if (this.noticeDay !== this.state.time.day) {
-        this.noticeDay = this.state.time.day;
-        const text = Object.entries(out).map(([k, v]) => `${v} ${RESOURCES[k].name.toLocaleLowerCase('tr')}`).join(', ');
-        this.events.emit('toast', { text: `Nem ve soğuk kilerdeki mahsulü bozuyor (${text}): bir Ürün Silosu bunu önler`, tone: 'warn', icon: 'food' });
+      for (const [kind, lostMap] of Object.entries(byKind)) {
+        if (this.noticeDays[kind] === this.state.time.day) continue;
+        this.noticeDays[kind] = this.state.time.day;
+        const list = Object.entries(lostMap).map(([k, v]) => `${v} ${RESOURCES[k].name.toLocaleLowerCase('tr')}`).join(', ');
+        const notice = SPOIL_NOTICES[kind] ?? SPOIL_NOTICES.other;
+        const firstKey = Object.keys(lostMap)[0];
+        const icon = kind === 'crop' ? notice.icon : RESOURCES[firstKey]?.icon ?? notice.icon;
+        this.events.emit('toast', { text: notice.text(list), tone: 'warn', icon });
       }
     }
     return out;

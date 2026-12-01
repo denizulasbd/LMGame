@@ -21,7 +21,8 @@ import { CLOCK_GEAR } from '../data/goldenAge.js';
 import { EXPORT, TRADE_OFFERS } from '../data/trade.js';
 import { CONTRACTS, IMPORTS } from '../data/tradePost.js';
 import { GOODS_CATEGORIES, HIDDEN_CATEGORIES, GOODS_UI, GOODS_NOTES, GOODS_LIVE, GOODS_TEXT } from '../data/goods.js';
-import { productionOf, storageLimit } from './Granary.js';
+import { productionOf, storageLimit, spoilRuleOf, hasGranary } from './Granary.js';
+import { processingOf, processingEntries } from './Recipes.js';
 import { producerTypes, goodsHint, buildingStatus } from './Money.js';
 import { priceMultiplier } from './TradePost.js';
 import { heatingPerDay } from './HeatingSystem.js';
@@ -67,7 +68,7 @@ export function producersOf(state, resource) {
     } else if (def.production?.extra?.[resource] !== undefined) {
       count++;
       today += b.extraToday ?? 0;
-    } else if (def.processing?.output[resource] !== undefined) {
+    } else if (processingOf(b, state.resources)?.output?.[resource] !== undefined) {
       count++;
       today += b.producedToday;
     }
@@ -105,7 +106,8 @@ export function goodsSources(state, key) {
     const crop = (def.crops ?? []).find((c) => CROPS[c]?.resource === key);
     const feed = def.production?.resource === key ? def.production.feed : null; // (35.2) yem isteyen yapı
     const detail = crop && def.production?.resource !== key ? `ekim tercihi: ${CROPS[crop].shortName}` : feed ? GOODS_TEXT.feedSource(feed.keys.map((k) => lower(nameOf(k))).join(', ')) : '';
-    const input = def.processing?.output?.[key] !== undefined ? GOODS_TEXT.convert(amountsText(def.processing.input, true), amountsText(def.processing.output, true)) : '';
+    const entry = processingEntries(def).find((e) => e.output?.[key] !== undefined);
+    const input = entry ? GOODS_TEXT.convert(amountsText(entry.input, true), amountsText(entry.output, true)) : '';
     const have = state.buildings.filter((b) => b.type === type && b.functional).length;
     return { type, name: def.name, detail, input, status: access.status, statusText: access.tail, canBuild: access.canBuild, have };
   });
@@ -123,8 +125,10 @@ const usesCache = new Map();
 function computeUses(key) {
   const out = { processing: [], feed: [], items: [], buildings: [], research: [], projects: [], notes: [] };
   for (const def of Object.values(BUILDINGS)) {
-    const need = def.processing?.input?.[key];
-    if (need !== undefined) out.processing.push({ name: def.name, amount: need, text: `${def.name}: ${GOODS_TEXT.convert(amountsText(def.processing.input, true), amountsText(def.processing.output, true))}` });
+    for (const entry of processingEntries(def)) {
+      const need = entry.input?.[key];
+      if (need !== undefined) out.processing.push({ name: def.name, amount: need, text: `${def.name}: ${GOODS_TEXT.convert(amountsText(entry.input, true), amountsText(entry.output, true))}` });
+    }
     // (35.2) Yem: "Tavuk Kümesi: yumurta başına 0,5"
     const feed = def.production?.feed;
     if (feed?.keys.includes(key)) out.feed.push({ name: def.name, amount: feed.per, text: GOODS_TEXT.feedUse(def.name, lower(nameOf(def.production.resource)), feed.per) });
@@ -189,6 +193,10 @@ export function goodsDetail(state, key) {
   const def = RESOURCES[key];
   const { count, today } = producersOf(state, key);
   const category = goodsCategoryOf(key);
+  const rule = spoilRuleOf(key);
+  const spoil = rule
+    ? { safeStock: rule.safeStock, perHour: rule.perHour, when: rule.when, granary: rule.granary, protected: Boolean(rule.granary && hasGranary(state)) }
+    : null;
   return {
     key,
     name: def.name,
@@ -201,6 +209,7 @@ export function goodsDetail(state, key) {
     limit: limitOf(state, key),
     foodValue: def.foodValue ?? null,
     foodGroup: def.foodValue > 0 ? { key: foodGroupOf(key), name: FOOD_GROUPS[foodGroupOf(key)].name } : null, // (35.1)
+    spoil, // (35.3)
     today,
     producing: count,
     heating: GOODS_LIVE[key] === 'heating' ? heatingCost(state) : null,

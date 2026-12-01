@@ -69,6 +69,8 @@ import { mendSpecFor, instantRepairCost, wellNear, defenseStatus } from '../../s
 import { FIRE, WELL, GUARD, REPAIR } from '../../data/crisis.js';
 import { raidCard } from './crisisCards.js';
 import { productionOf, storageLimit, cropOf, hasGranary } from '../../systems/Granary.js';
+import { processingOf } from '../../systems/Recipes.js';
+import { recipeKey, recipeSection } from './recipeCards.js';
 import { CROPS, AGRI_KEYS, SPOILAGE } from '../../data/crops.js';
 import { INN_SHERBET, GARMENT, CLOTH_WELFARE } from '../../data/refinery.js';
 import { CONTRACTS, MARKET, IMPORTS, IMPORT_KEYS } from '../../data/tradePost.js';
@@ -129,6 +131,7 @@ export class BuildingPanel {
     this.people = el('div', { className: 'building-people' });
     this.crafting = el('div', { className: 'building-crafting' });
     this.cropBox = el('div', { className: 'building-crafting building-crops' }); // (24. aşama) bahçenin ekim tercihi
+    this.recipeBox = el('div', { className: 'building-crafting building-recipes', hidden: true }); // (35.3) işleme tarif seçimi
     this.decrees = el('div', { className: 'building-decrees' });
     this.research = el('div', { className: 'building-decrees building-research' });
     this.harbor = el('div', { className: 'building-decrees building-harbor' });
@@ -186,6 +189,7 @@ export class BuildingPanel {
       this.moveBox, // (34.4) Taşı: panelin üstünde, uzun panellerde kaydırmadan görünsün
       this.people,
       this.cropBox,
+      this.recipeBox, // (35.3)
       this.crafting,
       this.decrees,
       this.research,
@@ -339,6 +343,7 @@ export class BuildingPanel {
       universityKey(building, state), // (32.4)
       clubKey(building, state), // (32.5)
       moveKey(building, state), // (34.4)
+      recipeKey(building, state), // (35.3)
     ].join('/');
     if (key === this.lastKey) return;
     this.lastKey = key;
@@ -358,6 +363,7 @@ export class BuildingPanel {
 
     this.renderPeople(building, people);
     this.renderCrops(building, state);
+    { const nodes = recipeSection(building, state, { emit: (n, p) => this.events.emit(n, p) }); this.recipeBox.hidden = !nodes.length; this.recipeBox.replaceChildren(...nodes); } // (35.3) ui/components/recipeCards.js
     this.renderCrafting(building, state);
     this.renderDecrees(building, state);
     this.renderResearch(building, state);
@@ -1556,7 +1562,7 @@ export class BuildingPanel {
         lines.push(`Tarımsal depo katkısı: +${def.granary.capacity} (${AGRI_KEYS.map((r) => RESOURCES[r].name).join(', ')})`);
         lines.push(`Tarımsal stok: ${AGRI_KEYS.map((r) => `${RESOURCES[r].name} ${state.resources[r] ?? 0}/${storageLimit(state, r)}`).join(' · ')}`);
         lines.push('Kuru ve havadar ambar: yağmurda ve kışın mahsul çürümez');
-        const spoiled = Object.entries(state.granary?.spoiled ?? {}).filter(([, v]) => v > 0);
+        const spoiled = Object.entries(state.granary?.spoiled ?? {}).filter(([r, v]) => v > 0 && SPOILAGE.keys.includes(r));
         if (spoiled.length) lines.push(`Silodan önce bozulan mahsul: ${spoiled.map(([r, v]) => `${v} ${RESOURCES[r].name.toLocaleLowerCase('tr')}`).join(', ')}`);
         break;
       }
@@ -1635,6 +1641,7 @@ export class BuildingPanel {
       else if (f.seasonal < 1) lines.push(`${season.name} soğuğu: ${percent(f.seasonal)}`);
     }
     if (production.needsTrees) lines.push(`Çevredeki ağaçlar: ${percent(f.trees)}`);
+    if (production.needsPasture) lines.push(`Çevredeki otlak: ${percent(f.pasture)}`);
     if (production.rainBonus) lines.push(f.rain > 1 ? `Yağmur yağıyor: +${percent(production.rainBonus)}` : `Yağmurda +${percent(production.rainBonus)}`);
     if (f.biome > 1) lines.push(`${f.biomeName}: +${percent(f.biome - 1)}${f.biomeFull ? '' : ' (kısmen biyomda)'}`);
     if (f.upgrade > 1) lines.push(`Seviye 2: +${percent(f.upgrade - 1)}`);
@@ -1652,7 +1659,7 @@ export class BuildingPanel {
 
   /** İşleme yapısı (değirmen-fırın): saatlik dönüşüm, yiyecek değeri, durum ve bugünkü üretim. */
   processingLines(building, state) {
-    const processing = building.definition.processing;
+    const processing = processingOf(building, state.resources);
     const { perHour, input, output } = processing;
     const scale = (cost) => Object.fromEntries(Object.entries(cost).map(([r, v]) => [r, v * perHour]));
     const value = Object.entries(output).reduce((sum, [r, v]) => sum + v * perHour * (RESOURCES[r].foodValue ?? 0), 0);

@@ -25,6 +25,7 @@ import { DAMAGE_KINDS } from '../data/crisis.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { moveWork } from '../systems/Moving.js';
 import { normalizeCrop } from '../systems/Granary.js';
+import { normalizeRecipe } from '../systems/Recipes.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import {
   getStructureSprite,
@@ -91,6 +92,8 @@ const BASELINE_INSET = {
   sheepFarm: 2,
   chickenCoop: 2, // (35.2)
   goatPen: 2,
+  cowBarn: 2, // (35.3)
+  dairy: 2,
   mill: 3,
   ironMine: 2,
   townHall: 3,
@@ -140,7 +143,7 @@ const SITE_BASELINE_INSET = 2;
 const RECENT_WORKERS_EXTRA = 2; // panelde çalışan yuvasından bu kadar fazla "son çalışan" hatırlanır
 
 // Animasyon kare hızı (kare / saniye): ateş titrer, tabela ve flama sallanır, çiçekler eğilir
-const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, well: 1.5 };
+const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, dairy: 3, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, well: 1.5 };
 const DEFAULT_FRAME_RATE = 3;
 const MAX_OVERHANG = 70; // yapıların karolarının üstüne taşabileceği en fazla piksel (görünürlük testi; harika 64)
 // Değirmen kanatları: saniyede kaç kare (çeyrek tur = MILL_ART.sailFrames kare) döner
@@ -185,6 +188,7 @@ export class Building extends Entity {
     label = null,
     plantedAt = null,
     crop = undefined,
+    recipe = undefined,
     sherbet = 0,
     decor = null,
     move = null,
@@ -253,6 +257,8 @@ export class Building extends Entity {
     this.growth = 1; // süs fidanı: 0-1 büyüme (LandscapeSystem her adımda yazar)
     // 24. aşama: bahçenin ekim tercihi (data/crops.js); eski kayıtlarda (sürüm 2-20) ve geçersiz değerde Buğday / Sebze
     this.crop = normalizeCrop(type, crop);
+    // (35.3) işleme yapılarının seçili tarifi (Mandıra); eski kayıtta yoksa varsayılan ('auto'), tarifsizde null
+    this.recipe = normalizeRecipe(type, recipe);
     // 24.2: handaki fıçı şerbeti (RefinerySystem kasaba deposundan taşır); eski kayıtlarda 0
     this.visitor = null; // (24.3) iskelede yanaşan gemi / kervan { mode, x, y, side } (TradePostSystem yazar; kayda girmez)
     this.sherbet = type === 'inn' ? Math.max(0, Math.floor(Number(sherbet) || 0)) : 0;
@@ -1085,6 +1091,7 @@ export class Building extends Entity {
       label: this.label,
       plantedAt: this.plantedAt,
       crop: this.crop,
+      ...(this.recipe ? { recipe: this.recipe } : {}), // (35.3) isteğe bağlı: tarif seçen yapılarda yazılır (eski kayıtta yok -> 'auto')
       sherbet: this.sherbet,
       ...(this.decor ? { decor: this.decor } : {}), // (31. aşama) isteğe bağlı: anahtar yalnızca doluyken yazılır
       // (34.4) isteğe bağlı taşıma alanları (yalnızca taşınırken / taşıma şantiyesinde yazılır; eski kayıtlarda yok)

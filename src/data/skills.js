@@ -38,6 +38,8 @@ export const ACTIVITY_SKILLS = {
   herd: 'husbandry',
   tendHens: 'husbandry', // (35.2)
   herdGoats: 'husbandry', // (35.2)
+  tendCows: 'husbandry', // (35.3)
+  makeCheese: 'cooking', // (35.3)
   bake: 'baking',
   mineIron: 'mining',
   brew: 'herbalism',

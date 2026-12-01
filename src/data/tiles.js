@@ -107,7 +107,7 @@ export const TILE_TYPES = {
     ground: true,
     moveCost: 1,
     variants: ['Yoncalı', 'Çiçekli'],
-    biome: { hint: 'Bahçe verimi +%25, Koyun Ağılı +%20', buildingBonus: { garden: 0.25, sheepFarm: 0.2 } },
+    biome: { hint: 'Bahçe verimi +%25, Koyun Ağılı +%20, İnek Ahırı +%25', buildingBonus: { garden: 0.25, sheepFarm: 0.2, cowBarn: 0.25 } },
   },
   rocky: {
     id: 8,

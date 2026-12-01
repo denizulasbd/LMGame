@@ -55,3 +55,19 @@ export const SPOILAGE = {
   safeStock: 80,
   perHour: 0.004,
 };
+
+// (35.3) Bozulma bildirim metinleri: türe göre ayrı metin, her tür için günde en çok bir bildirim (GranarySystem)
+export const SPOIL_NOTICES = {
+  crop: {
+    text: (list) => `Nem ve soğuk kilerdeki mahsulü bozuyor (${list}): bir Ürün Silosu bunu önler`,
+    icon: 'food',
+  },
+  dairy: {
+    text: (list) => `Süt ekşiyor (${list}): fazlasını Mandıra peynire çevirir`,
+    icon: 'milk',
+  },
+  other: {
+    text: (list) => `Kilerdeki erzak bozuluyor (${list})`,
+    icon: 'food',
+  },
+};

@@ -5,6 +5,7 @@ import { RESOURCES } from '../data/resources.js';
 import { TOWN_TIERS } from '../data/town.js';
 import { CROPS } from '../data/crops.js';
 import { levyAmount } from './Crown.js';
+import { allOutputs } from './Recipes.js';
 import { CLUB_KEYS } from '../data/clubs.js';
 
 const tierName = (t) => TOWN_TIERS[Math.max(1, Math.min(TOWN_TIERS.length, t)) - 1].name;
@@ -78,7 +79,7 @@ export function producerTypes(resource) {
     if (!def.buildable) continue;
     const makes = def.production?.resource === resource
       || def.production?.extra?.[resource] !== undefined
-      || def.processing?.output?.[resource] !== undefined
+      || allOutputs(def).includes(resource)
       || (def.crops ?? []).some((c) => CROPS[c]?.resource === resource);
     if (makes) out.push(type);
   }
