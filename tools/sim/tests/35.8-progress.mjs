@@ -178,6 +178,154 @@ const out = await page.evaluate(async () => {
   check('eski v42 fikstürü açılır ve hanların mealGroups dizisi meals kadar grain ile hizalanır', oldInns.length > 0 && aligned, `${oldInns.length} han: ${oldInns.map((b) => `${b.meals}/${b.mealGroups?.length}`).join(', ')}`);
   sim.step(225);
 
+  // ---- BÖLÜM 2: Seviye koşulları (sofra ve yöresel ihracat) ve rehber ----
+  const { TOWN_TIERS } = await import('/src/data/town.js');
+  const { ENGINES } = await import('/src/systems/Engines.js');
+  const TS = await import('/src/systems/TownStatus.js');
+  const GD = await import('/src/data/guide.js');
+  const GS = await import('/src/systems/Guide.js');
+  const { EXPORT } = await import('/src/data/trade.js');
+
+  // 5. Eski Şehir kaydında seviye düşmez (dietGroups=0, regionalExport=0 olsa bile)
+  const loadedCity = game.state;
+  const tierBefore = loadedCity.town.tier;
+  loadedCity.diet = Diet.emptyDiet(loadedCity.time.day);
+  loadedCity.tradePost.exported = {};
+  loadedCity.trade.exported = {};
+  sc().townLevel.evaluate();
+  check('eski Gelişmiş Şehir kaydında sofra/ihracat sıfır olsa da seviye düşmez', tierBefore === 4 && loadedCity.town.tier === 4, `${tierBefore} -> ${loadedCity.town.tier}`);
+
+  // 6. regionalExport hesabı: tradePost + trade toplamı, yalnız yöresel mallar (cloth/bread sayılmaz)
+  loadedCity.tradePost.exported = { cowCheese: 8, wine: 2, cloth: 50, bread: 40 }; // 8*9 + 2*14 = 72 + 28 = 100
+  loadedCity.trade.exported = { pastirma: 10, agedWine: 3, wood: 200 }; // 10*12 + 3*32 = 120 + 96 = 216
+  const wantExp = 8 * EXPORT.values.cowCheese + 2 * EXPORT.values.wine + 10 * EXPORT.values.pastirma + 3 * EXPORT.values.agedWine;
+  check(
+    'regionalExport: Ticaret İskelesi + Liman yöresel mallarının altın toplamı (yöresel olmayanlar hariç)',
+    TS.regionalExport(loadedCity) === wantExp && TS.townMetrics(loadedCity).regionalExport === wantExp,
+    `got=${TS.regionalExport(loadedCity)} want=${wantExp}`
+  );
+
+  // 7. Koşul metinleri ve Köy / Kasaba / Şehir eşikleri (novicePath açık ve kapalı)
+  const checkTiers = (noviceOn) => {
+    const prev = ENGINES.novicePath;
+    ENGINES.novicePath = noviceOn;
+    const village = { ...TOWN_TIERS[1].requires };
+    const town = { ...TOWN_TIERS[2].requires };
+    const city = { ...TOWN_TIERS[3].requires };
+    ENGINES.novicePath = prev;
+    return { village, town, city };
+  };
+  const onT = checkTiers(true);
+  const offT = checkTiers(false);
+  check(
+    'Köy koşulları değişmedi; Kasaba dietGroups=2, Şehir dietGroups=3 ve regionalExport=300 (novicePath açık ve kapalı)',
+    onT.village.dietGroups === undefined && offT.village.dietGroups === undefined &&
+    onT.village.population === 12 && offT.village.population === 13 &&
+    onT.town.dietGroups === 2 && offT.town.dietGroups === 2 &&
+    onT.town.buildings === 15 && offT.town.buildings === 17 &&
+    onT.city.dietGroups === 3 && offT.city.dietGroups === 3 &&
+    onT.city.regionalExport === 300 && offT.city.regionalExport === 300,
+    JSON.stringify({ onT, offT })
+  );
+
+  const cityChecks = TS.tierChecks(loadedCity, TOWN_TIERS[3], { population: 25, buildings: 28, upgraded: 8, welfare: 75, townHall: 1, dietGroups: 1, regionalExport: 120 });
+  const cDiet = cityChecks.find((c) => c.key === 'dietGroups');
+  const cExp = cityChecks.find((c) => c.key === 'regionalExport');
+  check(
+    'tierChecks metinleri: "Sofra çeşidi 1/3" ve "Yöresel ürün ihracatı 120/300 altın"',
+    cDiet?.text === 'Sofra çeşidi 1/3' && !cDiet.ok && cExp?.text === 'Yöresel ürün ihracatı 120/300 altın' && !cExp.ok,
+    `${cDiet?.text} | ${cExp?.text}`
+  );
+
+  // 8. eligibleTier: sofra / ihracat eksikken Kasaba / Şehir'e geçmez, tamamlanınca geçer (novicePath açık ve kapalı)
+  const baseTown = { population: 20, buildings: 17, upgraded: 3, welfare: 68, townHall: 0, dietGroups: 1, regionalExport: 0 };
+  const baseCity = { population: 25, buildings: 28, upgraded: 8, welfare: 75, townHall: 1, dietGroups: 2, regionalExport: 299 };
+  const eligBoth = (noviceOn) => {
+    const prev = ENGINES.novicePath;
+    ENGINES.novicePath = noviceOn;
+    const tBlock = TS.eligibleTier(loadedCity, baseTown);
+    const tPass = TS.eligibleTier(loadedCity, { ...baseTown, dietGroups: 2 });
+    const cBlockDiet = TS.eligibleTier(loadedCity, { ...baseCity, dietGroups: 2, regionalExport: 300 });
+    const cBlockExp = TS.eligibleTier(loadedCity, { ...baseCity, dietGroups: 3, regionalExport: 299 });
+    const cPass = TS.eligibleTier(loadedCity, { ...baseCity, dietGroups: 3, regionalExport: 300 });
+    ENGINES.novicePath = prev;
+    return [tBlock, tPass, cBlockDiet, cBlockExp, cPass];
+  };
+  const eOn = eligBoth(true);
+  const eOff = eligBoth(false);
+  check(
+    'eligibleTier: dietGroups / regionalExport eksikken engeller, tamamlanınca Kasaba (3) ve Şehir (4) açılır',
+    eOn.join(',') === '2,3,3,3,4' && eOff.join(',') === '2,3,3,3,4',
+    `on=${eOn.join(',')} off=${eOff.join(',')}`
+  );
+
+  // 9. Hedefler penceresi ve HUD ipucu yeni koşulları gösterir (Köy -> Kasaba ve Kasaba -> Şehir)
+  loadedCity.town.tier = 2;
+  loadedCity.diet = Diet.emptyDiet(loadedCity.time.day);
+  loadedCity.diet.yesterday = { grain: 5 };
+  game.ui.render();
+  const hudTitle2 = q('.hud-town-name')?.title ?? '';
+  q('.goals-toggle')?.click();
+  game.ui.render();
+  const dietRow = q('.tier-check[data-check="dietGroups"]');
+  check(
+    'Köy kaydında Hedefler penceresi ve HUD ipucu "Sofra çeşidi 1/2" koşulunu gösterir',
+    /Sofra çeşidi 1\/2/.test(hudTitle2) && Boolean(dietRow && /Sofra çeşidi 1\/2/.test(dietRow.textContent)),
+    `${dietRow?.textContent} | hud=${hudTitle2.split('\n').find((l) => /Sofra/.test(l))}`
+  );
+
+  loadedCity.town.tier = 3;
+  loadedCity.tradePost.exported = { cowCheese: 10 }; // 90 altın
+  loadedCity.trade.exported = {};
+  await new Promise((r) => setTimeout(r, 650)); // Hud (500 ms) ve MilestonePanel (600 ms) yenileme aralığı
+  game.ui.render();
+  const hudTitle3 = q('.hud-town-name')?.title ?? '';
+  const expRow = q('.tier-check[data-check="regionalExport"]');
+  check(
+    'Kasaba kaydında Hedefler penceresi ve HUD ipucu "Yöresel ürün ihracatı 90/300 altın" koşulunu gösterir',
+    /Yöresel ürün ihracatı 90\/300 altın/.test(hudTitle3) && Boolean(expRow && /Yöresel ürün ihracatı 90\/300 altın/.test(expRow.textContent)),
+    `${expRow?.textContent} | hud=${hudTitle3.split('\n').find((l) => /Yöresel/.test(l))}`
+  );
+  q('.goals-toggle')?.click();
+
+  // 10. Rehber kartları: townDiet ve cityExport doğru koşulda çıkar ve tamamlanır
+  check(
+    'rehber tablo sürümü 9, townDiet ve cityExport adımları tanımlı',
+    GD.GUIDE_TABLE_VERSION === 9 && GD.GUIDE_STEPS.some((s) => s.id === 'townDiet' && /Tavuk Kümesi/.test(s.text) && /chickenCoop/.test(s.target)) && GD.GUIDE_STEPS.some((s) => s.id === 'cityExport' && /Ticaret İskelesi/.test(s.text) && /Büyük Ticaret Limanı/.test(s.text)),
+    `v=${GD.GUIDE_TABLE_VERSION}`
+  );
+
+  // loadedCity (save-v42): 30+ sakin, 30+ yapı, 8+ yükseltilmiş, refah yüksek, belediye var -> sadece dietGroups / regionalExport eksik durumunu sına
+  loadedCity.town.welfare = 85;
+  loadedCity.town.tier = 2;
+  loadedCity.diet = { day: loadedCity.time.day, today: {}, yesterday: { grain: 4 } };
+  const allDoneExcept = (keep) => ({ done: GD.GUIDE_STEPS.map((s) => s.id).filter((id) => id !== keep), off: false });
+  const tdShow = GS.CONDITIONS.townDiet.when({ state: loadedCity, facts: {}, guide: allDoneExcept('townDiet') });
+  const tdStep = GS.currentStep(loadedCity, allDoneExcept('townDiet'), {});
+  loadedCity.diet.yesterday = { grain: 4, protein: 2 };
+  const tdHide = GS.CONDITIONS.townDiet.when({ state: loadedCity, facts: {}, guide: allDoneExcept('townDiet') });
+  const tdDone = GS.CONDITIONS.townDiet.done({ state: loadedCity, facts: {}, guide: allDoneExcept('townDiet') });
+  check(
+    'rehber townDiet: Kasaba öteki koşulları tamam ama sofra < 2 iken görünür, sofra >= 2 olunca biter',
+    tdShow && tdStep?.id === 'townDiet' && !tdHide && tdDone,
+    JSON.stringify({ tdShow, id: tdStep?.id, tdHide, tdDone })
+  );
+
+  loadedCity.town.tier = 3;
+  loadedCity.diet.yesterday = { grain: 4, protein: 2, dairy: 2 };
+  loadedCity.tradePost.exported = { cowCheese: 5 }; // 45 < 300
+  loadedCity.trade.exported = {};
+  const ceShow = GS.CONDITIONS.cityExport.when({ state: loadedCity, facts: {}, guide: allDoneExcept('cityExport') });
+  const ceStep = GS.currentStep(loadedCity, allDoneExcept('cityExport'), {});
+  loadedCity.tradePost.exported = { cowCheese: 40 }; // 360 >= 300
+  const ceHide = GS.CONDITIONS.cityExport.when({ state: loadedCity, facts: {}, guide: allDoneExcept('cityExport') });
+  const ceDone = GS.CONDITIONS.cityExport.done({ state: loadedCity, facts: {}, guide: allDoneExcept('cityExport') });
+  check(
+    'rehber cityExport: Şehir öteki koşulları tamam ama yöresel ihracat < 300 iken görünür, >= 300 olunca biter',
+    ceShow && ceStep?.id === 'cityExport' && !ceHide && ceDone,
+    JSON.stringify({ ceShow, id: ceStep?.id, ceHide, ceDone })
+  );
+
   return out;
 });
 

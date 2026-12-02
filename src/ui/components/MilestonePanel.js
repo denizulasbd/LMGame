@@ -16,7 +16,11 @@ import { dockButton, modalHeader } from '../dockButton.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 // (30.1) Koşulların nasıl sağlanacağını söyleyen kısa açıklamalar ("Seviye 2 yapı" oyuncunun bulamadığı koşuldu)
-const TIER_CHECK_HINTS = { upgraded: 'Bir yapının panelindeki Yükselt düğmesiyle' };
+const TIER_CHECK_HINTS = {
+  upgraded: 'Bir yapının panelindeki Yükselt düğmesiyle',
+  dietGroups: 'Dün yenen farklı besin grupları (Mallar penceresinde görünür)',
+  regionalExport: 'Ticaret İskelesi ya da Büyük Ticaret Limanı ile satılan peynir, şarap, pastırma',
+};
 const REFRESH_MS = 600;
 
 export class MilestonePanel {

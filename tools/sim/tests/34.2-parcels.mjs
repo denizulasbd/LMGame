@@ -201,7 +201,7 @@ const out2 = await second.page.evaluate(async () => {
   // 10. Rehber kartı (bir kez): nüfus sınırına yaklaşınca; parsel alınınca biter. Tablo sürümü 8.
   const GD = await import('/src/data/guide.js');
   const GS = await import('/src/systems/Guide.js');
-  check('rehber tablo sürümü 8 ve "expand" adımı', GD.GUIDE_TABLE_VERSION === 8 && GD.GUIDE_STEPS.some((s) => s.id === 'expand') && GD.GUIDE_STEPS.find((s) => s.id === 'expand').text === T.guide);
+  check('rehber tablo sürümü 9 ve "expand" adımı', GD.GUIDE_TABLE_VERSION === 9 && GD.GUIDE_STEPS.some((s) => s.id === 'expand') && GD.GUIDE_STEPS.find((s) => s.id === 'expand').text === T.guide);
   st.parcels = [];
   st.guide = { done: GD.GUIDE_STEPS.map((s) => s.id).filter((id) => id !== 'expand'), off: false };
   const ctx = { state: st, facts: {}, guide: st.guide };
