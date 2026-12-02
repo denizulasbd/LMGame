@@ -232,7 +232,7 @@ export const BUILDINGS = {
     demolishable: true,
     category: 'Üretim',
     description:
-      'Güneşli yamaçta asma sıraları. Asmalar geç olgunlaşır; her sonbahar tek ve büyük bir şaraplık üzüm hasadı verir (sofrada yenmez, satılır; Şaraphane yakında). Kışın asmalar ölmez, uykuya yatar.',
+      'Güneşli yamaçta asma sıraları. Asmalar geç olgunlaşır; her sonbahar tek ve büyük bir şaraplık üzüm hasadı verir (sofrada yenmez, satılır ya da Şaraphane şarap yapar). Kışın asmalar ölmez, uykuya yatar.',
     cost: { wood: 50, stone: 25 },
     buildWork: 200,
     workers: 2,

@@ -1640,6 +1640,8 @@ const BUBBLE_ICONS = {
   candle: ['...O...', '..OPO..', '...O...', '..SSS..', '..SsS..', '.KSSSK.'],
   // (29.1) sosyal kimya: çift mavi şimşek (güçlü çekim)
   spark: ['..bc.bc', '.bc.bc.', 'bcabca.', '.bc.bc.', 'bc.bc..', 'c..c...'],
+  // (35.6) Bağbozumu Neşesi: küçük mor üzüm salkımı
+  grapes: ['..xvV..', '.milmi.', '.lmlml.', '..mlm..', '..lml..', '...m...'],
 };
 
 export const BUBBLE_WIDTH = 11;
