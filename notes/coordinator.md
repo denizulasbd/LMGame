@@ -68,3 +68,9 @@
   `Crisis.js:31-37 difficultyOf(state).rate` reads `state.crisis.difficulty`; the event is just an unused hook. `renown:drift` likewise
   (RenownSystem.js:66 emits after changing state). No orphan systems: all 98 constructed fields are updated, listen, or are injected services.
   Accepted; all H2 items Low (maintainability).
+- **S6-perf** (done): coordinator re-read code — PERF-02 confirmed: `EventBus.emit` (EventBus.js:21-27) calls handlers in a plain loop with
+  no try/catch, so one throwing listener aborts the rest for that emit; and since `time:newDay` is emitted from inside
+  `TimeSystem.advanceMinute` (called in TownScene's try block, ~711-716) the whole systems loop for that step is skipped ✔.
+  PERF-01 confirmed in code: `Brain.planBerries` (Brain.js:924-948) runs `world.findPath` once per berry bush, per decision ✔
+  (scales bushes × hungry residents). Profile numbers taken from agent (headless, relative). PERF-02 raised in synthesis as a
+  root-cause amplifier together with PERF-03 (errors swallowed with one console line).

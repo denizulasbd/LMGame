@@ -37,9 +37,13 @@ async function run(name) {
       if (name === 'trust_0') S.trust.value = 5;
       if (name === 'trust_100') S.trust.value = 100;
     };
+    const world = scene.world, map = world.map, pl = world.landmarks.plaza;
+    const pending = () => scene.jobs.jobs.length;
+    const designateNear = (objs, count) => { let made = 0; for (let r = 2; r < 26 && made < count; r++) for (let dy = -r; dy <= r && made < count; dy++) for (let dx = -r; dx <= r && made < count; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = pl.centerX + dx, y = pl.centerY + dy; if (!objs.includes(map.getObject(x, y)) || !world.getApproachSpots(x, y).length) continue; if (scene.jobs.designate(x, y)) made++; } };
     const t0 = S.time.day;
     for (let h = 0; h < days * 24; h++) {
       perturb();
+      if (S.time.hour >= 6 && S.time.hour < 17 && pending() < 6) { designateNear(['oak', 'pine'], 4); designateNear(['rock'], 2); }
       sim.step(225);
       for (const c of adults()) { const a = c.task?.activity ?? 'idle'; acts[a] = (acts[a] ?? 0) + 1; }
     }

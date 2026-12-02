@@ -14,7 +14,7 @@ try {
     const rows = [];
     g.events.on('time:newDay', (d) => rows.push({ day: d, yesterday: JSON.stringify(s.diet?.yesterday), ...ev }));
     for (let h = 0; h < 24 * 5; h++) { sim.step(225); if (h % 24 === 12) sim.give({ food: Math.max(s.resources.food, 200) }); }
-    return { rows, final: { ...ev, diet: s.diet, innMeals: s.buildings.filter(b => b.type === 'inn').map(b => ({ meals: b.meals, produced: b.producedToday })) } };
+    return { rows, final: { eatenCounter: g.scenes.current.economy.eaten, kitchenFoodSpent: ev.kitchenCooked * 1, homeMealFoodValue: ev.mealEaten * 3, ...ev, diet: s.diet, innMeals: s.buildings.filter(b => b.type === 'inn').map(b => ({ meals: b.meals, produced: b.producedToday })) } };
   });
-  console.log(JSON.stringify(out, null, 1));
+  console.log(JSON.stringify(out.final, null, 1)); console.log(out.rows.map((r) => `d${r.day} yesterday=${r.yesterday}`).join(" | "));
 } finally { await browser.close(); }

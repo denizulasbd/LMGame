@@ -1,0 +1,38 @@
+{
+ "healthy10d": {
+  "consoleErrorsOrWarnings": 0,
+  "sample": [],
+  "loopStats": {
+   "total": 0,
+   "distinct": 0,
+   "last": null
+  }
+ },
+ "throwingSystem3d": {
+  "consoleLines": 1,
+  "lines": [
+   "[error] [LMGame] sistem: NeedsSystem hata verdi, o kare atlandı: deneme: NeedsSystem her adım hata verir Error"
+  ],
+  "loopStats": {
+   "total": 16200,
+   "distinct": 1,
+   "last": {
+    "where": "sistem: NeedsSystem",
+    "message": "deneme: NeedsSystem her adım hata verir"
+   }
+  },
+  "needsChangedAnyway": true,
+  "uiErrorBanner": false
+ },
+ "throwingListener": {
+  "hoursElapsed": 5,
+  "listenerBeforeThrower": 5,
+  "listenerAfterThrower": 0,
+  "stepsWhereSystemsRan": 1120,
+  "stepsTotal": 1125,
+  "consoleLines": 1,
+  "lines": [
+   "[error] [LMGame] zaman sistemi hata verdi, o kare atlandı: deneme: dinleyici fırlattı Error: deneme: dinleyici"
+  ]
+ }
+}
