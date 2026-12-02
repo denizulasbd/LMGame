@@ -6,6 +6,7 @@
 import { feedPlan, feedGuardOk, effectiveFeedPer } from './Herds.js';
 import { foodSupply } from './TownStatus.js';
 import { getSeason } from '../data/seasons.js';
+import { HERD_TEXT } from '../data/herds.js';
 
 export class HerdSystem {
   /**
@@ -15,8 +16,10 @@ export class HerdSystem {
    */
   constructor(game, world, { economy }) {
     this.state = game.state;
+    this.events = game.events;
     this.world = world;
     this.economy = economy;
+    this.meatNoticedYear = null; // (35.7) sonbaharın ilk et bildirimi (yılda bir; kayda girmez)
   }
 
   /** Kiler güvencesi şu an sağlanıyor mu. */
@@ -39,6 +42,17 @@ export class HerdSystem {
     building.feedCredit = plan.credit;
     building.feedShort = plan.fed >= units ? null : plan.blocked ? 'guard' : 'none';
     return plan.fed;
+  }
+
+  /** (35.7) Sonbaharın ilk etinde yılda bir kez bildirim + günlük olayı (sayaç kayda girmez). */
+  noteMeat(added, building = null) {
+    if (added <= 0) return false;
+    const year = getSeason(this.state.time.day).year;
+    if (this.meatNoticedYear === year) return false;
+    this.meatNoticedYear = year;
+    this.events.emit('herd:autumnMeat', { year, amount: added, building });
+    this.events.emit('toast', { text: HERD_TEXT.autumnMeatFirst, tone: 'info', icon: 'meat' });
+    return true;
   }
 
   destroy() {}

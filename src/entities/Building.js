@@ -100,6 +100,7 @@ const BASELINE_INSET = {
   goatPen: 2,
   cowBarn: 2, // (35.3)
   dairy: 2,
+  butcher: 2, // (35.7)
   mill: 3,
   ironMine: 2,
   townHall: 3,
@@ -150,7 +151,7 @@ const SITE_BASELINE_INSET = 2;
 const RECENT_WORKERS_EXTRA = 2; // panelde çalışan yuvasından bu kadar fazla "son çalışan" hatırlanır
 
 // Animasyon kare hızı (kare / saniye): ateş titrer, tabela ve flama sallanır, çiçekler eğilir
-const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, winery: 2.5, dairy: 3, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, well: 1.5 };
+const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, winery: 2.5, dairy: 3, butcher: 2.5, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, well: 1.5 };
 const DEFAULT_FRAME_RATE = 3;
 const MAX_OVERHANG = 70; // yapıların karolarının üstüne taşabileceği en fazla piksel (görünürlük testi; harika 64)
 // Değirmen kanatları: saniyede kaç kare (çeyrek tur = MILL_ART.sailFrames kare) döner
@@ -237,6 +238,7 @@ export class Building extends Entity {
     this.processStatus = null; // değirmen-fırın: neden boşta olduğu (StructureSystem yazar)
     this.extraBuffers = {}; // yan ürünün (ağılda yiyecek, madende taş) henüz depoya girmemiş küsuratı
     this.extraToday = 0; // bugün gelen yan ürün
+    this.extraTodayBy = {}; // (35.7) bugün gelen yan ürünlerin kaynağa göre dökümü (kayda girmez)
     this.flock = null; // ağıldaki hayvanlar (yalnızca görsel; StructureSystem kurar ve günceller; entities/Flock.js)
     this.feedShort = null; // (35.2) yem durumu: null | 'none' (kilerde yem yok) | 'guard' (kiler kıt, yem verilmiyor); kayda girmez
     this.feedCredit = 0; // (35.2) kesirli yem alacağı (HerdSystem; kayda girmez)

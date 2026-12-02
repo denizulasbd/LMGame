@@ -665,6 +665,29 @@ Object.assign(ICONS, {
     '..KmmQK..',
     '...KKK...',
   ],
+  // (35.7) Taze Et (mermerli çiğ et parçası) ve Pastırma (çemenli koyu kırmızı dilimler)
+  meat: [
+    '.........',
+    '..KKKKK..',
+    '.KoooZZK.',
+    'KoouuoZoK',
+    'KouSquoCK',
+    'KoooouoCK',
+    '.KCCooUK.',
+    '..KKKKK..',
+    '.........',
+  ],
+  pastirma: [
+    '.........',
+    '..KKKKK..',
+    '.K33333K.',
+    'K322S223K',
+    'K3UU2UU3K',
+    '.KKKKKKK.',
+    'K32S2223K',
+    '.K31U13K.',
+    '..KKKKK..',
+  ],
   flax: [
     '.c.a.c...',
     'cacvcac..',
@@ -1542,6 +1565,8 @@ const CARRY_BUNDLES = {
   grapes: ['.K....K.', '.KKKKKK.', 'KmilmliK', 'KXwXwXwK', '.KKKKKK.'], // (35.5)
   wine: ['..K..K..', '.KoKKoK.', 'KooUUooK', 'KXwXwXwK', '.KKKKKK.'], // (35.6)
   agedWine: ['..K..K..', '.KmKKmK.', 'KmyQQymK', 'KXwXwXwK', '.KKKKKK.'], // (35.6)
+  meat: ['..KKKK..', '.KooZoK.', 'KouSuoCK', '.KCCCUK.', '..KKKK..'], // (35.7)
+  pastirma: ['.KKKKKK.', 'K322S23K', 'K3UU2U3K', 'K311U13K', '.KKKKKK.'], // (35.7)
 };
 
 export function getCarrySprite(resource) {

@@ -1656,9 +1656,12 @@ export class BuildingPanel {
     if (f.biome > 1) lines.push(`${f.biomeName}: +${percent(f.biome - 1)}${f.biomeFull ? '' : ' (kısmen biyomda)'}`);
     if (f.upgrade > 1) lines.push(`Seviye 2: +${percent(f.upgrade - 1)}`);
     lines.push(`Bugün üretilen: +${building.producedToday} ${resource}`);
-    // Yan ürün: ağılda süt-peynir (yiyecek), madende taş
+    // Yan ürün: ağılda süt-peynir (ve sonbaharda et), madende taş
     for (const [extra, perHour] of Object.entries(production.extra ?? {})) {
-      lines.push(`Yan ürün (kişi başı saatte): +${(perHour * f.total).toFixed(1)} ${RESOURCES[extra].name} · bugün +${building.extraToday ?? 0}`);
+      const seasons = production.extraSeasons?.[extra];
+      if (seasons && !seasons.includes(season.key)) continue;
+      const today = building.extraTodayBy?.[extra] ?? (Object.keys(production.extra).length === 1 ? (building.extraToday ?? 0) : 0);
+      lines.push(`Yan ürün (kişi başı saatte): +${(perHour * f.total).toFixed(1)} ${RESOURCES[extra].name} · bugün +${today}`);
     }
     // (16. aşama) Antik Su Kemeri Şeması ve üzüm asmaları
     if (f.scheme > 1) lines.push(`Antik Su Kemeri Şeması: +${percent(f.scheme - 1)}`);

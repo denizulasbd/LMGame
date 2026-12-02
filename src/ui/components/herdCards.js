@@ -34,6 +34,10 @@ export function herdLines(building, state) {
   else lines.push(`${text.place} ${flock ? flock.animals.length : def.flock.count} ${spec.plural}${flock?.young.length ? ` ${text.youngLine}` : ''}`);
   if (flock?.sleepers().length || flock?.roosting()) lines.push(text.sleeping);
   if (text.seasonLine) lines.push(text.seasonLine);
+  const seasonKey = state ? getSeason(state.time.day).key : null;
+  if (seasonKey && def.production?.extra?.meat && (!def.production.extraSeasons?.meat || def.production.extraSeasons.meat.includes(seasonKey))) {
+    lines.push(HERD_TEXT.autumnMeatLine(building.extraTodayBy?.meat ?? 0));
+  }
   const feed = feedLine(building, state);
   if (feed) lines.push(feed);
   return lines.filter(Boolean);

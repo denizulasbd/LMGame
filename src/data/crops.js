@@ -66,6 +66,10 @@ export const SPOIL_NOTICES = {
     text: (list) => `Süt ekşiyor (${list}): fazlasını Mandıra peynire çevirir`,
     icon: 'milk',
   },
+  meat: {
+    text: (list) => `Taze et bozuluyor (${list}): Kasap ve Tütsühane pastırma yapar`,
+    icon: 'meat',
+  },
   other: {
     text: (list) => `Kilerdeki erzak bozuluyor (${list})`,
     icon: 'food',
