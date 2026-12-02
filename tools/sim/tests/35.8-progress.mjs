@@ -197,7 +197,7 @@ const out = await page.evaluate(async () => {
 
   // 6. regionalExport hesabı: tradePost + trade toplamı, yalnız yöresel mallar (cloth/bread sayılmaz)
   loadedCity.tradePost.exported = { cowCheese: 8, wine: 2, cloth: 50, bread: 40 }; // 8*9 + 2*14 = 72 + 28 = 100
-  loadedCity.trade.exported = { pastirma: 10, agedWine: 3, wood: 200 }; // 10*12 + 3*32 = 120 + 96 = 216
+  loadedCity.trade.exported = { pastirma: 10, agedWine: 3, wood: 200 }; // 10*9 + 3*32 = 90 + 96 = 186
   const wantExp = 8 * EXPORT.values.cowCheese + 2 * EXPORT.values.wine + 10 * EXPORT.values.pastirma + 3 * EXPORT.values.agedWine;
   check(
     'regionalExport: Ticaret İskelesi + Liman yöresel mallarının altın toplamı (yöresel olmayanlar hariç)',
@@ -218,13 +218,13 @@ const out = await page.evaluate(async () => {
   const onT = checkTiers(true);
   const offT = checkTiers(false);
   check(
-    'Köy koşulları değişmedi; Kasaba dietGroups=2, Şehir dietGroups=3 ve regionalExport=300 (novicePath açık ve kapalı)',
+    'Köy koşulları değişmedi; Kasaba dietGroups=2, Şehir dietGroups=3 ve regionalExport=150 (novicePath açık ve kapalı)',
     onT.village.dietGroups === undefined && offT.village.dietGroups === undefined &&
     onT.village.population === 12 && offT.village.population === 13 &&
     onT.town.dietGroups === 2 && offT.town.dietGroups === 2 &&
     onT.town.buildings === 15 && offT.town.buildings === 17 &&
     onT.city.dietGroups === 3 && offT.city.dietGroups === 3 &&
-    onT.city.regionalExport === 300 && offT.city.regionalExport === 300,
+    onT.city.regionalExport === 150 && offT.city.regionalExport === 150,
     JSON.stringify({ onT, offT })
   );
 
@@ -232,22 +232,22 @@ const out = await page.evaluate(async () => {
   const cDiet = cityChecks.find((c) => c.key === 'dietGroups');
   const cExp = cityChecks.find((c) => c.key === 'regionalExport');
   check(
-    'tierChecks metinleri: "Sofra çeşidi 1/3" ve "Yöresel ürün ihracatı 120/300 altın"',
-    cDiet?.text === 'Sofra çeşidi 1/3' && !cDiet.ok && cExp?.text === 'Yöresel ürün ihracatı 120/300 altın' && !cExp.ok,
+    'tierChecks metinleri: "Sofra çeşidi 1/3" ve "Yöresel ürün ihracatı 120/150 altın"',
+    cDiet?.text === 'Sofra çeşidi 1/3' && !cDiet.ok && cExp?.text === 'Yöresel ürün ihracatı 120/150 altın' && !cExp.ok,
     `${cDiet?.text} | ${cExp?.text}`
   );
 
   // 8. eligibleTier: sofra / ihracat eksikken Kasaba / Şehir'e geçmez, tamamlanınca geçer (novicePath açık ve kapalı)
   const baseTown = { population: 20, buildings: 17, upgraded: 3, welfare: 68, townHall: 0, dietGroups: 1, regionalExport: 0 };
-  const baseCity = { population: 25, buildings: 28, upgraded: 8, welfare: 75, townHall: 1, dietGroups: 2, regionalExport: 299 };
+  const baseCity = { population: 25, buildings: 28, upgraded: 8, welfare: 75, townHall: 1, dietGroups: 2, regionalExport: 149 };
   const eligBoth = (noviceOn) => {
     const prev = ENGINES.novicePath;
     ENGINES.novicePath = noviceOn;
     const tBlock = TS.eligibleTier(loadedCity, baseTown);
     const tPass = TS.eligibleTier(loadedCity, { ...baseTown, dietGroups: 2 });
-    const cBlockDiet = TS.eligibleTier(loadedCity, { ...baseCity, dietGroups: 2, regionalExport: 300 });
-    const cBlockExp = TS.eligibleTier(loadedCity, { ...baseCity, dietGroups: 3, regionalExport: 299 });
-    const cPass = TS.eligibleTier(loadedCity, { ...baseCity, dietGroups: 3, regionalExport: 300 });
+    const cBlockDiet = TS.eligibleTier(loadedCity, { ...baseCity, dietGroups: 2, regionalExport: 150 });
+    const cBlockExp = TS.eligibleTier(loadedCity, { ...baseCity, dietGroups: 3, regionalExport: 149 });
+    const cPass = TS.eligibleTier(loadedCity, { ...baseCity, dietGroups: 3, regionalExport: 150 });
     ENGINES.novicePath = prev;
     return [tBlock, tPass, cBlockDiet, cBlockExp, cPass];
   };
@@ -282,8 +282,8 @@ const out = await page.evaluate(async () => {
   const hudTitle3 = q('.hud-town-name')?.title ?? '';
   const expRow = q('.tier-check[data-check="regionalExport"]');
   check(
-    'Kasaba kaydında Hedefler penceresi ve HUD ipucu "Yöresel ürün ihracatı 90/300 altın" koşulunu gösterir',
-    /Yöresel ürün ihracatı 90\/300 altın/.test(hudTitle3) && Boolean(expRow && /Yöresel ürün ihracatı 90\/300 altın/.test(expRow.textContent)),
+    'Kasaba kaydında Hedefler penceresi ve HUD ipucu "Yöresel ürün ihracatı 90/150 altın" koşulunu gösterir',
+    /Yöresel ürün ihracatı 90\/150 altın/.test(hudTitle3) && Boolean(expRow && /Yöresel ürün ihracatı 90\/150 altın/.test(expRow.textContent)),
     `${expRow?.textContent} | hud=${hudTitle3.split('\n').find((l) => /Yöresel/.test(l))}`
   );
   q('.goals-toggle')?.click();
@@ -313,15 +313,15 @@ const out = await page.evaluate(async () => {
 
   loadedCity.town.tier = 3;
   loadedCity.diet.yesterday = { grain: 4, protein: 2, dairy: 2 };
-  loadedCity.tradePost.exported = { cowCheese: 5 }; // 45 < 300
+  loadedCity.tradePost.exported = { cowCheese: 5 }; // 45 < 150
   loadedCity.trade.exported = {};
   const ceShow = GS.CONDITIONS.cityExport.when({ state: loadedCity, facts: {}, guide: allDoneExcept('cityExport') });
   const ceStep = GS.currentStep(loadedCity, allDoneExcept('cityExport'), {});
-  loadedCity.tradePost.exported = { cowCheese: 40 }; // 360 >= 300
+  loadedCity.tradePost.exported = { cowCheese: 20 }; // 180 >= 150
   const ceHide = GS.CONDITIONS.cityExport.when({ state: loadedCity, facts: {}, guide: allDoneExcept('cityExport') });
   const ceDone = GS.CONDITIONS.cityExport.done({ state: loadedCity, facts: {}, guide: allDoneExcept('cityExport') });
   check(
-    'rehber cityExport: Şehir öteki koşulları tamam ama yöresel ihracat < 300 iken görünür, >= 300 olunca biter',
+    'rehber cityExport: Şehir öteki koşulları tamam ama yöresel ihracat < 150 iken görünür, >= 150 olunca biter',
     ceShow && ceStep?.id === 'cityExport' && !ceHide && ceDone,
     JSON.stringify({ ceShow, id: ceStep?.id, ceHide, ceDone })
   );

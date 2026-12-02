@@ -9,7 +9,7 @@ import { SoundEngine } from './SoundEngine.js';
 import { Renderer } from '../rendering/Renderer.js';
 import { GameState } from '../state/GameState.js';
 import { UIManager } from '../ui/UIManager.js';
-import { safely, reportLoopError } from './Safety.js';
+import { safely, reportLoopError, setLoopErrorNotifier } from './Safety.js';
 
 export class Game {
   constructor({ canvas, uiRoot }) {
@@ -21,6 +21,14 @@ export class Game {
     this.scenes = new SceneManager();
     this.state = new GameState();
     this.ui = new UIManager(uiRoot, this);
+    // (36.0, PERF-03) Oturumdaki ilk döngü / olay hatası oyuncuya bir kez sakin bir bildirimle gösterilir
+    setLoopErrorNotifier(() => {
+      this.events.emit('toast', {
+        text: "Küçük bir hata oluştu, oyun sürüyor. Ayarlar'dan hata kaydını görebilirsin",
+        tone: 'warn',
+        icon: 'demolish',
+      });
+    });
 
     this.loop = new GameLoop({
       tickRate: CONFIG.TICK_RATE,

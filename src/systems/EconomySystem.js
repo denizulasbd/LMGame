@@ -192,6 +192,8 @@ export class EconomySystem {
     const first = preferRaw && Number.isInteger(units) ? mealOrder(this.state.resources, history, { preferRaw: true })[0] : null;
     if (first === 'food' && this.amount('food') >= units) {
       this.spend({ food: units });
+      this.eaten = (Number.isFinite(this.eaten) ? this.eaten : 0) + (Number.isFinite(units) ? units : 0); // (36.0, ECO-02) handaki aşçı porsiyonu da yenen besindir
+      this.checkHunger();
       return { ok: true, bread: false, groups: [foodGroupOf('food')], items: { food: units } };
     }
     const pantry = this.state.pantry;

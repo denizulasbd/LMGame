@@ -4,7 +4,7 @@
 //   --jobs N  paralel iş sayısı (varsayılan: çekirdek sayısı, en çok 4)      --only <desen>: yalnızca adı desene uyan işler
 // Kapıda DEĞİLDİR (araç olarak elle koşulur): audit, stress, determinizm (iki otopilot koşusunu karşılaştırma), tools/sim/archive/tests.mjs.
 // Sunucu açık değilse kapı kendisi başlatıp kapatır. Ayrıntılı günlükler tools/sim/out/gate/ altına yazılır.
-// Çıktı en çok 40 satır: iş başına bir satır, ardından yalnızca kalan testlerin adları. Çıkış kodu: hepsi yeşilse 0.
+// Çıktı (36.0, COORD-01): önce başarısızlar, geçen aşama testleri tek sayı satırında, compat / otopilot ve karar satırı HER ZAMAN en sonda. Çıkış kodu: hepsi yeşilse 0.
 import { spawn } from 'child_process';
 import fs from 'fs';
 import os from 'os';
@@ -31,14 +31,14 @@ const stageTests = fs.existsSync(path.join(here, 'tests'))
   ? fs.readdirSync(path.join(here, 'tests')).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort()
   : [];
 
-add('cycles', node('cycles.mjs'));
+add('cycles', node('cycles.mjs'), 1, { kind: 'cycles' });
 // 30.1 gerçek fare ve gerçek zamanla çalışır: paralel yükte arada takılır, bu yüzden kaldıysa bir kez yeniden denenir (günlükte yazar)
-for (const f of stageTests) add(`tests/${f}`, node(`tests/${f}`), /32\.6b-integration|30\.1-first-hour/.test(f) ? 6 : 2, { retry: /30\.1-first-hour/.test(f) ? 1 : 0 });
-add('compat --sample', node('compat.mjs', '--sample'), 5);
-add('duman autopilot 42 × 15 gün', node('autopilot.mjs', '42', '15', '--quiet'), 9);
+for (const f of stageTests) add(`tests/${f}`, node(`tests/${f}`), /32\.6b-integration|30\.1-first-hour/.test(f) ? 6 : 2, { kind: 'stage', retry: /30\.1-first-hour/.test(f) ? 1 : 0 });
+add('compat --sample', node('compat.mjs', '--sample'), 5, { kind: 'compat' });
+add('duman autopilot 42 × 15 gün', node('autopilot.mjs', '42', '15', '--quiet'), 9, { kind: 'autopilot' });
 if (full) {
-  add('compat --all', node('compat.mjs', '--all'), 7);
-  for (const seed of [42, 7, 101]) add(`otopilot ${seed} × 30 gün`, node('autopilot.mjs', String(seed), '30', '--quiet'), 10);
+  add('compat --all', node('compat.mjs', '--all'), 7, { kind: 'compat' });
+  for (const seed of [42, 7, 101]) add(`otopilot ${seed} × 30 gün`, node('autopilot.mjs', String(seed), '30', '--quiet'), 10, { kind: 'autopilot' });
 }
 
 function run(job) {
@@ -60,8 +60,20 @@ function run(job) {
     job.passed = m ? Number(m[1]) : code === 0 ? 1 : 0;
     job.total = m ? Number(m[2]) : 1;
     job.failedNames = text.split('\n').filter((l) => l.startsWith('KALDI ')).map((l) => l.slice(6));
-    if (!m && code !== 0) job.failedNames.push(`çıkış kodu ${code} (günlük: ${path.relative(root, log)})`);
+    // (36.0, PERF-03) Otopilot koşusunun sonunda döngü / olay hatası sıfır olmalıdır (sıfır değilse kırmızı, hatanın ilk satırıyla)
+    if (job.kind === 'autopilot') {
+      const lm = text.match(/^döngü hatası:\s*(\d+)(?:\s*\((.+)\))?/m);
+      const count = lm ? Number(lm[1]) : 0;
+      if (count > 0) {
+        job.loopError = true;
+        job.passed = 0;
+        const firstLine = (lm[2] ?? '').split('\n')[0] || 'ayrıntı günlükte';
+        job.failedNames.unshift(`döngü hatası (${count}): ${firstLine}`);
+      }
+    }
+    if (!m && code !== 0 && !job.failedNames.length) job.failedNames.push(`çıkış kodu ${code} (günlük: ${path.relative(root, log)})`);
     if (m && code !== 0 && !job.failedNames.length) job.failedNames.push(`sayfa hatası / çıkış kodu ${code} (günlük: ${path.relative(root, log)})`);
+    job.ok = job.code === 0 && job.passed === job.total && !job.loopError;
   });
 }
 
@@ -81,17 +93,43 @@ const queue = [...jobs].sort((a, b) => b.weight - a.weight);
 await Promise.all(Array.from({ length: Math.min(jobsMax, queue.length || 1) }, async () => { while (queue.length) await run(queue.shift()); }));
 server?.kill();
 
+const allOk = jobs.every((j) => j.ok);
+const failedJobs = jobs.filter((j) => !j.ok);
 const lines = [];
-let allOk = true;
-for (const j of jobs) {
-  const ok = j.code === 0 && j.passed === j.total;
-  allOk &&= ok;
-  lines.push(`${ok ? 'TAMAM' : 'SORUN'} ${j.name}: ${j.passed}/${j.total} · ${j.secs} sn`);
+
+// 1) Önce başarısızlar (en çok 24 ayrıntı satırı; alt satırlar hiçbir zaman kesilmez)
+const MAX_FAIL_DETAILS = 24;
+let failDetailsShown = 0;
+let failDetailsSkipped = 0;
+for (const j of failedJobs) {
+  lines.push(`SORUN ${j.name}: ${j.passed}/${j.total} · ${j.secs} sn`);
+  for (const n of j.failedNames) {
+    if (failDetailsShown < MAX_FAIL_DETAILS) {
+      lines.push(`  KALDI [${j.name}] ${n}`);
+      failDetailsShown++;
+    } else failDetailsSkipped++;
+  }
 }
-const fails = jobs.flatMap((j) => j.failedNames.map((n) => `  KALDI [${j.name}] ${n}`));
-const room = Math.max(0, 40 - lines.length - 1);
-lines.push(...fails.slice(0, room));
-if (fails.length > room) lines.push(`  ... ${fails.length - room} satır daha (günlükler: ${path.relative(root, outDir)})`);
+if (failDetailsSkipped > 0) lines.push(`  ... ${failDetailsSkipped} başarısız satır daha (günlükler: ${path.relative(root, outDir)})`);
+
+// 2) Geçen cycles ve aşama testleri (geçen aşama testleri tek sayı satırında özetlenir)
+for (const j of jobs.filter((x) => x.kind === 'cycles' && x.ok)) {
+  lines.push(`TAMAM ${j.name}: ${j.passed}/${j.total} · ${j.secs} sn`);
+}
+const stageAll = jobs.filter((x) => x.kind === 'stage');
+const stagePassed = stageAll.filter((x) => x.ok);
+if (stagePassed.length > 0) {
+  const sumPassed = stagePassed.reduce((a, x) => a + x.passed, 0);
+  const sumTotal = stagePassed.reduce((a, x) => a + x.total, 0);
+  const sumSecs = stagePassed.reduce((a, x) => a + x.secs, 0);
+  const label = stagePassed.length === 1 && stageAll.length === 1 ? stagePassed[0].name : `${stagePassed.length}/${stageAll.length} dosya`;
+  lines.push(`TAMAM aşama testleri: ${label} (${sumPassed}/${sumTotal} kontrol) · toplam ${sumSecs} sn`);
+}
+
+// 3) compat, otopilot ve karar satırı HER ZAMAN en sonda basılır
+for (const j of jobs.filter((x) => x.kind === 'compat' || x.kind === 'autopilot')) {
+  lines.push(`${j.ok ? 'TAMAM' : 'SORUN'} ${j.name}: ${j.passed}/${j.total} · ${j.secs} sn`);
+}
 lines.push(`${allOk ? 'KAPI YEŞİL' : 'KAPI KIRMIZI'} (${full ? 'full' : 'quick'}) · ${Math.round((Date.now() - t0) / 1000)} sn`);
-console.log(lines.slice(0, 40).join('\n'));
+console.log(lines.join('\n'));
 process.exit(allOk ? 0 : 1);

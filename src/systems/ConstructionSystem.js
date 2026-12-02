@@ -512,7 +512,7 @@ export class ConstructionSystem {
       }
     };
     add(def.cost, building.underConstruction && building.buildProgress === 0 ? 1 : DEMOLISH_REFUND);
-    if (def.upgrade && (building.upgraded || building.project)) add(def.upgrade.cost, DEMOLISH_REFUND);
+    if (def.upgrade && (building.upgraded || building.project?.kind === 'upgrade')) add(def.upgrade.cost, DEMOLISH_REFUND);
     return out;
   }
 
@@ -629,7 +629,7 @@ export class ConstructionSystem {
     // (16. aşama) Asma / meşale sökülünce fide / meşale sandığa geri döner
     if (def.item) this.world.state.exploration.items[def.item] = (this.world.state.exploration.items[def.item] ?? 0) + 1;
     // Yükseltilmiş ya da yükseltilmekte olan yapıda yükseltme maliyetinin de yarısı geri gelir
-    if (def.upgrade && (building.upgraded || building.project)) this.economy.refund(def.upgrade.cost, DEMOLISH_REFUND);
+    if (def.upgrade && (building.upgraded || building.project?.kind === 'upgrade')) this.economy.refund(def.upgrade.cost, DEMOLISH_REFUND);
     this.events.emit('building:removed', building);
     if (!quiet) {
       this.events.emit('toast', {

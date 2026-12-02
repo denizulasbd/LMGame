@@ -160,7 +160,7 @@ export const TOWN_TIERS = [
     name: 'Gelişmiş Şehir',
     suffix: 'Şehri',
     icon: 'tierCity',
-    requires: { population: 25, buildings: 28, upgraded: 8, welfare: 75, townHall: 1, dietGroups: 3, regionalExport: 300 },
+    requires: { population: 25, buildings: 28, upgraded: 8, welfare: 75, townHall: 1, dietGroups: 3, regionalExport: 150 },
     merchantBonus: 3,
     maxPerMorning: 3,
     maxPopulation: 30,

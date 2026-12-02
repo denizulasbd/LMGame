@@ -106,7 +106,7 @@ export const MERCHANT = {
 //   grandVoyage  : (14. aşama) Büyük İhracat Seferi fermanı: fiyat (altın), bekleme, kapasite katı, geçici sınır, değer bonusu
 // ---------------------------------------------------------------------------
 export const EXPORT = {
-  values: { wood: 1, stone: 1, food: 1, wool: 3, iron: 4, bread: 3, cloth: 6, sherbet: 7, egg: 2, goatMilk: 2, milk: 2, cowCheese: 9, goatCheese: 11, barley: 1, vegetables: 2, fruit: 2, grapes: 2, wine: 14, agedWine: 32, meat: 2, pastirma: 12 }, // (24.3) kumaş, şerbet; (35.2) yumurta, keçi sütü; (35.3) inek sütü, peynirler; (35.4) arpa, sebze; (35.5) meyve, üzüm; (35.6) şarap, yıllanmış şarap; (35.7) et, pastırma
+  values: { wood: 1, stone: 1, food: 1, wool: 3, iron: 4, bread: 3, cloth: 6, sherbet: 7, egg: 2, goatMilk: 2, milk: 2, cowCheese: 9, goatCheese: 11, barley: 1, vegetables: 2, fruit: 2, grapes: 2, wine: 14, agedWine: 32, meat: 2, pastirma: 9 }, // (24.3) kumaş, şerbet; (35.2) yumurta, keçi sütü; (35.3) inek sütü, peynirler; (35.4) arpa, sebze; (35.5) meyve, üzüm; (35.6) şarap, yıllanmış şarap; (35.7) et, pastırma; (36.0) pastırma 12 -> 9
   thresholds: [null, 250, 400, 550],
   defaultThreshold: 400,
   crate: { perResource: 40, minStock: 100 },

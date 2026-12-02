@@ -514,7 +514,11 @@ export class GameState {
     next.clubs = restoreClubs(data.clubs, new Set(next.characters.map((c) => c.id))); // (32.5) yoksa null
     next.justice = data.justice ? restoreJustice(data.justice, new Set(next.characters.map((c) => c.id))) : null; // (32.1) yoksa boş
     // (34.1) Sürüm ≤ 41 hücreleri koordinata çevrilir (göçten geçmeyen yükleme yolları için de; zaten koordinatlıysa değişmez)
-    next.pendingTerrain = legacyTerrainToCoords(data.terrain, next.map.width, next.map.height);
+    // (36.0) Biçimi geçersiz arazi hücreleri ayıklanır (kaydı bozuk saymaz; harita dışı kalanları applyTerrain atlar)
+    const rawTerrain = legacyTerrainToCoords(data.terrain, next.map.width, next.map.height);
+    const validTerrain = rawTerrain.filter((c) => Array.isArray(c) && c.length === 5 && c.every(Number.isInteger));
+    if (validTerrain.length < rawTerrain.length) console.warn(`Kayıttaki ${rawTerrain.length - validTerrain.length} bozuk harita karosu atlandı.`);
+    next.pendingTerrain = validTerrain;
     next.parcels = restoreParcels(data.parcels); // (34.1) açılmış parseller; yoksa yalnızca çekirdek
     Object.assign(this, next);
     return warnings;

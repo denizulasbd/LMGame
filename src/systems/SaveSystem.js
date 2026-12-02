@@ -12,6 +12,7 @@ import { TOWN_TIERS } from '../data/town.js';
 import { formatTownTitle } from './TownStatus.js';
 
 const pad = (n) => String(n).padStart(2, '0');
+let writeWarned = false; // (36.0, SAV-02) depolama yazma hatası oturum başına bir kez bildirilir
 
 export class SaveSystem {
   /**
@@ -26,10 +27,14 @@ export class SaveSystem {
     this.captureTerrain = captureTerrain;
     this.reloadScene = reloadScene;
     this.attract = attract; // başlangıç ekranının arka plan kasabası: hiçbir şey kaydedilmez
+    this.lastPrevDay = null; // (36.0, SAV-03) oyun günü başına bir kez önceki gün yedeği
 
     // Arka plandaki tanıtım kasabası oturum kaydı yazmaz (F5 yine başlangıç ekranını açar)
     this.persistSession = () => {
-      if (!this.attract) this.write('session');
+      if (this.attract) return false;
+      const ok = this.write('session');
+      if (!ok) this.notifyWriteFailed();
+      return ok;
     };
     this.onVisibility = () => {
       if (document.visibilityState === 'hidden') this.persistSession();
@@ -66,8 +71,31 @@ export class SaveSystem {
     return { ...this.state.toJSON(), terrain: this.captureTerrain() };
   }
 
+  /** (36.0, SAV-01) Geri alma için sürüm bilgili derin JSON anlık görüntüsü. */
+  liveBackup() {
+    return JSON.parse(JSON.stringify({ ...this.snapshot(), version: CONFIG.SAVE_VERSION }));
+  }
+
   write(slot) {
     return SaveManager.write(this.snapshot(), slot);
+  }
+
+  /** (36.0, SAV-02) Otomatik kayıt ya da oturum kaydı yazılamazsa oturum başına bir kez bildirir. */
+  notifyWriteFailed() {
+    if (writeWarned) return;
+    writeWarned = true;
+    this.events.emit('toast', { text: 'Oyun kaydedilemedi: tarayıcı depolaması dolu olabilir', tone: 'warn', icon: 'demolish' });
+  }
+
+  /** (36.0, SAV-03) Oyun günü başına bir kez, otomatik kayıttan önce mevcut kaydı `lmgame.save.prev`'e kopyalar. */
+  backupPrevForDay() {
+    const day = this.state.time.day;
+    if (this.lastPrevDay === day) return false;
+    if (SaveManager.copyToPrev('main')) {
+      this.lastPrevDay = day;
+      return true;
+    }
+    return false;
   }
 
   saveManual() {
@@ -80,25 +108,45 @@ export class SaveSystem {
   }
 
   autosave() {
+    // (36.0, SAV-03) Otomatik kayıttan önce günde bir kez önceki kaydı yedekle (yalnız okunabilir / geçerliyse)
+    this.backupPrevForDay();
     // (30.1) Oturum kaydı da her sabah tazelenir: sayfa kapanış olayları hiç çalışmasa (tarayıcı sonlandırıldı) en çok bir gün gider
     this.persistSession();
-    if (this.write('main')) this.events.emit('toast', { text: 'Otomatik kaydedildi', tone: 'info', icon: 'sparkle' });
+    if (this.write('main')) {
+      this.events.emit('toast', { text: 'Otomatik kaydedildi', tone: 'info', icon: 'sparkle' });
+    } else {
+      this.notifyWriteFailed();
+    }
     this.announce();
   }
 
   /**
-   * (32.7) Kaydı duruma yükler. Okunamazsa kayıt SİLİNMEZ: ham veri yedeklenir (slot verilmişse yuva temizlenir), oyun olduğu gibi kalır.
+   * (32.7, 36.0) Kaydı duruma yükler ve sahneyi yeniden kurar. Okunamazsa ya da sahne kurulamazsa kayıt SİLİNMEZ:
+   * yüklemeden önceki canlı durum geri gelir, ham veri yedeklenir (slot verilmişse yuva temizlenir) ve sakin bir bildirim çıkar.
    * Dönüş: yüklendiyse { warnings }, yoksa null.
    */
   applySave(data, slot) {
+    const prevSnapshot = this.liveBackup();
+    const wasAttract = this.attract;
+    let reloading = false;
     try {
       const warnings = this.game.state.restore(data);
+      reloading = true;
+      this.reloadScene();
       return { warnings };
     } catch (err) {
       console.warn(err);
       if (slot) SaveManager.quarantine(slot);
-      this.events.emit('toast', { text: 'Kayıt okunamadı ve yedeklendi.', tone: 'warn', icon: 'demolish' });
-      this.announce();
+      if (reloading) {
+        try {
+          this.game.state.restore(prevSnapshot);
+          this.reloadScene(wasAttract ? { attract: true } : undefined);
+        } catch (rollbackErr) {
+          console.error('Önceki duruma dönüş başarısız:', rollbackErr);
+        }
+      }
+      this.events.emit('toast', { text: 'Kayıt açılamadı; yedeklendi, oyun önceki hâliyle sürüyor', tone: 'warn', icon: 'demolish' });
+      (this.game.scenes.current?.saves ?? this).announce();
       return null;
     }
   }
@@ -117,7 +165,6 @@ export class SaveSystem {
     }
     const done = this.applySave(data, 'main');
     if (!done) return;
-    this.reloadScene();
     this.events.emit('toast', { text: `Oyun yüklendi: ${this.label(data.time)}`, tone: 'success', icon: 'sparkle' });
     this.warnSkipped(done.warnings);
   }
@@ -132,16 +179,16 @@ export class SaveSystem {
     }
     const done = this.applySave(data, 'main');
     if (!done) return;
-    this.reloadScene();
     this.events.emit('toast', { text: `Hoş geldin! ${this.state.townName} seni bekliyordu.`, tone: 'success', icon: 'heart' });
     this.warnSkipped(done.warnings);
   }
 
   /**
-   * (32.7) Yedeklenen kayıt ya da içe aktarılan dosya oyuna alınır: önce yüklenir (başarısızsa hiçbir şey değişmez), sonra mevcut ana
-   * kayıt yedeğe kopyalanır (ezilmez), yeni kayıt 'main' ve oturum yuvalarına yazılır. Dönüş: { warnings } ya da null.
+   * (32.7, 36.0) Yedeklenen kayıt ya da içe aktarılan dosya oyuna alınır: önce yüklenir ve sahne kurulur (başarısızsa önceki
+   * canlı durum geri gelir, mevcut ana kayıt ezilmez), sonra mevcut ana kayıt yedeğe kopyalanır, yeni kayıt 'main' ve oturum
+   * yuvalarına yazılır. Dönüş: { warnings, data } ya da { failed: true, rolledBack } / null.
    */
-  adopt(raw) {
+  adopt(raw, { backupBroken = false } = {}) {
     let data;
     try {
       data = SaveManager.parseRaw(raw);
@@ -149,17 +196,34 @@ export class SaveSystem {
       console.warn(err);
       return null;
     }
+    const prevSnapshot = this.liveBackup();
+    const wasAttract = this.attract;
+    let reloading = false;
     try {
       const warnings = this.game.state.restore(data);
       const old = SaveManager.readRaw('main');
-      if (old && old !== raw) SaveManager.backupRaw('main', old);
+      reloading = true;
       this.reloadScene();
-      this.write('main');
-      this.persistSession();
-      this.announce();
+      if (old && old !== raw) SaveManager.backupRaw('main', old);
+      const curSaves = this.game.scenes.current?.saves ?? this;
+      curSaves.write('main');
+      curSaves.persistSession();
+      curSaves.announce();
       return { warnings, data };
     } catch (err) {
       console.warn(err);
+      if (backupBroken) SaveManager.backupRaw('import', raw);
+      if (reloading) {
+        try {
+          this.game.state.restore(prevSnapshot);
+          this.reloadScene(wasAttract ? { attract: true } : undefined);
+        } catch (rollbackErr) {
+          console.error('Önceki duruma dönüş başarısız:', rollbackErr);
+        }
+        this.events.emit('toast', { text: 'Kayıt açılamadı; yedeklendi, oyun önceki hâliyle sürüyor', tone: 'warn', icon: 'demolish' });
+        (this.game.scenes.current?.saves ?? this).announce();
+        return { failed: true, rolledBack: true };
+      }
       return null;
     }
   }
@@ -169,12 +233,12 @@ export class SaveSystem {
     const raw = SaveManager.readBroken(key);
     if (raw === null) return;
     const done = this.adopt(raw);
-    if (!done) {
-      this.events.emit('toast', { text: 'Yedek yine okunamadı; dosya olarak indirip saklayabilirsin.', tone: 'warn', icon: 'demolish' });
+    if (!done || done.failed) {
+      if (!done?.rolledBack) this.events.emit('toast', { text: 'Yedek yine okunamadı; dosya olarak indirip saklayabilirsin.', tone: 'warn', icon: 'demolish' });
       return;
     }
     SaveManager.removeBroken(key);
-    this.announce();
+    (this.game.scenes.current?.saves ?? this).announce();
     this.events.emit('toast', { text: `Yedek yüklendi: ${this.label(done.data.time)}`, tone: 'success', icon: 'sparkle' });
     this.warnSkipped(done.warnings);
   }
@@ -213,15 +277,17 @@ export class SaveSystem {
     } catch {
       candidates = [];
     }
+    let rolledBack = false;
     for (const raw of candidates) {
-      const done = this.adopt(raw);
-      if (done) {
+      const done = this.adopt(raw, { backupBroken: true });
+      if (done && !done.failed) {
         this.events.emit('toast', { text: `Dosyadan yüklendi: ${this.label(done.data.time)}`, tone: 'success', icon: 'sparkle' });
         this.warnSkipped(done.warnings);
         return;
       }
+      if (done?.rolledBack) rolledBack = true;
     }
-    this.events.emit('toast', { text: 'Dosya okunamadı; oyun olduğu gibi duruyor.', tone: 'warn', icon: 'demolish' });
+    if (!rolledBack) this.events.emit('toast', { text: 'Dosya okunamadı; oyun olduğu gibi duruyor.', tone: 'warn', icon: 'demolish' });
   }
 
   /** Başlangıç ekranı: verilen adla (ve isteğe bağlı tohumla) yeni kasaba. */

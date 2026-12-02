@@ -13,6 +13,7 @@ import { CRISIS_DIFFICULTY } from '../../data/crisis.js';
 import { STORY_FILTERS } from '../../data/storyCards.js';
 import { readLegendHidden } from './StoryFeed.js';
 import { readScrollArrows } from './ScrollArrows.js';
+import { loopErrorStats } from '../../core/Safety.js';
 
 const CONFIRM_TIMEOUT_MS = 6000;
 
@@ -76,7 +77,7 @@ export class SettingsPanel {
       this.brokenList.replaceChildren(
         ...broken.map((b) =>
           el('div', { className: 'settings-row settings-broken-item', 'data-key': b.key }, [
-            el('span', { className: 'settings-note', text: `${b.slot === 'session' ? 'Oturum' : 'Ana'} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB` }),
+            el('span', { className: 'settings-note', text: `${b.slot === 'session' ? 'Oturum' : b.slot === 'prev' ? 'Önceki gün' : b.slot === 'import' ? 'Dosya' : 'Ana'} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB` }),
             button('Yeniden dene', 'Yüklemeyi tekrar dener; başarılıysa yedek silinir', () => this.events.emit('ui:retryBroken', { key: b.key }), 'settings-broken-retry'),
             button('Dosya olarak indir', 'Yedeği JSON dosyası olarak indirir', () => this.events.emit('ui:downloadBroken', { key: b.key }), 'settings-broken-download'),
           ])
@@ -124,10 +125,19 @@ export class SettingsPanel {
       el('div', { className: 'settings-key' }, [el('span', { className: 'settings-keys' }, ks.map((k) => el('kbd', { text: k }))), el('span', { text: label })])
     );
     const section = (title, ...children) => el('div', { className: 'settings-section' }, [el('div', { className: 'building-section-title', text: title }), ...children]);
+    this.errorList = el('div', { className: 'settings-error-list' });
+    this.errorRow = el('div', { className: 'settings-section settings-errors', hidden: true }, [
+      el('div', { className: 'building-section-title', text: 'Hata kaydı' }),
+      el('div', { className: 'settings-note', text: 'Bu oturumda yakalanan son hatalar (yalnız okuma).' }),
+      this.errorList,
+    ]);
+    this.lastErrorKey = '';
+
     this.window = el('div', { className: 'panel settings-panel ui-interactive', hidden: true }, [
       modalHeader('Ayarlar', () => this.setOpen(false), { icon: 'gear' }),
       section('Oyun', this.saveRow, this.confirmRow, this.saveInfo, this.fileRow),
       this.brokenRow,
+      this.errorRow,
       section('Tehlike Sıklığı', el('div', { className: 'settings-row' }, this.crisisButtons), this.crisisNote),
       section('Rehber', el('div', { className: 'settings-row settings-guide-row' }, [el('span', { className: 'settings-label', text: 'Rehber:' }), ...this.guideButtons, this.guideRestart])),
       section('Hikâye', el('div', { className: 'settings-row settings-story-row' }, [el('span', { className: 'settings-label', text: 'Hikâye kartları:' }), ...this.storyButtons]), el('div', { className: 'settings-row' }, [el('span', { className: 'settings-label', text: 'Duygu Katmanı açıklaması:' }), ...this.legendButtons])),
@@ -167,6 +177,7 @@ export class SettingsPanel {
     this.toggle.classList.toggle('is-active', open);
     if (!open) this.setConfirming(false);
     this.lastInfo = '';
+    this.lastErrorKey = '';
     if (open) this.modalHost?.opened('settings');
     else this.modalHost?.closed('settings');
   }
@@ -198,6 +209,16 @@ export class SettingsPanel {
     if (text !== this.lastInfo) {
       this.lastInfo = text;
       this.info.textContent = text;
+    }
+    const errKey = `${loopErrorStats.total}:${loopErrorStats.recent.length}:${loopErrorStats.last?.where ?? ''}:${loopErrorStats.last?.message ?? ''}`;
+    if (errKey !== this.lastErrorKey) {
+      this.lastErrorKey = errKey;
+      this.errorRow.hidden = loopErrorStats.total === 0;
+      this.errorList.replaceChildren(
+        ...loopErrorStats.recent.slice().reverse().map((e) =>
+          el('div', { className: 'settings-note settings-error-item', text: `${e.where}: ${e.message}${e.count > 1 ? ` (×${e.count})` : ''}` })
+        )
+      );
     }
   }
 }

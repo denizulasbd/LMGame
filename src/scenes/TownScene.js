@@ -326,7 +326,7 @@ export class TownScene extends Scene {
     });
     this.saves = new SaveSystem(this.game, {
       captureTerrain: () => diffTerrain(this.baseTerrain, this.map),
-      reloadScene: () => this.game.scenes.switchTo('town'),
+      reloadScene: (params) => this.game.scenes.switchTo('town', params),
       attract: this.attract,
     });
     this.milestones = new MilestoneSystem(this.game, this.world, TILE_TYPES.cobble.id);
@@ -593,8 +593,20 @@ export class TownScene extends Scene {
     this.unsubscribers?.forEach((off) => off());
     // Olay aboneliği olan her sistem (güncelleme listesindekiler dahil) bir kez temizlenir; listeye eklemeyi
     // unutmak sahne her yeniden kurulduğunda (Yükle / Yeni Harita) dinleyici sızdırırdı.
-    const owners = new Set([...(this.disposables ?? []), ...(this.systems ?? [])]);
-    for (const system of owners) system?.destroy?.();
+    // (36.0) enter() yarım kalırsa disposables kurulmamış olabilir: o ana dek kurulan sistemleri de temizle.
+    const owners = new Set([
+      ...(this.disposables ?? []),
+      ...(this.systems ?? []),
+      ...Object.values(this).filter((v) => v && typeof v === 'object' && typeof v.destroy === 'function'),
+    ]);
+    for (const system of owners) {
+      try {
+        system?.destroy?.();
+      } catch {
+        /* yarıda kalan sistem temizlenirken hata döngüyü kesmesin */
+      }
+    }
+    for (const key of Object.keys(this)) if (owners.has(this[key])) this[key] = null;
     this.unsubscribers = null;
     this.disposables = null;
     this.systems = null;
