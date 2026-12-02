@@ -67,7 +67,7 @@ async function boot(storage, label, wait = 4000) {
   return { r, errors };
 }
 const good = JSON.parse(rawMain);
-const k = 'lmgame.save.v2', s = 'lmgame.session.v1';
+const k = 'lmgame.save.v2', s = 'lmgame.session.v2';
 const cfg = await (async () => { const p = await openGame({ seed: 1 }); const c = await p.page.evaluate(async () => { const { CONFIG } = await import('/src/config.js'); return { main: CONFIG.SAVE_KEY, session: CONFIG.SESSION_KEY }; }); await p.browser.close(); return c; })();
 console.log('anahtarlar', JSON.stringify(cfg));
 const T = (o) => JSON.stringify(o);

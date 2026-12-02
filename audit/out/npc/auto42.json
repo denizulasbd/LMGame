@@ -1,0 +1,2032 @@
+{
+ "seed": 42,
+ "days": 20,
+ "speed": 4,
+ "errors": [],
+ "monitor": {
+  "samples": 480,
+  "day": 21,
+  "pop": 31,
+  "maxPop": 31,
+  "children": 1,
+  "married": 24,
+  "stuck": [],
+  "broken": [],
+  "brokenCount": 0,
+  "overfull": [],
+  "overfullCount": 0,
+  "staleJobs": [],
+  "stalledWorkplaces": [],
+  "minNeeds": {
+   "hunger": 0,
+   "energy": 0,
+   "social": 0,
+   "fun": 0
+  },
+  "outfitErrors": [],
+  "decoded": 0,
+  "exotic": 0,
+  "outfits": [
+   "farmer:3",
+   "lumberjack:2",
+   "lumberjack:2",
+   "baker:3",
+   "miner:3",
+   "lumberjack:3",
+   "artisan:2",
+   "builder:3",
+   "shepherd:3",
+   "miner:3",
+   "farmer:3",
+   "miner:2",
+   "miner:2",
+   "baker:3"
+  ],
+  "feuds": 1,
+  "maxFeuds": 6,
+  "pairs": 440,
+  "quarrels": 108,
+  "reconciliations": 35,
+  "social": {
+   "stuck": [],
+   "minPop": 6,
+   "homelessMax": 0,
+   "couples": 12,
+   "couplesTogether": 11,
+   "dates": 28,
+   "parties": 12,
+   "dinners": 29,
+   "gossip": 820,
+   "serenades": 6,
+   "cuddles": 24,
+   "books": 20,
+   "homesFreed": 2,
+   "news": 11,
+   "quirks": {
+    "animalLover": 7,
+    "bookworm": 8,
+    "musician": 7,
+    "natureEnthusiast": 9
+   }
+  },
+  "food": {
+   "minPerCap": 0.9,
+   "avgPerCap": 12,
+   "criticalHours": 20,
+   "end": 598
+  },
+  "agri": {
+   "silos": 0,
+   "gardens": "grain,grain",
+   "cropHours": {
+    "grain": 829
+   },
+   "flax": 0,
+   "hops": 0,
+   "spoiled": {
+    "food": 76
+   },
+   "switches": 0,
+   "granaryCapacity": 0
+  },
+  "heirloom": {
+   "carried": [],
+   "state": {
+    "created": 0,
+    "transfers": 0,
+    "archive": 0
+   },
+   "first": null
+  },
+  "lineage": {
+   "generations": {
+    "1": 30,
+    "2": 1
+   },
+   "families": 31,
+   "maxGeneration": 2,
+   "gen2Married": 0,
+   "firstGen2Couple": null,
+   "state": {
+    "nextFamilyId": 32,
+    "heads": 1,
+    "newHomes": 0,
+    "extended": 0,
+    "petitions": 0,
+    "handovers": 1,
+    "gen2Weddings": 0
+   }
+  },
+  "temperament": {
+   "counts": {
+    "animalLover": 7,
+    "bookworm": 8,
+    "musician": 7,
+    "natureEnthusiast": 9,
+    "craftsman": 0,
+    "entrepreneur": 0,
+    "philosopher": 0,
+    "festive": 0
+   },
+   "maxGeneration": 0,
+   "state": {
+    "developed": 0,
+    "family": 0,
+    "mentor": 0,
+    "craft": 0,
+    "self": 0,
+    "auraMinutes": 0,
+    "petitions": {}
+   },
+   "petitions": {}
+  },
+  "apprentice": {
+   "open": 0,
+   "active": 0,
+   "maxActive": 0,
+   "list": [],
+   "grandmasters": [],
+   "orphanSamples": 0,
+   "adultApprentices": 0,
+   "state": {
+    "enrolled": 0,
+    "graduated": 0,
+    "masters": 0,
+    "crafted": 0,
+    "sold": 0,
+    "coins": 0,
+    "minutes": 0,
+    "grandmasters": 0,
+    "grandmasterSaved": 0
+   }
+  },
+  "life": {
+   "counts": {
+    "child": 1,
+    "youth": 1,
+    "adult": 28,
+    "elder": 1
+   },
+   "maxElders": 1,
+   "maxYouth": 1,
+   "retired": 1,
+   "retiredWorking": 0,
+   "retireLag": 0,
+   "ages": [
+    26,
+    66,
+    47,
+    56,
+    50,
+    38,
+    40,
+    37,
+    23,
+    52,
+    32,
+    27,
+    60,
+    47,
+    59,
+    60,
+    57,
+    37,
+    44,
+    34,
+    58,
+    38,
+    46,
+    44,
+    62,
+    37,
+    41,
+    36,
+    20,
+    22,
+    6
+   ],
+   "state": {
+    "adviceMinutes": 3872.8000000013562,
+    "elders": 1,
+    "adults": 1,
+    "lastElderLine": "Mehmet Kıdemli Bilge unvanını aldı: aletlerini gençlere bırakıp çardakta nasihat vermeye başladı!",
+    "venerables": 2,
+    "deaths": 1,
+    "accidents": 0,
+    "lastDeath": {
+     "name": "Deniz",
+     "age": 67,
+     "day": 11,
+     "cause": "age"
+    }
+   },
+   "venerable": [
+    "Mehmet:66/74"
+   ],
+   "births": 1,
+   "moodlets": {
+    "given": {
+     "quiet_peace": 149,
+     "aesthetic_joy": 477,
+     "warm_chat": 446,
+     "drudgery": 59,
+     "lonely_ache": 17,
+     "proud_work": 189,
+     "nature_bliss": 51,
+     "sour_encounter": 391,
+     "exhausted": 55,
+     "drenched": 138,
+     "hangry": 89,
+     "wish_come_true": 192,
+     "raw_ration": 39,
+     "rubbing_wrong": 15,
+     "dread_realized": 31,
+     "special_day": 21,
+     "celebrated": 20,
+     "feast_bliss": 209,
+     "side_by_side": 20,
+     "euphoric": 26,
+     "well_rested": 98,
+     "cold_wake": 6,
+     "heartbroken": 10,
+     "comforted": 10,
+     "inspired": 27,
+     "mourning": 1,
+     "flow_state": 36,
+     "forgotten": 1,
+     "chilled": 12
+    },
+    "consoled": 10,
+    "grieved": 7,
+    "mourners": 1,
+    "consoledBy": {
+     "heartbroken": 9,
+     "mourning": 1
+    },
+    "now": {
+     "warm_chat": 6,
+     "aesthetic_joy": 9,
+     "sour_encounter": 9,
+     "wish_come_true": 8,
+     "feast_bliss": 1,
+     "celebrated": 1,
+     "euphoric": 6,
+     "hangry": 6,
+     "quiet_peace": 1,
+     "dread_realized": 1
+    },
+    "feels": {
+     "Keyifli": 4,
+     "Bıkkın": 6,
+     "Coşkulu": 9,
+     "Dengeli": 12
+    },
+    "work": {
+     "n": 480,
+     "sum": 494.15771134966553,
+     "min": 0.6,
+     "max": 1.25
+    },
+    "max": 6
+   },
+   "wants": {
+    "stats": {
+     "rolled": {
+      "make_friend": 23,
+      "find_love": 39,
+      "feast_meal": 66,
+      "quiet_day": 77,
+      "level_up_skill": 66,
+      "be_heard": 2,
+      "sherbet_with_spouse": 25,
+      "get_married": 21,
+      "treat_self": 50,
+      "reconcile": 36,
+      "have_child": 16,
+      "chat_kindred": 48,
+      "family_dinner": 10,
+      "craft_masterwork": 4
+     },
+     "fulfilled": {
+      "quiet_day": 46,
+      "make_friend": 21,
+      "find_love": 22,
+      "be_heard": 2,
+      "feast_meal": 26,
+      "level_up_skill": 15,
+      "treat_self": 41,
+      "get_married": 20,
+      "chat_kindred": 35,
+      "family_dinner": 7,
+      "reconcile": 5,
+      "have_child": 2,
+      "craft_masterwork": 1
+     },
+     "expired": {
+      "feast_meal": 30,
+      "quiet_day": 25,
+      "level_up_skill": 42,
+      "find_love": 15,
+      "make_friend": 2,
+      "sherbet_with_spouse": 18,
+      "treat_self": 9,
+      "family_dinner": 1,
+      "chat_kindred": 8,
+      "reconcile": 3
+     },
+     "fearsRolled": {
+      "heartbreak": 20,
+      "fall_ill": 43,
+      "be_lonely": 34,
+      "quarrel_foe": 42,
+      "burnout": 30,
+      "go_hungry": 30,
+      "fire_at_work": 32,
+      "winter_cold": 17,
+      "loss_of_loved": 3
+     },
+     "realized": {
+      "be_lonely": 4,
+      "burnout": 9,
+      "go_hungry": 11,
+      "quarrel_foe": 4,
+      "heartbreak": 2,
+      "winter_cold": 1
+     },
+     "passed": {
+      "quarrel_foe": 28,
+      "be_lonely": 26,
+      "burnout": 18,
+      "fall_ill": 27,
+      "heartbreak": 8,
+      "fire_at_work": 19,
+      "go_hungry": 11,
+      "winter_cold": 6
+     }
+    },
+    "n": 30,
+    "avg": 53.733333333333334,
+    "min": 13,
+    "max": 80,
+    "tiers": {
+     "content": 17,
+     "fulfilled": 8,
+     "restless": 4,
+     "crushed": 1
+    },
+    "fearStreak": 0.1,
+    "wishes": 241,
+    "active": 63,
+    "activeFears": 58
+   },
+   "evolution": {
+    "stats": {
+     "turned": {},
+     "deepened": {
+      "natureLover": 1
+     },
+     "acquired": {},
+     "total": 1
+    },
+    "n": 30,
+    "ever": 31,
+    "evolved": 1,
+    "log": [
+     {
+      "day": 13,
+      "id": 32,
+      "name": "Elif",
+      "stage": "adult",
+      "kind": "deepened",
+      "axis": 2,
+      "from": null,
+      "to": "natureLover",
+      "cause": "want:quiet_day",
+      "traits": [
+       "grumpy",
+       "natureLover"
+      ],
+      "journal": "Elif artık eskisi gibi değil: sessiz günlerin ardından Doğa Sever yanı derinleşti: Toprağın Dostu."
+     }
+    ],
+    "causes": {
+     "want:quiet_day": 1
+    },
+    "dir": {
+     "plus": 1,
+     "minus": 0
+    },
+    "traitDist": {
+     "nightOwl": 6,
+     "socialButterfly": 8,
+     "cheerful": 9,
+     "introvert": 7,
+     "grumpy": 4,
+     "natureLover": 6,
+     "sleepyhead": 5,
+     "ambitious": 6,
+     "hardworking": 8,
+     "glutton": 2
+    },
+    "deepNow": 1,
+    "threeNow": 1,
+    "avg": 1.5583333333333333,
+    "avgAbs": 5.491666666666666,
+    "min": -44,
+    "max": 26,
+    "pushes": {
+     "1:moodlet:quiet_peace": {
+      "n": 145,
+      "sum": -148,
+      "abs": 148
+     },
+     "2:moodlet:quiet_peace": {
+      "n": 145,
+      "sum": 313,
+      "abs": 313
+     },
+     "1:moodlet:warm_chat": {
+      "n": 439,
+      "sum": 678,
+      "abs": 678
+     },
+     "0:moodlet:drudgery": {
+      "n": 59,
+      "sum": -157,
+      "abs": 157
+     },
+     "1:moodlet:lonely_ache": {
+      "n": 17,
+      "sum": -36,
+      "abs": 36
+     },
+     "0:moodlet:proud_work": {
+      "n": 189,
+      "sum": 193,
+      "abs": 193
+     },
+     "2:moodlet:nature_bliss": {
+      "n": 51,
+      "sum": 176,
+      "abs": 176
+     },
+     "1:moodlet:sour_encounter": {
+      "n": 390,
+      "sum": -398,
+      "abs": 398
+     },
+     "1:quarrel": {
+      "n": 216,
+      "sum": -424,
+      "abs": 424
+     },
+     "0:moodlet:exhausted": {
+      "n": 55,
+      "sum": -266,
+      "abs": 266
+     },
+     "3:tier:crushed": {
+      "n": 114,
+      "sum": -683,
+      "abs": 683
+     },
+     "3:want:fulfilled": {
+      "n": 243,
+      "sum": 619,
+      "abs": 619
+     },
+     "2:want:quiet_day": {
+      "n": 46,
+      "sum": 232,
+      "abs": 232
+     },
+     "1:want:make_friend": {
+      "n": 21,
+      "sum": 168,
+      "abs": 168
+     },
+     "1:moodlet:rubbing_wrong": {
+      "n": 15,
+      "sum": -15,
+      "abs": 15
+     },
+     "3:fear:realized": {
+      "n": 31,
+      "sum": -331,
+      "abs": 331
+     },
+     "0:fear:burnout": {
+      "n": 9,
+      "sum": -82,
+      "abs": 82
+     },
+     "3:tier:restless": {
+      "n": 108,
+      "sum": -285,
+      "abs": 285
+     },
+     "2:want:level_up_skill": {
+      "n": 15,
+      "sum": -93,
+      "abs": 93
+     },
+     "0:skill": {
+      "n": 27,
+      "sum": 145,
+      "abs": 145
+     },
+     "2:skill": {
+      "n": 27,
+      "sum": -135,
+      "abs": 135
+     },
+     "3:moodlet:euphoric": {
+      "n": 26,
+      "sum": 229,
+      "abs": 229
+     },
+     "1:married": {
+      "n": 24,
+      "sum": 250,
+      "abs": 250
+     },
+     "1:kindred": {
+      "n": 24,
+      "sum": 255,
+      "abs": 255
+     },
+     "3:tier:fulfilled": {
+      "n": 48,
+      "sum": 48,
+      "abs": 48
+     },
+     "1:moodlet:side_by_side": {
+      "n": 18,
+      "sum": 18,
+      "abs": 18
+     },
+     "0:moodlet:cold_wake": {
+      "n": 6,
+      "sum": -6,
+      "abs": 6
+     },
+     "1:moodlet:heartbroken": {
+      "n": 10,
+      "sum": -79,
+      "abs": 79
+     },
+     "3:consoled": {
+      "n": 10,
+      "sum": 71,
+      "abs": 71
+     },
+     "1:consoler": {
+      "n": 10,
+      "sum": 52,
+      "abs": 52
+     },
+     "3:moodlet:mourning": {
+      "n": 1,
+      "sum": -17,
+      "abs": 17
+     },
+     "0:moodlet:flow_state": {
+      "n": 36,
+      "sum": 108,
+      "abs": 108
+     },
+     "3:moodlet:heartbroken": {
+      "n": 9,
+      "sum": -87,
+      "abs": 87
+     },
+     "3:moodlet:forgotten": {
+      "n": 1,
+      "sum": -4,
+      "abs": 4
+     },
+     "1:moodlet:forgotten": {
+      "n": 1,
+      "sum": -2,
+      "abs": 2
+     },
+     "2:expedition": {
+      "n": 2,
+      "sum": -18,
+      "abs": 18
+     },
+     "0:masterwork": {
+      "n": 2,
+      "sum": 20,
+      "abs": 20
+     },
+     "2:masterwork": {
+      "n": 2,
+      "sum": -18,
+      "abs": 18
+     },
+     "2:want:craft_masterwork": {
+      "n": 1,
+      "sum": -6,
+      "abs": 6
+     },
+     "3:tier:radiant": {
+      "n": 1,
+      "sum": 3,
+      "abs": 3
+     }
+    },
+    "perDay": [
+     {
+      "n": 31,
+      "min": -4.4,
+      "p10": -2.33,
+      "p25": -1,
+      "p50": 0,
+      "p75": 0.82,
+      "p90": 1.43,
+      "max": 2.43
+     },
+     {
+      "n": 31,
+      "min": -3.82,
+      "p10": -1.19,
+      "p25": -0.33,
+      "p50": 1.1,
+      "p75": 2.22,
+      "p90": 3.71,
+      "max": 5.43
+     },
+     {
+      "n": 31,
+      "min": -2.2,
+      "p10": -1.24,
+      "p25": -0.39,
+      "p50": 1.21,
+      "p75": 2.73,
+      "p90": 3.06,
+      "max": 5.24
+     },
+     {
+      "n": 31,
+      "min": -7.56,
+      "p10": -4.19,
+      "p25": -2.11,
+      "p50": -0.76,
+      "p75": 0.29,
+      "p90": 1.57,
+      "max": 2.48
+     }
+    ],
+    "hinted": 2
+   },
+   "chemistry": {
+    "records": 441,
+    "dist": {
+     "0": 106,
+     "1": 142,
+     "2": 65,
+     "3": 27,
+     "-2": 29,
+     "-1": 72
+    },
+    "tags": {
+     "grateful": 17,
+     "admiration": 26,
+     "resentful": 17,
+     "kindred": 24,
+     "jealous": 62
+    },
+    "ruler": 7,
+    "given": 243,
+    "kindred": 12,
+    "sparks": 442,
+    "treats": 40,
+    "greetings": 543
+   },
+   "valley": "fertileDelta",
+   "doctrine": null,
+   "late": null,
+   "population": 31,
+   "active": 30,
+   "lifespanMissing": 31,
+   "venerableWithHome": 0
+  },
+  "trade": {
+   "posts": 0,
+   "visits": 0,
+   "completed": 0,
+   "goldEarned": 0,
+   "goldSpent": 0,
+   "imports": 0,
+   "exported": {},
+   "imported": {},
+   "market": {},
+   "minMarket": 1
+  },
+  "refinery": {
+   "looms": 0,
+   "breweries": 0,
+   "clothWoven": 0,
+   "sherbetMade": 0,
+   "cloth": 0,
+   "sherbet": 0,
+   "served": 0,
+   "innCasks": "0",
+   "jugs": 0,
+   "jugsDrunk": 0,
+   "garments": 0,
+   "dressed": 0,
+   "welfare": 0,
+   "hungryLuxury": 0
+  },
+  "crisis": {
+   "difficulty": "dengeli",
+   "fires": 2,
+   "extinguished": 2,
+   "burned": 0,
+   "raids": 2,
+   "repelled": 0,
+   "tributes": 2,
+   "caught": 0,
+   "injuries": 0,
+   "treated": 0,
+   "repairs": 1,
+   "injuredNow": 0,
+   "damagedNow": 0,
+   "burningNow": 0,
+   "fireHours": 5,
+   "damagedHours": 1,
+   "injuredHours": 0,
+   "longDamaged": 0,
+   "wells": 1,
+   "towers": 0,
+   "guards": 0,
+   "raidPending": false
+  },
+  "crown": {
+   "rate": "standard",
+   "collections": 6,
+   "taxGold": 513,
+   "taxGoods": 0,
+   "levies": 2,
+   "paid": 2,
+   "failed": 0,
+   "reputation": 62,
+   "delivered": 2,
+   "decreesFailed": 1,
+   "statueRight": false,
+   "statues": 0,
+   "emigrants": 0,
+   "exodusHours": 0
+  },
+  "citizens": {
+   "trust": 100,
+   "trustMin": 75,
+   "trustMax": 100,
+   "revolts": 0,
+   "revoltHours": 0,
+   "raids": 0,
+   "lootedGoods": 0,
+   "lootedGold": 0,
+   "reliefs": 0,
+   "petitions": {
+    "made": 7,
+    "fulfilled": 7,
+    "rejected": 0,
+    "expired": 0,
+    "accepted": 4,
+    "open": 0
+   },
+   "wages": 1115,
+   "purchases": 151,
+   "bagMeals": 124,
+   "coins": 485,
+   "items": 63
+  },
+  "golden": {
+   "towerMax": 0,
+   "stage": 0,
+   "since": null,
+   "chimes": 0,
+   "celebrations": 0,
+   "master": null
+  },
+  "events": {
+   "weddings": 12,
+   "births": 1,
+   "grownUp": 0,
+   "quarrels": 108,
+   "reconciled": 35,
+   "ill": 0,
+   "cured": 0,
+   "cold": 1,
+   "warmed": 1,
+   "masterworks": 2,
+   "exhibited": 2,
+   "sold": 0,
+   "expeditions": 1,
+   "adventures": 2,
+   "mishaps": 0,
+   "tales": 6,
+   "returned": 1,
+   "parties": 12,
+   "homesFreed": 2
+  },
+  "welfare": 91,
+  "tier": 3
+ },
+ "bonds": {
+  "side": 20,
+  "rub": 15,
+  "ever": 10,
+  "everRub": 9,
+  "pop": 30,
+  "pairs": [
+   "Levent & Duru 2 sa",
+   "Levent & Nihat 2 sa",
+   "Mehmet & Duru 1 sa"
+  ]
+ },
+ "rites": {
+  "avg": 0.5666666666666667,
+  "min": -4,
+  "max": 10,
+  "loyal": 0,
+  "bitter": 0,
+  "n": 30,
+  "leaders": [],
+  "held": 1,
+  "stateHeld": 1,
+  "attendance": 0,
+  "deathDays": 1,
+  "dueDeathDays": 1,
+  "late": 0,
+  "celebrated": 20,
+  "forgotten": 1,
+  "workHours": {
+   "job:mine": 25,
+   "job:build": 77,
+   "job:chop": 95,
+   "garden": 155,
+   "lumberHut": 97,
+   "job:forage": 9,
+   "inn": 128,
+   "workshop": 71,
+   "sheepFarm": 88,
+   "quarry": 112,
+   "ironMine": 76,
+   "healerHut": 21,
+   "mill": 64,
+   "fishingPier": 46
+  },
+  "weight": {
+   "heavyDay": null,
+   "firstGrum": null,
+   "strikeDays": [],
+   "revolts": [],
+   "left": 0,
+   "g30": 259,
+   "lastPop": 31,
+   "last": {
+    "day": 21,
+    "grum": 0,
+    "bitter": 0,
+    "pleased": 0,
+    "avg": 0.5666666666666667,
+    "gold": 259,
+    "pop": 31,
+    "food": 300,
+    "trust": 100,
+    "pulse": {
+     "face": "calm",
+     "dir": "flat",
+     "top": [
+      "tax:standard",
+      "hunger"
+     ],
+     "pts": [
+      60,
+      -48
+     ]
+    },
+    "gain": 240,
+    "loss": 233,
+    "hangry": 7,
+    "gardens": 2
+   },
+   "switchDay": null,
+   "switchPop": null,
+   "daily": [
+    {
+     "day": 2,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 0,
+     "gold": 0,
+     "pop": 6,
+     "food": 42,
+     "trust": 83,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard"
+      ],
+      "pts": [
+       6
+      ]
+     },
+     "gain": 32,
+     "loss": 15,
+     "hangry": 0,
+     "gardens": 1
+    },
+    {
+     "day": 3,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": -0.75,
+     "gold": 0,
+     "pop": 8,
+     "food": 10,
+     "trust": 90,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger"
+      ],
+      "pts": [
+       14,
+       -12
+      ]
+     },
+     "gain": 7,
+     "loss": 39,
+     "hangry": 0,
+     "gardens": 1
+    },
+    {
+     "day": 4,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": -0.75,
+     "gold": 35,
+     "pop": 8,
+     "food": 26,
+     "trust": 96,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "hunger",
+       "tax:standard"
+      ],
+      "pts": [
+       -16,
+       8
+      ]
+     },
+     "gain": 56,
+     "loss": 40,
+     "hangry": 0,
+     "gardens": 1
+    },
+    {
+     "day": 5,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": -1,
+     "gold": 35,
+     "pop": 9,
+     "food": 61,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "hunger",
+       "tax:standard",
+       "petitionFulfilled"
+      ],
+      "pts": [
+       -36,
+       17,
+       15
+      ]
+     },
+     "gain": 76,
+     "loss": 41,
+     "hangry": 7,
+     "gardens": 1
+    },
+    {
+     "day": 6,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.2,
+     "gold": 35,
+     "pop": 10,
+     "food": 100,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "up",
+      "top": [
+       "hunger",
+       "petitionFulfilled",
+       "tax:standard"
+      ],
+      "pts": [
+       -40,
+       21,
+       19
+      ]
+     },
+     "gain": 62,
+     "loss": 23,
+     "hangry": 1,
+     "gardens": 2
+    },
+    {
+     "day": 7,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 0.4166666666666667,
+     "gold": 95,
+     "pop": 12,
+     "food": 141,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "hunger",
+       "tax:standard"
+      ],
+      "pts": [
+       -16,
+       10
+      ]
+     },
+     "gain": 78,
+     "loss": 37,
+     "hangry": 0,
+     "gardens": 2
+    },
+    {
+     "day": 8,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 0.35714285714285715,
+     "gold": 95,
+     "pop": 14,
+     "food": 200,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger"
+      ],
+      "pts": [
+       26,
+       -20
+      ]
+     },
+     "gain": 90,
+     "loss": 31,
+     "hangry": 1,
+     "gardens": 2
+    },
+    {
+     "day": 9,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.625,
+     "gold": 95,
+     "pop": 16,
+     "food": 196,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger",
+       "petitionFulfilled"
+      ],
+      "pts": [
+       30,
+       -28,
+       27
+      ]
+     },
+     "gain": 28,
+     "loss": 32,
+     "hangry": 2,
+     "gardens": 2
+    },
+    {
+     "day": 10,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 0.2777777777777778,
+     "gold": 133,
+     "pop": 18,
+     "food": 191,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "hunger",
+       "tax:standard",
+       "cold"
+      ],
+      "pts": [
+       -36,
+       16,
+       -3
+      ]
+     },
+     "gain": 46,
+     "loss": 51,
+     "hangry": 0,
+     "gardens": 2
+    },
+    {
+     "day": 11,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.631578947368421,
+     "gold": 102,
+     "pop": 19,
+     "food": 241,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger",
+       "petitionFulfilled"
+      ],
+      "pts": [
+       38,
+       -24,
+       17
+      ]
+     },
+     "gain": 156,
+     "loss": 68,
+     "hangry": 0,
+     "gardens": 2
+    },
+    {
+     "day": 12,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.3333333333333333,
+     "gold": 102,
+     "pop": 21,
+     "food": 300,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger"
+      ],
+      "pts": [
+       41,
+       -20
+      ]
+     },
+     "gain": 195,
+     "loss": 91,
+     "hangry": 2,
+     "gardens": 2
+    },
+    {
+     "day": 13,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 0.08695652173913043,
+     "gold": 232,
+     "pop": 23,
+     "food": 294,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "hunger",
+       "tax:standard"
+      ],
+      "pts": [
+       -48,
+       21
+      ]
+     },
+     "gain": 100,
+     "loss": 141,
+     "hangry": 6,
+     "gardens": 2
+    },
+    {
+     "day": 14,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.28,
+     "gold": 232,
+     "pop": 25,
+     "food": 220,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "hunger",
+       "tax:standard",
+       "petitionFulfilled"
+      ],
+      "pts": [
+       -60,
+       48,
+       39
+      ]
+     },
+     "gain": 135,
+     "loss": 164,
+     "hangry": 1,
+     "gardens": 2
+    },
+    {
+     "day": 15,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 0.8148148148148148,
+     "gold": 232,
+     "pop": 27,
+     "food": 207,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger",
+       "cold"
+      ],
+      "pts": [
+       52,
+       -40,
+       -27
+      ]
+     },
+     "gain": 134,
+     "loss": 117,
+     "hangry": 1,
+     "gardens": 2
+    },
+    {
+     "day": 16,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.2666666666666666,
+     "gold": 267,
+     "pop": 30,
+     "food": 177,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "petitionFulfilled",
+       "hunger",
+       "cold"
+      ],
+      "pts": [
+       51,
+       -36,
+       -30
+      ]
+     },
+     "gain": 87,
+     "loss": 140,
+     "hangry": 1,
+     "gardens": 2
+    },
+    {
+     "day": 17,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.4666666666666666,
+     "gold": 267,
+     "pop": 30,
+     "food": 137,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger",
+       "cold"
+      ],
+      "pts": [
+       60,
+       -36,
+       -12
+      ]
+     },
+     "gain": 137,
+     "loss": 112,
+     "hangry": 3,
+     "gardens": 2
+    },
+    {
+     "day": 18,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.2666666666666666,
+     "gold": 207,
+     "pop": 31,
+     "food": 300,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger",
+       "cold"
+      ],
+      "pts": [
+       60,
+       -36,
+       -3
+      ]
+     },
+     "gain": 356,
+     "loss": 228,
+     "hangry": 0,
+     "gardens": 2
+    },
+    {
+     "day": 19,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.3666666666666667,
+     "gold": 284,
+     "pop": 31,
+     "food": 300,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "hunger",
+       "tax:standard",
+       "petitionFulfilled"
+      ],
+      "pts": [
+       -36,
+       30,
+       25
+      ]
+     },
+     "gain": 147,
+     "loss": 132,
+     "hangry": 0,
+     "gardens": 2
+    },
+    {
+     "day": 20,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 1.3333333333333333,
+     "gold": 284,
+     "pop": 31,
+     "food": 300,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger"
+      ],
+      "pts": [
+       60,
+       -20
+      ]
+     },
+     "gain": 344,
+     "loss": 186,
+     "hangry": 1,
+     "gardens": 2
+    },
+    {
+     "day": 21,
+     "grum": 0,
+     "bitter": 0,
+     "pleased": 0,
+     "avg": 0.5666666666666667,
+     "gold": 259,
+     "pop": 31,
+     "food": 300,
+     "trust": 100,
+     "pulse": {
+      "face": "calm",
+      "dir": "flat",
+      "top": [
+       "tax:standard",
+       "hunger"
+      ],
+      "pts": [
+       60,
+       -48
+      ]
+     },
+     "gain": 240,
+     "loss": 233,
+     "hangry": 7,
+     "gardens": 2
+    }
+   ]
+  }
+ },
+ "mid": {
+  "log": [
+   "4:refugees",
+   "8:storm",
+   "10:wolves",
+   "13:expedition",
+   "17:bards",
+   "19:travelingTheater"
+  ],
+  "distinct": 6,
+  "after20": 0,
+  "freshAfter20": 0,
+  "milestones": 7,
+  "parcels": {
+   "bought": 4,
+   "log": [
+    "G12 Göl Kıyısı Çayırı 65",
+    "G12 Güneybatı Göl Kıyısı Çayırı 75",
+    "G20 Doğu Meşe Ormanı 95",
+    "G20 Doğu Çayırı 110"
+   ],
+   "limit": 36
+  },
+  "doneIds": [
+   "firstHome",
+   "warmTable",
+   "growingFamily",
+   "artisans",
+   "firstExpansion",
+   "heardVoices",
+   "winterTrial"
+  ],
+  "goldenSince": null,
+  "gold": 259,
+  "pop": 31
+ },
+ "crime": {
+  "committed": 8,
+  "caught": 3,
+  "guard": 0,
+  "byType": {
+   "gardenPick": 1,
+   "pursePinch": 2,
+   "pantryRation": 2,
+   "woodpile": 1,
+   "marketFruit": 2
+  },
+  "byMotive": {
+   "poverty": 6,
+   "temptation": 2
+  },
+  "maxPerDay": 2,
+  "firstDay": 13,
+  "open": 0,
+  "closed": 8,
+  "days": [
+   13,
+   14,
+   14,
+   15,
+   17,
+   17,
+   18,
+   19
+  ],
+  "expected": 5.5,
+  "activeDays": 11,
+  "planned": 8,
+  "dropped": 0,
+  "busy": {
+   "none": 4,
+   "fish": 2,
+   "homeDinner": 1
+  },
+  "decisions": null,
+  "nulls": null,
+  "hours": {
+   "13": 2,
+   "15": 1,
+   "17": 1,
+   "18": 1,
+   "19": 1,
+   "20": 2
+  },
+  "noOption": {},
+  "log": [
+   [
+    13,
+    "gardenPick",
+    "poverty",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    14,
+    "pursePinch",
+    "poverty",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    14,
+    "pantryRation",
+    "poverty",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    15,
+    "pantryRation",
+    "poverty",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    17,
+    "woodpile",
+    "poverty",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    17,
+    "pursePinch",
+    "poverty",
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    18,
+    "marketFruit",
+    "temptation",
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    19,
+    "marketFruit",
+    "temptation",
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "expose": {
+   "edu": {
+    "0": 376
+   },
+   "club": {
+    "0": 376
+   },
+   "cross": {
+    "0/0": 376
+   },
+   "hungerSum": 451.7999999999995,
+   "n": 376,
+   "risk": {
+    "0/0/adult": [
+     4.310081259750006,
+     366
+    ],
+    "0/0/youth": [
+     0.15982506224999996,
+     10
+    ]
+   },
+   "famineDays": 2
+  }
+ },
+ "court": {
+  "judge": "fair",
+  "builtDay": null,
+  "built": false,
+  "cases": 0,
+  "bands": {
+   "fair": 0,
+   "harsh": 0,
+   "cruel": 0,
+   "lenient": 0,
+   "lax": 0
+  },
+  "stale": 0,
+  "exiled": 0,
+  "revealed": 0,
+  "elder": 3,
+  "sentences": {},
+  "avgDecisionHours": null,
+  "impunityMax": 1,
+  "impunityEnd": 1,
+  "solvedRatio": 0.38,
+  "record": {
+   "verdicts": 0,
+   "fairRatio": 1,
+   "cruel": 0,
+   "bands": {
+    "fair": 0,
+    "harsh": 0,
+    "cruel": 0,
+    "lenient": 0,
+    "lax": 0
+   },
+   "impunity": 0,
+   "impunityFactor": 1,
+   "elder": 3,
+   "stale": 0,
+   "exiled": 0
+  },
+  "after": null,
+  "feedback": 0,
+  "trustFx": 0,
+  "loyaltyAvg": 0.6
+ },
+ "renown": {
+  "on": true,
+  "at": {
+   "10": 65.8,
+   "20": 55.1
+  },
+  "end": 62.2,
+  "min": 50,
+  "max": 73.5,
+  "avg": 60.4,
+  "levelDays": {
+   "ok": 20
+  },
+  "tiers": [],
+  "targets": {
+   "10": {
+    "target": 65.4,
+    "top": [
+     "trust:6",
+     "crime:4.9",
+     "welfare:3.5",
+     "tier:1"
+    ]
+   },
+   "20": {
+    "target": 50.9,
+    "top": [
+     "crime:-10",
+     "trust:6",
+     "welfare:3.9",
+     "tier:2"
+    ]
+   }
+  },
+  "target": 50.7,
+  "top": [
+   "Suç oranı yüksek -10",
+   "Güven yüksek 6",
+   "Refah yüksek 3.7"
+  ],
+  "grants": [],
+  "built": {},
+  "streak": 0,
+  "streakMax": 0,
+  "readyDays": 0,
+  "eligibleDays": 0,
+  "series": {
+   "2": 50,
+   "3": 50,
+   "4": 50,
+   "5": 50,
+   "6": 52.8,
+   "7": 54.8,
+   "8": 56.4,
+   "9": 57.9,
+   "10": 65.8,
+   "11": 65.6,
+   "12": 65.4,
+   "13": 73.3,
+   "14": 72,
+   "15": 69.5,
+   "16": 73.5,
+   "17": 70.3,
+   "18": 57.3,
+   "19": 56.1,
+   "20": 55.1,
+   "21": 62.2
+  },
+  "levyGold": 128,
+  "levyPaid": 2,
+  "levyFailed": 0,
+  "joined": 25,
+  "skilled": 0,
+  "joinLog": [
+   [
+    2,
+    50
+   ],
+   [
+    2,
+    50
+   ],
+   [
+    4,
+    50
+   ],
+   [
+    5,
+    50
+   ],
+   [
+    6,
+    53
+   ],
+   [
+    6,
+    53
+   ],
+   [
+    7,
+    55
+   ],
+   [
+    7,
+    55
+   ],
+   [
+    8,
+    56
+   ],
+   [
+    8,
+    56
+   ],
+   [
+    9,
+    58
+   ],
+   [
+    9,
+    58
+   ],
+   [
+    10,
+    66
+   ],
+   [
+    10,
+    66
+   ],
+   [
+    11,
+    66
+   ],
+   [
+    11,
+    66
+   ],
+   [
+    12,
+    65
+   ],
+   [
+    12,
+    65
+   ],
+   [
+    13,
+    73
+   ],
+   [
+    13,
+    73
+   ],
+   [
+    14,
+    72
+   ],
+   [
+    14,
+    72
+   ],
+   [
+    15,
+    70
+   ],
+   [
+    15,
+    70
+   ],
+   [
+    15,
+    70
+   ]
+  ]
+ },
+ "university": {
+  "built": null,
+  "noSpot": 0,
+  "lack": {},
+  "admitted": 0,
+  "graduated": 0,
+  "dropped": 0,
+  "studentDays": 0,
+  "youthHoursLost": 0,
+  "fields": {},
+  "apprentices": 0,
+  "grandmasters": 0,
+  "students": 0,
+  "graduatesAlive": 0,
+  "educatedShare": 0,
+  "renownEducation": 0,
+  "eduAt": {
+   "10": 0,
+   "20": 0
+  },
+  "firstGraduate": null,
+  "apprentice": {
+   "graduated": 0,
+   "grandmasters": 0
+  },
+  "apLog": [],
+  "log": [],
+  "apDaily": {}
+ },
+ "clubs": {
+  "per": {
+   "gardenClub": {
+    "built": null,
+    "founded": null,
+    "members": 0,
+    "sessions": 0,
+    "attendance": null,
+    "works": 0,
+    "planned": null,
+    "realized": null,
+    "madeUp": 0,
+    "skips": 0,
+    "lead": null,
+    "kinds": {}
+   },
+   "paintingClub": {
+    "built": null,
+    "founded": null,
+    "members": 0,
+    "sessions": 0,
+    "attendance": null,
+    "works": 0,
+    "planned": null,
+    "realized": null,
+    "madeUp": 0,
+    "skips": 0,
+    "lead": null,
+    "kinds": {}
+   },
+   "sewingClub": {
+    "built": null,
+    "founded": null,
+    "members": 0,
+    "sessions": 0,
+    "attendance": null,
+    "works": 0,
+    "planned": null,
+    "realized": null,
+    "madeUp": 0,
+    "skips": 0,
+    "lead": null,
+    "kinds": {}
+   }
+  },
+  "skipped": {},
+  "emptyActs": {},
+  "exhibition": null,
+  "joined": 0,
+  "left": {},
+  "crowd": 477,
+  "crowdBy": {
+   "campfire": 58,
+   "plaza": 200,
+   "inn": 219
+  },
+  "members": {
+   "n": 0,
+   "satisfaction": null,
+   "friends": null,
+   "social": null
+  },
+  "others": {
+   "n": 30,
+   "satisfaction": 53.7,
+   "friends": 18.4,
+   "social": 93
+  },
+  "all": {
+   "n": 30,
+   "satisfaction": 53.7,
+   "friends": 18.4,
+   "social": 93
+  },
+  "renownClubs": 0
+ },
+ "gold": 259,
+ "golden": null,
+ "ab": {
+  "gold": 259,
+  "gold5": 260,
+  "golden": null,
+  "pop": 31,
+  "satisfaction": 53.7,
+  "crime": 8,
+  "reputation": 62.2,
+  "levyGold": 128,
+  "built": {
+   "courthouse": 0,
+   "university": 0,
+   "gardenClub": 0,
+   "sewingClub": 0,
+   "paintingClub": 0,
+   "peaceFountain": 0,
+   "royalRoseGarden": 0,
+   "royalArchive": 0
+  },
+  "buildings": 76,
+  "courtDay": null,
+  "uniDay": null
+ },
+ "end": {
+  "pop": 31,
+  "trust": 100,
+  "trustMin": 75,
+  "revolts": 0
+ },
+ "healthy": true
+}
