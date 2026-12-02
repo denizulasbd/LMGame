@@ -19,3 +19,8 @@ Updated by the coordinator from each agent's "Not covered" section.
 ## From S1-economy
 - FieldSystem crop maths, VintageSystem, Luxury*, TownStatus tier thresholds: code-level skim only.
 - Late chains (wine, cloth, fruit, vegetables) never started within 26 scripted days → their balance is not runtime-proven.
+
+## From S5-progression
+- StoryDirector / StoryCards / Guide content not reviewed.
+- 4 of 13 dilemma cards (neighborFeud, census, plagueRumor, lostChild) not option-tested in isolation (neighborFeud fired in 30-day run).
+- Garden/lumber multipliers proven only through the shared production path (quarry A/B), not separately.

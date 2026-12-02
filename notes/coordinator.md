@@ -91,3 +91,8 @@
   "0 groups" shows only on days with no home meal; impact grows when 35.8 makes dietGroups a tier condition (planned) → raised to
   High *for the upcoming 35.8* in synthesis. ECO-05 import/export arbitrage accepted on runtime evidence (`audit/eco-import-arbitrage.mjs`,
   +135 g/visit; bounded). No fake economy mechanics (eco-mechanics.mjs probes). Not covered: FieldSystem maths, Vintage, Luxury, TownStatus tiers → coverage-gaps.
+- **S5-progression** (done): coordinator verified PROG-01 — `townHappiness` returns 0 when `people.length === 0` (TownStatus.js:35-36),
+  so an empty town fails the immigration happiness gate forever ✔. PROG-04 verified — `guestBook.wisdom` is written
+  (GuestSystem.js:416,425) and read ONLY by GuestPanel.js:45 (display) ✔ → the only "genuinely cosmetic counter" found in
+  progression. Big negative result accepted with runtime A/B: research/doctrine/valley/civic change quarry output (104 → 83..208),
+  architecture research cuts storm damage 1.93 → 0.64 buildings, well cuts fire chance 5× (audit/prog-effects.mjs).
