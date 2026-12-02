@@ -16,7 +16,19 @@ function drawSaltSack(g, x, y) {
   g.stamp(['..KKK..', '.Kuu7K.', 'KKsSsKK', 'KzsSszK', 'KzssszK', '.KKKKK.'], x, y);
 }
 
-function buildButcherRows(active, frame) {
+function drawSmoke(g, frame) {
+  if (frame % 2 === 0) {
+    g.set(38, 2, 'R').set(39, 2, 'r').set(40, 2, 'q');
+    g.set(39, 1, 'r').set(40, 1, 'q').set(41, 1, 'q');
+    g.set(40, 0, 'q').set(41, 0, 'r').set(42, 0, '6');
+  } else {
+    g.set(37, 2, 'r').set(38, 2, 'R').set(39, 2, 'q');
+    g.set(38, 1, 'q').set(39, 1, 'r').set(40, 1, '6');
+    g.set(39, 0, '6').set(40, 0, 'q').set(41, 0, 'r');
+  }
+}
+
+function buildButcherRows(active, frame, withSmoke = true) {
   const g = new CharGrid(BW, BH);
 
   // Yere düşen yumuşak gölge
@@ -139,24 +151,36 @@ function buildButcherRows(active, frame) {
   }
 
   // Çalışırken bacadan gri tütsü dumanı (2 kare)
-  if (active) {
-    if (frame % 2 === 0) {
-      g.set(38, 2, 'R').set(39, 2, 'r').set(40, 2, 'q');
-      g.set(39, 1, 'r').set(40, 1, 'q').set(41, 1, 'q');
-      g.set(40, 0, 'q').set(41, 0, 'r').set(42, 0, '6');
-    } else {
-      g.set(37, 2, 'r').set(38, 2, 'R').set(39, 2, 'q');
-      g.set(38, 1, 'q').set(39, 1, 'r').set(40, 1, '6');
-      g.set(39, 0, '6').set(40, 0, 'q').set(41, 0, 'r');
-    }
-  }
+  if (active && withSmoke) drawSmoke(g, frame);
 
   return g.toRows();
 }
 
+const winterActiveCache = new Map();
+
 /** Kasap ve Tütsühane görseli: çalışırken (active) bacadan gri duman çıkar (2 kare), kışın çatı karlanır. */
 export function getButcherSprite(active = false, frame = 0, season = 'summer') {
   const f = active ? frame % 2 : 0;
-  const sprite = getSprite(`building:butcher:${active ? 1 : 0}:${f}`, () => buildButcherRows(active, f));
-  return season === 'winter' ? winterize(sprite, BUTCHER_WINTER_ROOF) : sprite;
+  if (season !== 'winter') {
+    return getSprite(`building:butcher:${active ? 1 : 0}:${f}`, () => buildButcherRows(active, f, true));
+  }
+  const base = getSprite(`building:butcher:base:${active ? 1 : 0}:${f}`, () => buildButcherRows(active, f, false));
+  const snowy = winterize(base, BUTCHER_WINTER_ROOF);
+  if (!active) return snowy;
+  const key = `winter:${f}`;
+  if (!winterActiveCache.has(key)) {
+    const smoke = getSprite(`building:butcher:smoke:${f}`, () => {
+      const g = new CharGrid(BW, BH);
+      drawSmoke(g, f);
+      return g.toRows();
+    });
+    const out = document.createElement('canvas');
+    out.width = BW;
+    out.height = BH;
+    const ctx = out.getContext('2d');
+    ctx.drawImage(snowy, 0, 0);
+    ctx.drawImage(smoke, 0, 0);
+    winterActiveCache.set(key, out);
+  }
+  return winterActiveCache.get(key);
 }
