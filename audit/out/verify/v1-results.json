@@ -1,0 +1,37 @@
+{
+ "item3": {
+  "lumberHut": {
+   "startOk": true,
+   "demolishMendingOk": true,
+   "demolishUndamagedOk": true,
+   "demolishMendingRatio": 0.5,
+   "projectKind": "mend",
+   "mendSpent": {
+    "wood": -4,
+    "stone": -2
+   },
+   "refundPreviewDamagedMending": {
+    "wood": 20,
+    "stone": 15
+   },
+   "refundPreviewUndamaged": {
+    "wood": 10,
+    "stone": 5
+   },
+   "netDemolishMending": {
+    "wood": 20,
+    "stone": 15
+   },
+   "netDemolishUndamaged": {
+    "wood": 10,
+    "stone": 5
+   },
+   "upgradeCost": {
+    "wood": 20,
+    "stone": 20
+   }
+  },
+  "quarry": "noplace",
+  "pageErrors": []
+ }
+}

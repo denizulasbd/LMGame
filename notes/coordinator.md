@@ -31,8 +31,9 @@
 - [x] Started `gate.mjs --quick` (background).
 - [x] Started static server on :8090 for agents.
 - [x] Agents launched (9: S1-S6 Sonnet, H1-H3 Haiku), all in background
-- [ ] Agent results verified
-- [ ] Synthesis
+- [x] Agent results verified (coordinator code checks for every High/Medium; SAV-01 re-run; V1 adversarial re-test 8/8 confirmed)
+- [x] Synthesis → notes/final-report.md
+- [x] Cleanup: removed tools/sim/out/ (gate/autopilot temp output; copies kept in audit/out/), stopped :8090 server
 
 ## Early observations (mine)
 - GameLoop clamps frame delta to 0.25 s, fixed step 1/60; TimeSystem multiplies dt by speed (1/2/4) and advances minute-by-minute
@@ -49,7 +50,13 @@
   Conclusion accepted: no stub/no-op in gameplay paths; 0 TODO/FIXME. H1-01..03 Low.
 
 ## Cross-cutting findings and contradictions
-(filled in during step 6)
+- **V1 verdicts:** ECO-01 ✔ Medium · ECO-05 ✔ (Medium→Low-Medium) · NPC-01 ✔ (Medium→Low-Medium; V1 said Low) · NPC-03 ✔ (Medium→Low-Medium; V1 said Low)
+  · PERF-02 ✔ Medium latent · SOC-03 ✔ Low informational (`trust:changed` has 0 listeners, `trust.min` 0 readers) · PROG-01/NPC-05 ✔ Low · SAV-04 ✔ Low (documented).
+- **Duplicates merged:** PROG-01 = NPC-05; PERF-03 into PERF-02; PERF-07 + H1-02 + H1-03; DC-01..06.
+- **Contradiction resolved:** S6 says no event-name mismatch, H2 lists 1 dead listener (`ui:toggleSettings`) — both true: S6 counted test/tool emits; in game code it is dead.
+- **Contradiction resolved:** S3 claimed 'trust:changed' feeds discontent/story; V1 grep shows 0 listeners → SOC-03 has no gameplay effect today.
+- **Root-cause groups** (see report §10): API side-doors; invisible errors; data drifting from behaviour; food without stakes; hand-wired order in TownScene.
+- **Prior-session memory lead** (inn meals, feast line) independently re-verified: ECO-01, ECO-04.
 
 ## Coordinator's own findings
 ### COORD-01 / Test gate summary silently truncates the autopilot result and the final verdict
