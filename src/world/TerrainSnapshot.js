@@ -50,16 +50,28 @@ export function legacyTerrainToCoords(cells, width, height) {
   });
 }
 
-/** Kayıttaki karo farklarını yeni üretilmiş haritaya uygular. Geçersiz kayıtta hata fırlatır. */
+/** Kayıttaki karo farklarını yeni üretilmiş haritaya uygular. (36.0) Geçersiz ya da harita dışı karolar uyarıyla atlanır, hata fırlatılmaz. */
 export function applyTerrain(map, cells) {
-  if (!Array.isArray(cells)) throw new Error('Harita kaydı geçersiz');
+  if (!Array.isArray(cells)) {
+    console.warn('Harita kaydı geçersiz, atlandı.');
+    return 0;
+  }
+  let skipped = 0;
   for (const cell of cells) {
-    if (!Array.isArray(cell) || cell.length !== 5) throw new Error('Harita karosu geçersiz');
+    if (!Array.isArray(cell) || cell.length !== 5) {
+      skipped++;
+      continue;
+    }
     const [x, y, tile, variant, object] = cell;
-    if (!Number.isInteger(x) || !Number.isInteger(y) || !map.inBounds(x, y)) throw new Error('Harita karosu geçersiz');
+    if (!Number.isInteger(x) || !Number.isInteger(y) || !Number.isInteger(tile) || !Number.isInteger(variant) || !Number.isInteger(object) || !map.inBounds(x, y)) {
+      skipped++;
+      continue;
+    }
     const index = map.index(x, y);
     map.tiles[index] = tile;
     map.variants[index] = variant;
     map.objects[index] = object;
   }
+  if (skipped > 0) console.warn(`Kayıttaki ${skipped} geçersiz harita karosu atlandı.`);
+  return skipped;
 }

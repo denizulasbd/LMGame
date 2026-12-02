@@ -4,7 +4,7 @@
 // Kayıt düz bir nesnedir: GameState.toJSON() + harita farkları + sürüm + kayıt zamanı.
 // Burada oyun kuralı yoktur; neyin kaydedileceğine GameState ve sahne karar verir.
 import { CONFIG } from '../config.js';
-import { defaultTownName } from './GameState.js';
+import { GameState, defaultTownName } from './GameState.js';
 import { LEGACY_BUILDING_TYPES } from '../data/buildings.js';
 import { lifespanFor } from '../systems/Venerable.js';
 import { valleyFor } from '../systems/Valley.js';
@@ -19,6 +19,7 @@ import { lifeSeedOf } from '../utils/lifeSeed.js';
 const SLOT_KEYS = {
   main: CONFIG.SAVE_KEY,
   session: CONFIG.SESSION_KEY,
+  prev: CONFIG.PREV_KEY,
 };
 
 /**
@@ -229,11 +230,38 @@ export const SaveManager = {
     }
   },
 
+  /** Yeni bir yedek oluştuysa true döner (uyarıyı sıfırlamadan). */
+  hasBrokenNotice() {
+    return brokenNotice;
+  },
+
   /** Yeni bir yedek oluştuysa true döner ve uyarıyı sıfırlar. */
   takeNotice() {
     const had = brokenNotice;
     brokenNotice = false;
     return had;
+  },
+
+  /**
+   * (36.0, SAV-03) Yuvadaki mevcut kayıt okunabilir ve geçerliyse `lmgame.save.prev` anahtarına kopyalar.
+   * Okunamazsa yuvaya dokunmaz ve false döner.
+   */
+  copyToPrev(slot = 'main') {
+    const raw = storageGet(SLOT_KEYS[slot]);
+    if (!raw) return false;
+    try {
+      const data = parseRaw(raw);
+      new GameState().restore(data);
+    } catch {
+      return false;
+    }
+    try {
+      localStorage.setItem(CONFIG.PREV_KEY, raw);
+      return true;
+    } catch (err) {
+      console.warn('Önceki gün yedeği yazılamadı:', err);
+      return false;
+    }
   },
 
   exists(slot = 'main') {

@@ -76,7 +76,7 @@ export class SettingsPanel {
       this.brokenList.replaceChildren(
         ...broken.map((b) =>
           el('div', { className: 'settings-row settings-broken-item', 'data-key': b.key }, [
-            el('span', { className: 'settings-note', text: `${b.slot === 'session' ? 'Oturum' : 'Ana'} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB` }),
+            el('span', { className: 'settings-note', text: `${b.slot === 'session' ? 'Oturum' : b.slot === 'prev' ? 'Önceki gün' : b.slot === 'import' ? 'Dosya' : 'Ana'} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB` }),
             button('Yeniden dene', 'Yüklemeyi tekrar dener; başarılıysa yedek silinir', () => this.events.emit('ui:retryBroken', { key: b.key }), 'settings-broken-retry'),
             button('Dosya olarak indir', 'Yedeği JSON dosyası olarak indirir', () => this.events.emit('ui:downloadBroken', { key: b.key }), 'settings-broken-download'),
           ])

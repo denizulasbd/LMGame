@@ -28,41 +28,62 @@ function startNewGame(seed, lifeSeed = null) {
   game.state.reset(seed, null, lifeSeed); // (33.1) lifeSeed boşsa rastgele: ?seed=42 aynı haritayı açar, insanlar her seferinde farklıdır
 }
 
-// (32.7) Okunamayan kayıt asla silinmez: ham veri önce yedek anahtarına kopyalanır (SaveManager.quarantine), sonra yuva temizlenir
+// (32.7, 36.0) Okunamayan ya da sahnesi kurulamayan kayıt asla silinmez: ham veri önce yedek anahtarına kopyalanır
+// (SaveManager.quarantine), sonra yuva temizlenir ve sıradaki geçerli yuva / önceki gün yedeği / yeni oyun açılır.
+game.scenes.register('town', new TownScene(game));
 let loadWarning = null;
-function resumeSavedGame(slots) {
-  for (const slot of slots) {
-    const data = SaveManager.read(slot); // bozuk JSON / desteklenmeyen sürüm: okurken yedeklenir
-    if (!data) continue;
-    try {
-      const warnings = game.state.restore(data);
-      if (warnings?.skippedBuildings?.length) loadWarning = `Kayıttaki ${warnings.skippedBuildings.length} yapı tanınmadı ve atlandı.`;
-      return true;
-    } catch (err) {
-      console.warn(`${slot} kaydı yüklenemedi, yedeklenip atlanıyor:`, err);
-      SaveManager.quarantine(slot);
-    }
+function tryStartSlot(slot, attractMode) {
+  const data = SaveManager.read(slot); // bozuk JSON / desteklenmeyen sürüm: okurken yedeklenir
+  if (!data) return false;
+  let warnings = null;
+  try {
+    warnings = game.state.restore(data);
+    game.start('town', { attract: attractMode });
+  } catch (err) {
+    console.warn(`${slot} kaydı açılamadı, yedeklenip atlanıyor:`, err);
+    SaveManager.quarantine(slot);
+    return false;
   }
-  return false;
+  if (warnings?.skippedBuildings?.length) loadWarning = `Kayıttaki ${warnings.skippedBuildings.length} yapı tanınmadı ve atlandı.`;
+  return true;
 }
 
-let attract = false;
 let resumedFromSeed = false;
+let resumedFromPrev = false;
+let started = false;
 if (Number.isFinite(seedParam)) {
   // (30.1) Aynı tohumlu oturum kaydı varsa sürdür; yoksa (ya da başka tohumsa) istenen tohumla yeni oyun
   const saved = SaveManager.read('session');
   const sameLife = !Number.isFinite(lifeParam) || (saved?.lifeSeed ?? saved?.seed) === lifeParam;
-  resumedFromSeed = saved?.seed === seedParam && sameLife && resumeSavedGame(['session']);
-  if (!resumedFromSeed) startNewGame(seedParam, Number.isFinite(lifeParam) ? lifeParam : null);
+  if (saved?.seed === seedParam && sameLife) {
+    started = tryStartSlot('session', false);
+    resumedFromSeed = started;
+  }
+  if (!started) {
+    startNewGame(seedParam, Number.isFinite(lifeParam) ? lifeParam : null);
+    game.start('town', { attract: false });
+  }
   window.history.replaceState(null, '', window.location.pathname);
-} else if (!resumeSavedGame(['session'])) {
-  attract = true;
-  if (!resumeSavedGame(['main'])) startNewGame();
+} else {
+  started = tryStartSlot('session', false);
+  if (!started) started = tryStartSlot('main', true);
+  // (36.0, SAV-03) Son kayıt açılamadıysa bir önceki günün yedeği (lmgame.save.prev) kurtarır
+  if (!started && SaveManager.hasBrokenNotice()) {
+    started = tryStartSlot('prev', false);
+    resumedFromPrev = started;
+  }
+  if (!started) {
+    startNewGame();
+    game.start('town', { attract: true });
+  }
 }
 
-game.scenes.register('town', new TownScene(game));
-game.start('town', { attract });
-if (SaveManager.takeNotice()) game.events.emit('toast', { text: 'Bir kayıt okunamadı ve yedeklendi.', tone: 'warn', icon: 'demolish' });
+const hadBroken = SaveManager.takeNotice();
+if (resumedFromPrev) {
+  game.events.emit('toast', { text: 'Son kayıt açılamadı; bir önceki günün kaydı açıldı. Bozuk kayıt yedeklendi', tone: 'warn', icon: 'demolish' });
+} else if (hadBroken) {
+  game.events.emit('toast', { text: 'Bir kayıt okunamadı ve yedeklendi.', tone: 'warn', icon: 'demolish' });
+}
 if (loadWarning) game.events.emit('toast', { text: loadWarning, tone: 'warn', icon: 'demolish' });
 if (resumedFromSeed) game.events.emit('toast', { text: 'Kayıtlı oyun sürdürülüyor. Baştan başlamak için Ayarlar > Yeni Harita.', tone: 'info', icon: 'sparkle' });
 
