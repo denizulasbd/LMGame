@@ -96,3 +96,10 @@
   (GuestSystem.js:416,425) and read ONLY by GuestPanel.js:45 (display) ✔ → the only "genuinely cosmetic counter" found in
   progression. Big negative result accepted with runtime A/B: research/doctrine/valley/civic change quarry output (104 → 83..208),
   architecture research cuts storm damage 1.93 → 0.64 buildings, well cuts fire chance 5× (audit/prog-effects.mjs).
+- **S2-npc** (done): coordinator verified NPC-01 in code — demolish refund adds the upgrade cost whenever
+  `building.upgraded || building.project` (ConstructionSystem.js:515 preview and :632 actual), so ANY project (e.g. a storm "mend"
+  repair) triggers an upgrade refund that was never paid ✔ (agent measured +10 wood/+10 stone net; repeatable per damaged building →
+  small resource exploit). NPC-03: `isFinished` ends sleep when hunger < 10 (BehaviorSystem.js:921); with no reachable food Brain falls
+  back to planSleep → restart every tick (agent runtime: 5492 sleep plans/24 h vs 8) ✔ code half verified, runtime from agent.
+  Duplicate merge: NPC-05 (zero population dead end) = PROG-01 (townHappiness 0 with no residents) → one finding in report.
+  NPC-07 (monitor.mjs lifespan 80-90 vs real 67-75) explains the "ömrü atanmamış 30" line in my gate autopilot log ✔ (tooling false alarm).

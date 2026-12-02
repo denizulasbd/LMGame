@@ -24,3 +24,6 @@ Updated by the coordinator from each agent's "Not covered" section.
 - StoryDirector / StoryCards / Guide content not reviewed.
 - 4 of 13 dilemma cards (neighborFeud, census, plagueRumor, lostChild) not option-tested in isolation (neighborFeud fired in 30-day run).
 - Garden/lumber multipliers proven only through the shared production path (quarry A/B), not separately.
+
+## From S2-npc
+- FamilySystem birth balance beyond autopilot aggregates; Expansion.js; guests/visitors' pathing; runs > 20 days; frame time at 30+ characters (S6 covers profile up to 120).
