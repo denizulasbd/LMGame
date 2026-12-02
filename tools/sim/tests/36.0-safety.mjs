@@ -421,5 +421,127 @@ for (const fname of ['save-v41.json', 'save-v42.json']) {
   await g.browser.close();
 }
 
+// ===========================================================================
+// BÖLÜM 3 — Küçük mantık hataları (ECO-02, NPC-01)
+// ===========================================================================
+{
+  const g = await openGame({ seed: 42 });
+  const r = await g.page.evaluate((S) => {
+    const { game, sim } = window;
+    const sc = game.scenes.current;
+    const econ = sc.economy;
+    const cons = sc.construction;
+
+    // 3a. ECO-02: preferRaw kısa yolu (handaki aşçı) da economy.eaten sayacını artırır
+    game.state.resources.food = 100;
+    econ.eaten = 0;
+    const direct = econ.consumeFood(1, { preferRaw: true, history: [] });
+    const eatenAfterDirect = econ.eaten;
+
+    // Hanı olan kasabada bir gün: aşçının pişirdiği (kitchen:cooked) dahil tüm tüketim economy.eaten'a yansır
+    sim.give({ wood: 400, stone: 300, food: 300 });
+    sim.place('inn', { instant: true });
+    sim.place('cabin', { instant: true });
+    let cooked = 0;
+    const offCook = game.events.on('kitchen:cooked', () => { cooked++; });
+    // Ev öğünleri 3 birim, aşçı porsiyonu 1 birim besin harcar; gerçek tüketimi doğrudan consumeFood sarmalayıcıyla da ölçelim
+    const origConsume = econ.consumeFood.bind(econ);
+    let consumedUnits = 0;
+    econ.consumeFood = (units, opts) => {
+      const res = origConsume(units, opts);
+      if (res.ok) consumedUnits += units;
+      return res;
+    };
+    econ.eaten = 0;
+    for (let h = 0; h < 24; h++) {
+      if (game.state.resources.food < 150) game.state.resources.food = 250;
+      sim.step(S);
+    }
+    econ.consumeFood = origConsume;
+    offCook();
+    const eatenDay = econ.eaten;
+
+    // 3b. NPC-01: hasar görmüş oduncu kulübesinde onarım projesi (mend) varken yıkım iadesi = inşa bedelinin yarısı (yükseltme iadesi YOK)
+    const hut1 = sim.place('lumberHut', { instant: true });
+    game.state.resources.wood = 40;
+    game.state.resources.stone = 40;
+    hut1.isDamaged = true;
+    hut1.damageKind = 'storm';
+    const startMend = cons.startProject(hut1);
+    const mendKind = hut1.project?.kind;
+    const previewMend = cons.demolishRefund(hut1);
+    const wBeforeMend = game.state.resources.wood;
+    const sBeforeMend = game.state.resources.stone;
+    const demMend = cons.demolish(hut1, { quiet: true });
+    const gotMend = { wood: game.state.resources.wood - wBeforeMend, stone: game.state.resources.stone - sBeforeMend };
+
+    // Gerçekten yükseltilmiş (Seviye 2) oduncu kulübesinde yükseltme iadesi eskisi gibi: inşa/2 (10w, 5s) + yükseltme/2 (10w, 10s) = (20w, 15s)
+    const hut2 = sim.place('lumberHut', { instant: true });
+    game.state.resources.wood = 40;
+    game.state.resources.stone = 40;
+    cons.startProject(hut2);
+    cons.completeProject(hut2);
+    game.state.resources.wood = 40;
+    game.state.resources.stone = 40;
+    const previewUpg = cons.demolishRefund(hut2);
+    const wBeforeUpg = game.state.resources.wood;
+    const sBeforeUpg = game.state.resources.stone;
+    const demUpg = cons.demolish(hut2, { quiet: true });
+    const gotUpg = { wood: game.state.resources.wood - wBeforeUpg, stone: game.state.resources.stone - sBeforeUpg };
+
+    // Yükseltme projesi sürerken (project.kind === 'upgrade') yükseltme iadesi yine verilir
+    const hut3 = sim.place('lumberHut', { instant: true });
+    game.state.resources.wood = 40;
+    game.state.resources.stone = 40;
+    const startUpg = cons.startProject(hut3);
+    const upgKind = hut3.project?.kind;
+    const previewUpgProj = cons.demolishRefund(hut3);
+    const wBeforeUpgProj = game.state.resources.wood;
+    const sBeforeUpgProj = game.state.resources.stone;
+    cons.demolish(hut3, { quiet: true });
+    const gotUpgProj = { wood: game.state.resources.wood - wBeforeUpgProj, stone: game.state.resources.stone - sBeforeUpgProj };
+
+    return {
+      directOk: direct.ok && eatenAfterDirect === 1,
+      cooked,
+      consumedUnits,
+      eatenDay,
+      startMendOk: startMend.ok && mendKind === 'mend',
+      previewMend,
+      demMendOk: demMend.ok,
+      gotMend,
+      previewUpg,
+      demUpgOk: demUpg.ok,
+      gotUpg,
+      startUpgOk: startUpg.ok && upgKind === 'upgrade',
+      previewUpgProj,
+      gotUpgProj,
+    };
+  }, STEPS_PER_HOUR);
+  pageErrors.push(...g.errors.filter((e) => !e.startsWith('[')));
+  check(
+    'ECO-02 aşçı kısa yolu: preferRaw ham yiyecek tüketimi economy.eaten sayacını artırır',
+    r.directOk && r.cooked > 0 && r.eatenDay === r.consumedUnits && r.eatenDay >= r.cooked,
+    JSON.stringify({ directOk: r.directOk, cooked: r.cooked, consumedUnits: r.consumedUnits, eatenDay: r.eatenDay })
+  );
+  check(
+    'NPC-01 onarımda yıkım iadesi: hasarlı oduncu kulübesinde onarım projesi varken önizleme ve iade = inşa bedelinin yarısı (10 odun, 5 taş; yükseltme iadesi yok)',
+    r.startMendOk && r.demMendOk &&
+      r.previewMend.wood === 10 && r.previewMend.stone === 5 &&
+      r.gotMend.wood === 10 && r.gotMend.stone === 5,
+    JSON.stringify({ previewMend: r.previewMend, gotMend: r.gotMend })
+  );
+  check(
+    'NPC-01 yükseltilmiş yapı ve yükseltme projesi: yıkım önizlemesi ve iadesi yükseltmenin yarısını (toplam 20 odun, 15 taş) korur',
+    r.demUpgOk && r.startUpgOk &&
+      r.previewUpg.wood === 20 && r.previewUpg.stone === 15 &&
+      r.gotUpg.wood === 20 && r.gotUpg.stone === 15 &&
+      r.previewUpgProj.wood === 20 && r.previewUpgProj.stone === 15 &&
+      r.gotUpgProj.wood === 20 && r.gotUpgProj.stone === 15,
+    JSON.stringify({ previewUpg: r.previewUpg, gotUpg: r.gotUpg, previewUpgProj: r.previewUpgProj, gotUpgProj: r.gotUpgProj })
+  );
+  await g.browser.close();
+}
+
 const ok = report(pageErrors);
 process.exit(ok ? 0 : 1);
