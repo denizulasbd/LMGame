@@ -2092,7 +2092,13 @@ for (const st of mon.stuck.slice(0, 10)) console.log(`  takıldı: G${st.day} ${
 for (const b of mon.broken.slice(0, 10)) console.log(`  referans: ${b}`);
 for (const j of mon.staleJobs.slice(0, 5)) console.log(`  iş: ${j}`);
 for (const w of mon.stalledWorkplaces.slice(0, 5)) console.log(`  iş yeri: ${w}`);
-const healthy = errors.length === 0 && mon.stuck.length === 0 && mon.brokenCount === 0 && mon.overfullCount === 0 && mon.outfitErrors.length === 0 && mon.social.stuck.length === 0;
+const loopErrors = await page.evaluate(async () => {
+  const { loopErrorStats } = await import('/src/core/Safety.js');
+  return { total: loopErrorStats.total, distinct: loopErrorStats.distinct, first: loopErrorStats.recent?.[0] ?? loopErrorStats.last, last: loopErrorStats.last };
+});
+const firstLoopErr = loopErrors.first ? `${loopErrors.first.where}: ${loopErrors.first.message}`.split('\n')[0] : '';
+console.log(`döngü hatası: ${loopErrors.total}${firstLoopErr ? ` (${firstLoopErr})` : ''}`);
+const healthy = errors.length === 0 && loopErrors.total === 0 && mon.stuck.length === 0 && mon.brokenCount === 0 && mon.overfullCount === 0 && mon.outfitErrors.length === 0 && mon.social.stuck.length === 0;
 for (const o of mon.outfitErrors.slice(0, 5)) console.log(`  kıyafet: ${o}`);
 const progress358 = await page.evaluate(() => {
   const s = window.game.state;
@@ -2137,7 +2143,7 @@ if (options.json) {
     };
   });
   const endState = await page.evaluate(() => ({ pop: window.game.state.characters.length, trust: Math.round(window.game.state.trust?.value ?? 0), trustMin: Math.round(window.game.state.trust?.min ?? 0), revolts: window.game.state.stats?.revolts ?? null })); // (32.2) ölçüm özeti
-  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
+  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
 }
 console.log('Sayfa hataları:', errors.length ? `\n${errors.slice(0, 20).join('\n')}` : 'yok');
 if (cdp) {

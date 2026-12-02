@@ -324,5 +324,102 @@ for (const fname of ['save-v41.json', 'save-v42.json']) {
   await g.browser.close();
 }
 
+// ===========================================================================
+// BÖLÜM 2 — Olay hata yalıtımı ve hata bildirimi (PERF-02, PERF-03)
+// ===========================================================================
+{
+  const g = await openGame({ seed: 42 });
+  const r = await g.page.evaluate(async (S) => {
+    const { game } = window;
+    const { loopErrorStats, resetLoopErrors } = await import('/src/core/Safety.js');
+    resetLoopErrors();
+
+    const origErr = console.error;
+    const logged = [];
+    console.error = (...a) => logged.push(a.join(' '));
+    const toasts = [];
+    const offToast = game.events.on('toast', (t) => toasts.push(t.text));
+
+    // 2a. Hatasız akışta dinleyici sırası birebir korunur (ve sıfır hata)
+    const order = [];
+    const u1 = game.events.on('test:order', (v) => order.push(`A:${v}`));
+    const u2 = game.events.on('test:order', (v) => order.push(`B:${v}`));
+    const u3 = game.events.on('test:order', (v) => order.push(`C:${v}`));
+    game.events.emit('test:order', 1);
+    u1(); u2(); u3();
+    const orderOk = order.join(',') === 'A:1,B:1,C:1' && loopErrorStats.total === 0;
+
+    // 2b. Bir dinleyici hata fırlattığında sonraki dinleyici yine çalışır; aynı hata konsola bir kez, oyuncuya oturumda bir kez bildirilir
+    const seen = { before: 0, after: 0 };
+    const o1 = game.events.on('test:iso', () => { seen.before++; });
+    const o2 = game.events.on('test:iso', () => { throw new Error('deneme-olay-patladi'); });
+    const o3 = game.events.on('test:iso', () => { seen.after++; });
+    game.events.emit('test:iso');
+    game.events.emit('test:iso');
+    game.events.emit('test:iso');
+    o1(); o2(); o3();
+
+    // Gerçek time:hour olayında da sonraki dinleyiciler ve sistem adımları kesilmez
+    const hourSeen = { before: 0, after: 0 };
+    const h1 = game.events.on('time:hour', () => { hourSeen.before++; });
+    const h2 = game.events.on('time:hour', () => { throw new Error('deneme-saat-hatasi'); });
+    const h3 = game.events.on('time:hour', () => { hourSeen.after++; });
+    let sysSteps = 0;
+    const sys0 = game.scenes.current.systems[0];
+    const origUpdate = sys0.update.bind(sys0);
+    sys0.update = (tick) => { sysSteps++; return origUpdate(tick); };
+    for (let i = 0; i < S * 3; i++) game.update(1 / 60);
+    sys0.update = origUpdate;
+    h1(); h2(); h3();
+
+    // Ayarlar panelinde son hatalar görünür (yalnız okuma)
+    game.events.emit('ui:toggleSettings');
+    game.ui.render();
+    const errSectionHidden = document.querySelector('.settings-errors')?.hidden;
+    const errItems = [...document.querySelectorAll('.settings-error-item')].map((n) => n.textContent);
+    game.events.emit('ui:toggleSettings');
+
+    offToast();
+    console.error = origErr;
+
+    const errToasts = toasts.filter((t) => t === "Küçük bir hata oluştu, oyun sürüyor. Ayarlar'dan hata kaydını görebilirsin");
+    const out = {
+      orderOk,
+      seen,
+      hourSeen,
+      sysSteps,
+      expectedSteps: S * 3,
+      loggedIso: logged.filter((l) => l.includes('deneme-olay-patladi')).length,
+      loggedHour: logged.filter((l) => l.includes('deneme-saat-hatasi')).length,
+      errToastCount: errToasts.length,
+      statsTotal: loopErrorStats.total,
+      statsDistinct: loopErrorStats.distinct,
+      errSectionHidden,
+      errItems,
+    };
+    resetLoopErrors();
+    return out;
+  }, STEPS_PER_HOUR);
+  const realErrs = g.errors.filter((e) => !e.startsWith('['));
+  pageErrors.push(...realErrs);
+  check('PERF-02 hatasız akış: olay dinleyicileri eklenme sırasıyla çalışır, sıfır hata', r.orderOk, JSON.stringify(r));
+  check(
+    'PERF-02 yalıtım: fırlatan dinleyiciden sonraki dinleyici çalışır, time:hour sistem adımını kesmez',
+    r.seen.before === 3 && r.seen.after === 3 && r.hourSeen.before === 3 && r.hourSeen.after === 3 && r.sysSteps === r.expectedSteps,
+    JSON.stringify({ seen: r.seen, hourSeen: r.hourSeen, sysSteps: r.sysSteps, expectedSteps: r.expectedSteps })
+  );
+  check(
+    'PERF-03 bildirim: her farklı hata konsola bir kez, oyuncuya oturumda bir kez sakin bildirim çıkar',
+    r.loggedIso === 1 && r.loggedHour === 1 && r.errToastCount === 1 && r.statsTotal === 6 && r.statsDistinct === 2,
+    JSON.stringify({ loggedIso: r.loggedIso, loggedHour: r.loggedHour, errToastCount: r.errToastCount, total: r.statsTotal, distinct: r.statsDistinct })
+  );
+  check(
+    'PERF-03 Ayarlar hata kaydı: son hatalar yalnız okuma listesinde görünür',
+    r.errSectionHidden === false && r.errItems.some((t) => t.includes('olay: test:iso') && t.includes('×3')) && r.errItems.some((t) => t.includes('olay: time:hour')),
+    JSON.stringify({ errSectionHidden: r.errSectionHidden, errItems: r.errItems })
+  );
+  await g.browser.close();
+}
+
 const ok = report(pageErrors);
 process.exit(ok ? 0 : 1);
