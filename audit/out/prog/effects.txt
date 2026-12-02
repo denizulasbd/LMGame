@@ -1,0 +1,1 @@
+control                                                    wood=0 stone=104 iron=0 food=0 fish=0 wool=0 pop=8 valley=fertileDelta
