@@ -43,6 +43,7 @@ import { getPeaceFountainSprite, getRoseGardenSprite, getRoyalArchiveSprite } fr
 import { getUniversitySprite } from './structuresUniversity.js'; // (32.4)
 import { getGardenClubSprite, getSewingClubSprite, getPaintingClubSprite } from './structuresClubs.js'; // (32.5)
 import { getSiloSprite } from './structuresGranary.js';
+import { getWinerySprite } from './structuresWineryArt.js'; // (35.6)
 import { getLoomSprite, getBrewerySprite } from './structuresRefinery.js';
 import { getTradingPostSprite } from './structuresTrade.js';
 import {
@@ -675,6 +676,7 @@ const WINTER_ROOFS = {
   silo: { light: ['Z'], main: ['C'], dark: ['U'], maxRow: 15 },
   loom: { light: ['Z'], main: ['C'], dark: ['U'], maxRow: 12 },
   brewery: { light: ['Z'], main: ['C'], dark: ['U'], maxRow: 14 },
+  winery: { light: ['Z'], main: ['C'], dark: ['U'], maxRow: 16 }, // (35.6)
   tradingPost: { light: ['E'], main: ['X'], dark: ['x'], maxRow: 12 },
   supplyCamp: { light: ['S'], main: ['s'], maxRow: 17 },
   workshop: { light: ['c'], main: ['B'], dark: ['n'], maxRow: 17 },
@@ -738,8 +740,8 @@ function getBaseStructureSprite(type, state) {
       return getFieldSprite(state.season ?? 'summer', state.fieldStage ?? 'ripe', state.fieldCrop ?? 'wheat', state.growth ?? 1);
     case 'orchard': // (35.5)
       return getOrchardSprite(state.season ?? 'summer', state.fieldStage ?? 'ripe', state.fieldMature ?? true, state.growth ?? 1);
-    case 'vineyard': // (35.5)
-      return getVineyardSprite(state.season ?? 'autumn', state.fieldStage ?? 'ripe', state.fieldMature ?? true, state.growth ?? 1);
+    case 'vineyard': // (35.5, 35.6)
+      return getVineyardSprite(state.season ?? 'autumn', state.fieldStage ?? 'ripe', state.fieldMature ?? true, state.growth ?? 1, Boolean(state.vintage));
     case 'storage':
       return getStorageSprite();
     // 24. aşama: tarımsal depolama
@@ -750,6 +752,8 @@ function getBaseStructureSprite(type, state) {
       return getLoomSprite(Boolean(state.active), state.frame ?? 0);
     case 'brewery':
       return getBrewerySprite(Boolean(state.active), state.frame ?? 0);
+    case 'winery': // (35.6)
+      return getWinerySprite(Boolean(state.active), state.frame ?? 0);
     // 24.3: dış ticaret
     case 'tradingPost':
       return getTradingPostSprite(Boolean(state.lit ?? state.windowsLit), Boolean(state.docked));

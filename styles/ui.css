@@ -1443,6 +1443,44 @@ button.relation-row:hover {
   font-size: 12px;
 }
 
+.cellar-casks {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2px;
+  margin: 4px 0 6px;
+}
+
+.cellar-cask {
+  position: relative;
+  height: 16px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-wood);
+  overflow: hidden;
+  cursor: help;
+}
+
+.cellar-cask.is-filled {
+  border-color: #6b3e26;
+  background: #eadbc2;
+}
+
+.cellar-cask-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #8e3a7a;
+}
+
+.cellar-cask.is-ripe .cellar-cask-fill {
+  background: #c98f32;
+}
+
+.field-vintage {
+  color: #e6b8ff;
+  font-weight: 600;
+}
+
 .craft-stock-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

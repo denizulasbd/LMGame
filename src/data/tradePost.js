@@ -37,6 +37,9 @@ export const CONTRACTS = {
   // (35.3) ilk Yöresel Talepler: kasaba ürettiğinde gemiler 4. talep olarak sırayla ister
   cowCheese: { qty: 8, gold: 105, title: 'Peynir Talebi', buyer: 'Şehir mahzeni', regional: true },
   goatCheese: { qty: 6, gold: 95, title: 'Tulum Peyniri Talebi', buyer: 'Saray mutfağı', regional: true },
+  // (35.6) Şarap ve Yıllanmış Şarap Yöresel Talepleri (prim >= 1,4: 6x14x1,4=117,6; 3x32x1,4=134,4)
+  wine: { qty: 6, gold: 120, title: 'Şarap Talebi', buyer: 'Liman meyhaneleri', regional: true },
+  agedWine: { qty: 3, gold: 135, title: 'Yıllanmış Şarap Talebi', buyer: 'Saray kilercisi', regional: true },
 };
 export const FIXED_CONTRACTS = ['cloth', 'sherbet'];
 export const ROTATING_CONTRACTS = ['bread', 'food', 'wool'];

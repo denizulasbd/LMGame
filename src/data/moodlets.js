@@ -33,6 +33,7 @@ export const MOODLETS = {
   feast_bliss: { name: 'Damak Şöleni', layer: 'action', tone: 'positive', icon: 'sherbet', hours: 8, weight: 2, priority: 2, feel: 'Keyifli', effects: { joyRateMul: 0.7, energyMul: 0.9 } },
   raw_ration: { name: 'Kuru Tayın', layer: 'action', tone: 'negative', icon: 'apple', hours: 6, weight: 1, priority: 2, feel: 'Bıkkın', effects: { joyRateMul: 1.15 } },
   rich_table: { name: 'Zengin Sofra', layer: 'action', tone: 'positive', icon: 'berry', hours: 8, weight: 1, priority: 2, feel: 'Keyifli', effects: { joyRateMul: 0.85 } }, // (35.1) son öğünlerde çeşitli besin grubu
+  vintage_joy: { name: 'Bağbozumu Neşesi', layer: 'action', tone: 'positive', icon: 'grapes', hours: 10, weight: 1, priority: 2, feel: 'Keyifli', effects: { joyRateMul: 0.85 } }, // (35.6) Bağbozumunda hasada katıldı
   well_rested: { name: 'Deliksiz Uyku', layer: 'action', tone: 'positive', icon: 'zzz', hours: 10, weight: 2, priority: 2, feel: 'Dingin', effects: { moveMul: 1.08, workMul: 1.06 } },
   cold_wake: { name: 'Üşüyerek Uyandı', layer: 'action', tone: 'negative', icon: 'cold', hours: 8, weight: 2, priority: 4, feel: 'Yorgun', effects: { workMul: 0.9, moveMul: 0.92 }, shirk: true },
   warm_chat: { name: 'Tatlı Sohbet', layer: 'action', tone: 'positive', icon: 'chat', hours: 6, weight: 1, priority: 1, feel: 'Keyifli', effects: { socialMul: 1.2 } },
@@ -160,6 +161,7 @@ export const MOOD_REASONS = {
   ration_winter: 'Kışın tek tip soğuk erzakla karnını doyurdu',
   ration_scarce: 'Kıtlıkta kuru erzakla yetindi',
   rich_table: 'Son öğünlerinde çeşit çeşit yiyecekle doydu', // (35.1)
+  vintage_joy: 'Bağbozumunda omuz omuza üzüm kesti', // (35.6)
   rested_stone: 'Taş evinde deliksiz uyudu',
   rested_warm: 'Sıcak odada deliksiz uyudu',
   rested_home: 'Eşinin yanında huzurla uyudu',
@@ -224,6 +226,7 @@ export const MOOD_LINES = {
   feast_bliss: ['Sıcak çorba gibisi yok!', 'Oh, kana kana!', 'Ellerine sağlık!'],
   raw_ration: ['Yine mi kuru ekmek...', 'Sıcak bir tas çorba olsaydı.'],
   rich_table: ['Bugün sofra bayram sofrası!', 'Her şeyden biraz, ne güzel!', 'Afiyet bal şeker!'],
+  vintage_joy: ['Bağda türküler hiç bitmese!', 'Salkımlar dolu dolu, ne şenlik!', 'Ellerimiz şıra kokuyor!'],
   well_rested: ['Mışıl mışıl uyudum!', 'Bugün dağları deviririm.'],
   cold_wake: ['Kemiklerim sızlıyor...', 'Brr, oda buz gibi.'],
   warm_chat: ['Ne güzel sohbetti!', 'İçim ısındı.'],
@@ -259,6 +262,7 @@ export const TRAIT_LINES = {
   drudgery: { sleepyhead: 'Şurada bir kestirsem...', natureLover: 'Güneşi özledim.' },
   feast_bliss: { glutton: 'Bir tabak daha alırım!', cheerful: 'Sofra keyfi başka!' },
   rich_table: { glutton: 'Bu sofradan kalkılmaz!', cheerful: 'Çeşit çeşit, gönlüm şenlendi!' },
+  vintage_joy: { cheerful: 'Böyle imeceye can kurban!', glutton: 'Şu tatlı üzümlerden bir salkım da bana!' },
   well_rested: { sleepyhead: 'Yatağım, canım yatağım!' },
   sour_encounter: { grumpy: 'Bugün kimse bana bulaşmasın!' },
   quiet_peace: { introvert: 'Yalnızlık da bir dosttur.', bookworm: 'Bir bölüm daha okusam.', philosopher: 'Sessizlikte düşünce demlenir.', natureLover: 'Kuş sesleri yeter bana.' },

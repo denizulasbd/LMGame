@@ -52,6 +52,7 @@ export const ACTIVITY_SKILLS = {
   // (24.2) dokumacı zanaatkârlığı, mahzen ustası aşçılığı geliştirir
   weave: 'crafting',
   brewSherbet: 'cooking',
+  makeWine: 'cooking', // (35.6)
 };
 
 export const SKILL_LEVELS = [

@@ -43,6 +43,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Zanaat Atölyesi panelinde **Otomatik / Alet / Palto / Çanta** | Atölyenin ne üreteceğini seç |
 | Ticaret İskelesi panelinde **Sözleşmeyi Tamamla** / **Odun · Taş · Demir Paketi** | (24.3) Gemi / kervan buradayken ihracat talebini tek tıkla tamamla (mallar depodan düşer, hazineye altın girer) ya da altınla hammadde paketi ithal et (anında ambara iner) |
 | Dokuma Tezgâhı / Şerbethane paneli | (24.2) Saatlik oran (2 keten → 1 kumaş, 2 şerbetçiotu → 1 fıçı), dokunan kumaş ve refah katkısı, hanlardaki fıçılar; **İşçi Ata** ile dokumacı / mahzen ustası sabitlenebilir |
+| Şaraphane panelinde **Hepsi satışa / Yarısı mahzene / Hepsi mahzene** | (35.6) 4 üzüm → 1 şarap; seçilen pay mahzende 12 fıçıya girer, 8 günde Yıllanmış Şarap olur; panel fıçı yaşlarını ve satış fiyatlarını gösterir |
 | Sebze Bahçesi panelinde **Ekim Tercihi: Buğday / Keten / Şerbetçiotu** | (24. aşama) Bahçeye ne ekileceğini seç: Buğday / Sebze yiyecek, Keten ve Meyve / Şerbetçiotu yeni hammadde üretir |
 | `E` / üst çubukta **Mallar** (ya da **Yiyecek** kutusu) | (35.0) Mallar penceresi: bütün mallar kategoriler altında (miktar, depo); mala tıklayınca nereden geldiği, nerede kullanıldığı, satış fiyatları ve **İnşa et** düğmesi |
 | Üst çubukta kasaba adının yanındaki dört pip | Kasaba seviyesi; üzerine gelince sonraki seviyenin koşulları ve ödülleri |
@@ -989,7 +990,9 @@ dosyalarındadır; mantık `EconomySystem`, `BehaviorSystem`, `CraftingSystem`, 
 | **Arpa** (35.4) | Büyük Tarla | Hayvanların ucuz yemi (gıda değil): Tavuk Kümesi ve İnek Ahırı önce arpa yer, kiler kıtken de verilir; liman (1 altın), tüccar |
 | **Sebze** (35.4) | Büyük Tarla | Sofra (**Meyve ve Sebze**, 1,5 yiyecek değeri), liman (2 altın) ve tüccar |
 | **Meyve** (35.5) | Meyve Bahçesi | Sofra (**Meyve ve Sebze**, 1,5 yiyecek değeri), liman (2 altın) ve tüccar; silosuzken yağmurda / kışın bozulur |
-| **Üzüm** (35.5) | Bağ | Şaraplık üzüm (**gıda değil**; Şaraphane yakında); bekledikçe ezilir (silo varken de 30 üstü saatte %2), liman (2 altın) ve tüccar |
+| **Üzüm** (35.5) | Bağ | Şaraplık üzüm (**gıda değil**); Şaraphane şarap yapar (4 üzüm → 1 şarap), bekleyince ezilir (silo varken de 30 üstü saatte %2), liman (2 altın) ve tüccar |
+| **Şarap** (35.6) | Şaraphane | **Gıda değil** (Zanaat); 4 üzümden 1 şarap. Liman (14 altın) ve **Yöresel Talep** (6 → 120 altın); mahzende 8 gün bekleyince Yıllanmış Şarap olur |
+| **Yıllanmış Şarap** (35.6) | Şaraphane (mahzen) | **Gıda değil** (Zanaat); mahzende 8 günde yıllanır. Liman (32 altın), tüccar (2 → 8 demir) ve **Yöresel Talep** (3 → 135 altın) |
 
 - **HUD:** Odun / Taş / Yiyecek satırının altında **Mallar** satırı vardır. Özet görünümde yalnızca simge ve miktar,
   ▸ ile açılınca her malın depo doluluğu, kaç yapının ürettiği ve bugünkü üretimi görünür. Seçim tarayıcıda
@@ -1011,9 +1014,10 @@ dosyalarındadır; mantık `EconomySystem`, `BehaviorSystem`, `CraftingSystem`, 
 | İnek Ahırı (35.3) | 4x3 | Odun 60, Taş 30, Yiyecek 20 | **Köy**'de açılır; 2 işçi, kişi başı saatte **+3 inek sütü**. Çevresinde boş otlak (çimen / çayır) ister (azaldıkça verim %40'a kadar düşer). Süt başına **0,25 arpa / yiyecek** (önce arpa) yem yer (**kışın iki kat**). İlkbahar %110, kış %70; Bereketli Toprak'ta **+%25**. |
 | Büyük Tarla (35.4) | 4x4 | Odun 35, Taş 10 | **Köy**'de açılır; 2 işçi. **Döngülü tarım**: ilkbahar/yaz ekimi → büyüme (günlük kısa bakım; büyürken işçiler başka işe gider; yağmur +%25) → **toplu hasat**. Panelden **Arpa / Sebze / Buğday** seçilir; kış gelmeden biçilmeyen olgun ekin yarıya iner, olgunlaşmamış ekin yatar. |
 | Meyve Bahçesi (35.5) | 4x4 | Odun 40, Taş 10, Yiyecek 15 | **Köy**'de açılır; 2 işçi. **Çok yıllık**: fidanlar bir kez dikilir (10 sa), 6 günde olgunlaşır; sonra her yaz ve sonbahar 2 günde kendiliğinden **50 meyve** bağlar (nadasa dönmez). Kışın ağaçlar ölmez, dalda kalan meyve donar. |
-| Bağ (35.5) | 4x3 | Odun 50, Taş 25 | **Kasaba**'da açılır; güneşli yamaç (çayır ya da kayalık yakını) ister; 2 işçi. **Çok yıllık**: asmalar 10 günde olgunlaşır; her sonbahar tek ve büyük **110 üzüm** hasadı verir (gıda değil, satılır; Şaraphane yakında). Kışın asmalar ölmez. |
+| Bağ (35.5, 35.6) | 4x3 | Odun 50, Taş 25 | **Kasaba**'da açılır; güneşli yamaç (çayır ya da kayalık yakını) ister; 2 işçi. **Çok yıllık**: asmalar 10 günde olgunlaşır; her sonbahar **Bağbozumu** başlar (+4 geçici ek el, katılanlara Bağbozumu Neşesi ve anı) ve tek büyük **110 üzüm** hasadı verir (Şaraphane şarap yapar). Kışın asmalar ölmez. |
 | Yel Değirmeni ve Fırın | 3x3 | Odun 40, Taş 35 | **Köy** seviyesinde açılır; önce bir Sebze Bahçesi gerekir. 1 **fırıncı** fırının ağzında çalışır: saatte **4 yiyecek → 4 ekmek** (10 yiyecek değeri). Kışın da çalışır. Kilerde yiyecek yoksa ya da ekmek deposu doluysa boşta kalır, panel nedenini yazar. |
 | Mandıra (35.3) | 3x2 | Odun 40, Taş 30 | **Köy**'de açılır; 1 **peynirci** saatte 2 kez **3 süt → 1 peynir** yapar. Panelden **Otomatik / İnek Peyniri / Keçi Peyniri** tarifi seçilir (otomatikte elde hangi süt çoksa). Peynir bozulmaz. |
+| Şaraphane (35.6) | 3x3 | Odun 50, Taş 45, Demir 6 | **Kasaba**'da açılır (Zanaat, lüks iş); 1 **şarapçı** saatte **4 üzüm → 1 şarap** yapar. Mahzeninde **12 fıçı** vardır; oyuncu pay seçer (**Hepsi satışa / Yarısı mahzene / Hepsi mahzene**). Mahzene giren şarap **8 günde Yıllanmış Şarap** olur (14 → 32 altın). |
 | Demir Madeni | 3x3 | Odun 40, Taş 20 | **Kayalık Tepe**'ye (ayak izinin en az 3 karosu) ya da kayaların yanına (6 karo içinde en az 3 kaya / çakıl) kurulur. 2 **madenci** tünelin iki yanında kazma sallar: kişi başı saatte **+1,5 demir** ve **+1 taş**. Kayalık tepede **+%20**. |
 | Belediye Konağı | 3x3 | Odun 60, Taş 80, Demir 8 | **Kasaba** seviyesinde açılır; kasabada yalnızca bir tane olur. Tüm iş ve inşaat verimi **+%15**, refaha kalıcı **+3**. Her sabah 07:00'de vergi ve erzak defterini tutar: temel kaynaklardan deposu en az %50 dolu olanın %15'ini (en çok 12) deposu %30'un altına düşene 1'e 1 aktarır; bildirim ve günlüğe yazılır. |
 

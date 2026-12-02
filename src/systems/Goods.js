@@ -23,6 +23,7 @@ import { CLOCK_GEAR } from '../data/goldenAge.js';
 import { EXPORT, TRADE_OFFERS } from '../data/trade.js';
 import { CONTRACTS, IMPORTS } from '../data/tradePost.js';
 import { GOODS_CATEGORIES, HIDDEN_CATEGORIES, GOODS_UI, GOODS_NOTES, GOODS_LIVE, GOODS_TEXT } from '../data/goods.js';
+import { WINE_TEXT } from '../data/wine.js';
 import { productionOf, storageLimit, spoilRuleOf, hasGranary } from './Granary.js';
 import { processingOf, processingEntries } from './Recipes.js';
 import { producerTypes, goodsHint, buildingStatus } from './Money.js';
@@ -56,7 +57,7 @@ function limitOf(state, key) {
 
 /**
  * Bir malın üreticileri ve bugünkü üretimi: { count, today }. Üretim yapısının ana ürünü (producedToday),
- * yan ürünü (extraToday), işleme yapısının ürünü ve döngülü tarla ekinleri sayılır.
+ * yan ürünü (extraToday), işleme yapısının ürünü, mahzende yıllanan ürün ve döngülü tarla ekinleri sayılır.
  */
 export function producersOf(state, resource) {
   let count = 0;
@@ -73,6 +74,9 @@ export function producersOf(state, resource) {
     } else if (processingOf(b, state.resources)?.output?.[resource] !== undefined) {
       count++;
       today += b.producedToday;
+    } else if (def.cellar && (def.cellar.output ?? 'agedWine') === resource) {
+      count++;
+      today += b.agedToday ?? 0;
     } else if (b.field && FIELD_CROPS[b.field.crop ?? b.field.next]?.resource === resource) {
       count++;
       today += b.producedToday;
@@ -111,13 +115,16 @@ export function goodsSources(state, key) {
     const crop = (def.crops ?? []).find((c) => CROPS[c]?.resource === key);
     const fieldCrop = (def.field?.crops ?? []).find((c) => FIELD_CROPS[c]?.resource === key); // (35.4)
     const feed = def.production?.resource === key ? def.production.feed : null; // (35.2) yem isteyen yapı
+    const cellar = def.cellar && (def.cellar.output ?? 'agedWine') === key ? def.cellar : null; // (35.6)
     const detail = crop && def.production?.resource !== key
       ? `ekim tercihi: ${CROPS[crop].shortName}`
       : fieldCrop
         ? (isPerennial(fieldCrop) ? FIELD_TEXT.perennialGoodsDetail : FIELD_TEXT.goodsDetail)
         : feed
           ? GOODS_TEXT.feedSource(feed.keys.map((k) => lower(nameOf(k))).join(', '))
-          : '';
+          : cellar
+            ? WINE_TEXT.cellarSource(cellar.ageDays)
+            : '';
     const entry = processingEntries(def).find((e) => e.output?.[key] !== undefined);
     const input = entry ? GOODS_TEXT.convert(amountsText(entry.input, true), amountsText(entry.output, true)) : '';
     const have = state.buildings.filter((b) => b.type === type && b.functional).length;

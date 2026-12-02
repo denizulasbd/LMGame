@@ -642,6 +642,29 @@ Object.assign(ICONS, {
     '...KmK...',
     '....K....',
   ],
+  // (35.6) Şarap (kırmızı şişe) ve Yıllanmış Şarap (tozlu koyu şişe + küçük etiket)
+  wine: [
+    '...KEK...',
+    '...KwK...',
+    '...KmK...',
+    '..KooUK..',
+    '..KooUK..',
+    '..KoZUK..',
+    '..KooUK..',
+    '..KmmUK..',
+    '...KKK...',
+  ],
+  agedWine: [
+    '...KYK...',
+    '...KQK...',
+    '...KQK...',
+    '..KqQ6K..',
+    '..KmSKK..',
+    '..KmyyK..',
+    '..KmQ6K..',
+    '..KmmQK..',
+    '...KKK...',
+  ],
   flax: [
     '.c.a.c...',
     'cacvcac..',
@@ -1517,6 +1540,8 @@ const CARRY_BUNDLES = {
   vegetables: ['.K....K.', '.KKKKKK.', 'KvVOovvK', 'KXwXwXwK', '.KKKKKK.'], // (35.4)
   fruit: ['.K....K.', '.KKKKKK.', 'KoZPPYoK', 'KXwXwXwK', '.KKKKKK.'], // (35.5)
   grapes: ['.K....K.', '.KKKKKK.', 'KmilmliK', 'KXwXwXwK', '.KKKKKK.'], // (35.5)
+  wine: ['..K..K..', '.KoKKoK.', 'KooUUooK', 'KXwXwXwK', '.KKKKKK.'], // (35.6)
+  agedWine: ['..K..K..', '.KmKKmK.', 'KmyQQymK', 'KXwXwXwK', '.KKKKKK.'], // (35.6)
 };
 
 export function getCarrySprite(resource) {
@@ -1615,6 +1640,8 @@ const BUBBLE_ICONS = {
   candle: ['...O...', '..OPO..', '...O...', '..SSS..', '..SsS..', '.KSSSK.'],
   // (29.1) sosyal kimya: çift mavi şimşek (güçlü çekim)
   spark: ['..bc.bc', '.bc.bc.', 'bcabca.', '.bc.bc.', 'bc.bc..', 'c..c...'],
+  // (35.6) Bağbozumu Neşesi: küçük mor üzüm salkımı
+  grapes: ['..xvV..', '.milmi.', '.lmlml.', '..mlm..', '..lml..', '...m...'],
 };
 
 export const BUBBLE_WIDTH = 11;

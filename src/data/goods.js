@@ -1,6 +1,8 @@
 // (35.0) Mallar penceresi: kategoriler, üst çubukta sabitlenen mallar, pencere metinleri.
 // Yeni mal eklemek: data/resources.js'e girdi + category. Yeni kategori: buraya bir satır (order ile sıralanır).
 import { MEAL_FOOD_COST, RESOURCES } from './resources.js';
+import { BUILDINGS } from './buildings.js';
+import { WINE_TEXT } from './wine.js';
 
 export const GOODS_CATEGORIES = {
   basic: { name: 'Temel Malzemeler', icon: 'wood', order: 1 },
@@ -35,6 +37,7 @@ export const GOODS_NOTES = {
   cloth: ["Pazar Yeri'nde Dayanıklı Giysi dikilir (kışın soğuğa karşı korur)", 'Dokunan kumaş refaha kalıcı katkı verir'],
   sherbet: ['Hana taşınır: handa içenlerin keyfi ve sosyalliği iki kat hızlı dolar'],
   gears: ["Ulu Saat Kulesi'nin Mekanizma & Çan aşaması"],
+  wine: [WINE_TEXT.goodsWineNote(BUILDINGS.winery.cellar.ageDays)],
 };
 
 // Canlı (duruma bağlı) ek satırlar: mal anahtarı -> ek türü. Şimdilik yalnız kışın ısınma gideri.

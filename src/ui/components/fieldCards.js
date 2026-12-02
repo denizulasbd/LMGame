@@ -5,11 +5,12 @@
 import { el } from '../dom.js';
 import { RESOURCES } from '../../data/resources.js';
 import { FIELD_CROPS, FIELD_TEXT } from '../../data/fields.js';
+import { WINE_TEXT } from '../../data/wine.js';
 import { fieldCropKeys, fieldStatus } from '../../systems/Fields.js';
 
 const lower = (s) => (s ?? '').toLocaleLowerCase('tr');
 
-/** Panel yenileme anahtarı: tarla / bahçe durumu, ilerleme, gün veya uyarı değişince yenilenir. */
+/** Panel yenileme anahtarı: tarla / bahçe durumu, ilerleme, gün, Bağbozumu veya uyarı değişince yenilenir. */
 export function fieldKey(building, state) {
   const f = building?.field;
   if (!f || building.underConstruction || building.ruined) return '';
@@ -25,6 +26,7 @@ export function fieldKey(building, state) {
     f.mature ? 1 : 0,
     f.plantedDay ?? '',
     f.harvestsThisSeason ?? 0,
+    building.vintage ? `v${building.workerIds.size}` : '',
     building.processStatus ?? '',
     state.time.day,
   ].join(':');
@@ -39,6 +41,10 @@ export function fieldSection(building, state, { emit }) {
     el('div', { className: 'building-section-title', text: status.perennial ? FIELD_TEXT.perennialTitle : FIELD_TEXT.title }),
     el('div', { className: 'upgrade-text is-active', text: status.line }),
   ];
+
+  if (building.vintage) {
+    nodes.push(el('div', { className: 'upgrade-text is-active field-vintage', text: WINE_TEXT.vintagePanel(building.workerIds.size) }));
+  }
 
   if (status.ageLine) {
     nodes.push(el('div', { className: 'upgrade-text field-age', text: status.ageLine }));

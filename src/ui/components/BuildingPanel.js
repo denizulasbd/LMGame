@@ -72,6 +72,7 @@ import { productionOf, storageLimit, cropOf, hasGranary } from '../../systems/Gr
 import { processingOf } from '../../systems/Recipes.js';
 import { recipeKey, recipeSection } from './recipeCards.js';
 import { fieldKey, fieldSection } from './fieldCards.js'; // (35.4)
+import { cellarKey, cellarSection } from './cellarCards.js'; // (35.6)
 import { CROPS, AGRI_KEYS, SPOILAGE } from '../../data/crops.js';
 import { INN_SHERBET, GARMENT, CLOTH_WELFARE } from '../../data/refinery.js';
 import { CONTRACTS, MARKET, IMPORTS, IMPORT_KEYS } from '../../data/tradePost.js';
@@ -134,6 +135,7 @@ export class BuildingPanel {
     this.cropBox = el('div', { className: 'building-crafting building-crops' }); // (24. aşama) bahçenin ekim tercihi
     this.fieldBox = el('div', { className: 'building-crafting building-field', hidden: true }); // (35.4) Büyük Tarla
     this.recipeBox = el('div', { className: 'building-crafting building-recipes', hidden: true }); // (35.3) işleme tarif seçimi
+    this.cellarBox = el('div', { className: 'building-crafting building-cellar', hidden: true }); // (35.6) Şaraphane mahzeni
     this.decrees = el('div', { className: 'building-decrees' });
     this.research = el('div', { className: 'building-decrees building-research' });
     this.harbor = el('div', { className: 'building-decrees building-harbor' });
@@ -193,6 +195,7 @@ export class BuildingPanel {
       this.cropBox,
       this.fieldBox, // (35.4)
       this.recipeBox, // (35.3)
+      this.cellarBox, // (35.6)
       this.crafting,
       this.decrees,
       this.research,
@@ -348,6 +351,7 @@ export class BuildingPanel {
       moveKey(building, state), // (34.4)
       recipeKey(building, state), // (35.3)
       fieldKey(building, state), // (35.4)
+      cellarKey(building, state), // (35.6)
     ].join('/');
     if (key === this.lastKey) return;
     this.lastKey = key;
@@ -369,6 +373,7 @@ export class BuildingPanel {
     this.renderCrops(building, state);
     { const nodes = fieldSection(building, state, { emit: (n, p) => this.events.emit(n, p) }); this.fieldBox.hidden = !nodes.length; this.fieldBox.replaceChildren(...nodes); } // (35.4) ui/components/fieldCards.js
     { const nodes = recipeSection(building, state, { emit: (n, p) => this.events.emit(n, p) }); this.recipeBox.hidden = !nodes.length; this.recipeBox.replaceChildren(...nodes); } // (35.3) ui/components/recipeCards.js
+    { const nodes = cellarSection(building, state, { emit: (n, p) => this.events.emit(n, p) }); this.cellarBox.hidden = !nodes.length; this.cellarBox.replaceChildren(...nodes); } // (35.6) ui/components/cellarCards.js
     this.renderCrafting(building, state);
     this.renderDecrees(building, state);
     this.renderResearch(building, state);

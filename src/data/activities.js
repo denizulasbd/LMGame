@@ -495,6 +495,15 @@ export const ACTIVITIES = {
     tool: 'ladle',
     bubbles: ['sparkle', 'note'],
   },
+  makeWine: {
+    kind: 'work',
+    travelLabel: 'Şaraphaneye gidiyor',
+    label: 'Üzüm eziyor',
+    idleLabel: 'Şaraphanede üzüm bekliyor',
+    pose: 'work',
+    tool: 'ladle',
+    bubbles: ['sparkle', 'note'],
+  },
   mineIron: {
     kind: 'work',
     travelLabel: 'Demir madenine gidiyor',
