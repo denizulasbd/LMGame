@@ -232,7 +232,7 @@ export class Building extends Entity {
     this.regrowProgress = regrowProgress; // saat cinsinden
     this.level = level; // 2 = yükseltilmiş (Taş Ev, Kereste Atölyesi, Cam Sera, Derin Maden Ocağı)
     this.condition = condition ?? (this.definition.ruin ? 'ruined' : null); // harabe: 'ruined' | 'restored'
-    this.project = project ? { ...project } : null; // sürmekte olan { kind: 'upgrade' | 'repair', progress, work }
+    this.project = project ? { ...project, ...(project.paid ? { paid: { ...project.paid } } : {}) } : null; // sürmekte olan { kind: 'upgrade' | 'repair' | 'mend' | 'stage', progress, work, paid? }
     this.excludedWorkers = new Set(excludedWorkers); // oyuncunun bu işten çıkardığı sakinler
     this.recentWorkers = [...recentWorkers]; // son çalışanlar (en yenisi sonda)
     this.craftMode = craftMode; // atölye: 'auto' ya da üretilecek ekipman (data/equipment.js)
@@ -1102,7 +1102,7 @@ export class Building extends Entity {
       ...(this.mealGroups ? { mealGroups: [...this.mealGroups] } : {}), // (35.8) isteğe bağlı: yalnız hanlarda yazılır (eski kayıtta yok -> 'grain')
       level: this.level,
       condition: this.condition,
-      project: this.project,
+      project: this.project ? { ...this.project, ...(this.project.paid ? { paid: { ...this.project.paid } } : {}) } : null,
       craftMode: this.craftMode,
       craft: this.craft,
       excludedWorkers: [...this.excludedWorkers],

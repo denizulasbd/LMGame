@@ -927,7 +927,7 @@ export class BehaviorSystem {
   isFinished(c, task, activity, hour) {
     const { needs } = c;
     if (task.activity === 'sleep') {
-      if (needs.hunger < 10) return true; // açlıktan uyanır
+      if (needs.hunger < 10 && this.brain.canEat()) return true; // (36.1, NPC-03) yalnız yenecek bir şey varsa açlıktan uyanır
       if (isBedtime(c.profile, hour)) return false;
       return task.nap ? needs.energy >= 85 : needs.energy >= 97;
     }

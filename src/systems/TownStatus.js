@@ -148,8 +148,8 @@ export function immigrationStatus(state) {
     },
     {
       key: 'happiness',
-      ok: happiness >= IMMIGRATION.minHappiness,
-      text: `Refah %${Math.round(happiness)} (en az %${IMMIGRATION.minHappiness})`,
+      ok: state.characters.length === 0 || happiness >= IMMIGRATION.minHappiness,
+      text: state.characters.length === 0 ? 'Kasaba boş: yeni sakinler bekleniyor' : `Refah %${Math.round(happiness)} (en az %${IMMIGRATION.minHappiness})`,
     },
     { key: 'fame', ok: !fame.blocked, text: fame.text },
     // (30.4b) Salgın Söylentisi: "Kapıları kapat" kararı kapıları bir gün kapatır (göç ve tüccar yok)

@@ -1,4 +1,4 @@
-// Aşama 36.1 testi: denetimin kalan düzeltmeleri (ECO-06, ECO-05; Bölüm 2 ve 3 eklenecek).
+// Aşama 36.1 testi: denetimin kalan düzeltmeleri (Bölüm 1: ECO-06, ECO-05; Bölüm 2: NPC-03, PROG-01, NPC-02).
 // Kullanım: node tools/sim/tests/36.1-fixes.mjs [--verbose]   ya da   node tools/sim/gate.mjs --quick --only 36.1
 import { openGame, createChecks, STEPS_PER_HOUR } from '../lib.mjs';
 
@@ -130,6 +130,200 @@ const allErrors = [];
       'ECO-05: her ithalat paketinin altın fiyatı içeriğinin liman değerine eşit ya da üstünde',
       parity.length > 0 && parity.every((p) => p.price >= p.val),
       parity.map((p) => `${p.k}:${p.price}≥${p.val}`).join(' ')
+    );
+
+    return out;
+  }, STEPS_PER_HOUR);
+  results.push(...out);
+  allErrors.push(...errors);
+  await browser.close();
+}
+
+// ===========================================================================
+// BÖLÜM 2 — Sakin ve kasaba mantığı (NPC-03 aç uyku, PROG-01 boş kasaba, NPC-02 proje iptali)
+// ===========================================================================
+{
+  // --- NPC-03: aç uyku döngüsü yok; yiyecek gelince uyanıp yer ---
+  const { browser, page, errors } = await openGame({ seed: 11 });
+  const out = await page.evaluate(async (S) => {
+    const { sim, game } = window;
+    const s = game.state;
+    const sc = game.scenes.current;
+    const w = sc.world;
+    const out = [];
+    const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail: String(detail) });
+
+    // Böğürtlen çalılarını kaldır, bütün yiyecekleri sıfırla, gece uyku saatine al
+    for (const b of [...w.buildings]) if (b.type === 'berryBush') sc.construction.demolish(b, { quiet: true });
+    for (const k of Object.keys(s.resources)) if (k !== 'gold' && k !== 'wood' && k !== 'stone') s.resources[k] = 0;
+    s.pantry.credit = 0;
+    for (const b of w.buildings) if (b.meals > 0) b.meals = 0;
+    while (s.time.hour !== 23) sim.step(S);
+    // Sakinler uyurken açlıkları 0'a çekilir
+    for (const c of w.characters) {
+      c.needs.hunger = 0;
+      c.needs.energy = 30;
+    }
+    // 1 oyun saati boyunca uyanma olaylarını sakin başına say
+    const wokeBy = new Map();
+    const offWoke = game.events.on('character:woke', ({ character }) => {
+      if (character) wokeBy.set(character.id, (wokeBy.get(character.id) ?? 0) + 1);
+    });
+    sim.step(S);
+    offWoke();
+    const maxWoke = wokeBy.size ? Math.max(...wokeBy.values()) : 0;
+    const sleepingNow = w.characters.filter((c) => c.task?.activity === 'sleep' && c.task?.phase === 'perform').length;
+    check(
+      'NPC-03: aç uyku senaryosunda bir oyun saatinde sakin başına character:woke en çok 1 (döngü yok)',
+      maxWoke <= 1 && sleepingNow > 0,
+      `en çok uyanma=${maxWoke}, uyuyan=${sleepingNow}/${w.characters.length}`
+    );
+
+    // Şimdi yiyecek ekle: aç uyuyan sakin uyanıp yemek yemeli
+    const sleepers = w.characters.filter((c) => c.task?.activity === 'sleep' && c.needs.hunger < 10);
+    s.resources.food = 60;
+    let ate = 0;
+    const offMeal = game.events.on('meal:eaten', () => ate++);
+    sim.step(S * 2);
+    offMeal();
+    const fedSleeper = sleepers.some((c) => c.needs.hunger > 30);
+    check(
+      'NPC-03: yiyecek eklenince aç uyuyan sakin uyanıp yemek yer',
+      sleepers.length > 0 && (ate > 0 || fedSleeper),
+      `uyuyan=${sleepers.length}, öğün=${ate}, maxTokluk=${Math.round(Math.max(0, ...sleepers.map((c) => c.needs.hunger)))}`
+    );
+
+    return out;
+  }, STEPS_PER_HOUR);
+  results.push(...out);
+  allErrors.push(...errors);
+  await browser.close();
+}
+
+{
+  // --- PROG-01: boş kasabaya göçmen gelir ---
+  const { browser, page, errors } = await openGame({ seed: 7 });
+  const out = await page.evaluate(async (S) => {
+    const { sim, game } = window;
+    const s = game.state;
+    const sc = game.scenes.current;
+    const out = [];
+    const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail: String(detail) });
+    const { townHappiness, immigrationStatus } = await import('/src/systems/TownStatus.js');
+
+    sim.give({ food: 80, wood: 80, stone: 80 });
+    sim.step(S);
+    // Tüm sakinleri doğal yolla çıkar (evler ve yiyecek kalır, şöhret / güven sağlam)
+    for (const c of [...s.characters]) sc.lifecycle.die(c, { cause: 'age' });
+    s.trust.value = 70;
+    const happy0 = townHappiness(s);
+    const imm0 = immigrationStatus(s);
+    const happyCheck = imm0.checks.find((x) => x.key === 'happiness');
+    check(
+      'PROG-01: boş kasabada townHappiness 0 kalır ama immigrationStatus mutluluk koşulunu sağlanmış sayar',
+      s.characters.length === 0 && happy0 === 0 && Boolean(happyCheck?.ok) && imm0.ok,
+      `pop=${s.characters.length} happy=${happy0} imm.ok=${imm0.ok} checks=${imm0.checks.map((x) => `${x.key}:${x.ok}`).join(',')}`
+    );
+
+    // Birkaç gün simüle et: mevcut göç akışıyla göçmen gelmeli
+    let arrivedDay = null;
+    for (let d = 0; d < 5 && s.characters.length === 0; d++) {
+      sim.step(S * 24);
+      if (s.characters.length > 0) arrivedDay = s.time.day;
+    }
+    check(
+      'PROG-01: boş, yatağı ve yiyeceği olan kasabaya birkaç gün içinde göçmen gelir',
+      s.characters.length > 0,
+      `pop=${s.characters.length} gün=${arrivedDay ?? s.time.day}`
+    );
+
+    return out;
+  }, STEPS_PER_HOUR);
+  results.push(...out);
+  allErrors.push(...errors);
+  await browser.close();
+}
+
+{
+  // --- NPC-02: proje iptalinde ve yıkımda ödenen bedelin iadesi + eski kayıt uyumluluğu ---
+  const { browser, page, errors } = await openGame({ seed: 7 });
+  const out = await page.evaluate(async (S) => {
+    const { sim, game } = window;
+    const s = game.state;
+    const sc = game.scenes.current;
+    const out = [];
+    const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail: String(detail) });
+    const { BUILDINGS } = await import('/src/data/buildings.js');
+    const { DEMOLISH_REFUND } = await import('/src/systems/ConstructionSystem.js');
+
+    // Depo kapasitesi iadeyi kırpmasın diye Kiler ekle
+    sim.give({ wood: 80, stone: 80, food: 80 });
+    sim.place('storage', { instant: true });
+    sim.give({ wood: 100, stone: 100 });
+    const hut = sim.place('lumberHut', { instant: true });
+    const upCost = BUILDINGS.lumberHut.upgrade.cost;
+
+    // 1) Yükseltme başlat → kaydet / yükle → hasar ver → iptal (progress > 0: DEMOLISH_REFUND oranı)
+    const beforeStart = { wood: s.resources.wood, stone: s.resources.stone };
+    const started = sc.construction.startProject(hut);
+    const hasPaid = hut.project?.paid?.wood === upCost.wood && hut.project?.paid?.stone === upCost.stone;
+    // Kayıt -> yükleme paid alanını korur
+    game.events.emit('ui:save');
+    game.events.emit('ui:load');
+    const sc2 = game.scenes.current;
+    const s2 = game.state;
+    const hut2 = s2.buildings.find((b) => b.id === hut.id);
+    const paidKept = hut2?.project?.paid?.wood === upCost.wood && hut2?.project?.paid?.stone === upCost.stone;
+    // İlerleme > 0 ve yangın hasarı ekle: eskiden onarım bedeli iade ediliyordu
+    hut2.project.progress = 10;
+    hut2.isDamaged = true;
+    hut2.damageKind = 'fire';
+    const beforeCancel = { wood: s2.resources.wood, stone: s2.resources.stone };
+    const cancelled = sc2.construction.cancelProject(hut2);
+    const refunded = { wood: s2.resources.wood - beforeCancel.wood, stone: s2.resources.stone - beforeCancel.stone };
+    const expWood = Math.floor(upCost.wood * DEMOLISH_REFUND);
+    const expStone = Math.floor(upCost.stone * DEMOLISH_REFUND);
+    check(
+      'NPC-02: yükseltme başlat → kaydet/yükle → hasar ver → iptal → ödenen yükseltme bedelinin iade oranı geri gelir',
+      started.ok && hasPaid && paidKept && cancelled.ok && hut2.project === null && refunded.wood === expWood && refunded.stone === expStone,
+      `started=${started.ok} paid=${hasPaid}/${paidKept} refunded=${JSON.stringify(refunded)} beklenen=${expWood}/${expStone} (öncesi ${beforeStart.wood}/${beforeStart.stone})`
+    );
+
+    // 2) Yıkım önizlemesi ve iadesi aktif yükseltme projesinde paid'i kullanır
+    hut2.isDamaged = false;
+    sc2.construction.startProject(hut2);
+    hut2.project.paid = { wood: 30, stone: 24 }; // özel ödenen tutar: yıkım bunu kullanmalı
+    const preview = sc2.construction.demolishRefund(hut2);
+    const baseWood = Math.floor((BUILDINGS.lumberHut.cost.wood ?? 0) * DEMOLISH_REFUND);
+    const baseStone = Math.floor((BUILDINGS.lumberHut.cost.stone ?? 0) * DEMOLISH_REFUND);
+    const expectedDemolishWood = baseWood + Math.floor(30 * DEMOLISH_REFUND);
+    const expectedDemolishStone = baseStone + Math.floor(24 * DEMOLISH_REFUND);
+    const resPreDem = { wood: s2.resources.wood, stone: s2.resources.stone };
+    sc2.construction.demolish(hut2, { quiet: true });
+    const gotDem = { wood: s2.resources.wood - resPreDem.wood, stone: s2.resources.stone - resPreDem.stone };
+    check(
+      'NPC-02: yıkım önizlemesi ve yıkım iadesi yükseltme payında project.paid kullanır',
+      preview.wood === expectedDemolishWood && preview.stone === expectedDemolishStone && gotDem.wood === expectedDemolishWood && gotDem.stone === expectedDemolishStone,
+      `preview=${JSON.stringify(preview)} got=${JSON.stringify(gotDem)} beklenen=${expectedDemolishWood}/${expectedDemolishStone}`
+    );
+
+    // 3) Eski kayıt uyumluluğu: paid alanı olmayan proje (normal ve projectFor === null iken) hatasız iptal edilir
+    const hut3 = sim.place('lumberHut', { instant: true });
+    hut3.project = { kind: 'upgrade', progress: 0, work: 60 }; // eski kayıt: paid yok
+    const preLegacy = { wood: s2.resources.wood, stone: s2.resources.stone };
+    let legacyErr = null;
+    try { sc2.construction.cancelProject(hut3); } catch (e) { legacyErr = String(e); }
+    const legacyRef = { wood: s2.resources.wood - preLegacy.wood, stone: s2.resources.stone - preLegacy.stone };
+    // projectFor === null durumu: zaten Seviye 2 yapıda paid'siz kalmış proje
+    hut3.level = 2;
+    hut3.project = { kind: 'upgrade', progress: 5, work: 60 };
+    let nullSpecErr = null;
+    const preNull = { wood: s2.resources.wood, stone: s2.resources.stone };
+    try { sc2.construction.cancelProject(hut3); } catch (e) { nullSpecErr = String(e); }
+    check(
+      'NPC-02 compat: paid olmayan eski proje ve projectFor null iken iptal hatasız çalışır',
+      !legacyErr && legacyRef.wood === upCost.wood && legacyRef.stone === upCost.stone && !nullSpecErr && hut3.project === null && s2.resources.wood === preNull.wood,
+      `legacyErr=${legacyErr} legacyRef=${JSON.stringify(legacyRef)} nullSpecErr=${nullSpecErr}`
     );
 
     return out;

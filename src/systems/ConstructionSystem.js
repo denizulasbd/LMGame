@@ -34,7 +34,7 @@ import { clearingInfo, clearingNote } from './Clearing.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { moveCost, moveBlock } from './Moving.js';
 
-const DEMOLISH_REFUND = 0.5;
+export const DEMOLISH_REFUND = 0.5;
 const LOCKED_REASON = PARCEL_TEXT.locked; // (34.1) kilitli parsel
 
 export class ConstructionSystem {
@@ -512,7 +512,8 @@ export class ConstructionSystem {
       }
     };
     add(def.cost, building.underConstruction && building.buildProgress === 0 ? 1 : DEMOLISH_REFUND);
-    if (def.upgrade && (building.upgraded || building.project?.kind === 'upgrade')) add(def.upgrade.cost, DEMOLISH_REFUND);
+    if (building.project?.kind === 'upgrade') add(building.project.paid ?? def.upgrade?.cost, DEMOLISH_REFUND);
+    else if (def.upgrade && building.upgraded) add(def.upgrade.cost, DEMOLISH_REFUND);
     return out;
   }
 
@@ -629,7 +630,12 @@ export class ConstructionSystem {
     // (16. aşama) Asma / meşale sökülünce fide / meşale sandığa geri döner
     if (def.item) this.world.state.exploration.items[def.item] = (this.world.state.exploration.items[def.item] ?? 0) + 1;
     // Yükseltilmiş ya da yükseltilmekte olan yapıda yükseltme maliyetinin de yarısı geri gelir
-    if (def.upgrade && (building.upgraded || building.project?.kind === 'upgrade')) this.economy.refund(def.upgrade.cost, DEMOLISH_REFUND);
+    if (building.project?.kind === 'upgrade') {
+      const upgradeCost = building.project.paid ?? def.upgrade?.cost;
+      if (upgradeCost) this.economy.refund(upgradeCost, DEMOLISH_REFUND);
+    } else if (def.upgrade && building.upgraded) {
+      this.economy.refund(def.upgrade.cost, DEMOLISH_REFUND);
+    }
     this.events.emit('building:removed', building);
     if (!quiet) {
       this.events.emit('toast', {
@@ -720,7 +726,7 @@ export class ConstructionSystem {
     const { kind, spec } = check;
     this.economy.spend(spec.cost);
     const before = building.name;
-    building.project = { kind, progress: 0, work: spec.buildWork };
+    building.project = { kind, progress: 0, work: spec.buildWork, paid: { ...spec.cost } }; // (36.1, NPC-02) ödenen bedel saklanır (isteğe bağlı alan)
     this.world.invalidateSpots(building);
     this.jobs.createProjectJob(building);
     this.events.emit('building:projectStarted', { building, kind });
@@ -740,13 +746,18 @@ export class ConstructionSystem {
   /** Sürmekte olan yükseltmeyi / onarımı iptal eder (hiç çalışılmadıysa tamamı, yoksa yarısı iade). */
   cancelProject(building) {
     if (!building?.project) return { ok: false, reason: 'Sürmekte olan bir iş yok' };
-    const spec = this.projectFor(building).spec;
+    // (36.1, NPC-02) Ödenen bedel varsa onu iade et; eski kayıtta (paid yok) canlı hesapla; projectFor null ise iadesiz güvenle iptal et
+    const cost = building.project.paid ?? this.projectFor(building)?.spec?.cost ?? null;
     const ratio = building.project.progress === 0 ? 1 : DEMOLISH_REFUND;
     for (const job of [...this.jobs.jobs]) if (job.buildingId === building.id && job.project) this.jobs.cancel(job);
     building.project = null;
     this.world.invalidateSpots(building);
-    this.economy.refund(spec.cost, ratio);
-    this.events.emit('toast', { text: `İptal edildi: ${building.name} (%${Math.round(ratio * 100)} iade)`, tone: 'info', icon: 'demolish' });
+    if (cost) this.economy.refund(cost, ratio);
+    this.events.emit('toast', {
+      text: cost ? `İptal edildi: ${building.name} (%${Math.round(ratio * 100)} iade)` : `İptal edildi: ${building.name}`,
+      tone: 'info',
+      icon: 'demolish',
+    });
     return { ok: true };
   }
 
