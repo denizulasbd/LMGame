@@ -7,3 +7,4 @@ loyalty_max     xp=3084.5 res=401 gold=26 coins=139 fun=87 en=96 trust=100 quarr
 satis_0         xp=3311.2 res=401 gold=26 coins=138 fun=88 en=94 trust=100 quarrel=1 recon=0 left=0 ev=40 err=0
 satis_100       xp=3226.7 res=401 gold=26 coins=135 fun=92 en=99 trust=100 quarrel=1 recon=0 left=0 ev=45 err=0
 chem_neg        xp=3262.1 res=399 gold=25 coins=138 fun=88 en=91 trust=100 quarrel=3 recon=0 left=0 ev=39 err=2
+chem_pos        xp=3249.3 res=401 gold=26 coins=135 fun=89 en=97 trust=95 quarrel=0 recon=0 left=0 ev=37 err=2

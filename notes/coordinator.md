@@ -74,3 +74,9 @@
   PERF-01 confirmed in code: `Brain.planBerries` (Brain.js:924-948) runs `world.findPath` once per berry bush, per decision ✔
   (scales bushes × hungry residents). Profile numbers taken from agent (headless, relative). PERF-02 raised in synthesis as a
   root-cause amplifier together with PERF-03 (errors swallowed with one console line).
+- **S3-social** (report received; agent may still finish extra influence scenarios): coordinator verified SOC-03 —
+  `DilemmaSystem.js:427` writes `st.trust.value = clamp(...)` directly, bypassing `TrustSystem.adjust` (TrustSystem.js:91-97) so
+  `trust.min` and `trust:changed` (feeds discontent/story listeners) are skipped ✔. SOC-01 verified: `MOOD_RULES.proudTraits`
+  (moodlets.js:84) and `grieveVenues` (:123) have zero readers outside data ✔. Important NEGATIVE result accepted: the social layer
+  is real, not cosmetic (runtime: forced bad moods → skill XP −73 %, resources −78 % over 4 days, soc-influence.mjs, seed 7).
+  Caveat logged: growth test only at population 6.
