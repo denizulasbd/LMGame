@@ -186,11 +186,9 @@ Tables of costs, production, prices and payback: `audit/out/eco/tables.md` (S1);
 
 **Progression (autopilot 30 days, 3 seeds)**
 
-| Seed | Tier 4 | Pop day 30 | Welfare | Deaths | Lowest food/person |
+| Seeds | Tier reached | Pop day 30 | Welfare | Deaths | Lowest food observed |
 |---|---|---|---|---|---|
-| 42 | yes | 42-45 | 88-92 | 0-2 (old age) | 10 food / 8 people (G3) |
-| 7 | yes | 42-45 | 88-92 | 0-2 | early dip |
-| 101 | yes | 42-45 | 88-92 | 0-2 | 7 food / 33 residents (G17), recovered G20 |
+| 42, 7, 101 (ranges across the three; per-seed day tables in `notes/agents/h3-runner.md`) | 4 in all | 42-45 | 88-92 | 0-2, old age only | seed 42 G3: 10 food / 8 people; seed 101 G17: 7 food / 33 residents (recovered G20) |
 
 Rich scripted town: tiers 2/3/4 on days 3/8/11 (`audit/prog-reach.mjs`). Without any building upgrade a town stays tier 1
 (pop 25, 63 buildings, welfare 90+) — the `upgraded` requirement needs a deliberate player action (design, worth signposting).
