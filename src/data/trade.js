@@ -98,7 +98,7 @@ export const MERCHANT = {
 // İhracat (12. aşama): Büyük Ticaret Limanı'na nehirden ticaret teknesi gelir. Mantık src/systems/HarborSystem.js'te.
 //   values       : bir birimin altın değeri (Kasaba Hazinesi)
 //   thresholds   : limanın "fazlalık ihracatı" seçenekleri: bu sınırın üstündeki stok tekneyle gider (null = kapalı)
-//   crate        : "İhracat Sandığı Hazırla": her kaynaktan minStock'un üstünde kalanından en çok perResource birim
+//   crate        : "İhracat Sandığı Hazırla": her kaynaktan keep[mal] (yoksa minStock) stokta kalacak şekilde en çok perResource birim
 //   intervalHours: iki tekne arası (oyun saati); tekneler 06:00-20:00 arası gelir
 //   dockHours    : teknenin rıhtımda yükleme süresi; capacity: bir teknenin taşıyabileceği en çok birim
 //   speed        : teknenin nehirde süzülme hızı (dünya pikseli / oyun-hızlı saniye)
@@ -109,7 +109,12 @@ export const EXPORT = {
   values: { wood: 1, stone: 1, food: 1, wool: 3, iron: 4, bread: 3, cloth: 6, sherbet: 7, egg: 2, goatMilk: 2, milk: 2, cowCheese: 9, goatCheese: 11, barley: 1, vegetables: 2, fruit: 2, grapes: 2, wine: 14, agedWine: 32, meat: 2, pastirma: 9 }, // (24.3) kumaş, şerbet; (35.2) yumurta, keçi sütü; (35.3) inek sütü, peynirler; (35.4) arpa, sebze; (35.5) meyve, üzüm; (35.6) şarap, yıllanmış şarap; (35.7) et, pastırma; (36.0) pastırma 12 -> 9
   thresholds: [null, 250, 400, 550],
   defaultThreshold: 400,
-  crate: { perResource: 40, minStock: 100 },
+  // (36.1, ECO-06) Değerli mallar 100 stoğa ulaşmadığı için sandıkta yalnız keep[mal] kadarı kasabada bırakılır; otomatik eşikler değişmez.
+  crate: {
+    perResource: 40,
+    minStock: 100,
+    keep: { cowCheese: 10, goatCheese: 10, wine: 10, agedWine: 10, pastirma: 10, cloth: 10, sherbet: 10 },
+  },
   intervalHours: 4,
   dockHours: 1.5,
   capacity: 864, // 14. aşama: 640'tan %35 artırıldı (yadigârlarla artan üretim)

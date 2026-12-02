@@ -60,12 +60,17 @@ export function exportExcess(state, threshold) {
   return out;
 }
 
-/** İhracat sandığına konacaklar: her kaynaktan stokta minStock kalacak şekilde en çok perResource birim. */
+/** (36.1) Bir mal için ihracat sandığı hazırlanırken kasabada bırakılacak en az stok. */
+export function crateKeepOf(resource) {
+  return EXPORT.crate.keep?.[resource] ?? EXPORT.crate.minStock;
+}
+
+/** İhracat sandığına konacaklar: her kaynaktan stokta bırakılacak miktarın üstünde kalanından en çok perResource birim. */
 export function cratePreview(state) {
-  const { perResource, minStock } = EXPORT.crate;
+  const { perResource } = EXPORT.crate;
   const out = {};
   for (const r of Object.keys(EXPORT.values)) {
-    const n = Math.min(perResource, (state.resources[r] ?? 0) - minStock);
+    const n = Math.min(perResource, (state.resources[r] ?? 0) - crateKeepOf(r));
     if (n > 0) out[r] = n;
   }
   return out;
@@ -153,17 +158,21 @@ export class HarborSystem {
     });
   }
 
-  /** İhracat sandığı: her kaynaktan stokta minStock'un üstünde kalanından en çok perResource birim ayrılır. */
+  /** İhracat sandığı: her kaynaktan stokta bırakılacak miktarın üstünde kalanından en çok perResource birim ayrılır. */
   prepareCrate(buildingId) {
     const b = this.world.getBuilding(buildingId);
     if (!b || b.type !== 'harbor') return null;
-    const { minStock } = EXPORT.crate;
+    const { minStock, keep } = EXPORT.crate;
     const taken = {};
     for (const [r, n] of Object.entries(cratePreview(this.state))) {
       if (this.economy.spend({ [r]: n })) taken[r] = n;
     }
     if (Object.keys(taken).length === 0) {
-      this.events.emit('toast', { text: `Sandığa koyacak fazla mal yok (her kaynaktan en az ${minStock} stokta kalır)`, tone: 'warn', icon: 'boat' });
+      const luxuryVals = Object.values(keep ?? {});
+      const note = luxuryVals.length
+        ? `temel mallardan en az ${minStock}, değerli mallardan ${Math.min(...luxuryVals)} stokta kalır`
+        : `her kaynaktan en az ${minStock} stokta kalır`;
+      this.events.emit('toast', { text: `Sandığa koyacak fazla mal yok (${note})`, tone: 'warn', icon: 'boat' });
       return null;
     }
     b.crate = { ...(b.crate ?? {}) };

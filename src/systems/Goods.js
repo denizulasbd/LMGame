@@ -192,13 +192,14 @@ export function goodsUses(key) {
 /** Fiyatlar ve takaslar. */
 export function goodsPrices(state, key) {
   const exportValue = EXPORT.values[key];
+  const crateKeep = EXPORT.crate.keep?.[key] ?? null;
   const contractDef = CONTRACTS[key];
   const multiplier = priceMultiplier(state, key);
   const offers = (side) => TRADE_OFFERS.filter((o) => o[side]?.[key] !== undefined && !o.buff);
   const imp = IMPORTS[key];
   return {
     harborBuilt: state.buildings.some((b) => b.type === 'harbor' && b.functional),
-    export: exportValue !== undefined ? { value: exportValue } : null,
+    export: exportValue !== undefined ? { value: exportValue, crateKeep } : null,
     contract: contractDef ? { qty: contractDef.qty, gold: contractDef.gold, buyer: contractDef.buyer, title: contractDef.title, multiplier, regional: Boolean(contractDef.regional), produced: (state.stats?.goods?.[key] ?? 0) > 0 } : null,
     merchantSell: offers('give').map((o) => ({ id: o.id, text: GOODS_TEXT.merchantSell(amountsText(o.give), amountsText(o.get ?? {}), tierNameOf(o.minTier)) })),
     merchantBuy: offers('get').map((o) => ({ id: o.id, text: GOODS_TEXT.merchantBuy(amountsText(o.give), amountsText(o.get), tierNameOf(o.minTier)) })),

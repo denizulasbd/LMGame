@@ -1141,7 +1141,11 @@ export class BuildingPanel {
         : `Şu an ${threshold}'ü aşan stok yok`;
     const preview = cratePreview(state);
     const costs = Object.entries(preview).map(([r, v]) => el('span', { className: 'build-cost' }, [el('img', { src: getIconDataURL(RESOURCES[r].icon), alt: RESOURCES[r].name }), String(v)]));
-    const crate = this.button('İhracat Sandığı Hazırla', Object.keys(preview).length ? `Her kaynaktan en çok ${EXPORT.crate.perResource} birim rıhtıma konur (stokta en az ${EXPORT.crate.minStock} kalır)` : `Sandığa koyacak fazla mal yok (her kaynaktan en az ${EXPORT.crate.minStock} stokta kalır)`, () =>
+    const keepVals = Object.values(EXPORT.crate.keep ?? {});
+    const keepRule = keepVals.length
+      ? `temel mallardan ${EXPORT.crate.minStock}, değerli mallardan ${Math.min(...keepVals)} birim kasabada kalır`
+      : `her kaynaktan en az ${EXPORT.crate.minStock} stokta kalır`;
+    const crate = this.button('İhracat Sandığı Hazırla', Object.keys(preview).length ? `Her kaynaktan en çok ${EXPORT.crate.perResource} birim rıhtıma konur (${keepRule})` : `Sandığa koyacak fazla mal yok (${keepRule})`, () =>
       this.events.emit('ui:prepareCrate', { buildingId: building.id })
     );
     crate.classList.add('upgrade-button');
@@ -1153,6 +1157,7 @@ export class BuildingPanel {
       el('div', { className: 'craft-modes' }, chips),
       el('div', { className: 'upgrade-text', text: excessText }),
       el('div', { className: 'upgrade-row' }, [el('span', { className: 'build-costs' }, costs.length ? costs : [el('span', { className: 'person-empty', text: 'Sandık için fazla mal yok' })]), crate]),
+      el('div', { className: 'upgrade-text', text: `İhracat sandığıyla en çok ${EXPORT.crate.perResource} birim gider (${keepRule}).` }),
     ];
     if (building.crate) children.push(el('div', { className: 'upgrade-text is-active', text: `Rıhtımda bekleyen sandık: ${cargoText(building.crate)} (≈${cargoValue(building.crate, relicExportValue(state))} altın)` }));
     children.push(el('div', { className: 'upgrade-text is-active', text: boatStatus(state) }));
