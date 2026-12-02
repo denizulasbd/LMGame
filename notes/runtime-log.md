@@ -83,3 +83,15 @@ console errors/warnings: 0 []
 ## 3. Subagent runs
 Each subagent records its own commands and raw outputs in `notes/agents/<name>.md`; H3-runner ran compat --all, autopilot
 3 seeds × 30 days and audit.mjs (see `notes/agents/h3-runner.md`, logs `audit/out/run/`). Summary added below after they finish.
+
+### H3-runner long runs (raw logs `audit/out/run/`, details `notes/agents/h3-runner.md`)
+| Command (LMGAME_URL=:8090) | Result | Time |
+|---|---|---|
+| `node tools/sim/cycles.mjs` | PASS, 2 allowed cycle sets, 0 unexpected | 0.4 s |
+| `node tools/sim/compat.mjs --all` | PASS 2042/2042 | 4 min 19 s |
+| `node tools/sim/autopilot.mjs 42 30` | PASS, monitor: stuck 0, broken refs 0, overfull homes 0, idle workplaces 0; no page errors | 6 min 57 s |
+| `node tools/sim/autopilot.mjs 7 30` | PASS, no page errors | 2 min 35 s |
+| `node tools/sim/autopilot.mjs 101 30` | PASS, no page errors | 2 min 30 s |
+| `node tools/sim/audit.mjs` | PASS 169/169 | 1 min 10 s |
+End states (30 days, 3 seeds): town tier 4, welfare 88-92, population 42-45, 0-2 old-age deaths, no starvation deaths.
+Early food dips: seed 42 G3 10 food / 8 people; seed 101 G17 7 food / 33 residents, recovered by G20 (H3-01, Low).

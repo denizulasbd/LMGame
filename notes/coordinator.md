@@ -109,3 +109,5 @@
   Severity kept High because of the project's #1 risk (save loss), but trigger is HYPOTHETICAL today (injected cell); realistic
   trigger = a future map/parcel geometry change. Not Critical: no current save is known to hit it. SAV-02/03 accepted (Medium).
   SAV-06 (1x/2x/4x differ ~5 %) left as Strong suspicion (RNG consumption per step count differs; determinism not required by CLAUDE.md).
+- **H3-runner** (done): raw logs spot-checked (`audit/out/run/`). Accepted: long-run tooling all green. H3-01 food dips consistent with
+  ECO-02 (eaten counter under-count) / ECO-03 (inn meal cheap) only partially — dips are early-game before inns; kept Low.
