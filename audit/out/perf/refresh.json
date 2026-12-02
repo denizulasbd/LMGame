@@ -1,0 +1,18 @@
+{
+ "core": {
+  "openTiles": 6400,
+  "msPerCall": 3.41
+ },
+ "allParcels": {
+  "openTiles": 26896,
+  "msPerCall": 4.17
+ },
+ "perGameDay": {
+  "calls": 20,
+  "totalMs": 105,
+  "callers": {
+   "at JobSystem.complete systems/JobSystem.js:227:18)": 19,
+   "at ForestSystem.sprout systems/ForestSystem.js:50:33)": 1
+  }
+ }
+}

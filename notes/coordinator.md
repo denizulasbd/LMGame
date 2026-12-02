@@ -63,3 +63,8 @@
 - **Reproduction:** `node tools/sim/gate.mjs --quick`.
 - **Impact:** maintainability — the user and AI assistants read this summary to decide if a stage is green; a red autopilot would look green on screen.
 - **Related:** test infrastructure · **Source:** coordinator · **Fix:** reserve the last line for the verdict and print failures before passing jobs (or collapse passing tests into one count line).
+- **H2-deadcode** (done): verified `ui:toggleSettings` listener (SettingsPanel.js:141) has no emitter in src ✔ (DC-01 Low; only tests/audit emit it).
+  Checked the two "telemetry-only" events flagged for review: `crisis:difficultyChanged` has no listener but the setting itself is REAL —
+  `Crisis.js:31-37 difficultyOf(state).rate` reads `state.crisis.difficulty`; the event is just an unused hook. `renown:drift` likewise
+  (RenownSystem.js:66 emits after changing state). No orphan systems: all 98 constructed fields are updated, listen, or are injected services.
+  Accepted; all H2 items Low (maintainability).

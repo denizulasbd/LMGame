@@ -1,0 +1,68 @@
+{
+ "layersMsPerFrame": [
+  [
+   "gece ve ışıklar",
+   10.88
+  ],
+  [
+   "zemin",
+   9.84
+  ],
+  [
+   "derinlik kuyruğu",
+   2.39
+  ],
+  [
+   "canlılar",
+   1.06
+  ],
+  [
+   "balonlar",
+   0.77
+  ],
+  [
+   "yapılar",
+   0.61
+  ],
+  [
+   "yapı efektleri",
+   0.39
+  ],
+  [
+   "yapı üst katmanı",
+   0.23
+  ]
+ ],
+ "uiComponents": [
+  [
+   "ResidentList",
+   1.08
+  ],
+  [
+   "Hud",
+   0.535
+  ],
+  [
+   "BuildingPanel",
+   0.03
+  ],
+  [
+   "BuildMenu",
+   0.015
+  ],
+  [
+   "MapTooltip",
+   0.015
+  ],
+  [
+   "StoryFeed",
+   0.015
+  ]
+ ],
+ "domMutationsPer60UiRenders_idle": 180,
+ "uiRenderMsWithBuildingPanel": 0.42,
+ "domMutationsPer60UiRenders_buildingOpen": 181,
+ "uiRenderMsWithCharPanel": 0.08,
+ "domMutationsPer60UiRenders_charOpen": 205,
+ "domNodes": 2098
+}

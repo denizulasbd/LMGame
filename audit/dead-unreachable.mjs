@@ -34,8 +34,8 @@ for (const d of defs) {
   for (const [g, t] of all) { const c = (t.match(re) ?? []).length; total += c; if (g !== d.f) ext += c; }
   const own = (all.get(d.f).match(re) ?? []).length;
   if (ext === 0 && own <= 1) out3.push(`${relative(ROOT, d.f)}#${d.name} (refs: ${own} incl. definition, 0 elsewhere)`);
-  else if (ext === 0 && own > 1) out3.push(`${relative(ROOT, d.f)}#${d.name} (only self-referenced: ${own - 1} internal refs, 0 external)`);
+  
 }
-const md = `# Unreachable / self-only code (H2)\n\n## (1) Literal dead branches (${out1.length})\n${out1.map((x) => '- ' + x).join('\n')}\n\n## (2) Statements after return/throw/break/continue in same block (${out2.length})\n${out2.map((x) => '- ' + x).join('\n')}\n\n## (3) Module-level function/const with no reference outside its own file (${out3.length}; note: exported ones may be consumed by tools via dynamic import)\n${out3.map((x) => '- ' + x).join('\n')}\n`;
+const md = `# Unreachable / self-only code (H2)\n\n## (1) Literal dead branches (${out1.length})\n${out1.map((x) => '- ' + x).join('\n')}\n\n## (2) Statements after return/throw/break/continue in same block (${out2.length})\n${out2.map((x) => '- ' + x).join('\n')}\n\n## (3) Module-level function/const never referenced anywhere (definition only) (${out3.length}; note: exported ones may be consumed by tools via dynamic import)\n${out3.map((x) => '- ' + x).join('\n')}\n`;
 writeFileSync(join(OUT, 'unreachable.md'), md);
 console.log(md);
