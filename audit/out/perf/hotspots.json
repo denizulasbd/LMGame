@@ -1,0 +1,31 @@
+{
+ "residents": 120,
+ "gameHours": 4,
+ "steps": 900,
+ "p50": 1.6,
+ "p95": 23.2,
+ "p99": 47.9,
+ "max": 125.3,
+ "stats": {
+  "brain.decide": {
+   "calls": 484,
+   "ms": 2063.7,
+   "max": 102.5
+  },
+  "world.findPath": {
+   "calls": 2033,
+   "ms": 1780.7,
+   "max": 45.6
+  },
+  "world.isReachable": {
+   "calls": 243247,
+   "ms": 93.8,
+   "max": 32.9
+  },
+  "JSON.stringify": {
+   "calls": 0,
+   "ms": 0,
+   "max": 0
+  }
+ }
+}

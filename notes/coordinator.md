@@ -44,7 +44,9 @@
   silently swallowed errors; S6/S4 to check reportLoopError behavior (logs once?).
 
 ## Verification status of subagent results
-(filled in during step 4)
+- **H1-inventory** (done): spot-verified by coordinator — JournalSystem.js:53/56 and data/resources.js:52/60 contain stale "ileride" (later) texts for flax/hops ✔;
+  non-visual Math.random in systems limited to HeatingSystem.js:156 (shiver bubble) and EventSystem.js:295-296 (merchant bubble) — cosmetic ✔.
+  Conclusion accepted: no stub/no-op in gameplay paths; 0 TODO/FIXME. H1-01..03 Low.
 
 ## Cross-cutting findings and contradictions
 (filled in during step 6)

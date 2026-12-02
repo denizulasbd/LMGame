@@ -412,7 +412,7 @@ Tool: `audit/inv-stubs.mjs` (3,370 function/method bodies scanned, regex + brace
 | `src/entities/Entity.js:12` | `update(_dt,_game) {}` | Legit base hook. Entities without per-frame logic inherit it. |
 | `src/entities/Entity.js:13` | `render(_renderer) {}` | Legit base hook (draw is optional). |
 | `src/scenes/Scene.js:8` | `enter(_params) {}` | Legit base hook; `TownScene` overrides it. Scene.js doc says "subclasses override". |
-| `src/scenes/Scene.js:11` | `exit() {}` | Legit base hook; `TownScene.exit()` (`TownScene.js:~593`) overrides it and does real teardown. |
+| `src/scenes/Scene.js:11` | `exit() {}` | Legit base hook; `TownScene.exit()` (`TownScene.js:592`) overrides it and does real teardown. |
 | `src/scenes/Scene.js:13` | `update(_dt) {}` | Legit base hook. |
 | `src/scenes/Scene.js:15` | `render(_renderer,_alpha) {}` | Legit base hook. |
 | `src/rendering/ExpressionLayer.js:234` | `destroy() {}` (comment only) | Legit no-op. It has no subscriptions: the comment says the `ui:toggleEmotions` listener lives in `TownScene.js:524` and is removed by TownScene's `unsubscribers`. |
@@ -470,7 +470,7 @@ Tool: `audit/inv-magic.mjs`. Literals other than 0, 1, 2, -1, 0.5, 100 in `src/s
 | `src/systems/FieldSystem.js` | 10 | `:232` `speed / (p.matureDays * 24)`; `:233` `1 - 1e-9`; `:252` `regrowDays * 24` |
 
 - Time-unit literals (`60`, `24`, `1440`, `1000`, `3600` in systems+ai): 60 x107, 1440 x56, 24 x18, 1000 x7. These are conversion constants (minutes/hour/day); a strict "no magic numbers" check would drop them, which lowers the count materially. The ones that matter are gameplay values (`Brain.js:166` hunger 15, `CourtSystem` day counts, `CrisisSystem` hour offsets, `NatureSystem`/`SocialSystem` tile size `16`) that are not in `src/data/`.
-- Named-const-declaration literals (excluded above): 71 total, mostly already in systems (`AudioSystem.js` 4, `LifeStory.js` 4).
+- Named-const-declaration literals (excluded above): 33 total (script sum of the magic.tsv column), spread over systems files (`AudioSystem.js` 4, `LifeStory.js` 4, `LandscapeSystem.js` 2).
 
 ## 7. UI strings in systems (task 6)
 Tool: `audit/inv-ui-strings.mjs`. Heuristic: string literal containing a Turkish-only letter (ğüşıöçİ) or 2+ common Turkish function words. Heuristic can include non-UI text (ids, labels, Turkish number words). Raw: `audit/out/inv/ui-strings.tsv`.
@@ -529,7 +529,7 @@ Tool: `audit/inv-ui-strings.mjs`. Heuristic: string literal containing a Turkish
 - **Markers:** no TODO/FIXME/XXX/HACK in `src/` (evidence: section 3).
 - **Stubs:** 3,370 bodies scanned; the 11 empty ones are legit base hooks or documented no-ops (section 4). No return-literal or console-only stubs.
 - **Randomness:** all 35 `Math.random` calls are visual, audio, UI, or new-game seed; none decides gameplay (section 5). Seeded `Random` is used in 12 files (53 instances).
-- **Exports/imports/size:** no file is empty or dead by count; all 347 files have line/export/import numbers in `audit/out/inv/inventory.tsv`. Largest: `src/ai/Brain.js` 1592 lines, `src/art/ui/index.js` 1799 lines, `src/data/buildings.js` 1658 lines.
+- **Exports/imports/size:** no empty file; the only file with 0 exports is `src/main.js` (entry point, expected); all 347 files have line/export/import numbers in `audit/out/inv/inventory.tsv`. Largest: `src/ai/Brain.js` 1592 lines, `src/art/ui/index.js` 1799 lines, `src/data/buildings.js` 1658 lines.
 - **Death-check of destroy:** `destroy()` is called only from `TownScene.exit()` (`TownScene.js:597`); the empty `destroy()` hooks (HerdSystem, NatureSystem, ExpressionLayer) have no subscriptions to clean up.
 
 ## 10. Not covered / could not verify
