@@ -49,3 +49,13 @@ FAIL boot:bozuk-harita-oyun-açılıyor - scene=false anahtarlar {"lmgame.ui.bui
     '    at Character.fromJSON (http://loc'
 ]
 OK   boot:null-sakin - scene=true anahtarlar ["lmgame.ui.buildTab","lmgame.save.broken.session.1796178169466"]
+
+[gelecek sürüm] {"day":1,"pop":6,"scene":true,"keys":{"lmgame.ui.buildTab":9,"lmgame.save.broken.session.1796178171917":243446},"seed":688689631} hata: [
+  '[warning] session kaydı okunamadı: Error: desteklenmeyen kayıt sürümü 999\n' +
+    '    at parseRaw (http://localhost:8090/src/state/SaveManager.js:126:25)\n' +
+    '    at Object.'
+]
+OK   boot:gelecek-sürüm-yedeklendi - ["lmgame.ui.buildTab","lmgame.save.broken.session.1796178171917"]
+
+[kaynak değerleri bozuk] {"day":28,"pop":19,"scene":true,"keys":{"lmgame.ui.buildTab":9,"lmgame.session.v2":243445},"seed":21} hata: []
+OK   boot:bozuk-kaynak-düzeltiliyor - {"lmgame.ui.buildTab":9,"lmgame.session.v2":243445}
