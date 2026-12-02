@@ -12,6 +12,8 @@ import { BUILDINGS } from '../data/buildings.js';
 import { HAPPINESS_WEIGHTS, HAPPINESS_LEVELS, IMMIGRATION, TOWN_BUFFS, TOWN_TIERS, TITLE_WORDS, CIVIC_PROJECTS } from '../data/town.js';
 import { EXPEDITION } from '../data/dilemmas.js';
 import { RESOURCES } from '../data/resources.js';
+import { CONTRACTS } from '../data/tradePost.js'; // (35.8) yöresel ihracat ölçütü
+import { EXPORT } from '../data/trade.js';
 import { foodKeys, dietVariety } from './Diet.js'; // (35.1) gıda sayılan mallar her çağrıda (çalışma anında eklenen gıda da)
 import { masterworkHappiness } from './Masterworks.js';
 import { clothWelfare } from './Refinery.js';
@@ -209,7 +211,20 @@ export function isTownBuilding(building) {
   return Boolean(def.buildable) && def.category !== 'Süsleme';
 }
 
-/** Kasaba seviyesi ölçütleri: { population, buildings, upgraded, welfare, townHall, dietGroups } */
+/** (35.8) Yöresel ürünlerin (CONTRACTS[*].regional) toplam ihracat değeri (altın; Ticaret İskelesi + Liman). */
+export function regionalExport(state) {
+  const tp = state?.tradePost?.exported ?? {};
+  const tr = state?.trade?.exported ?? {};
+  let total = 0;
+  for (const [k, def] of Object.entries(CONTRACTS)) {
+    if (!def?.regional) continue;
+    const qty = (tp[k] ?? 0) + (tr[k] ?? 0);
+    if (qty > 0) total += qty * (EXPORT.values[k] ?? 0);
+  }
+  return Math.floor(total);
+}
+
+/** Kasaba seviyesi ölçütleri: { population, buildings, upgraded, welfare, townHall, dietGroups, regionalExport } */
 export function townMetrics(state) {
   return {
     population: activePopulation(state),
@@ -217,7 +232,8 @@ export function townMetrics(state) {
     upgraded: state.buildings.filter((b) => b.functional && b.upgraded).length,
     welfare: state.town?.welfare ?? townHappiness(state),
     townHall: state.buildings.filter((b) => b.functional && BUILDINGS[b.type].civic).length,
-    dietGroups: dietVariety(state), // (35.1) dün yenen besin grubu sayısı (35.6'da seviye koşulu olacak)
+    dietGroups: dietVariety(state), // (35.1 / 35.8) dün yenen besin grubu sayısı
+    regionalExport: regionalExport(state), // (35.8) yöresel ürün ihracatı (altın değeri)
   };
 }
 
@@ -228,6 +244,7 @@ const METRIC_LABELS = {
   welfare: { name: 'Ortalama refah', icon: 'smile', percent: true },
   townHall: { name: 'Belediye Konağı', icon: 'tierTown' },
   dietGroups: { name: 'Sofra çeşidi', icon: 'food' }, // (35.1)
+  regionalExport: { name: 'Yöresel ürün ihracatı', icon: 'coin', suffix: ' altın' }, // (35.8)
 };
 
 /**
@@ -240,7 +257,8 @@ export function tierChecks(state, tierDef, metrics = townMetrics(state)) {
     .map(([key, target]) => {
       const label = METRIC_LABELS[key];
       const current = key === 'welfare' ? Math.floor(metrics[key]) : metrics[key];
-      const text = label.percent ? `${label.name} %${current} / %${target}` : `${label.name} ${current}/${target}`;
+      const suffix = label.suffix ?? '';
+      const text = label.percent ? `${label.name} %${current} / %${target}` : `${label.name} ${current}/${target}${suffix}`;
       return { key, name: label.name, icon: label.icon, current, target, ok: current >= target, text };
     });
 }

@@ -10,7 +10,7 @@
 //   pinnedGoods()             : üst çubukta ayrı duran mallar (GOODS_UI.pinned)
 // Yeni mal: yalnız data/resources.js'e girdi + category. Burada hiçbir mal adı sabit yazılmaz.
 import { RESOURCES } from '../data/resources.js';
-import { foodKeys, foodGroupOf, dietSummary, dietVariety } from './Diet.js';
+import { foodGroupOf, dietSummary, dietVariety } from './Diet.js';
 import { FOOD_GROUPS, DIET_TEXT } from '../data/diet.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { CROPS } from '../data/crops.js';
@@ -18,7 +18,7 @@ import { FIELD_CROPS, FIELD_TEXT } from '../data/fields.js';
 import { isPerennial } from './Fields.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import { RESEARCH } from '../data/research.js';
-import { CIVIC_PROJECTS, TOWN_TIERS } from '../data/town.js';
+import { CIVIC_PROJECTS, PROVISION_KEYS, TOWN_TIERS } from '../data/town.js';
 import { CLOCK_GEAR } from '../data/goldenAge.js';
 import { EXPORT, TRADE_OFFERS } from '../data/trade.js';
 import { CONTRACTS, IMPORTS } from '../data/tradePost.js';
@@ -177,7 +177,7 @@ function computeUses(key) {
         out.projects.push({ name, amount: level.cost[key], text: GOODS_TEXT.itemUse(name, level.cost[key]) });
       }
     });
-    if (def.provisions && foodKeys().includes(key)) out.projects.push({ name: def.name, amount: def.provisions, text: GOODS_TEXT.provisionsUse(def.name, def.provisions) });
+    if (def.provisions && (def.provisionsKeys ?? PROVISION_KEYS).includes(key)) out.projects.push({ name: def.name, amount: def.provisions, text: GOODS_TEXT.provisionsUse(def.name, def.provisions) });
   }
   for (const note of GOODS_NOTES[key] ?? []) out.notes.push({ name: note, amount: 0, text: note });
   return out;

@@ -21,8 +21,8 @@ export function foodGroupOf(key) {
   return g && FOOD_GROUPS[g] ? g : DEFAULT_FOOD_GROUP;
 }
 
-/** Elde olan gıdaların harcama sırası (mal anahtarları). */
-export function mealOrder(resources, history = []) {
+/** Elde olan gıdaların harcama sırası (mal anahtarları). preferRaw: Tahıl grubu içinde düşük foodValue önce (handaki aşçı). */
+export function mealOrder(resources, history = [], { preferRaw = false } = {}) {
   const keys = foodKeys();
   const index = new Map(keys.map((k, i) => [k, i]));
   const seen = {};
@@ -31,13 +31,15 @@ export function mealOrder(resources, history = []) {
   return keys
     .filter((k) => (resources?.[k] ?? 0) > 0)
     .sort((a, b) => {
-      const [ca, oa] = groupRank(foodGroupOf(a));
-      const [cb, ob] = groupRank(foodGroupOf(b));
+      const ga = foodGroupOf(a);
+      const gb = foodGroupOf(b);
+      const [ca, oa] = groupRank(ga);
+      const [cb, ob] = groupRank(gb);
       if (ca !== cb) return ca - cb;
       if (oa !== ob) return oa - ob;
       const va = RESOURCES[a].foodValue;
       const vb = RESOURCES[b].foodValue;
-      if (va !== vb) return vb - va;
+      if (va !== vb) return preferRaw && ga === DEFAULT_FOOD_GROUP ? va - vb : vb - va;
       return index.get(a) - index.get(b);
     });
 }
@@ -46,7 +48,7 @@ export function mealOrder(resources, history = []) {
  * Öğünün harcama planı (hiçbir şeyi değiştirmez). Önce dilimlenmiş paydan (credit), sonra mealOrder sırasıyla her gıdadan
  * birer birim; birimin artanı pay olarak kalır. Toplam değer yetmezse { ok: false } ve hiçbir şey harcanmaz.
  */
-export function planMeal(resources, credit, units, history = []) {
+export function planMeal(resources, credit, units, history = [], { preferRaw = false } = {}) {
   let pay = Number.isFinite(credit) ? credit : 0;
   let need = units;
   const spend = {};
@@ -57,7 +59,7 @@ export function planMeal(resources, credit, units, history = []) {
     need -= take;
   };
   takeCredit();
-  for (const key of mealOrder(resources, history)) {
+  for (const key of mealOrder(resources, history, { preferRaw })) {
     if (need <= EPSILON) break;
     const value = RESOURCES[key].foodValue;
     let stock = resources[key] ?? 0;
@@ -73,6 +75,15 @@ export function planMeal(resources, credit, units, history = []) {
   if (need > EPSILON) return { ok: false, spend: {}, credit, groups: [], bread: false };
   if (pay < EPSILON) pay = 0;
   return { ok: true, spend, credit: pay, groups, bread: (spend.bread ?? 0) > 0 };
+}
+
+/** (35.8) Handaki pişmiş porsiyonların besin gruplarını porsiyon sayısıyla (meals) hizalar. */
+export function alignMealGroups(meals, raw) {
+  const count = Math.max(0, Math.floor(Number(meals) || 0));
+  const list = Array.isArray(raw) ? raw.filter((g) => typeof g === 'string' && FOOD_GROUPS[g]) : [];
+  if (list.length >= count) return list.slice(0, count);
+  while (list.length < count) list.push(DEFAULT_FOOD_GROUP);
+  return list;
 }
 
 /** Son DIET.richWindow öğün grubunda en az DIET.richGroups farklı grup var mı. */

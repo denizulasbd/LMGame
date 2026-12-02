@@ -168,6 +168,7 @@ export class PurseSystem {
     if (foodSlots(c) >= INVENTORY.foodKeep || roomFor(c, 'pie') <= 0 || this.rng.next() >= t.chance) return false;
     if (addItem(c, 'pie', 1) !== 1) return false;
     inn.meals -= 1;
+    inn.mealGroups?.shift(); // (35.8) porsiyon gruplarını meals ile hizalı tut
     payCoins(c, t.price);
     this.state.stats.purchases = (this.state.stats.purchases ?? 0) + 1;
     this.events.emit('citizen:bought', { character: c, kind: 'pie', price: t.price, building: inn });

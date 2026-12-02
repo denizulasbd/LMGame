@@ -440,7 +440,7 @@ await page.evaluate((passive) => {
 
   // Kurulum sırası (kulübeler yatak dolunca araya girer) ve yükseltme sırası
   const PLAN = [
-    'storage', 'lumberHut', 'garden', 'cabin', 'quarry', 'cabin', 'inn', 'workshop', 'sheepFarm', 'cabin', 'market',
+    'storage', 'lumberHut', 'garden', 'cabin', 'quarry', 'cabin', 'inn', 'workshop', 'sheepFarm', 'chickenCoop', 'cabin', 'market',
     'ironMine', 'garden', 'healerHut', 'cabin', 'mill', 'academy', 'cabin', 'fishingPier', 'cabin', 'storage', 'townHall', 'harbor', 'ironMine', 'mill', 'cabin', 'cabin',
     'monument', 'cabin', 'flowerBed', 'lumberHut', 'cabin', 'sheepFarm', 'garden', 'healerHut', 'storage', 'fishingPier', 'quarry',
     'cherryTree', 'gazebo', 'marbleArch', 'flowerFence', 'flowerFence', 'cherryTree',
@@ -453,19 +453,19 @@ await page.evaluate((passive) => {
   // (32.2) Adalet Sarayı: Kasaba seviyesinden sonra, Kasaba Anıtı'nın ardından; isteğe bağlı (kurulamazsa sıra beklemez)
   PLAN.splice(PLAN.indexOf('monument') + 1, 0, 'courthouse'); // ilk deneme: Belediye / Gözcü Kulesi'nin ardı (hazine −%14: limanı ve madeni geciktiriyordu)
   const UPGRADES = ['cabin', 'cabin', 'lumberHut', 'garden', 'cabin', 'quarry', 'cabin', 'garden', 'cabin', 'cabin', 'lumberHut', 'cabin'];
-  const WOOD = { storage: 30, lumberHut: 20, garden: 15, cabin: 25, quarry: 35, inn: 45, workshop: 25, sheepFarm: 30, market: 40, ironMine: 40, mill: 40, fishingPier: 30, townHall: 60, monument: 40, healerHut: 30, flowerBed: 8, academy: 70, harbor: 120, well: 15, guardTower: 50, silo: 40, courthouse: 60 };
+  const WOOD = { storage: 30, lumberHut: 20, garden: 15, cabin: 25, quarry: 35, inn: 45, workshop: 25, sheepFarm: 30, chickenCoop: 20, field: 35, goatPen: 30, dairy: 40, cowBarn: 60, butcher: 40, orchard: 40, vineyard: 50, winery: 50, tradingPost: 70, market: 40, ironMine: 40, mill: 40, fishingPier: 30, townHall: 60, monument: 40, healerHut: 30, flowerBed: 8, academy: 70, harbor: 120, well: 15, guardTower: 50, silo: 40, courthouse: 60 };
   const ESSENTIAL = ['storage', 'lumberHut', 'garden', 'cabin'];
   // (23. aşama) Su Kuyusu ateşli yapıların (fırın, atölye) yanına, Gözcü Kulesi meydandan uzağa (kenar mahalleye) dikilir: meydana
   // yakın boş yerleri (Ulu Saat Kulesi gibi büyük yapılara lazım) kapatmasın
   const SAFETY = ['well', 'guardTower'];
   const safetySpot = (type) => {
-    if (!SAFETY.includes(type) && !['silo', 'loom', 'brewery'].includes(type)) return null;
+    if (!SAFETY.includes(type) && !['silo', 'loom', 'brewery', 'field', 'dairy', 'butcher', 'winery'].includes(type)) return null;
     const scene = game.scenes.current;
     const plaza = scene.world.landmarks.plaza;
-    const anchorTypes = type === 'silo' ? ['garden', 'mill'] : type === 'loom' || type === 'brewery' ? ['inn', 'market', 'workshop'] : ['mill', 'workshop'];
-    const anchor = ['well', 'silo', 'loom', 'brewery'].includes(type) ? game.state.buildings.find((b) => b.functional && anchorTypes.includes(b.type)) : null;
-    if (['silo', 'loom', 'brewery'].includes(type) && !anchor) return null;
-    const [ax, ay, from, to] = anchor ? [anchor.tileX, anchor.tileY, 2, 7] : [plaza.centerX, plaza.centerY, 13, 34];
+    const anchorTypes = type === 'silo' || type === 'field' ? ['garden', 'mill'] : type === 'loom' || type === 'brewery' || type === 'dairy' || type === 'butcher' || type === 'winery' ? ['inn', 'market', 'workshop'] : ['mill', 'workshop'];
+    const anchor = !SAFETY.includes(type) ? game.state.buildings.find((b) => b.functional && anchorTypes.includes(b.type)) : null;
+    if (!SAFETY.includes(type) && !anchor) return null;
+    const [ax, ay, from, to] = anchor ? [anchor.tileX, anchor.tileY, 2, type === 'field' ? 12 : 8] : [plaza.centerX, plaza.centerY, 13, 34];
     for (let r = from; r <= to; r++) {
       for (let dy = -r; dy <= r; dy++) {
         for (let dx = -r; dx <= r; dx++) {
@@ -475,6 +475,36 @@ await page.evaluate((passive) => {
       }
     }
     return null;
+  };
+  // (35.8) İnek Ahırı için otlak karosu en bol olan geçerli yer
+  const pastureSpot = (type = 'cowBarn', maxR = 32) => {
+    const scene = game.scenes.current;
+    const world = scene.world;
+    const def = window.__buildings?.[type];
+    const radius = def?.production?.needsPasture?.radius ?? 4;
+    const w = def?.size?.w ?? 4;
+    const h = def?.size?.h ?? 3;
+    const plaza = world.landmarks.plaza;
+    let best = null;
+    let bestScore = -1;
+    for (let r = 3; r <= maxR; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const x = plaza.centerX + dx;
+          const y = plaza.centerY + dy;
+          if (!scene.construction.checkPlacement(type, x, y).ok) continue;
+          const p = world.countPastureNear(x + Math.floor(w / 2), y + Math.floor(h / 2), radius);
+          const score = p * 100 - r;
+          if (score > bestScore) {
+            bestScore = score;
+            best = { x, y };
+          }
+        }
+      }
+      if (best && bestScore >= 2000) break; // yeterince bol otlak (20+ karo) bulundu
+    }
+    return best;
   };
   // İsteğe bağlı yapılar: kaçıncı kopyasından itibaren (kurulamıyorsa sıra beklemeden atlanır)
   const OPTIONAL = { academy: 1, harbor: 1, ironMine: 1, mill: 2, cherryTree: 1, gazebo: 1, marbleArch: 1, flowerFence: 1, well: 1, guardTower: 1, silo: 1, courthouse: 1 };
@@ -997,8 +1027,21 @@ await page.evaluate((passive) => {
             else if (b.crop !== 'grain' && (!crop || !room)) setCrop(b, 'grain', crop ? 'fullBack' : null);
           }
         }
+        // (35.8) Büyük Tarla: ilk ekim sebze, sonra sıradaki ekimi dönüşümlü seç (sebze <-> arpa)
+        const fInit = (window.__fieldInit ??= {});
+        for (const b of world.getCompleted('field')) {
+          if (!b.field || b.damaged) continue;
+          if (!fInit[b.id] && b.field.stage === 'fallow' && !b.field.crop) {
+            fInit[b.id] = true;
+            if (b.field.next !== 'vegetables') game.events.emit('ui:setFieldCrop', { buildingId: b.id, crop: 'vegetables' });
+          } else if (b.field.crop === 'vegetables' && b.field.next !== 'barley') {
+            game.events.emit('ui:setFieldCrop', { buildingId: b.id, crop: 'barley' });
+          } else if (b.field.crop === 'barley' && b.field.next !== 'vegetables') {
+            game.events.emit('ui:setFieldCrop', { buildingId: b.id, crop: 'vegetables' });
+          }
+        }
       }
-      // (24.3) Dış ticaret: rezervleri koruyarak ihracat, altın bolken kritik hammaddeyi ithal et
+      // (24.3 / 35.8) Dış ticaret: rezervleri ve kiler güvencesini koruyarak ihracat (yöresel sözleşmeler dahil), altın bolken kritik hammaddeyi ithal et
       if (!window.__noAgri && profile !== 'novice' && s.tradePost?.ship && window.__tradePost.shipDocked(s)) {
         const TPm = window.__tradePost;
         const X = (window.__stats.trade ??= { contracts: 0, gold: 0, imports: 0, held: 0 });
@@ -1006,8 +1049,11 @@ await page.evaluate((passive) => {
         const RESERVE = { cloth: 10, sherbet: 5, wool: 30 };
         s.tradePost.ship.contracts.forEach((c, i) => {
           if (c.done || !TPm.contractStatus(s, i).ok) return;
-          const value = c.resource === 'bread' ? 2.5 : c.resource === 'food' ? 1 : 0;
-          const keep = value ? window.__foodSupply(s) - c.qty * value >= pop * 12 : res[c.resource] - c.qty >= (RESERVE[c.resource] ?? 0);
+          const regional = Boolean(window.__contracts?.[c.resource]?.regional);
+          const value = window.__resources?.[c.resource]?.foodValue ?? 0;
+          const keep = value > 0
+            ? window.__foodSupply(s) - c.qty * value >= pop * (regional ? 8 : 12)
+            : res[c.resource] - c.qty >= (regional ? 0 : (RESERVE[c.resource] ?? 0));
           if (!keep) {
             X.held++;
             return;
@@ -1123,6 +1169,68 @@ await page.evaluate((passive) => {
     } else if (wonder && wonder.functional && !wonder.project && !wonder.wonderComplete) {
       const stage = window.__wonder.wonder.stages[wonder.wonderStage];
       if (Object.entries(stage.cost).every(([r, v]) => res[r] >= v)) scene.construction.startProject(wonder);
+    }
+
+    // (35.8) Yeni sofra ve yöresel üretim zinciri: Köy'de Büyük Tarla (sebze), Keçi Ağılı (kayalık yer varsa), Mandıra;
+    // Kasaba'da Ticaret İskelesi, İnek Ahırı (otlaklı yer), Kasap, Meyve Bahçesi; Şehir yolunda Bağ + Şaraphane.
+    // Kaynak eşiğiyle öteki yapıları geciktirmez; uygun yer bulunamazsa (keçi / bağ) sırayı bekletmez.
+    if (!window.__noAgri) {
+      const CHAIN = ['field', 'goatPen', 'dairy', 'tradingPost', 'cowBarn', 'butcher', 'orchard', 'vineyard', 'winery'];
+      const has = (t) => s.buildings.some((b) => b.type === t);
+      const activeSites = s.buildings.filter((b) => (b.underConstruction || b.project) && b.type !== 'wonder').length;
+      const busyChain = s.buildings.some((b) => CHAIN.includes(b.type) && b.underConstruction);
+      const pop = Math.max(1, s.characters.length);
+      const noSpot = (window.__chainNoSpot ??= {});
+      const canAffordPad = (type) => {
+        const def = window.__buildings?.[type];
+        if (!def || s.town.tier < (def.requiresTier ?? 1)) return false;
+        const cost = def.cost ?? {};
+        const wPad = type === 'tradingPost' ? 10 : (autumn ? 50 : 25);
+        const sPad = type === 'tradingPost' ? 5 : 15;
+        if ((res.wood ?? 0) < (cost.wood ?? 0) + wPad) return false;
+        if ((res.stone ?? 0) < (cost.stone ?? 0) + sPad) return false;
+        if (cost.iron && (res.iron ?? 0) < cost.iron + (type === 'tradingPost' ? 0 : 5)) return false;
+        if (cost.food && ((res.food ?? 0) < cost.food + 25 || window.__foodSupply(s) < pop * 6 + cost.food)) return false;
+        return true;
+      };
+      const pickSpot = (type) => {
+        if (type === 'cowBarn') return pastureSpot('cowBarn', 34) ?? sim.findSpot('cowBarn', 34);
+        if (type === 'goatPen' || type === 'vineyard') {
+          if (noSpot[type] === s.time.day) return null;
+          const sp = sim.findSpot(type, 45);
+          if (!sp) noSpot[type] = s.time.day;
+          return sp;
+        }
+        return safetySpot(type) ?? sim.findSpot(type, 34);
+      };
+      if (!busyChain && activeSites < 2) {
+        const order = [];
+        // Köy (seviye 2+): değirmen yerleştirildikten sonra tarla, keçi ağılı, mandıra
+        if (s.town.tier >= 2 && has('mill')) {
+          if (!has('field')) order.push('field');
+          if (!has('goatPen')) order.push('goatPen');
+          if (!has('dairy') && has('goatPen')) order.push('dairy');
+        }
+        // Kasaba (seviye 3+): önce Ticaret İskelesi (yöresel gemi takvimi başlasın); ardından Belediye Konağı ile birlikte İnek Ahırı, Mandıra, Kasap, Meyve Bahçesi, Bağ + Şaraphane
+        if (s.town.tier >= 3) {
+          if (!has('tradingPost')) order.push('tradingPost');
+          else if (has('townHall')) {
+            if (!has('cowBarn')) order.push('cowBarn');
+            if (!has('dairy')) order.push('dairy');
+            if (!has('butcher')) order.push('butcher');
+            if (!has('orchard')) order.push('orchard');
+            if (!has('vineyard')) order.push('vineyard');
+            if (!has('winery') && has('vineyard')) order.push('winery');
+          }
+        }
+        for (const type of order) {
+          if (!canAffordPad(type)) continue;
+          const spot = pickSpot(type);
+          if (!spot) continue;
+          const resPlace = scene.construction.placeSite(type, spot.x, spot.y);
+          if (resPlace?.ok) break;
+        }
+      }
     }
 
     // (24. aşama) Ürün Silosu: kule bittikten sonra, kaynak bolken bahçelerin (ya da değirmenin) yanına
@@ -1262,8 +1370,10 @@ await page.evaluate((passive) => {
       next = 'cabin';
       nextSpot = null;
     }
-    // (30.6) acemi yalnızca hedeflerin istediği kadar (3) yükseltme yapar
-    if (res.wood > 70 && res.stone > 55 && !(profile === 'novice' && s.buildings.filter((b) => b.functional && b.upgraded).length >= 3)) {
+    // (30.6) acemi yalnızca hedeflerin istediği kadar (3) yükseltme yapar; (35.8) Kasaba'da Ticaret İskelesi ve Belediye Konağı kurulana dek 4 üstü yükseltme beklesin
+    const upgradedNow = s.buildings.filter((b) => b.functional && b.upgraded).length;
+    const holdUpgrades = (profile === 'novice' && upgradedNow >= 3) || (profile !== 'novice' && !window.__noAgri && s.town.tier >= 3 && (!counts.tradingPost || !counts.townHall) && upgradedNow >= 4);
+    if (res.wood > 70 && res.stone > 55 && !holdUpgrades) {
       for (const type of UPGRADES) {
         const b = s.buildings.find((x) => x.type === type && x.functional && !x.upgraded && !x.project && !x.damaged);
         if (b && scene.construction.startProject(b).ok) { window.__novLast = s.time.day; return; }
@@ -1278,6 +1388,8 @@ await page.evaluate((passive) => {
       if (res.stone < 15 && !(counts.quarry ?? 0)) { next = 'quarry'; nextSpot = null; }
       // ... ve Hedefler'in engel satırını: "Han gerekir" (Sıcak Sofra hedefi) 10. günden sonra Han kurulur
       if (s.time.day >= 10 && !(counts.inn ?? 0) && next !== 'garden' && next !== 'quarry') { next = 'inn'; nextSpot = null; }
+      // (35.8) ... ve Rehber'in sofra kartını: Köy'de ikinci besin grubu için Tavuk Kümesi kurulur
+      if (s.town.tier >= 2 && !(counts.chickenCoop ?? 0) && next !== 'garden' && next !== 'quarry' && next !== 'inn') { next = 'chickenCoop'; nextSpot = null; }
     }
     if (!next) return;
     if (!ESSENTIAL.includes(next) && res.wood - (WOOD[next] ?? 0) < (autumn ? 50 : 15)) return;
@@ -1313,7 +1425,29 @@ await page.evaluate(async () => {
   window.__appr = await import('/src/systems/Apprenticeship.js'); // (25.2)
   window.__foodSupply = (await import('/src/systems/TownStatus.js')).foodSupply;
   window.__town = await import('/src/systems/TownStatus.js'); // (34.2)
+  window.__townTiers = (await import('/src/data/town.js')).TOWN_TIERS; // (35.8)
+  window.__resources = (await import('/src/data/resources.js')).RESOURCES; // (35.8)
+  window.__contracts = (await import('/src/data/tradePost.js')).CONTRACTS; // (35.8)
   window.__lifeStages = await import('/src/systems/LifeStages.js'); // (34.2)
+  // (35.8) Günlük seviye / sofra / yöresel ihracat / kıtlık / son tutan koşul ölçümü (yalnızca okur)
+  const PR = (window.__progress358 = { lastBlock3: null, lastBlock4: null, dietDays: [], welfareDays: [], famineDays: 0 });
+  window.game.events.on('time:newDay', () => {
+    const s = window.game.state;
+    const m = window.__town.townMetrics(s);
+    const tier = s.town?.tier ?? 1;
+    if (s.time.day >= 2) PR.dietDays.push(m.dietGroups);
+    PR.welfareDays.push(m.welfare);
+    const pop = Math.max(1, s.characters.filter((c) => !c.role).length);
+    if (window.__foodSupply(s) < pop * 3) PR.famineDays++;
+    if (tier < 3) {
+      const miss = window.__town.tierChecks(s, window.__townTiers[2], m).filter((c) => !c.ok).map((c) => c.key);
+      if (miss.length) PR.lastBlock3 = miss;
+    }
+    if (tier < 4) {
+      const miss = window.__town.tierChecks(s, window.__townTiers[3], m).filter((c) => !c.ok).map((c) => c.key);
+      if (miss.length) PR.lastBlock4 = miss;
+    }
+  });
 });
 
 function summary() {
@@ -1960,6 +2094,31 @@ for (const j of mon.staleJobs.slice(0, 5)) console.log(`  iş: ${j}`);
 for (const w of mon.stalledWorkplaces.slice(0, 5)) console.log(`  iş yeri: ${w}`);
 const healthy = errors.length === 0 && mon.stuck.length === 0 && mon.brokenCount === 0 && mon.overfullCount === 0 && mon.outfitErrors.length === 0 && mon.social.stuck.length === 0;
 for (const o of mon.outfitErrors.slice(0, 5)) console.log(`  kıyafet: ${o}`);
+const progress358 = await page.evaluate(() => {
+  const s = window.game.state;
+  const PR = window.__progress358 ?? { lastBlock3: null, lastBlock4: null, dietDays: [], welfareDays: [], famineDays: 0 };
+  const m = window.__town.townMetrics(s);
+  const tiers = window.__nov?.tiers ?? {};
+  const avg = (a) => (a.length ? Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 100) / 100 : 0);
+  const chainTypes = ['chickenCoop', 'field', 'goatPen', 'dairy', 'cowBarn', 'butcher', 'orchard', 'vineyard', 'winery', 'tradingPost'];
+  const chainBuilt = Object.fromEntries(chainTypes.map((t) => [t, s.buildings.filter((b) => b.type === t && b.functional).length]).filter(([, n]) => n > 0));
+  return {
+    tiers: { village: tiers[2] ?? null, town: tiers[3] ?? null, city: tiers[4] ?? null },
+    lastBlock3: PR.lastBlock3,
+    lastBlock4: PR.lastBlock4,
+    avgDiet: avg(PR.dietDays),
+    regionalExport: m.regionalExport,
+    famineDays: PR.famineDays,
+    emigrants: s.crown?.emigrants ?? 0,
+    avgWelfare: Math.round(avg(PR.welfareDays) * 10) / 10,
+    endMetrics: m,
+    chainBuilt,
+  };
+});
+console.log(
+  `(35.8) seviye: Köy G${progress358.tiers.village ?? '-'} · Kasaba G${progress358.tiers.town ?? '-'} (son tutan: ${(progress358.lastBlock3 ?? []).join(',') || '-'}) · Şehir G${progress358.tiers.city ?? '-'} (son tutan: ${(progress358.lastBlock4 ?? []).join(',') || '-'}) · ` +
+    `ort. sofra ${progress358.avgDiet} · yöresel ihracat ${progress358.regionalExport} altın · kıtlık günü ${progress358.famineDays} · terk eden ${progress358.emigrants} · ort. refah %${progress358.avgWelfare} · zincir ${JSON.stringify(progress358.chainBuilt)}`
+);
 if (options.json) {
   // (32.6b) A/B özeti: hazine son gün ve son 5 günün ortalaması, 32 yapılarının kuruluş günleri, doyum, suç, itibar, Krallık Vergisi
   const abStats = await page.evaluate(() => {
@@ -1978,7 +2137,7 @@ if (options.json) {
     };
   });
   const endState = await page.evaluate(() => ({ pop: window.game.state.characters.length, trust: Math.round(window.game.state.trust?.value ?? 0), trustMin: Math.round(window.game.state.trust?.min ?? 0), revolts: window.game.state.stats?.revolts ?? null })); // (32.2) ölçüm özeti
-  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
+  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
 }
 console.log('Sayfa hataları:', errors.length ? `\n${errors.slice(0, 20).join('\n')}` : 'yok');
 if (cdp) {

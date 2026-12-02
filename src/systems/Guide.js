@@ -140,8 +140,31 @@ export const CONDITIONS = {
     when: ({ state, facts }) => (facts.capped === true || activePopulation(state) >= immigrationLimit(state) - GUIDE_EXPAND_MARGIN) && buyableParcels(state, registeredParcels()).length > 0,
     done: ({ state }) => (state.parcels?.length ?? 0) > 0,
   },
+  // (35.8) Kasaba'nın öteki koşulları tamam ama sofra çeşidi eksik; Şehir'de yöresel ihracat eksik
+  townDiet: {
+    when: ({ state }) => onlyMissingCheck(state, 3, 'dietGroups'),
+    done: ({ state }) => (state.town?.tier ?? 1) >= 3 || ((state.town?.tier ?? 1) === 2 && Boolean(tierCheckOf(state, 3, 'dietGroups')?.ok)),
+  },
+  cityExport: {
+    when: ({ state }) => onlyMissingCheck(state, 4, 'regionalExport'),
+    done: ({ state }) => (state.town?.tier ?? 1) >= 4 || ((state.town?.tier ?? 1) === 3 && Boolean(tierCheckOf(state, 4, 'regionalExport')?.ok)),
+  },
   watch: { when: ({ state }) => state.characters.length >= GUIDE_WATCH_POPULATION, done: ({ state }) => (state.watched?.length ?? 0) > 0 },
 };
+
+function tierCheckOf(state, tierNum, key) {
+  const next = nextTownTier(state);
+  if (next?.tier !== tierNum) return null;
+  return tierChecks(state, next).find((c) => c.key === key) ?? null;
+}
+
+function onlyMissingCheck(state, tierNum, key) {
+  const next = nextTownTier(state);
+  if (next?.tier !== tierNum) return false;
+  const checks = tierChecks(state, next);
+  const miss = checks.find((c) => c.key === key);
+  return Boolean(miss && !miss.ok && checks.every((c) => c.key === key || c.ok));
+}
 
 /** Koşulu kendiliğinden sağlanmış (görünmeden bitmiş) adımlar: oyuncu sırayı beklemeden yaptıysa kart çıkmaz. */
 export function newlyDone(state, guide, facts) {

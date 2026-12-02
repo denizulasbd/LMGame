@@ -55,6 +55,8 @@ import { arePartners } from './RelationshipSystem.js';
 import { HEATING, getSeason } from '../data/seasons.js';
 import { JOBS } from '../data/jobs.js';
 import { ACTIVITY_SKILLS } from '../data/skills.js';
+import { sanitizeDiet } from './Diet.js'; // (35.8)
+import { DEFAULT_FOOD_GROUP } from '../data/diet.js';
 
 const JOBS_MAX = Object.fromEntries(Object.entries(JOBS).map(([k, v]) => [k, v.maxWorkers]));
 import { clamp } from '../utils/math.js';
@@ -531,6 +533,9 @@ export class BehaviorSystem {
         return;
       }
       building.meals -= 1;
+      const g = building.mealGroups?.length ? building.mealGroups.shift() : DEFAULT_FOOD_GROUP; // (35.8) FIFO
+      task.groups = [g];
+      this.events.emit('meal:eaten', { character: c, groups: [g] });
     }
     if (task.activity === 'heal' && !this.health.takeRemedy(building)) {
       // Kapıya vardığında iksir kalmamış: başka çare arar
@@ -879,21 +884,25 @@ export class BehaviorSystem {
   }
 
   /**
-   * Handa aşçılık: kilerdeki ham yiyecekten sıcak yemek porsiyonu pişirir. Yemek dolabı doluysa
-   * ya da kilerde yiyecek yoksa bekler (yine de mutfakta kalır).
+   * Handa aşçılık: kilerdeki besin gruplarından sırayla sıcak yemek porsiyonu pişirir (Tahıl grubunda önce ham yiyecek).
+   * Yemek dolabı doluysa ya da kilerde yiyecek yoksa bekler (yine de mutfakta kalır).
    */
   cook(building, amount) {
     const kitchen = building.definition.kitchen;
     if (building.meals >= kitchen.capacity) return;
     building.mealBuffer += (kitchen.perHour / 60) * amount;
     while (building.mealBuffer >= 1 && building.meals < kitchen.capacity) {
-      // Aşçı önce ham yiyecek kullanır; kilerde yalnızca ekmek kaldıysa onu da sofraya koyar
-      if (!this.economy.consumeFood(kitchen.foodPerMeal, { preferRaw: true }).ok) {
+      // Aşçı besin gruplarından sırayla pişirir; Tahıl grubunda önce ham yiyecek, yoksa ekmek kullanır
+      const paid = this.economy.consumeFood(kitchen.foodPerMeal, { preferRaw: true, history: building.cookHistory });
+      if (!paid.ok) {
         building.mealBuffer = 0;
         return;
       }
+      const group = paid.groups?.[0] ?? DEFAULT_FOOD_GROUP;
       building.mealBuffer -= 1;
       building.meals += 1;
+      building.mealGroups?.push(group);
+      building.cookHistory = sanitizeDiet([...(building.cookHistory ?? []), group]);
       building.producedToday += 1;
       this.events.emit('kitchen:cooked', { building });
     }

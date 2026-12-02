@@ -28,6 +28,7 @@ import { normalizeCrop } from '../systems/Granary.js';
 import { normalizeRecipe } from '../systems/Recipes.js';
 import { normalizeField, fieldStatus } from '../systems/Fields.js';
 import { normalizeCellar } from '../systems/Cellar.js'; // (35.6)
+import { alignMealGroups } from '../systems/Diet.js'; // (35.8)
 import { VINTAGE } from '../data/wine.js'; // (35.6)
 import { EQUIPMENT } from '../data/equipment.js';
 import {
@@ -172,6 +173,7 @@ export class Building extends Entity {
     regrowProgress = 0,
     producedToday = 0,
     meals = 0,
+    mealGroups = undefined,
     level = 1,
     condition,
     project = null,
@@ -222,6 +224,8 @@ export class Building extends Entity {
     this.active = false; // şu an biri çalışıyor mu (ocak ve iskele animasyonları)
     this.meals = meals; // han: pişmiş, yenmeyi bekleyen sıcak yemek porsiyonu
     this.mealBuffer = 0; // han: pişmekte olan porsiyonun küsuratı
+    this.mealGroups = this.definition.kitchen ? alignMealGroups(this.meals, mealGroups) : null; // (35.8) han: porsiyonların besin grupları (meals ile aynı uzunluk)
+    this.cookHistory = []; // (35.8) aşçının son pişirdiği 6 porsiyonun grubu (kayda girmez)
     this.open = false; // pazar: tüccar şu an tezgâhta mı (EventSystem)
     this.lit = false; // ateş / fener yanıyor mu
     this.berries = berries ?? this.definition.maxBerries ?? 0;
@@ -1095,6 +1099,7 @@ export class Building extends Entity {
       regrowProgress: this.regrowProgress,
       producedToday: this.producedToday,
       meals: this.meals,
+      ...(this.mealGroups ? { mealGroups: [...this.mealGroups] } : {}), // (35.8) isteğe bağlı: yalnız hanlarda yazılır (eski kayıtta yok -> 'grain')
       level: this.level,
       condition: this.condition,
       project: this.project,
