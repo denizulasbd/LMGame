@@ -223,6 +223,8 @@ export const TOWN_HALL = {
 //   once       : bir kez ilan edilir; xpMultiplier meslek deneyimi, productionMultiplier üretim yapılarındaki
 //                çalışma verimi çarpanı (kalıcı)
 // ---------------------------------------------------------------------------
+export const PROVISION_KEYS = ['bread', 'food']; // (35.8) ferman erzağı yalnız ekmek ve ham yiyecek kullanır (CivicSystem.spendProvisions)
+
 export const CIVIC_PROJECTS = {
   grandFeast: {
     name: 'Büyük Kışlık Ziyafet',
@@ -230,6 +232,7 @@ export const CIVIC_PROJECTS = {
     description: 'Meydanda üç gün süren büyük ziyafet: herkes doyar, keyfi tavan yapar; 3 gün boyunca refah +6, iş şevki +%20, keyif yarı hızda düşer.',
     cost: { wood: 40 },
     provisions: 80,
+    provisionsKeys: PROVISION_KEYS,
     buff: 'grandFeast',
     instant: { fun: 30, hunger: 45 },
     cooldownDays: 5,

@@ -14,7 +14,8 @@
 import { RESOURCES, BASE_STORAGE_CAPACITY, sourceHint } from '../data/resources.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { foodSupply } from './TownStatus.js';
-import { planMeal, foodGroupOf } from './Diet.js';
+import { planMeal, mealOrder, foodGroupOf } from './Diet.js';
+import { DEFAULT_FOOD_GROUP } from '../data/diet.js';
 import { civicStorageBonus } from './CivicSystem.js';
 import { storageLimit, isAgricultural } from './Granary.js';
 import { woodStoreCapacity } from './TownDecor.js';
@@ -35,6 +36,7 @@ export class EconomySystem {
     this.world = world;
     this.fullWarned = new Set();
     this.hungerWarned = false;
+    this.creditGroup = DEFAULT_FOOD_GROUP; // (35.8) son dilimlenen gıdanın besin grubu (kayda girmez)
     this.ledger = {}; // (30.6) altın gelir kalemleri { gün: { kaynak: miktar } }; yalnızca son günler, KAYDEDİLMEZ (üst çubuk ipucu)
     this.recalculateCapacity();
   }
@@ -181,24 +183,27 @@ export class EconomySystem {
 
   /**
    * units yiyecek değerini öder. (35.1) Öğünler en az yenen besin grubundan yer (history: sakinin son öğün grupları,
-   * Diet.planMeal); grup içinde önce yüksek değerli gıda (ekmek, sonra yiyecek). Handaki aşçı önce ham yiyecek kullanır
-   * (preferRaw: true). Yetmiyorsa hiçbir şey harcamaz.
+   * Diet.planMeal); grup içinde önce yüksek değerli gıda (ekmek, sonra yiyecek). (35.8) Handaki aşçı (preferRaw: true)
+   * history ile besin gruplarından sırayla pişirir ama Tahıl grubunda önce ham yiyecek kullanır. Yetmiyorsa hiçbir şey harcamaz.
    * Dönüş: { ok, bread, groups, items } — bread: ödemenin bir kısmı ekmekten mi; groups: yenen besin grupları; items: harcanan mallar
    */
   consumeFood(units, { preferRaw = false, history = [] } = {}) {
     if (!this.canFeed(units)) return { ok: false, bread: false, groups: [], items: {} };
-    if (preferRaw && Number.isInteger(units) && this.amount('food') >= units) {
+    const first = preferRaw && Number.isInteger(units) ? mealOrder(this.state.resources, history, { preferRaw: true })[0] : null;
+    if (first === 'food' && this.amount('food') >= units) {
       this.spend({ food: units });
       return { ok: true, bread: false, groups: [foodGroupOf('food')], items: { food: units } };
     }
     const pantry = this.state.pantry;
-    const plan = planMeal(this.state.resources, pantry.credit, units, history);
+    const plan = planMeal(this.state.resources, pantry.credit, units, history, { preferRaw: Boolean(first && first !== 'food') });
     if (!plan.ok) return { ok: false, bread: false, groups: [], items: {} };
     this.spend(plan.spend);
     pantry.credit = plan.credit;
+    if (plan.groups.length && plan.credit > EPSILON) this.creditGroup = plan.groups[plan.groups.length - 1];
+    const groups = plan.groups.length ? plan.groups : [this.creditGroup ?? DEFAULT_FOOD_GROUP];
     this.eaten = (Number.isFinite(this.eaten) ? this.eaten : 0) + (Number.isFinite(units) ? units : 0); // (30.3) yenen yiyecek değeri (Halkın Nabzı: "≈ N gün yeter"; yalnızca sayaç, kaydedilmez)
     this.checkHunger();
-    return { ok: true, bread: plan.bread, groups: plan.groups, items: plan.spend };
+    return { ok: true, bread: plan.bread, groups, items: plan.spend };
   }
 
   /** Kasabanın yiyeceği (ekmek dahil) bitince bir kez uyarır. */
