@@ -1,0 +1,339 @@
+G2 nüfus=6(0ç) seviye=1 refah=77 O51 T20 Y1 yün0 demir0 ekmek0 depo=200 | araştırma=0 altın=0 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=0 sevme=0 karar=0 ferman=0 | cabin:4 storage:1 lumberHut:1 signpost:1 garden:1
+G3 nüfus=6(0ç) seviye=1 refah=85 O27 T29 Y16 yün0 demir0 ekmek0 depo=200 | araştırma=0 altın=0 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=0 sevme=0 karar=0 ferman=0 | cabin:4 storage:1 lumberHut:1 signpost:1 garden:1 quarry:1 planter:1
+G4 nüfus=6(0ç) seviye=1 refah=81 O36 T46 Y20 yün0 demir0 ekmek0 depo=200 | araştırma=0 altın=30 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=0 sevme=0 karar=0 ferman=0 | cabin:4 storage:1 lumberHut:1 signpost:1 garden:1 quarry:1 planter:1 inn:1 workshop:1
+G5 nüfus=6(0ç) seviye=1 refah=80 O48 T45 Y41 yün0 demir0 ekmek0 depo=200 | araştırma=0 altın=30 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=1 sevme=3 karar=0 ferman=0 | cabin:4 storage:1 lumberHut:1 signpost:1 garden:1 quarry:1 planter:3 inn:1 workshop:1 sheepFarm:1 market:1
+G6 nüfus=8(0ç) seviye=1 refah=84 O23 T37 Y26 yün0 demir2 ekmek0 depo=200 | araştırma=0 altın=30 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=2 sevme=9 karar=1 ferman=0 | cabin:6 storage:1 lumberHut:1 signpost:1 garden:1 quarry:1 planter:3 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1
+G7 nüfus=8(0ç) seviye=1 refah=83 O74 T38 Y38 yün0 demir2 ekmek0 depo=200 | araştırma=0 altın=73 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=2 sevme=17 karar=1 ferman=0 | cabin:6 storage:1 lumberHut:1 signpost:1 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1
+G8 nüfus=10(0ç) seviye=1 refah=80 O58 T41 Y39 yün2 demir3 ekmek0 depo=200 | araştırma=0 altın=73 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=2 sevme=30 karar=1 ferman=0 | cabin2:1 cabin:5 storage:1 lumberHut:1 signpost:1 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1
+G9 nüfus=12(0ç) seviye=2 refah=85 O81 T16 Y75 yün8 demir1 ekmek0 depo=200 | araştırma=0 altın=73 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=2 sevme=47 karar=2 ferman=0 | cabin2:2 cabin:4 storage:1 lumberHut:1 signpost:1 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2
+G10 nüfus=14(0ç) seviye=2 refah=85 O109 T12 Y83 yün11 demir9 ekmek8 depo=200 | araştırma=0 altın=97 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=2 sevme=74 karar=2 ferman=0 | cabin2:2 cabin:4 storage:1 lumberHut:1 signpost:1 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2
+G11 nüfus=16(0ç) seviye=2 refah=84 O103 T34 Y186 yün13 demir18 ekmek12 depo=300 | araştırma=0 altın=70 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=2 sevme=109 karar=3 ferman=0 | cabin2:2 cabin:5 storage:2 lumberHut:1 signpost:1 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2
+G12 nüfus=18(0ç) seviye=2 refah=87 O85 T31 Y294 yün13 demir40 ekmek22 depo=300 | araştırma=0 altın=70 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=0 şifa=0 evcil=2 sevme=148 karar=3 ferman=0 | cabin2:2 cabin:6 storage:2 lumberHut:1 signpost:1 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2
+G13 nüfus=20(0ç) seviye=3 refah=85 O122 T49 Y290 yün14 demir46 ekmek34 depo=300 | araştırma=0 altın=127 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=3 hastalık=3 şifa=0 evcil=3 sevme=165 karar=4 ferman=0 | cabin2:3 cabin:6 storage:2 lumberHut:1 signpost:1 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:2
+G14 nüfus=23(0ç) seviye=3 refah=87 O37 T51 Y235 yün12 demir57 ekmek49 depo=300 | araştırma=0 altın=127 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=3 şifa=3 evcil=3 sevme=214 karar=4 ferman=0 | cabin2:4 storage:2 lumberHut:1 signpost:1 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 cabin:6 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:1
+G15 nüfus=24(0ç) seviye=3 refah=89 O23 T65 Y209 yün16 demir69 ekmek45 depo=300 | araştırma=0 altın=127 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=3 şifa=3 evcil=3 sevme=263 karar=5 ferman=0 | cabin2:5 storage:2 lumberHut:1 signpost:1 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 cabin:5 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2
+G16 nüfus=25(1ç) seviye=3 refah=88 O35 T59 Y105 yün16 demir69 ekmek31 depo=300 | araştırma=0 altın=183 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=4 hastalık=9 şifa=5 evcil=3 sevme=285 karar=5 ferman=0 | cabin2:6 storage:2 lumberHut:1 signpost:2 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 cabin:4 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:1
+G17 nüfus=28(1ç) seviye=3 refah=91 O59 T51 Y78 yün12 demir74 ekmek27 depo=300 | araştırma=0 altın=183 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=3 hastalık=14 şifa=11 evcil=3 sevme=310 karar=6 ferman=0 | cabin2:6 storage:2 lumberHut:1 signpost:3 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 cabin:4 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:1
+G18 nüfus=31(3ç) seviye=3 refah=95 O63 T94 Y243 yün36 demir79 ekmek38 depo=300 | araştırma=0 altın=183 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=378 karar=6 ferman=0 | cabin2:7 storage:2 lumberHut:1 signpost:3 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 cabin:3 pineTree:2 ironLantern:3 lantern:2 grapeVine:1
+G19 nüfus=32(4ç) seviye=3 refah=95 O57 T129 Y297 yün31 demir89 ekmek26 depo=300 | araştırma=0 altın=272 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=454 karar=7 ferman=0 | cabin2:7 storage:2 lumberHut:1 signpost:3 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 cabin:3 pineTree:2 ironLantern:3 lantern:2 grapeVine:1
+G20 nüfus=32(4ç) seviye=3 refah=97 O78 T167 Y291 yün57 demir98 ekmek40 depo=300 | araştırma=0 altın=337 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=468 karar=7 ferman=0 | cabin2:7 storage:2 lumberHut:1 signpost:3 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 cabin:3 pineTree:2 ironLantern:3 lantern:2 grapeVine:2
+G21 nüfus=33(5ç) seviye=3 refah=94 O65 T187 Y300 yün87 demir126 ekmek77 depo=300 | araştırma=0 altın=337 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=537 karar=7 ferman=0 | cabin2:8 storage:2 lumberHut:1 signpost:3 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 cabin:2 ironLantern:3 lantern:2 grapeVine:2
+G22 nüfus=34(6ç) seviye=3 refah=97 O69 T221 Y299 yün123 demir164 ekmek100 depo=300 | araştırma=0 altın=357 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=642 karar=7 ferman=0 | cabin2:9 storage:2 lumberHut:1 signpost:3 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 cabin:1 lantern:2 grapeVine:2
+G23 nüfus=37(6ç) seviye=3 refah=98 O60 T229 Y300 yün139 demir191 ekmek87 depo=300 | araştırma=0 altın=307 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=747 karar=8 ferman=0 | cabin2:10 storage:2 lumberHut:1 signpost:3 garden:2 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2
+G24 nüfus=39(7ç) seviye=3 refah=97 O52 T224 Y299 yün176 demir225 ekmek73 depo=300 | araştırma=0 altın=307 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=865 karar=8 ferman=0 | cabin2:10 storage:2 lumberHut2:1 signpost:3 garden2:1 quarry:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 garden:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2
+G25 nüfus=39(6ç) seviye=3 refah=99 O83 T205 Y300 yün205 demir246 ekmek51 depo=300 | araştırma=0 altın=396 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=962 karar=8 ferman=0 | cabin2:10 storage:2 lumberHut2:1 signpost:3 garden2:2 quarry2:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2
+G26 nüfus=41(5ç) seviye=3 refah=100 O93 T174 Y340 yün204 demir263 ekmek84 depo=340 | araştırma=0 altın=396 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=1087 karar=9 ferman=0 | cabin2:10 watchtower:1 supplyCamp:1 ancientFountain:1 storage:2 lumberHut2:1 signpost:3 garden2:2 quarry2:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:1 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2 academy:1
+G27 nüfus=44(8ç) seviye=4 refah=91 O74 T148 Y340 yün233 demir285 ekmek92 depo=340 | araştırma=0 altın=359 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=3 sevme=1184 karar=9 ferman=1 | cabin2:10 watchtower:1 supplyCamp:1 ancientFountain:1 storage:2 lumberHut2:1 signpost:3 garden2:2 quarry2:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:2 healerHut:1 parkBench:2 mill:1 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2 academy:1 townHall:1 guardTower:1
+G28 nüfus=44(6ç) seviye=4 refah=88 O64 T166 Y319 yün216 demir340 ekmek76 depo=340 | araştırma=0+herbalism altın=400 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=4 sevme=1291 karar=9 ferman=1 | cabin2:10 watchtower:1 supplyCamp:1 ancientFountain:1 storage:2 lumberHut2:1 signpost:3 garden2:2 quarry2:1 planter:4 inn:1 workshop:1 sheepFarm:1 market:1 ironMine:2 healerHut:1 parkBench:2 mill:2 woodFence:2 fishingPier:1 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2 academy:1 townHall:1 guardTower:1 monument:1 flowerBed:1 lumberHut:1
+G29 nüfus=44(6ç) seviye=4 refah=88 O77 T121 Y348 yün274 demir343 ekmek239 depo=440 | araştırma=1 altın=385 sefer=0 harika=- mezun=0 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=4 sevme=1368 karar=10 ferman=1 | cabin2:10 watchtower:1 supplyCamp:1 ancientFountain:1 storage:3 lumberHut2:2 signpost:3 garden2:3 quarry2:1 planter:4 inn:1 workshop:1 sheepFarm:2 market:1 ironMine:2 healerHut:2 parkBench:2 mill:2 woodFence:2 fishingPier:2 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2 academy:1 townHall:1 guardTower:1 monument:1 flowerBed:1 quarry:1
+G30 nüfus=45(6ç) seviye=4 refah=88 O111 T193 Y427 yün283 demir427 ekmek318 depo=440 | araştırma=1+cropRotation altın=280 sefer=0 harika=- mezun=1 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=4 sevme=1470 karar=10 ferman=1 | cabin2:10 watchtower:1 supplyCamp:1 ancientFountain:1 storage:3 lumberHut2:2 signpost:3 garden2:3 quarry2:2 planter:4 inn:1 workshop:1 sheepFarm:2 market:1 ironMine:2 healerHut:2 parkBench:2 mill:2 woodFence:2 fishingPier:2 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2 academy:1 townHall:1 guardTower:1 monument:1 flowerBed:1 cherryTree:2 gazebo:1 marbleArch:1 flowerFence:2
+G31 nüfus=45(5ç) seviye=4 refah=88 O43 T60 Y413 yün303 demir420 ekmek425 depo=440 | araştırma=1+cropRotation altın=428 sefer=0 harika=- mezun=2 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=4 sevme=1537 karar=11 ferman=1 | cabin2:10 watchtower:1 supplyCamp:1 ancientFountain:1 storage:3 lumberHut2:2 signpost:3 garden2:3 quarry2:2 planter:4 inn:1 workshop:1 sheepFarm:2 market:1 ironMine:2 healerHut:2 parkBench:2 mill:2 woodFence:2 fishingPier:2 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2 academy:1 townHall:1 guardTower:1 monument:1 flowerBed:1 cherryTree:2 gazebo:1 marbleArch:1 flowerFence:2 royalStatue:1
+G31 nüfus=45(5ç) seviye=4 refah=88 O43 T60 Y413 yün303 demir420 ekmek425 depo=440 | araştırma=1+cropRotation altın=428 sefer=0 harika=- mezun=2 yadigâr=0 harcanan=0 | hasta=0 hastalık=14 şifa=14 evcil=4 sevme=1537 karar=11 ferman=1 | cabin2:10 watchtower:1 supplyCamp:1 ancientFountain:1 storage:3 lumberHut2:2 signpost:3 garden2:3 quarry2:2 planter:4 inn:1 workshop:1 sheepFarm:2 market:1 ironMine:2 healerHut:2 parkBench:2 mill:2 woodFence:2 fishingPier:2 well:1 oakTree:2 birchTree:2 pineTree:2 ironLantern:3 lantern:2 grapeVine:2 academy:1 townHall:1 guardTower:1 monument:1 flowerBed:1 cherryTree:2 gazebo:1 marbleArch:1 flowerFence:2 royalStatue:1
+G1 10:12 milestone:completed firstHome
+G1 10:12 kuruldu cabin
+G1 14:01 kuruldu storage
+G1 14:20 kuruldu signpost
+G1 14:54 kuruldu lumberHut
+G1 16:17 kuruldu garden
+G2 11:34 kuruldu quarry
+G2 15:14 kuruldu planter
+G3 10:57 kuruldu inn
+G3 13:51 kuruldu workshop
+G4 09:00 pet:arrived Tekir
+G4 09:50 kuruldu sheepFarm
+G4 10:14 kuruldu planter
+G4 14:45 kuruldu planter
+G4 15:07 kuruldu market
+G5 08:00 population:joined Aslı (nüfus 7, kotaya sayılan 7)
+G5 08:00 population:joined Gökhan (nüfus 8, kotaya sayılan 8)
+G5 09:00 pet:arrived Karabaş
+G5 10:00 dilemma:opened refugees
+G5 10:00 dilemma:resolved decline
+G5 11:58 kuruldu ironMine
+G5 12:48 goods:firstProduced iron
+G5 14:26 kuruldu cabin
+G5 15:40 kuruldu cabin
+G6 09:12 kuruldu garden
+G6 12:52 kuruldu healerHut
+G6 15:09 kuruldu planter
+G7 08:00 population:joined Sude (nüfus 9, kotaya sayılan 9)
+G7 08:00 population:joined Tuna (nüfus 10, kotaya sayılan 10)
+G7 08:05 milestone:completed growingFamily
+G7 13:21 milestone:completed warmTable
+G7 15:06 goods:firstProduced wool
+G7 15:56 building:upgraded cabin
+G8 08:00 population:joined Kudret (nüfus 11, kotaya sayılan 11)
+G8 08:00 population:joined Seda (nüfus 12, kotaya sayılan 12)
+G8 08:09 town:tierUp Köy
+G8 09:49 building:upgraded cabin
+G8 10:00 dilemma:opened bards
+G8 10:00 dilemma:resolved show
+G8 10:17 kuruldu parkBench
+G8 14:04 kuruldu woodFence
+G8 14:10 kuruldu woodFence
+G8 14:48 kuruldu parkBench
+G8 15:50 kuruldu mill
+G9 08:00 population:joined Okan (nüfus 13, kotaya sayılan 13)
+G9 08:00 population:joined Gonca (nüfus 14, kotaya sayılan 14)
+G9 09:49 kuruldu fishingPier
+G9 10:06 kuruldu well
+G9 10:07 kuruldu oakTree
+G9 13:10 goods:firstProduced meat
+G9 13:40 goods:firstProduced bread
+G9 15:36 kuruldu oakTree
+G10 08:00 population:joined Rüzgâr (nüfus 15, kotaya sayılan 15)
+G10 08:00 population:joined Ceren (nüfus 16, kotaya sayılan 16)
+G10 08:43 kuruldu storage
+G10 09:55 kuruldu cabin
+G10 10:00 crisis:raidWarning
+G10 10:00 dilemma:opened expedition
+G10 10:00 expedition:departed
+G10 10:00 dilemma:resolved scout
+G10 10:00 crisis:raidResolved
+G10 10:21 kuruldu birchTree
+G10 15:21 kuruldu birchTree
+G10 17:12 dilemma:opened starryCamp
+G11 08:00 population:joined Kerem (nüfus 17, kotaya sayılan 17)
+G11 08:00 population:joined Mavi (nüfus 18, kotaya sayılan 18)
+G11 09:38 kuruldu bench
+G11 09:49 kuruldu cabin
+G11 10:00 expedition:returned
+G11 10:38 kuruldu pineTree
+G11 14:52 kuruldu pineTree
+G12 08:00 population:joined Oya (nüfus 19, kotaya sayılan 19)
+G12 08:00 population:joined Damla (nüfus 20, kotaya sayılan 20)
+G12 08:05 town:tierUp Kasaba
+G12 09:00 pet:arrived Pamuk
+G12 10:00 dilemma:opened travelingTheater
+G12 10:00 dilemma:resolved feed
+G12 10:00 kuruldu cabin
+G12 10:22 building:upgraded cabin
+G12 11:14 kuruldu ironLantern
+G12 15:14 kuruldu ironLantern
+G13 01:42 health:fellIll Gonca
+G13 02:48 health:fellIll Damla
+G13 02:59 health:fellIll Sevim
+G13 06:46 health:cured Damla
+G13 08:00 population:joined Elif (nüfus 21, kotaya sayılan 21)
+G13 08:00 population:joined Ozan (nüfus 22, kotaya sayılan 22)
+G13 08:00 population:joined İrem (nüfus 23, kotaya sayılan 23)
+G13 08:15 health:cured Sevim
+G13 09:44 kuruldu cabin
+G13 10:40 kuruldu ironLantern
+G13 10:50 health:cured Gonca
+G13 14:29 building:upgraded cabin
+G13 15:02 kuruldu lantern
+G14 08:00 population:joined Yusuf (nüfus 24, kotaya sayılan 24)
+G14 09:00 milestone:completed heardVoices
+G14 09:40 milestone:completed artisans
+G14 10:00 dilemma:opened storm
+G14 10:00 dilemma:resolved risk
+G14 10:34 kuruldu bench
+G14 14:26 kuruldu lantern
+G14 15:26 building:upgraded cabin
+G15 07:00 family:childBorn Hakan (nüfus 25, kotaya sayılan 25)
+G15 09:00 milestone:completed firstExpansion
+G15 09:06 kuruldu grapeVine
+G15 14:00 storm:struck storm hasar: quarry
+G15 14:37 building:upgraded cabin
+G15 14:42 kuruldu signpost
+G15 15:27 building:mended quarry
+G15 16:16 health:fellIll Hakan
+G15 18:42 health:cured Hakan
+G15 20:58 health:fellIll Mavi
+G15 22:24 health:fellIll Elif
+G15 22:24 health:fellIll Sude
+G15 22:50 health:fellIll Ceren
+G16 00:22 health:cured Mavi
+G16 01:21 health:fellIll Nermin
+G16 06:59 health:cured Elif
+G16 08:00 population:joined Deniz (nüfus 26, kotaya sayılan 26)
+G16 08:00 population:joined Süleyman (nüfus 27, kotaya sayılan 27)
+G16 08:00 population:joined Hüseyin (nüfus 28, kotaya sayılan 28)
+G16 08:19 health:cured Sude
+G16 09:34 health:cured Ceren
+G16 10:00 dilemma:opened wolves
+G16 10:00 dilemma:resolved fence
+G16 11:48 health:cured Nermin
+G16 15:00 kuruldu signpost
+G16 16:14 health:fellIll Sevim
+G16 19:00 venerable:became Gonca (65)
+G16 19:00 venerable:became Deniz (66)
+G16 21:30 health:cured Sevim
+G16 22:24 health:fellIll Büşra
+G16 22:25 health:fellIll Gökhan
+G16 23:50 health:fellIll Oya
+G17 00:00 milestone:completed winterTrial
+G17 03:18 health:cured Oya
+G17 03:25 health:fellIll Aslı
+G17 07:00 family:childBorn Mehmet (nüfus 29, kotaya sayılan 27)
+G17 07:00 family:childBorn Ayten (nüfus 30, kotaya sayılan 28)
+G17 07:52 health:cured Büşra
+G17 08:00 population:joined Sevil (nüfus 31, kotaya sayılan 29)
+G17 08:42 health:cured Gökhan
+G17 08:53 health:cured Aslı
+G17 10:51 building:upgraded cabin
+G17 14:00 storm:struck wolves hasar: yok
+G18 07:00 family:childBorn Serkan (nüfus 32, kotaya sayılan 30)
+G18 10:00 crisis:raidWarning
+G18 10:00 dilemma:opened bards
+G18 10:00 dilemma:resolved fair
+G18 10:00 crisis:raidResolved
+G19 15:17 kuruldu bench
+G19 16:28 kuruldu grapeVine
+G20 07:00 family:childBorn Ayşe (nüfus 33, kotaya sayılan 31)
+G20 09:25 building:upgraded cabin
+G21 07:00 family:childBorn Alper (nüfus 34, kotaya sayılan 32)
+G21 12:50 building:upgraded cabin
+G22 07:00 family:childBorn Merve (nüfus 35, kotaya sayılan 33)
+G22 08:00 population:joined Berk (nüfus 36, kotaya sayılan 34)
+G22 08:00 population:joined Can (nüfus 37, kotaya sayılan 35)
+G22 10:00 dilemma:opened plagueRumor
+G22 10:00 dilemma:resolved herbs
+G22 10:17 building:upgraded cabin
+G22 14:33 kuruldu bench
+G22 19:00 venerable:became Berk (65)
+G23 07:00 family:childBorn Figen (nüfus 38, kotaya sayılan 35)
+G23 08:00 population:joined Furkan (nüfus 39, kotaya sayılan 36)
+G23 08:13 building:upgraded lumberHut
+G23 12:58 building:upgraded garden
+G23 14:00 crisis:fireStarted mill
+G23 18:54 crisis:fireOut mill
+G24 09:14 building:upgraded garden
+G24 11:15 building:upgraded quarry
+G24 14:00 crisis:fireStarted mill
+G24 15:29 kuruldu bench
+G24 16:52 crisis:fireOut mill
+G25 07:00 family:childBorn Çağla (nüfus 40, kotaya sayılan 37)
+G25 08:00 population:joined Veli (nüfus 41, kotaya sayılan 38)
+G25 10:00 dilemma:opened travelingTheater
+G25 10:00 dilemma:resolved feed
+G25 13:22 kuruldu academy
+G25 19:00 venerable:became İrem (65)
+G25 19:00 venerable:became Sevil (65)
+G26 07:00 family:childBorn Selin (nüfus 42, kotaya sayılan 37)
+G26 07:00 family:childBorn Sibel (nüfus 43, kotaya sayılan 38)
+G26 07:00 family:childBorn Mete (nüfus 44, kotaya sayılan 39)
+G26 09:11 kuruldu townHall
+G26 09:11 town:tierUp Gelişmiş Şehir
+G26 10:00 crisis:raidWarning
+G26 10:00 crisis:raidResolved
+G26 10:00 civic:decreed Büyük Kışlık Ziyafet
+G26 10:00 expedition:departed
+G26 13:26 kuruldu guardTower
+G26 16:50 kuruldu ironMine
+G26 17:12 dilemma:opened mountainPass
+G27 01:36 dilemma:opened starryCamp
+G27 07:00 townHall:balanced townHall food->wood 12
+G27 09:00 pet:arrived Çomar
+G27 10:00 expedition:returned
+G27 10:17 kuruldu mill
+G27 12:14 kuruldu flowerBed
+G27 13:35 milestone:completed crown
+G27 13:35 kuruldu monument
+G27 14:30 kuruldu lumberHut
+G27 14:36 milestone:completed chosenPath
+G28 07:00 townHall:balanced townHall food->wood 12
+G28 08:36 expedition:departed
+G28 08:43 kuruldu sheepFarm
+G28 09:49 building:upgraded lumberHut
+G28 10:00 dilemma:opened masterOffer
+G28 10:00 dilemma:resolved feast
+G28 10:12 kuruldu garden
+G28 12:08 research:completed Şifalı Bitki Yetiştiriciliği
+G28 12:37 building:upgraded garden
+G28 13:49 kuruldu healerHut
+G28 15:06 kuruldu fishingPier
+G28 15:48 dilemma:opened starryCamp
+G28 16:32 kuruldu storage
+G28 16:35 kuruldu quarry
+G29 00:12 dilemma:opened wildRiver
+G29 07:00 family:childBorn Burcu (nüfus 45, kotaya sayılan 40)
+G29 07:00 townHall:balanced townHall food->wood 12
+G29 07:00 school:graduated Merve -> woodcutting
+G29 08:24 kuruldu cherryTree
+G29 08:36 expedition:returned
+G29 09:47 building:upgraded quarry
+G29 10:53 kuruldu gazebo
+G29 11:44 kuruldu flowerFence
+G29 12:33 kuruldu marbleArch
+G29 13:47 kuruldu flowerFence
+G29 14:20 kuruldu cherryTree
+G30 07:00 townHall:balanced townHall food->wood 12
+G30 07:00 school:graduated Figen -> fishing
+G30 08:12 expedition:departed
+G30 10:00 dilemma:opened refugees
+G30 10:00 dilemma:resolved feed
+G30 12:36 kuruldu royalStatue
+G30 15:24 dilemma:opened vineTemple
+G30 23:48 dilemma:opened wildRiver
+ekipman: asıl tarif 119, eski usul 0
+en düşük ortalama refah: %72 · yaban hayvanı: 13
+girişi kopuk üretim yapısı: yok
+araştırmalar (1/4: herbalism): 470 birim (wood 200, wool 120, bread 90, stone 60)
+ihracat: 0 sefer, 0 birim (-), 0 altın kazanıldı; 0 sandık
+altın harcaması (harika sonrası): 0 altın · yadigârlar 0 (0/5), lüks mallar 0, fermanlar 0; 0 alım
+peyzaj: cherryTree:2 gazebo:1 marbleArch:1 flowerFence:2 · arşiv (gün:altın) 20:337 21:337 22:357 23:307 24:307 25:396 26:396 27:359 28:400 29:385 30:280 31:428
+(18. aşama) imar: patika 87 karo, parke 197, taş plaka 0 · yola bağlanan yapı 38 · süsler {"signpost":3,"planter":4,"parkBench":2,"woodFence":2,"oakTree":2,"birchTree":2,"pineTree":2,"ironLantern":3,"lantern":2} · ulu ağaç 6 · estetik 100.2 puan (refah +%4) · güzel sokak anısı 107 · yürüyüş rotalarının %71'i yollardan
+mevsim festivalleri: {"spring":2,"summer":2,"autumn":2,"winter":1} · G4 spring:6, G8 summer:12, G12 autumn:20, G16 winter:9, G20 spring:19, G24 summer:22, G28 autumn:16
+anılar: sakin başına 11-40 (ortalama 34.2), 311 kez hatırlandı · Büyük İhracat Seferi: 0
+hava değişimleri: {"cloudy":19,"mist":5,"sunny":12,"thunderstorm":1,"rainy":9}
+(16. aşama) sefer 4 · macera 7 ({"kamp/güvenli":3,"güvenli-riskli":3,"riskli":1}) · kaza 0 · anlatılan hikâye 13 · ganimet {"vineSeed":0,"ancientTorch":0,"relicShard":2} harita true · yazıt {"millstone":"decoded","aqueduct":"decoded","steelCasting":"decoded"} · asma 2 meşale 0
+(15. aşama) atışma 172 · barışma 38 (oran %22) · usta işi eser 12 (sergilenen 11, satılan 1, +0 altın) · kıyafet {"usta":12,"kalfa":13,"çırak":15,"çocuk":5}
+Büşra anıları:
+  G29 Dileği oldu: Sefere çıkayım
+  G29 Azgın Dere Seferi'nden sağ salim döndü ve Kayıp Şehir Haritası'nı ve kadim bir yadigâr parçasını keşfetti
+  G29 Güzel bir sokakta yürüdü (Değirmen Yokuşu)
+  G29 Sevim'den, meydandaki Büyük Hasat Bayramı coşkusunu duydu
+  G29 Oya'dan, Ayten ile Alper'in barıştığını duydu
+  G29 Ceren'den, Okan'ın ustalıkla yaptığı Kusursuz Demir Heykel eserini duydu
+  G29 İrem'den, Ozan ile Can'ın barıştığını duydu
+  G29 Sevim'den, ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini kendi ağzından dinledi
+harika: aşama 0/3, 0 birim (-); hazinede 428 altın
+(20. aşama) Ulu Saat Kulesi aşamaları (gün) {} · dökülen Kadim Dişli 0 · emek veren 0 sakin · baş usta - · Altın Çağ başlamadı · antik kitap 0 · prestij marbleFountain:0 goldenLantern:0 · Tarihçe: kurucular Büşra, Tarık, Sevim, Melek, Mert, Nermin · ilk çift Büşra & Mert · ilk usta eseri Seda
+son 12 gün ortalama stok: wood 70, stone 166, food 342, wool 212, iron 288, bread 171 · depo 440 · deposu dolan gün: 6
+(29.6) sadakat: ortalama -0.7 (en düşük -14, en yüksek 16; 40 yetişkin) · Sadık 0 · Kırgın 0 · isyan elebaşları -
+(30.3) normal: Ağır Vergi - · Homurdanan+Kırgın >= %30 - · ilk iş bırakma - · iş bırakma günü 0 · isyan 0 · terk eden 0 · G30 hazine 280 · son nüfus 45 · son gün Homurdanan %0 / Kırgın %0 / Memnun+ %0
+(29.7) anma töreni 0 (vefat günü 0, töreni gelmiş 0) · ortalama katılım 0.0 · 20:00'de süren tören görevi 0 · özel gün kutlanan 32 / unutulan 8 (%80)
+(32.5) kulüpler: gardenClub yok üye 0 buluşma 0 katılım - ürün 0 · paintingClub yok üye 0 buluşma 0 katılım - ürün 0 · sewingClub yok üye 0 buluşma 0 katılım - ürün 0 · olmayan {} (boş buluşmada üyeler {}) · sergi - · katılan 0 ayrılan {} · akşam kalabalığı 796 sakin-saat {"campfire":83,"plaza":379,"inn":334} · doyum / dost / sosyallik: kulüplü 0 (null / null / null) kulüpsüz 40 (50.9 / 20.23 / 87) hepsi (50.9 / 20.23 / 87) · itibar kulüp payı 0
+(32.4) Darülfünun: yok (eksik {"wood":87,"stone":30} saat) · kabul 0 · mezun 0 · yarım 0 · şu an öğrenci 0 · öğrenci-gün 0 · ders saatinde çalışmayan genç-saat 0 · bölüm {} · çırak mezun 0 (Başusta 0) · eğitimli payı %0 · itibar eğitim payı 0 · çıraklık mezunu 0 / Başusta 0
+(32.3) itibar: açık · G10 %65.9 G20 %74.1 G30 %70.5 · son %77.1 (ort 65.1, en az 50, en çok 78.6) · kademe günleri {"ok":25,"good":5} · geçişler G22▲good G27▼ok G28▲good G30▼ok G31▲good · hedef 63.4 (Güven yüksek 6 · Refah yüksek 3.4 · Kasabanın büyüklüğü 3) · lütuf - kurulan {} · Krallık Vergisi 4/4 toplam 340 altın · göçmen 26 (Kalfa 4)
+(32.2) saray: yok · hâkim fair · dava 0 · bant {"fair":0,"harsh":0,"cruel":0,"lenient":0,"lax":0} · sürüncemede 0 · sürgün 0 · tanık konuştu 0 · Muhtar 2 · ceza {} · ort. karar - sa · cezasızlık en çok ×1 / son ×1 · yakalanma %40 (saraydan sonra -) · Halk tepkisi 0 · kararların güven etkisi 0 · ort. sadakat -0.7
+(32.1) suç: 5 işlendi · 2 yakalandı (bekçi 0) · tür {"innPilfer":2,"marketFruit":1,"pursePinch":1,"woodpile":1} · motivasyon {"temptation":2,"poverty":3} · günlük en çok 1 · ilk G12 · açık dava 0 · beklenen 11.6 (22 etkin gün) · plan 6 / düşen 1
+(30.4b) olay: 8 farklı (11 karar; G20 sonrası 3/4 yeni) · hedef 9/14 (firstHome,growingFamily,warmTable,heardVoices,artisans,firstExpansion,winterTrial,crown,chosenPath) · 5:refugees 8:bards 10:expedition 12:travelingTheater 14:storm 16:wolves 18:bards 22:plagueRumor 25:travelingTheater 28:masterOffer 30:refugees
+(29.5) Omuz Omuza 120 · Diken Üstünde 21 · en az bir kez Omuz Omuza alan 23/40 (%58) · Diken Üstünde alan 14 · en çok birlikte çalışan çiftler: Okan & Elif 18 sa, Büşra & Mert 13 sa, Mavi & Ozan 7 sa
+(19. aşama) evli çift 11 (aynı evde 10) · randevu 41 · düğün kutlaması 11 · akşam yemeği 67 · boşalan ev 0 · dedikodu 1746 (dolaşan haber 10) · müzik 7 · hayvan sevme 173 · kitap 173 · huylar {"animalLover":11,"bookworm":13,"musician":10,"natureEnthusiast":11} · nüfus en az 6 · en çok evsiz 0 · sosyal sıkışma 0
+(21. aşama) Yönetim Güveni %100 (en az %75, en çok %100) · isyan 0 (0 saat) · yağma 0 (0 mal, 0 altın) · acil dağıtım 0 · dilekçe 11 (karşılanan 8, reddedilen 0, süresi dolan 2, açık 1; kabul 4) · yevmiye 2118 altın · alışveriş 220 · çantadan yemek 215 · keselerde 811 altın, çantalarda 67 eşya
+(22. aşama) iç vergi standard · 10 tahsilat (+1054 altın, 0 birim öşür) · Krallık Vergisi 4/4 ödendi (ceza 0) · itibar %77 · ferman teslim 4, başarısız 1 · Kraliyet Beratı var, heykel 1 · terk eden 0 (terk ediş 0 saat)
+(23. aşama) tehlike sıklığı dengeli · Su Kuyusu 1, Gözcü Kulesi 1 (nöbetteki bekçi 0, biten nöbet vardiyası 15) · yangın 2 (söndürülen 2, hasar bırakan 0; 8 yangın saati) · haydut baskını 3 (püskürtülen 0, haraç 3, hazırlıksız 0; seçimler {"tribute":3}) · yaralanma 0 (şifacıda iyileşen 0, şu an 0; 0 yaralı saati) · tamir 1 (şu an hasarlı 0, yanan 0; 1 hasarlı yapı saati, 3 günü aşan 0)
+(24. aşama) gıda güvencesi: kişi başı en düşük besin 1 (ortalama 12), kritik gıda saati 33, sonda 1476 besin · Ürün Silosu 0 (+0) · bahçeler grain,grain,grain · bahçe-saat {"grain":1372} · keten 0, şerbetçiotu 0 · bozulan {"food":184} · ekim değişikliği 0 (Buğday'a 0, Keten'e 0, Şerbetçiotu'na 0; gıda kritik 0, depo dolu 0) · (24.3) Ticaret İskelesi 0 · ziyaret 0 · sözleşme 0 (+0 altın; {}) · ithalat 0 paket (-0 altın; {}) · rezerv için bekletilen 0 · pazar {} · (24.2) Dokuma Tezgâhı 0, Şerbethane 0 · dokunan kumaş 0, yapılan fıçı 0 (stok 0 / 0) · handa içilen şerbet 0, handaki fıçı 0 · testi 0 (içilen 0) · Dayanıklı Giysi 0 (giyen 0) · refah katkısı +0 · açken çalışan lüks işçi 0
+(25.5) yadigâr: oluşan 0, devredilen 0, arşivde 0 · ilk devir - · taşınan -
+(25.4) Aile Kütüğü: kuşaklar {"1":32,"2":13} · ocak 32 · evli 2. kuşak 0 · 2. kuşak düğünü 0 (ilki -) · Yeni Yuva 0, Geniş Aile 0, konut dilekçesi 0 · Ocak Devri 3
+(25.3) mizaç: yeni nesil huylar craftsman 0, entrepreneur 0, philosopher 0, festive 0 (en çok 0) · gelişen 0 (aile 0, usta 0, meslek 0, özgün 0) · Şenlik aurası 0 dk · yeni dilekçeler {}
+(25.2) çıraklık: açık kapı 0 · çırak 0 (en çok 0; -) · yazılan 0, mezun 0 · Gururlu Usta 0 · çırak mesaisi 0 sa · çırak işi 0 (satılan 0, +0 altın) · ustasız çırak 0 örnek · yetişkin çırak 0 · (28.2) Başusta 0 (-), hammaddesiz üretim 0
+(25.1) yaşam evreleri: çocuk 5, genç 8, yetişkin 26, Kıdemli Bilge 6 (emekli 6) · en çok bilge 6, en çok genç 8 · yaş aralığı 5-70 · unvanı alan bilge 4, yetişkinliğe geçen genç 0 · nasihat 11590 dk · işteki emekli 0 · emeklilik gecikmesi 0
+(28.3) nüfus 45 (kotaya sayılan 40) · Saygın Büyük 5 (Gonca:68/72, İrem:66/75, Deniz:70/72, Sevil:66/73, Berk:67/71; toplam olan 5) · vefat 0 (kaza 0; son: -) · doğum 13 · ömrü atanmamış 45 · yataklı Saygın Büyük 0
+(29.2) verilen moodlet 5272: aesthetic_joy 940 · warm_chat 768 · sour_encounter 631 · drenched 375 · feast_bliss 367 · proud_work 325 · well_rested 282 · wish_come_true 278 · quiet_peace 216 · hangry 166 · flow_state 127 · side_by_side 120 · nature_bliss 105 · drudgery 91 · raw_ration 69 · exhausted 65 · dread_realized 49 · lonely_ache 47 · euphoric 44 · chilled 43 · special_day 40 · inspired 33 · celebrated 32 · rubbing_wrong 21 · heartbroken 14 · comforted 10 · forgotten 8 · cold_wake 4 · neglected 2
+(29.2) yas tutan 0 · anma 0 · teselli 10 (travmaya göre {"heartbroken":10}) · son gün {"quiet_peace":8,"warm_chat":16,"aesthetic_joy":35,"sour_encounter":21,"wish_come_true":9,"flow_state":6,"proud_work":12,"dread_realized":2,"lonely_ache":2,"euphoric":2,"feast_bliss":7,"forgotten":2,"heartbroken":2,"inspired":2,"neglected":1,"raw_ration":1} · baskın ruh hali {"Dengeli":10,"Dingin":6,"Coşkulu":7,"İlhamlı":8,"Sarsılmış":1,"Keyifli":9,"Bıkkın":1,"Kederli":2,"Kırgın":1} · ortalama iş çarpanı 1.043 (en düşük 0.65, en yüksek 1.25) · en çok 6 moodlet
+(29.3) arzu: dolan 824 · gerçekleşen 338 (%41) · süresi dolan 347 · aktif 91 · ömür boyu dilek 338
+(29.3) arzu anahtarları (dolan/gerçekleşen/süresi dolan): find_love 55/14/35 · quiet_day 119/53/58 · level_up_skill 97/16/75 · feast_meal 107/23/69 · make_friend 17/17/0 · chat_kindred 94/66/20 · reconcile 56/3/8 · sherbet_with_spouse 52/0/44 · get_married 19/17/0 · treat_self 98/74/20 · have_child 29/23/0 · family_dinner 39/25/11 · craft_masterwork 16/6/7 · be_heard 2/0/0 · go_expedition 24/1/0
+(29.3) korku: dolan 403 · gerçekleşen 51 (%13) · geçen 257 · aktif 75
+(29.3) korku anahtarları (dolan/gerçekleşen/geçen): heartbreak 31/2/19 · be_lonely 52/12/35 · fall_ill 57/3/42 · go_hungry 64/19/36 · burnout 54/10/37 · quarrel_foe 54/4/37 · fire_at_work 45/0/37 · winter_cold 31/1/13 · unheard 1/0/1 · loss_of_loved 14/0/0
+(29.3) son gün doyum: ortalama 50.9 (en düşük 8, en yüksek 83; 40 yetişkin) · kademeler {"fulfilled":10,"content":20,"crushed":3,"restless":7} · ortalama fearStreak 0.15
+(29.4) değişim 8 (edinim 4 · dönüşüm 2 · derinleşme 2) · artı yön 4 / eksi yön 4 · değişim yaşayan sakin 8/40 (%20)
+(29.4) türe ve özelliğe göre: edinim { grumpy 2 · hardworking 2 } · dönüşüm { grumpy 2 } · derinleşme { natureLover 1 · hardworking 1 }
+(29.4) son gün özellik dağılımı (40 yetişkin): ambitious 12 · socialButterfly 10 · introvert 10 · glutton 8 · cheerful 8 · grumpy 8 · sleepyhead 8 · nightOwl 7 · natureLover 7 · hardworking 6 · en yaygın %30 · derin 2 · üç özellikli 4
+(29.4) eksen değerleri: ortalama 3.61 (mutlak 7.06) · en düşük -45 · en yüksek 59 · eğilim ipucu gösteren 10
+(29.4) değişim nedenleri: tier:crushed 4 · masterwork 3 · want:quiet_day 1
+  G12 Melek (adult) deepened natureLover [want:quiet_day] · "Melek artık eskisi gibi değil: sessiz günlerin ardından Doğa Sever yanı derinleşti: Toprağın Dostu."
+  G15 Aslı (adult) turned cheerful -> grumpy [tier:crushed] · "Aslı artık eskisi gibi değil: hayal kırıklığı dolu günlerin ardından Neşeli yanı söndü, Huysuz oldu."
+  G16 Rüzgâr (adult) acquired grumpy [tier:crushed] · "Rüzgâr artık eskisi gibi değil: hayal kırıklığı dolu günlerin ardından Huysuz yanı ortaya çıktı."
+  G19 Kudret (adult) acquired grumpy [tier:crushed] · "Kudret artık eskisi gibi değil: hayal kırıklığı dolu günlerin ardından Huysuz yanı ortaya çıktı."
+  G22 Ceren (adult) turned cheerful -> grumpy [tier:crushed] · "Ceren artık eskisi gibi değil: hayal kırıklığı dolu günlerin ardından Neşeli yanı söndü, Huysuz oldu."
+  G27 Seda (adult) acquired hardworking [masterwork] · "Seda artık eskisi gibi değil: ustalığın verdiği güvenle Çalışkan yanı ortaya çıktı."
+  G29 Okan (adult) acquired hardworking [masterwork] · "Okan artık eskisi gibi değil: ustalığın verdiği güvenle Çalışkan yanı ortaya çıktı."
+  G30 Sevim (adult) deepened hardworking [masterwork] · "Sevim artık eskisi gibi değil: ustalığın verdiği güvenle Çalışkan yanı derinleşti: Yorulmaz."
+(29.1) kimya kaydı 739 çift {"0":192,"1":198,"2":137,"3":42,"-1":118,"-2":52} · şimdiki etiketler {"grateful":17,"kindred":28,"admiration":78,"jealous":70,"resentful":15} (Yönetime 5) · verilen etiket 969 · ruh ikizi bağı 18 · şimşek 985 · ikram 124 · etiketli selam 1155
+(28.4) vadi fertileDelta · doktrin agrarian · geç oyun (seviye 4 / Altın Çağ) 116 örnek (G26'den): refah ort %88.0, en düşük %88.0, en yüksek %88.0; %100'ün altında 116 örnek (%100), %90'ın altında 116; ortalama eksik lüks 2.00/3
+bekçi: 720 örnek · takılma 0 · kopuk referans 0 · taşan ev 0 · bekleyen iş 0 · üretmeyen iş yeri 0 · sosyal sıkışma 0
+Sayfa hataları: yok

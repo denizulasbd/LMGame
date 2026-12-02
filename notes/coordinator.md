@@ -103,3 +103,9 @@
   back to planSleep → restart every tick (agent runtime: 5492 sleep plans/24 h vs 8) ✔ code half verified, runtime from agent.
   Duplicate merge: NPC-05 (zero population dead end) = PROG-01 (townHappiness 0 with no residents) → one finding in report.
   NPC-07 (monitor.mjs lifespan 80-90 vs real 67-75) explains the "ömrü atanmamış 30" line in my gate autopilot log ✔ (tooling false alarm).
+- **S4-save** (done): coordinator RE-RAN `audit/save-badterrain.mjs` → `{"thrown":"Harita karosu geçersiz","systemsNull":true,"stillBadInMain":true,"brokenKeys":[]}` ✔.
+  Code path confirmed: main.js `resumeSavedGame` try/catch covers only `state.restore` (main.js ~40-52); `game.start('town')` (main.js ~63)
+  → `TownScene.enter` → `applyTerrain` (TownScene.js:184) throws on any out-of-bounds cell (TerrainSnapshot.js:59), unguarded, no quarantine.
+  Severity kept High because of the project's #1 risk (save loss), but trigger is HYPOTHETICAL today (injected cell); realistic
+  trigger = a future map/parcel geometry change. Not Critical: no current save is known to hit it. SAV-02/03 accepted (Medium).
+  SAV-06 (1x/2x/4x differ ~5 %) left as Strong suspicion (RNG consumption per step count differs; determinism not required by CLAUDE.md).

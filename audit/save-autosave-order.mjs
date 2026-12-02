@@ -18,10 +18,8 @@ const r = await page.evaluate(() => {
   arr.forEach((h, i) => set.add((p) => { idx = i; try { h(p); } finally { idx = -1; } }));
   const total = arr.length;
   for (let day = 0; day < 6; day++) {
-    // saat 6'ya kadar ilerle
-    atSave = null;
-    while (!(st.time.hour === 5 && st.time.minute === 59)) sim.step(5);
-    while (st.time.hour === 5) sim.step(1);
+    atSave = null; let guard = 0;
+    while (atSave === null && guard++ < 20000) sim.step(30); // kayıt 06:00 zincirinin içinde alınır; step dönünce zincir bitmiştir
     // zincir bitti: şimdi durum
     if (atSave) {
       const now = JSON.stringify(sc.saves.snapshot());

@@ -1,0 +1,46 @@
+... 299 satır kısaltıldı (tam günlük: tools/sim/out/autopilot.log; hepsi için --verbose)
+(32.3) itibar: açık · G10 %65.9 G20 %74.1 G30 %70.5 · son %77.1 (ort 65.1, en az 50, en çok 78.6) · kademe günleri {"ok":25,"good":5} · geçişler G22▲good G27▼ok G28▲good G30▼ok G31▲good · hedef 63.4 (Güven yüksek 6 · Refah yüksek 3.4 · Kasabanın büyüklüğü 3) · lütuf - kurulan {} · Krallık Vergisi 4/4 toplam 340 altın · göçmen 26 (Kalfa 4)
+(32.2) saray: yok · hâkim fair · dava 0 · bant {"fair":0,"harsh":0,"cruel":0,"lenient":0,"lax":0} · sürüncemede 0 · sürgün 0 · tanık konuştu 0 · Muhtar 2 · ceza {} · ort. karar - sa · cezasızlık en çok ×1 / son ×1 · yakalanma %40 (saraydan sonra -) · Halk tepkisi 0 · kararların güven etkisi 0 · ort. sadakat -0.7
+(32.1) suç: 5 işlendi · 2 yakalandı (bekçi 0) · tür {"innPilfer":2,"marketFruit":1,"pursePinch":1,"woodpile":1} · motivasyon {"temptation":2,"poverty":3} · günlük en çok 1 · ilk G12 · açık dava 0 · beklenen 11.6 (22 etkin gün) · plan 6 / düşen 1
+(30.4b) olay: 8 farklı (11 karar; G20 sonrası 3/4 yeni) · hedef 9/14 (firstHome,growingFamily,warmTable,heardVoices,artisans,firstExpansion,winterTrial,crown,chosenPath) · 5:refugees 8:bards 10:expedition 12:travelingTheater 14:storm 16:wolves 18:bards 22:plagueRumor 25:travelingTheater 28:masterOffer 30:refugees
+(29.5) Omuz Omuza 120 · Diken Üstünde 21 · en az bir kez Omuz Omuza alan 23/40 (%58) · Diken Üstünde alan 14 · en çok birlikte çalışan çiftler: Okan & Elif 18 sa, Büşra & Mert 13 sa, Mavi & Ozan 7 sa
+(19. aşama) evli çift 11 (aynı evde 10) · randevu 41 · düğün kutlaması 11 · akşam yemeği 67 · boşalan ev 0 · dedikodu 1746 (dolaşan haber 10) · müzik 7 · hayvan sevme 173 · kitap 173 · huylar {"animalLover":11,"bookworm":13,"musician":10,"natureEnthusiast":11} · nüfus en az 6 · en çok evsiz 0 · sosyal sıkışma 0
+(21. aşama) Yönetim Güveni %100 (en az %75, en çok %100) · isyan 0 (0 saat) · yağma 0 (0 mal, 0 altın) · acil dağıtım 0 · dilekçe 11 (karşılanan 8, reddedilen 0, süresi dolan 2, açık 1; kabul 4) · yevmiye 2118 altın · alışveriş 220 · çantadan yemek 215 · keselerde 811 altın, çantalarda 67 eşya
+(22. aşama) iç vergi standard · 10 tahsilat (+1054 altın, 0 birim öşür) · Krallık Vergisi 4/4 ödendi (ceza 0) · itibar %77 · ferman teslim 4, başarısız 1 · Kraliyet Beratı var, heykel 1 · terk eden 0 (terk ediş 0 saat)
+(23. aşama) tehlike sıklığı dengeli · Su Kuyusu 1, Gözcü Kulesi 1 (nöbetteki bekçi 0, biten nöbet vardiyası 15) · yangın 2 (söndürülen 2, hasar bırakan 0; 8 yangın saati) · haydut baskını 3 (püskürtülen 0, haraç 3, hazırlıksız 0; seçimler {"tribute":3}) · yaralanma 0 (şifacıda iyileşen 0, şu an 0; 0 yaralı saati) · tamir 1 (şu an hasarlı 0, yanan 0; 1 hasarlı yapı saati, 3 günü aşan 0)
+(24. aşama) gıda güvencesi: kişi başı en düşük besin 1 (ortalama 12), kritik gıda saati 33, sonda 1476 besin · Ürün Silosu 0 (+0) · bahçeler grain,grain,grain · bahçe-saat {"grain":1372} · keten 0, şerbetçiotu 0 · bozulan {"food":184} · ekim değişikliği 0 (Buğday'a 0, Keten'e 0, Şerbetçiotu'na 0; gıda kritik 0, depo dolu 0) · (24.3) Ticaret İskelesi 0 · ziyaret 0 · sözleşme 0 (+0 altın; {}) · ithalat 0 paket (-0 altın; {}) · rezerv için bekletilen 0 · pazar {} · (24.2) Dokuma Tezgâhı 0, Şerbethane 0 · dokunan kumaş 0, yapılan fıçı 0 (stok 0 / 0) · handa içilen şerbet 0, handaki fıçı 0 · testi 0 (içilen 0) · Dayanıklı Giysi 0 (giyen 0) · refah katkısı +0 · açken çalışan lüks işçi 0
+(25.5) yadigâr: oluşan 0, devredilen 0, arşivde 0 · ilk devir - · taşınan -
+(25.4) Aile Kütüğü: kuşaklar {"1":32,"2":13} · ocak 32 · evli 2. kuşak 0 · 2. kuşak düğünü 0 (ilki -) · Yeni Yuva 0, Geniş Aile 0, konut dilekçesi 0 · Ocak Devri 3
+(25.3) mizaç: yeni nesil huylar craftsman 0, entrepreneur 0, philosopher 0, festive 0 (en çok 0) · gelişen 0 (aile 0, usta 0, meslek 0, özgün 0) · Şenlik aurası 0 dk · yeni dilekçeler {}
+(25.2) çıraklık: açık kapı 0 · çırak 0 (en çok 0; -) · yazılan 0, mezun 0 · Gururlu Usta 0 · çırak mesaisi 0 sa · çırak işi 0 (satılan 0, +0 altın) · ustasız çırak 0 örnek · yetişkin çırak 0 · (28.2) Başusta 0 (-), hammaddesiz üretim 0
+(25.1) yaşam evreleri: çocuk 5, genç 8, yetişkin 26, Kıdemli Bilge 6 (emekli 6) · en çok bilge 6, en çok genç 8 · yaş aralığı 5-70 · unvanı alan bilge 4, yetişkinliğe geçen genç 0 · nasihat 11590 dk · işteki emekli 0 · emeklilik gecikmesi 0
+(28.3) nüfus 45 (kotaya sayılan 40) · Saygın Büyük 5 (Gonca:68/72, İrem:66/75, Deniz:70/72, Sevil:66/73, Berk:67/71; toplam olan 5) · vefat 0 (kaza 0; son: -) · doğum 13 · ömrü atanmamış 45 · yataklı Saygın Büyük 0
+(29.2) verilen moodlet 5272: aesthetic_joy 940 · warm_chat 768 · sour_encounter 631 · drenched 375 · feast_bliss 367 · proud_work 325 · well_rested 282 · wish_come_true 278 · quiet_peace 216 · hangry 166 · flow_state 127 · side_by_side 120 · nature_bliss 105 · drudgery 91 · raw_ration 69 · exhausted 65 · dread_realized 49 · lonely_ache 47 · euphoric 44 · chilled 43 · special_day 40 · inspired 33 · celebrated 32 · rubbing_wrong 21 · heartbroken 14 · comforted 10 · forgotten 8 · cold_wake 4 · neglected 2
+(29.2) yas tutan 0 · anma 0 · teselli 10 (travmaya göre {"heartbroken":10}) · son gün {"quiet_peace":8,"warm_chat":16,"aesthetic_joy":35,"sour_encounter":21,"wish_come_true":9,"flow_state":6,"proud_work":12,"dread_realized":2,"lonely_ache":2,"euphoric":2,"feast_bliss":7,"forgotten":2,"heartbroken":2,"inspired":2,"neglected":1,"raw_ration":1} · baskın ruh hali {"Dengeli":10,"Dingin":6,"Coşkulu":7,"İlhamlı":8,"Sarsılmış":1,"Keyifli":9,"Bıkkın":1,"Kederli":2,"Kırgın":1} · ortalama iş çarpanı 1.043 (en düşük 0.65, en yüksek 1.25) · en çok 6 moodlet
+(29.3) arzu: dolan 824 · gerçekleşen 338 (%41) · süresi dolan 347 · aktif 91 · ömür boyu dilek 338
+(29.3) arzu anahtarları (dolan/gerçekleşen/süresi dolan): find_love 55/14/35 · quiet_day 119/53/58 · level_up_skill 97/16/75 · feast_meal 107/23/69 · make_friend 17/17/0 · chat_kindred 94/66/20 · reconcile 56/3/8 · sherbet_with_spouse 52/0/44 · get_married 19/17/0 · treat_self 98/74/20 · have_child 29/23/0 · family_dinner 39/25/11 · craft_masterwork 16/6/7 · be_heard 2/0/0 · go_expedition 24/1/0
+(29.3) korku: dolan 403 · gerçekleşen 51 (%13) · geçen 257 · aktif 75
+(29.3) korku anahtarları (dolan/gerçekleşen/geçen): heartbreak 31/2/19 · be_lonely 52/12/35 · fall_ill 57/3/42 · go_hungry 64/19/36 · burnout 54/10/37 · quarrel_foe 54/4/37 · fire_at_work 45/0/37 · winter_cold 31/1/13 · unheard 1/0/1 · loss_of_loved 14/0/0
+(29.3) son gün doyum: ortalama 50.9 (en düşük 8, en yüksek 83; 40 yetişkin) · kademeler {"fulfilled":10,"content":20,"crushed":3,"restless":7} · ortalama fearStreak 0.15
+(29.4) değişim 8 (edinim 4 · dönüşüm 2 · derinleşme 2) · artı yön 4 / eksi yön 4 · değişim yaşayan sakin 8/40 (%20)
+(29.4) türe ve özelliğe göre: edinim { grumpy 2 · hardworking 2 } · dönüşüm { grumpy 2 } · derinleşme { natureLover 1 · hardworking 1 }
+(29.4) son gün özellik dağılımı (40 yetişkin): ambitious 12 · socialButterfly 10 · introvert 10 · glutton 8 · cheerful 8 · grumpy 8 · sleepyhead 8 · nightOwl 7 · natureLover 7 · hardworking 6 · en yaygın %30 · derin 2 · üç özellikli 4
+(29.4) eksen değerleri: ortalama 3.61 (mutlak 7.06) · en düşük -45 · en yüksek 59 · eğilim ipucu gösteren 10
+(29.4) değişim nedenleri: tier:crushed 4 · masterwork 3 · want:quiet_day 1
+  G12 Melek (adult) deepened natureLover [want:quiet_day] · "Melek artık eskisi gibi değil: sessiz günlerin ardından Doğa Sever yanı derinleşti: Toprağın Dostu."
+  G15 Aslı (adult) turned cheerful -> grumpy [tier:crushed] · "Aslı artık eskisi gibi değil: hayal kırıklığı dolu günlerin ardından Neşeli yanı söndü, Huysuz oldu."
+  G16 Rüzgâr (adult) acquired grumpy [tier:crushed] · "Rüzgâr artık eskisi gibi değil: hayal kırıklığı dolu günlerin ardından Huysuz yanı ortaya çıktı."
+  G19 Kudret (adult) acquired grumpy [tier:crushed] · "Kudret artık eskisi gibi değil: hayal kırıklığı dolu günlerin ardından Huysuz yanı ortaya çıktı."
+  G22 Ceren (adult) turned cheerful -> grumpy [tier:crushed] · "Ceren artık eskisi gibi değil: hayal kırıklığı dolu günlerin ardından Neşeli yanı söndü, Huysuz oldu."
+  G27 Seda (adult) acquired hardworking [masterwork] · "Seda artık eskisi gibi değil: ustalığın verdiği güvenle Çalışkan yanı ortaya çıktı."
+  G29 Okan (adult) acquired hardworking [masterwork] · "Okan artık eskisi gibi değil: ustalığın verdiği güvenle Çalışkan yanı ortaya çıktı."
+  G30 Sevim (adult) deepened hardworking [masterwork] · "Sevim artık eskisi gibi değil: ustalığın verdiği güvenle Çalışkan yanı derinleşti: Yorulmaz."
+(29.1) kimya kaydı 739 çift {"0":192,"1":198,"2":137,"3":42,"-1":118,"-2":52} · şimdiki etiketler {"grateful":17,"kindred":28,"admiration":78,"jealous":70,"resentful":15} (Yönetime 5) · verilen etiket 969 · ruh ikizi bağı 18 · şimşek 985 · ikram 124 · etiketli selam 1155
+(28.4) vadi fertileDelta · doktrin agrarian · geç oyun (seviye 4 / Altın Çağ) 116 örnek (G26'den): refah ort %88.0, en düşük %88.0, en yüksek %88.0; %100'ün altında 116 örnek (%100), %90'ın altında 116; ortalama eksik lüks 2.00/3
+bekçi: 720 örnek · takılma 0 · kopuk referans 0 · taşan ev 0 · bekleyen iş 0 · üretmeyen iş yeri 0 · sosyal sıkışma 0
+Sayfa hataları: yok
+
+real	2m34.978s
+user	0m1.304s
+sys	0m0.620s
+EXIT=0
