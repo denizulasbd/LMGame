@@ -1,0 +1,8 @@
+izinli (2 modül): systems/Loyalty.js → systems/Moodlets.js → systems/Loyalty.js
+izinli (2 modül): systems/Refinery.js → systems/TownStatus.js → systems/Refinery.js
+2 döngü kümesi, 0 izinsiz
+
+real	0m0.408s
+user	0m0.057s
+sys	0m0.021s
+EXIT=0

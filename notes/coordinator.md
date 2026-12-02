@@ -1,0 +1,63 @@
+# Coordinator notebook
+
+## Context
+- Repo: LMGame (Pikselköy), branch `claude/busy-einstein-1mcat2`, HEAD a469b88 (merge of 35.7). Audit started 2026-12-02.
+- Stack: plain ES modules in browser, no build, no deps. Tests: Playwright/Chromium via `tools/sim/*`. Node v22.23.5, 4 CPUs.
+- ~347 JS files / 73.4k lines in `src/`. 141 files in `src/systems/`.
+- Prior-session memory (user's note, not verified yet): stage 35.7 review found inn meals (`innMeal`) don't emit `meal:eaten` → "Sofra: 0 çeşit" in towns with an inn; Goods.js shows feast row on pastırma/peynir. Both to be re-verified (task S1).
+
+## Plan
+1. Discovery (me): entry points, loop, system list → `notes/system-map.md`.
+2. Execution (me): `gate.mjs --quick` (background); later compat --all + autopilot 3×30 via H3.
+3. Parallel subagents (shared brief `notes/agents/_brief.md`, server on :8090):
+
+| Agent | Model | Scope | Notebook | Script prefix |
+|---|---|---|---|---|
+| S1-economy | Sonnet | Economy, resources, production chains (35.x), trade/harbor/tax/crown/purse, balance tables + N-day resource curves | agents/s1-economy.md | eco- |
+| S2-npc | Sonnet | Brain/Behavior/Needs/Movement/Jobs/Construction/Clearing/Population/Lifecycle/Health/Desertion/Family, pathfinding, construction edge cases | agents/s2-npc.md | npc- |
+| S3-social | Sonnet | Social/emotional/justice layer: moodlets, wants, evolution, bonds, loyalty, chemistry, trust, petitions, crime/court, renown, clubs, university, lineage… — "is it read by anything that matters?" | agents/s3-social.md | soc- |
+| S4-save | Sonnet | Save/load completeness (state vs system instance fields), round-trip diff, compat, rapid save-load, UI-vs-state, pause/speed/dt equivalence | agents/s4-save.md | save- |
+| S5-progression | Sonnet | Time/weather/events/crisis/dilemmas/expeditions/research/town level/milestones/golden age/festivals/fair/feast/guest/civic/doctrine/parcels/decor/heating/forest | agents/s5-progression.md | prog- |
+| S6-perf | Sonnet | Architecture & performance: per-tick cost profile, O(n²), listener leaks on reset, render cost, large town stress | agents/s6-perf.md | perf- |
+| H1-inventory | Haiku | Inventory + TODO/FIXME/stub/no-op/Math.random/hardcoded scan | agents/h1-inventory.md | inv- |
+| H2-deadcode | Haiku | Event emit/on cross-ref, unused exports/imports, orphan systems, unused assets/data keys, state fields never read | agents/h2-deadcode.md | dead- |
+| H3-runner | Haiku | Run compat --all, autopilot 3 seeds × 30 days, audit.mjs; collect raw output | agents/h3-runner.md | run- |
+
+4. Verification: me + a Sonnet cross-verifier on Critical/High and all fake-functionality findings (esp. Haiku output).
+5. Synthesis → `notes/final-report.md`.
+
+## Progress log
+- [x] Read CLAUDE.md, memory note, main.js, Game.js, GameLoop.js, TimeSystem.js, TownScene system list, lib.mjs harness.
+- [x] Started `gate.mjs --quick` (background).
+- [x] Started static server on :8090 for agents.
+- [x] Agents launched (9: S1-S6 Sonnet, H1-H3 Haiku), all in background
+- [ ] Agent results verified
+- [ ] Synthesis
+
+## Early observations (mine)
+- GameLoop clamps frame delta to 0.25 s, fixed step 1/60; TimeSystem multiplies dt by speed (1/2/4) and advances minute-by-minute
+  → game-minute logic is speed-invariant; but systems receiving `tick` may use `tick.dtSeconds` (real or game?) — S4 to check.
+- `this.systems` list (TownScene ~353-399) excludes many systems that are constructed (crime, court, renown, tax, crown, purse,
+  trust, desertion, granary, cellar, recipes, herds, diet, refinery, apprenticeship, lineage, heirloom, lifecycle, clubs? …) — they
+  must be event-driven; H2/S-agents check each actually has listeners.
+- Each system is wrapped in try/catch with `reportLoopError` (Safety.js): an exception in one system silently skips it that tick → risk of
+  silently swallowed errors; S6/S4 to check reportLoopError behavior (logs once?).
+
+## Verification status of subagent results
+(filled in during step 4)
+
+## Cross-cutting findings and contradictions
+(filled in during step 6)
+
+## Coordinator's own findings
+### COORD-01 / Test gate summary silently truncates the autopilot result and the final verdict
+- **Category:** Runtime (test infrastructure) · **Status:** Verified (gate run 2026-12-02) · **Severity:** Low
+- **Location:** `tools/sim/gate.mjs` summary block (`const room = Math.max(0, 40 - lines.length - 1)` … `console.log(lines.slice(0, 40))`)
+- **Description:** 38 stage tests + cycles + compat + autopilot = 41 job lines; plus the verdict line = 42 > 40-line cap. The last
+  two lines (autopilot smoke and "KAPI YEŞİL/KIRMIZI") are cut. Failure lines (`KALDI ...`) get `room = 0`, so if a test failed, its name would
+  not be printed either — only the exit code would reveal it. Every new stage test (35.8, …) hides one more line.
+- **Evidence:** `audit/out/coord/gate-quick.txt` (40 lines, no autopilot line, no verdict line).
+- **Observed vs expected:** expected one line per job + verdict; observed truncated output with exit code 0.
+- **Reproduction:** `node tools/sim/gate.mjs --quick`.
+- **Impact:** maintainability — the user and AI assistants read this summary to decide if a stage is green; a red autopilot would look green on screen.
+- **Related:** test infrastructure · **Source:** coordinator · **Fix:** reserve the last line for the verdict and print failures before passing jobs (or collapse passing tests into one count line).

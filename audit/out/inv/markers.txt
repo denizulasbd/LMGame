@@ -1,0 +1,171 @@
+src/ui/components/SettingsPanel.js:154:      this.saveInfo.textContent = exists ? `Son kayıt: ${label} (her sabah 06:00'da otomatik kaydedilir)` : 'Henüz kayıt yok';
+src/ui/components/Hud.js:91:  const title = `Vadi Karakteri: ${valley?.name}. ${valley?.description ?? ''}\n${doctrine ? `Kasaba Doktrini: ${doctrine.name}. ${doctrine.description}` : 'Kasaba Doktrini: henüz seçilmedi (Bilgelik Evi araştırması ya da Belediye fermanıyla seçilir).'}${late ? `\nGeç oyun beklentisi: Keyif ve Sosyallik %${Math.round((LATE_GAME.decay - 1) * 100)} çabuk azalır; ${missing.length ? `EKSİK lüks: ${missing.join(', ')} (refah -${missing.length * LATE_GAME.perMissing})` : 'lüks kalemleri tam (şerbet, kumaş, sıcak yemek)'}.` : ''}`;
+src/ui/components/Hud.js:270:          effect: 'Geçici misafir: nüfusa ve konuta sayılmaz; takas ya da ezgiyle kasabaya fayda sağlar.',
+src/ui/components/Hud.js:469:      slot.box.title = `${RESOURCES[key].longName}: ${state.resources[key]} (sınırsız)\n${RESOURCES[key].hint}\n${trade.shipments ? `${trade.shipments} ihracat seferinden toplam ${trade.goldEarned} altın` : 'Henüz ihracat yapılmadı'}`;
+src/ui/components/renownCards.js:45:    `Nedenler: ${s.reasons.length ? renownReasonsText(s.reasons) : 'henüz yok'}`,
+src/ui/components/decorCards.js:133:      text(gardens.length ? `${SCARECROW.radius} karo yakınındaki ${gardens.length} bahçeye kuş dadanmıyor: +%${Math.round(SCARECROW.gardenBonus * 100)} verim (bahçe başına bir korkuluk sayılır).` : `${SCARECROW.radius} karo yakınında Sebze Bahçesi yok: korkuluk şimdilik yalnızca süs.`, !gardens.length),
+src/ui/components/GuestPanel.js:126:        row('Son takas', b.last ? `${b.last.give} verildi -> ${b.last.name} alındı` : b.done > 0 ? `${b.done} takas yapıldı` : 'henüz yok'),
+src/ui/components/TitleMenu.js:27:    this.nameInput = el('input', { className: 'title-input', type: 'text', maxLength: TOWN_NAME_MAX_LENGTH, placeholder: 'Kasabanın adı' });
+src/ui/components/TitleMenu.js:30:    this.seedInput = el('input', { className: 'title-input title-seed', type: 'text', inputMode: 'numeric', placeholder: 'Rastgele', maxLength: 10 });
+src/ui/components/TitleMenu.js:94:      : 'Henüz kayıt yok';
+src/ui/components/justiceCards.js:108:      ...(verdictRows.length ? [el('div', { className: 'notice-list' }, verdictRows)] : [text('Henüz karar verilmedi.')]),
+src/ui/components/clubCards.js:69:  } else nodes.push(text('Henüz üye yok: kişiliği uygun sakinler gün dönümünde katılır'));
+src/ui/components/MapTooltip.js:58:      // (34.2) kilitli toprak: "Bu toprak henüz kasabanın değil" + ad, boyut, içerik, fiyat, nüfus kotası
+src/ui/components/BuildingPanel.js:161:    this.signInput = el('input', { className: 'sign-name-input', type: 'text', maxLength: 24, placeholder: 'Sokağa / semte bir ad ver' });
+src/ui/components/BuildingPanel.js:694:    const last = tax.last ? `Son tahsilat (Gün ${tax.last.day}, ${TAX_RATES[tax.last.rate]?.short}): +${tax.last.gold} altın${Object.keys(tax.last.goods ?? {}).length ? `, öşür ${Object.values(tax.last.goods).reduce((a, b) => a + b, 0)} birim` : ''}` : 'Henüz tahsilat yapılmadı';
+src/ui/components/BuildingPanel.js:1011:      el('div', { className: 'decree-head' }, [el('img', { src: getAnyIconURL('book'), alt: '' }), 'Kasaba Doktrini: henüz seçilmedi']),
+src/ui/components/StatsPanel.js:233:      : 'Henüz eser yok. Usta (Lv.3) sakinler kendi iş yerlerinde çalışırken nadiren usta işi bir eser ortaya koyar.';
+src/ui/components/StatsPanel.js:287:    else towerBody = [pending(tower ? 'Kule yükseliyor; henüz kimsenin emeği yazılmadı' : 'Kasaba 20 sakine ve Kasaba seviyesine ulaşınca Ulu Saat Kulesi başlatılabilir')];
+src/ui/components/StatsPanel.js:296:        entry('heart', 'Kurucu Sakinler', ch.founders?.length ? [gold(ch.founders.map((f) => f.name).join(', '))] : [pending('Henüz yazılmadı')], 'Kasabayı ilk kuran ve ilk kulübelere yerleşenler'),
+src/ui/components/StatsPanel.js:297:        entry('ring', 'İlk Evlenen Çift', ch.firstCouple ? [gold(`${ch.firstCouple.a} ile ${ch.firstCouple.b}`)] : [pending('Henüz kimse evlenmedi')], when(ch.firstCouple)),
+src/ui/components/StatsPanel.js:299:        entry('heart', 'İlk Kuşak Mirası Devredildi', ch.firstHeirloom ? [gold(`${ch.firstHeirloom.elder}`), ` ${ch.firstHeirloom.item} yadigârını `, gold(ch.firstHeirloom.heir), ` adlı mirasçısına teslim etti!`] : [pending('Henüz bir aile yadigârı el değiştirmedi')], when(ch.firstHeirloom)),
+src/ui/components/StatsPanel.js:304:        entry('ring', 'Kasabanın 2. Kuşak İlk Düğünü', ch.firstGen2Couple ? [gold(`${ch.firstGen2Couple.a} & ${ch.firstGen2Couple.b}`)] : [pending('Kasabada doğan kuşaktan henüz kimse evlenmedi')], when(ch.firstGen2Couple)),
+src/ui/components/StatsPanel.js:305:        entry('masterpiece', 'İlk Usta Eseri', ch.firstMasterwork ? [gold(ch.firstMasterwork.maker), ` · ${ch.firstMasterwork.piece}`] : [pending('Henüz bir usta eser vermedi')], when(ch.firstMasterwork)),
+src/ui/components/TownJournal.js:74:    this.list.replaceChildren(...(rows.length ? rows : [el('div', { className: 'journal-empty', text: 'Henüz kaydedilecek bir şey olmadı.' })]));
+src/ui/components/CharacterPanel.js:108:const SLOT_PLACEHOLDER = { tool: 'sturdyTool', clothing: 'winterCoat', bag: 'backpack' };
+src/ui/components/CharacterPanel.js:606:      this.evolutionList.replaceChildren(el('div', { className: 'relations-empty', text: 'Kişiliği henüz değişmedi: hayat onu şimdilik olduğu gibi bırakıyor.' }));
+src/ui/components/CharacterPanel.js:641:        : [el('span', { className: 'social-value social-muted', text: 'Bu oturumda henüz yan yana uzun süre çalıştığı biri yok' })])
+src/ui/components/CharacterPanel.js:764:      rows.push(el('div', { className: 'social-row' }, [el('span', { className: 'social-value social-muted', text: 'Henüz bir ustanın yanında değil' })]));
+src/ui/components/CharacterPanel.js:843:        el('div', { className: 'petition-head' }, [el('img', { src: getAnyIconURL('sparkle'), alt: '' }), el('span', { className: 'petition-title', text: `Bugün: ${SPECIAL_KIND_NAMES[d.kind]}` }), el('span', { className: `petition-state${d.celebrated ? ' is-accepted' : ''}`, text: d.celebrated ? 'Kutlandı' : d.gifted ? 'Armağan gitti' : 'Henüz kutlanmadı' })]),
+src/ui/components/CharacterPanel.js:934:      homeText = character.isChild ? (homeName ? `Ailesiyle ${homeName}de` : 'Ailesiyle') : homeName ? `Bekâr · ${homeName}de oturuyor` : 'Bekâr · henüz evi yok';
+src/ui/components/CharacterPanel.js:945:      rows.push(row('whisper', 'Son duyduğu', [el('span', { className: 'social-value social-muted', text: 'Henüz kulağına ilginç bir haber gelmedi' })]));
+src/ui/components/CharacterPanel.js:967:      rows.push(el('div', { className: 'family-row' }, [el('span', { className: 'family-label' }, [`Büyümesine ${daysLeft} gün var; şimdilik oynuyor, çalışmıyor`])]));
+src/ui/components/CharacterPanel.js:1024:      this.relationsList.replaceChildren(el('div', { className: 'relations-empty', text: 'Henüz yakın bir bağı yok. Sohbet ettikçe ve birlikte çalıştıkça arkadaş olurlar.' }));
+src/ui/components/CharacterPanel.js:1081:          el('img', { className: 'equipment-icon', src: getIconDataURL(def ? def.icon : SLOT_PLACEHOLDER[slot]), alt: '' }),
+src/ui/components/CharacterPanel.js:1122:      const text = character.isChild ? 'Çocuklar çalışmaz; büyüyünce bir meslek edinir.' : 'Henüz bir işte deneyimi yok. Çalıştıkça Çıraklıktan Ustalığa yükselir.';
+src/ui/components/CharacterPanel.js:1164:        : [el('div', { className: 'relations-empty', text: 'Henüz anlatacak bir anısı yok.' })])
+src/world/World.js:32:    this.guests = []; // (26.3) geçici gezgin konuk (Seyyar Ozan / Nadir Takasçı / Yaşlı Seyyah; GuestSystem): nüfusa, konuta, iş gücüne sayılmaz
+src/world/footprint.js:2:// çevresi, iskelenin karaya bağlandığı yer). Henüz kurulmamış yapılar için de çalışır.
+src/rendering/ExpressionLayer.js:120:const CLOUD = ['..xxx..', '.xxxxx.', 'xxxxxxx', '.yyyyy.'];
+src/rendering/FairDecor.js:1:// (26.1) Mevsimlik panayırın görünümü (kural yok, yalnızca çizim): meydan havuzunun çevresine kurulan geçici tentler
+src/systems/JournalSystem.js:53:  flax: 'Bahçeden ilk keten demetleri toplandı: mavi çiçekli liflerden ileride kumaş dokunacak',
+src/systems/JournalSystem.js:195:      on('lineage:extendedFamily', ({ a, b }) => this.log(`${a.name} ve ${b.name} şimdilik ailenin evinde Geniş Aile olarak yaşıyor`, 'heart')),
+src/systems/ConstructionSystem.js:460:  /** Kasabada henüz kullanılmayan ilk sokak adı (hepsi kullanıldıysa numaralı). */
+src/systems/PetitionSystem.js:211:    // (27.2) Altın Çağ'da kendi dilekçesi açılabilen yeni nesil huylu sakinler adaylar arasında öne geçer: Altın Çağ'da henüz hiç
+src/systems/PetitionSystem.js:308:    if (!status.available) return fail('Bu istek ancak kasabada yapılacak işlerle karşılanır');
+src/systems/Wants.js:141:/** En ilerideki çırak (eşitlikte küçük kimlik). */
+src/systems/CrimeSystem.js:7://               riskin baskın çarpanından, suç türü ve hedef ağırlıklı seçeneklerden. Sakine geçici (kaydedilmeyen) c.crimePlan yazılır
+src/systems/Moodlets.js:9://   traumaOf(c)                    : teselli edilebilir, henüz teselli edilmemiş travma (yas, sarsıntı, kalp kırıklığı) ya da null
+src/systems/Moodlets.js:220:/** Teselli edilebilir, henüz teselli edilmemiş travma (yas, sarsıntı, kalp kırıklığı) ya da null. */
+src/systems/HarborSystem.js:351:    if (boat && boat.stage === 'arriving') boat.grand = true; // henüz yük almamış tekne kervana dönüşür
+src/systems/HarborSystem.js:381:    // Büyük İhracat Seferi'nde sınır geçici olarak düşer (ihracat kapalıysa bile)
+src/systems/Fields.js:128: * - Çok yıllık olgun: yalnız hasat mevsiminde ve o mevsim henüz hasat edilmediyse 1 (bakımsızlık hızı değil verimi düşürür).
+src/systems/Clubs.js:57: * Kulübün üyeleri (kimlik sırası). (32.6a) `placed` (isteğe bağlı Map kimlik → kulüp anahtarı): yerleşme planındaki geçici üyelikler;
+src/systems/Clubs.js:153: * geçici bir haritada (`taken`) tutulur ve dost çekimi oradan hesaplanır: sakin nesnesine hiç yazılmaz (eskiden c.club geçici yazılıp
+src/systems/WantSystem.js:377:   * kayıt `burned` işaretlenir); tutuşta henüz korkmayan, kül olurken korkusu sürüyorsa 16.
+src/systems/TownDecor.js:150:  if (!building?.functional) return { ok: false, reason: 'Köşk henüz bitmedi' };
+src/systems/VintageSystem.js:2:// bağa geçici ek el açar (building.vintage = true, kayda girmez). Hasatta en az 1 saat çalışan sakinler hasat
+src/systems/TownStatus.js:2:// konut kapasitesi, göç koşulları ve kasaba çapındaki geçici bonuslar. Sistemler ve arayüz
+src/systems/TownStatus.js:46: * Kasaba refahına eklenen kalıcı ve geçici puanlar: anıt, gözetleme kulesi / belediye, şehir gururu,
+src/systems/TownStatus.js:290:/** Kasaba çapında iş hızı: geçici bonuslar (Alet Paketi, şenlik, lonca) × belediye. */
+src/systems/Equipment.js:29:/** Bu ekipmanı kuşanabilecek ama henüz kuşanmamış sakinler (çocuklar ekipman kuşanmaz). */
+src/systems/Exploration.js:131:  if (!INSCRIPTIONS[id] || !status) return { ok: false, reason: 'Bu yazıt henüz bulunmadı' };
+src/systems/Luxury.js:75:// Kalıcı ve geçici etkiler
+src/systems/BehaviorSystem.js:289:    // İçeride yapılacak iş için zaten o binadaysa yerinden kalkmaz
+src/systems/GuestSystem.js:28:export const GUEST_ID = -1; // (27.1) geçici konuğun kimliği: Entity sayacını ilerletmez, sakin kimlikleriyle çakışmaz
+src/systems/StructureSystem.js:179:      building.processStatus = `${missing.map(([r]) => RESOURCES[r].name).join(', ')} bekleniyor: ${processing.waiting ?? 'kilerde un yapılacak bir şey yok'}`;
+src/systems/Herds.js:24: * kesirli yem credit'te (önceden ödenmiş, henüz yenmemiş yem) birikir. guardOk === false iken yiyecek değeri olan
+src/systems/LifeStory.js:71:  if (c.isChild) return `Henüz çocuk; günlerini oyunla ve büyümeyle geçiriyor`;
+src/systems/LifeStory.js:113:  restless: ['Aradığını pek bulamadı', 'Aradığını henüz bulamadı'],
+src/systems/MoodletSystem.js:58: * Bu sakinin teselli etmeye gideceği acılı sakin (yoksa null): uyanık, kasabada, henüz teselli edilmemiş, başka bir teselli
+src/systems/Doctrine.js:32:/** Doktrine bağlı bir öğe başlatılabilir mi (nötr, ya da seçilen doktrin bu mu / henüz seçilmedi)? { ok, reason } */
+src/data/renown.js:103:// gün dönümünde izole zarla `chance`; en az `gapDays` gün arayla bir lütuf; sıra zarla, henüz açılmamışlardan. Kalıcıdır.
+src/data/resources.js:52:    hint: "Sebze Bahçesi'nde 'Keten' ekilince yetişir. Lifli sanayi hammaddesi (gıda değildir): ileride dokumada kullanılacak",
+src/data/resources.js:60:    hint: "Sebze Bahçesi'nde 'Meyve / Şerbetçiotu' ekilince yetişir. Tatlı meyve ve aromatik bitki (gıda değildir): ileride han ve şerbet için",
+src/data/parcels.js:80:  locked: 'Bu toprak henüz kasabanın değil',
+src/data/parcels.js:81:  tip: ({ name, w, h, label, price, quota }) => `Bu toprak henüz kasabanın değil · ${name} · ${w}×${h} · ${label} · ${price} altın · Nüfus +${quota}`,
+src/data/recipes.js:8:  toast: (buildingName, recipeName) => `${buildingName}: artık ${recipeName} yapılacak`,
+src/data/town.js:3:// kasaba çapındaki geçici bonuslar ve (10. aşama) kasaba seviyesi / prestij ile belediyenin erzak dengesi.
+src/data/town.js:38:// Kasaba çapındaki geçici bonuslar. hours: süre; workSpeed: iş hızı çarpanı; funDecay: keyif azalma
+src/data/dilemmas.js:267:    text: 'Komşu köyde salgın söylentisi var. Henüz kimse hasta değil ama kasabada fısıltılar dolaşıyor.',
+src/data/trade.js:106://   grandVoyage  : (14. aşama) Büyük İhracat Seferi fermanı: fiyat (altın), bekleme, kapasite katı, geçici sınır, değer bonusu
+src/data/diet.js:22:  groupNoFood: (name) => `✗ ${name} · henüz bu gruptan gıda yok`,
+src/data/fair.js:5://   06:00 - 18:00  Hazırlık evresi ('prep'): meydan havuzunun çevresine geçici tentler ve bayrak flamaları kurulur. Sakinler
+src/data/buildings.js:343:      'Zanaatkâr kişisel ekipman üretir: demir ve odundan Sağlam Alet, yünden Kışlık Palto ve Sırt Çantası. Kasabada henüz demir ya da yün üreten yapı yoksa eski usulle odun, taş ve yiyecekten yapar. Boşta kalan ekipmanı en çok ihtiyacı olan sakin gelip kuşanır.',
+src/data/equipment.js:11://   fallbackCost : eski usul tarif (9. aşamanın odun / taş / yiyecek maliyeti). Kasabada henüz o malzemeyi
+src/data/crops.js:7://     flax         : Keten: lifli tarım ürünü; gıda değildir, ileride dokumada kullanılacak sanayi hammaddesi
+src/data/crops.js:8://     hops         : Meyve / Şerbetçiotu: tatlı meyve ve aromatik bitki; ileride han ve şerbet üretiminde kullanılacak
+src/data/crops.js:35:    description: 'Lifli tarım ürünü (gıda değildir): ileride dokuma tezgâhında kumaşa dönecek sanayi hammaddesi.',
+src/data/crops.js:44:    description: 'Tatlı meyve ve aromatik bitki (gıda değildir): ileride handa şerbet ve içecek yapımında kullanılacak.',
+src/data/herds.js:25:// YİYECEK yem verilmez (yalnız foodValue'su olan yem için; ileride arpa gibi gıda olmayan yem bu kuraldan etkilenmez)
+src/data/wine.js:9:  extraHands: 4, // Bağbozumu süresince bağa açılan geçici ek işçi yuvası
+src/entities/Character.js:298:    this.buffs = {}; // kişisel geçici bonuslar: { warmMeal, warmUntil: bitiş dakikası }
+src/entities/Character.js:308:  /** Henüz büyümemiş çocuk mu? */
+src/entities/Building.js:219:    this.productionBuffer = 0; // henüz depoya girmemiş küsurat
+src/entities/Building.js:237:    this.idle = false; // yapılacak iş yok (atölyede malzeme ya da sipariş yok): kimse çalışmaya gelmez
+src/entities/Building.js:239:    this.extraBuffers = {}; // yan ürünün (ağılda yiyecek, madende taş) henüz depoya girmemiş küsuratı
+src/entities/Building.js:331:  /** Yıkık harabe mi (henüz onarılmamış)? */
+src/state/GameState.js:241:    this.activeGuest = null; // (26.3) geçici gezgin konuk (GuestSystem): null | { type, name, look, arrivalDay, departureDay, x, y, leaving, resting, barters, lastBarterDay, exit } (27.1: exit isteğe bağlı)
+src/art/ui/index.js:69:    'KXxXKwwwK',
+src/art/ui/index.js:70:    'KEXEKxxxK',
+src/art/ui/index.js:443:    'KXXXXXXXK',
+src/art/ui/index.js:444:    'KwXXXXXwK',
+src/art/ui/index.js:543:    'KXXXXXXXK',
+src/art/ui/index.js:827:    '..KXXXK..',
+src/art/ui/index.js:828:    '.KXXXXXK.',
+src/art/ui/index.js:829:    '.KXXXXXK.',
+src/art/ui/index.js:956:    'KxXXxXXxK',
+src/art/ui/index.js:958:    'KxXXxXXxK',
+src/art/ui/index.js:1118:    'KwXXXXXwK',
+src/art/ui/index.js:1152:    '.KXXXXXK.',
+src/art/ui/index.js:1280:    '.KwXXXwK.',
+src/art/ui/index.js:1282:    '.KwXXXwK.',
+src/art/ui/index.js:1348:    '.KxxxxK..',
+src/art/ui/index.js:1448:  torch: ['...O.O...', '..OPO.O..', '..OPYPO..', '...OPO...', '..KXXXK..', '...KwK...', '...KwK...', '...KwK...', '...KKK...'],
+src/art/ui/index.js:1451:  lantern: ['...KKK...', '..KxxxK..', '..KPYPK..', '..KYPYK..', '..KxxxK..', '...KwK...', '...KwK...', '...KwK...', '..KKKKK..'],
+src/art/ui/index.js:1452:  loot: ['...K.K...', '....K....', '...KXK...', '..KXXXK..', '.KXEXXXK.', 'KXXXEXXXK', 'KXEXXXEXK', '.KXXXXXK.', '..KKKKK..'],
+src/art/ui/index.js:1457:  bandit: ['...KKK...', '..KxxxK..', 'KKKxxxKKK', '.KsssssK.', '.KuKKKuK.', '.KKKKKKK.', '.KoooooK.', '..KoooK..', '...KKK...'],
+src/art/ui/index.js:1466:  quirkTrade: ['...KKK...', '..KPYPK..', '...KKK...', '.KKwwwKK.', 'KwXXXXXwK', 'KXXKPKXXK', 'KXXPYPXXK', '.KXXKXXK.', '..KKKKK..'],
+src/art/ui/index.js:1467:  quirkSage: ['.K.....K.', '.KK...KK.', 'KwwKKKwwK', 'KuKuwuKuK', 'KwuwwwuwK', '.KwwPwwK.', '.KXwwwXK.', '..KXXXK..', '..PK.KP..'],
+src/art/ui/index.js:1476:  heirloomYeast: ['P.KKKKK.P', '..KxxxK..', '.KKKKKKK.', 'KaWWWWWaK', 'KaSSsSSaK', 'KasSSsSaK', 'KaSSSSSaK', '.KaaaaaK.', 'P.KKKKK.P'],
+src/art/ui/index.js:1555:  flax: ['.c.a.c..', 'KvKvKvK.', 'KvXXXvK.', 'KvKvKvK.', '.KKKKK..'],
+src/art/ui/index.js:1557:  egg: ['.KK.KK..', 'KuuKEEK.', 'KXXXXXXK', 'KwXwXwXK', '.KKKKKK.'], // (35.2)
+src/art/ui/index.js:1562:  barley: ['.y.S.y..', 'KSySySK.', 'KzXXXzK.', 'KSsSsSK.', '.KKKKK..'], // (35.4)
+src/art/ui/index.js:1638:  treasure: ['.KKKKK.', 'KXPXPXK', 'KKKPKKK', 'KwXXXwK', 'KwwwwwK', '.KKKKK.'],
+src/art/ui/index.js:1650:  loot: ['..KXK..', '.KXXXK.', 'KXEXXXK', 'KXXXEXK', '.KKKKKP', '....PYP'],
+src/art/ui/index.js:1658:  bandit: ['..KKK..', '.KxxxK.', 'KKxxxKK', 'KuKKKuK', 'KoooooK', '.KKKKK.'],
+src/art/ui/index.js:1734:  '.KxxxxxxK.',
+src/art/ui/index.js:1735:  'KxXXXXXXxK',
+src/art/ui/index.js:1738:  'KxXXXXXXxK',
+src/art/ui/index.js:1740:  'KxXXXXXXxK',
+src/art/ui/index.js:1741:  'KxXXXXXXxK',
+src/art/ui/index.js:1742:  '.KxxxxxxK.',
+src/art/ui/index.js:1750:  '.KxxxxxxK.',
+src/art/ui/index.js:1766:  '..KxxxxK..',
+src/art/ui/index.js:1767:  '.KxXXXxK..',
+src/art/ui/index.js:1769:  '.KxXXXxKqK',
+src/art/ui/index.js:1771:  '.KxXXXxKK.',
+src/art/ui/index.js:1772:  '.KxXXXxK..',
+src/art/ui/index.js:1773:  '.KxXXXxK..',
+src/art/ui/index.js:1774:  '..KxxxK...',
+src/art/tiles/index.js:229:const RAIL_DARK = 'xxxxxxxxxxxxxxxx';
+src/art/tiles/index.js:230:const RAIL_LIGHT = 'XEXXXwXXXEXXXwXX';
+src/art/sprites/characters.js:218:const BAG_BACK = ['KKKKKK', 'KXEEXK', 'KXwwXK', 'KXXXXK', 'KKKKKK']; // arkadan (x 3, y 10)
+src/art/sprites/outfits.js:30:  feltHat: ['............', '...KKKKKK...', '..KwwwwwwK..', '..KxxxxxxK..', 'KKwwwwwwwwKK'],
+src/art/sprites/outfits.js:31:  bucketHat: ['............', '...KKKKKK...', '..KXXXXXXK..', '.KXXXXXXXXK.', '.KwwwwwwwwK.'],
+src/art/sprites/structuresRefinery.js:49:  g.stamp(['.c.a.', 'cvavc', '.v.v.', '.XXX.', '.v.v.', '.f.f.'], 2, 27);
+src/art/sprites/structuresIndustry.js:301:  g.stamp(['KKKKKKKK', 'KXEXEXEK', 'KxXxXxXK', 'KXEXEXEK', 'KKKKKKKK'], 4, 48);
+src/art/sprites/structuresHarbor.js:260:    g.stamp(['KKKKK', 'KXEXK', 'KxXxK', 'KKKKK'], 9, 9);
+src/art/sprites/structuresExtra.js:163:  // Şantiye: henüz döşenmemiş tahtalar kıyıda yığılı durur
+src/art/sprites/structuresExtra.js:394:      'KXXXXXXXXXXXXK',
+src/art/sprites/structuresExtra.js:395:      'KXXXXuuuXXXXXK',
+src/art/sprites/structuresExtra.js:396:      'KXXXPPPPPKXXXK',
+src/art/sprites/structuresExtra.js:397:      'KXXXPYPPPK.KXK',
+src/art/sprites/structuresExtra.js:398:      'KXXXPPPPPKKXXK',
+src/art/sprites/structuresExtra.js:399:      'KXXXKKKKKXXXXK',
+src/art/sprites/structuresExtra.js:410:  g.stamp(['.pop.', 'pPvPp', 'KxxxK', 'KXXXK'], 40, 50);
+src/art/sprites/structuresClubs.js:183:  '...xXx...',
+src/art/sprites/structuresWonder.js:128:  g.stamp(['KKKKKKKK', 'KEXXXXxK', 'KKKKKKKK', 'KEXXXXxK', 'KKKKKKKK'], 8, 81);
+src/art/sprites/structuresFieldArt.js:35:const STUBBLE = ['.....', '.....', '.z.z.', 'z.z.z'];
+src/art/sprites/structuresFieldArt.js:191:          g.stamp(isBundle ? bundle : STUBBLE, x, ry + 1);
+src/art/sprites/structuresGranary.js:70:  g.stamp(['.c.a.', 'cvavc', '.v.v.', '.XXX.', '.v.v.', '.f.f.'], 3, 38);
+src/art/sprites/structuresDecor.js:157:    // Henüz kimse onurlandırılmadı: kaidenin üstünde örtülü figür (bağlı ip, açılmayı bekleyen kumaş)
+src/art/sprites/structures.js:236:  '.KXXXXXXXXXXXXK.',
+src/art/sprites/structures.js:239:  '.KXXXXXXXXXXXXK.',
+src/art/sprites/structures.js:242:  'KXXXXXXXXXXXXXXK',
+src/art/sprites/structures.js:368:const LOG_END = ['xXx', 'XEX', 'xXx'];
+src/art/sprites/structures.js:580:  g.stamp(['KKKKKK', 'KXEXEK', 'KxXxXK', 'KXEXEK', 'KKKKKK'], 37, 33);
+src/art/sprites/structuresTier2.js:166:const LOG_END = ['xXx', 'XEX', 'xXx'];
+src/art/sprites/structuresTier2.js:471:const CRATE = ['KKKKKKK', 'KXEXEXK', 'KxXxXxK', 'KEXKXEK', 'KxXxXxK', 'KKKKKKK'];
+src/art/sprites/structuresTier2.js:513:  g.stamp(['..K..', '.KxK.', '.KxK.', 'KxxxK', 'KxxxK', 'KxxxK'], 9, 26);
+src/art/sprites/structuresCraft.js:50:  g.stamp(['..K..', '.KxK.', 'KKKKK', 'KXEXK', 'KXPXK', 'KXXXK', 'KwwwK', '.KKK.'], 34, 20);

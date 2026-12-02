@@ -1,0 +1,208 @@
+file	literals(excl. named const decl)	named-const-decl literals
+src/systems/AudioSystem.js	294	4
+src/ai/Brain.js	60	5
+src/systems/AnimalSystem.js	49	2
+src/systems/PetitionSystem.js	32	0
+src/systems/BehaviorSystem.js	28	0
+src/systems/CrisisSystem.js	23	0
+src/systems/Justice.js	19	0
+src/systems/SocialSystem.js	18	0
+src/systems/CrownSystem.js	17	0
+src/systems/HarborSystem.js	14	1
+src/systems/EventSystem.js	12	1
+src/systems/MemorySystem.js	12	0
+src/systems/CourtSystem.js	10	0
+src/systems/ExpeditionSystem.js	10	0
+src/systems/FieldSystem.js	10	0
+src/systems/ClubSystem.js	9	1
+src/systems/Crown.js	9	0
+src/systems/SeasonFestivalSystem.js	9	1
+src/systems/TownDecor.js	9	0
+src/systems/TrustSystem.js	9	0
+src/systems/ChemistrySystem.js	8	0
+src/systems/Fields.js	8	0
+src/systems/GuestSystem.js	8	0
+src/systems/ParcelMarket.js	8	0
+src/systems/StoryCards.js	8	0
+src/systems/TimeSystem.js	8	0
+src/systems/Wants.js	8	0
+src/systems/WeatherSystem.js	8	0
+src/systems/CrimeSystem.js	7	0
+src/systems/FamilySystem.js	7	0
+src/systems/Guide.js	7	0
+src/systems/Clubs.js	6	0
+src/systems/CraftingSystem.js	6	0
+src/systems/HeatingSystem.js	6	1
+src/systems/PurseSystem.js	6	0
+src/systems/Renown.js	6	0
+src/systems/Rites.js	6	0
+src/systems/StoryDirector.js	6	0
+src/systems/TradePost.js	6	0
+src/systems/ConflictSystem.js	5	0
+src/systems/HealthSystem.js	5	0
+src/systems/Landscape.js	5	0
+src/systems/MoodletSystem.js	5	0
+src/systems/RelationshipSystem.js	5	1
+src/systems/TradePostSystem.js	5	0
+src/systems/Chemistry.js	4	0
+src/systems/DiscontentSystem.js	4	0
+src/systems/EvolutionSystem.js	4	0
+src/systems/FeastSystem.js	4	0
+src/systems/GoldenAgeSystem.js	4	0
+src/systems/JobSystem.js	4	1
+src/systems/LifeStory.js	4	4
+src/systems/Moodlets.js	4	0
+src/systems/Petitions.js	4	0
+src/systems/RenownSystem.js	4	0
+src/systems/StructureSystem.js	4	1
+src/systems/TownDecorSystem.js	4	0
+src/ai/TraitProfile.js	3	0
+src/systems/Citizens.js	3	0
+src/systems/DesertionSystem.js	3	0
+src/systems/DilemmaSystem.js	3	0
+src/systems/Heirloom.js	3	1
+src/systems/LandscapeSystem.js	3	2
+src/systems/LuxurySystem.js	3	0
+src/systems/Midgame.js	3	0
+src/systems/Money.js	3	0
+src/systems/Refinery.js	3	0
+src/systems/RiteSystem.js	3	0
+src/systems/UniversitySystem.js	3	0
+src/systems/ApprenticeshipSystem.js	2	0
+src/systems/Cellar.js	2	0
+src/systems/CivicSystem.js	2	0
+src/systems/ConstructionSystem.js	2	0
+src/systems/CraftsmanshipSystem.js	2	0
+src/systems/Crisis.js	2	0
+src/systems/Diet.js	2	0
+src/systems/EconomySystem.js	2	2
+src/systems/Exploration.js	2	0
+src/systems/FairSystem.js	2	0
+src/systems/GoldenAge.js	2	0
+src/systems/Goods.js	2	0
+src/systems/Guest.js	2	0
+src/systems/LifeStageSystem.js	2	1
+src/systems/PopulationSystem.js	2	1
+src/systems/RallySystem.js	2	0
+src/systems/Venerable.js	2	0
+src/systems/GuideSystem.js	1	0
+src/systems/HeirloomSystem.js	1	0
+src/systems/Herds.js	1	0
+src/systems/LifeStages.js	1	0
+src/systems/Lineage.js	1	0
+src/systems/MilestoneSystem.js	1	1
+src/systems/MovementSystem.js	1	0
+src/systems/Moving.js	1	0
+src/systems/NatureSystem.js	1	0
+src/systems/NeedsSystem.js	1	0
+src/systems/RefinerySystem.js	1	0
+src/systems/ResearchSystem.js	1	0
+src/systems/Residents.js	1	0
+src/systems/StatsSystem.js	1	0
+src/systems/TaxSystem.js	1	0
+src/systems/TownLevelSystem.js	1	0
+src/systems/VintageSystem.js	1	0
+src/systems/Apprenticeship.js	0	0
+src/systems/BondSystem.js	0	0
+src/systems/Bonds.js	0	0
+src/systems/CellarSystem.js	0	0
+src/systems/Clearing.js	0	0
+src/systems/ClearingSystem.js	0	1
+src/systems/DietSystem.js	0	0
+src/systems/Doctrine.js	0	0
+src/systems/Engines.js	0	0
+src/systems/Equipment.js	0	0
+src/systems/Evolution.js	0	0
+src/systems/Fair.js	0	0
+src/systems/Feast.js	0	0
+src/systems/Forest.js	0	0
+src/systems/ForestSystem.js	0	0
+src/systems/Friendship.js	0	0
+src/systems/Granary.js	0	0
+src/systems/GranarySystem.js	0	0
+src/systems/Grandmaster.js	0	0
+src/systems/HerdSystem.js	0	0
+src/systems/JournalSystem.js	0	0
+src/systems/LateGame.js	0	0
+src/systems/LifecycleSystem.js	0	0
+src/systems/LineageSystem.js	0	0
+src/systems/Loyalty.js	0	0
+src/systems/LoyaltySystem.js	0	0
+src/systems/Luxury.js	0	0
+src/systems/Masterworks.js	0	0
+src/systems/ParcelSystem.js	0	0
+src/systems/RecipeSystem.js	0	0
+src/systems/Recipes.js	0	0
+src/systems/RoyalEffects.js	0	0
+src/systems/SaveSystem.js	0	0
+src/systems/SkillSystem.js	0	0
+src/systems/Temperament.js	0	0
+src/systems/TemperamentSystem.js	0	0
+src/systems/TownStatus.js	0	0
+src/systems/University.js	0	0
+src/systems/Valley.js	0	0
+src/systems/WantSystem.js	0	1
+
+== top 15 with samples ==
+src/systems/AudioSystem.js (294)
+   17: const NOTE = { C4: 262, E4: 330, G4: 392, A4: 440, B4: 494, C5: 523, D5: 587, E5: 659, G5: 784, A5: 880, C6: 1047 };
+   45: this.birdTimer = 3;
+   49: this.lastChime = -10;
+src/ai/Brain.js (60)
+   166: if (needs.hunger < 15) {
+   331: const pool = this.world.strollSpots.filter((p) => distanceSq(p, center) <= 64);
+   335: const start = (c.id * 7 + Math.floor(this.world.state.totalMinutes / 60)) % spots.length;
+src/systems/AnimalSystem.js (49)
+   25: const PET_NIGHT = { from: 21.5, to: 6.5 };
+   96: const rng = new Random(lifeSeedOf(this.state) + 11);
+   99: const scale = ((open.x1 - open.x0) * (open.y1 - open.y0)) / (80 * 80);
+src/systems/PetitionSystem.js (32)
+   33: export const NEW_GEN_PRIORITY = { weight: 3, chance: 0.5 }; // ağırlık çarpanı; Altın Çağ'da ilki açıldıktan sonra adaya öncelik olasılığı
+   98: else pt.nextAt = now + 240; // uygun kimse yoksa birkaç saat sonra yeniden dener
+   110: c.showBubble('scroll', 2.6);
+src/systems/BehaviorSystem.js (28)
+   348: if (activity.urgentBubble && this.isUrgent(c, plan)) c.showBubble(activity.urgentBubble, 2.6);
+   421: if (plan.activity === 'eat' || plan.activity === 'meal') return c.needs.hunger < c.profile.thresholds.hunger + 5;
+   518: c.bubbleCooldown = 0.4 + this.rng.next() * 1.2;
+src/systems/CrisisSystem.js (23)
+   69: this.graceUntil = crisisActive(this.state) ? null : this.state.totalMinutes + CRISIS.graceHours * 60;
+   147: const first = (CRISIS.banditStartDay - 1) * 1440 + 10 * 60;
+   153: return Math.max(1440, Math.round((this.rng.int(a, b) * 1440) / Math.max(0.5, crisisRate(this.state))));
+src/systems/Justice.js (19)
+   46: const STR = (v, n = 40) => (typeof v === 'string' ? v.slice(0, n) : null);
+   59: variant: STR(k.variant, 20),
+   60: severity: Math.max(1, Math.min(5, COUNT(k.severity) || 1)),
+src/systems/SocialSystem.js (18)
+   131: child.quirk = options.length && this.rng.next() < 0.7 ? this.rng.pick(options) : this.leastCommonQuirk(child);
+   143: const point = venue ? venue.center : { x: plaza.centerX * 16 + 8, y: plaza.centerY * 16 + 8 };
+   165: for (const c of friends) if (c.visible) c.showBubble('laugh', 2.4);
+src/systems/CrownSystem.js (17)
+   48: if (engineOn('novicePath')) cr.nextLevyAt = Math.max(cr.nextLevyAt, (LEVY_EASE.firstDay - 1) * 1440 + LEVY.hour * 60);
+   50: if (!Number.isFinite(cr.nextDecreeAt)) cr.nextDecreeAt = Math.max(now + 1440, (DECREE.firstDay - 1) * 1440 + 10 * 60);
+   74: if (!cr.notice && now >= cr.nextLevyAt - LEVY.noticeDays * 1440) this.announceLevy();
+src/systems/HarborSystem.js (14)
+   84: const day = Math.floor(at / 1440) + 1;
+   85: const hour = Math.floor((at % 1440) / 60);
+   142: this.trade.nextBoatAt = Math.min(this.trade.nextBoatAt ?? Infinity, this.state.totalMinutes + 120);
+src/systems/EventSystem.js (12)
+   48: this.bubbleCooldown = 3;
+   137: return new Random(lifeSeedOf(this.state) * 13 + this.merchantState.visits * 101 + salt);
+   184: const merchant = new Character({ name: m.name, age: 50, traits: [], appearance: m.appearance, x: m.x, y: m.y });
+src/systems/MemorySystem.js (12)
+   17: max: 40,
+   18: friends: 4, // en çok kaç "dost oldu" anısı (en iyi arkadaşlıklar her zaman yazılır)
+   19: recallChancePerMinute: 0.004, // uygun bir yerde otururken
+src/systems/CourtSystem.js (10)
+   92: k.deadline = Math.max(k.deadline ?? 0, (k.minute ?? s.totalMinutes) + COURT.deadlineDays * 1440);
+   188: k.deadline = s.totalMinutes + COURT.deadlineDays * 1440;
+   245: c.sentence = { ...(c.sentence ?? {}), banUntil: now + COURT.banDays * 1440 };
+src/systems/ExpeditionSystem.js (10)
+   104: const minutes = (source === 'dilemma' ? EXPEDITION.hours : EXPLORATION.hours) * 60;
+   141: if (now >= exp.until + 120) this.finish(true); // dönüş gecikirse yine de sonuçlanır
+   194: exp.nextAt = Math.max(this.state.totalMinutes + 60, exp.startedAt + Math.round(total * EXPLORATION.adventureAt[exp.next]));
+src/systems/FieldSystem.js (10)
+   232: f.progress = Math.min(1, f.progress + speed / (p.matureDays * 24));
+   233: if (f.progress >= 1 - 1e-9) {
+   252: f.progress = Math.min(1, f.progress + speed / (p.regrowDays * 24));
+
+TOTAL literals=951 files=143

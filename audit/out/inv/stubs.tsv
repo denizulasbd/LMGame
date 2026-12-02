@@ -1,0 +1,11 @@
+src/entities/Entity.js:12	empty	update	
+src/entities/Entity.js:13	empty	render	
+src/rendering/ExpressionLayer.js:234	empty	destroy	/* abonelik yok: 'ui:toggleEmotions'ı TownScene dinler (sahne her yeniden kurulduğunda sızıntı olmasın) */
+src/scenes/Scene.js:8	empty	enter	
+src/scenes/Scene.js:11	empty	exit	
+src/scenes/Scene.js:13	empty	update	
+src/scenes/Scene.js:15	empty	render	
+src/systems/HerdSystem.js:58	empty	destroy	
+src/systems/NatureSystem.js:20	empty	destroy	
+src/ui/components/clubCards.js:40	empty	emit	
+src/ui/components/renownCards.js:179	empty	render	

@@ -1,0 +1,8 @@
+title screen: {"attract":true,"buttons":["Serinsu Mezrası","❚❚","1x","2x","4x","Mallar","Sakin→","%50Sadık▬","Olaylar ▾ (0)","6◂","?","▸"]}
+time before/after 5 s real at speed3: {"t0":[1,6,3,1],"t1":[1,7,27,4]}
+paused? true minute moved while paused: false
+first character: {"name":"Sude","x":800,"y":606}
+HUD buttons: ["Dutluca Mezrası","Duraklat (Boşluk)","1 kat hız (1)","2 kat hız (2)","4 kat hız (3)","Sesi kapat","Mallar","Sakin→","%50Sadık▬","Olaylar ▾ (0)","Kasaba Sakinleri listesini aç","Simgeler ne demek?","Listeyi gizle","SudeKulübesinde uyuyor","Yakından izle (en çok 3 sakin)","MehmetManzaranın tadını çıkarıyor","Yakından izle (en çok 3 sakin)","ElifNihat ile sohbet ediyor","Yakından izle (en çok 3 sakin)","LeventKulübesinde uyuyor","Yakından izle (en çok 3 sakin)","DuruÇiçekleri kokluyor","Yakından izle (en çok 3 sakin)","NihatElif ile sohbet ediyor","Yakından izle (en çok 3 sakin)","Kapat","Takas","Lüks Mallar (Altın)","Kapat (Esc)","Özet","İç Dünya","Bağlar","Hayat","Kamera bu karakteri takip etsin","Başına gelen her şey (küçük olaylar dahil) hikâye kartı olur; en çok 3 sakin","Kapat (Esc)","Kapat (Esc)","Gezgin tüccarla takas et","Yapıyı yık (yarı maliyet iade edilir)","Yapılar"]
+approx fps (headless, 5 s): 13.4
+state: {"day":1,"pop":6,"res":{"wood":30,"stone":20,"food":25,"wool":0,"iron":0,"bread":0,"flax":0,"hops":0,"cloth":0,"sherbet":0,"gears":0,"egg":0,"goatMilk":0,"milk":0,"cowCheese":0,"goatCheese":0,"barley":0,"vegetables":0,"fruit":0,"grapes":0,"wine":0,"agedWine":0,"meat":0,"pastirma":0,"gold":0}}
+console errors/warnings: 0 []

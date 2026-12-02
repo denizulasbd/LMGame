@@ -1,0 +1,43 @@
+lines with Turkish UI-looking literals per file (one count per line), top 10 with samples:
+164  src/systems/JournalSystem.js
+     49: wool: 'Koyun Ağılı\'nda ilk yün kırkıldı: artık paltolar ve çantalar yünden dokunacak',
+     50: iron: 'Demir Madeni\'nden ilk demir cevheri çıktı: zanaatkâr çelik başlı aletler dövebilir',
+     51: bread: 'Fırından ilk sıcak ekmekler çıktı: kasabanın sofrası bereketlendi',
+59  src/systems/ConstructionSystem.js
+     89: if (DECOR_TYPES.includes(type) && !engineOn('townDecor')) return 'Bu yapı bu sürümde kapalı';
+     90: if (type === 'courthouse' && !engineOn('court')) return 'Bu yapı bu sürümde kapalı'; // (32.2)
+     91: if (type === 'university' && !engineOn('university')) return 'Bu yapı bu sürümde kapalı'; // (32.4)
+42  src/systems/LifeStory.js
+     20: const ONES = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
+     21: const TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+     27: if (v === 0) return 'sıfır';
+38  src/systems/Money.js
+     16: export const INCOME_LABELS = { tax: 'vergi', export: 'ihracat', contract: 'sözleşme', sale: 'satış', decree: 'ferman', event: 'olay', raid: 
+     33: out.push({ id: 'levy', text: 'Krallık Vergisi', amount, inDays: Math.max(0, Math.ceil((cr.nextLevyAt - now) / 1440)), announced: Boolean(cr.
+     43: if (def.requiresTier && tierOf(state) < def.requiresTier) return { open: false, have: false, text: `${tierName(def.requiresTier)} seviyesind
+29  src/systems/CrisisSystem.js
+     199: this.note('fire', `${building.name} tutuştu`);
+     201: this.events.emit('toast', { text: `🔥 ${building.name} yangın çıktı! Sakinler kovalarla koşuyor; panelden 30 altına "Acil Seferberlik" ilan 
+     306: if (!building?.isBurning) return { ok: false, reason: 'Yapı yanmıyor', cost };
+27  src/systems/SocialSystem.js
+     29: ['cityMap', 'kadim haritayı'],
+     30: ['inscription', 'kadim yazıtı'],
+     31: ['ancientTorch', 'kadim meşaleyi'],
+24  src/systems/MemorySystem.js
+     29: const PLACE_PHRASES = { gazebo: 'Çardakta ', inn: 'Handa ', fountain: 'Meydanda ', campfire: 'Ateş başında ' };
+     77: on('population:joined', ({ character }) => remember(character, 'Kasabaya göçmen olarak katıldı', 'heart', { kind: 'arrival' })),
+     84: const where = festival ? 'Şenlikte ' : PLACE_PHRASES[building?.type] ?? '';
+24  src/systems/StoryCards.js
+     31: const kindName = (kind) => (kind === 'anniversary' ? 'evlilik yıl dönümü' : 'doğum günü');
+     49: return kind === 'fear' ? `${genitive(c.name)} korktuğu başına geldi: ${wantName('fear', entry)}.` : `${genitive(c.name)} dileği oldu: ${want
+     71: card = base(event, `${c.name} aramızdan ayrıldı.${first ? ` ${first}` : ''}`, [c], {
+19  src/systems/ExpeditionSystem.js
+     27: inscription: "Kadim Yazıt'ı",
+     28: ancientTorch: "Kadim Meşale'yi",
+     29: cityMap: "Kayıp Şehir Haritası'nı",
+18  src/systems/HarborSystem.js
+     40: if (!harbor) return { ok: false, reason: 'Önce Büyük Ticaret Limanı tamamlanmalı', price };
+     46: return { ok: false, reason: `${waitDays} gün sonra yeniden ilan edilebilir`, price, waitDays };
+     48: if ((state.resources.gold ?? 0) < price) return { ok: false, reason: `Yetersiz altın (${state.resources.gold ?? 0}/${price})`, price };
+
+files with any hit: 84/141; total hit lines: 837

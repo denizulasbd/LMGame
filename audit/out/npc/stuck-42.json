@@ -1,0 +1,74 @@
+{
+ "stats": {
+  "hours": 240,
+  "minPop": 6,
+  "maxPop": 6,
+  "deaths": 0,
+  "births": 0,
+  "taskNullHours": 40,
+  "charHours": 1440
+ },
+ "actHours": {
+  "sleep": 432,
+  "stroll": 33,
+  "fountain": 330,
+  "bench": 99,
+  "viewpoint": 21,
+  "river": 94,
+  "flowers": 26,
+  "meal": 6,
+  "festival": 166,
+  "campfire": 82,
+  "NONE": 40,
+  "eat": 101,
+  "weddingParty": 8,
+  "relocate": 2
+ },
+ "flags": [
+  {
+   "h": 83,
+   "day": 4,
+   "name": "Levent",
+   "id": 33,
+   "act": "fountain",
+   "phase": "travel",
+   "n": 8,
+   "x": 822.4,
+   "y": 666.4,
+   "wp": 22,
+   "hour": 10
+  }
+ ],
+ "nFlags": 7,
+ "finalPop": 6,
+ "state": {
+  "day": 10,
+  "res": {
+   "wood": 30,
+   "stone": 20,
+   "food": 1,
+   "wool": 0,
+   "iron": 0,
+   "bread": 0,
+   "flax": 0,
+   "hops": 0,
+   "cloth": 0,
+   "sherbet": 0,
+   "gears": 0,
+   "egg": 0,
+   "goatMilk": 0,
+   "milk": 0,
+   "cowCheese": 0,
+   "goatCheese": 0,
+   "barley": 0,
+   "vegetables": 0,
+   "fruit": 0,
+   "grapes": 0,
+   "wine": 0,
+   "agedWine": 0,
+   "meat": 0,
+   "pastirma": 0,
+   "gold": 4
+  }
+ }
+}

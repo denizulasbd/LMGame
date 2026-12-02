@@ -1,0 +1,12 @@
+     40 src/scenes/TownScene.js
+      2 src/systems/WeatherSystem.js
+      2 src/rendering/Fireflies.js
+      1 src/world/Parcels.js
+      1 src/world/Expansion.js
+      1 src/systems/Wants.js
+      1 src/systems/Venerable.js
+      1 src/systems/Valley.js
+      1 src/systems/EventSystem.js
+      1 src/systems/Chemistry.js
+      1 src/systems/AnimalSystem.js
+      1 src/rendering/WeatherEffects.js

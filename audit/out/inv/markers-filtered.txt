@@ -1,0 +1,11 @@
+## English markers (case-sensitive, excl. art pixel data)
+## placeholder/stub/mock/not implemented (ci)
+src/ui/components/TitleMenu.js:27:    this.nameInput = el('input', { className: 'title-input', type: 'text', maxLength: TOWN_NAME_MAX_LENGTH, placeholder: 'Kasabanın adı' });
+src/ui/components/TitleMenu.js:30:    this.seedInput = el('input', { className: 'title-input title-seed', type: 'text', inputMode: 'numeric', placeholder: 'Rastgele', maxLength: 10 });
+src/ui/components/BuildingPanel.js:161:    this.signInput = el('input', { className: 'sign-name-input', type: 'text', maxLength: 24, placeholder: 'Sokağa / semte bir ad ver' });
+src/ui/components/CharacterPanel.js:108:const SLOT_PLACEHOLDER = { tool: 'sturdyTool', clothing: 'winterCoat', bag: 'backpack' };
+src/ui/components/CharacterPanel.js:1081:          el('img', { className: 'equipment-icon', src: getIconDataURL(def ? def.icon : SLOT_PLACEHOLDER[slot]), alt: '' }),
+src/art/sprites/structuresFieldArt.js:35:const STUBBLE = ['.....', '.....', '.z.z.', 'z.z.z'];
+src/art/sprites/structuresFieldArt.js:191:          g.stamp(isBundle ? bundle : STUBBLE, x, ry + 1);
+## Turkish temp/todo words (ci), code/comments only
+92

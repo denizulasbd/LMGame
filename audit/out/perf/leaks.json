@@ -1,0 +1,58 @@
+{
+ "initial": {
+  "total": 813,
+  "events": 373
+ },
+ "afterSceneSwitch": [
+  813,
+  813,
+  813,
+  813,
+  813,
+  813,
+  813,
+  813,
+  813,
+  813
+ ],
+ "afterResetPlusScene": [
+  813,
+  813,
+  813,
+  813,
+  813,
+  813,
+  813,
+  813,
+  813,
+  813
+ ],
+ "perEventGrowth": {},
+ "note": "sim.watch dinleyicileri araçtan gelir (lib.mjs) ve sahne yeniden kurulumunda silinmez; üretim kodundan değil",
+ "arrays": {
+  "journal": [
+   1,
+   80,
+   149,
+   200
+  ],
+  "history": [
+   1,
+   11,
+   20,
+   30
+  ],
+  "__json": [
+   33632,
+   67382,
+   81279,
+   90555
+  ]
+ },
+ "errors": [],
+ "loopErrors": {
+  "total": 0,
+  "distinct": 0,
+  "last": null
+ }
+}

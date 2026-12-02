@@ -1,0 +1,9922 @@
+{
+ "systems": {
+  "timeSystem:TimeSystem": {
+   "elapsed": 0
+  },
+  "economy:EconomySystem": {
+   "fullWarned": {
+    "@set": []
+   },
+   "hungerWarned": false,
+   "ledger": {}
+  },
+  "jobs:JobSystem": {},
+  "construction:ConstructionSystem": {
+   "economy": "[EconomySystem]",
+   "jobs": "[JobSystem]"
+  },
+  "nature:NatureSystem": {},
+  "clearing:ClearingSystem": {
+   "jobs": "[JobSystem]",
+   "sinceCheck": 0,
+   "waiting": {
+    "@set": []
+   }
+  },
+  "population:PopulationSystem": {},
+  "townEvents:EventSystem": {
+   "population": "[PopulationSystem]",
+   "economy": "[EconomySystem]",
+   "merchant": null,
+   "bubbleCooldown": 3
+  },
+  "audio:AudioSystem": {
+   "sound": "[SoundEngine]",
+   "birdTimer": 3,
+   "cricketTimer": 1,
+   "festivalTimer": 0,
+   "festivalStep": 0,
+   "lastChime": -10,
+   "time": 0,
+   "waterTimer": 0,
+   "waterLevel": 0,
+   "sheepTimer": 4
+  },
+  "weather:WeatherSystem": {},
+  "relationships:RelationshipSystem": {
+   "groups": [],
+   "bond": {
+    "socialBonus": 1,
+    "funBonus": 0
+   }
+  },
+  "conflicts:ConflictSystem": {
+   "relationships": "[RelationshipSystem]",
+   "cooldowns": {},
+   "lastQuarrelDay": {},
+   "grouped": {
+    "@set": []
+   }
+  },
+  "family:FamilySystem": {},
+  "chemistry:ChemistrySystem": {
+   "relationships": "[RelationshipSystem]",
+   "encounterCooldowns": {},
+   "treatDays": {}
+  },
+  "moodlets:MoodletSystem": {
+   "relationships": "[RelationshipSystem]"
+  },
+  "rites:RiteSystem": {
+   "economy": "[EconomySystem]",
+   "relationships": "[RelationshipSystem]",
+   "loyalty": "[LoyaltySystem]",
+   "dying": {}
+  },
+  "social:SocialSystem": {
+   "relationships": "[RelationshipSystem]",
+   "greetCooldowns": {},
+   "festivalGoers": {
+    "@set": []
+   }
+  },
+  "crafting:CraftingSystem": {
+   "economy": "[EconomySystem]"
+  },
+  "health:HealthSystem": {},
+  "animals:AnimalSystem": {},
+  "parcelSystem:ParcelSystem": {
+   "economy": "[EconomySystem]"
+  },
+  "research:ResearchSystem": {
+   "economy": "[EconomySystem]"
+  },
+  "harbor:HarborSystem": {
+   "economy": "[EconomySystem]",
+   "entity": null,
+   "route": null
+  },
+  "seasonFestivals:SeasonFestivalSystem": {
+   "attract": false
+  },
+  "memories:MemorySystem": {},
+  "goldenAge:GoldenAgeSystem": {
+   "attract": false
+  },
+  "rally:RallySystem": {},
+  "purse:PurseSystem": {
+   "economy": "[EconomySystem]"
+  },
+  "petitions:PetitionSystem": {
+   "economy": "[EconomySystem]",
+   "construction": "[ConstructionSystem]",
+   "crafting": "[CraftingSystem]",
+   "trust": "[TrustSystem]",
+   "attract": false
+  },
+  "crisis:CrisisSystem": {
+   "economy": "[EconomySystem]",
+   "trust": "[TrustSystem]",
+   "construction": "[ConstructionSystem]",
+   "social": "[SocialSystem]",
+   "attract": false,
+   "graceUntil": 12360,
+   "helpers": {},
+   "assignCache": {
+    "at": -1,
+    "key": ""
+   }
+  },
+  "fields:FieldSystem": {
+   "economy": "[EconomySystem]"
+  },
+  "vintage:VintageSystem": {
+   "moodlets": "[MoodletSystem]"
+  },
+  "herds:HerdSystem": {
+   "economy": "[EconomySystem]",
+   "meatNoticedYear": null
+  },
+  "tradePost:TradePostSystem": {
+   "economy": "[EconomySystem]"
+  },
+  "lineageSystem:LineageSystem": {
+   "petitions": "[PetitionSystem]"
+  },
+  "heirloomSystem:HeirloomSystem": {
+   "economy": "[EconomySystem]"
+  },
+  "fairSystem:FairSystem": {
+   "attract": false,
+   "attendees": {
+    "@set": []
+   }
+  },
+  "feastSystem:FeastSystem": {
+   "crisis": "[CrisisSystem]",
+   "attract": false
+  },
+  "temperament:TemperamentSystem": {},
+  "lifeStages:LifeStageSystem": {},
+  "university:UniversitySystem": {
+   "apprenticeship": "[ApprenticeshipSystem]",
+   "moodlets": "[MoodletSystem]"
+  },
+  "clubs:ClubSystem": {
+   "moodlets": "[MoodletSystem]",
+   "relationships": "[RelationshipSystem]",
+   "minutes": {},
+   "lastMinute": null
+  },
+  "behavior:BehaviorSystem": {
+   "economy": "[EconomySystem]",
+   "jobs": "[JobSystem]",
+   "relationships": "[RelationshipSystem]",
+   "crafting": "[CraftingSystem]",
+   "health": "[HealthSystem]",
+   "research": "[ResearchSystem]",
+   "crisis": "[CrisisSystem]",
+   "apprenticeship": "[ApprenticeshipSystem]",
+   "university": "[UniversitySystem]",
+   "herds": "[HerdSystem]",
+   "fields": "[FieldSystem]",
+   "brain": "[Brain]"
+  },
+  "milestones:MilestoneSystem": {
+   "cobbleTileId": 6,
+   "sinceCheck": 10
+  },
+  "townLevel:TownLevelSystem": {
+   "attract": false,
+   "economy": "[EconomySystem]",
+   "sinceCheck": 0
+  },
+  "dilemmas:DilemmaSystem": {
+   "economy": "[EconomySystem]",
+   "population": "[PopulationSystem]",
+   "loyalty": "[LoyaltySystem]",
+   "chemistry": "[ChemistrySystem]",
+   "moodlets": "[MoodletSystem]",
+   "health": "[HealthSystem]",
+   "desertion": "[DesertionSystem]",
+   "relationships": "[RelationshipSystem]",
+   "attract": false
+  },
+  "expeditions:ExpeditionSystem": {
+   "economy": "[EconomySystem]",
+   "health": "[HealthSystem]",
+   "dilemmas": "[DilemmaSystem]"
+  },
+  "guestSystem:GuestSystem": {
+   "expeditions": "[ExpeditionSystem]",
+   "attract": false,
+   "character": null,
+   "targetKey": null
+  },
+  "structures:StructureSystem": {
+   "day": 8
+  },
+  "landscape:LandscapeSystem": {
+   "dirty": false,
+   "lastRecompute": 10920,
+   "growing": false
+  },
+  "heating:HeatingSystem": {
+   "economy": "[EconomySystem]"
+  },
+  "townDecor:TownDecorSystem": {
+   "economy": "[EconomySystem]",
+   "trust": "[TrustSystem]",
+   "moodlets": "[MoodletSystem]",
+   "lastMinute": 10920,
+   "lastPride": 1092,
+   "concertId": null,
+   "listeners": {
+    "@set": []
+   }
+  },
+  "tools:ToolController": {
+   "construction": "[ConstructionSystem]",
+   "jobs": "[JobSystem]",
+   "tool": "select",
+   "buildType": null,
+   "moving": null,
+   "lastBuildType": "cabin",
+   "stroke": null,
+   "hovered": null,
+   "preview": {
+    "ok": false,
+    "text": ""
+   },
+   "listOpen": true,
+   "version": 0,
+   "previewKey": "",
+   "previewCache": null,
+   "paint": {
+    "key": "",
+    "results": {},
+    "queue": [],
+    "queueAt": 0,
+    "rect": null,
+    "visibleOk": 0,
+    "complete": false,
+    "blocked": false,
+    "nearest": null,
+    "searching": null
+   },
+   "demolishArm": null,
+   "roadArm": null,
+   "wrapCache": {},
+   "checks": 0,
+   "view": null
+  },
+  "guideSystem:GuideSystem": {
+   "attract": false,
+   "facts": {},
+   "current": null
+  },
+  "storyDirector:StoryDirector": {
+   "attract": false,
+   "queue": [],
+   "visible": [],
+   "missed": [],
+   "nextUid": 1,
+   "created": 0,
+   "log": [],
+   "shownLog": [],
+   "autoTick": false,
+   "stories": {},
+   "lastJournal": "",
+   "scanDay": -1,
+   "pendingHour": null,
+   "summaryDay": -1,
+   "seenSpecial": {
+    "@set": []
+   },
+   "crimeCards": {
+    "day": -1,
+    "n": 0
+   },
+   "clubCards": {
+    "day": -1,
+    "n": 0
+   },
+   "paused": false,
+   "hovered": false
+  },
+  "weatherFx:WeatherEffects": {
+   "drops": [],
+   "splashes": [],
+   "splashBudget": 0,
+   "flash": 0,
+   "lightningTimer": 3,
+   "lightningPending": false,
+   "clouds": [
+    {
+     "x": 0.28173,
+     "y": 0.736178,
+     "rx": 68,
+     "ry": 16,
+     "speed": 5.284399,
+     "lobe": 0.374761,
+     "id": 0
+    },
+    {
+     "x": 0.072259,
+     "y": 0.15925,
+     "rx": 69,
+     "ry": 24,
+     "speed": 5.694749,
+     "lobe": 0.798116,
+     "id": 1
+    },
+    {
+     "x": 0.73372,
+     "y": 0.832817,
+     "rx": 66,
+     "ry": 17,
+     "speed": 4.912086,
+     "lobe": 0.412411,
+     "id": 2
+    },
+    {
+     "x": 0.45756,
+     "y": 0.429185,
+     "rx": 51,
+     "ry": 26,
+     "speed": 3.375527,
+     "lobe": 0.22647,
+     "id": 3
+    },
+    {
+     "x": 0.192758,
+     "y": 0.769697,
+     "rx": 58,
+     "ry": 22,
+     "speed": 3.696738,
+     "lobe": 0.82395,
+     "id": 4
+    },
+    {
+     "x": 0.66586,
+     "y": 0.496293,
+     "rx": 64,
+     "ry": 17,
+     "speed": 5.383656,
+     "lobe": 0.810272,
+     "id": 5
+    },
+    {
+     "x": 0.966467,
+     "y": 0.093731,
+     "rx": 62,
+     "ry": 14,
+     "speed": 5.454446,
+     "lobe": 0.470291,
+     "id": 6
+    },
+    {
+     "x": 0.605068,
+     "y": 0.948028,
+     "rx": 65,
+     "ry": 15,
+     "speed": 4.531588,
+     "lobe": 0.242419,
+     "id": 7
+    },
+    {
+     "x": 0.066605,
+     "y": 0.699589,
+     "rx": 66,
+     "ry": 23,
+     "speed": 4.085023,
+     "lobe": 0.555788,
+     "id": 8
+    },
+    {
+     "x": 0.457709,
+     "y": 0.052976,
+     "rx": 42,
+     "ry": 22,
+     "speed": 5.223243,
+     "lobe": 0.571736,
+     "id": 9
+    },
+    {
+     "x": 0.525906,
+     "y": 0.665894,
+     "rx": 34,
+     "ry": 15,
+     "speed": 4.681701,
+     "lobe": 0.997886,
+     "id": 10
+    }
+   ]
+  },
+  "fireflies:FireflyField": {
+   "flies": [],
+   "sinceRefresh": 6
+  },
+  "leaves:LeafFall": {
+   "leaves": [],
+   "budget": 0
+  }
+ },
+ "chars": {
+  "30": {
+   "id": 30,
+   "x": 766,
+   "y": 767,
+   "name": "Büşra",
+   "age": 40,
+   "traits": [
+    "socialButterfly",
+    "ambitious"
+   ],
+   "appearance": {
+    "hair": "spiky",
+    "hairColor": "ginger",
+    "skin": "light",
+    "shirt": "forest",
+    "pants": "brown"
+   },
+   "needs": {
+    "hunger": 87.88,
+    "energy": 67.242133,
+    "social": 82.586667,
+    "fun": 95.16429
+   },
+   "homeId": 7,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 34,
+   "married": true,
+   "partnerSince": 3956,
+   "marriedAt": 6837,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 1,
+     "hour": 6,
+     "text": "Kasabanın ilk sakinlerinden biri oldu",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 1,
+     "hour": 10,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 1,
+     "hour": 17,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 14,
+     "text": "Kalfa Taşçı oldu",
+     "icon": "pickaxe",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 17,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 20,
+     "text": "Gökhan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 20,
+     "text": "Handa Tarık ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 31
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Dileği oldu: Gönlüme göre birini bulayım",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Meydanda Mert ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Tarık ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Tarık acılıyken yanında oldu, onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 31
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Sude acılıyken yanında oldu, onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 65
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Mert ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Handa Mert ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 34
+    },
+    {
+     "day": 3,
+     "hour": 19,
+     "text": "Tarık ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 7,
+     "text": "Melek ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 8,
+     "text": "Sude ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 16,
+     "text": "Tuna'dan, Nermin ile barıştığını kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Tuna ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 7,
+     "text": "Bankta oturup manzarayı izledi",
+     "icon": "smile",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 12,
+     "text": "Nermin ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 16,
+     "text": "Usta Taşçı unvanını kazandı",
+     "icon": "pickaxe",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 17,
+     "text": "Mert ile Kasaba Hanı başında evlendi",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true,
+     "whoId": 34
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Meydanda dostlarıyla Mert ile düğünlerini kutladı",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 10,
+     "text": "Usta işi bir eser yaptı: Görkemli Taş Figür",
+     "icon": "mwFigure",
+     "kind": "masterwork",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 12,
+     "text": "Okan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Kudret ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Kudret acılıyken yanında oldu, onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 68
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Tarık ile Melek'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Mert'ten, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    }
+   ],
+   "tale": null,
+   "quirk": "animalLover",
+   "lastNews": {
+    "id": 7,
+    "text": "Sevim usta işi bir eser yaptı: İşlemeli Yadigâr Sandık",
+    "story": "Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini",
+    "icon": "masterpiece",
+    "from": "Mert",
+    "fromId": 34,
+    "day": 7,
+    "hour": 17
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 6780,
+   "coins": 32,
+   "inventory": [
+    {
+     "kind": "pie",
+     "qty": 3
+    }
+   ],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 163,
+   "lifeStage": "adult",
+   "agedDays": 7,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 73,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 1,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "31": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous",
+      "kindred"
+     ],
+     "until": {
+      "jealous": 13980
+     }
+    },
+    "32": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 14040
+     }
+    },
+    "33": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "34": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 10957
+     }
+    },
+    "35": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 18600
+     }
+    },
+    "63": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 18600
+     }
+    },
+    "66": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "71": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "aesthetic_joy",
+     "tier": "minor",
+     "since": 10500,
+     "until": 11100,
+     "reason": "aesthetic"
+    },
+    {
+     "key": "sour_encounter",
+     "tier": "minor",
+     "since": 10500,
+     "until": 10980,
+     "reason": "sour_chat",
+     "whoId": 32,
+     "whoName": "Sevim"
+    },
+    {
+     "key": "wish_come_true",
+     "tier": "minor",
+     "since": 10740,
+     "until": 11460,
+     "reason": "wish_chat_kindred",
+     "whoId": 31,
+     "whoName": "Tarık"
+    },
+    {
+     "key": "proud_work",
+     "tier": "minor",
+     "since": 10852,
+     "until": 11332,
+     "reason": "proud_ambitious"
+    }
+   ],
+   "wants": [
+    {
+     "key": "have_child",
+     "since": 7560,
+     "until": null
+    },
+    {
+     "key": "level_up_skill",
+     "since": 7560,
+     "until": 11880
+    }
+   ],
+   "fears": [
+    {
+     "key": "fall_ill",
+     "since": 7560,
+     "until": 13320
+    },
+    {
+     "key": "go_hungry",
+     "since": 10440,
+     "until": 14760
+    }
+   ],
+   "satisfaction": 52,
+   "wantLog": [
+    {
+     "key": "be_lonely",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 5
+    },
+    {
+     "key": "heartbreak",
+     "kind": "fear",
+     "outcome": "void",
+     "day": 5
+    },
+    {
+     "key": "chat_kindred",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5,
+     "whoName": "Tarık"
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "sherbet_with_spouse",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 7,
+     "whoName": "Mert"
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 7
+    },
+    {
+     "key": "quarrel_foe",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 8,
+     "whoName": "Seda"
+    },
+    {
+     "key": "chat_kindred",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 8,
+     "whoName": "Tarık"
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 6,
+   "growth": [
+    33,
+    29,
+    -2,
+    1
+   ],
+   "growthToday": [
+    2,
+    1,
+    0,
+    1
+   ],
+   "growthCause": [
+    "moodlet:flow_state",
+    "consoler",
+    "masterwork",
+    null
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": 0,
+   "weddingDay": 5,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {},
+    "shopMul": 1,
+    "seekIds": [],
+    "avoidIds": [],
+    "focus": true,
+    "social": false,
+    "ownCraft": true,
+    "hungerBonus": 8,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.134,
+    "moveMul": 1,
+    "joyRateMul": 0.65025,
+    "socialMul": 1,
+    "xpMul": 1,
+    "energyMul": 1,
+    "quarrelMul": 1.3,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": false,
+    "focus": true,
+    "seek": true,
+    "grief": false,
+    "feel": "Coşkulu",
+    "tone": "positive",
+    "net": 4,
+    "satisfaction": "content",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1.5,
+     "fun": 1.15
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1.3,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1.5,
+     "bench": 1,
+     "river": 0.6,
+     "flowers": 0.5,
+     "fountain": 3,
+     "campfire": 2,
+     "inn": 1.5,
+     "monument": 3,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 6.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 60
+    },
+    "speed": 1,
+    "bubbleRate": 1,
+    "work": {
+     "speed": 1.15,
+     "fatigue": 1,
+     "breakChance": 0.05
+    },
+    "rainLover": false,
+    "skillPreference": {
+     "masonry": 10,
+     "mining": 10
+    },
+    "quarrelChance": 1
+   },
+   "facing": "up",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Taş ocağında taş yontuyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 1.608497,
+   "bubble": null,
+   "bubbleCooldown": 5.761654,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 11077,
+    "happyHome": 11070
+   },
+   "skills": {
+    "woodcutting": 36.8,
+    "masonry": 2220.693333
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": "miner:3",
+   "lookCache": null
+  },
+  "31": {
+   "id": 31,
+   "x": 664,
+   "y": 620,
+   "name": "Tarık",
+   "age": 34,
+   "traits": [
+    "nightOwl",
+    "glutton"
+   ],
+   "appearance": {
+    "hair": "spiky",
+    "hairColor": "ginger",
+    "skin": "light",
+    "shirt": "sky",
+    "pants": "plum"
+   },
+   "needs": {
+    "hunger": 73.915556,
+    "energy": 81.785067,
+    "social": 100,
+    "fun": 100
+   },
+   "homeId": 8,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 33,
+   "married": true,
+   "partnerSince": 5345,
+   "marriedAt": 8455,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 1,
+     "hour": 6,
+     "text": "Kasabanın ilk sakinlerinden biri oldu",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 1,
+     "hour": 22,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 20,
+     "text": "Handa Büşra ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 30
+    },
+    {
+     "day": 2,
+     "hour": 22,
+     "text": "Nermin ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 13,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 14,
+     "text": "Gökhan ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Büşra ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Büşra kederinde onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 30
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Sude ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Gökhan acılıyken yanında oldu, onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 63
+    },
+    {
+     "day": 3,
+     "hour": 19,
+     "text": "Büşra ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 20,
+     "text": "Mert ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Tuna'dan, Nermin ile barıştığını kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 16,
+     "text": "Melek ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 17,
+     "text": "Dileği oldu: Gönlüme göre birini bulayım",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 17,
+     "text": "Şenlikte Melek ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 12,
+     "text": "Kalfa Zanaatkâr oldu",
+     "icon": "anvil",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Büşra ile Mert'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 23,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 14,
+     "text": "Büşra'dan, ustalıkla yaptığı Görkemli Taş Figür eserini kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 17,
+     "text": "Tuna ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 19,
+     "text": "Handa Melek ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 33
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Dileği oldu: Melek ile evleneyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Melek ile Kasaba Hanı başında evlendi",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true,
+     "whoId": 33
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Meydanda dostlarıyla Melek ile düğünlerini kutladı",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 13,
+     "text": "Kudret ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Kudret'ten, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Aslı ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 8,
+     "hour": 10,
+     "text": "Okan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "bookworm",
+   "lastNews": {
+    "id": 7,
+    "text": "Sevim usta işi bir eser yaptı: İşlemeli Yadigâr Sandık",
+    "story": "Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini",
+    "icon": "masterpiece",
+    "from": "Kudret",
+    "fromId": 68,
+    "day": 7,
+    "hour": 17
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain",
+    "grain",
+    "grain",
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 8336,
+   "coins": 11,
+   "inventory": [
+    {
+     "kind": "pie",
+     "qty": 2
+    }
+   ],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 136,
+   "lifeStage": "adult",
+   "agedDays": 7,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 72,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 2,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "grateful",
+      "admiration",
+      "kindred"
+     ],
+     "until": {
+      "grateful": 32760,
+      "admiration": 29452
+     }
+    },
+    "32": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "34": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 12596
+     }
+    },
+    "35": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "66": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "71": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "euphoric",
+     "tier": "major",
+     "since": 8455,
+     "until": 11335,
+     "reason": "euphoric_wed",
+     "whoId": 33,
+     "whoName": "Melek"
+    },
+    {
+     "key": "aesthetic_joy",
+     "tier": "minor",
+     "since": 10740,
+     "until": 11280,
+     "reason": "aesthetic"
+    },
+    {
+     "key": "warm_chat",
+     "tier": "major",
+     "since": 10740,
+     "until": 11220,
+     "reason": "chat_friend",
+     "whoId": 30,
+     "whoName": "Büşra"
+    }
+   ],
+   "wants": [
+    {
+     "key": "quiet_day",
+     "since": 9000,
+     "until": 11880
+    },
+    {
+     "key": "sherbet_with_spouse",
+     "since": 9000,
+     "until": 13320,
+     "whoId": 33,
+     "whoName": "Melek"
+    },
+    {
+     "key": "have_child",
+     "since": 9000,
+     "until": null
+    }
+   ],
+   "fears": [
+    {
+     "key": "fire_at_work",
+     "since": 6120,
+     "until": 11880
+    },
+    {
+     "key": "burnout",
+     "since": 7560,
+     "until": 11880
+    }
+   ],
+   "satisfaction": 47,
+   "wantLog": [
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 4
+    },
+    {
+     "key": "find_love",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 4
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 5
+    },
+    {
+     "key": "go_hungry",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 5
+    },
+    {
+     "key": "chat_kindred",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5,
+     "whoName": "Büşra"
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "fall_ill",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 6
+    },
+    {
+     "key": "get_married",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 6,
+     "whoName": "Melek"
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 3,
+   "growth": [
+    0,
+    14,
+    0,
+    0
+   ],
+   "growthToday": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "growthCause": [
+    null,
+    "consoler",
+    null,
+    null
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -1,
+   "weddingDay": 6,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {
+     "bench": 2.5,
+     "river": 2.5,
+     "readBench": 2.5,
+     "readLibrary": 2.5,
+     "viewpoint": 2.5,
+     "shade": 2.5,
+     "flowers": 2.5,
+     "inn": 2.5
+    },
+    "shopMul": 1,
+    "seekIds": [
+     33
+    ],
+    "avoidIds": [],
+    "focus": false,
+    "social": true,
+    "ownCraft": false,
+    "hungerBonus": 0,
+    "energyBonus": 6,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.225,
+    "moveMul": 1,
+    "joyRateMul": 0.45,
+    "socialMul": 1.3,
+    "xpMul": 1,
+    "energyMul": 1,
+    "quarrelMul": 1,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": false,
+    "focus": false,
+    "seek": false,
+    "grief": false,
+    "feel": "Coşkulu",
+    "tone": "positive",
+    "net": 11.5,
+    "satisfaction": "content",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1.4,
+     "energy": 1,
+     "social": 1,
+     "fun": 1
+    },
+    "gain": {
+     "hunger": 1.2,
+     "energy": 1,
+     "social": 1,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1,
+     "bench": 1,
+     "river": 1.5,
+     "flowers": 1,
+     "fountain": 1.2,
+     "campfire": 3,
+     "inn": 1.5,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 25,
+     "wake": 9.5
+    },
+    "thresholds": {
+     "hunger": 50,
+     "energy": 22,
+     "social": 45
+    },
+    "speed": 1,
+    "bubbleRate": 1,
+    "work": {
+     "speed": 1,
+     "fatigue": 1,
+     "breakChance": 0.05
+    },
+    "rainLover": false,
+    "skillPreference": {},
+    "quarrelChance": 1
+   },
+   "facing": "left",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Meydanda havuzu seyrediyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 1.988254,
+   "bubble": null,
+   "bubbleCooldown": 4.192225,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 10225,
+    "happyHome": 11250
+   },
+   "skills": {
+    "building": 105.866667,
+    "woodcutting": 42.133333,
+    "husbandry": 118.666667,
+    "crafting": 876.533333,
+    "cooking": 52.8,
+    "farming": 18.4
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": "artisan:2",
+   "lookCache": null
+  },
+  "32": {
+   "id": 32,
+   "x": 680,
+   "y": 732,
+   "name": "Sevim",
+   "age": 37,
+   "traits": [
+    "hardworking",
+    "introvert"
+   ],
+   "appearance": {
+    "hair": "short",
+    "hairColor": "brown",
+    "skin": "medium",
+    "shirt": "lavender",
+    "pants": "denim"
+   },
+   "needs": {
+    "hunger": 57.877778,
+    "energy": 69.964267,
+    "social": 84.714667,
+    "fun": 89.033723
+   },
+   "homeId": 9,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 69,
+   "married": false,
+   "partnerSince": 5438,
+   "marriedAt": null,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 1,
+     "hour": 6,
+     "text": "Kasabanın ilk sakinlerinden biri oldu",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 1,
+     "hour": 17,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 1,
+     "hour": 17,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 12,
+     "text": "Kalfa Oduncu oldu",
+     "icon": "axe",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 16,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 21,
+     "text": "Tarık ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 21,
+     "text": "Mert ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 16,
+     "text": "Nermin ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Handa Melek ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 33
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Korktuğu başına geldi: Kalbimin kırılması",
+     "icon": "sulk",
+     "kind": "life",
+     "fond": false
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Melek ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Melek kederinde onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 33
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Melek'ten, Nermin ile Tuna'nın barıştığını duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Seda ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Dileği oldu: Gönlüme göre birini bulayım",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Şenlikte Seda ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 19,
+     "text": "Seda ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 13,
+     "text": "Usta Oduncu unvanını kazandı",
+     "icon": "axe",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Handa Seda ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 69
+    },
+    {
+     "day": 5,
+     "hour": 19,
+     "text": "Gökhan'dan, Büşra ile Mert'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 17,
+     "text": "Seda'dan, Büşra'nın ustalıkla yaptığı Görkemli Taş Figür eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 18,
+     "text": "Tuna ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Tarık ile Melek'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 10,
+     "text": "Usta işi bir eser yaptı: İşlemeli Yadigâr Sandık",
+     "icon": "mwChest",
+     "kind": "masterwork",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 10,
+     "text": "Dileği oldu: Usta işi bir eser çıkarayım",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 19,
+     "text": "Mert'ten, Tuna ile Gonca'nın düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 21,
+     "text": "Dilekçesi yanıtsız kaldı: fidan",
+     "icon": "sulk",
+     "kind": "life",
+     "fond": false
+    }
+   ],
+   "tale": null,
+   "quirk": "natureEnthusiast",
+   "lastNews": {
+    "id": 8,
+    "text": "Tuna ile Gonca evlendi",
+    "story": "Tuna ile Gonca'nın düğününü",
+    "icon": "ring",
+    "from": "Mert",
+    "fromId": 34,
+    "day": 7,
+    "hour": 19
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain",
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 9660,
+   "coins": 49,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 151,
+   "lifeStage": "adult",
+   "agedDays": 7,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 73,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 3,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 12596
+     }
+    },
+    "31": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "resentful"
+     ],
+     "until": {
+      "resentful": 12545
+     }
+    },
+    "33": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "grateful",
+      "jealous"
+     ],
+     "until": {
+      "grateful": 34994,
+      "jealous": 13985
+     }
+    },
+    "34": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "resentful"
+     ],
+     "until": {
+      "resentful": 11156
+     }
+    },
+    "35": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "66": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "kindred"
+     ],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "71": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "neglected",
+     "tier": "minor",
+     "since": 9900,
+     "until": 12060,
+     "reason": "neglect_expired"
+    },
+    {
+     "key": "wish_come_true",
+     "tier": "minor",
+     "since": 10629,
+     "until": 11349,
+     "reason": "wish_quiet_day"
+    },
+    {
+     "key": "proud_work",
+     "tier": "minor",
+     "since": 10760,
+     "until": 11326,
+     "reason": "proud_trait"
+    },
+    {
+     "key": "flow_state",
+     "tier": "minor",
+     "since": 10846,
+     "until": 11446,
+     "reason": "flow"
+    }
+   ],
+   "wants": [
+    {
+     "key": "get_married",
+     "since": 7560,
+     "until": null,
+     "whoId": 69,
+     "whoName": "Seda"
+    },
+    {
+     "key": "level_up_skill",
+     "since": 10440,
+     "until": 14760
+    }
+   ],
+   "fears": [
+    {
+     "key": "fire_at_work",
+     "since": 6120,
+     "until": 11880
+    },
+    {
+     "key": "go_hungry",
+     "since": 10440,
+     "until": 14760
+    }
+   ],
+   "satisfaction": 57,
+   "wantLog": [
+    {
+     "key": "find_love",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 4
+    },
+    {
+     "key": "burnout",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 5
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5
+    },
+    {
+     "key": "reconcile",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 7,
+     "whoName": "Mert"
+    },
+    {
+     "key": "craft_masterwork",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 7
+    },
+    {
+     "key": "fall_ill",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 8
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 8
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 6,
+   "growth": [
+    32,
+    -2,
+    0,
+    -35
+   ],
+   "growthToday": [
+    7,
+    0,
+    8,
+    1
+   ],
+   "growthCause": [
+    "moodlet:flow_state",
+    "moodlet:heartbroken",
+    "masterwork",
+    "moodlet:neglected"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -15,
+   "weddingDay": null,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {},
+    "shopMul": 1,
+    "seekIds": [
+     69
+    ],
+    "avoidIds": [],
+    "focus": true,
+    "social": false,
+    "ownCraft": true,
+    "hungerBonus": 8,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.25,
+    "moveMul": 1,
+    "joyRateMul": 0.70125,
+    "socialMul": 1,
+    "xpMul": 1.25,
+    "energyMul": 1,
+    "quarrelMul": 1,
+    "scareMul": 1,
+    "masterwork": 0.02,
+    "shirk": false,
+    "focus": true,
+    "seek": false,
+    "grief": false,
+    "feel": "Coşkulu",
+    "tone": "positive",
+    "net": 5,
+    "satisfaction": "content",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 0.6,
+     "fun": 1
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 0.8,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 3,
+     "bench": 1,
+     "river": 2,
+     "flowers": 1,
+     "fountain": 0.6,
+     "campfire": 0.6,
+     "inn": 1.5,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 5.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 30
+    },
+    "speed": 1.15,
+    "bubbleRate": 1,
+    "work": {
+     "speed": 1.4,
+     "fatigue": 0.6,
+     "breakChance": 0
+    },
+    "rainLover": false,
+    "skillPreference": {},
+    "quarrelChance": 1
+   },
+   "facing": "up",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Oduncu kulübesinde odun yarıyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 0.080669,
+   "bubble": null,
+   "bubbleCooldown": 3.15227,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 10093
+   },
+   "skills": {
+    "woodcutting": 3142.92,
+    "crafting": 94.133333,
+    "fishing": 85.333333
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": "lumberjack:3",
+   "lookCache": null
+  },
+  "33": {
+   "id": 33,
+   "x": 984,
+   "y": 668,
+   "name": "Melek",
+   "age": 39,
+   "traits": [
+    "introvert",
+    "natureLover"
+   ],
+   "appearance": {
+    "hair": "hat",
+    "hairColor": "auburn",
+    "skin": "light",
+    "shirt": "forest",
+    "pants": "plum"
+   },
+   "needs": {
+    "hunger": 49.437778,
+    "energy": 69.142933,
+    "social": 80.053867,
+    "fun": 100
+   },
+   "homeId": 7,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 31,
+   "married": true,
+   "partnerSince": 5345,
+   "marriedAt": 8455,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 1,
+     "hour": 6,
+     "text": "Kasabanın ilk sakinlerinden biri oldu",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 8,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 15,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 18,
+     "text": "Dileği oldu: Yeni bir dost edineyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Handa Sevim ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 32
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Sevim ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Sevim acılıyken yanında oldu, onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 32
+    },
+    {
+     "day": 3,
+     "hour": 21,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 7,
+     "text": "Büşra ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Tuna'dan, Nermin ile barıştığını kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 16,
+     "text": "Tarık ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 17,
+     "text": "Dileği oldu: Gönlüme göre birini bulayım",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 17,
+     "text": "Şenlikte Tarık ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 23,
+     "text": "Gonca ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 20,
+     "text": "Sevim'den, Büşra ile Mert'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 11,
+     "text": "Tuna'dan, Büşra'nın ustalıkla yaptığı Görkemli Taş Figür eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 19,
+     "text": "Handa Tarık ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 31
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Nermin ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Tuna ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Tarık ile Kasaba Hanı başında evlendi",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true,
+     "whoId": 31
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Meydanda dostlarıyla Tarık ile düğünlerini kutladı",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 11,
+     "text": "Kudret ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Tarık'tan, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 21,
+     "text": "Seda ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "musician",
+   "lastNews": {
+    "id": 7,
+    "text": "Sevim usta işi bir eser yaptı: İşlemeli Yadigâr Sandık",
+    "story": "Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini",
+    "icon": "masterpiece",
+    "from": "Tarık",
+    "fromId": 31,
+    "day": 7,
+    "hour": 17
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 8336,
+   "coins": 15,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 156,
+   "lifeStage": "adult",
+   "agedDays": 7,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 70,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 4,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "31": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "32": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "admiration"
+     ],
+     "until": {
+      "admiration": 30884
+     }
+    },
+    "34": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "35": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": -2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "66": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 14100
+     }
+    },
+    "68": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 19440
+     }
+    },
+    "69": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "71": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "euphoric",
+     "tier": "major",
+     "since": 8455,
+     "until": 11335,
+     "reason": "euphoric_wed",
+     "whoId": 31,
+     "whoName": "Tarık"
+    },
+    {
+     "key": "quiet_peace",
+     "tier": "minor",
+     "since": 10586,
+     "until": 11372,
+     "reason": "quiet"
+    },
+    {
+     "key": "wish_come_true",
+     "tier": "minor",
+     "since": 10586,
+     "until": 11306,
+     "reason": "wish_quiet_day"
+    }
+   ],
+   "wants": [
+    {
+     "key": "have_child",
+     "since": 9000,
+     "until": null
+    },
+    {
+     "key": "level_up_skill",
+     "since": 10440,
+     "until": 14760
+    }
+   ],
+   "fears": [
+    {
+     "key": "fire_at_work",
+     "since": 7560,
+     "until": 13320
+    },
+    {
+     "key": "fall_ill",
+     "since": 9000,
+     "until": 14760
+    }
+   ],
+   "satisfaction": 44,
+   "wantLog": [
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 5
+    },
+    {
+     "key": "burnout",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 5
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5
+    },
+    {
+     "key": "heartbreak",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 6
+    },
+    {
+     "key": "quarrel_foe",
+     "kind": "fear",
+     "outcome": "realized",
+     "day": 6,
+     "whoName": "Gökhan"
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 7
+    },
+    {
+     "key": "sherbet_with_spouse",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 8,
+     "whoName": "Tarık"
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 8
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 7,
+   "growth": [
+    0,
+    2,
+    42,
+    -2
+   ],
+   "growthToday": [
+    0,
+    -1,
+    12,
+    1
+   ],
+   "growthCause": [
+    null,
+    "married",
+    "want:quiet_day",
+    "fear:realized"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -2,
+   "weddingDay": 6,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {},
+    "shopMul": 1,
+    "seekIds": [],
+    "avoidIds": [],
+    "focus": true,
+    "social": false,
+    "ownCraft": true,
+    "hungerBonus": 0,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.25,
+    "moveMul": 1,
+    "joyRateMul": 0.45,
+    "socialMul": 1,
+    "xpMul": 1,
+    "energyMul": 1,
+    "quarrelMul": 1,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": false,
+    "focus": false,
+    "seek": false,
+    "grief": false,
+    "feel": "Coşkulu",
+    "tone": "positive",
+    "net": 14,
+    "satisfaction": "content",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 0.6,
+     "fun": 0.9
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 0.8,
+     "fun": 1,
+     "nature": 1.6
+    },
+    "leisure": {
+     "stroll": 1.5,
+     "bench": 2,
+     "river": 6,
+     "flowers": 3,
+     "fountain": 0.6,
+     "campfire": 0.6,
+     "inn": 1.5,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 6.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 30
+    },
+    "speed": 1,
+    "bubbleRate": 1,
+    "work": {
+     "speed": 1,
+     "fatigue": 1,
+     "breakChance": 0.25
+    },
+    "rainLover": true,
+    "skillPreference": {
+     "husbandry": 8
+    },
+    "quarrelChance": 1
+   },
+   "facing": "left",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Nehri izliyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 1.034617,
+   "bubble": null,
+   "bubbleCooldown": 4.174954,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 9941,
+    "happyHome": 11070
+   },
+   "skills": {
+    "woodcutting": 208.8,
+    "building": 5.066667,
+    "fishing": 351.466667,
+    "husbandry": 149.066667,
+    "cooking": 464
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": null,
+   "lookCache": null
+  },
+  "34": {
+   "id": 34,
+   "x": 568,
+   "y": 590,
+   "name": "Mert",
+   "age": 30,
+   "traits": [
+    "ambitious",
+    "cheerful"
+   ],
+   "appearance": {
+    "hair": "spiky",
+    "hairColor": "black",
+    "skin": "medium",
+    "shirt": "navy",
+    "pants": "brown"
+   },
+   "needs": {
+    "hunger": 83.86,
+    "energy": 62.196267,
+    "social": 82.488889,
+    "fun": 97.913911
+   },
+   "homeId": 8,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 30,
+   "married": true,
+   "partnerSince": 3956,
+   "marriedAt": 6837,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 1,
+     "hour": 6,
+     "text": "Kasabanın ilk sakinlerinden biri oldu",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 14,
+     "text": "Kalfa Taşçı oldu",
+     "icon": "pickaxe",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 17,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 18,
+     "text": "Dileği oldu: Yeni bir dost edineyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 21,
+     "text": "Gökhan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 6,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 15,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Dileği oldu: Gönlüme göre birini bulayım",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Meydanda Büşra ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Büşra ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Handa Büşra ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 30
+    },
+    {
+     "day": 3,
+     "hour": 19,
+     "text": "Sude ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 20,
+     "text": "Sude ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 20,
+     "text": "Tarık ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 15,
+     "text": "Sude'den, Nermin ile Tuna'nın barıştığını duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 23,
+     "text": "Kudret ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 12,
+     "text": "Usta Taşçı unvanını kazandı",
+     "icon": "pickaxe",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 17,
+     "text": "Dileği oldu: Büşra ile evleneyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 17,
+     "text": "Büşra ile Kasaba Hanı başında evlendi",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true,
+     "whoId": 30
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Meydanda dostlarıyla Büşra ile düğünlerini kutladı",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 19,
+     "text": "Sude acılıyken yanında oldu, onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 65
+    },
+    {
+     "day": 6,
+     "hour": 17,
+     "text": "Gonca'dan, Büşra'nın ustalıkla yaptığı Görkemli Taş Figür eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 18,
+     "text": "Tuna ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 15,
+     "text": "Sevim'den, ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 19,
+     "text": "Tuna'dan, Gonca ile düğünlerini kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    }
+   ],
+   "tale": null,
+   "quirk": "animalLover",
+   "lastNews": {
+    "id": 8,
+    "text": "Tuna ile Gonca evlendi",
+    "story": "Tuna ile Gonca'nın düğününü",
+    "icon": "ring",
+    "from": "Tuna",
+    "fromId": 66,
+    "day": 7,
+    "hour": 19
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 6780,
+   "coins": 34,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 123,
+   "lifeStage": "adult",
+   "agedDays": 7,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 71,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 5,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "admiration"
+     ],
+     "until": {
+      "admiration": 29452
+     }
+    },
+    "31": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 13980
+     }
+    },
+    "32": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "35": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 18600
+     }
+    },
+    "63": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "kindred"
+     ],
+     "until": {}
+    },
+    "66": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 18600
+     }
+    },
+    "69": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "71": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "proud_work",
+     "tier": "minor",
+     "since": 10715,
+     "until": 11345,
+     "reason": "proud_ambitious"
+    },
+    {
+     "key": "flow_state",
+     "tier": "minor",
+     "since": 10793,
+     "until": 11465,
+     "reason": "flow"
+    }
+   ],
+   "wants": [
+    {
+     "key": "sherbet_with_spouse",
+     "since": 7560,
+     "until": 11880,
+     "whoId": 30,
+     "whoName": "Büşra"
+    },
+    {
+     "key": "craft_masterwork",
+     "since": 7560,
+     "until": 13320
+    },
+    {
+     "key": "have_child",
+     "since": 7560,
+     "until": null
+    }
+   ],
+   "fears": [
+    {
+     "key": "quarrel_foe",
+     "since": 7560,
+     "until": 11880,
+     "whoId": 33,
+     "whoName": "Melek"
+    },
+    {
+     "key": "fire_at_work",
+     "since": 10440,
+     "until": 16200
+    }
+   ],
+   "satisfaction": 71,
+   "wantLog": [
+    {
+     "key": "chat_kindred",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 4,
+     "whoName": "Sude"
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 5
+    },
+    {
+     "key": "be_lonely",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 5
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5
+    },
+    {
+     "key": "get_married",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5,
+     "whoName": "Büşra"
+    },
+    {
+     "key": "heartbreak",
+     "kind": "fear",
+     "outcome": "void",
+     "day": 5
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5
+    },
+    {
+     "key": "burnout",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 8
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 7,
+   "growth": [
+    29,
+    19,
+    0,
+    10
+   ],
+   "growthToday": [
+    7,
+    3,
+    0,
+    0
+   ],
+   "growthCause": [
+    "moodlet:flow_state",
+    "consoler",
+    null,
+    "want:fulfilled"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -2,
+   "weddingDay": 5,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {
+     "inn": 2.5
+    },
+    "shopMul": 1,
+    "seekIds": [
+     30
+    ],
+    "avoidIds": [
+     33
+    ],
+    "focus": true,
+    "social": true,
+    "ownCraft": true,
+    "hungerBonus": 0,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.245888,
+    "moveMul": 1,
+    "joyRateMul": 0.782,
+    "socialMul": 1,
+    "xpMul": 1.25,
+    "energyMul": 1,
+    "quarrelMul": 1,
+    "scareMul": 1,
+    "masterwork": 0.02,
+    "shirk": false,
+    "focus": true,
+    "seek": false,
+    "grief": false,
+    "feel": "İlhamlı",
+    "tone": "positive",
+    "net": 5,
+    "satisfaction": "fulfilled",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1,
+     "fun": 0.805
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1.5,
+     "bench": 1,
+     "river": 0.6,
+     "flowers": 0.5,
+     "fountain": 1.8,
+     "campfire": 1,
+     "inn": 1.5,
+     "monument": 3,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 6.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 45
+    },
+    "speed": 1,
+    "bubbleRate": 1.6,
+    "work": {
+     "speed": 1.15,
+     "fatigue": 1,
+     "breakChance": 0.05
+    },
+    "rainLover": false,
+    "skillPreference": {
+     "masonry": 10,
+     "mining": 10
+    },
+    "quarrelChance": 1
+   },
+   "facing": "up",
+   "pose": "hidden",
+   "visible": false,
+   "insideBuildingId": 41,
+   "activityLabel": "Handa sıcak yemek yiyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 0.807259,
+   "bubble": null,
+   "bubbleCooldown": 2.244359,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 10095,
+    "happyHome": 11070
+   },
+   "skills": {
+    "woodcutting": 41.333333,
+    "masonry": 2909.52
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": "miner:3",
+   "lookCache": null
+  },
+  "35": {
+   "id": 35,
+   "x": 665.727913,
+   "y": 637.727913,
+   "name": "Nermin",
+   "age": 58,
+   "traits": [
+    "grumpy",
+    "nightOwl"
+   ],
+   "appearance": {
+    "hair": "short",
+    "hairColor": "brown",
+    "skin": "tan",
+    "shirt": "mint",
+    "pants": "denim"
+   },
+   "needs": {
+    "hunger": 91.453333,
+    "energy": 82.96144,
+    "social": 94.404444,
+    "fun": 94.717772
+   },
+   "homeId": 9,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 70,
+   "married": false,
+   "partnerSince": 8370,
+   "marriedAt": null,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 1,
+     "hour": 6,
+     "text": "Kasabanın ilk sakinlerinden biri oldu",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 1,
+     "hour": 17,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 10,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 19,
+     "text": "Dileği oldu: Yeni bir dost edineyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 22,
+     "text": "Tarık ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 10,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 13,
+     "text": "Kalfa Aşçı oldu",
+     "icon": "food",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 16,
+     "text": "Sevim ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Tuna ile barıştı",
+     "icon": "handshake",
+     "kind": "reconcile",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Dilekçesi yanıtsız kaldı: bilgelik evi",
+     "icon": "sulk",
+     "kind": "life",
+     "fond": false
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 12,
+     "text": "Büşra ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Büşra ile Mert'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 14,
+     "text": "Büşra'dan, ustalıkla yaptığı Görkemli Taş Figür eserini kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 19,
+     "text": "Handa Okan ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 19,
+     "text": "Handa Okan ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 70
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Okan ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Melek ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Okan ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Tarık ile Melek'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 18,
+     "text": "Seda'dan, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 19,
+     "text": "Tarık'tan, Tuna ile Gonca'nın düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 21,
+     "text": "Kudret ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "bookworm",
+   "lastNews": {
+    "id": 8,
+    "text": "Tuna ile Gonca evlendi",
+    "story": "Tuna ile Gonca'nın düğününü",
+    "icon": "ring",
+    "from": "Tarık",
+    "fromId": 31,
+    "day": 7,
+    "hour": 19
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 9660,
+   "coins": 29,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 232,
+   "lifeStage": "adult",
+   "agedDays": 7,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 71,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 6,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "admiration"
+     ],
+     "until": {
+      "admiration": 29452
+     }
+    },
+    "31": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "32": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "34": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 18600
+     }
+    },
+    "66": {
+     "chemistry": -2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "kindred"
+     ],
+     "until": {}
+    },
+    "71": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "feast_bliss",
+     "tier": "minor",
+     "since": 10749,
+     "until": 11229,
+     "reason": "feast_inn"
+    }
+   ],
+   "wants": [
+    {
+     "key": "level_up_skill",
+     "since": 7560,
+     "until": 11880
+    },
+    {
+     "key": "chat_kindred",
+     "since": 9000,
+     "until": 11880,
+     "whoId": 70,
+     "whoName": "Okan"
+    },
+    {
+     "key": "get_married",
+     "since": 9000,
+     "until": null,
+     "whoId": 70,
+     "whoName": "Okan"
+    }
+   ],
+   "fears": [
+    {
+     "key": "fall_ill",
+     "since": 6120,
+     "until": 11880
+    },
+    {
+     "key": "quarrel_foe",
+     "since": 10440,
+     "until": 14760,
+     "whoId": 62,
+     "whoName": "Aslı"
+    }
+   ],
+   "satisfaction": 29,
+   "wantLog": [
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 3
+    },
+    {
+     "key": "be_heard",
+     "kind": "want",
+     "outcome": "void",
+     "day": 5
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 5
+    },
+    {
+     "key": "burnout",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 5
+    },
+    {
+     "key": "be_lonely",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 5
+    },
+    {
+     "key": "find_love",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 7
+    },
+    {
+     "key": "go_hungry",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 8
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 2,
+   "growth": [
+    0,
+    5,
+    0,
+    -16
+   ],
+   "growthToday": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "growthCause": [
+    null,
+    "kindred",
+    null,
+    "moodlet:neglected"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -8,
+   "weddingDay": null,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {},
+    "shopMul": 1,
+    "seekIds": [
+     70
+    ],
+    "avoidIds": [
+     62
+    ],
+    "focus": true,
+    "social": true,
+    "ownCraft": true,
+    "hungerBonus": 0,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1,
+    "moveMul": 1,
+    "joyRateMul": 0.742,
+    "socialMul": 1,
+    "xpMul": 1,
+    "energyMul": 0.9,
+    "quarrelMul": 1,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": false,
+    "focus": false,
+    "seek": false,
+    "grief": false,
+    "feel": "Keyifli",
+    "tone": "positive",
+    "net": 2,
+    "satisfaction": "restless",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 0.85,
+     "fun": 1
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1,
+     "bench": 1.4,
+     "river": 1.5,
+     "flowers": 1,
+     "fountain": 0.84,
+     "campfire": 3,
+     "inn": 2.4,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 25,
+     "wake": 9.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 45
+    },
+    "speed": 1,
+    "bubbleRate": 0.6,
+    "work": {
+     "speed": 1,
+     "fatigue": 1,
+     "breakChance": 0.05
+    },
+    "rainLover": false,
+    "skillPreference": {},
+    "quarrelChance": 1.5
+   },
+   "facing": "left",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Meydana yürüyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 1.691153,
+   "bubble": null,
+   "bubbleCooldown": 5.567903,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 11229
+   },
+   "skills": {
+    "building": 78.133333,
+    "herbalism": 66.933333,
+    "crafting": 253.333333,
+    "cooking": 1453.173333,
+    "husbandry": 68.266667,
+    "fishing": 67.2
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": "baker:2",
+   "lookCache": null
+  },
+  "62": {
+   "id": 62,
+   "x": 568,
+   "y": 590,
+   "name": "Aslı",
+   "age": 58,
+   "traits": [
+    "cheerful",
+    "socialButterfly"
+   ],
+   "appearance": {
+    "hair": "long",
+    "hairColor": "auburn",
+    "skin": "deep",
+    "shirt": "sky",
+    "pants": "plum"
+   },
+   "needs": {
+    "hunger": 89.813333,
+    "energy": 61.232533,
+    "social": 48.669333,
+    "fun": 99.783526
+   },
+   "homeId": 38,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": null,
+   "married": false,
+   "partnerSince": null,
+   "marriedAt": null,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 1,
+     "hour": 8,
+     "text": "Kasabaya göçmen olarak katıldı",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 1,
+     "hour": 11,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 12,
+     "text": "Kalfa Çiftçi oldu",
+     "icon": "basket",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Dileği oldu: Yeni bir dost edineyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Büşra ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Mert ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 15,
+     "text": "Usta Çiftçi unvanını kazandı",
+     "icon": "basket",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 15,
+     "text": "Tuna'dan, Nermin ile barıştığını kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Gökhan ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 21,
+     "text": "Okan ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 7,
+     "text": "Gökhan acılıyken yanında oldu, onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 63
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Seda ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 19,
+     "text": "Tuna'dan, Büşra ile Mert'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 5,
+     "hour": 19,
+     "text": "Tuna ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 14,
+     "text": "Gonca'dan, Büşra'nın ustalıkla yaptığı Görkemli Taş Figür eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Büşra'dan, Tarık ile Melek'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 16,
+     "text": "Sevim'den, ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 19,
+     "text": "Tuna ile Gonca'nın düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 20,
+     "text": "Sude ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 8,
+     "hour": 7,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "natureEnthusiast",
+   "lastNews": {
+    "id": 7,
+    "text": "Sevim usta işi bir eser yaptı: İşlemeli Yadigâr Sandık",
+    "story": "Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini",
+    "icon": "masterpiece",
+    "from": "Sevim",
+    "fromId": 32,
+    "day": 7,
+    "hour": 16
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain",
+    "grain",
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 10510,
+   "coins": 41,
+   "inventory": [
+    {
+     "kind": "pie",
+     "qty": 1
+    }
+   ],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 235,
+   "lifeStage": "adult",
+   "agedDays": 7,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 69,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 7,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "31": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "32": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "34": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "35": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "66": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "71": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "proud_work",
+     "tier": "minor",
+     "since": 10659,
+     "until": 11354,
+     "reason": "proud_loved"
+    },
+    {
+     "key": "flow_state",
+     "tier": "minor",
+     "since": 10725,
+     "until": 11474,
+     "reason": "flow"
+    }
+   ],
+   "wants": [
+    {
+     "key": "quiet_day",
+     "since": 10440,
+     "until": 13320
+    }
+   ],
+   "fears": [
+    {
+     "key": "fall_ill",
+     "since": 6120,
+     "until": 11880
+    },
+    {
+     "key": "heartbreak",
+     "since": 7560,
+     "until": 13320
+    }
+   ],
+   "satisfaction": 17,
+   "wantLog": [
+    {
+     "key": "make_friend",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 3
+    },
+    {
+     "key": "burnout",
+     "kind": "fear",
+     "outcome": "realized",
+     "day": 4
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 5
+    },
+    {
+     "key": "find_love",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "fire_at_work",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 6
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 7
+    },
+    {
+     "key": "reconcile",
+     "kind": "want",
+     "outcome": "void",
+     "day": 7,
+     "whoName": "Nermin"
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 8
+    }
+   ],
+   "fearStreak": 1,
+   "wishCount": 2,
+   "growth": [
+    10,
+    0,
+    0,
+    -25
+   ],
+   "growthToday": [
+    7,
+    0,
+    0,
+    0
+   ],
+   "growthCause": [
+    "moodlet:flow_state",
+    null,
+    null,
+    "tier:crushed"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -1,
+   "weddingDay": null,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {
+     "bench": 2.5,
+     "river": 2.5,
+     "readBench": 2.5,
+     "readLibrary": 2.5,
+     "viewpoint": 2.5,
+     "shade": 2.5,
+     "flowers": 2.5
+    },
+    "shopMul": 1,
+    "seekIds": [],
+    "avoidIds": [],
+    "focus": false,
+    "social": false,
+    "ownCraft": false,
+    "hungerBonus": 0,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.14912,
+    "moveMul": 1,
+    "joyRateMul": 0.9775,
+    "socialMul": 1,
+    "xpMul": 1.25,
+    "energyMul": 1,
+    "quarrelMul": 1.2,
+    "scareMul": 1,
+    "masterwork": 0.02,
+    "shirk": false,
+    "focus": true,
+    "seek": false,
+    "grief": false,
+    "feel": "İlhamlı",
+    "tone": "positive",
+    "net": 5,
+    "satisfaction": "crushed",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1.5,
+     "fun": 0.7
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1.3,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1,
+     "bench": 1,
+     "river": 1,
+     "flowers": 1,
+     "fountain": 4.5,
+     "campfire": 2,
+     "inn": 1.5,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 6.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 60
+    },
+    "speed": 1,
+    "bubbleRate": 1.6,
+    "work": {
+     "speed": 1,
+     "fatigue": 1,
+     "breakChance": 0.05
+    },
+    "rainLover": false,
+    "skillPreference": {},
+    "quarrelChance": 1
+   },
+   "facing": "up",
+   "pose": "hidden",
+   "visible": false,
+   "insideBuildingId": 41,
+   "activityLabel": "Handa sıcak yemek yiyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 0.843927,
+   "bubble": null,
+   "bubbleCooldown": 3.584228,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 10104
+   },
+   "skills": {
+    "woodcutting": 42.133333,
+    "farming": 3156.533333,
+    "fishing": 56.666667,
+    "cooking": 43.666667
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": "farmer:3",
+   "lookCache": null
+  },
+  "63": {
+   "id": 63,
+   "x": 568,
+   "y": 590,
+   "name": "Gökhan",
+   "age": 38,
+   "traits": [
+    "cheerful",
+    "socialButterfly"
+   ],
+   "appearance": {
+    "hair": "spiky",
+    "hairColor": "auburn",
+    "skin": "medium",
+    "shirt": "red",
+    "pants": "plum"
+   },
+   "needs": {
+    "hunger": 92.48,
+    "energy": 78.304533,
+    "social": 84.8,
+    "fun": 99.865161
+   },
+   "homeId": 38,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": null,
+   "married": false,
+   "partnerSince": null,
+   "marriedAt": null,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 1,
+     "hour": 8,
+     "text": "Kasabaya göçmen olarak katıldı",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 7,
+     "text": "Sevim'den, meydandaki neşeli şenliği duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 2,
+     "hour": 16,
+     "text": "Kalfa Şifacı oldu",
+     "icon": "herb",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 20,
+     "text": "Dileği oldu: Yeni bir dost edineyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 20,
+     "text": "Büşra ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 21,
+     "text": "Mert ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 13,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 14,
+     "text": "Tarık ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Tarık kederinde onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 31
+    },
+    {
+     "day": 4,
+     "hour": 7,
+     "text": "Bankta oturup manzarayı izledi",
+     "icon": "smile",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 11,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 13,
+     "text": "Seda'dan, Nermin ile Tuna'nın barıştığını duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Aslı ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 21,
+     "text": "Seda ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 7,
+     "text": "Aslı kederinde onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 62
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Büşra ile Mert'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 12,
+     "text": "Melek'ten, Büşra'nın ustalıkla yaptığı Görkemli Taş Figür eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 12,
+     "text": "Tuna ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 13,
+     "text": "Tuna ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Tarık ile Melek'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Aslı'dan, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 18,
+     "text": "Kudret ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 8,
+     "hour": 11,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "musician",
+   "lastNews": {
+    "id": 7,
+    "text": "Sevim usta işi bir eser yaptı: İşlemeli Yadigâr Sandık",
+    "story": "Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini",
+    "icon": "masterpiece",
+    "from": "Aslı",
+    "fromId": 62,
+    "day": 7,
+    "hour": 17
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 9660,
+   "coins": 16,
+   "inventory": [
+    {
+     "kind": "herb",
+     "qty": 1
+    },
+    {
+     "kind": "pie",
+     "qty": 1
+    }
+   ],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 152,
+   "lifeStage": "adult",
+   "agedDays": 7,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 70,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 8,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "resentful"
+     ],
+     "until": {
+      "resentful": 11156
+     }
+    },
+    "31": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "grateful"
+     ],
+     "until": {
+      "grateful": 37260
+     }
+    },
+    "32": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 13985
+     }
+    },
+    "34": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 12596
+     }
+    },
+    "35": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 17010
+     }
+    },
+    "62": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "grateful"
+     ],
+     "until": {
+      "grateful": 35015
+     }
+    },
+    "65": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "66": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "kindred"
+     ],
+     "until": {}
+    },
+    "68": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "resentful"
+     ],
+     "until": {
+      "resentful": 15570
+     }
+    },
+    "71": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "aesthetic_joy",
+     "tier": "minor",
+     "since": 10740,
+     "until": 11100,
+     "reason": "aesthetic"
+    },
+    {
+     "key": "warm_chat",
+     "tier": "major",
+     "since": 10740,
+     "until": 11100,
+     "reason": "chat_friend",
+     "whoId": 30,
+     "whoName": "Büşra"
+    },
+    {
+     "key": "feast_bliss",
+     "tier": "major",
+     "since": 10769,
+     "until": 11249,
+     "reason": "feast_inn"
+    }
+   ],
+   "wants": [
+    {
+     "key": "reconcile",
+     "since": 7560,
+     "until": 11880,
+     "whoId": 30,
+     "whoName": "Büşra"
+    }
+   ],
+   "fears": [
+    {
+     "key": "go_hungry",
+     "since": 7560,
+     "until": 11880
+    },
+    {
+     "key": "heartbreak",
+     "since": 9000,
+     "until": 14760
+    }
+   ],
+   "satisfaction": 5,
+   "wantLog": [
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 4
+    },
+    {
+     "key": "be_lonely",
+     "kind": "fear",
+     "outcome": "realized",
+     "day": 4
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "find_love",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "fire_at_work",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 6
+    },
+    {
+     "key": "quarrel_foe",
+     "kind": "fear",
+     "outcome": "realized",
+     "day": 6,
+     "whoName": "Melek"
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 7
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 2,
+   "growth": [
+    0,
+    0,
+    0,
+    -69
+   ],
+   "growthToday": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "growthCause": [
+    null,
+    "moodlet:heartbroken",
+    null,
+    "tier:crushed"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -1,
+   "weddingDay": null,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {},
+    "shopMul": 1,
+    "seekIds": [
+     30
+    ],
+    "avoidIds": [],
+    "focus": false,
+    "social": true,
+    "ownCraft": false,
+    "hungerBonus": 8,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 0.95,
+    "moveMul": 1,
+    "joyRateMul": 0.537625,
+    "socialMul": 1.3,
+    "xpMul": 1,
+    "energyMul": 0.85,
+    "quarrelMul": 1.2,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": false,
+    "focus": false,
+    "seek": false,
+    "grief": false,
+    "feel": "Keyifli",
+    "tone": "positive",
+    "net": 5.5,
+    "satisfaction": "crushed",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1.5,
+     "fun": 0.7
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1.3,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1,
+     "bench": 1,
+     "river": 1,
+     "flowers": 1,
+     "fountain": 4.5,
+     "campfire": 2,
+     "inn": 1.5,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 6.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 60
+    },
+    "speed": 1,
+    "bubbleRate": 1.6,
+    "work": {
+     "speed": 1,
+     "fatigue": 1,
+     "breakChance": 0.05
+    },
+    "rainLover": false,
+    "skillPreference": {},
+    "quarrelChance": 1
+   },
+   "facing": "up",
+   "pose": "hidden",
+   "visible": false,
+   "insideBuildingId": 41,
+   "activityLabel": "Handa sıcak yemek pişiriyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 0.549049,
+   "bubble": null,
+   "bubbleCooldown": 4.218926,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 11249
+   },
+   "skills": {
+    "woodcutting": 42.133333,
+    "husbandry": 125.333333,
+    "herbalism": 484.8,
+    "fishing": 89.066667,
+    "cooking": 233.6,
+    "crafting": 160.266667,
+    "masonry": 86.133333
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": "healer:2",
+   "lookCache": null
+  },
+  "65": {
+   "id": 65,
+   "x": 760,
+   "y": 724,
+   "name": "Sude",
+   "age": 48,
+   "traits": [
+    "socialButterfly",
+    "cheerful"
+   ],
+   "appearance": {
+    "hair": "long",
+    "hairColor": "blonde",
+    "skin": "light",
+    "shirt": "mustard",
+    "pants": "navy"
+   },
+   "needs": {
+    "hunger": 56.886667,
+    "energy": 59.776533,
+    "social": 46.24,
+    "fun": 86.924797
+   },
+   "homeId": 36,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": null,
+   "married": false,
+   "partnerSince": null,
+   "marriedAt": null,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 2,
+     "hour": 8,
+     "text": "Kasabaya göçmen olarak katıldı",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 17,
+     "text": "Mert'ten, meydandaki neşeli şenliği duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 2,
+     "hour": 17,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 7,
+     "text": "Dileği oldu: Yeni bir dost edineyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 16,
+     "text": "Kalfa Çoban oldu",
+     "icon": "wool",
+     "kind": "skill",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Korktuğu başına geldi: Kalbimin kırılması",
+     "icon": "sulk",
+     "kind": "life",
+     "fond": false
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Büşra kederinde onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 30
+    },
+    {
+     "day": 3,
+     "hour": 18,
+     "text": "Tarık ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 19,
+     "text": "Mert ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 20,
+     "text": "Mert ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 20,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 7,
+     "text": "Tuna ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 8,
+     "text": "Büşra ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 13,
+     "text": "Kudret'ten, Nermin ile Tuna'nın barıştığını duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 20,
+     "text": "Kudret ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Gökhan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Büşra ile Mert'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 19,
+     "text": "Mert kederinde onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 34
+    },
+    {
+     "day": 5,
+     "hour": 20,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 20,
+     "text": "Handa Kudret ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 68
+    },
+    {
+     "day": 6,
+     "hour": 12,
+     "text": "Büşra'dan, ustalıkla yaptığı Görkemli Taş Figür eserini kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Okan'dan, Tarık ile Melek'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Mert'ten, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 19,
+     "text": "Mert'ten, Tuna ile Gonca'nın düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 20,
+     "text": "Aslı ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 8,
+     "hour": 12,
+     "text": "Usta Çoban unvanını kazandı",
+     "icon": "wool",
+     "kind": "skill",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "animalLover",
+   "lastNews": {
+    "id": 8,
+    "text": "Tuna ile Gonca evlendi",
+    "story": "Tuna ile Gonca'nın düğününü",
+    "icon": "ring",
+    "from": "Mert",
+    "fromId": 34,
+    "day": 7,
+    "hour": 19
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain"
+   ],
+   "lastDateAt": 10510,
+   "coins": 26,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 195,
+   "lifeStage": "adult",
+   "agedDays": 6,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 69,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 9,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "grateful",
+      "admiration"
+     ],
+     "until": {
+      "grateful": 32760,
+      "admiration": 29452
+     }
+    },
+    "31": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "32": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": -2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "34": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "grateful",
+      "jealous",
+      "kindred"
+     ],
+     "until": {
+      "grateful": 35749,
+      "jealous": 12596
+     }
+    },
+    "35": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "66": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "resentful"
+     ],
+     "until": {
+      "resentful": 12710
+     }
+    },
+    "68": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "71": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 14150
+     }
+    }
+   },
+   "moodlets": [
+    {
+     "key": "wish_come_true",
+     "tier": "major",
+     "since": 10859,
+     "until": 11579,
+     "reason": "wish_level_up_skill"
+    },
+    {
+     "key": "proud_work",
+     "tier": "minor",
+     "since": 10873,
+     "until": 11353,
+     "reason": "proud_loved"
+    }
+   ],
+   "wants": [
+    {
+     "key": "feast_meal",
+     "since": 9000,
+     "until": 11880
+    },
+    {
+     "key": "reconcile",
+     "since": 10440,
+     "until": 14760,
+     "whoId": 66,
+     "whoName": "Tuna"
+    }
+   ],
+   "fears": [
+    {
+     "key": "fire_at_work",
+     "since": 7560,
+     "until": 13320
+    },
+    {
+     "key": "fall_ill",
+     "since": 9000,
+     "until": 14760
+    }
+   ],
+   "satisfaction": 26,
+   "wantLog": [
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 4
+    },
+    {
+     "key": "reconcile",
+     "kind": "want",
+     "outcome": "void",
+     "day": 5,
+     "whoName": "Nermin"
+    },
+    {
+     "key": "go_hungry",
+     "kind": "fear",
+     "outcome": "realized",
+     "day": 6
+    },
+    {
+     "key": "chat_kindred",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 6,
+     "whoName": "Mert"
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 7
+    },
+    {
+     "key": "find_love",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 7
+    },
+    {
+     "key": "be_lonely",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 7
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 8
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 5,
+   "growth": [
+    10,
+    0,
+    -8,
+    -58
+   ],
+   "growthToday": [
+    10,
+    0,
+    -8,
+    3
+   ],
+   "growthCause": [
+    "skill",
+    null,
+    null,
+    "tier:crushed"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -1,
+   "weddingDay": null,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {
+     "inn": 2.5
+    },
+    "shopMul": 1,
+    "seekIds": [
+     66
+    ],
+    "avoidIds": [],
+    "focus": false,
+    "social": true,
+    "ownCraft": false,
+    "hungerBonus": 0,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.161,
+    "moveMul": 1,
+    "joyRateMul": 0.563125,
+    "socialMul": 1,
+    "xpMul": 1,
+    "energyMul": 1,
+    "quarrelMul": 1,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": false,
+    "focus": true,
+    "seek": false,
+    "grief": false,
+    "feel": "Coşkulu",
+    "tone": "positive",
+    "net": 6.5,
+    "satisfaction": "restless",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1.5,
+     "fun": 0.7
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1.3,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1,
+     "bench": 1,
+     "river": 1,
+     "flowers": 1,
+     "fountain": 4.5,
+     "campfire": 2,
+     "inn": 1.5,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 6.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 60
+    },
+    "speed": 1,
+    "bubbleRate": 1.6,
+    "work": {
+     "speed": 1,
+     "fatigue": 1,
+     "breakChance": 0.05
+    },
+    "rainLover": false,
+    "skillPreference": {},
+    "quarrelChance": 1
+   },
+   "facing": "up",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Ağılda koyunları otlatıyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 1.214627,
+   "bubble": null,
+   "bubbleCooldown": 3.922106,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 9709
+   },
+   "skills": {
+    "fishing": 123.2,
+    "cooking": 59.2,
+    "husbandry": 1560
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": "shepherd:3",
+   "lookCache": null
+  },
+  "66": {
+   "id": 66,
+   "x": 858.571082,
+   "y": 620,
+   "name": "Tuna",
+   "age": 61,
+   "traits": [
+    "cheerful",
+    "glutton"
+   ],
+   "appearance": {
+    "hair": "long",
+    "hairColor": "gray",
+    "skin": "deep",
+    "shirt": "teal",
+    "pants": "plum"
+   },
+   "needs": {
+    "hunger": 49.029778,
+    "energy": 70.081067,
+    "social": 99.075556,
+    "fun": 99.800717
+   },
+   "homeId": 48,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 71,
+   "married": true,
+   "partnerSince": 5510,
+   "marriedAt": 9774,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 2,
+     "hour": 8,
+     "text": "Kasabaya göçmen olarak katıldı",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 9,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 10,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 2,
+     "hour": 17,
+     "text": "Tarık'tan, meydandaki neşeli şenliği duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 7,
+     "text": "Sude ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Nermin ile barıştı",
+     "icon": "handshake",
+     "kind": "reconcile",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Büşra ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 19,
+     "text": "Gonca ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 19,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 19,
+     "text": "Dileği oldu: Gönlüme göre birini bulayım",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 19,
+     "text": "Şenlikte Gonca ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 17,
+     "text": "Bankta oturup manzarayı izledi",
+     "icon": "smile",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Büşra ile Mert'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 19,
+     "text": "Aslı ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 11,
+     "text": "Büşra'dan, ustalıkla yaptığı Görkemli Taş Figür eserini kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 12,
+     "text": "Gökhan ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 13,
+     "text": "Gökhan ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 16,
+     "text": "Okan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 17,
+     "text": "Tarık ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 17,
+     "text": "Handa Gonca ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 71
+    },
+    {
+     "day": 6,
+     "hour": 18,
+     "text": "Sevim ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Melek ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Tarık ile Melek'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Gonca'dan, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 18,
+     "text": "Dileği oldu: Gonca ile evleneyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 18,
+     "text": "Gonca ile Kasaba Hanı başında evlendi",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true,
+     "whoId": 71
+    },
+    {
+     "day": 7,
+     "hour": 19,
+     "text": "Meydanda dostlarıyla Gonca ile düğünlerini kutladı",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "musician",
+   "lastNews": {
+    "id": 7,
+    "text": "Sevim usta işi bir eser yaptı: İşlemeli Yadigâr Sandık",
+    "story": "Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini",
+    "icon": "masterpiece",
+    "from": "Gonca",
+    "fromId": 71,
+    "day": 7,
+    "hour": 17
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain",
+    "grain",
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 9685,
+   "coins": 13,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 246,
+   "lifeStage": "adult",
+   "agedDays": 6,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 72,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 10,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "admiration"
+     ],
+     "until": {
+      "admiration": 29452
+     }
+    },
+    "31": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "32": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "34": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "35": {
+     "chemistry": -2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "kindred"
+     ],
+     "until": {}
+    },
+    "65": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 16860
+     }
+    },
+    "71": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "euphoric",
+     "tier": "major",
+     "since": 9774,
+     "until": 12654,
+     "reason": "euphoric_wed",
+     "whoId": 71,
+     "whoName": "Gonca"
+    },
+    {
+     "key": "aesthetic_joy",
+     "tier": "minor",
+     "since": 10560,
+     "until": 11220,
+     "reason": "aesthetic"
+    },
+    {
+     "key": "warm_chat",
+     "tier": "major",
+     "since": 10560,
+     "until": 11220,
+     "reason": "chat_friend",
+     "whoId": 30,
+     "whoName": "Büşra"
+    },
+    {
+     "key": "sour_encounter",
+     "tier": "minor",
+     "since": 10800,
+     "until": 11280,
+     "reason": "sour_chat",
+     "whoId": 68,
+     "whoName": "Kudret"
+    }
+   ],
+   "wants": [
+    {
+     "key": "family_dinner",
+     "since": 10440,
+     "until": 13320
+    },
+    {
+     "key": "sherbet_with_spouse",
+     "since": 10440,
+     "until": 14760,
+     "whoId": 71,
+     "whoName": "Gonca"
+    }
+   ],
+   "fears": [
+    {
+     "key": "loss_of_loved",
+     "since": 6120,
+     "until": null,
+     "whoId": 71,
+     "whoName": "Gonca"
+    },
+    {
+     "key": "fall_ill",
+     "since": 7560,
+     "until": 13320
+    }
+   ],
+   "satisfaction": 44,
+   "wantLog": [
+    {
+     "key": "find_love",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 4
+    },
+    {
+     "key": "go_hungry",
+     "kind": "fear",
+     "outcome": "realized",
+     "day": 5
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "burnout",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 6
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 7
+    },
+    {
+     "key": "chat_kindred",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 7,
+     "whoName": "Gökhan"
+    },
+    {
+     "key": "get_married",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 7,
+     "whoName": "Gonca"
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 5,
+   "growth": [
+    0,
+    17,
+    0,
+    -12
+   ],
+   "growthToday": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "growthCause": [
+    null,
+    "married",
+    null,
+    "tier:crushed"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -3,
+   "weddingDay": 7,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {
+     "inn": 2.5
+    },
+    "shopMul": 1,
+    "seekIds": [
+     71
+    ],
+    "avoidIds": [],
+    "focus": false,
+    "social": true,
+    "ownCraft": false,
+    "hungerBonus": 0,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.225,
+    "moveMul": 1,
+    "joyRateMul": 0.45,
+    "socialMul": 1.3,
+    "xpMul": 1,
+    "energyMul": 1,
+    "quarrelMul": 1.3,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": false,
+    "focus": false,
+    "seek": true,
+    "grief": false,
+    "feel": "Coşkulu",
+    "tone": "positive",
+    "net": 9.5,
+    "satisfaction": "content",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1.4,
+     "energy": 1,
+     "social": 1,
+     "fun": 0.7
+    },
+    "gain": {
+     "hunger": 1.2,
+     "energy": 1,
+     "social": 1,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1,
+     "bench": 1,
+     "river": 1,
+     "flowers": 1,
+     "fountain": 1.8,
+     "campfire": 1,
+     "inn": 1.5,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 6.5
+    },
+    "thresholds": {
+     "hunger": 50,
+     "energy": 22,
+     "social": 45
+    },
+    "speed": 1,
+    "bubbleRate": 1.6,
+    "work": {
+     "speed": 1,
+     "fatigue": 1,
+     "breakChance": 0.05
+    },
+    "rainLover": false,
+    "skillPreference": {},
+    "quarrelChance": 1
+   },
+   "facing": "right",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "İskeleye gidiyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 0.938317,
+   "bubble": null,
+   "bubbleCooldown": 2.994154,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 9703,
+    "happyHome": 11070
+   },
+   "skills": {
+    "fishing": 277.6,
+    "cooking": 273.866667,
+    "crafting": 425.066667,
+    "husbandry": 138.133333
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": null,
+   "lookCache": null
+  },
+  "68": {
+   "id": 68,
+   "x": 708.156999,
+   "y": 652,
+   "name": "Kudret",
+   "age": 39,
+   "traits": [
+    "nightOwl",
+    "sleepyhead"
+   ],
+   "appearance": {
+    "hair": "bun",
+    "hairColor": "auburn",
+    "skin": "deep",
+    "shirt": "mint",
+    "pants": "brown"
+   },
+   "needs": {
+    "hunger": 96.897778,
+    "energy": 75.081867,
+    "social": 98.471111,
+    "fun": 99.652679
+   },
+   "homeId": 37,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": null,
+   "married": false,
+   "partnerSince": null,
+   "marriedAt": null,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 3,
+     "hour": 8,
+     "text": "Kasabaya göçmen olarak katıldı",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 11,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 12,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 14,
+     "text": "Tarık'tan, meydandaki neşeli şenliği duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 11,
+     "text": "Melek'ten, Nermin ile Tuna'nın barıştığını duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Dileği oldu: Yeni bir dost edineyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 20,
+     "text": "Sude ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 23,
+     "text": "Mert ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Büşra ile Mert'in düğününde konfeti attı",
+     "icon": "ring",
+     "kind": "party",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 20,
+     "text": "Handa Sude ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 65
+    },
+    {
+     "day": 6,
+     "hour": 11,
+     "text": "Okan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 15,
+     "text": "Okan'dan, Büşra'nın ustalıkla yaptığı Görkemli Taş Figür eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Büşra ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Büşra kederinde onu teselli etti",
+     "icon": "handshake",
+     "kind": "life",
+     "fond": true,
+     "whoId": 30
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Gonca ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 8,
+     "text": "Aslı'dan, Tarık ile Melek'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 11,
+     "text": "Melek ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 13,
+     "text": "Tarık ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 16,
+     "text": "Tuna ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Aslı'dan, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 19,
+     "text": "Aslı'dan, Tuna ile Gonca'nın düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    }
+   ],
+   "tale": null,
+   "quirk": "bookworm",
+   "lastNews": {
+    "id": 8,
+    "text": "Tuna ile Gonca evlendi",
+    "story": "Tuna ile Gonca'nın düğününü",
+    "icon": "ring",
+    "from": "Aslı",
+    "fromId": 62,
+    "day": 7,
+    "hour": 19
+   },
+   "dinnerDay": null,
+   "diet": [],
+   "lastDateAt": 6963,
+   "coins": 12,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 157,
+   "lifeStage": "adult",
+   "agedDays": 5,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 68,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 11,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "grateful"
+     ],
+     "until": {
+      "grateful": 37200
+     }
+    },
+    "31": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "32": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "34": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "35": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 17010
+     }
+    },
+    "62": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "66": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "resentful"
+     ],
+     "until": {
+      "resentful": 15570
+     }
+    },
+    "71": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "drudgery",
+     "tier": "minor",
+     "since": 10718,
+     "until": 11078,
+     "reason": "drudgery_sleepy"
+    },
+    {
+     "key": "aesthetic_joy",
+     "tier": "minor",
+     "since": 10800,
+     "until": 11160,
+     "reason": "aesthetic"
+    },
+    {
+     "key": "sour_encounter",
+     "tier": "minor",
+     "since": 10800,
+     "until": 11280,
+     "reason": "sour_chat",
+     "whoId": 66,
+     "whoName": "Tuna"
+    }
+   ],
+   "wants": [
+    {
+     "key": "find_love",
+     "since": 6120,
+     "until": 11880
+    },
+    {
+     "key": "reconcile",
+     "since": 9000,
+     "until": 13320,
+     "whoId": 70,
+     "whoName": "Okan"
+    }
+   ],
+   "fears": [
+    {
+     "key": "burnout",
+     "since": 10440,
+     "until": 14760
+    },
+    {
+     "key": "be_lonely",
+     "since": 10440,
+     "until": 14760
+    }
+   ],
+   "satisfaction": 9,
+   "wantLog": [
+    {
+     "key": "make_friend",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 4
+    },
+    {
+     "key": "burnout",
+     "kind": "fear",
+     "outcome": "realized",
+     "day": 4
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 6
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 7
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 8
+    },
+    {
+     "key": "quarrel_foe",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 8,
+     "whoName": "Sevim"
+    },
+    {
+     "key": "fire_at_work",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 8
+    }
+   ],
+   "fearStreak": 1,
+   "wishCount": 1,
+   "growth": [
+    -12,
+    -1,
+    3,
+    -41
+   ],
+   "growthToday": [
+    -3,
+    -1,
+    3,
+    0
+   ],
+   "growthCause": [
+    "moodlet:exhausted",
+    null,
+    null,
+    "tier:crushed"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": 0,
+   "weddingDay": null,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {},
+    "shopMul": 1,
+    "seekIds": [
+     70
+    ],
+    "avoidIds": [],
+    "focus": false,
+    "social": true,
+    "ownCraft": false,
+    "hungerBonus": 0,
+    "energyBonus": 6,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 0.855,
+    "moveMul": 1,
+    "joyRateMul": 1.46625,
+    "socialMul": 1,
+    "xpMul": 1,
+    "energyMul": 1,
+    "quarrelMul": 1.56,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": true,
+    "focus": false,
+    "seek": true,
+    "grief": false,
+    "feel": "Bıkkın",
+    "tone": "negative",
+    "net": -3,
+    "satisfaction": "crushed",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1.35,
+     "social": 1,
+     "fun": 1
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1,
+     "bench": 2.5,
+     "river": 1.5,
+     "flowers": 1,
+     "fountain": 1.2,
+     "campfire": 3,
+     "inn": 1.5,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 21,
+     "wake": 8.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 45
+    },
+    "speed": 1,
+    "bubbleRate": 1,
+    "work": {
+     "speed": 0.9,
+     "fatigue": 1.3,
+     "breakChance": 0.3
+    },
+    "rainLover": false,
+    "skillPreference": {},
+    "quarrelChance": 1
+   },
+   "facing": "right",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Nehir kenarına yürüyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 0.373385,
+   "bubble": null,
+   "bubbleCooldown": 5.597502,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 11346
+   },
+   "skills": {
+    "cooking": 104.266667,
+    "fishing": 288.8,
+    "masonry": 61.066667
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": null,
+   "lookCache": null
+  },
+  "69": {
+   "id": 69,
+   "x": 664,
+   "y": 685,
+   "name": "Seda",
+   "age": 45,
+   "traits": [
+    "natureLover",
+    "introvert"
+   ],
+   "appearance": {
+    "hair": "bun",
+    "hairColor": "black",
+    "skin": "light",
+    "shirt": "forest",
+    "pants": "plum"
+   },
+   "needs": {
+    "hunger": 59.708889,
+    "energy": 87.731733,
+    "social": 80.917867,
+    "fun": 100
+   },
+   "homeId": 37,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 32,
+   "married": false,
+   "partnerSince": 5438,
+   "marriedAt": null,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 3,
+     "hour": 8,
+     "text": "Kasabaya göçmen olarak katıldı",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 3,
+     "hour": 17,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 11,
+     "text": "Tarık'tan, Nermin ile Tuna'nın barıştığını duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 16,
+     "text": "Dileği oldu: Yeni bir dost edineyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Sevim ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Dileği oldu: Gönlüme göre birini bulayım",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 18,
+     "text": "Şenlikte Sevim ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 19,
+     "text": "Sevim ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 21,
+     "text": "Gökhan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 8,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 17,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Handa Sevim ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 32
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Aslı ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 7,
+     "text": "Sude'den, Büşra ile Mert'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 14,
+     "text": "Tarık'tan, Büşra'nın ustalıkla yaptığı Görkemli Taş Figür eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 19,
+     "text": "Tuna ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 7,
+     "text": "Sude'den, Tarık ile Melek'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Tuna'dan, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 18,
+     "text": "Melek'ten, Tuna ile Gonca'nın düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 21,
+     "text": "Melek ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "natureEnthusiast",
+   "lastNews": {
+    "id": 8,
+    "text": "Tuna ile Gonca evlendi",
+    "story": "Tuna ile Gonca'nın düğününü",
+    "icon": "ring",
+    "from": "Melek",
+    "fromId": 33,
+    "day": 7,
+    "hour": 18
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 9660,
+   "coins": 15,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 182,
+   "lifeStage": "adult",
+   "agedDays": 5,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 75,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 12,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "31": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "32": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "admiration",
+      "kindred"
+     ],
+     "until": {
+      "admiration": 30884
+     }
+    },
+    "33": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "34": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "35": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "66": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 15540
+     }
+    },
+    "71": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "inspired",
+     "tier": "minor",
+     "since": 6856,
+     "until": 11153,
+     "reason": "inspired_date",
+     "whoId": 32,
+     "whoName": "Sevim"
+    },
+    {
+     "key": "quiet_peace",
+     "tier": "minor",
+     "since": 10543,
+     "until": 11386,
+     "reason": "quiet"
+    },
+    {
+     "key": "nature_bliss",
+     "tier": "minor",
+     "since": 10740,
+     "until": 10980,
+     "reason": "nature_work"
+    },
+    {
+     "key": "aesthetic_joy",
+     "tier": "minor",
+     "since": 10860,
+     "until": 11280,
+     "reason": "aesthetic"
+    }
+   ],
+   "wants": [
+    {
+     "key": "get_married",
+     "since": 6120,
+     "until": null,
+     "whoId": 32,
+     "whoName": "Sevim"
+    },
+    {
+     "key": "feast_meal",
+     "since": 10440,
+     "until": 13320
+    }
+   ],
+   "fears": [
+    {
+     "key": "quarrel_foe",
+     "since": 9000,
+     "until": 13320,
+     "whoId": 30,
+     "whoName": "Büşra"
+    },
+    {
+     "key": "fire_at_work",
+     "since": 10440,
+     "until": 16200
+    }
+   ],
+   "satisfaction": 47,
+   "wantLog": [
+    {
+     "key": "make_friend",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 4
+    },
+    {
+     "key": "find_love",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 4
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5
+    },
+    {
+     "key": "chat_kindred",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 6,
+     "whoName": "Sevim"
+    },
+    {
+     "key": "go_hungry",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 7
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 7
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 8
+    },
+    {
+     "key": "fall_ill",
+     "kind": "fear",
+     "outcome": "passed",
+     "day": 8
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 5,
+   "growth": [
+    0,
+    3,
+    29,
+    0
+   ],
+   "growthToday": [
+    0,
+    -1,
+    7,
+    0
+   ],
+   "growthCause": [
+    null,
+    "kindred",
+    "want:quiet_day",
+    null
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": 0,
+   "weddingDay": null,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {
+     "inn": 2.5
+    },
+    "shopMul": 1,
+    "seekIds": [
+     32
+    ],
+    "avoidIds": [
+     30
+    ],
+    "focus": false,
+    "social": false,
+    "ownCraft": false,
+    "hungerBonus": 0,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.134,
+    "moveMul": 1,
+    "joyRateMul": 0.544,
+    "socialMul": 1,
+    "xpMul": 1.3,
+    "energyMul": 1,
+    "quarrelMul": 1,
+    "scareMul": 1,
+    "masterwork": 0.03,
+    "shirk": false,
+    "focus": true,
+    "seek": false,
+    "grief": false,
+    "feel": "İlhamlı",
+    "tone": "positive",
+    "net": 9,
+    "satisfaction": "content",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 0.6,
+     "fun": 0.9
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 0.8,
+     "fun": 1,
+     "nature": 1.6
+    },
+    "leisure": {
+     "stroll": 1.5,
+     "bench": 2,
+     "river": 6,
+     "flowers": 3,
+     "fountain": 0.6,
+     "campfire": 0.6,
+     "inn": 1.5,
+     "monument": 1.2,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 6.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 30
+    },
+    "speed": 1,
+    "bubbleRate": 1,
+    "work": {
+     "speed": 1,
+     "fatigue": 1,
+     "breakChance": 0.25
+    },
+    "rainLover": true,
+    "skillPreference": {
+     "husbandry": 8
+    },
+    "quarrelChance": 1
+   },
+   "facing": "down",
+   "pose": "sit",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Bankta dinleniyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 0.635332,
+   "bubble": null,
+   "bubbleCooldown": 2.265516,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 9618
+   },
+   "skills": {
+    "fishing": 251.84,
+    "woodcutting": 54.133333,
+    "crafting": 190.32,
+    "masonry": 97.413333,
+    "farming": 119.253333,
+    "cooking": 100.186667
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": null,
+   "lookCache": null
+  },
+  "70": {
+   "id": 70,
+   "x": 815.071068,
+   "y": 644.928932,
+   "name": "Okan",
+   "age": 43,
+   "traits": [
+    "glutton",
+    "ambitious"
+   ],
+   "appearance": {
+    "hair": "hat",
+    "hairColor": "ginger",
+    "skin": "light",
+    "shirt": "forest",
+    "pants": "brown"
+   },
+   "needs": {
+    "hunger": 48.735556,
+    "energy": 87.771733,
+    "social": 98.666667,
+    "fun": 99.620907
+   },
+   "homeId": 36,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 35,
+   "married": false,
+   "partnerSince": 8370,
+   "marriedAt": null,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 4,
+     "hour": 8,
+     "text": "Kasabaya göçmen olarak katıldı",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Tarık'tan, meydandaki neşeli şenliği duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Nermin'den, Tuna ile barıştığını kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 21,
+     "text": "Aslı ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 18,
+     "text": "Gökhan'dan, Büşra ile Mert'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 5,
+     "hour": 19,
+     "text": "Dileği oldu: Yeni bir dost edineyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 19,
+     "text": "Gökhan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 22,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 11,
+     "text": "Kudret ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 12,
+     "text": "Melek'ten, Büşra'nın ustalıkla yaptığı Görkemli Taş Figür eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 12,
+     "text": "Büşra ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 16,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 19,
+     "text": "Dileği oldu: Gönlüme göre birini bulayım",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 19,
+     "text": "Handa Nermin ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 19,
+     "text": "Handa Nermin ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 35
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Nermin ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Nermin ile ruh ikizi olduklarını anladı",
+     "icon": "love",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 21,
+     "text": "Aslı'dan, Tarık ile Melek'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 19,
+     "text": "Aslı'dan, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 8,
+     "hour": 6,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 8,
+     "hour": 8,
+     "text": "Bankta oturup manzarayı izledi",
+     "icon": "smile",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 8,
+     "hour": 10,
+     "text": "Tarık ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "bookworm",
+   "lastNews": {
+    "id": 7,
+    "text": "Sevim usta işi bir eser yaptı: İşlemeli Yadigâr Sandık",
+    "story": "Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini",
+    "icon": "masterpiece",
+    "from": "Aslı",
+    "fromId": 62,
+    "day": 7,
+    "hour": 19
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain",
+    "grain",
+    "grain",
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 9660,
+   "coins": 15,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 172,
+   "lifeStage": "adult",
+   "agedDays": 4,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 73,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 13,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "31": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "32": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "34": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "35": {
+     "chemistry": 3,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "kindred"
+     ],
+     "until": {}
+    },
+    "62": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "65": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "66": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "71": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "aesthetic_joy",
+     "tier": "minor",
+     "since": 10620,
+     "until": 11220,
+     "reason": "aesthetic"
+    },
+    {
+     "key": "quiet_peace",
+     "tier": "minor",
+     "since": 10640,
+     "until": 11298,
+     "reason": "quiet"
+    },
+    {
+     "key": "wish_come_true",
+     "tier": "minor",
+     "since": 10640,
+     "until": 11360,
+     "reason": "wish_quiet_day"
+    },
+    {
+     "key": "warm_chat",
+     "tier": "major",
+     "since": 10740,
+     "until": 11220,
+     "reason": "chat_friend",
+     "whoId": 30,
+     "whoName": "Büşra"
+    }
+   ],
+   "wants": [
+    {
+     "key": "level_up_skill",
+     "since": 7560,
+     "until": 11880
+    },
+    {
+     "key": "get_married",
+     "since": 9000,
+     "until": null,
+     "whoId": 35,
+     "whoName": "Nermin"
+    }
+   ],
+   "fears": [
+    {
+     "key": "fall_ill",
+     "since": 6120,
+     "until": 11880
+    },
+    {
+     "key": "heartbreak",
+     "since": 6120,
+     "until": 11880
+    }
+   ],
+   "satisfaction": 38,
+   "wantLog": [
+    {
+     "key": "make_friend",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 5
+    },
+    {
+     "key": "find_love",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 6
+    },
+    {
+     "key": "feast_meal",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 8
+    },
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 8
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 4,
+   "growth": [
+    0,
+    11,
+    13,
+    0
+   ],
+   "growthToday": [
+    0,
+    0,
+    8,
+    1
+   ],
+   "growthCause": [
+    null,
+    "kindred",
+    "want:quiet_day",
+    "tier:crushed"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -2,
+   "weddingDay": null,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {},
+    "shopMul": 1,
+    "seekIds": [
+     35
+    ],
+    "avoidIds": [],
+    "focus": true,
+    "social": false,
+    "ownCraft": true,
+    "hungerBonus": 0,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.134,
+    "moveMul": 1,
+    "joyRateMul": 0.5406,
+    "socialMul": 1.3,
+    "xpMul": 1,
+    "energyMul": 1,
+    "quarrelMul": 1,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": false,
+    "focus": false,
+    "seek": false,
+    "grief": false,
+    "feel": "Coşkulu",
+    "tone": "positive",
+    "net": 7.5,
+    "satisfaction": "restless",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1.4,
+     "energy": 1,
+     "social": 1,
+     "fun": 1.15
+    },
+    "gain": {
+     "hunger": 1.2,
+     "energy": 1,
+     "social": 1,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1.5,
+     "bench": 1,
+     "river": 0.6,
+     "flowers": 0.5,
+     "fountain": 1.2,
+     "campfire": 1,
+     "inn": 1.5,
+     "monument": 3,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 22,
+     "wake": 6.5
+    },
+    "thresholds": {
+     "hunger": 50,
+     "energy": 22,
+     "social": 45
+    },
+    "speed": 1,
+    "bubbleRate": 1,
+    "work": {
+     "speed": 1.15,
+     "fatigue": 1,
+     "breakChance": 0.05
+    },
+    "rainLover": false,
+    "skillPreference": {
+     "masonry": 10,
+     "mining": 10
+    },
+    "quarrelChance": 1
+   },
+   "facing": "right",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Nehir kenarına yürüyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 0.186906,
+   "bubble": null,
+   "bubbleCooldown": 3.24052,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {},
+   "skills": {
+    "crafting": 285.6,
+    "cooking": 52.266667,
+    "fishing": 96.026667
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": null,
+   "lookCache": null
+  },
+  "71": {
+   "id": 71,
+   "x": 570.43999,
+   "y": 622.43999,
+   "name": "Gonca",
+   "age": 64,
+   "traits": [
+    "sleepyhead",
+    "ambitious"
+   ],
+   "appearance": {
+    "hair": "bun",
+    "hairColor": "gray",
+    "skin": "tan",
+    "shirt": "sky",
+    "pants": "denim"
+   },
+   "needs": {
+    "hunger": 35.695556,
+    "energy": 55.613867,
+    "social": 88.711111,
+    "fun": 95.004019
+   },
+   "homeId": 48,
+   "growsUpAt": null,
+   "parentIds": [],
+   "partnerId": 66,
+   "married": true,
+   "partnerSince": 5510,
+   "marriedAt": 9774,
+   "lastChildAt": null,
+   "relocating": false,
+   "equipment": {
+    "tool": "sturdyTool",
+    "clothing": "winterCoat",
+    "bag": "backpack"
+   },
+   "illness": null,
+   "exposure": 0,
+   "away": null,
+   "schooling": 0,
+   "schoolDay": 0,
+   "schoolToday": 0,
+   "educated": false,
+   "workplaceId": null,
+   "customName": false,
+   "memories": [
+    {
+     "day": 4,
+     "hour": 8,
+     "text": "Kasabaya göçmen olarak katıldı",
+     "icon": "heart",
+     "kind": "arrival",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 9,
+     "text": "Kasabanın köpeği Karabaş ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Melek'ten, Nermin ile Tuna'nın barıştığını duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 10,
+     "text": "Tuna'dan, meydandaki neşeli şenliği duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 4,
+     "hour": 15,
+     "text": "Kasabanın kedisi Tekir ile can dostu oldu",
+     "icon": "paw",
+     "kind": "pet",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 19,
+     "text": "Tuna ile en iyi arkadaş oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 19,
+     "text": "Şenlikte Tuna ile birbirlerine aşık oldular",
+     "icon": "love",
+     "kind": "love",
+     "fond": true
+    },
+    {
+     "day": 4,
+     "hour": 23,
+     "text": "Melek ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 0,
+     "text": "Çiçek Şenliği'nde saçına çiçek takıp dans etti",
+     "icon": "blossom",
+     "kind": "festival",
+     "fond": true
+    },
+    {
+     "day": 5,
+     "hour": 19,
+     "text": "Büşra'dan, Mert ile düğünlerini kendi ağzından dinledi",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 5,
+     "hour": 21,
+     "text": "Güzel bir sokakta yürüdü",
+     "icon": "aesthetic",
+     "kind": "stroll",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 12,
+     "text": "Tuna'dan, Büşra'nın ustalıkla yaptığı Görkemli Taş Figür eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 6,
+     "hour": 15,
+     "text": "Okan ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 6,
+     "hour": 17,
+     "text": "Handa Tuna ile aynı masada ilk randevusuna çıktı",
+     "icon": "love",
+     "kind": "date",
+     "fond": true,
+     "whoId": 66
+    },
+    {
+     "day": 6,
+     "hour": 20,
+     "text": "Kudret ile dost oldu",
+     "icon": "heart",
+     "kind": "friend",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 8,
+     "text": "Kudret'ten, Tarık ile Melek'in düğününü duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 17,
+     "text": "Aslı'dan, Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini duydu",
+     "icon": "whisper",
+     "kind": "gossip",
+     "fond": false
+    },
+    {
+     "day": 7,
+     "hour": 18,
+     "text": "Dileği oldu: Tuna ile evleneyim",
+     "icon": "sparkle",
+     "kind": "life",
+     "fond": true
+    },
+    {
+     "day": 7,
+     "hour": 18,
+     "text": "Tuna ile Kasaba Hanı başında evlendi",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true,
+     "whoId": 66
+    },
+    {
+     "day": 7,
+     "hour": 19,
+     "text": "Meydanda dostlarıyla Tuna ile düğünlerini kutladı",
+     "icon": "ring",
+     "kind": "wedding",
+     "fond": true
+    }
+   ],
+   "tale": null,
+   "quirk": "musician",
+   "lastNews": {
+    "id": 7,
+    "text": "Sevim usta işi bir eser yaptı: İşlemeli Yadigâr Sandık",
+    "story": "Sevim'in ustalıkla yaptığı İşlemeli Yadigâr Sandık eserini",
+    "icon": "masterpiece",
+    "from": "Aslı",
+    "fromId": 62,
+    "day": 7,
+    "hour": 17
+   },
+   "dinnerDay": null,
+   "diet": [
+    "grain",
+    "grain"
+   ],
+   "lastDateAt": 9685,
+   "coins": 11,
+   "inventory": [],
+   "emigrating": null,
+   "injuryTimer": 0,
+   "isInjured": false,
+   "ageInDays": 257,
+   "lifeStage": "adult",
+   "agedDays": 4,
+   "apprenticeship": null,
+   "speech": null,
+   "quirkOrigin": null,
+   "isVenerable": false,
+   "lifespan": 68,
+   "isGrandmaster": false,
+   "grandmasterProfession": null,
+   "grandmasterBatches": 0,
+   "generation": 1,
+   "parents": [],
+   "familyId": 14,
+   "children": [],
+   "mentees": [],
+   "relationships": {
+    "30": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "31": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "32": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "33": {
+     "chemistry": -1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "resentful"
+     ],
+     "until": {
+      "resentful": 11112
+     }
+    },
+    "34": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "35": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "62": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "63": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 19380
+     }
+    },
+    "65": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [
+      "jealous"
+     ],
+     "until": {
+      "jealous": 18600
+     }
+    },
+    "66": {
+     "chemistry": 1,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "68": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "69": {
+     "chemistry": 0,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    },
+    "70": {
+     "chemistry": 2,
+     "craft": false,
+     "together": 0,
+     "tags": [],
+     "until": {}
+    }
+   },
+   "moodlets": [
+    {
+     "key": "euphoric",
+     "tier": "major",
+     "since": 9774,
+     "until": 12654,
+     "reason": "euphoric_wed",
+     "whoId": 66,
+     "whoName": "Tuna"
+    },
+    {
+     "key": "well_rested",
+     "tier": "major",
+     "since": 10590,
+     "until": 11190,
+     "reason": "rested_home"
+    },
+    {
+     "key": "proud_work",
+     "tier": "minor",
+     "since": 10696,
+     "until": 11395,
+     "reason": "proud_ambitious"
+    },
+    {
+     "key": "aesthetic_joy",
+     "tier": "minor",
+     "since": 10740,
+     "until": 11100,
+     "reason": "aesthetic"
+    },
+    {
+     "key": "warm_chat",
+     "tier": "major",
+     "since": 10740,
+     "until": 11100,
+     "reason": "chat_friend",
+     "whoId": 63,
+     "whoName": "Gökhan"
+    }
+   ],
+   "wants": [
+    {
+     "key": "reconcile",
+     "since": 9000,
+     "until": 13320,
+     "whoId": 33,
+     "whoName": "Melek"
+    },
+    {
+     "key": "feast_meal",
+     "since": 10440,
+     "until": 13320
+    },
+    {
+     "key": "family_dinner",
+     "since": 10440,
+     "until": 13320
+    }
+   ],
+   "fears": [
+    {
+     "key": "fall_ill",
+     "since": 6120,
+     "until": 11880
+    },
+    {
+     "key": "loss_of_loved",
+     "since": 6120,
+     "until": null,
+     "whoId": 66,
+     "whoName": "Tuna"
+    }
+   ],
+   "satisfaction": 23,
+   "wantLog": [
+    {
+     "key": "quiet_day",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 7
+    },
+    {
+     "key": "get_married",
+     "kind": "want",
+     "outcome": "fulfilled",
+     "day": 7,
+     "whoName": "Tuna"
+    },
+    {
+     "key": "level_up_skill",
+     "kind": "want",
+     "outcome": "expired",
+     "day": 8
+    }
+   ],
+   "fearStreak": 0,
+   "wishCount": 1,
+   "growth": [
+    2,
+    10,
+    0,
+    -3
+   ],
+   "growthToday": [
+    2,
+    1,
+    0,
+    0
+   ],
+   "growthCause": [
+    null,
+    "married",
+    null,
+    "tier:crushed"
+   ],
+   "deepTraits": [],
+   "evolutions": [],
+   "evolutionCount": 0,
+   "acquiredCount": 0,
+   "loyalty": -2,
+   "weddingDay": 7,
+   "specialDay": null,
+   "specialSeek": [],
+   "sentence": null,
+   "higherStudy": null,
+   "graduate": null,
+   "club": null,
+   "drive": {
+    "version": 2,
+    "leisure": {
+     "inn": 2.5
+    },
+    "shopMul": 1,
+    "seekIds": [
+     33
+    ],
+    "avoidIds": [],
+    "focus": false,
+    "social": true,
+    "ownCraft": false,
+    "hungerBonus": 0,
+    "energyBonus": 0,
+    "warmth": false
+   },
+   "mood": {
+    "workMul": 1.25,
+    "moveMul": 1.12,
+    "joyRateMul": 0.45,
+    "socialMul": 1.3,
+    "xpMul": 1,
+    "energyMul": 1,
+    "quarrelMul": 1,
+    "scareMul": 1,
+    "masterwork": 0,
+    "shirk": false,
+    "focus": true,
+    "seek": false,
+    "grief": false,
+    "feel": "Coşkulu",
+    "tone": "positive",
+    "net": 16.5,
+    "satisfaction": "restless",
+    "version": 2
+   },
+   "flowStreak": 0,
+   "lastConsoleAt": null,
+   "retired": false,
+   "waterBucket": false,
+   "recall": null,
+   "flowerCrown": false,
+   "profile": {
+    "decay": {
+     "hunger": 1,
+     "energy": 1.35,
+     "social": 1,
+     "fun": 1.15
+    },
+    "gain": {
+     "hunger": 1,
+     "energy": 1,
+     "social": 1,
+     "fun": 1,
+     "nature": 1
+    },
+    "leisure": {
+     "stroll": 1.5,
+     "bench": 2.5,
+     "river": 0.6,
+     "flowers": 0.5,
+     "fountain": 1.2,
+     "campfire": 1,
+     "inn": 1.5,
+     "monument": 3,
+     "ancientSpring": 1,
+     "campRest": 0.6
+    },
+    "schedule": {
+     "bedtime": 21,
+     "wake": 8.5
+    },
+    "thresholds": {
+     "hunger": 35,
+     "energy": 22,
+     "social": 45
+    },
+    "speed": 1,
+    "bubbleRate": 1,
+    "work": {
+     "speed": 1.035,
+     "fatigue": 1.3,
+     "breakChance": 0.3
+    },
+    "rainLover": false,
+    "skillPreference": {
+     "masonry": 10,
+     "mining": 10
+    },
+    "quarrelChance": 1
+   },
+   "facing": "right",
+   "pose": "stand",
+   "visible": true,
+   "insideBuildingId": null,
+   "activityLabel": "Taş ocağına gidiyor",
+   "task": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "animTime": 1.083914,
+   "bubble": null,
+   "bubbleCooldown": 5.340243,
+   "tool": null,
+   "carrying": null,
+   "newcomer": false,
+   "workEffect": null,
+   "buffs": {
+    "warmMeal": 7008,
+    "happyHome": 11124
+   },
+   "skills": {
+    "cooking": 384,
+    "fishing": 83.733333
+   },
+   "role": null,
+   "backpack": false,
+   "coatVisible": false,
+   "celebrateAt": null,
+   "outfit": null,
+   "lookCache": null
+  }
+ },
+ "anims": {
+  "49": {
+   "id": 49,
+   "x": 1011.81116,
+   "y": 736.29243,
+   "kind": "rabbit",
+   "name": null,
+   "variant": 1,
+   "homeX": 63,
+   "homeY": 42,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 1.039811,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "50": {
+   "id": 50,
+   "x": 147.298733,
+   "y": 1183.832219,
+   "kind": "rabbit",
+   "name": null,
+   "variant": 1,
+   "homeX": 8,
+   "homeY": 73,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 0.452132,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "51": {
+   "id": 51,
+   "x": 296.360563,
+   "y": 1071.898027,
+   "kind": "rabbit",
+   "name": null,
+   "variant": 0,
+   "homeX": 20,
+   "homeY": 69,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 1.684895,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "52": {
+   "id": 52,
+   "x": 310.806172,
+   "y": 1018.783808,
+   "kind": "rabbit",
+   "name": null,
+   "variant": 0,
+   "homeX": 17,
+   "homeY": 63,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 2.849074,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "53": {
+   "id": 53,
+   "x": 1200.39203,
+   "y": 353.141962,
+   "kind": "rabbit",
+   "name": null,
+   "variant": 1,
+   "homeX": 74,
+   "homeY": 20,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 2.041483,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "54": {
+   "id": 54,
+   "x": 1130.891917,
+   "y": 461.426284,
+   "kind": "rabbit",
+   "name": null,
+   "variant": 1,
+   "homeX": 69,
+   "homeY": 29,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 1.387438,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "55": {
+   "id": 55,
+   "x": 611.229226,
+   "y": 943.83823,
+   "kind": "rabbit",
+   "name": null,
+   "variant": 1,
+   "homeX": 39,
+   "homeY": 59,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 0.544799,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "56": {
+   "id": 56,
+   "x": 349.525844,
+   "y": 249.663651,
+   "kind": "rabbit",
+   "name": null,
+   "variant": 0,
+   "homeX": 20,
+   "homeY": 17,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 0.018088,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "57": {
+   "id": 57,
+   "x": 110.941301,
+   "y": 899.763588,
+   "kind": "rabbit",
+   "name": null,
+   "variant": 0,
+   "homeX": 8,
+   "homeY": 55,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 2.595515,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "58": {
+   "id": 58,
+   "x": 484.343703,
+   "y": 1065.388486,
+   "kind": "deer",
+   "name": null,
+   "variant": 0,
+   "homeX": 32,
+   "homeY": 71,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 1.577604,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "59": {
+   "id": 59,
+   "x": 585.828594,
+   "y": 1007.975479,
+   "kind": "deer",
+   "name": null,
+   "variant": 1,
+   "homeX": 42,
+   "homeY": 71,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 1.905948,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "60": {
+   "id": 60,
+   "x": 939.071203,
+   "y": 891.54198,
+   "kind": "deer",
+   "name": null,
+   "variant": 0,
+   "homeX": 56,
+   "homeY": 52,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 0.846352,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "61": {
+   "id": 61,
+   "x": 1087.944953,
+   "y": 350.628362,
+   "kind": "deer",
+   "name": null,
+   "variant": 1,
+   "homeX": 74,
+   "homeY": 22,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 0.075344,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "64": {
+   "id": 64,
+   "x": 663.138141,
+   "y": 620.075408,
+   "kind": "cat",
+   "name": "Tekir",
+   "variant": 0,
+   "homeX": 42,
+   "homeY": 0,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 2.47778,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  },
+  "67": {
+   "id": 67,
+   "x": 633.842647,
+   "y": 780,
+   "kind": "dog",
+   "name": "Karabaş",
+   "variant": 0,
+   "homeX": 79,
+   "homeY": 38,
+   "facing": "right",
+   "pose": "sit",
+   "mode": "idle",
+   "timer": 0,
+   "target": null,
+   "waypoints": null,
+   "waypointIndex": 0,
+   "anim": 2.848038,
+   "heart": 0,
+   "visible": true,
+   "followId": null,
+   "cheer": 0
+  }
+ }
+}

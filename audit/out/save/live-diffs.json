@@ -1,0 +1,5286 @@
+[
+ [
+  "sys.economy:EconomySystem.fullWarned.@set.0",
+  "wood",
+  null
+ ],
+ [
+  "sys.economy:EconomySystem.fullWarned.@set.1",
+  "stone",
+  null
+ ],
+ [
+  "sys.economy:EconomySystem.fullWarned.@set.2",
+  "food",
+  null
+ ],
+ [
+  "sys.economy:EconomySystem.ledger.3",
+  {
+   "tax": 45
+  },
+  null
+ ],
+ [
+  "sys.economy:EconomySystem.ledger.6",
+  {
+   "tax": 59
+  },
+  null
+ ],
+ [
+  "sys.economy:EconomySystem.eaten",
+  144,
+  null
+ ],
+ [
+  "sys.clearing:ClearingSystem.sinceCheck",
+  12.8,
+  0
+ ],
+ [
+  "sys.audio:AudioSystem.lastChime",
+  716.216667,
+  -10
+ ],
+ [
+  "sys.audio:AudioSystem.time",
+  720,
+  0
+ ],
+ [
+  "sys.relationships:RelationshipSystem.groups.0",
+  {
+   "id": "work:building:46",
+   "kind": "work",
+   "activity": "quarry",
+   "buildingId": 46,
+   "rate": 0.05,
+   "near": null,
+   "members": [
+    "[Character#30]"
+   ]
+  },
+  null
+ ],
+ [
+  "sys.relationships:RelationshipSystem.groups.1",
+  {
+   "id": "chat:fountain:1",
+   "kind": "chat",
+   "activity": "fountain",
+   "buildingId": 1,
+   "rate": 0.11,
+   "near": null,
+   "members": [
+    "[Character#31]"
+   ]
+  },
+  null
+ ],
+ [
+  "sys.relationships:RelationshipSystem.groups.2",
+  {
+   "id": "work:building:39",
+   "kind": "work",
+   "activity": "lumber",
+   "buildingId": 39,
+   "rate": 0.05,
+   "near": null,
+   "members": [
+    "[Character#32]"
+   ]
+  },
+  null
+ ],
+ [
+  "sys.relationships:RelationshipSystem.groups.3",
+  {
+   "id": "work:building:45",
+   "kind": "work",
+   "activity": "herd",
+   "buildingId": 45,
+   "rate": 0.05,
+   "near": null,
+   "members": [
+    "[Character#65]"
+   ]
+  },
+  null
+ ],
+ [
+  "sys.relationships:RelationshipSystem.bond.socialBonus",
+  1.45,
+  1
+ ],
+ [
+  "sys.relationships:RelationshipSystem.bond.funBonus",
+  0.144,
+  0
+ ],
+ [
+  "sys.conflicts:ConflictSystem.cooldowns.M:32-63",
+  7702,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.cooldowns.M:35-65",
+  4564,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.cooldowns.M:35-66",
+  5545,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.cooldowns.M:35-62",
+  7505,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.cooldowns.M:32-62",
+  7569,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.cooldowns.M:33-63",
+  8404,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.cooldowns.M:34-69",
+  8598,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.cooldowns.M:33-71",
+  8832,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.lastQuarrelDay.M:32-63",
+  5,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.lastQuarrelDay.M:35-65",
+  3,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.lastQuarrelDay.M:35-66",
+  4,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.lastQuarrelDay.M:35-62",
+  5,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.lastQuarrelDay.M:32-62",
+  5,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.lastQuarrelDay.M:33-63",
+  6,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.lastQuarrelDay.M:34-69",
+  6,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.lastQuarrelDay.M:33-71",
+  6,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.grouped.@set.0",
+  30,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.grouped.@set.1",
+  31,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.grouped.@set.2",
+  32,
+  null
+ ],
+ [
+  "sys.conflicts:ConflictSystem.grouped.@set.3",
+  65,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-33",
+  11910,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-34",
+  11126,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-62",
+  11205,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-34",
+  11020,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-32",
+  8414,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-34",
+  11139,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-33",
+  8407,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:62-63",
+  11100,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:35-63",
+  10861,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-35",
+  11111,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-63",
+  12188,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-32",
+  9817,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-33",
+  9895,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-62",
+  11054,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-31",
+  8409,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-35",
+  9517,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-35",
+  10144,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-35",
+  10907,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:65-66",
+  10470,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-66",
+  9895,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:34-65",
+  11126,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-66",
+  8236,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:34-62",
+  12347,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-63",
+  9819,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-65",
+  11103,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:34-68",
+  12342,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:35-68",
+  11400,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-63",
+  11214,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-66",
+  11404,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:68-69",
+  11412,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:66-69",
+  11214,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-63",
+  5610,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-69",
+  5640,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:34-69",
+  11136,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-69",
+  11406,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:34-63",
+  9810,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-68",
+  6433,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:35-71",
+  12190,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-71",
+  10672,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:65-68",
+  6561,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:66-68",
+  11220,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-69",
+  11400,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:63-69",
+  10517,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-68",
+  11400,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:68-71",
+  9370,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-71",
+  6666,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:35-65",
+  9547,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:62-69",
+  11406,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-66",
+  11400,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:63-68",
+  9560,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-68",
+  7203,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:66-71",
+  11125,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:63-65",
+  9550,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-65",
+  11976,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:34-66",
+  9144,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-34",
+  7219,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:65-69",
+  9356,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:69-70",
+  12282,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-69",
+  7780,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-70",
+  9486,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:65-71",
+  9905,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-68",
+  7890,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:70-71",
+  7940,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:65-70",
+  10492,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-71",
+  12186,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:35-62",
+  9960,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:62-66",
+  11412,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:34-71",
+  12045,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-65",
+  8408,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:32-71",
+  8414,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:62-65",
+  11400,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-62",
+  9903,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:62-71",
+  8415,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:62-68",
+  12032,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-70",
+  11024,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:66-70",
+  10885,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:30-70",
+  8530,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:34-70",
+  11400,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:62-70",
+  11220,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:63-70",
+  9215,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:63-66",
+  12136,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:31-62",
+  9557,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:33-65",
+  11957,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:68-70",
+  10603,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:63-71",
+  11214,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:35-66",
+  12345,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.encounterCooldowns.M:35-70",
+  12349,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.treatDays.M:31>30",
+  8,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.treatDays.M:65>30",
+  6,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.treatDays.M:32>33",
+  6,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.treatDays.M:63>62",
+  6,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.treatDays.M:65>34",
+  7,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.treatDays.M:68>30",
+  7,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.treatDays.M:63>31",
+  8,
+  null
+ ],
+ [
+  "sys.chemistry:ChemistrySystem.walkers",
+  [
+   "[Character#35]",
+   "[Character#66]",
+   "[Character#68]",
+   "[Character#70]",
+   "[Character#71]"
+  ],
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:30-33",
+  10650,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:30-34",
+  9866,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:33-62",
+  9947,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:32-34",
+  9765,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:33-34",
+  6355,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:32-35",
+  2676,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:30-63",
+  8551,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:30-32",
+  7155,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-32",
+  9908,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:32-62",
+  10147,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:33-35",
+  9648,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-66",
+  2641,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:34-65",
+  9869,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:32-66",
+  2652,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:32-63",
+  8561,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:62-63",
+  10651,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:65-66",
+  9210,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-63",
+  4212,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:34-68",
+  11083,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:30-35",
+  8258,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:32-33",
+  7148,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:33-63",
+  4352,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:32-69",
+  4382,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:34-63",
+  8551,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:34-69",
+  4905,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:33-68",
+  5174,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-35",
+  9961,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:68-69",
+  10163,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:65-68",
+  5301,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:66-68",
+  10142,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:63-69",
+  9962,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:68-71",
+  9351,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-33",
+  5941,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:35-65",
+  8288,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:63-68",
+  5943,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-71",
+  9413,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:66-71",
+  9877,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:34-66",
+  7885,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:63-65",
+  9350,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:32-65",
+  10717,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:33-69",
+  9956,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:65-69",
+  9253,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:62-69",
+  10146,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:69-70",
+  11027,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-69",
+  6520,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:65-71",
+  7151,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:33-66",
+  6597,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:30-65",
+  9847,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-68",
+  7151,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:30-71",
+  7080,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-34",
+  7150,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:34-71",
+  8439,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:62-65",
+  8566,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:66-70",
+  9626,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:34-70",
+  10143,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:62-70",
+  9960,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:62-68",
+  10773,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:63-70",
+  9360,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:63-66",
+  11077,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:30-66",
+  8078,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:62-71",
+  8263,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:31-62",
+  8562,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:30-62",
+  8644,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:62-66",
+  10155,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:68-70",
+  9344,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:35-63",
+  9602,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:33-70",
+  9765,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:65-70",
+  10668,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:35-71",
+  10930,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:35-66",
+  11086,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:34-62",
+  11087,
+  null
+ ],
+ [
+  "sys.social:SocialSystem.greetCooldowns.M:35-68",
+  11096,
+  null
+ ],
+ [
+  "sys.crisis:CrisisSystem.graceUntil",
+  1800,
+  12360
+ ],
+ [
+  "sys.milestones:MilestoneSystem.sinceCheck",
+  9.466667,
+  10
+ ],
+ [
+  "sys.townLevel:TownLevelSystem.sinceCheck",
+  0.666667,
+  0
+ ],
+ [
+  "sys.landscape:LandscapeSystem.lastRecompute",
+  716,
+  10920
+ ],
+ [
+  "sys.tools:ToolController.version",
+  232,
+  0
+ ],
+ [
+  "sys.tools:ToolController.view",
+  {
+   "camera": "[Camera]",
+   "width": 1280,
+   "height": 800
+  },
+  null
+ ],
+ [
+  "sys.guideSystem:GuideSystem.facts.placed",
+  true,
+  null
+ ],
+ [
+  "sys.guideSystem:GuideSystem.facts.goldDry",
+  0,
+  null
+ ],
+ [
+  "sys.guideSystem:GuideSystem.facts.stoneDry",
+  0,
+  null
+ ],
+ [
+  "sys.guideSystem:GuideSystem.facts.storyShown",
+  true,
+  null
+ ],
+ [
+  "sys.guideSystem:GuideSystem.current",
+  {
+   "id": "levy",
+   "text": "Kraliyet Tahsildarı 1 gün sonra 48 altın istiyor. Altın yetmezse tutarın yarısına dek malla (yiyecek, odun, taş) ödenir. Altın vergiden gelir: sakinler çalıştıkça kesesi dolar.",
+   "target": ".hud-chip.is-levy, .buff-chip.is-levy"
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.queue.0",
+  {
+   "event": "relationship:married",
+   "priority": 4,
+   "text": "Büşra ile Mert evlendi.",
+   "portraits": [
+    {
+     "id": 30,
+     "name": "Büşra",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    },
+    {
+     "id": 34,
+     "name": "Mert",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    }
+   ],
+   "ids": [
+    30,
+    34
+   ],
+   "go": {
+    "kind": "character",
+    "id": 30
+   },
+   "action": null,
+   "day": 5,
+   "key": "relationship:married:30,34:5"
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.queue.1",
+  {
+   "event": "relationship:married",
+   "priority": 4,
+   "text": "Tarık ile Melek evlendi.",
+   "portraits": [
+    {
+     "id": 31,
+     "name": "Tarık",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    },
+    {
+     "id": 33,
+     "name": "Melek",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    }
+   ],
+   "ids": [
+    31,
+    33
+   ],
+   "go": {
+    "kind": "character",
+    "id": 31
+   },
+   "action": null,
+   "day": 6,
+   "key": "relationship:married:31,33:6"
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.queue.2",
+  {
+   "event": "masterwork:created",
+   "priority": 3,
+   "text": "Sevim usta işi bir eser yaptı: İşlemeli Yadigâr Sandık.",
+   "portraits": [
+    {
+     "id": 32,
+     "name": "Sevim",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    }
+   ],
+   "ids": [
+    32
+   ],
+   "go": {
+    "kind": "character",
+    "id": 32
+   },
+   "action": null,
+   "day": 7,
+   "key": "masterwork:created:32:7"
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.queue.3",
+  {
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Tuna Gonca ile evlendi.",
+   "portraits": [
+    {
+     "id": 66,
+     "name": "Tuna",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    }
+   ],
+   "ids": [
+    66
+   ],
+   "go": {
+    "kind": "character",
+    "id": 66
+   },
+   "action": null,
+   "day": 7,
+   "key": "want:fulfilled:66:7"
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.queue.4",
+  {
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Gonca Tuna ile evlendi.",
+   "portraits": [
+    {
+     "id": 71,
+     "name": "Gonca",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    }
+   ],
+   "ids": [
+    71
+   ],
+   "go": {
+    "kind": "character",
+    "id": 71
+   },
+   "action": null,
+   "day": 7,
+   "key": "want:fulfilled:71:7"
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.queue.5",
+  {
+   "event": "relationship:married",
+   "priority": 4,
+   "text": "Tuna ile Gonca evlendi.",
+   "portraits": [
+    {
+     "id": 66,
+     "name": "Tuna",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    },
+    {
+     "id": 71,
+     "name": "Gonca",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    }
+   ],
+   "ids": [
+    66,
+    71
+   ],
+   "go": {
+    "kind": "character",
+    "id": 66
+   },
+   "action": null,
+   "day": 7,
+   "key": "relationship:married:66,71:7"
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.visible.0",
+  {
+   "event": "story:summary",
+   "priority": 2,
+   "text": "Bugün kasabada: Sevim ile Gökhan atıştı.",
+   "portraits": [
+    {
+     "id": 32,
+     "name": "Sevim",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    },
+    {
+     "id": 63,
+     "name": "Gökhan",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    }
+   ],
+   "ids": [
+    32,
+    63
+   ],
+   "go": {
+    "kind": "character",
+    "id": 32
+   },
+   "action": null,
+   "day": 2,
+   "key": "summary:2",
+   "summary": true,
+   "uid": 1,
+   "left": 20,
+   "used": false,
+   "open": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.visible.1",
+  {
+   "event": "fear:realized",
+   "priority": 3,
+   "text": "Sevim kalbi kırıldı.",
+   "portraits": [
+    {
+     "id": 32,
+     "name": "Sevim",
+     "appearance": "[depth]",
+     "look": "[depth]",
+     "isChild": false
+    }
+   ],
+   "ids": [
+    32
+   ],
+   "go": {
+    "kind": "character",
+    "id": 32
+   },
+   "action": null,
+   "day": 3,
+   "key": "fear:realized:32:3",
+   "uid": 2,
+   "left": 20,
+   "used": false,
+   "open": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.nextUid",
+  3,
+  1
+ ],
+ [
+  "sys.storyDirector:StoryDirector.created",
+  25,
+  0
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.0",
+  {
+   "day": 2,
+   "event": "relationship:quarrel",
+   "priority": 1,
+   "text": "Sevim ile Gökhan atıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.1",
+  {
+   "day": 2,
+   "event": "story:summary",
+   "priority": 2,
+   "text": "Bugün kasabada: Sevim ile Gökhan atıştı.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.2",
+  {
+   "day": 3,
+   "event": "fear:realized",
+   "priority": 3,
+   "text": "Sevim kalbi kırıldı.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.3",
+  {
+   "day": 3,
+   "event": "fear:realized",
+   "priority": 3,
+   "text": "Sude kalbi kırıldı.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.4",
+  {
+   "day": 3,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Büşra gönlüne göre birini buldu.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.5",
+  {
+   "day": 3,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Mert gönlüne göre birini buldu.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.6",
+  {
+   "day": 3,
+   "event": "relationship:partnered",
+   "priority": 2,
+   "text": "Büşra ile Mert birbirine âşık oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.7",
+  {
+   "day": 3,
+   "event": "moodlet:consoled",
+   "priority": 2,
+   "text": "Büşra, yasta olan Tarık'ı teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.8",
+  {
+   "day": 3,
+   "event": "moodlet:consoled",
+   "priority": 2,
+   "text": "Büşra, yasta olan Sude'yi teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.9",
+  {
+   "day": 3,
+   "event": "moodlet:consoled",
+   "priority": 2,
+   "text": "Melek, yasta olan Sevim'i teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.10",
+  {
+   "day": 3,
+   "event": "relationship:quarrel",
+   "priority": 1,
+   "text": "Nermin ile Sude atıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.11",
+  {
+   "day": 3,
+   "event": "moodlet:consoled",
+   "priority": 2,
+   "text": "Tarık, yasta olan Gökhan'ı teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.12",
+  {
+   "day": 3,
+   "event": "chemistry:kindred",
+   "priority": 2,
+   "text": "Büşra ile Tarık ruh ikizi oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.13",
+  {
+   "day": 3,
+   "event": "chemistry:kindred",
+   "priority": 2,
+   "text": "Mert ile Sude ruh ikizi oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.14",
+  {
+   "day": 3,
+   "event": "story:summary",
+   "priority": 2,
+   "text": "Bugün kasabada: Büşra ile Mert birbirine âşık oldu; Büşra, yasta olan Tarık'ı teselli etti; Büşra, yasta olan Sude'yi teselli etti.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.15",
+  {
+   "day": 4,
+   "event": "relationship:quarrel",
+   "priority": 1,
+   "text": "Nermin ile Tuna atıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.16",
+  {
+   "day": 4,
+   "event": "relationship:reconciled",
+   "priority": 1,
+   "text": "Nermin ile Tuna barıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.17",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Tarık gönlüne göre birini buldu.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.18",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Melek gönlüne göre birini buldu.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.19",
+  {
+   "day": 4,
+   "event": "relationship:partnered",
+   "priority": 2,
+   "text": "Tarık ile Melek birbirine âşık oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.20",
+  {
+   "day": 3,
+   "event": "story:summary",
+   "priority": 2,
+   "text": "Bugün kasabada: Büşra ile Mert birbirine âşık oldu; Büşra, yasta olan Tarık'ı teselli etti; Büşra, yasta olan Sude'yi teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.21",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Sevim gönlüne göre birini buldu.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.22",
+  {
+   "day": 3,
+   "event": "fear:realized",
+   "priority": 3,
+   "text": "Sude kalbi kırıldı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.23",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Seda gönlüne göre birini buldu.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.24",
+  {
+   "day": 4,
+   "event": "relationship:partnered",
+   "priority": 2,
+   "text": "Sevim ile Seda birbirine âşık oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.25",
+  {
+   "day": 4,
+   "event": "chemistry:kindred",
+   "priority": 2,
+   "text": "Sevim ile Seda ruh ikizi oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.26",
+  {
+   "day": 3,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Büşra gönlüne göre birini buldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.27",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Tuna gönlüne göre birini buldu.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.28",
+  {
+   "day": 4,
+   "event": "relationship:partnered",
+   "priority": 2,
+   "text": "Tuna ile Gonca birbirine âşık oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.29",
+  {
+   "day": 3,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Mert gönlüne göre birini buldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.30",
+  {
+   "day": 5,
+   "event": "special:morning",
+   "priority": 3,
+   "text": "Bugün Büşra'nın doğum günü.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.31",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Tarık gönlüne göre birini buldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.32",
+  {
+   "day": 5,
+   "event": "special:morning",
+   "priority": 3,
+   "text": "Bugün Sude'nin doğum günü.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.33",
+  {
+   "day": 5,
+   "event": "moodlet:consoled",
+   "priority": 2,
+   "text": "Melek, yasta olan Sevim'i teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.34",
+  {
+   "day": 5,
+   "event": "moodlet:consoled",
+   "priority": 2,
+   "text": "Aslı, yasta olan Gökhan'ı teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.35",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Melek gönlüne göre birini buldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.36",
+  {
+   "day": 5,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Mert Büşra ile evlendi.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.37",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Sevim gönlüne göre birini buldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.38",
+  {
+   "day": 5,
+   "event": "relationship:married",
+   "priority": 4,
+   "text": "Büşra ile Mert evlendi.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.39",
+  {
+   "day": 5,
+   "event": "relationship:quarrel",
+   "priority": 1,
+   "text": "Nermin ile Aslı atıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.40",
+  {
+   "day": 5,
+   "event": "moodlet:consoled",
+   "priority": 2,
+   "text": "Mert, yasta olan Sude'yi teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.41",
+  {
+   "day": 5,
+   "event": "relationship:quarrel",
+   "priority": 1,
+   "text": "Sevim ile Aslı atıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.42",
+  {
+   "day": 5,
+   "event": "relationship:quarrel",
+   "priority": 1,
+   "text": "Sevim ile Gökhan atıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.43",
+  {
+   "day": 6,
+   "event": "relationship:quarrel",
+   "priority": 1,
+   "text": "Melek ile Gökhan atıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.44",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Seda gönlüne göre birini buldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.45",
+  {
+   "day": 6,
+   "event": "masterwork:created",
+   "priority": 3,
+   "text": "Büşra usta işi bir eser yaptı: Görkemli Taş Figür.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.46",
+  {
+   "day": 6,
+   "event": "chemistry:kindred",
+   "priority": 2,
+   "text": "Gökhan ile Tuna ruh ikizi oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.47",
+  {
+   "day": 6,
+   "event": "relationship:quarrel",
+   "priority": 1,
+   "text": "Mert ile Seda atıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.48",
+  {
+   "day": 6,
+   "event": "relationship:quarrel",
+   "priority": 1,
+   "text": "Melek ile Gonca atıştı.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.49",
+  {
+   "day": 4,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Tuna gönlüne göre birini buldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.50",
+  {
+   "day": 6,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Okan gönlüne göre birini buldu.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.51",
+  {
+   "day": 6,
+   "event": "relationship:partnered",
+   "priority": 2,
+   "text": "Nermin ile Okan birbirine âşık oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.52",
+  {
+   "day": 6,
+   "event": "moodlet:consoled",
+   "priority": 2,
+   "text": "Büşra, yasta olan Kudret'i teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.53",
+  {
+   "day": 5,
+   "event": "special:morning",
+   "priority": 3,
+   "text": "Bugün Büşra'nın doğum günü.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.54",
+  {
+   "day": 6,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Tarık Melek ile evlendi.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.55",
+  {
+   "day": 5,
+   "event": "special:morning",
+   "priority": 3,
+   "text": "Bugün Sude'nin doğum günü.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.56",
+  {
+   "day": 6,
+   "event": "relationship:married",
+   "priority": 4,
+   "text": "Tarık ile Melek evlendi.",
+   "shown": true
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.57",
+  {
+   "day": 6,
+   "event": "chemistry:kindred",
+   "priority": 2,
+   "text": "Nermin ile Okan ruh ikizi oldu.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.58",
+  {
+   "day": 6,
+   "event": "moodlet:consoled",
+   "priority": 2,
+   "text": "Tarık, yasta olan Gökhan'ı teselli etti.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.59",
+  {
+   "day": 5,
+   "event": "want:fulfilled",
+   "priority": 3,
+   "text": "Mert Büşra ile evlendi.",
+   "shown": false
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.log.60",
+  "[+11]",
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.shownLog.0",
+  {
+   "day": 2,
+   "event": "story:summary",
+   "priority": 2,
+   "text": "Bugün kasabada: Sevim ile Gökhan atıştı."
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.shownLog.1",
+  {
+   "day": 3,
+   "event": "fear:realized",
+   "priority": 3,
+   "text": "Sevim kalbi kırıldı."
+  },
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.lastJournal",
+  "Sude artık Usta bir Çoban oldu!",
+  ""
+ ],
+ [
+  "sys.storyDirector:StoryDirector.summaryDay",
+  7,
+  -1
+ ],
+ [
+  "sys.storyDirector:StoryDirector.seenSpecial.@set.0",
+  "5:30",
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.seenSpecial.@set.1",
+  "5:65",
+  null
+ ],
+ [
+  "sys.storyDirector:StoryDirector.seenSpecial.@set.2",
+  "7:71",
+  null
+ ],
+ [
+  "sys.weatherFx:WeatherEffects.splashBudget",
+  0.5,
+  0
+ ],
+ [
+  "sys.weatherFx:WeatherEffects.lightningTimer",
+  4.208403,
+  3
+ ],
+ [
+  "sys.weatherFx:WeatherEffects.snowing",
+  false,
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.0",
+  {
+   "ax": 373.76157,
+   "ay": 529.466389,
+   "rx": 12.682984,
+   "ry": 3.479948,
+   "fx": 0.261794,
+   "fy": 0.32172,
+   "phase": 1.905725,
+   "blink": 1.768382,
+   "height": 11.813002
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.1",
+  {
+   "ax": 395.062804,
+   "ay": 544.868155,
+   "rx": 11.721551,
+   "ry": 8.990821,
+   "fx": 0.424556,
+   "fy": 0.383692,
+   "phase": 5.125294,
+   "blink": 0.900998,
+   "height": 10.064695
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.2",
+  {
+   "ax": 388.992337,
+   "ay": 542.55607,
+   "rx": 11.11524,
+   "ry": 3.441732,
+   "fx": 0.266957,
+   "fy": 0.440398,
+   "phase": 1.121034,
+   "blink": 1.547699,
+   "height": 12.788885
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.3",
+  {
+   "ax": 395.436519,
+   "ay": 540.440526,
+   "rx": 12.156079,
+   "ry": 6.861667,
+   "fx": 0.526476,
+   "fy": 0.30064,
+   "phase": 4.481147,
+   "blink": 1.127745,
+   "height": 8.102989
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.4",
+  {
+   "ax": 392.984091,
+   "ay": 526.189488,
+   "rx": 11.342116,
+   "ry": 7.896392,
+   "fx": 0.535169,
+   "fy": 0.206845,
+   "phase": 6.066088,
+   "blink": 1.594935,
+   "height": 12.717065
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.5",
+  {
+   "ax": 396.445984,
+   "ay": 526.162893,
+   "rx": 13.72694,
+   "ry": 9.181416,
+   "fx": 0.342949,
+   "fy": 0.488614,
+   "phase": 5.821696,
+   "blink": 0.84073,
+   "height": 7.287363
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.6",
+  {
+   "ax": 374.178495,
+   "ay": 530.142485,
+   "rx": 10.23286,
+   "ry": 8.614147,
+   "fx": 0.355356,
+   "fy": 0.306669,
+   "phase": 4.33616,
+   "blink": 1.36601,
+   "height": 5.625419
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.7",
+  {
+   "ax": 389.043766,
+   "ay": 524.400543,
+   "rx": 11.278349,
+   "ry": 5.828075,
+   "fx": 0.452177,
+   "fy": 0.309921,
+   "phase": 1.903222,
+   "blink": 1.622867,
+   "height": 8.542669
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.8",
+  {
+   "ax": 376.659436,
+   "ay": 525.414649,
+   "rx": 9.068665,
+   "ry": 9.16748,
+   "fx": 0.338931,
+   "fy": 0.4293,
+   "phase": 5.618422,
+   "blink": 0.866947,
+   "height": 13.294785
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.9",
+  {
+   "ax": 369.045639,
+   "ay": 527.004907,
+   "rx": 15.017476,
+   "ry": 4.515552,
+   "fx": 0.400958,
+   "fy": 0.270364,
+   "phase": 2.464299,
+   "blink": 0.970325,
+   "height": 13.53212
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.10",
+  {
+   "ax": 378.062373,
+   "ay": 538.273071,
+   "rx": 9.140124,
+   "ry": 8.699562,
+   "fx": 0.343747,
+   "fy": 0.214419,
+   "phase": 0.009018,
+   "blink": 1.368672,
+   "height": 8.406344
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.11",
+  {
+   "ax": 44.463003,
+   "ay": 1085.222912,
+   "rx": 16.535744,
+   "ry": 3.32972,
+   "fx": 0.323505,
+   "fy": 0.232657,
+   "phase": 0.307948,
+   "blink": 0.970358,
+   "height": 10.580628
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.12",
+  {
+   "ax": 56.076514,
+   "ay": 1095.589789,
+   "rx": 9.326571,
+   "ry": 7.888229,
+   "fx": 0.29073,
+   "fy": 0.41692,
+   "phase": 5.36842,
+   "blink": 1.907681,
+   "height": 13.683272
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.13",
+  {
+   "ax": 74.285581,
+   "ay": 1083.551268,
+   "rx": 6.229631,
+   "ry": 6.909551,
+   "fx": 0.587899,
+   "fy": 0.477247,
+   "phase": 2.641935,
+   "blink": 1.252876,
+   "height": 5.780364
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.14",
+  {
+   "ax": 63.044518,
+   "ay": 1085.48817,
+   "rx": 8.922088,
+   "ry": 4.614785,
+   "fx": 0.410135,
+   "fy": 0.250147,
+   "phase": 0.941358,
+   "blink": 1.028405,
+   "height": 6.409991
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.15",
+  {
+   "ax": 73.313053,
+   "ay": 1092.678888,
+   "rx": 7.050483,
+   "ry": 9.57806,
+   "fx": 0.320395,
+   "fy": 0.346304,
+   "phase": 0.770241,
+   "blink": 2.168805,
+   "height": 4.880279
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.16",
+  {
+   "ax": 76.549235,
+   "ay": 1086.111387,
+   "rx": 12.764954,
+   "ry": 9.6012,
+   "fx": 0.589119,
+   "fy": 0.375362,
+   "phase": 2.623612,
+   "blink": 0.922121,
+   "height": 8.680292
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.17",
+  {
+   "ax": 65.285955,
+   "ay": 1090.056311,
+   "rx": 9.341934,
+   "ry": 5.032496,
+   "fx": 0.418999,
+   "fy": 0.208281,
+   "phase": 4.066417,
+   "blink": 1.070737,
+   "height": 13.712859
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.18",
+  {
+   "ax": 71.11861,
+   "ay": 1091.395182,
+   "rx": 6.723575,
+   "ry": 4.890689,
+   "fx": 0.517775,
+   "fy": 0.223464,
+   "phase": 5.831462,
+   "blink": 1.505787,
+   "height": 7.263883
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.19",
+  {
+   "ax": 44.384574,
+   "ay": 1095.196683,
+   "rx": 9.319718,
+   "ry": 9.606584,
+   "fx": 0.594699,
+   "fy": 0.230723,
+   "phase": 3.26131,
+   "blink": 1.018111,
+   "height": 13.956496
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.20",
+  {
+   "ax": 59.57711,
+   "ay": 1095.532694,
+   "rx": 5.588392,
+   "ry": 7.807074,
+   "fx": 0.579688,
+   "fy": 0.416188,
+   "phase": 5.684744,
+   "blink": 1.092339,
+   "height": 11.500262
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.21",
+  {
+   "ax": 66.667589,
+   "ay": 1101.870916,
+   "rx": 14.212907,
+   "ry": 8.66313,
+   "fx": 0.343168,
+   "fy": 0.443509,
+   "phase": 1.460341,
+   "blink": 1.663616,
+   "height": 11.752108
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.22",
+  {
+   "ax": 807.186985,
+   "ay": 783.587769,
+   "rx": 5.620599,
+   "ry": 4.962653,
+   "fx": 0.418847,
+   "fy": 0.302512,
+   "phase": 0.089714,
+   "blink": 1.055211,
+   "height": 12.321163
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.23",
+  {
+   "ax": 822.922163,
+   "ay": 781.851349,
+   "rx": 8.170293,
+   "ry": 6.147379,
+   "fx": 0.552335,
+   "fy": 0.464564,
+   "phase": 2.434354,
+   "blink": 1.778068,
+   "height": 7.132501
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.24",
+  {
+   "ax": 792.986693,
+   "ay": 765.287445,
+   "rx": 15.776826,
+   "ry": 8.155505,
+   "fx": 0.313217,
+   "fy": 0.330419,
+   "phase": 3.824131,
+   "blink": 0.971811,
+   "height": 8.856015
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.25",
+  {
+   "ax": 804.192762,
+   "ay": 775.027417,
+   "rx": 5.990176,
+   "ry": 9.769957,
+   "fx": 0.412757,
+   "fy": 0.35103,
+   "phase": 5.973417,
+   "blink": 1.115794,
+   "height": 4.647172
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.26",
+  {
+   "ax": 799.178097,
+   "ay": 780.653023,
+   "rx": 14.732795,
+   "ry": 7.304273,
+   "fx": 0.311433,
+   "fy": 0.388171,
+   "phase": 2.530532,
+   "blink": 0.944943,
+   "height": 5.395651
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.27",
+  {
+   "ax": 807.542077,
+   "ay": 777.092893,
+   "rx": 6.145815,
+   "ry": 6.469319,
+   "fx": 0.35949,
+   "fy": 0.345526,
+   "phase": 1.197464,
+   "blink": 1.795254,
+   "height": 4.670273
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.28",
+  {
+   "ax": 804.624915,
+   "ay": 763.989622,
+   "rx": 5.741648,
+   "ry": 9.199793,
+   "fx": 0.503697,
+   "fy": 0.242011,
+   "phase": 4.07066,
+   "blink": 1.715642,
+   "height": 11.802134
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.29",
+  {
+   "ax": 798.979945,
+   "ay": 767.250242,
+   "rx": 5.366298,
+   "ry": 5.498841,
+   "fx": 0.259172,
+   "fy": 0.330467,
+   "phase": 4.493666,
+   "blink": 2.055136,
+   "height": 6.267929
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.30",
+  {
+   "ax": 805.481209,
+   "ay": 772.115437,
+   "rx": 6.207848,
+   "ry": 4.485219,
+   "fx": 0.529987,
+   "fy": 0.279578,
+   "phase": 4.582713,
+   "blink": 1.412953,
+   "height": 5.305922
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.31",
+  {
+   "ax": 786.407286,
+   "ay": 765.581903,
+   "rx": 6.089459,
+   "ry": 6.566743,
+   "fx": 0.592128,
+   "fy": 0.267004,
+   "phase": 5.57474,
+   "blink": 1.495427,
+   "height": 9.810845
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.32",
+  {
+   "ax": 791.536803,
+   "ay": 774.669476,
+   "rx": 11.284359,
+   "ry": 5.210485,
+   "fx": 0.500485,
+   "fy": 0.267602,
+   "phase": 1.655707,
+   "blink": 1.67866,
+   "height": 4.439356
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.33",
+  {
+   "ax": 775.367035,
+   "ay": 68.757983,
+   "rx": 13.397094,
+   "ry": 4.897212,
+   "fx": 0.266867,
+   "fy": 0.273022,
+   "phase": 4.170954,
+   "blink": 2.111564,
+   "height": 9.180955
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.34",
+  {
+   "ax": 779.995847,
+   "ay": 75.650655,
+   "rx": 9.142162,
+   "ry": 9.694006,
+   "fx": 0.508978,
+   "fy": 0.261507,
+   "phase": 3.002634,
+   "blink": 0.907694,
+   "height": 9.742114
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.35",
+  {
+   "ax": 763.910289,
+   "ay": 62.729751,
+   "rx": 15.378962,
+   "ry": 5.401404,
+   "fx": 0.528546,
+   "fy": 0.406864,
+   "phase": 1.092313,
+   "blink": 1.543327,
+   "height": 9.919814
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.36",
+  {
+   "ax": 745.171475,
+   "ay": 70.897264,
+   "rx": 15.392539,
+   "ry": 6.174374,
+   "fx": 0.595373,
+   "fy": 0.294836,
+   "phase": 6.096575,
+   "blink": 1.222191,
+   "height": 6.865554
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.37",
+  {
+   "ax": 761.83735,
+   "ay": 70.000167,
+   "rx": 13.594992,
+   "ry": 7.657822,
+   "fx": 0.597587,
+   "fy": 0.24068,
+   "phase": 0.899399,
+   "blink": 1.909593,
+   "height": 11.346696
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.38",
+  {
+   "ax": 767.443438,
+   "ay": 68.483996,
+   "rx": 5.919164,
+   "ry": 8.245677,
+   "fx": 0.58209,
+   "fy": 0.42189,
+   "phase": 2.770786,
+   "blink": 1.266223,
+   "height": 6.210381
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.39",
+  {
+   "ax": 773.223198,
+   "ay": 64.581465,
+   "rx": 11.867039,
+   "ry": 3.449215,
+   "fx": 0.307543,
+   "fy": 0.450886,
+   "phase": 1.156567,
+   "blink": 0.944907,
+   "height": 9.02913
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.40",
+  {
+   "ax": 741.641557,
+   "ay": 60.196023,
+   "rx": 14.105077,
+   "ry": 6.91641,
+   "fx": 0.354057,
+   "fy": 0.359123,
+   "phase": 4.415214,
+   "blink": 1.439457,
+   "height": 11.264217
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.41",
+  {
+   "ax": 781.67947,
+   "ay": 65.253752,
+   "rx": 5.424706,
+   "ry": 4.787147,
+   "fx": 0.297664,
+   "fy": 0.334993,
+   "phase": 4.969528,
+   "blink": 1.820135,
+   "height": 8.634259
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.42",
+  {
+   "ax": 758.523949,
+   "ay": 76.169905,
+   "rx": 14.916933,
+   "ry": 6.572178,
+   "fx": 0.259841,
+   "fy": 0.490351,
+   "phase": 1.924718,
+   "blink": 1.274218,
+   "height": 9.431695
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.43",
+  {
+   "ax": 750.438972,
+   "ay": 80.050332,
+   "rx": 13.941311,
+   "ry": 6.321281,
+   "fx": 0.416656,
+   "fy": 0.364277,
+   "phase": 0.425942,
+   "blink": 1.661451,
+   "height": 13.627567
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.44",
+  {
+   "ax": 125.496139,
+   "ay": 378.179826,
+   "rx": 10.78832,
+   "ry": 4.692159,
+   "fx": 0.40794,
+   "fy": 0.308932,
+   "phase": 2.618323,
+   "blink": 1.799285,
+   "height": 13.500817
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.45",
+  {
+   "ax": 155.049092,
+   "ay": 382.369418,
+   "rx": 7.520401,
+   "ry": 9.085545,
+   "fx": 0.436101,
+   "fy": 0.473163,
+   "phase": 4.907755,
+   "blink": 1.262415,
+   "height": 9.140415
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.46",
+  {
+   "ax": 130.354097,
+   "ay": 376.972112,
+   "rx": 15.102339,
+   "ry": 8.95204,
+   "fx": 0.568538,
+   "fy": 0.320853,
+   "phase": 1.307211,
+   "blink": 1.247355,
+   "height": 4.426424
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.47",
+  {
+   "ax": 117.971294,
+   "ay": 369.945191,
+   "rx": 14.379557,
+   "ry": 4.546078,
+   "fx": 0.276963,
+   "fy": 0.433311,
+   "phase": 4.508421,
+   "blink": 1.177007,
+   "height": 10.552144
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.48",
+  {
+   "ax": 129.448113,
+   "ay": 384.037836,
+   "rx": 12.571378,
+   "ry": 4.240169,
+   "fx": 0.544412,
+   "fy": 0.307847,
+   "phase": 1.722397,
+   "blink": 1.732313,
+   "height": 13.112378
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.49",
+  {
+   "ax": 129.431461,
+   "ay": 382.853823,
+   "rx": 5.898215,
+   "ry": 6.313938,
+   "fx": 0.314475,
+   "fy": 0.438522,
+   "phase": 1.072702,
+   "blink": 1.916896,
+   "height": 10.288884
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.50",
+  {
+   "ax": 148.155098,
+   "ay": 368.077659,
+   "rx": 11.505438,
+   "ry": 8.989731,
+   "fx": 0.468918,
+   "fy": 0.37612,
+   "phase": 5.633705,
+   "blink": 1.335983,
+   "height": 10.612962
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.51",
+  {
+   "ax": 143.245365,
+   "ay": 378.325947,
+   "rx": 9.004925,
+   "ry": 4.467683,
+   "fx": 0.558777,
+   "fy": 0.362004,
+   "phase": 2.752135,
+   "blink": 0.892875,
+   "height": 10.546133
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.52",
+  {
+   "ax": 125.844835,
+   "ay": 370.349899,
+   "rx": 9.252643,
+   "ry": 3.510021,
+   "fx": 0.542533,
+   "fy": 0.44198,
+   "phase": 2.135918,
+   "blink": 1.156319,
+   "height": 7.988622
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.53",
+  {
+   "ax": 150.736048,
+   "ay": 367.92362,
+   "rx": 15.623583,
+   "ry": 9.73669,
+   "fx": 0.49919,
+   "fy": 0.356157,
+   "phase": 0.790546,
+   "blink": 1.626459,
+   "height": 4.026983
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.54",
+  {
+   "ax": 138.584461,
+   "ay": 380.173054,
+   "rx": 9.915763,
+   "ry": 4.121877,
+   "fx": 0.417524,
+   "fy": 0.37388,
+   "phase": 0.335575,
+   "blink": 1.770427,
+   "height": 11.751442
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.55",
+  {
+   "ax": 1165.645849,
+   "ay": 336.416356,
+   "rx": 12.830311,
+   "ry": 3.484135,
+   "fx": 0.508976,
+   "fy": 0.310136,
+   "phase": 4.167648,
+   "blink": 0.846102,
+   "height": 6.00722
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.56",
+  {
+   "ax": 1188.195532,
+   "ay": 333.998133,
+   "rx": 11.385409,
+   "ry": 3.404395,
+   "fx": 0.503451,
+   "fy": 0.45706,
+   "phase": 1.209915,
+   "blink": 1.721373,
+   "height": 11.824315
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.57",
+  {
+   "ax": 1182.998744,
+   "ay": 342.798476,
+   "rx": 6.980178,
+   "ry": 4.608069,
+   "fx": 0.594403,
+   "fy": 0.248044,
+   "phase": 5.042102,
+   "blink": 1.865663,
+   "height": 4.142407
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.58",
+  {
+   "ax": 1180.88364,
+   "ay": 342.676029,
+   "rx": 12.700228,
+   "ry": 3.617017,
+   "fx": 0.331731,
+   "fy": 0.315856,
+   "phase": 3.198531,
+   "blink": 1.967474,
+   "height": 13.007981
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.59",
+  {
+   "ax": 1177.431378,
+   "ay": 347.565584,
+   "rx": 15.460131,
+   "ry": 7.805678,
+   "fx": 0.506807,
+   "fy": 0.420583,
+   "phase": 0.109815,
+   "blink": 0.830795,
+   "height": 12.428787
+  },
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.flies.60",
+  "[+149]",
+  null
+ ],
+ [
+  "sys.fireflies:FireflyField.sinceRefresh",
+  4,
+  6
+ ],
+ [
+  "chars.30.drive.version",
+  21,
+  2
+ ],
+ [
+  "chars.30.mood.version",
+  240,
+  2
+ ],
+ [
+  "chars.30.flowStreak",
+  1,
+  0
+ ],
+ [
+  "chars.30.lastConsoleAt",
+  8400,
+  null
+ ],
+ [
+  "chars.30.recall",
+  {
+   "at": 8417,
+   "until": 8507,
+   "text": "Kalfa Taşçı oldu",
+   "day": 2
+  },
+  null
+ ],
+ [
+  "chars.30.pose",
+  "work",
+  "stand"
+ ],
+ [
+  "chars.30.task",
+  {
+   "activity": "quarry",
+   "buildingId": 46,
+   "workBuildingId": 46,
+   "spot": {
+    "x": 47,
+    "y": 49
+   },
+   "reserve": true,
+   "faceTarget": {
+    "x": 776,
+    "y": 760
+   },
+   "finalPoint": {
+    "x": 766,
+    "y": 767
+   },
+   "facing": "up",
+   "duration": 77,
+   "phase": "perform",
+   "elapsed": 58.4,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.30.animTime",
+  2640.978765,
+  1.608497
+ ],
+ [
+  "chars.30.bubbleCooldown",
+  0.122369,
+  5.761654
+ ],
+ [
+  "chars.30.tool",
+  "pickaxe",
+  null
+ ],
+ [
+  "chars.30.workEffect",
+  "dust",
+  null
+ ],
+ [
+  "chars.30.celebrateAt",
+  -1,
+  null
+ ],
+ [
+  "chars.30.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": "miner:3",
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.30.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.30.growthLast",
+  [
+   "moodlet:proud_work",
+   "moodlet:warm_chat",
+   "skill",
+   "want:fulfilled"
+  ],
+  null
+ ],
+ [
+  "chars.30.lastPetAt",
+  10508,
+  null
+ ],
+ [
+  "chars.31.drive.version",
+  13,
+  2
+ ],
+ [
+  "chars.31.mood.version",
+  257,
+  2
+ ],
+ [
+  "chars.31.lastConsoleAt",
+  8460,
+  null
+ ],
+ [
+  "chars.31.recall",
+  {
+   "at": 8666,
+   "until": 8756,
+   "text": "Gökhan ile en iyi arkadaş oldu",
+   "day": 3
+  },
+  null
+ ],
+ [
+  "chars.31.task",
+  {
+   "activity": "fountain",
+   "buildingId": 1,
+   "spot": {
+    "x": 41,
+    "y": 38
+   },
+   "reserve": true,
+   "duration": 36,
+   "onBreak": false,
+   "phase": "perform",
+   "elapsed": 10.666667,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.31.animTime",
+  2640.577092,
+  1.988254
+ ],
+ [
+  "chars.31.bubble",
+  {
+   "icon": "sparkle",
+   "time": 1.8,
+   "duration": 2.2
+  },
+  null
+ ],
+ [
+  "chars.31.bubbleCooldown",
+  4.656239,
+  4.192225
+ ],
+ [
+  "chars.31.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": "artisan:2",
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.31.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.31.growthLast",
+  [
+   null,
+   "moodlet:warm_chat",
+   null,
+   null
+  ],
+  null
+ ],
+ [
+  "chars.31.lastPetAt",
+  10917,
+  null
+ ],
+ [
+  "chars.32.drive.version",
+  19,
+  2
+ ],
+ [
+  "chars.32.mood.version",
+  227,
+  2
+ ],
+ [
+  "chars.32.flowStreak",
+  2,
+  0
+ ],
+ [
+  "chars.32.recall",
+  {
+   "at": 8970,
+   "until": 9060,
+   "text": "Seda ile ruh ikizi olduklarını anladı",
+   "day": 4
+  },
+  null
+ ],
+ [
+  "chars.32.pose",
+  "work",
+  "stand"
+ ],
+ [
+  "chars.32.task",
+  {
+   "activity": "lumber",
+   "buildingId": 39,
+   "workBuildingId": 39,
+   "spot": {
+    "x": 42,
+    "y": 45
+   },
+   "reserve": true,
+   "faceTarget": {
+    "x": 672,
+    "y": 704
+   },
+   "finalPoint": null,
+   "facing": null,
+   "duration": 74,
+   "phase": "perform",
+   "elapsed": 73.333333,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.32.animTime",
+  2640.668515,
+  0.080669
+ ],
+ [
+  "chars.32.bubble",
+  {
+   "icon": "note",
+   "time": 1.933333,
+   "duration": 2.2
+  },
+  null
+ ],
+ [
+  "chars.32.bubbleCooldown",
+  4.860051,
+  3.15227
+ ],
+ [
+  "chars.32.tool",
+  "axe",
+  null
+ ],
+ [
+  "chars.32.celebrateAt",
+  -1,
+  null
+ ],
+ [
+  "chars.32.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": "lumberjack:3",
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.32.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.32.growthLast",
+  [
+   "moodlet:proud_work",
+   "moodlet:quiet_peace",
+   "want:craft_masterwork",
+   "tier:restless"
+  ],
+  null
+ ],
+ [
+  "chars.32.lastPetAt",
+  10508,
+  null
+ ],
+ [
+  "chars.33.drive.version",
+  19,
+  2
+ ],
+ [
+  "chars.33.mood.version",
+  238,
+  2
+ ],
+ [
+  "chars.33.lastConsoleAt",
+  6194,
+  null
+ ],
+ [
+  "chars.33.recall",
+  {
+   "at": 10815,
+   "until": 10905,
+   "text": "Meydanda dostlarıyla Tarık ile düğünlerini kutladı",
+   "day": 6
+  },
+  null
+ ],
+ [
+  "chars.33.task",
+  {
+   "activity": "river",
+   "spot": {
+    "x": 61,
+    "y": 41,
+    "facing": "left"
+   },
+   "reserve": true,
+   "facing": "left",
+   "duration": 45,
+   "onBreak": false,
+   "phase": "perform",
+   "elapsed": 27.2,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.33.animTime",
+  2641.507604,
+  1.034617
+ ],
+ [
+  "chars.33.bubbleCooldown",
+  2.283296,
+  4.174954
+ ],
+ [
+  "chars.33.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": null,
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.33.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.33.growthLast",
+  [
+   null,
+   "moodlet:warm_chat",
+   "moodlet:nature_bliss",
+   "tier:restless"
+  ],
+  null
+ ],
+ [
+  "chars.33.lastPetAt",
+  9733,
+  null
+ ],
+ [
+  "chars.34.speech",
+  {
+   "text": "Bakıyorum keyfin yerinde...",
+   "at": -1,
+   "duration": 3,
+   "remaining": 1.866667
+  },
+  null
+ ],
+ [
+  "chars.34.drive.version",
+  22,
+  2
+ ],
+ [
+  "chars.34.mood.version",
+  216,
+  2
+ ],
+ [
+  "chars.34.flowStreak",
+  3,
+  0
+ ],
+ [
+  "chars.34.lastConsoleAt",
+  6949,
+  null
+ ],
+ [
+  "chars.34.recall",
+  {
+   "at": 10470,
+   "until": 10560,
+   "text": "Handa Büşra ile aynı masada ilk randevusuna çıktı",
+   "day": 3
+  },
+  null
+ ],
+ [
+  "chars.34.task",
+  {
+   "activity": "innMeal",
+   "buildingId": 41,
+   "spot": {
+    "x": 35,
+    "y": 37
+   },
+   "finalPoint": {
+    "x": 568,
+    "y": 590
+   },
+   "cost": 6.783087,
+   "duration": 14,
+   "phase": "perform",
+   "elapsed": 7.733333,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.34.animTime",
+  2641.335511,
+  0.807259
+ ],
+ [
+  "chars.34.bubbleCooldown",
+  -11.384312,
+  2.244359
+ ],
+ [
+  "chars.34.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": "miner:3",
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.34.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.34.growthLast",
+  [
+   "moodlet:proud_work",
+   "moodlet:side_by_side",
+   null,
+   "tier:fulfilled"
+  ],
+  null
+ ],
+ [
+  "chars.34.lastPetAt",
+  10497,
+  null
+ ],
+ [
+  "chars.35.speech",
+  {
+   "text": "Canım dostum!",
+   "at": -1,
+   "duration": 3,
+   "remaining": 2.3
+  },
+  null
+ ],
+ [
+  "chars.35.drive.version",
+  16,
+  2
+ ],
+ [
+  "chars.35.mood.version",
+  179,
+  2
+ ],
+ [
+  "chars.35.pose",
+  "walk",
+  "stand"
+ ],
+ [
+  "chars.35.task",
+  {
+   "activity": "fountain",
+   "buildingId": 1,
+   "spot": {
+    "x": 41,
+    "y": 39
+   },
+   "reserve": true,
+   "duration": 59,
+   "onBreak": false,
+   "phase": "travel",
+   "elapsed": 0,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.35.waypoints",
+  [
+   {
+    "x": 920,
+    "y": 668
+   },
+   {
+    "x": 904,
+    "y": 668
+   },
+   {
+    "x": 904,
+    "y": 652
+   },
+   {
+    "x": 904,
+    "y": 636
+   },
+   {
+    "x": 888,
+    "y": 620
+   },
+   {
+    "x": 872,
+    "y": 620
+   },
+   {
+    "x": 856,
+    "y": 620
+   },
+   {
+    "x": 840,
+    "y": 620
+   },
+   {
+    "x": 824,
+    "y": 620
+   },
+   {
+    "x": 808,
+    "y": 620
+   },
+   {
+    "x": 792,
+    "y": 636
+   },
+   {
+    "x": 776,
+    "y": 652
+   },
+   {
+    "x": 760,
+    "y": 652
+   },
+   {
+    "x": 744,
+    "y": 652
+   },
+   {
+    "x": 728,
+    "y": 652
+   },
+   {
+    "x": 712,
+    "y": 652
+   },
+   {
+    "x": 696,
+    "y": 652
+   },
+   {
+    "x": 680,
+    "y": 652
+   },
+   {
+    "x": 664,
+    "y": 636
+   }
+  ],
+  null
+ ],
+ [
+  "chars.35.waypointIndex",
+  18,
+  0
+ ],
+ [
+  "chars.35.animTime",
+  2640.5074,
+  1.691153
+ ],
+ [
+  "chars.35.bubbleCooldown",
+  -6.884295,
+  5.567903
+ ],
+ [
+  "chars.35.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": "baker:2",
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.35.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.35.growthLast",
+  [
+   null,
+   "moodlet:warm_chat",
+   null,
+   "tier:restless"
+  ],
+  null
+ ],
+ [
+  "chars.35.lastPetAt",
+  9788,
+  null
+ ],
+ [
+  "chars.62.drive.version",
+  16,
+  2
+ ],
+ [
+  "chars.62.mood.version",
+  172,
+  2
+ ],
+ [
+  "chars.62.flowStreak",
+  4,
+  0
+ ],
+ [
+  "chars.62.lastConsoleAt",
+  6215,
+  null
+ ],
+ [
+  "chars.62.recall",
+  {
+   "at": 10559,
+   "until": 10649,
+   "text": "Gökhan acılıyken yanında oldu, onu teselli etti",
+   "day": 5
+  },
+  null
+ ],
+ [
+  "chars.62.task",
+  {
+   "activity": "innMeal",
+   "buildingId": 41,
+   "spot": {
+    "x": 35,
+    "y": 37
+   },
+   "finalPoint": {
+    "x": 568,
+    "y": 590
+   },
+   "cost": 5.104508,
+   "duration": 16,
+   "phase": "perform",
+   "elapsed": 9.066667,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.62.animTime",
+  2610.780451,
+  0.843927
+ ],
+ [
+  "chars.62.bubbleCooldown",
+  -10.574081,
+  3.584228
+ ],
+ [
+  "chars.62.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": "farmer:3",
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.62.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.62.lastPetAt",
+  10801,
+  null
+ ],
+ [
+  "chars.62.growthLast",
+  [
+   "moodlet:proud_work",
+   null,
+   null,
+   "tier:restless"
+  ],
+  null
+ ],
+ [
+  "chars.63.drive.version",
+  13,
+  2
+ ],
+ [
+  "chars.63.mood.version",
+  188,
+  2
+ ],
+ [
+  "chars.63.recall",
+  {
+   "at": 10470,
+   "until": 10560,
+   "text": "Kasabaya göçmen olarak katıldı",
+   "day": 1
+  },
+  null
+ ],
+ [
+  "chars.63.task",
+  {
+   "activity": "cook",
+   "buildingId": 41,
+   "workBuildingId": 41,
+   "spot": {
+    "x": 35,
+    "y": 37
+   },
+   "reserve": true,
+   "faceTarget": {
+    "x": 568,
+    "y": 568
+   },
+   "finalPoint": {
+    "x": 568,
+    "y": 590
+   },
+   "facing": null,
+   "duration": 79,
+   "phase": "perform",
+   "elapsed": 1.066667,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.63.animTime",
+  2610.399517,
+  0.549049
+ ],
+ [
+  "chars.63.bubbleCooldown",
+  -14.434841,
+  4.218926
+ ],
+ [
+  "chars.63.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": "healer:2",
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.63.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.63.growthLast",
+  [
+   null,
+   "moodlet:sour_encounter",
+   null,
+   null
+  ],
+  null
+ ],
+ [
+  "chars.63.lastPetAt",
+  10752,
+  null
+ ],
+ [
+  "chars.65.speech",
+  {
+   "text": "İşte böyle olur.",
+   "at": -1,
+   "duration": 3.2,
+   "remaining": 0.3
+  },
+  null
+ ],
+ [
+  "chars.65.drive.version",
+  18,
+  2
+ ],
+ [
+  "chars.65.mood.version",
+  173,
+  2
+ ],
+ [
+  "chars.65.flowStreak",
+  1,
+  0
+ ],
+ [
+  "chars.65.recall",
+  {
+   "at": 10470,
+   "until": 10560,
+   "text": "Kalfa Çoban oldu",
+   "day": 3
+  },
+  null
+ ],
+ [
+  "chars.65.pose",
+  "tend",
+  "stand"
+ ],
+ [
+  "chars.65.task",
+  {
+   "activity": "herd",
+   "buildingId": 45,
+   "workBuildingId": 45,
+   "spot": {
+    "x": 47,
+    "y": 45
+   },
+   "reserve": true,
+   "faceTarget": {
+    "x": 760,
+    "y": 696
+   },
+   "finalPoint": {
+    "x": 760,
+    "y": 724
+   },
+   "facing": "up",
+   "duration": 66,
+   "phase": "perform",
+   "elapsed": 45.6,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.65.animTime",
+  2250.142332,
+  1.214627
+ ],
+ [
+  "chars.65.bubbleCooldown",
+  0.523686,
+  3.922106
+ ],
+ [
+  "chars.65.tool",
+  "crook",
+  null
+ ],
+ [
+  "chars.65.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": "shepherd:2",
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.65.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.65.growthLast",
+  [
+   "moodlet:proud_work",
+   null,
+   "skill",
+   "tier:restless"
+  ],
+  null
+ ],
+ [
+  "chars.65.lastPetAt",
+  9738,
+  null
+ ],
+ [
+  "chars.66.drive.version",
+  18,
+  2
+ ],
+ [
+  "chars.66.mood.version",
+  231,
+  2
+ ],
+ [
+  "chars.66.pose",
+  "walk",
+  "stand"
+ ],
+ [
+  "chars.66.task",
+  {
+   "activity": "fish",
+   "buildingId": 47,
+   "workBuildingId": 47,
+   "spot": {
+    "x": 56,
+    "y": 40
+   },
+   "reserve": true,
+   "faceTarget": {
+    "x": 928,
+    "y": 640
+   },
+   "finalPoint": {
+    "x": 939,
+    "y": 643
+   },
+   "facing": "right",
+   "duration": 75,
+   "phase": "travel",
+   "elapsed": 0,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.66.waypoints",
+  [
+   {
+    "x": 632,
+    "y": 668
+   },
+   {
+    "x": 648,
+    "y": 668
+   },
+   {
+    "x": 664,
+    "y": 668
+   },
+   {
+    "x": 680,
+    "y": 652
+   },
+   {
+    "x": 696,
+    "y": 652
+   },
+   {
+    "x": 712,
+    "y": 652
+   },
+   {
+    "x": 728,
+    "y": 652
+   },
+   {
+    "x": 744,
+    "y": 652
+   },
+   {
+    "x": 760,
+    "y": 652
+   },
+   {
+    "x": 776,
+    "y": 652
+   },
+   {
+    "x": 792,
+    "y": 652
+   },
+   {
+    "x": 808,
+    "y": 652
+   },
+   {
+    "x": 824,
+    "y": 636
+   },
+   {
+    "x": 840,
+    "y": 636
+   },
+   {
+    "x": 856,
+    "y": 620
+   },
+   {
+    "x": 872,
+    "y": 620
+   },
+   {
+    "x": 888,
+    "y": 620
+   },
+   {
+    "x": 904,
+    "y": 620
+   },
+   {
+    "x": 904,
+    "y": 636
+   },
+   {
+    "x": 904,
+    "y": 652
+   },
+   {
+    "x": 939,
+    "y": 643
+   }
+  ],
+  null
+ ],
+ [
+  "chars.66.waypointIndex",
+  15,
+  0
+ ],
+ [
+  "chars.66.animTime",
+  2251.615935,
+  0.938317
+ ],
+ [
+  "chars.66.bubbleCooldown",
+  -7.981559,
+  2.994154
+ ],
+ [
+  "chars.66.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": null,
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.66.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.66.lastPetAt",
+  10844,
+  null
+ ],
+ [
+  "chars.66.growthLast",
+  [
+   null,
+   "moodlet:warm_chat",
+   null,
+   "tier:restless"
+  ],
+  null
+ ],
+ [
+  "chars.68.drive.version",
+  13,
+  2
+ ],
+ [
+  "chars.68.mood.version",
+  144,
+  2
+ ],
+ [
+  "chars.68.recall",
+  {
+   "at": 6270,
+   "until": 6360,
+   "text": "Sude ile en iyi arkadaş oldu",
+   "day": 4
+  },
+  null
+ ],
+ [
+  "chars.68.pose",
+  "walk",
+  "stand"
+ ],
+ [
+  "chars.68.task",
+  {
+   "activity": "river",
+   "spot": {
+    "x": 57,
+    "y": 47,
+    "facing": "right"
+   },
+   "reserve": true,
+   "facing": "right",
+   "duration": 31,
+   "onBreak": false,
+   "phase": "travel",
+   "elapsed": 0,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.68.waypoints",
+  [
+   {
+    "x": 536,
+    "y": 620
+   },
+   {
+    "x": 552,
+    "y": 636
+   },
+   {
+    "x": 568,
+    "y": 636
+   },
+   {
+    "x": 584,
+    "y": 636
+   },
+   {
+    "x": 600,
+    "y": 652
+   },
+   {
+    "x": 616,
+    "y": 668
+   },
+   {
+    "x": 632,
+    "y": 668
+   },
+   {
+    "x": 648,
+    "y": 668
+   },
+   {
+    "x": 664,
+    "y": 668
+   },
+   {
+    "x": 680,
+    "y": 652
+   },
+   {
+    "x": 696,
+    "y": 652
+   },
+   {
+    "x": 712,
+    "y": 652
+   },
+   {
+    "x": 728,
+    "y": 652
+   },
+   {
+    "x": 744,
+    "y": 652
+   },
+   {
+    "x": 760,
+    "y": 652
+   },
+   {
+    "x": 776,
+    "y": 652
+   },
+   {
+    "x": 792,
+    "y": 652
+   },
+   {
+    "x": 808,
+    "y": 652
+   },
+   {
+    "x": 824,
+    "y": 636
+   },
+   {
+    "x": 840,
+    "y": 636
+   },
+   {
+    "x": 840,
+    "y": 652
+   },
+   {
+    "x": 856,
+    "y": 668
+   },
+   {
+    "x": 872,
+    "y": 684
+   },
+   {
+    "x": 888,
+    "y": 700
+   },
+   {
+    "x": 888,
+    "y": 716
+   },
+   {
+    "x": 888,
+    "y": 732
+   },
+   {
+    "x": 904,
+    "y": 748
+   },
+   {
+    "x": 920,
+    "y": 764
+   }
+  ],
+  null
+ ],
+ [
+  "chars.68.waypointIndex",
+  11,
+  0
+ ],
+ [
+  "chars.68.animTime",
+  1890.142762,
+  0.373385
+ ],
+ [
+  "chars.68.bubbleCooldown",
+  -4.212507,
+  5.597502
+ ],
+ [
+  "chars.68.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": null,
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.68.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.68.growthLast",
+  [
+   "moodlet:drudgery",
+   "moodlet:sour_encounter",
+   "moodlet:quiet_peace",
+   null
+  ],
+  null
+ ],
+ [
+  "chars.68.lastPetAt",
+  10606,
+  null
+ ],
+ [
+  "chars.69.drive.version",
+  13,
+  2
+ ],
+ [
+  "chars.69.mood.version",
+  157,
+  2
+ ],
+ [
+  "chars.69.recall",
+  {
+   "at": 10536,
+   "until": 10626,
+   "text": "Tuna ile dost oldu",
+   "day": 6
+  },
+  null
+ ],
+ [
+  "chars.69.task",
+  {
+   "activity": "bench",
+   "buildingId": 5,
+   "spot": {
+    "x": 41,
+    "y": 42
+   },
+   "allowBlockedGoal": true,
+   "finalPoint": {
+    "x": 664,
+    "y": 685
+   },
+   "reserve": true,
+   "facing": "down",
+   "duration": 58,
+   "onBreak": false,
+   "phase": "perform",
+   "elapsed": 8.533333,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.69.animTime",
+  1890.041374,
+  0.635332
+ ],
+ [
+  "chars.69.bubble",
+  {
+   "icon": "note",
+   "time": 1,
+   "duration": 2.2
+  },
+  null
+ ],
+ [
+  "chars.69.bubbleCooldown",
+  4.013139,
+  2.265516
+ ],
+ [
+  "chars.69.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": null,
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.69.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.69.growthLast",
+  [
+   null,
+   "moodlet:warm_chat",
+   "moodlet:nature_bliss",
+   null
+  ],
+  null
+ ],
+ [
+  "chars.69.lastPetAt",
+  9711,
+  null
+ ],
+ [
+  "chars.70.speech",
+  {
+   "text": "Seni görmek ne güzel Nermin!",
+   "at": -1,
+   "duration": 3,
+   "remaining": 2.3
+  },
+  null
+ ],
+ [
+  "chars.70.drive.version",
+  12,
+  2
+ ],
+ [
+  "chars.70.mood.version",
+  140,
+  2
+ ],
+ [
+  "chars.70.pose",
+  "walk",
+  "stand"
+ ],
+ [
+  "chars.70.task",
+  {
+   "activity": "river",
+   "spot": {
+    "x": 57,
+    "y": 41,
+    "facing": "right"
+   },
+   "reserve": true,
+   "facing": "right",
+   "duration": 37,
+   "onBreak": false,
+   "phase": "travel",
+   "elapsed": 0,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.70.waypoints",
+  [
+   {
+    "x": 680,
+    "y": 652
+   },
+   {
+    "x": 696,
+    "y": 652
+   },
+   {
+    "x": 712,
+    "y": 652
+   },
+   {
+    "x": 728,
+    "y": 652
+   },
+   {
+    "x": 744,
+    "y": 652
+   },
+   {
+    "x": 760,
+    "y": 652
+   },
+   {
+    "x": 776,
+    "y": 652
+   },
+   {
+    "x": 792,
+    "y": 652
+   },
+   {
+    "x": 808,
+    "y": 652
+   },
+   {
+    "x": 824,
+    "y": 636
+   },
+   {
+    "x": 840,
+    "y": 636
+   },
+   {
+    "x": 856,
+    "y": 620
+   },
+   {
+    "x": 872,
+    "y": 620
+   },
+   {
+    "x": 888,
+    "y": 620
+   },
+   {
+    "x": 904,
+    "y": 620
+   },
+   {
+    "x": 904,
+    "y": 636
+   },
+   {
+    "x": 904,
+    "y": 652
+   },
+   {
+    "x": 904,
+    "y": 668
+   },
+   {
+    "x": 920,
+    "y": 668
+   }
+  ],
+  null
+ ],
+ [
+  "chars.70.waypointIndex",
+  9,
+  0
+ ],
+ [
+  "chars.70.animTime",
+  1530.746507,
+  0.186906
+ ],
+ [
+  "chars.70.bubbleCooldown",
+  -0.354296,
+  3.24052
+ ],
+ [
+  "chars.70.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": null,
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.70.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.70.growthLast",
+  [
+   null,
+   "moodlet:warm_chat",
+   "moodlet:quiet_peace",
+   "tier:restless"
+  ],
+  null
+ ],
+ [
+  "chars.70.lastPetAt",
+  10488,
+  null
+ ],
+ [
+  "chars.71.drive.version",
+  9,
+  2
+ ],
+ [
+  "chars.71.mood.version",
+  108,
+  2
+ ],
+ [
+  "chars.71.recall",
+  {
+   "at": 6760,
+   "until": 6850,
+   "text": "Şenlikte Tuna ile birbirlerine aşık oldular",
+   "day": 4
+  },
+  null
+ ],
+ [
+  "chars.71.pose",
+  "walk",
+  "stand"
+ ],
+ [
+  "chars.71.task",
+  {
+   "activity": "quarry",
+   "buildingId": 46,
+   "workBuildingId": 46,
+   "spot": {
+    "x": 48,
+    "y": 49
+   },
+   "reserve": true,
+   "faceTarget": {
+    "x": 776,
+    "y": 760
+   },
+   "finalPoint": {
+    "x": 782,
+    "y": 767
+   },
+   "facing": "up",
+   "duration": 64,
+   "phase": "travel",
+   "elapsed": 0,
+   "leavingHome": false
+  },
+  null
+ ],
+ [
+  "chars.71.waypoints",
+  [
+   {
+    "x": 568,
+    "y": 604
+   },
+   {
+    "x": 568,
+    "y": 620
+   },
+   {
+    "x": 584,
+    "y": 636
+   },
+   {
+    "x": 600,
+    "y": 652
+   },
+   {
+    "x": 616,
+    "y": 668
+   },
+   {
+    "x": 632,
+    "y": 668
+   },
+   {
+    "x": 632,
+    "y": 684
+   },
+   {
+    "x": 632,
+    "y": 700
+   },
+   {
+    "x": 632,
+    "y": 716
+   },
+   {
+    "x": 632,
+    "y": 732
+   },
+   {
+    "x": 632,
+    "y": 748
+   },
+   {
+    "x": 632,
+    "y": 764
+   },
+   {
+    "x": 648,
+    "y": 780
+   },
+   {
+    "x": 664,
+    "y": 796
+   },
+   {
+    "x": 664,
+    "y": 812
+   },
+   {
+    "x": 680,
+    "y": 828
+   },
+   {
+    "x": 696,
+    "y": 828
+   },
+   {
+    "x": 712,
+    "y": 828
+   },
+   {
+    "x": 728,
+    "y": 828
+   },
+   {
+    "x": 728,
+    "y": 812
+   },
+   {
+    "x": 744,
+    "y": 796
+   },
+   {
+    "x": 760,
+    "y": 796
+   },
+   {
+    "x": 776,
+    "y": 796
+   },
+   {
+    "x": 782,
+    "y": 767
+   }
+  ],
+  null
+ ],
+ [
+  "chars.71.waypointIndex",
+  2,
+  0
+ ],
+ [
+  "chars.71.animTime",
+  1530.114728,
+  1.083914
+ ],
+ [
+  "chars.71.bubbleCooldown",
+  -44.571738,
+  5.340243
+ ],
+ [
+  "chars.71.lookCache",
+  {
+   "child": false,
+   "coat": false,
+   "bag": true,
+   "outfit": null,
+   "stage": null
+  },
+  null
+ ],
+ [
+  "chars.71.inDark",
+  false,
+  null
+ ],
+ [
+  "chars.71.lastPetAt",
+  10702,
+  null
+ ],
+ [
+  "chars.71.growthLast",
+  [
+   "moodlet:proud_work",
+   "moodlet:warm_chat",
+   null,
+   "tier:restless"
+  ],
+  null
+ ],
+ [
+  "anims.49.facing",
+  "left",
+  "right"
+ ],
+ [
+  "anims.49.timer",
+  1.680298,
+  0
+ ],
+ [
+  "anims.49.anim",
+  2642.424743,
+  1.039811
+ ],
+ [
+  "anims.50.facing",
+  "left",
+  "right"
+ ],
+ [
+  "anims.50.pose",
+  "eat",
+  "sit"
+ ],
+ [
+  "anims.50.timer",
+  0.09401,
+  0
+ ],
+ [
+  "anims.50.anim",
+  2642.218672,
+  0.452132
+ ],
+ [
+  "anims.51.facing",
+  "left",
+  "right"
+ ],
+ [
+  "anims.51.pose",
+  "eat",
+  "sit"
+ ],
+ [
+  "anims.51.timer",
+  0.933201,
+  0
+ ],
+ [
+  "anims.51.anim",
+  2640.461811,
+  1.684895
+ ],
+ [
+  "anims.52.pose",
+  "walk",
+  "sit"
+ ],
+ [
+  "anims.52.mode",
+  "wander",
+  "idle"
+ ],
+ [
+  "anims.52.timer",
+  -0.063693,
+  0
+ ],
+ [
+  "anims.52.target",
+  {
+   "x": 347.793463,
+   "y": 1018.632911
+  },
+  null
+ ],
+ [
+  "anims.52.anim",
+  2640.475177,
+  2.849074
+ ],
+ [
+  "anims.53.pose",
+  "walk",
+  "sit"
+ ],
+ [
+  "anims.53.mode",
+  "wander",
+  "idle"
+ ],
+ [
+  "anims.53.timer",
+  -0.031521,
+  0
+ ],
+ [
+  "anims.53.target",
+  {
+   "x": 1223.642053,
+   "y": 378.618847
+  },
+  null
+ ],
+ [
+  "anims.53.anim",
+  2641.484256,
+  2.041483
+ ],
+ [
+  "anims.54.pose",
+  "walk",
+  "sit"
+ ],
+ [
+  "anims.54.mode",
+  "wander",
+  "idle"
+ ],
+ [
+  "anims.54.timer",
+  -0.050981,
+  0
+ ],
+ [
+  "anims.54.target",
+  {
+   "x": 1146.577622,
+   "y": 489.703503
+  },
+  null
+ ],
+ [
+  "anims.54.anim",
+  2642.282906,
+  1.387438
+ ],
+ [
+  "anims.55.pose",
+  "walk",
+  "sit"
+ ],
+ [
+  "anims.55.mode",
+  "wander",
+  "idle"
+ ],
+ [
+  "anims.55.timer",
+  -0.047377,
+  0
+ ],
+ [
+  "anims.55.target",
+  {
+   "x": 651.780557,
+   "y": 971.139932
+  },
+  null
+ ],
+ [
+  "anims.55.anim",
+  2642.123858,
+  0.544799
+ ],
+ [
+  "anims.56.facing",
+  "left",
+  "right"
+ ],
+ [
+  "anims.56.pose",
+  "walk",
+  "sit"
+ ],
+ [
+  "anims.56.mode",
+  "wander",
+  "idle"
+ ],
+ [
+  "anims.56.timer",
+  -0.059615,
+  0
+ ],
+ [
+  "anims.56.target",
+  {
+   "x": 245.141632,
+   "y": 252.108499
+  },
+  null
+ ],
+ [
+  "anims.56.anim",
+  2640.160522,
+  0.018088
+ ],
+ [
+  "anims.57.pose",
+  "walk",
+  "sit"
+ ],
+ [
+  "anims.57.mode",
+  "wander",
+  "idle"
+ ],
+ [
+  "anims.57.timer",
+  -0.024524,
+  0
+ ],
+ [
+  "anims.57.target",
+  {
+   "x": 134.04385,
+   "y": 891.723611
+  },
+  null
+ ],
+ [
+  "anims.57.anim",
+  2640.329996,
+  2.595515
+ ],
+ [
+  "anims.58.pose",
+  "eat",
+  "sit"
+ ],
+ [
+  "anims.58.timer",
+  6.627114,
+  0
+ ],
+ [
+  "anims.58.anim",
+  2641.995571,
+  1.577604
+ ],
+ [
+  "anims.59.timer",
+  0.55833,
+  0
+ ],
+ [
+  "anims.59.anim",
+  2642.46439,
+  1.905948
+ ],
+ [
+  "anims.60.pose",
+  "walk",
+  "sit"
+ ],
+ [
+  "anims.60.mode",
+  "wander",
+  "idle"
+ ],
+ [
+  "anims.60.timer",
+  -0.0436,
+  0
+ ],
+ [
+  "anims.60.target",
+  {
+   "x": 955.435859,
+   "y": 906.976916
+  },
+  null
+ ],
+ [
+  "anims.60.anim",
+  2641.32545,
+  0.846352
+ ],
+ [
+  "anims.61.pose",
+  "eat",
+  "sit"
+ ],
+ [
+  "anims.61.timer",
+  0.511633,
+  0
+ ],
+ [
+  "anims.61.anim",
+  2642.709784,
+  0.075344
+ ],
+ [
+  "anims.64.pose",
+  "walk",
+  "sit"
+ ],
+ [
+  "anims.64.mode",
+  "wander",
+  "idle"
+ ],
+ [
+  "anims.64.timer",
+  -0.022923,
+  0
+ ],
+ [
+  "anims.64.waypoints",
+  [
+   {
+    "x": 649.995763,
+    "y": 732
+   },
+   {
+    "x": 648.100007,
+    "y": 716
+   },
+   {
+    "x": 645.94415,
+    "y": 700
+   },
+   {
+    "x": 649.755042,
+    "y": 684
+   },
+   {
+    "x": 648.651663,
+    "y": 668
+   },
+   {
+    "x": 662.955497,
+    "y": 668
+   },
+   {
+    "x": 664.053039,
+    "y": 652
+   },
+   {
+    "x": 661.507974,
+    "y": 636
+   },
+   {
+    "x": 663.14586,
+    "y": 620
+   },
+   {
+    "x": 648.754144,
+    "y": 620
+   },
+   {
+    "x": 629.028892,
+    "y": 604
+   },
+   {
+    "x": 630.62075,
+    "y": 588
+   },
+   {
+    "x": 631.798247,
+    "y": 572
+   },
+   {
+    "x": 632.923638,
+    "y": 556
+   }
+  ],
+  null
+ ],
+ [
+  "anims.64.waypointIndex",
+  8,
+  0
+ ],
+ [
+  "anims.64.anim",
+  2596.496768,
+  2.47778
+ ],
+ [
+  "anims.64.heart",
+  0.733333,
+  0
+ ],
+ [
+  "anims.64.heldBy",
+  null,
+  null
+ ],
+ [
+  "anims.64.heldUntil",
+  null,
+  null
+ ],
+ [
+  "anims.67.timer",
+  0.609819,
+  0
+ ],
+ [
+  "anims.67.anim",
+  2237.416768,
+  2.848038
+ ],
+ [
+  "anims.67.followId",
+  62,
+  null
+ ],
+ [
+  "anims.67.heldBy",
+  null,
+  null
+ ],
+ [
+  "anims.67.heldUntil",
+  null,
+  null
+ ]
+]

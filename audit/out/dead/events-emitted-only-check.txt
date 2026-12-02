@@ -1,0 +1,85 @@
+adventure:opened	nonEmitSrc=src/systems/ExpeditionSystem.js:15	tools=0
+apothecary:brewed	nonEmitSrc=-	tools=0
+apprentice:doorChanged	nonEmitSrc=-	tools=0
+apprentice:released	nonEmitSrc=src/systems/ApprenticeshipSystem.js:21	tools=1
+cellar:aged	nonEmitSrc=-	tools=0
+cellar:casked	nonEmitSrc=-	tools=0
+cellar:shareChanged	nonEmitSrc=-	tools=0
+chemistry:craftBond	nonEmitSrc=src/systems/ChemistrySystem.js:23	tools=0
+chemistry:spark	nonEmitSrc=src/systems/ChemistrySystem.js:22	tools=1
+chemistry:tag	nonEmitSrc=src/systems/ChemistrySystem.js:22	tools=1
+chemistry:treat	nonEmitSrc=src/systems/ChemistrySystem.js:23	tools=0
+citizen:healed	nonEmitSrc=-	tools=0
+club:session	nonEmitSrc=src/systems/ClubSystem.js:13	tools=2
+club:skipped	nonEmitSrc=src/systems/ClubSystem.js:13	tools=1
+concert:ended	nonEmitSrc=src/systems/TownDecorSystem.js:4	tools=0
+concert:started	nonEmitSrc=src/systems/TownDecorSystem.js:4	tools=0
+court:banEnded	nonEmitSrc=-	tools=0
+court:caseOpened	nonEmitSrc=-	tools=0
+court:exileArrived	nonEmitSrc=src/data/activities.js:835 src/systems/CourtSystem.js:64	tools=0
+court:revealed	nonEmitSrc=src/data/storyCards.js:52 src/systems/CourtSystem.js:16 src/systems/StoryCards.js:182 src/systems/StoryDirector.js:21	tools=1
+court:served	nonEmitSrc=src/data/activities.js:814 src/data/activities.js:825 src/systems/CourtSystem.js:12 src/systems/CourtSystem.js:63	tools=1
+court:serviceDone	nonEmitSrc=-	tools=0
+court:stale	nonEmitSrc=src/data/storyCards.js:53 src/systems/CourtSystem.js:152 src/systems/StoryCards.js:186 src/systems/StoryDirector.js:21	tools=2
+court:verdict	nonEmitSrc=src/data/storyCards.js:50 src/systems/StoryCards.js:171 src/systems/StoryDirector.js:21	tools=1
+crime:caught	nonEmitSrc=src/data/storyCards.js:4 src/data/storyCards.js:48 src/systems/CrimeSystem.js:18 src/systems/StoryCards.js:158 src/systems/StoryCards.js:163 src/systems/StoryDirector.js:20	tools=2
+crime:closed	nonEmitSrc=-	tools=0
+crime:committed	nonEmitSrc=src/data/activities.js:802 src/data/activities.js:811 src/systems/CrimeSystem.js:11 src/systems/CrimeSystem.js:55 src/systems/CrimeSystem.js:151	tools=1
+crime:dropped	nonEmitSrc=-	tools=1
+crime:noOption	nonEmitSrc=-	tools=1
+crime:planned	nonEmitSrc=-	tools=1
+crime:recorded	nonEmitSrc=src/systems/CourtSystem.js:60	tools=2
+crime:unsolved	nonEmitSrc=src/data/storyCards.js:4 src/data/storyCards.js:49 src/systems/CrimeSystem.js:18 src/systems/StoryCards.js:159 src/systems/StoryDirector.js:20	tools=1
+crisis:bucket	nonEmitSrc=-	tools=1
+crisis:difficultyChanged	nonEmitSrc=-	tools=0
+crisis:repaired	nonEmitSrc=-	tools=1
+crop:changed	nonEmitSrc=src/systems/GranarySystem.js:5	tools=1
+equipment:crafted	nonEmitSrc=src/systems/CraftingSystem.js:4	tools=1
+exotic:relicAssembled	nonEmitSrc=-	tools=0
+feast:cancelled	nonEmitSrc=src/systems/FeastSystem.js:16	tools=1
+field:cropChanged	nonEmitSrc=-	tools=1
+gossip:created	nonEmitSrc=-	tools=0
+gossip:shared	nonEmitSrc=src/systems/SocialSystem.js:16	tools=1
+granary:spoiled	nonEmitSrc=-	tools=1
+grandmaster:saved	nonEmitSrc=-	tools=1
+guide:changed	nonEmitSrc=-	tools=0
+harbor:boatArriving	nonEmitSrc=-	tools=1
+heirloom:feast	nonEmitSrc=-	tools=1
+inscription:decodeStarted	nonEmitSrc=src/systems/ExpeditionSystem.js:17	tools=0
+landscape:memory	nonEmitSrc=-	tools=0
+loyalty:changed	nonEmitSrc=src/data/storyCards.js:36 src/systems/LoyaltySystem.js:5 src/systems/LoyaltySystem.js:12 src/systems/StoryCards.js:247 src/systems/StoryDirector.js:18	tools=3
+loyalty:delta	nonEmitSrc=src/systems/DiscontentSystem.js:4 src/systems/DiscontentSystem.js:53 src/systems/LoyaltySystem.js:13	tools=2
+pantry:low	nonEmitSrc=src/data/storyCards.js:4 src/data/storyCards.js:44 src/systems/DiscontentSystem.js:16 src/systems/StoryCards.js:136 src/systems/StoryDirector.js:19	tools=3
+petition:accepted	nonEmitSrc=-	tools=0
+rally:ended	nonEmitSrc=src/systems/RallySystem.js:4	tools=0
+recipe:changed	nonEmitSrc=src/systems/RecipeSystem.js:2	tools=1
+renown:drift	nonEmitSrc=-	tools=0
+renown:grant	nonEmitSrc=src/data/storyCards.js:4 src/data/storyCards.js:55 src/systems/StoryCards.js:197 src/systems/StoryDirector.js:22	tools=3
+renown:skilledImmigrant	nonEmitSrc=-	tools=1
+renown:tier	nonEmitSrc=src/data/storyCards.js:4 src/data/storyCards.js:54 src/systems/RenownSystem.js:8 src/systems/StoryCards.js:190 src/systems/StoryDirector.js:22	tools=2
+riot:looted	nonEmitSrc=src/systems/LoyaltySystem.js:60 src/systems/TrustSystem.js:12	tools=3
+rite:condolence	nonEmitSrc=-	tools=1
+rite:scheduled	nonEmitSrc=-	tools=0
+satisfaction:tierChanged	nonEmitSrc=src/systems/WantSystem.js:19	tools=1
+site:cleared	nonEmitSrc=-	tools=0
+social:greeted	nonEmitSrc=-	tools=0
+social:partyEnded	nonEmitSrc=-	tools=1
+special:celebrated	nonEmitSrc=-	tools=1
+special:forgotten	nonEmitSrc=src/data/storyCards.js:29 src/systems/StoryCards.js:114 src/systems/StoryDirector.js:16	tools=2
+special:gifted	nonEmitSrc=-	tools=1
+stats:recorded	nonEmitSrc=-	tools=0
+statue:honored	nonEmitSrc=src/systems/TownDecorSystem.js:4	tools=0
+story:filterChanged	nonEmitSrc=-	tools=0
+story:legendChanged	nonEmitSrc=-	tools=0
+time:pauseChanged	nonEmitSrc=src/systems/TimeSystem.js:9	tools=0
+time:speedChanged	nonEmitSrc=src/systems/TimeSystem.js:9	tools=0
+trade:imported	nonEmitSrc=-	tools=1
+trade:shipLeft	nonEmitSrc=-	tools=1
+trait:evolved	nonEmitSrc=src/data/storyCards.js:27 src/systems/EvolutionSystem.js:14 src/systems/StoryCards.js:101 src/systems/StoryDirector.js:16 src/systems/StoryDirector.js:128	tools=3
+trust:changed	nonEmitSrc=src/systems/TrustSystem.js:6	tools=0
+ui:condolence	nonEmitSrc=src/systems/DiscontentSystem.js:7 src/systems/DiscontentSystem.js:26 src/systems/RiteSystem.js:11 src/systems/RiteSystem.js:68	tools=2
+ui:courtVerdict	nonEmitSrc=src/systems/CourtSystem.js:8 src/systems/CourtSystem.js:62 src/systems/DiscontentSystem.js:8 src/systems/DiscontentSystem.js:26 src/ui/components/CaseModal.js:5	tools=2
+ui:giftSpecialDay	nonEmitSrc=src/systems/DiscontentSystem.js:8 src/systems/DiscontentSystem.js:26 src/systems/RiteSystem.js:15 src/systems/RiteSystem.js:69	tools=3
+want:rolled	nonEmitSrc=src/systems/WantSystem.js:18	tools=0
+worker:unpinned	nonEmitSrc=-	tools=0
+world:paved	nonEmitSrc=-	tools=0

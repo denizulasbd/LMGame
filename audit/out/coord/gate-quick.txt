@@ -1,0 +1,44 @@
+TAMAM cycles: 1/1 · 0 sn
+TAMAM tests/29.10-integration.mjs: 14/14 · 6 sn
+TAMAM tests/29.5-bonds.mjs: 20/20 · 4 sn
+TAMAM tests/29.6-loyalty.mjs: 18/18 · 3 sn
+TAMAM tests/29.7-rites.mjs: 18/18 · 7 sn
+TAMAM tests/29.8-expression.mjs: 14/14 · 3 sn
+TAMAM tests/29.9-card.mjs: 14/14 · 5 sn
+TAMAM tests/30.1-first-hour.mjs: 22/22 · 103 sn
+TAMAM tests/30.2-stories.mjs: 28/28 · 35 sn
+TAMAM tests/30.3-weight.mjs: 28/28 · 18 sn
+TAMAM tests/30.4a-generations.mjs: 23/23 · 16 sn
+TAMAM tests/30.4b-midgame.mjs: 28/28 · 8 sn
+TAMAM tests/30.6-flow.mjs: 30/30 · 19 sn
+TAMAM tests/31-decor.mjs: 27/27 · 7 sn
+TAMAM tests/32.1-crime.mjs: 28/28 · 4 sn
+TAMAM tests/32.2-court.mjs: 34/34 · 4 sn
+TAMAM tests/32.3-renown.mjs: 38/38 · 7 sn
+TAMAM tests/32.4-university.mjs: 40/40 · 18 sn
+TAMAM tests/32.5-clubs.mjs: 53/53 · 44 sn
+TAMAM tests/32.6a-fixes.mjs: 20/20 · 13 sn
+TAMAM tests/32.6b-integration.mjs: 62/62 · 108 sn
+TAMAM tests/32.6b-late.mjs: 24/24 · 4 sn
+TAMAM tests/32.7-save-safety.mjs: 21/21 · 34 sn
+TAMAM tests/33.0-fixes.mjs: 5/5 · 4 sn
+TAMAM tests/33.1-cast.mjs: 43/43 · 42 sn
+TAMAM tests/34.1-map.mjs: 40/40 · 7 sn
+TAMAM tests/34.2-parcels.mjs: 56/56 · 10 sn
+TAMAM tests/34.3-clearing.mjs: 46/46 · 9 sn
+TAMAM tests/34.3b-negative.mjs: 5/5 · 7 sn
+TAMAM tests/34.4-move.mjs: 62/62 · 9 sn
+TAMAM tests/34.4-safety.mjs: 22/22 · 5 sn
+TAMAM tests/35.0-goods.mjs: 26/26 · 7 sn
+TAMAM tests/35.1-diet.mjs: 24/24 · 12 sn
+TAMAM tests/35.2-herds.mjs: 41/41 · 18 sn
+TAMAM tests/35.3-dairy.mjs: 26/26 · 14 sn
+TAMAM tests/35.4-field.mjs: 18/18 · 11 sn
+TAMAM tests/35.5-orchard.mjs: 18/18 · 9 sn
+TAMAM tests/35.6-winery.mjs: 13/13 · 7 sn
+TAMAM tests/35.7-butcher.mjs: 19/19 · 10 sn
+TAMAM compat --sample: 654/654 · 102 sn
+
+real	3m47.257s
+user	1m10.228s
+sys	0m30.549s

@@ -1,0 +1,100 @@
+{
+ "timeline": [
+  "G1 06h milestone:completed firstHome",
+  "G1 19h festival:started ",
+  "G2 08h milestone:completed growingFamily",
+  "G2 09h milestone:completed warmTable",
+  "G4 10h dilemma:resolved bards",
+  "G4 15h festival:started ",
+  "G5 06h milestone:completed crown",
+  "G5 22h özet pop=16 tier=1 bld=63 welfare=90 gold=20000",
+  "G6 10h dilemma:resolved refugees",
+  "G6 16h milestone:completed artisans",
+  "G7 19h festival:started ",
+  "G8 15h festival:started ",
+  "G9 10h dilemma:resolved bumperHarvest",
+  "G10 06h özet pop=23 tier=1 bld=63 welfare=96 gold=20000",
+  "G10 10h crisis:raidWarning ",
+  "G11 10h crisis:raidResolved ",
+  "G11 19h festival:started ",
+  "G12 06h özet pop=25 tier=1 bld=63 welfare=93 gold=20000"
+ ],
+ "interesting": {
+  "milestone:completed": 5,
+  "guide:changed": 7,
+  "festival:started": 5,
+  "festival:ended": 5,
+  "weather:changed": 18,
+  "story:shown": 2,
+  "seasonFestival:announced": 2,
+  "dilemma:opened": 3,
+  "dilemma:resolved": 3,
+  "seasonFestival:ended": 2,
+  "town:legendary": 1,
+  "merchant:arrived": 2,
+  "merchant:left": 2,
+  "weather:lightning": 7,
+  "crisis:raidWarning": 1,
+  "immigration:capped": 1,
+  "crisis:raidResolved": 1
+ },
+ "tier": 1,
+ "reached": {
+  "1": {
+   "day": 1,
+   "hour": 6,
+   "minute": 0
+  }
+ },
+ "milestones": [
+  "firstHome",
+  "growingFamily",
+  "warmTable",
+  "crown",
+  "artisans"
+ ],
+ "research": [],
+ "doctrine": {
+  "chosen": null,
+  "day": null
+ },
+ "placed": {
+  "cabin": 17,
+  "lumberHut": 1,
+  "garden": 3,
+  "quarry": 1,
+  "ironMine": 1,
+  "fishingPier": 1,
+  "inn": 1,
+  "workshop": 1,
+  "sheepFarm": 1,
+  "healerHut": 1,
+  "storage": 1,
+  "lantern": 6,
+  "monument": 1,
+  "market": 1
+ },
+ "failedTypesUnplaced": {
+  "market": 1,
+  "mill": 6,
+  "academy": 6,
+  "well": 6,
+  "guardTower": 6,
+  "townHall": 6,
+  "harbor": 6,
+  "field": 6,
+  "goatPen": 6,
+  "cowBarn": 6,
+  "dairy": 6,
+  "silo": 6,
+  "loom": 6,
+  "brewery": 6,
+  "tradingPost": 6,
+  "wonder": 6,
+  "courthouse": 6,
+  "university": 5,
+  "bandstand": 5
+ },
+ "pop": 25,
+ "day": 12
+}

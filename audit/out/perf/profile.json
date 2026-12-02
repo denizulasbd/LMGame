@@ -1,0 +1,179 @@
+{
+ "results": [
+  {
+   "target": 20,
+   "residents": 20,
+   "buildings": 50,
+   "msPerGameHourTotal": 288.7,
+   "systemsMsPerHour": 261.4,
+   "perStepMs": 1.283,
+   "top": [
+    [
+     "BehaviorSystem",
+     145.87
+    ],
+    [
+     "AnimalSystem",
+     34.13
+    ],
+    [
+     "NeedsSystem",
+     10.6
+    ],
+    [
+     "StructureSystem",
+     10.2
+    ],
+    [
+     "ConflictSystem",
+     9.4
+    ],
+    [
+     "RelationshipSystem",
+     7.37
+    ],
+    [
+     "TownLevelSystem",
+     5.73
+    ],
+    [
+     "MilestoneSystem",
+     5.33
+    ],
+    [
+     "DilemmaSystem",
+     3.9
+    ],
+    [
+     "ChemistrySystem",
+     3.63
+    ]
+   ],
+   "renderMs": 14.32,
+   "sceneRenderMs": 10.97,
+   "uiRenderMs": 0.58,
+   "loopErr": {
+    "total": 0,
+    "distinct": 0,
+    "last": null
+   }
+  },
+  {
+   "target": 60,
+   "residents": 60,
+   "buildings": 86,
+   "msPerGameHourTotal": 566.3,
+   "systemsMsPerHour": 498.2,
+   "perStepMs": 2.517,
+   "top": [
+    [
+     "BehaviorSystem",
+     166
+    ],
+    [
+     "AnimalSystem",
+     57.27
+    ],
+    [
+     "NeedsSystem",
+     40.73
+    ],
+    [
+     "CraftingSystem",
+     32.77
+    ],
+    [
+     "StructureSystem",
+     25.9
+    ],
+    [
+     "RelationshipSystem",
+     25.03
+    ],
+    [
+     "ConflictSystem",
+     23.8
+    ],
+    [
+     "SocialSystem",
+     23.33
+    ],
+    [
+     "ChemistrySystem",
+     20.8
+    ],
+    [
+     "LandscapeSystem",
+     19.97
+    ]
+   ],
+   "renderMs": 25.26,
+   "sceneRenderMs": 20.85,
+   "uiRenderMs": 0.06,
+   "loopErr": {
+    "total": 0,
+    "distinct": 0,
+    "last": null
+   }
+  },
+  {
+   "target": 120,
+   "residents": 120,
+   "buildings": 132,
+   "msPerGameHourTotal": 834.3,
+   "systemsMsPerHour": 800.8,
+   "perStepMs": 3.708,
+   "top": [
+    [
+     "BehaviorSystem",
+     554.37
+    ],
+    [
+     "CraftingSystem",
+     58.47
+    ],
+    [
+     "NeedsSystem",
+     31.53
+    ],
+    [
+     "AnimalSystem",
+     30.83
+    ],
+    [
+     "ConflictSystem",
+     22.53
+    ],
+    [
+     "TownLevelSystem",
+     17.43
+    ],
+    [
+     "StructureSystem",
+     14.4
+    ],
+    [
+     "SocialSystem",
+     11.63
+    ],
+    [
+     "RelationshipSystem",
+     11.13
+    ],
+    [
+     "LandscapeSystem",
+     8.9
+    ]
+   ],
+   "renderMs": 13.52,
+   "sceneRenderMs": 11.39,
+   "uiRenderMs": 0.26,
+   "loopErr": {
+    "total": 0,
+    "distinct": 0,
+    "last": null
+   }
+  }
+ ],
+ "errors": []
+}

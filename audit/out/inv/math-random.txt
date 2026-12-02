@@ -1,0 +1,35 @@
+src/ui/components/TitleMenu.js:111:    this.nameInput.value = choices[Math.floor(Math.random() * choices.length)];
+src/rendering/SeasonalEffects.js:42:      const x = Math.floor((view.left + Math.random() * (view.right - view.left)) / TILE);
+src/rendering/SeasonalEffects.js:43:      const y = Math.floor((view.top + Math.random() * (view.bottom - view.top + 2 * TILE)) / TILE);
+src/rendering/SeasonalEffects.js:46:        x: x * TILE + 3 + Math.random() * 10,
+src/rendering/SeasonalEffects.js:47:        y: y * TILE - 18 + Math.random() * 8,
+src/rendering/SeasonalEffects.js:48:        groundY: y * TILE + 14 + Math.random() * 10,
+src/rendering/SeasonalEffects.js:49:        speed: 0.7 + Math.random() * 0.6,
+src/rendering/SeasonalEffects.js:50:        phase: Math.random() * 6,
+src/rendering/SeasonalEffects.js:51:        color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)],
+src/rendering/WeatherEffects.js:67:        this.lightningTimer = LIGHTNING_GAP[0] + Math.random() * (LIGHTNING_GAP[1] - LIGHTNING_GAP[0]);
+src/rendering/WeatherEffects.js:99:      x: Math.random() * (renderer.width + renderer.height * DROP_SLANT),
+src/rendering/WeatherEffects.js:100:      y: anywhere ? Math.random() * renderer.height : -8 * (1 + Math.random() * 6),
+src/rendering/WeatherEffects.js:101:      speed: 0.85 + Math.random() * 0.4,
+src/rendering/WeatherEffects.js:118:      tileX = x0 + Math.floor(Math.random() * (x1 - x0 + 1));
+src/rendering/WeatherEffects.js:119:      tileY = y0 + Math.floor(Math.random() * (y1 - y0 + 1));
+src/rendering/WeatherEffects.js:124:      x: tileX * T + 2 + Math.random() * (T - 4),
+src/rendering/WeatherEffects.js:125:      y: tileY * T + 2 + Math.random() * (T - 4),
+src/systems/HeatingSystem.js:156:      } else if (isShivering(c, state) && !c.bubble && Math.random() < COLD_BUBBLE_CHANCE * minutes * (1 - coldProtection(c))) {
+src/systems/AudioSystem.js:175:        this.birdTimer = 4 + Math.random() * 9;
+src/systems/AudioSystem.js:184:        this.sheepTimer = 5 + Math.random() * 9;
+src/systems/AudioSystem.js:191:        this.cricketTimer = 0.6 + Math.random() * 1.4;
+src/systems/AudioSystem.js:363:    const base = 2600 + Math.random() * 900;
+src/systems/AudioSystem.js:364:    const chirps = 2 + Math.floor(Math.random() * 3);
+src/systems/AudioSystem.js:373:    const base = 330 + Math.random() * 90;
+src/systems/AudioSystem.js:376:    if (Math.random() < 0.35) {
+src/systems/AudioSystem.js:419:    const delay = 0.5 + Math.random() * 1.2;
+src/systems/AudioSystem.js:431:    const freq = 4200 + Math.random() * 400;
+src/systems/EventSystem.js:295:      merchant.showBubble(['sparkle', 'chat', 'laugh'][Math.floor(Math.random() * 3)], MERCHANT_BUBBLE_SECONDS);
+src/systems/EventSystem.js:296:      this.bubbleCooldown = 6 + Math.random() * 6;
+src/entities/Character.js:291:    this.animTime = Math.random() * 2; // herkes aynı anda nefes almasın
+src/entities/Character.js:293:    this.bubbleCooldown = 2 + Math.random() * 4;
+src/entities/Animal.js:27:    this.anim = Math.random() * 3;
+src/core/SoundEngine.js:167:    source.start(t0, Math.random() * Math.max(0, NOISE_SECONDS - duration - 0.05));
+src/core/SoundEngine.js:236:      const white = Math.random() * 2 - 1;
+src/utils/lifeSeed.js:6:export const randomSeed = () => Math.floor(Math.random() * 1_000_000_000);
