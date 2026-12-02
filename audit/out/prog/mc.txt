@@ -1,0 +1,2 @@
+MC {"wellPlaced":true,"fireBuildings":"workshop,ironMine,garden,sheepFarm,lumberHut","millChance_wellFar":0.054,"noWell":349,"millChance_wellNear":0.010799999999999997,"wellNearDetected":true,"withWell":183,"chanceSumFar_vs_near":null,"peaceful":0,"hard":302,"stormAvgDamaged_noResearch":1.9266666666666667,"stormAvgDamaged_architecture":0.64}
+errors none

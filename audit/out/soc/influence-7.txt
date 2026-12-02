@@ -8,3 +8,24 @@ satis_0         xp=3311.2 res=401 gold=26 coins=138 fun=88 en=94 trust=100 quarr
 satis_100       xp=3226.7 res=401 gold=26 coins=135 fun=92 en=99 trust=100 quarrel=1 recon=0 left=0 ev=45 err=0
 chem_neg        xp=3262.1 res=399 gold=25 coins=138 fun=88 en=91 trust=100 quarrel=3 recon=0 left=0 ev=39 err=2
 chem_pos        xp=3249.3 res=401 gold=26 coins=135 fun=89 en=97 trust=95 quarrel=0 recon=0 left=0 ev=37 err=2
+trust_0         xp=1251.7 res=216 gold=0 coins=71 fun=88 en=92 trust=5 quarrel=0 recon=0 left=3 ev=52 err=0
+trust_100       xp=3311.2 res=401 gold=26 coins=138 fun=89 en=94 trust=100 quarrel=1 recon=0 left=0 ev=41 err=0
+wants_off       xp=3234.9 res=399 gold=25 coins=140 fun=89 en=97 trust=100 quarrel=2 recon=0 left=0 ev=43 err=0
+memories_wipe   xp=3311.2 res=401 gold=26 coins=138 fun=89 en=94 trust=100 quarrel=1 recon=0 left=0 ev=41 err=0
+relations_wipe  xp=3261.9 res=401 gold=26 coins=140 fun=88 en=94 trust=100 quarrel=1 recon=0 left=0 ev=41 err=0
+
+-- fark (senaryo - kontrol) --
+ctl2            dXP=0.0 (0.0%) dRes=0 dQuarrel=0 dFun=0 dTrust=0 dLeft=0 acts=[]
+mood_good       dXP=846.0 (25.5%) dRes=0 dQuarrel=0 dFun=8 dTrust=0 dLeft=0 acts=[["chop",8],["haul",6],["mine",-6],["bench",-6]]
+mood_bad        dXP=-2608.5 (-78.8%) dRes=-314 dQuarrel=2 dFun=-3 dTrust=0 dLeft=0 acts=[["fountain",104],["haul",-50],["mine",-50],["bench",40]]
+loyalty_min     dXP=-727.7 (-22.0%) dRes=-47 dQuarrel=0 dFun=-2 dTrust=-51 dLeft=0 acts=[["strike",36],["campfire",-25],["haul",-23],["fountain",14]]
+loyalty_max     dXP=-226.7 (-6.8%) dRes=0 dQuarrel=-1 dFun=-2 dTrust=0 dLeft=0 acts=[["fountain",-8],["eat",-7],["sleep",5],["bench",5]]
+satis_0         dXP=0.0 (0.0%) dRes=0 dQuarrel=0 dFun=-1 dTrust=0 dLeft=0 acts=[]
+satis_100       dXP=-84.5 (-2.6%) dRes=0 dQuarrel=0 dFun=3 dTrust=0 dLeft=0 acts=[["eat",-7],["sleep",4],["haul",-3]]
+chem_neg        dXP=-49.1 (-1.5%) dRes=-2 dQuarrel=2 dFun=-1 dTrust=0 dLeft=0 acts=[["campfire",13],["bench",-7],["eat",-7],["sleep",3]]
+chem_pos        dXP=-61.9 (-1.9%) dRes=0 dQuarrel=-1 dFun=0 dTrust=-5 dLeft=0 acts=[["festival",-28],["campfire",17],["sleep",10],["haul",-9]]
+trust_0         dXP=-2059.5 (-62.2%) dRes=-185 dQuarrel=-1 dFun=-1 dTrust=-95 dLeft=3 acts=[["sleep",-59],["haul",-35],["protest",32],["campfire",-26]]
+trust_100       dXP=0.0 (0.0%) dRes=0 dQuarrel=0 dFun=0 dTrust=0 dLeft=0 acts=[]
+wants_off       dXP=-76.3 (-2.3%) dRes=-2 dQuarrel=1 dFun=0 dTrust=0 dLeft=0 acts=[["fountain",-5],["sleep",5],["mine",-5],["haul",-5]]
+memories_wipe   dXP=0.0 (0.0%) dRes=0 dQuarrel=0 dFun=0 dTrust=0 dLeft=0 acts=[]
+relations_wipe  dXP=-49.3 (-1.5%) dRes=0 dQuarrel=0 dFun=-1 dTrust=0 dLeft=0 acts=[["campfire",4],["eat",-4],["sleep",3],["mine",-3]]

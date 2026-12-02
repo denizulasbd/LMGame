@@ -9,3 +9,9 @@ Updated by the coordinator from each agent's "Not covered" section.
 - Real browsers other than Chromium (Safari/Firefox, mobile) and real localStorage quota behaviour per browser: not tested.
 - Long play sessions beyond 30 game days (project rule: at most 3 seeds × 30 days for long measurements).
 - Human-feel aspects (readability of Turkish texts, fun) — out of scope.
+
+## From S3-social
+- Social-array growth measured only at population 6 (30 days); not at 30-120 residents.
+- Satisfaction-tier effect size (±5 %) not distinguishable at runtime; code path verified only.
+- Rites / Lineage / Apprenticeship / Evolution internals reviewed at reader level only; heirloom/club/university effect sizes not measured.
+- 2 console errors in forced-chemistry scenarios (`audit/soc-influence.mjs` chem_neg/chem_pos) not investigated; likely caused by the test's synthetic writes.

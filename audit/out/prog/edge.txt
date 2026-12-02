@@ -1,0 +1,55 @@
+{
+ "paused": {
+  "minutesAdvanced": 0,
+  "stormStillPending": true,
+  "newDamaged": 0
+ },
+ "parcelNoGold": {
+  "buyable": 10,
+  "parcelsAfter": 0,
+  "goldAfter": 0
+ },
+ "feastZeroFood": "THROW TypeError: Cannot read properties of undefined (reading 'start') |     at http://localhost:8090/src/systems/JournalSystem.js:224:51 |     at EventBus.emit (http://localhost:8090/src/core/EventBus.js:26:34)",
+ "researchNoRes": {
+  "ok": false,
+  "reason": "Yetersiz kaynak",
+  "active": null
+ },
+ "civicNoRes": {
+  "ok": false,
+  "reason": "Yetersiz kaynak"
+ },
+ "dilemmas": {
+  "total": 13,
+  "optionsApplied": 9,
+  "ineligibleInRichTown": [
+   "wolves",
+   "expedition",
+   "masterOffer",
+   "neighborFeud",
+   "drought",
+   "census",
+   "plagueRumor",
+   "travelingTheater",
+   "lostChild",
+   "bumperHarvest"
+  ],
+  "thrown": []
+ },
+ "expeditionDeadMember": {
+  "launched": true,
+  "members": 2,
+  "victimStillInState": false,
+  "membersResolved": 2
+ },
+ "expeditionAfter": {
+  "err": null,
+  "active": true,
+  "pendingWindow": "mountainPass"
+ },
+ "pop0_immigration": {
+  "ok": false,
+  "checks": "beds:true,food:true,happiness:false,fame:true"
+ }
+}
+errors none

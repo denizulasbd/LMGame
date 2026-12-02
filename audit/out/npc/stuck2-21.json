@@ -1,0 +1,404 @@
+{
+ "sampled": 288,
+ "placed": [
+  "storage:ok",
+  "lumberHut:ok",
+  "garden:ok",
+  "garden:ok",
+  "quarry:ok",
+  "inn:ok",
+  "cabin:ok",
+  "cabin:ok",
+  "workshop:ok",
+  "mill:x",
+  "healerHut:ok",
+  "market:ok",
+  "fishingPier:ok"
+ ],
+ "orders": 25,
+ "flags": [
+  {
+   "day": 5,
+   "hour": 0,
+   "name": "Efe",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    42,
+    42
+   ],
+   "needs": {
+    "hunger": 72,
+    "energy": 3,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 5,
+   "hour": 0,
+   "name": "Onur",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    39,
+    38
+   ],
+   "needs": {
+    "hunger": 33,
+    "energy": 18,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 5,
+   "hour": 0,
+   "name": "Rabia",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    42,
+    40
+   ],
+   "needs": {
+    "hunger": 0,
+    "energy": 13,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 5,
+   "hour": 0,
+   "name": "Gökhan",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    39,
+    42
+   ],
+   "needs": {
+    "hunger": 0,
+    "energy": 12,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 5,
+   "hour": 0,
+   "name": "Alper",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    37,
+    38
+   ],
+   "needs": {
+    "hunger": 0,
+    "energy": 36,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 9,
+   "hour": 0,
+   "name": "Kader",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    24,
+    36
+   ],
+   "needs": {
+    "hunger": 26,
+    "energy": 20,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 9,
+   "hour": 0,
+   "name": "Songül",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    24,
+    40
+   ],
+   "needs": {
+    "hunger": 57,
+    "energy": 21,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 9,
+   "hour": 0,
+   "name": "Onur",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    24,
+    38
+   ],
+   "needs": {
+    "hunger": 37,
+    "energy": 15,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 9,
+   "hour": 0,
+   "name": "Rabia",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    22,
+    40
+   ],
+   "needs": {
+    "hunger": 59,
+    "energy": 21,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 13,
+   "hour": 0,
+   "name": "Efe",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    40,
+    37
+   ],
+   "needs": {
+    "hunger": 56,
+    "energy": 11,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 13,
+   "hour": 0,
+   "name": "Kuzey",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    37,
+    40
+   ],
+   "needs": {
+    "hunger": 27,
+    "energy": 43,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 13,
+   "hour": 0,
+   "name": "Kader",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    41,
+    39
+   ],
+   "needs": {
+    "hunger": 53,
+    "energy": 15,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 13,
+   "hour": 0,
+   "name": "Duru",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    40,
+    42
+   ],
+   "needs": {
+    "hunger": 40,
+    "energy": 14,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 13,
+   "hour": 0,
+   "name": "Songül",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    42,
+    37
+   ],
+   "needs": {
+    "hunger": 68,
+    "energy": 20,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  },
+  {
+   "day": 13,
+   "hour": 0,
+   "name": "Onur",
+   "act": "festival",
+   "ph": "perform",
+   "n": 8,
+   "wp": 0,
+   "idx": 0,
+   "tile": [
+    42,
+    42
+   ],
+   "needs": {
+    "hunger": 73,
+    "energy": 26,
+    "social": 100,
+    "fun": 100
+   },
+   "blocked": false,
+   "reachable": true
+  }
+ ],
+ "nFlags": 15,
+ "acts": {
+  "sleep": 933,
+  "fountain": 328,
+  "stroll": 29,
+  "flowers": 14,
+  "moveIn": 9,
+  "wait": 1,
+  "mine": 2,
+  "chop": 27,
+  "haul": 19,
+  "meal": 30,
+  "quarry": 140,
+  "eat": 3,
+  "lumber": 79,
+  "farm": 160,
+  "craft": 20,
+  "NONE": 116,
+  "inn": 125,
+  "campfire": 41,
+  "festival": 366,
+  "shop": 14,
+  "bench": 52,
+  "gatherHerbs": 15,
+  "cook": 89,
+  "fish": 67,
+  "snack": 5,
+  "equip": 9,
+  "brew": 5,
+  "innMeal": 26,
+  "petAnimal": 3,
+  "river": 31,
+  "console": 1,
+  "music": 1,
+  "weddingParty": 24,
+  "relocate": 3,
+  "homeDinner": 32,
+  "viewpoint": 7,
+  "build": 2
+ },
+ "needZero": {
+  "hunger": 6
+ },
+ "popRange": [
+  6,
+  10
+ ],
+ "day": 13,
+ "res": {
+  "wood": 193,
+  "stone": 229,
+  "food": 184
+ }
+}

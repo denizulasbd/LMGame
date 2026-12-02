@@ -1,2 +1,9 @@
 control                                                    wood=0 stone=104 iron=0 food=0 fish=0 wool=0 pop=8 valley=fertileDelta
 research gears (+20% lumber/quarry/iron/mill)              wood=0 stone=124 iron=0 food=0 fish=0 wool=0 pop=8 valley=fertileDelta
+doctrine agrarian (garden x1.3)                            wood=0 stone=83 iron=0 food=0 fish=0 wool=0 pop=8 valley=fertileDelta
+doctrine industry (quarry/iron x2)                         wood=0 stone=208 iron=0 food=0 fish=0 wool=0 pop=8 valley=fertileDelta
+valley fertileDelta (garden 1.25 fishing 1.25 quarry .7)   wood=0 stone=104 iron=0 food=0 fish=0 wool=0 pop=8 valley=fertileDelta
+valley ancientWeald (lumber 1.3 garden .8)                 wood=0 stone=148 iron=0 food=0 fish=0 wool=0 pop=8 valley=ancientWeald
+civic craftGuild (+15% prod)                               wood=0 stone=121 iron=0 food=0 fish=0 wool=0 pop=8 valley=fertileDelta
+MC {"noWell":349,"wellPlaced":true,"coveredByWell":"16/17","withWell":200,"peaceful":0,"hard":278,"stormAvgDamaged_noResearch":1.9266666666666667,"stormAvgDamaged_architecture":0.64}
+errors none

@@ -80,3 +80,8 @@
   (moodlets.js:84) and `grieveVenues` (:123) have zero readers outside data ✔. Important NEGATIVE result accepted: the social layer
   is real, not cosmetic (runtime: forced bad moods → skill XP −73 %, resources −78 % over 4 days, soc-influence.mjs, seed 7).
   Caveat logged: growth test only at population 6.
+- **S3-social final**: satisfaction-tier "no runtime effect" checked by coordinator — code applies it (Moodlets.js:188-189, multipliers from
+  data/wants.js:46-51: crushed workMul 0.95 / quarrelMul 1.2; radiant workMul 1.05, xpMul 1.1). Effects are ±5 % so a 4-day single-seed
+  comparison (noise 5-10 %) cannot show them; satis_0 being *bit-identical* to control suggests the forced value was overwritten or mood not
+  recomputed before the next change → classified "Real, small; runtime magnitude unverified" (coverage gap), not fake.
+  Two console errors in chem_neg/chem_pos runs attributed by agent to its own forced writes — unverified, listed in coverage-gaps.

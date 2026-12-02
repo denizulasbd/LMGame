@@ -1,0 +1,51 @@
+gün 5 nüfus 16 kayıt 153641 bayt  | characters:92575 buildings:26637 journal:17733 relationships:2580 social:1969 animals:1712
+gün 10 nüfus 18 kayıt 208571 bayt  | characters:143684 buildings:26570 journal:18389 relationships:3358 social:1855 animals:1737
+gün 15 nüfus 18 kayıt 221558 bayt  | characters:153978 buildings:26570 journal:19927 relationships:2536 social:2173 history:2046
+gün 19 nüfus 18 kayıt 231286 bayt  | characters:162904 buildings:26877 journal:20268 history:2594 relationships:2368 animals:1710
+gün 24 nüfus 18 kayıt 229746 bayt  | characters:158857 buildings:26877 journal:20497 history:3279 relationships:2186 animals:1714
+gün 28 nüfus 19 kayıt 243445 bayt  | characters:170816 buildings:26878 journal:21027 history:3827 relationships:2577 petitions:1884
+toplam depolama (main + session + 3 yedek) tahmini: 1189 KB (sınır ~5000 KB, UTF-16 sayımı yok: Chrome 5M karakter)
+
+kota hatası: {"threw":false,"toasts":["Kasaba Şenliği başladı! Herkes Süs Havuzu başına toplanıyor.","Şenlik sona erdi. Kasaba yarına tam motivasyonla başlayacak!","Otomatik kaydedildi","Dilekçe · Gül: \"Kasabamıza bir Bilgelik Evi kurulmasını talep ediyorum.\"","Otomatik kaydedildi","Kayıt başarısız: tarayıcı depolaması kullanılamıyor"],"same":true,"session":false}
+OK   kota:istisna-sızmıyor - false
+OK   kota:eski-kayıt-korunuyor - 
+OK   kota:oyuncuya-bildiriliyor - ["Kasaba Şenliği başladı! Herkes Süs Havuzu başına toplanıyor.","Şenlik sona erdi. Kasaba yarına tam motivasyonla başlayacak!","Otomatik kaydedildi","Dilekçe · Gül: \"Kasabamıza bir Bilgelik Evi kurulmasını talep ediyorum.\"","Otomatik kaydedildi","Kayıt başarısız: tarayıcı depolaması kullanılamıyor"]
+FAIL kota:otomatik-kayıtta-uyarı - autosave() başarısızken ["Kasaba Şenliği başladı! Herkes Süs Havuzu başına toplanıyor.","Şenlik sona erdi. Kasaba yarına tam motivasyonla başlayacak!","Otomatik kaydedildi","Dilekçe · Gül: \"Kasabamıza bir Bilgelik Evi kurulmasını talep ediyorum.\"","Otomatik kaydedildi","Kayıt başarısız: tarayıcı depolaması kullanılamıyor"]
+anahtarlar {"main":"lmgame.save.v2","session":"lmgame.session.v2"}
+
+[sağlam main] {"day":28,"pop":19,"scene":true,"keys":{"lmgame.ui.buildTab":9,"lmgame.save.v2":243445},"seed":21} hata: []
+OK   boot:sağlam-main-yüklendi - gün 28
+
+[yarım main (JSON kesik)] {"day":1,"pop":6,"scene":true,"keys":{"lmgame.ui.buildTab":9,"lmgame.save.broken.main.1796178147252":121722},"seed":688689631} hata: [
+  '[warning] main kaydı okunamadı: SyntaxError: Unterminated string in JSON at position 121722 (line 1 column 121723)\n' +
+    '    at JSON.parse (<anonymous>)\n' +
+    '    at parseR'
+]
+OK   boot:kesik-main-yedeklendi - ["lmgame.ui.buildTab","lmgame.save.broken.main.1796178147252"]
+
+[yarım session + sağlam main] {"day":28,"pop":19,"scene":true,"keys":{"lmgame.ui.buildTab":9,"lmgame.save.broken.session.1796178152812":121722,"lmgame.save.v2":243445},"seed":21} hata: [
+  '[warning] session kaydı okunamadı: SyntaxError: Unterminated string in JSON at position 121722 (line 1 column 121723)\n' +
+    '    at JSON.parse (<anonymous>)\n' +
+    '    at par'
+]
+OK   boot:session-bozuk-main-devam - gün 28
+
+[buildings dizi değil (session)] {"day":1,"pop":6,"scene":true,"keys":{"lmgame.ui.buildTab":9,"lmgame.save.broken.session.1796178156428":216570},"seed":688689631} hata: [
+  '[warning] session kaydı yüklenemedi, yedeklenip atlanıyor: Error: Kayıt geçersiz: buildings\n' +
+    '    at fail (http://localhost:8090/src/state/GameState.js:852:11)\n' +
+    '  '
+]
+OK   boot:geçersiz-yapılar-yedeklendi - ["lmgame.ui.buildTab","lmgame.save.broken.session.1796178156428"]
+
+[harita karosu sınır dışı (session)] {"scene":false,"keys":{"lmgame.ui.buildTab":9,"lmgame.session.v2":243453}} hata: [
+  'Error: Harita karosu geçersiz\n' +
+    '    at applyTerrain (http://localhost:8090/src/world/TerrainSnapshot.js:59:84)\n' +
+    '    at TownScene.enter (http://localhost:8090/src/s'
+]
+FAIL boot:bozuk-harita-oyun-açılıyor - scene=false anahtarlar {"lmgame.ui.buildTab":9,"lmgame.session.v2":243453}
+
+[characters[0] = null] {"day":1,"pop":6,"scene":true,"keys":{"lmgame.ui.buildTab":9,"lmgame.save.broken.session.1796178169466":234363},"seed":831158347} hata: [
+  "[warning] session kaydı yüklenemedi, yedeklenip atlanıyor: TypeError: Cannot read properties of null (reading 'lifeStage')\n" +
+    '    at Character.fromJSON (http://loc'
+]
+OK   boot:null-sakin - scene=true anahtarlar ["lmgame.ui.buildTab","lmgame.save.broken.session.1796178169466"]

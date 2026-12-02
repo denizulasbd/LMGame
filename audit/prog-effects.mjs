@@ -35,7 +35,7 @@ const cases = [
   ['civic craftGuild (+15% prod)', "S.civic.craftGuild=true;"],
 ];
 const results = [];
-for (const [label, src] of cases) {
+for (const [label, src] of (process.argv[3] === 'mc' ? [] : cases)) {
   const r = await runCase(label, src);
   results.push(r);
   console.log(`${label.padEnd(58)} wood=${r.prod.wood ?? 0} stone=${r.prod.stone ?? 0} iron=${r.prod.iron ?? 0} food=${r.prod.food ?? 0} fish=${r.prod.fish ?? 0} wool=${r.prod.wool ?? 0} pop=${r.pop} valley=${r.valley}`);
@@ -56,14 +56,21 @@ for (const [label, src] of cases) {
     S.time.day = 6; // yaz (4 gün/mevsim: 5-8)
     const roll = (n) => { let fires = 0; for (let i = 0; i < n; i++) { const b = crisis.rollFire(); if (b) { fires++; b.isBurning = false; b.fireProgress = 0; b.damageKind = null; } } return fires; };
     crisis.crisis.difficulty = 'dengeli';
-    out.noWell = roll(3000);
-    const well = sim.place('well', { instant: true });
-    out.wellPlaced = Boolean(well);
-    // kuyu yarıçap 8 karo içinde mi? yapıların kaçı kapsanıyor
     const { wellNear, fireChance } = await import('/src/systems/Crisis.js');
-    const flammable = S.buildings.filter((b) => fireChance(S, b) > 0 || wellNear(S, b));
-    out.coveredByWell = flammable.filter((b) => wellNear(S, b)).length + '/' + flammable.length;
+    const well = sim.place('well', { instant: true, maxRadius: 45 });
+    out.wellPlaced = Boolean(well);
+    const mill = S.buildings.find((b) => b.type === 'mill') ?? S.buildings.find((b) => fireChance(S, b) > 0);
+    out.fireBuildings = S.buildings.filter((b) => fireChance(S, b) > 0).map((b) => b.type).join(',');
+    if (!well || !mill) return { ...out, error: 'well/mill missing' };
+    // kuyu mevcut yerinde (plazaya yakın), değirmen uzak olabilir: önce kuyuyu uzağa, sonra değirmenin yanına al
+    well.tileX = mill.tileX + 60; well.tileY = mill.tileY;
+    out.millChance_wellFar = fireChance(S, mill);
+    out.noWell = roll(3000);
+    well.tileX = mill.tileX + 2; well.tileY = mill.tileY;
+    out.millChance_wellNear = fireChance(S, mill);
+    out.wellNearDetected = Boolean(wellNear(S, mill));
     out.withWell = roll(3000);
+    out.chanceSumFar_vs_near = null;
     crisis.crisis.difficulty = 'huzurlu';
     out.peaceful = roll(3000);
     crisis.crisis.difficulty = 'cetin';
@@ -83,4 +90,4 @@ for (const [label, src] of cases) {
   results.push({ label: 'MC', ...r });
 }
 fs.mkdirSync(new URL('./out/prog/', import.meta.url), { recursive: true });
-fs.writeFileSync(new URL('./out/prog/effects.json', import.meta.url), JSON.stringify(results, null, 1));
+if (process.argv[3] !== 'mc') fs.writeFileSync(new URL('./out/prog/effects.json', import.meta.url), JSON.stringify(results, null, 1));

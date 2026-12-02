@@ -18,7 +18,6 @@ const out = await page.evaluate(async () => {
   R.paused = { minutesAdvanced: S.totalMinutes - before.m, stormStillPending: Boolean(S.dilemma.storm), newDamaged: S.buildings.filter((b) => b.damaged).length - dmgBefore };
   S.time.paused = false; S.dilemma.storm = null;
   // 2) parsel: altın yetersiz
-  const parcels = scene.parcelSystem?.buyable?.() ?? scene.parcels && null;
   T('parcelNoGold', () => { const sys = scene.parcelSystem ?? scene.parcels; const list = scene.parcelSystem?.buyable?.() ?? []; const before = S.parcels.length; const gold = S.resources.gold; S.resources.gold = 0; if (list.length) game.events.emit('ui:buyParcel', { id: list[0].parcel.id }); const r = { buyable: list.length, parcelsAfter: S.parcels.length - before, goldAfter: S.resources.gold }; S.resources.gold = gold; return r; });
   // 3) ziyafet: yiyecek 0
   T('feastZeroFood', () => { S.currentFeast = null; const saved = { ...S.resources }; S.resources.food = 0; S.resources.bread = 0; game.events.emit('fair:prep', {}); const f = S.currentFeast; const r = { tier: f?.tier, contrib: f?.contributions, foodAfter: S.resources.food, breadAfter: S.resources.bread }; S.currentFeast = null; Object.assign(S.resources, saved); return r; });
