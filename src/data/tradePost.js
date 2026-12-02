@@ -40,8 +40,8 @@ export const CONTRACTS = {
   // (35.6) Şarap ve Yıllanmış Şarap Yöresel Talepleri (prim >= 1,4: 6x14x1,4=117,6; 3x32x1,4=134,4)
   wine: { qty: 6, gold: 120, title: 'Şarap Talebi', buyer: 'Liman meyhaneleri', regional: true },
   agedWine: { qty: 3, gold: 135, title: 'Yıllanmış Şarap Talebi', buyer: 'Saray kilercisi', regional: true },
-  // (35.7) Pastırma Yöresel Talebi (prim >= 1,4: 8x12x1,4=134,4)
-  pastirma: { qty: 8, gold: 135, title: 'Pastırma Talebi', buyer: 'Garnizon kileri', regional: true },
+  // (35.7, 36.0) Pastırma Yöresel Talebi (prim >= 1,4: 8x9x1,4=100,8)
+  pastirma: { qty: 8, gold: 105, title: 'Pastırma Talebi', buyer: 'Garnizon kileri', regional: true },
 };
 export const FIXED_CONTRACTS = ['cloth', 'sherbet'];
 export const ROTATING_CONTRACTS = ['bread', 'food', 'wool'];

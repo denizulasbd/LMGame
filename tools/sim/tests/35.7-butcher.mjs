@@ -266,7 +266,7 @@ const out = await page.evaluate(async () => {
     regKeys.includes('pastirma') &&
     CONTRACTS.pastirma.regional === true &&
     pastirmaPrem >= CONTRACT_MIN_PREMIUM &&
-    EXPORT.values.meat === 2 && EXPORT.values.pastirma === 12 &&
+    EXPORT.values.meat === 2 && EXPORT.values.pastirma === 9 && CONTRACTS.pastirma.gold === 105 &&
     Boolean(offer && offer.give.pastirma === 6 && offer.get.iron === 6 && offer.minTier === 3),
     `regional=${regKeys.join()}, prim=${pastirmaPrem.toFixed(3)}`
   );
