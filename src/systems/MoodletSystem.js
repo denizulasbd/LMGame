@@ -186,8 +186,8 @@ export class MoodletSystem {
     // Gurur: Çalışkan / Hırslı / Zanaatkâr Ruhu ya da sevdiği (tercih ettiği / usta olduğu) meslek
     const skill = skillForActivity(activity);
     let proud = null;
-    if (traits.includes('hardworking')) proud = 'proud_trait';
-    else if (traits.includes('ambitious')) proud = 'proud_ambitious';
+    const proudTrait = MOOD_RULES.proudTraits.find((t) => traits.includes(t));
+    if (proudTrait) proud = proudTrait === 'hardworking' ? 'proud_trait' : `proud_${proudTrait}`;
     else if (c.quirk === MOOD_RULES.proudQuirk) proud = 'proud_craft';
     else if (skill && ((c.profile.skillPreference[skill] ?? 0) > 0 || skillLevel(c, skill).level >= 3)) proud = 'proud_loved';
     if (proud) {

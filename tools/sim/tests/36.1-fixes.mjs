@@ -1,6 +1,7 @@
-// Aşama 36.1 testi: denetimin kalan düzeltmeleri (Bölüm 1: ECO-06, ECO-05; Bölüm 2: NPC-03, PROG-01, NPC-02).
+// Aşama 36.1 testi: denetimin kalan düzeltmeleri (Bölüm 1: ECO-06, ECO-05; Bölüm 2: NPC-03, PROG-01, NPC-02; Bölüm 3: PROG-02, NPC-07, ECO-07).
 // Kullanım: node tools/sim/tests/36.1-fixes.mjs [--verbose]   ya da   node tools/sim/gate.mjs --quick --only 36.1
 import { openGame, createChecks, STEPS_PER_HOUR } from '../lib.mjs';
+import { installMonitor, monitorReport } from '../monitor.mjs';
 
 const { results, report } = createChecks();
 const allErrors = [];
@@ -329,6 +330,96 @@ const allErrors = [];
     return out;
   }, STEPS_PER_HOUR);
   results.push(...out);
+  allErrors.push(...errors);
+  await browser.close();
+}
+
+// ===========================================================================
+// BÖLÜM 3 — Eskimiş metin ve okunmayan sayılar (PROG-02, ECO-07, NPC-07)
+// ===========================================================================
+{
+  const { browser, page, errors } = await openGame({ seed: 42 });
+  await installMonitor(page);
+  const out = await page.evaluate(async () => {
+    const { game } = window;
+    const s = game.state;
+    const sc = game.scenes.current;
+    const out = [];
+    const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail: String(detail) });
+
+    const { BUILDINGS } = await import('/src/data/buildings.js');
+    const { TOWN_TIERS } = await import('/src/data/town.js');
+    const { tierUnlocks } = await import('/src/systems/TownStatus.js');
+    const { GUEST_TYPES } = await import('/src/data/guest.js');
+
+    // PROG-02: tierUnlocks requiresTier ile birebir örtüşür; TOWN_TIERS[*].unlocks kalktı
+    const byTier = (n) => Object.entries(BUILDINGS).filter(([, d]) => d.buildable && d.requiresTier === n).map(([k]) => k).sort();
+    const match2 = tierUnlocks(2).slice().sort().join(',') === byTier(2).join(',');
+    const match3 = tierUnlocks(3).slice().sort().join(',') === byTier(3).join(',');
+    const match4 = tierUnlocks(4).slice().sort().join(',') === byTier(4).join(',');
+    check(
+      'PROG-02: tierUnlocks(2/3/4) requiresTier ile açılan bütün inşa edilebilir yapıları döndürür ve TOWN_TIERS.unlocks kaldırıldı',
+      match2 && match3 && match4 && TOWN_TIERS.every((t) => !Object.hasOwn(t, 'unlocks')),
+      `t2=${tierUnlocks(2).length}/${byTier(2).length} t3=${tierUnlocks(3).length}/${byTier(3).length} t4=${tierUnlocks(4).length}/${byTier(4).length}`
+    );
+
+    // Kasaba (seviye 3) ve Gelişmiş Şehir (seviye 4) kutlama metinleri bütün yapıları içerir
+    const msgEl = document.querySelector('.celebration-text');
+    game.events.emit('town:tierUp', { tier: TOWN_TIERS[2], title: 'Deneme Kasabası' });
+    const townText = msgEl?.textContent ?? '';
+    const missingTown = byTier(3).filter((k) => !townText.includes(BUILDINGS[k].name));
+    game.events.emit('town:tierUp', { tier: TOWN_TIERS[3], title: 'Deneme Şehri' });
+    const cityText = msgEl?.textContent ?? '';
+    const missingCity = byTier(4).filter((k) => !cityText.includes(BUILDINGS[k].name));
+    check(
+      'PROG-02: Kasaba ve Şehir kutlama metinleri requiresTier\'dan gelen bütün yapıları listeler',
+      missingTown.length === 0 && missingCity.length === 0,
+      `eksik Kasaba=[${missingTown.join(',')}] eksik Şehir=[${missingCity.join(',')}]`
+    );
+
+    // ECO-07: misafir takası economy.spend kullanır ve resources:changed yayar
+    s.resources.cloth = 40;
+    s.resources.sherbet = 40;
+    const plaza = sc.world.landmarks.plaza;
+    const p = sc.world.standPoint(plaza.centerX, plaza.centerY);
+    s.activeGuest = {
+      type: 'collector',
+      name: GUEST_TYPES.collector.names[0],
+      look: 0,
+      arrivalDay: s.time.day,
+      departureDay: s.time.day + 2,
+      x: p.x,
+      y: p.y,
+      leaving: false,
+      resting: false,
+      barters: 0,
+      lastBarterDay: null,
+      exit: null,
+    };
+    sc.guestSystem.spawn();
+    let resChanged = 0;
+    let bartered = 0;
+    const offRes = game.events.on('resources:changed', () => resChanged++);
+    const offBar = game.events.on('guest:barter', () => bartered++);
+    const didBarter = sc.guestSystem.barter();
+    offRes();
+    offBar();
+    check(
+      'ECO-07: misafir takası sonrası resources:changed yayılır (economy.spend)',
+      didBarter && bartered === 1 && resChanged >= 1,
+      `didBarter=${didBarter} bartered=${bartered} resources:changed=${resChanged}`
+    );
+
+    window.__monitor.sample();
+    return out;
+  });
+  const mon = await monitorReport(page);
+  results.push(...out);
+  results.push({
+    name: 'NPC-07: monitor ömür denetimi LIFESPAN aralığını (67-75) okur ve tüm sakinler geçerli',
+    ok: mon.life && mon.life.lifespanMissing === 0 && mon.life.population > 0,
+    detail: `lifespanMissing=${mon.life?.lifespanMissing} pop=${mon.life?.population}`,
+  });
   allErrors.push(...errors);
   await browser.close();
 }

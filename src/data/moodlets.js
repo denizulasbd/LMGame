@@ -120,7 +120,7 @@ export const MOOD_RULES = {
   shirkEnergyBonus: 12, // shirk: enerji eşiği bu kadar yükselir (erken dinlenir)
   focusDuration: 1.15, // focus: iş görevi bu kat uzun sürer
   seekChemistry: 25, // seek: dost seçerken kimya puanı başına karo-piksel indirimi
-  grieveVenues: ['monument', 'gazebo', 'shade'],
+  grieveVenues: ['monument', 'gazebo'],
 };
 
 // Teselli

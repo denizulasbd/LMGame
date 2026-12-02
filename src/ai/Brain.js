@@ -604,7 +604,7 @@ export class Brain {
   planGrieve(c) {
     const who = getMoodlet(c, 'mourning')?.whoName ?? null;
     const base = () => ({ activity: 'grieve', grieve: true, grieveFor: who, duration: this.durationFor('grieve') }); // süre yalnızca yer bulununca çekilir
-    for (const type of ['monument', 'gazebo']) {
+    for (const type of MOOD_RULES.grieveVenues) {
       for (const b of this.world.getCompleted(type)) {
         const spots = this.world.freeGatherSpots(b, c.id);
         if (spots.length === 0) continue;

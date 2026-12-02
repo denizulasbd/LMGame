@@ -26,6 +26,8 @@
 //   (21. aşama) finishEvent: etkinlik bitince yayınlanan olay { character, task, building } (vatandaşlık katmanı etkileri
 //                uygular: PurseSystem, TrustSystem); {bag} çantadaki eşyanın adıyla değiştirilir ("ekmeğini")
 //                kind 'riot': yağma (yarıda kesilmez, kısa sürer)
+import { COURT } from './justice.js';
+
 export const ACTIVITIES = {
   sleep: {
     kind: 'rest',
@@ -819,8 +821,8 @@ export const ACTIVITIES = {
     label: 'Kamu hizmeti: meydanı ve yolları süpürüyor',
     pose: 'work',
     tool: 'broom',
-    duration: [60, 60],
-    effects: { fun: -0.04 },
+    duration: [COURT.serviceMinutes, COURT.serviceMinutes],
+    effects: { fun: COURT.serviceFun },
     bubbles: ['sweat', 'repair'],
     finishEvent: 'court:served',
   },

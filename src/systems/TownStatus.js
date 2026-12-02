@@ -8,7 +8,7 @@ import { lateDiscontent } from './LateGame.js';
 import { engineOn } from './Engines.js';
 import { goldenWelfareMultiplier, goldenWorkMultiplier } from './GoldenAge.js';
 import { silkPrestige } from './Luxury.js';
-import { BUILDINGS } from '../data/buildings.js';
+import { BUILDINGS, BUILD_MENU } from '../data/buildings.js';
 import { HAPPINESS_WEIGHTS, HAPPINESS_LEVELS, IMMIGRATION, TOWN_BUFFS, TOWN_TIERS, TITLE_WORDS, CIVIC_PROJECTS } from '../data/town.js';
 import { EXPEDITION } from '../data/dilemmas.js';
 import { RESOURCES } from '../data/resources.js';
@@ -198,6 +198,13 @@ export function townTier(state) {
 /** Bir sonraki seviyenin tanımı (en üstteyse null). */
 export function nextTownTier(state) {
   return TOWN_TIERS.find((t) => t.tier === townTier(state).tier + 1) ?? null;
+}
+
+/** (36.1, PROG-02) Bu seviyede kilidi açılan inşa edilebilir yapı anahtarları (data/buildings.js -> requiresTier'dan türer). */
+export function tierUnlocks(tier) {
+  const n = typeof tier === 'object' ? tier?.tier : tier;
+  if (!n || n <= 1) return [];
+  return BUILD_MENU.filter((type) => Boolean(BUILDINGS[type]?.buildable) && BUILDINGS[type].requiresTier === n);
 }
 
 /**

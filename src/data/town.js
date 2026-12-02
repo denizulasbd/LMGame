@@ -113,13 +113,12 @@ export const TOWN_NAME_MAX_LENGTH = 24;
 //   townHall   : tamamlanmış Belediye Konağı (Kasaba seviyesinde açılır; şehir olmak için gerekir)
 // Seviye ödülleri:
 //   suffix          : HUD'da kasaba adının yanına eklenen unvan ("Yeşilvadi Kasabası")
-//   unlocks         : kilidi açılan yapılar (data/buildings.js -> requiresTier)
 //   merchantBonus   : gezgin tüccarın her takas teklifine eklenen stok (mal miktarı); yeni mallar
 //                     data/trade.js -> minTier ile gelir (mal çeşitliliği)
 //   maxPerMorning   : bir sabah gelebilecek en çok göçmen
 //   maxPopulation   : göçle ulaşılabilecek en yüksek nüfus
 //   happiness       : kasaba refahına kalıcı katkı (şehir gururu)
-//   perks           : seviye penceresinde ve hedef panelinde gösterilen ödül metinleri
+//   perks           : seviye penceresinde ve hedef panelinde gösterilen ödül metinleri (açılan yapılar TownStatus.tierUnlocks ile requiresTier'dan türer)
 export const TOWN_TIERS = [
   {
     tier: 1,
@@ -139,7 +138,6 @@ export const TOWN_TIERS = [
     icon: 'tierVillage',
     requires: { population: 13, buildings: 8, upgraded: 1, welfare: 63 },
     merchantBonus: 1,
-    unlocks: ['mill', 'academy'],
     perks: ['Yel Değirmeni ve Fırın inşa edilebilir', 'Bilgelik Evi inşa edilebilir: kasaba araştırmaları ve çocuklar için okul', 'Kasabaya bir kedi ve bir köpek yerleşir', 'Gezgin tüccar yün balyası ve demir külçesi getirir', 'Tüccarın her malından +1 stok'],
   },
   {
@@ -150,7 +148,6 @@ export const TOWN_TIERS = [
     icon: 'tierTown',
     requires: { population: 20, buildings: 17, upgraded: 3, welfare: 68, dietGroups: 2 },
     merchantBonus: 2,
-    unlocks: ['townHall', 'harbor', 'wonder'],
     maxPerMorning: 3,
     perks: ['Belediye Konağı inşa edilebilir', 'Ulu Saat Kulesi başlatılabilir (20 sakinle): üç aşamalı mega proje ve Altın Çağ', 'Büyük Ticaret Limanı kurulabilir: nehir teknesiyle ihracat ve Kasaba Hazinesi', 'Tüccar kervanla gelir: ekmek sepeti, yün ve demir alımı', 'Tüccarın her malından +2 stok', 'Bir sabah 3 göçmene kadar gelebilir', 'Bir kedi daha gelir'],
   },

@@ -217,7 +217,10 @@ export class SocialSystem {
 
   onReconciled(a, b) {
     const day = this.state.time.day;
-    if (this.state.social.reconcileNewsDay === day) return; // günde bir barışma haberi yeter
+    const limit = GOSSIP.reconcilePerDay;
+    if (limit <= 0) return;
+    const today = this.state.social.gossip.filter((n) => n.kind === 'reconcile' && n.day === day).length;
+    if ((limit === 1 && this.state.social.reconcileNewsDay === day) || today >= limit) return;
     this.state.social.reconcileNewsDay = day;
     this.createNews('reconcile', `${a.name} ile ${b.name} barıştı`, `${a.name} ile ${genitive(b.name)} barıştığını`, 'handshake', [a, b], {
       [a.id]: `${b.name} ile barıştığını`,

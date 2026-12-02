@@ -88,14 +88,6 @@ export const QUIRK_LEAN = {
   entrepreneur: { pursePinch: 1.3 },
 };
 
-export const MOTIVES = {
-  hunger: { name: 'açlık' },
-  poverty: { name: 'yoksulluk' },
-  grudge: { name: 'kırgınlık' },
-  temptation: { name: 'heves' },
-  mischief: { name: 'yaramazlık' },
-};
-
 // Pişmanlık (32.2'de ifade metni): motivasyona göre ağırlıklar, kişilik çarpanları
 export const REMORSE = {
   keys: ['confess', 'apologize', 'deny', 'excuse'],
@@ -410,14 +402,6 @@ export const BAND_REASONS = {
   cruel: 'Halk kararı zalimce buldu: bu kadarını hiç kimse beklemiyordu.',
   lenient: 'Halk kararı hafif buldu: mağdur hakkını alamadı.',
   lax: 'Halk kararı gevşek buldu: suç cezasız kaldı sayılır.',
-};
-export const BAND_HINTS = {
-  hungry: 'aç birinin ekmeğine',
-  youth: 'bir gencin hatasına',
-  repeat: 'sicili kabarık birine',
-  deny: 'inkâr edene',
-  forgive: 'kurbanın af dilediği bir suça',
-  lesson: 'kurbanın ders istediği bir suça',
 };
 
 // Suçlunun ifadesi: motivasyon x pişmanlık; her biri en az iki değişken ({loot}: çalınan, {victim}: kurban)
