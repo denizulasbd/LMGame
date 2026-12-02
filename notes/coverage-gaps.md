@@ -15,3 +15,7 @@ Updated by the coordinator from each agent's "Not covered" section.
 - Satisfaction-tier effect size (±5 %) not distinguishable at runtime; code path verified only.
 - Rites / Lineage / Apprenticeship / Evolution internals reviewed at reader level only; heirloom/club/university effect sizes not measured.
 - 2 console errors in forced-chemistry scenarios (`audit/soc-influence.mjs` chem_neg/chem_pos) not investigated; likely caused by the test's synthetic writes.
+
+## From S1-economy
+- FieldSystem crop maths, VintageSystem, Luxury*, TownStatus tier thresholds: code-level skim only.
+- Late chains (wine, cloth, fruit, vegetables) never started within 26 scripted days → their balance is not runtime-proven.

@@ -10,7 +10,17 @@
    "parcelsAfter": 0,
    "goldAfter": 0
   },
-  "feastZeroFood": "THROW TypeError: Cannot read properties of undefined (reading 'start') |     at http://localhost:8090/src/systems/JournalSystem.js:224:51 |     at EventBus.emit (http://localhost:8090/src/core/EventBus.js:26:34)",
+  "feastZeroFood": {
+   "tier": "symbolic",
+   "contrib": {
+    "food": 0,
+    "bread": 0,
+    "sherbet": 0,
+    "cloth": 0
+   },
+   "foodAfter": 0,
+   "breadAfter": 0
+  },
   "researchNoRes": {
    "ok": false,
    "reason": "Yetersiz kaynak",
@@ -20,20 +30,15 @@
    "ok": false,
    "reason": "Yetersiz kaynak"
   },
+  "popForDilemmas": 9,
   "dilemmas": {
    "total": 13,
-   "optionsApplied": 9,
+   "optionsApplied": 45,
    "ineligibleInRichTown": [
-    "wolves",
-    "expedition",
-    "masterOffer",
     "neighborFeud",
-    "drought",
     "census",
     "plagueRumor",
-    "travelingTheater",
-    "lostChild",
-    "bumperHarvest"
+    "lostChild"
    ],
    "thrown": []
   },
@@ -45,8 +50,25 @@
   },
   "expeditionAfter": {
    "err": null,
-   "active": true,
-   "pendingWindow": "mountainPass"
+   "stillActive": false,
+   "extraDaysNeeded": 1,
+   "pendingWindow": null,
+   "log": [
+    {
+     "day": 28,
+     "route": "Dere Kıyısı",
+     "members": [
+      "Selin",
+      "Lina"
+     ],
+     "finds": [],
+     "hurt": [],
+     "adventures": [
+      "Azgın Dere: Kıyıda kamp kur — yol sorunsuz geçti",
+      "Keşif Kafilesi Dağ Geçidinde: Kamp kur ve gözle — yol sorunsuz geçti"
+     ]
+    }
+   ]
   },
   "pop0_immigration": {
    "ok": false,

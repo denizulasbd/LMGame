@@ -92,4 +92,56 @@ Scripts written (all re-runnable with `LMGAME_URL=http://localhost:8090 node aud
 - Curves are from my scripted build (not autopilot): pop capped by my 14-cabin order.
 
 ## 5. Curves and balance (see `audit/out/eco/`)
-(curve summary appended below once both seeds finish)
+
+### Curves (scripted order, 25 sampled days, seeds 42 and 7; `audit/out/eco/curves-seed{42,7}.csv|json`)
+| seed | day | pop | gold | food | bread | wool | iron | egg | cowCheese | cap | tier |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 42 | 6 | 10 | 35 | 195 | 0 | 0 | 0 | 0 | 0 | 200 | 1 |
+| 42 | 12 | 25 | 65 | 450 | 34 | 27 | 11 | 24 | 3 | 300 | 3 |
+| 42 | 18 | 27 | 182 | 417 | 97 | 71 | 16 | 10 | 19 | 300 | 3 |
+| 42 | 26 | 28 | 775 | 450 | 443 | 300 | 165 | 199 | 127 | 300 | 3 |
+| 7 | 6 | 10 | 36 | 197 | 0 | 0 | 0 | 0 | 0 | 200 | 1 |
+| 7 | 12 | 19 | 63 | 450 | 18 | 0 | 0 | 1 | 0 | 300 | 2 |
+| 7 | 18 | 25 | 164 | 450 | 57 | 5 | 19 | 0 | 0 | 300 | 3 |
+| 7 | 26 | 31 | 678 | 450 | 149 | 300 | 82 | 108 | 42 | 300 | 4 |
+
+- **No collapse:** no starvation (`resource:depleted` only wood/stone once each), `neg=0` (no negative stock), `over=0` (no stock above its limit), no page errors.
+- **Food is solved by day ~8-12** (food per capita 17 -> 24 on day 12, 30-93 by day 26) once 3 gardens + mill + inn exist; mill turns 1 food into 2.5 food value (documented), so food never limits growth afterwards. Population is limited by housing (my script stops at 14 cabins), not by food. Cause of the saturation: gardens 5/h per worker are cheap (20 g) and the inn eats 1 food/meal (ECO-03).
+- **Unbounded accumulation, not growth:** every bulk good climbs until its cap (food 450 = 300 + silo 150; bread 443 on seed 42; wool 300; egg 199 and cheese 127 still rising); iron and cheese have no sink except trades/contracts. Harbor exports of surplus food/bread give ~40-50 g/day (`ledger` `export`).
+- **Gold:** only tax (every 3 days: 35 -> 56 -> 83 -> 119 -> 150 -> 177 g, i.e. about 2 g per resident-day), harbor exports and later contracts; ~+30-45 g/day at day 20+; 775 / 678 gold on day 26 with nothing to spend it on in my script (luxury/wonder sinks not exercised) -> no hyperinflation; gold simply accumulates.
+- **Fast tier-up:** seed 7 reaches tier 4 on day 24 (seed 42 tier 3 on day 12).
+- **Late chains did not start within 26 days** (flax/hops never selected, field/orchard built in autumn and sowing only allowed spring/summer, `FIELD.sowSeasons`) -> cloth, sherbet, wine, vegetables, fruit = 0 (limit of my script, not a bug).
+
+### Balance tables
+Full generated tables: `audit/out/eco/tables.md` (`node audit/eco-tables.mjs`). Key figures (value unit = harbor export gold; 1 wood/stone/food = 1):
+| building | cost (w/s/other) | workers | output per hour | payback (worker-hours of output) |
+|---|---|---|---|---|
+| garden | 15/5 | 1 | 5 food | 4 |
+| lumberHut | 20/10 | 1 | 3 wood (upgrade +40%, 2 workers) | 10 |
+| quarry | 50/0 | 2 | 3 stone (upgrade +50%) | 17 |
+| fishingPier | 30/5 | 1 | 4 food | 9 |
+| mill | 40/35 | 1 | 4 bread from 4 food (= +6 food value/h net) | 9 |
+| sheepFarm | 30/8 +10 food | 1 | 2 wool + 1 food (+0.4 meat autumn) | 7 |
+| chickenCoop | 20/4 | 1 | 2 egg, feed 0.5 food/barley each | 8 |
+| cowBarn | 60/30 +20 food | 2 | 3 milk (+0.6 meat), feed 0.25 (x2 winter) | 20 |
+| dairy | 40/30 | 1 | 2 cheese from 6 milk | 7 |
+| butcher | 40/25 | 1 | 2x 2 pastirma from 3 meat + 1 wood | n/a (input-limited, meat only in autumn) |
+| ironMine | 40/20 | 2 | 1.5 iron + 1 stone | 9 |
+| loom / brewery / winery | 45/25/10 iron, 35/40, 50/45/6 iron | 1 | 2 cloth / 2 sherbet / 1 wine | 9 / 5 / 20 |
+| inn | 45/25 | 1 | 6 meals/h at 1 food each | feeds ~3x per food vs home meal |
+
+Prices: tax 0/10/20/45%; contracts are 1.40-1.88x harbor value (cloth 8.5, sherbet 10, bread 4.2, food 1.9, cheese 13-16, wine 20, aged wine 45, pastirma 16.9 gold/unit); imports 15 g -> 30 wood, 15 g -> 25 stone, 20 g -> 10 iron.
+
+### Exploits / dominant strategies / dead weight
+- ECO-05 import-then-export loop (+135 g/visit proven) and cheap merchant swaps (ECO-05).
+- **ECO-09 (Balance, Low, Strong suspicion): garden + mill + inn dominate food; the variety pillar (35.x animals, fields, dairy) has no hard payoff.** Food value per worker-hour: garden 5, mill +6 (x2.5 conversion), vs cow barn ~1.1, coop ~2; diet variety only grants a moodlet (`MoodletSystem.js:277`) and the 35.6 tier condition is not wired (`dietGroups` appears in no TOWN_TIERS entry). Livestock/fields are justified only by gold (cheese/contract) and the "Yöresel Talep" quotas.
+- Useless/dead: none strictly dead; `butcher` is input-starved most of the year (meat only autumn, 0.4-0.6 per farm-hour), so its payback of 2 worker-hours is theoretical. Harbor value entries for luxury goods are unusable at the harbor (ECO-06).
+- Unreachable goods: none (each good has a producer); flax/hops need a manual crop switch, vegetables/fruit/grapes need spring/summer sowing.
+- Free upgrades: none found; `upgrade.cost` is charged via `startProject` (curves show upgrades happening after resources dropped).
+
+## 6. Final summary
+- Production, upgrades, seasons, feed, auto-recipe, spoilage, caps are real code paths with measurable effect; panels print the same `factors` the simulation uses. No Math.random in economy outcomes.
+- Verified bugs: inn meals bypass the diet system (ECO-01) and the `eaten` consumption counter (ECO-02); Goods feast line on all foods (ECO-04); GuestSystem direct write (ECO-07).
+- Biggest balance issue: import-export arbitrage (ECO-05) and the inn being 3x cheaper than home meals (ECO-03); food is trivially solved by day ~10.
+- Harbor cannot sell the luxury goods its table lists (ECO-06); luxury/bulk output piles up to caps.
+- No negative resources, no stock above limits, no NaN with 0 population/0 stock in my probes; gold grows linearly (~30-45 g/day at 27-31 residents), no hyperinflation or collapse in two 25-day runs.

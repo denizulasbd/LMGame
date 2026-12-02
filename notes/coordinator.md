@@ -85,3 +85,9 @@
   comparison (noise 5-10 %) cannot show them; satis_0 being *bit-identical* to control suggests the forced value was overwritten or mood not
   recomputed before the next change → classified "Real, small; runtime magnitude unverified" (coverage gap), not fake.
   Two console errors in chem_neg/chem_pos runs attributed by agent to its own forced writes — unverified, listed in coverage-gaps.
+- **S1-economy** (done): coordinator verified ECO-01 in code — `BehaviorSystem.enterIndoor` (BehaviorSystem.js:526-532) for `innMeal`
+  only does `building.meals -= 1`; `meal:eaten` is emitted only in the `meal`/`homeDinner` branch (:539-549). Brain prefers the inn
+  (Brain.js:683,700 INN_MEAL_PREFERENCE) ✔. This confirms the lead from the user's memory note (stage 35.7 review); agent refined it:
+  "0 groups" shows only on days with no home meal; impact grows when 35.8 makes dietGroups a tier condition (planned) → raised to
+  High *for the upcoming 35.8* in synthesis. ECO-05 import/export arbitrage accepted on runtime evidence (`audit/eco-import-arbitrage.mjs`,
+  +135 g/visit; bounded). No fake economy mechanics (eco-mechanics.mjs probes). Not covered: FieldSystem maths, Vintage, Luxury, TownStatus tiers → coverage-gaps.

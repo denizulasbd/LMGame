@@ -1,0 +1,13 @@
+speed 4x minutes=2880 errors=0
+   {"day":2,"hour":6,"minute":0,"res":{"w":640,"s":792,"f":858,"g":900},"pop":8,"welfare":80,"hunger":54}
+   {"day":3,"hour":6,"minute":0,"res":{"w":610,"s":784,"f":828,"g":900},"pop":10,"welfare":81,"hunger":48}
+speed 2x minutes=2880 errors=0
+   {"day":2,"hour":6,"minute":0,"res":{"w":631,"s":788,"f":854,"g":900},"pop":8,"welfare":79,"hunger":47}
+   {"day":3,"hour":6,"minute":0,"res":{"w":590,"s":780,"f":805,"g":900},"pop":10,"welfare":82,"hunger":61}
+speed 1x minutes=2880 errors=0
+   {"day":2,"hour":6,"minute":0,"res":{"w":631,"s":788,"f":859,"g":900},"pop":8,"welfare":81,"hunger":60}
+   {"day":3,"hour":6,"minute":0,"res":{"w":586,"s":776,"f":821,"g":900},"pop":10,"welfare":83,"hunger":56}
+4x vs 2x son anlık görüntü eşit mi: false oyun dakikası eşit: true
+4x vs 1x son anlık görüntü eşit mi: false oyun dakikası eşit: true
+
+duraklatma: {"same":true,"animAdvanced":true,"placedWhilePaused":false,"paused":true,"diffKeys":[]}
