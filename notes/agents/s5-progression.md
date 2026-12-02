@@ -12,7 +12,7 @@
 ### Runtime results so far (audit/out/prog/)
 - `prog-reach.mjs 11 30` (rich town, instant builds/upgrades, 30 game days): Köy G3, Kasaba G8, Gelişmiş Şehir G11; 9 milestones; research gears/architecture/insulation completed G7/G9/G10; doctrine `industry` chosen G3 (by starting `gears`); 8 dilemmas, 2 fires (both extinguished by hand), 2 raids (auto-resolved), 1 storm, 13 festivals; no page errors. Without upgrading buildings (first 12-day run) tier stayed 1 although pop 25 / 63 buildings / welfare 90+: `upgraded` is a hard requirement of every tier (>=1, 2-3, 8), reachable only through a player action.
 - `prog-effects.mjs 3` (same seed, 3 game days, `economy.produce` totals, stone from one quarry): control 104 · research gears 124 (+19%) · doctrine agrarian 83 (-20%) · doctrine industry 208 (x2.0) · valley ancientWeald 148 vs fertileDelta 104 (x1.42 = 1/0.7) · civic craftGuild 121 (+16%). So research/doctrine/valley/civic production multipliers are REAL (single path BehaviorSystem.js:736-738 + 704).
-- MC: storm damage avg buildings damaged 1.93 -> 0.64 with research `architecture` (300 strikes each); difficulty `huzurlu` 0 fires / 3000 rolls, `cetin` +~30% vs `dengeli`.
+- MC (mc.txt): fire rolls 349 (well far) / 183 (well near) / 0 (huzurlu) / 302 (cetin); storm damage avg buildings damaged 1.93 -> 0.64 with research `architecture` (300 strikes each); difficulty `huzurlu` 0 fires / 3000 rolls, `cetin` +~30% vs `dengeli`.
 
 ## 2. Findings
 
@@ -82,3 +82,27 @@ Legend: Real = a rule reads it; runtime = proven by audit script. All data keys 
 | guest bard / collector / storyteller | fun, barter, scholarship xp | GuestSystem.js | Real; `guestBook.wisdom` = Cosmetic (PROG-04) |
 | milestones | no reward declared (achievements, "ödülsüz") | MilestoneSystem.js | n/a (nothing promised) |
 | dilemma options (13 cards, 45 option applications over 2 seasons, runtime) | buff, fun, recruit, fortify, watchChance, expedition, gold, resources, loyalty, trust, satisfaction, energy, reputation, relation, tag, moodlet, sick, quarantine, leave | DilemmaSystem.js:`apply`/`applyMidgame` handle every effect key found in data | Real, 0 exceptions |
+
+## 4. Areas reviewed and found OK (evidence)
+- **Tier reachability (Q2):** all 3 tier-ups reached by G11 with a rich town (prog-reach). Requirements are satisfiable: `upgraded` (1/2-3/8) needs a player action (no auto-upgrade) — without it tier stays 1 even at pop 25 / 63 buildings / welfare 90+ (prog-reach first run). Tier-4 pop 25 > tier-3 immigration cap 24 is bridged by births (`FamilySystem.birthLimit` = max(30, immigration limit)) or parcels (tier 3 allows ring 1; first parcel 40-80 gold), so no hard soft-lock. `unlocks` text stale: PROG-02. Every `requiresTier` building maps to a reachable tier; research tree: 6 items, one at a time, all startable with a Bilgelik Evi (tier 2); doctrine exclusivity is by design (PROG-05).
+- **Fire (Q3):** rates come from `fireChance` (type x season x difficulty x well) — runtime: mill chance 0.054 -> 0.0108 with a well within 8 tiles (-80%); MC 3000 daily rolls: no well 349 fires, with well 183, `huzurlu` 0, `cetin` 302 vs `dengeli` 183 in the same well-covered town (+65%; nominal x1.5 plus saturation effects); first natural fire is gated by `fireStartDay` 8 and a 24 h grace after load (CrisisSystem.js:121-130); extinguish by buckets (4 / 3 near a well); two real fires in prog-reach extinguished by residents.
+- **Raids:** warning, 2 d with tower / 1 d without, defend / tribute / caught, auto resolution at arrival (2 raids resolved in prog-reach, no errors). `huzurlu` clears pending raid (CrisisSystem.js:`setDifficulty`).
+- **Storm / wolves:** only via the dilemma card (never random by design); research resistance real; wolves cannot damage when `watchChance` (dog) or fortify.
+- **Weather/season readers (Q3):** rain gates fields (FieldSystem:218), fun decay (NeedsSystem:42-66), growth (NatureSystem:27), structures (StructureSystem:203), health; seasons feed `productionFactors` (seasonal x trees x rain x biome x upgrade x scheme x vines x well x scarecrow) and Brain leisure weights.
+- **Pause / attract / 0-pop (Q4):** while `time.paused` no minutes advance, a pending storm does not strike, 0 new damage (runtime `paused`). Crisis, Dilemma, Feast, Fair, SeasonFestival, Guest, Golden age, Renown, Trust, Petition, Crown, Desertion get `attract` flags (TownScene.js:258-352); dilemma/crisis are explicitly skipped when `attract`. Parcel purchase with 0 gold: refused, gold and parcels unchanged (runtime `parcelNoGold`). Research / decree without resources: refused, nothing spent (runtime). Feast with 0 food/bread: `symbolic` tier, nothing taken (runtime). Expedition with a member killed mid-trip: finishes on day +1 with 2 survivors, no exception (runtime `expeditionDeadMember`). Dilemma auto-resolution: default option picks the first applicable default (`defaultOption`), 30 s real-time only when the setting is on; 45 option applications raised no exception. Population 0: PROG-01 only.
+- **Perf sanity:** TownLevelSystem/MilestoneSystem do O(characters + buildings) work every 10 game minutes; `countCobbles` scans the whole tile array each check (cheap).
+
+## 5. Not covered / could not verify
+- StoryDirector/StoryCards/Guide copy and trigger conditions were not audited line by line (no gameplay rules); GuideSystem hints could reference unreachable facts.
+- Harbor/Trade/Crown/Justice/Renown internals (other agents). Fair and SeasonFestival on the same last-day-of-season were not inspected for overlap beyond the successful runs (13 festivals, 6 season festivals, no page errors in 30 days).
+- Garden/lumber/fishing multipliers were proven through the shared code path (one line applies all) and the quarry A/B; the A/B town produced no wood/food in 3 days (few workers on those buildings, small 100-base storage), so no separate wood/food runtime numbers.
+- 4 of 13 dilemma cards (neighborFeud, census, plagueRumor, lostChild) were not opened in the edge run because the test town was small (needs pop >= 8/14, a feud pair, a child); `neighborFeud` did fire in the 30-day run.
+- Long-game (>30 d) balance, tier-4 late discontent loop, saves/migration (other agents).
+
+## 6. Final summary
+- The progression layer is overwhelmingly REAL: every research, doctrine, valley trait, civic decree, royal effect, golden-age bonus, decor effect and buff has a reader that changes production/needs/money/happiness; five of them proven with same-seed A/B runs (stone x1.19 / x2.0 / x0.8 / x1.42, craft guild +16%, storm damage 1.93 -> 0.64, well -80% fire chance).
+- No fake research/decree found; the only cosmetic values are a score counter (PROG-04) and stale tier-unlock text (PROG-02).
+- Tier ladder is reachable (G11 for tier 4 with unlimited resources); `upgraded` is the gating action players must discover.
+- One genuine (rare) soft-lock: an empty town cannot attract immigrants (PROG-01).
+- Events are well guarded: attract-mode, pause, grace after load, 0-gold, 0-food, dead-expedition-member, every dilemma option ran without exceptions.
+- Remaining items are Low severity: doc/code mismatches (PROG-03), design traps (PROG-05, PROG-06).
