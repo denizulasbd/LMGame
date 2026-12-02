@@ -42,6 +42,7 @@ import { PROFESSIONS } from '../data/apprenticeship.js';
 import { HEIRLOOMS } from '../data/heirloom.js';
 import { PARCEL_TEXT } from '../data/parcels.js'; // (34.2)
 import { WINE_TEXT } from '../data/wine.js'; // (35.6)
+import { HERD_TEXT } from '../data/herds.js'; // (35.7)
 
 // İşlenmiş malların ilk üretimi
 const FIRST_GOODS_TEXT = {
@@ -56,6 +57,8 @@ const FIRST_GOODS_TEXT = {
   // (35.6) Şaraphane
   wine: WINE_TEXT.firstWine,
   agedWine: WINE_TEXT.firstAged,
+  // (35.7) Kasap ve Tütsühane
+  pastirma: HERD_TEXT.firstPastirma,
 };
 
 // (15. aşama) barışılan yer; 'chat' sohbet edilen herhangi bir yer
@@ -247,7 +250,8 @@ export class JournalSystem {
       on('town:legendary', ({ townName }) => this.log(`${townName} efsaneleşti! Kasaba Anıtı göğe yükseldi`, 'star')),
       on('town:renamed', ({ name }) => this.log(`Kasabanın yeni adı: ${name}`, 'heart')),
       on('resource:depleted', ({ resource }) => this.log(`${RESOURCES[resource].name} stoğu tükendi`, RESOURCES[resource].icon)),
-      on('goods:firstProduced', ({ resource }) => this.log(FIRST_GOODS_TEXT[resource] ?? `İlk ${RESOURCES[resource].name} üretildi`, RESOURCES[resource].icon)),
+      on('goods:firstProduced', ({ resource }) => resource !== 'meat' && this.log(FIRST_GOODS_TEXT[resource] ?? `İlk ${RESOURCES[resource].name} üretildi`, RESOURCES[resource].icon)),
+      on('herd:autumnMeat', () => this.log(HERD_TEXT.autumnMeatFirst, 'meat')), // (35.7)
       // (35.6) Bağbozumu
       on('vintage:started', () => this.log(WINE_TEXT.vintageStart, 'grapes')),
       on('vintage:ended', ({ qty, winter } = {}) => { if (!winter) this.log(WINE_TEXT.vintageEnd(qty), 'grapes'); }),

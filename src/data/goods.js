@@ -92,6 +92,7 @@ export const GOODS_TEXT = {
   buildingUse: (name, amount) => `${name} inşası ×${amount}`,
   feedUse: (name, product, per) => `${name}: ${product} başına ${String(per).replace('.', ',')}`, // (35.2)
   feedSource: (feeds) => `yem: ${feeds}`, // (35.2)
+  seasonOnly: (seasons) => `yalnız ${seasons}`, // (35.7) mevsimlik yan ürün
   itemUse: (name, amount) => `${name} ×${amount}`,
   levelName: (name, level) => `${name} (${level}. kademe)`,
   provisionsUse: (name, n) => `${name}: ${n} erzak (önce ekmek, sonra yiyecek)`,

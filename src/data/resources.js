@@ -195,6 +195,28 @@ export const RESOURCES = {
     category: 'craft',
     hint: 'Şaraphane mahzeninde yıllanmış şarap: limanda yüksek fiyata gider ve gemiler Yöresel Talep olarak ister',
   },
+  // (35.7) Sonbaharda sürüden ayrılan besi hayvanlarından et ve Kasap'ta pastırma
+  meat: {
+    name: 'Et',
+    longName: 'Taze Et',
+    icon: 'meat',
+    category: 'animal',
+    processed: true,
+    foodValue: 2,
+    foodGroup: 'protein',
+    spoil: { perHour: 0.05, safeStock: 10, when: 'always', notice: 'meat' },
+    hint: 'Sonbaharda sürüden ayrılan hayvanlar kesilir. Taze et çabuk bozulur: sofrada yenir ya da Kasap pastırma yapar',
+  },
+  pastirma: {
+    name: 'Pastırma',
+    longName: 'Tütsülenmiş Pastırma',
+    icon: 'pastirma',
+    category: 'food',
+    processed: true,
+    foodValue: 3,
+    foodGroup: 'protein',
+    hint: 'Kasap ve Tütsühane taze eti tuzlayıp tütsüler; bozulmaz, kışlık gıdadır ve gemiler Yöresel Talep olarak ister',
+  },
   gold: {
     name: 'Altın',
     longName: 'Kasaba Hazinesi',

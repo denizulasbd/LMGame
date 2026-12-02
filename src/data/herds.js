@@ -76,4 +76,8 @@ export const HERD_TEXT = {
   },
   // Harita üstü ayrıntı: "5 tavuk · bugün 12 yumurta · yem serpiliyor"
   detail: (count, plural, today, product, keeper) => `${count} ${plural} · bugün ${today} ${product}${keeper ? ` · ${keeper}` : ''}`,
+  // (35.7) Sonbaharda sürüden ayrılan besi hayvanlarından et ve Kasap metinleri
+  autumnMeatFirst: "Sonbahar: sürüden ayrılan besi hayvanları kesildi, taze et kilere geldi. Çabuk bozulur: yenmeli ya da Kasap'ta pastırma yapılmalı",
+  autumnMeatLine: (today) => `Sonbahar: sürüden ayrılan hayvanlar kesiliyor (bugün +${today} et)`,
+  firstPastirma: "Kasap ve Tütsühane'den ilk pastırma çıktı: bozulmayan kışlık gıda ve değerli ihraç malı",
 };

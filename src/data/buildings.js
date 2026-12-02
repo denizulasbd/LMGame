@@ -365,7 +365,7 @@ export const BUILDINGS = {
     // Çoban ağılın kapısının önünde, koyunlara dönük durur
     workPoints: [{ x: 24, y: 52 }],
     workFacing: 'up',
-    production: { resource: 'wool', perHour: 2, extra: { food: 1 }, seasonal: 'pasture' },
+    production: { resource: 'wool', perHour: 2, extra: { food: 1, meat: 0.4 }, extraSeasons: { meat: ['autumn'] }, seasonal: 'pasture' },
     flock: { species: 'sheep', count: 4, youngSeasons: ['spring'] },
   },
   // --- 35.2: Tavuk Kümesi ve Keçi Ağılı (sürü: data/herds.js; yem: production.feed) ---
@@ -403,7 +403,7 @@ export const BUILDINGS = {
     workActivity: 'herdGoats',
     workPoints: [{ x: 24, y: 52 }],
     workFacing: 'up',
-    production: { resource: 'goatMilk', perHour: 2.5, seasonal: 'goats' },
+    production: { resource: 'goatMilk', perHour: 2.5, extra: { meat: 0.4 }, extraSeasons: { meat: ['autumn'] }, seasonal: 'goats' },
     flock: { species: 'goat', count: 4, youngSeasons: ['spring'] },
     requiresTier: 2,
     requires: {
@@ -437,6 +437,8 @@ export const BUILDINGS = {
     production: {
       resource: 'milk',
       perHour: 3,
+      extra: { meat: 0.6 },
+      extraSeasons: { meat: ['autumn'] },
       seasonal: 'cattle',
       needsPasture: { radius: 4, ideal: 24 },
       feed: { per: 0.25, keys: ['barley', 'food'], seasonal: { winter: 2 } },
@@ -505,6 +507,33 @@ export const BUILDINGS = {
       waiting: 'kilerde süt yok (İnek Ahırı ya da Keçi Ağılı kur)',
       active: 'Kazanlar ılık: süt mayalanıp peynir oluyor',
       ready: 'Hazır: peynirci mesaide gelir',
+    },
+  },
+  // (35.7) Kasap ve Tütsühane: sonbaharda gelen taze eti tuzlayıp tütsüleyerek bozulmayan pastırma yapar
+  butcher: {
+    name: 'Kasap ve Tütsühane',
+    size: { w: 3, h: 2 },
+    spots: 'front',
+    buildable: true,
+    demolishable: true,
+    category: 'Üretim',
+    description:
+      'Taş ve ahşap kasap dükkânı ile tuğla tütsü odası. Kasap sonbaharda ahır ve ağıllardan gelen taze eti tuzlayıp tütsüleyerek bozulmayan pastırma yapar.',
+    cost: { wood: 40, stone: 25 },
+    buildWork: 190,
+    workers: 1,
+    workActivity: 'smokeMeat',
+    workPoints: [{ x: 24, y: 36 }],
+    workFacing: 'up',
+    requiresTier: 2,
+    processing: {
+      perHour: 2,
+      input: { meat: 3, wood: 1 },
+      output: { pastirma: 2 },
+      worker: 'kasap',
+      waiting: 'kilerde et yok (sonbaharda ahır ve ağıllardan gelir)',
+      active: 'Et tuzlanıp tütsüleniyor',
+      ready: 'Hazır: kasap mesaide gelir',
     },
   },
   ironMine: {
@@ -1511,6 +1540,7 @@ export const BUILD_MENU = [
   'cowBarn',
   'mill',
   'dairy',
+  'butcher',
   'fishingPier',
   'storage',
   'silo',

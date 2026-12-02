@@ -25,6 +25,7 @@ import { getWorkshopSprite } from './structuresCraft.js';
 import { getSheepFarmSprite } from './structuresFarm.js';
 import { getHerdFullSprite } from './structuresHerds.js'; // (35.2)
 import { getDairySprite } from './structuresDairyArt.js'; // (35.3)
+import { getButcherSprite } from './structuresButcherArt.js'; // (35.7)
 import { getFieldSprite } from './structuresFieldArt.js'; // (35.4)
 import { getOrchardSprite, getVineyardSprite } from './structuresOrchardArt.js'; // (35.5)
 import { getMillSprite, getIronMineSprite } from './structuresIndustry.js';
@@ -659,7 +660,7 @@ export function getConstructionSiteSprite(w, h, stage, type = null, orientation 
 // Kışın her yapı karla örtülür (çatılar beyazlar, tepelere kar yığılır); çalı ve bahçe kendi kış
 // çizimlerini kullanır (bahçenin Seviye 2'si Cam Sera ise kışın da yeşildir, yalnızca çatısı karlanır).
 // ---------------------------------------------------------------------------
-const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'field', 'orchard', 'vineyard', 'sheepFarm', 'chickenCoop', 'goatPen', 'cowBarn', 'dairy', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden']);
+const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'field', 'orchard', 'vineyard', 'sheepFarm', 'chickenCoop', 'goatPen', 'cowBarn', 'dairy', 'butcher', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden']);
 
 // Kışın karla örtülen çatı renkleri (açık / ana / koyu ton) ve çatının bittiği satır.
 // Kulübenin üç çatı tonu (kiremit, arduvaz, yosun) hepsi listede; ahırın yalnızca saçakları.
@@ -779,6 +780,8 @@ function getBaseStructureSprite(type, state) {
       return getHerdFullSprite(type, state.season ?? 'summer');
     case 'dairy': // (35.3)
       return getDairySprite(Boolean(state.active), state.frame ?? 0, state.season ?? 'summer');
+    case 'butcher': // (35.7)
+      return getButcherSprite(Boolean(state.active), state.frame ?? 0, state.season ?? 'summer');
     case 'mill':
       return getMillSprite(state.sailFrame ?? 1, Boolean(state.active), state.frame ?? 0, Boolean(state.windowsLit), state.season);
     case 'ironMine':

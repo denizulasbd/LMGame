@@ -208,6 +208,7 @@ export class StructureSystem {
       if (newDay) {
         building.producedToday = 0;
         building.extraToday = 0;
+        building.extraTodayBy = {};
         building.treatedToday = 0;
       }
       if (def.production) {

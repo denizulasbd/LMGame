@@ -467,6 +467,15 @@ export const ACTIVITIES = {
     tool: 'ladle',
     bubbles: ['sparkle', 'note'],
   },
+  // (35.7) Kasap ve Tütsühane
+  smokeMeat: {
+    kind: 'work',
+    travelLabel: 'Kasaba gidiyor',
+    label: 'Et tuzlayıp tütsülüyor',
+    idleLabel: 'Tütsühanede et bekliyor',
+    pose: 'work',
+    bubbles: ['sparkle', 'note'],
+  },
   bake: {
     kind: 'work',
     travelLabel: 'Değirmene ve fırına gidiyor',

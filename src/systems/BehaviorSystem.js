@@ -52,7 +52,7 @@ import { processingOf } from './Recipes.js';
 import { isFreezing } from './HeatingSystem.js';
 import { equipmentWorkSpeed } from './Equipment.js';
 import { arePartners } from './RelationshipSystem.js';
-import { HEATING } from '../data/seasons.js';
+import { HEATING, getSeason } from '../data/seasons.js';
 import { JOBS } from '../data/jobs.js';
 import { ACTIVITY_SKILLS } from '../data/skills.js';
 
@@ -761,8 +761,11 @@ export class BehaviorSystem {
       if (production.feed && this.herds) whole = this.herds.feed(building, whole); // (35.2) yem: beslenemeyen birim üretilmez
       building.producedToday += this.economy.produce(production.resource, whole, building);
     }
-    // Yan ürün (ağılda süt-peynir, madende taş): aynı verimle, kendi küsuratıyla
+    // Yan ürün (ağılda süt-peynir ve sonbaharda et, madende taş): aynı verimle, kendi küsuratıyla
+    const seasonKey = getSeason(this.state.time.day).key;
     for (const [resource, perHour] of Object.entries(production.extra ?? {})) {
+      const seasons = production.extraSeasons?.[resource];
+      if (seasons && !seasons.includes(seasonKey)) continue; // (35.7) mevsimlik yan ürün: mevsimi dışında üretilmez ve küsuratı birikmez
       const buffers = (building.extraBuffers ??= {});
       buffers[resource] = (buffers[resource] ?? 0) + (perHour / 60) * amount * building.efficiency * relicProductionMultiplier(this.state, resource);
       const extra = Math.floor(buffers[resource]);
@@ -770,6 +773,8 @@ export class BehaviorSystem {
         buffers[resource] -= extra;
         const added = this.economy.produce(resource, extra, building);
         building.extraToday = (building.extraToday ?? 0) + added;
+        (building.extraTodayBy ??= {})[resource] = (building.extraTodayBy[resource] ?? 0) + added;
+        if (added > 0 && resource === 'meat') this.herds?.noteMeat(added, building);
       }
     }
     return true;
