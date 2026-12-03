@@ -2,6 +2,28 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 38.0 — Sakin kartı arayüzü (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
+- Özet sekmesi kompakt hale getirildi: tek okunurluk/kontrast kuralı (Kalfa gümüş ve açık rozetler koyu yazılı), sarılan çip satırı, birleşik durum kartı, 2×2 simgeli ihtiyaçlar ve eşit alt düğmeler (`cardUi.js`, `CardInfo.js`, `cardSummary.js`).
+- "İç Dünya" sekmesi "Ruh Hali" adını aldı; yaşam doyumu etkisi yüzde çarpanlı hükme döküldü, ruh halleri 4 çip + `+N daha` ile toplandı, Arzular/Korkular `+N`/`−N doyum` ve yardım satırıyla birleşti, Kişilik katlanır (`cardPersonality.js`, `cardInner.js`) oldu.
+- Özet dışı sekmelere kompakt mini başlık (`CardMiniHead`) eklendi; Bağlar ve Hayat başlıkları netleştirildi, kesikli çerçeveler kaldırılıp boş ekipman ve çanta tek satıra indirildi.
+- Kayıt biçimi değişmedi (`SAVE_VERSION` 42; yalnızca sekme ve Kişilik katlama tercihi `localStorage`'a yazılır).
+- Doğrulama (`--quick` iki dilimde, `550 + 201 sn`): `cycles` 0 izinsiz, `45/45` aşama testi (`1188/1188` kontrol; `38.0-card.mjs` `11/11`, `29.10-integration.mjs` Omuz Omuza uyarlandı), `compat --sample` `654/654`, duman otopilot `42×15` `1/1` yeşil; `docs/playtest/img38.0/`.
+- **Düzeltme cila**: Özet'te "Öne Çıkan Arzu ve Korku" başlığı kalkıp arzu ve korku tek satırlık yan yana şeride (`.desire-strip`, `26 px`, kart yüksekliği `424 → 388 px`) alındı; Ruh Hali'nde uzun arzu/korku adları kesilmeden 2 satıra sarıldı (`38.0-card.mjs` 14/14).
+
+## Aşama 37.1 — Halk arayüzü cilası (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
+- Yön okları (`arrowUp`/`arrowDown`/`arrowFlat`) ve göç koşulları (`tickOk`/`crossNo`) 9×9 piksel simgelere taşındı; Refah çipi ve kartı `heart` simgesine geçti (`30.3-weight.mjs` uyarlandı).
+- Halk ve Krallık penceresi içeriğe göre boyutlandı; dört kart üstte tek satırda (700 px altında 2×2), kartlara özgü başlıklı ve tekrar etmeyen metinlerle yeniden düzenlendi.
+- Kasaba Sakinleri sağ ruh hali şeridi görünmez yapıldı (`.resident-mood`, DOM korundu) ve süzgeç düğmeleri tek satırda 3 eşit sütuna (`Tümü`, `Dikkat (N)`, `İzlenen`) alındı.
+- Doğrulama (`--quick` iki dilimde): `cycles` 0 izinsiz, `44/44` aşama testi (`1177/1177` kontrol, `37.0-civic.mjs` `11/11`), `compat --sample` `654/654`, duman autopilot `42×15` `1/1` yeşil; 10 görüntü `docs/playtest/img37.1/`.
+
+## Aşama 37.0 — Halk arayüzü (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
+- Üst çubuk çipleri sadeleşti: Refah çubuğu ve Nabız'daki güven çubuğu/kalkan kalktı; tehlikede kırmızı yanıp sönme ve turuncu uyarı eklendi; Refah/Nabız/İtibar çipleri Halk ve Krallık penceresini, Nüfus çipi sakin çekmecesini açar.
+- Yeni **Halk ve Krallık** penceresi (`CivicPanel.js`, kısayol `N`): solda 4 özet kartı, sağda "Şu an nasıl / Neden böyle / Ne yapabilirim" ayrıntıları, açık dilekçeler, Erzak/Altın Dağıt düğmeleri ve Belediye Konağı bağlantısı.
+- Belediye Konağı panelindeki güven/krallık anlatımları kısalıp `Ayrıntılar` düğmeleri eklendi; vergi oranları ve ferman teslimi yerinde kaldı.
+- Kasaba Sakinleri çekmecesi (`ResidentList.js`): `dikkat istiyor` özet satırı, `Tümü / Dikkat isteyenler / İzlenenler` süzgeci, öncelikli dikkat simgesi (`residentAttention`), göç koşulları bağlantısı ve fare üzerindeyken sabit kalan liste sırası.
+- Kayıt biçimi değişmedi (`SAVE_VERSION` 42); yalnızca seçili kart ve süzgeç tercihleri `localStorage`'a yazılır.
+- Doğrulama (`--full` dilimli koşu): `cycles` 0 izinsiz, `44/44` aşama testi (`1176/1176` kontrol, yeni `37.0-civic.mjs` dahil), `compat --sample` `654/654`, `compat --all` `2042/2042`, duman (`42×15`) ve `42/7/101×30` otopilotları `1/1` yeşil.
+
 ## Aşama 36.3 — Son cila (kayıt sürümü 42)
 - **Açlık göçüne günlük sınır** (`data/crown.js`, `systems/Starvation.js`): `STARVING.maxGroupsPerDay = 1`; bir gün dönümünde açlıktan en çok 1 aile ayrılır (sıra: en uzun aç kalan, sonra kimlik), sırası gelmeyenin sayacı sürer, uyarı yalnız ertesi sabah gidecek olana verilir (`36.2-feel.mjs` 3 sakinli çekirdek kurulumu buna uyarlandı, kontrol değişmedi).
 - **Otopilot liman ve ihracat sandığı** (`tools/sim/autopilot.mjs`): Kasaba'da liman (`harbor`) kaynak yetince kurulur (`OPTIONAL` + yükseltme harcamasıyla atlanıyordu), değerli mallar (`EXPORT.crate.keep`) `keep + 10`'u geçince sandık hazırlanır; 3 × 30 gün ölçümünde tohum 42 Şehir G24 (1042 altın, 6 sandık / 86 birim), tohum 7 (187 altın, 2 sandık / 11 birim), tohum 13 Şehir G22 (1972 altın, 9 sandık / 176 birim).

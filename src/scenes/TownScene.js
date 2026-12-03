@@ -810,6 +810,7 @@ export class TownScene extends Scene {
     if (input.wasPressed('toggleGoals')) events.emit('ui:toggleGoals');
     if (input.wasPressed('toggleStats')) events.emit('ui:toggleStats');
     if (input.wasPressed('toggleGoods')) events.emit('ui:toggleGoods');
+    if (input.wasPressed('toggleCivic')) events.emit('ui:toggleCivic');
     if (input.wasPressed('toggleCinematic')) events.emit('ui:toggleCinematic');
     if (input.wasPressed('toggleEmotions') && !this.cinematic) events.emit('ui:toggleEmotions'); // (29.8)
     ['speed1', 'speed2', 'speed3'].forEach((action, i) => {

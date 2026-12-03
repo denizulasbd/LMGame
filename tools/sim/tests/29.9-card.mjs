@@ -41,8 +41,8 @@ const out = await page.evaluate(async () => {
     const bonds = showTab('bonds');
     const life = showTab('life');
     const sentences = life.querySelector('.story-box').textContent.split('. ').length;
-    check('29.9: kart dört sekmeli (Özet, İç Dünya, Bağlar, Hayat); Özet portre / ad / evre / çipler / durum cümlesi / ihtiyaç / takip, İç Dünya moodlet / doyum / dört eksen / değişim günlüğü, Bağlar aile / ilişki / sosyal / omuz omuza, Hayat öykü / anı / meslek / ekipman / kese',
-      labels.join() === 'Özet,İç Dünya,Bağlar,Hayat' && sum.querySelector('.character-portrait') && sum.querySelector('.character-name') && sum.querySelector('.life-stage-row') && sum.querySelector('.trait-chip') && sum.querySelector('.summary-line')?.textContent.includes(' · ') && sum.querySelectorAll('.need-row').length === 4 && sum.querySelector('.character-follow') && sum.querySelector('.mood-badge')
+    check('29.9: kart dört sekmeli (Özet, Ruh Hali, Bağlar, Hayat); Özet portre / ad / evre / çipler / durum cümlesi / ihtiyaç / takip, Ruh Hali moodlet / doyum / dört eksen / değişim günlüğü, Bağlar aile / ilişki / sosyal / omuz omuza, Hayat öykü / anı / meslek / ekipman / kese',
+      labels.join() === 'Özet,Ruh Hali,Bağlar,Hayat' && sum.querySelector('.character-portrait') && sum.querySelector('.character-name') && sum.querySelector('.life-stage-row') && sum.querySelector('.trait-chip') && sum.querySelector('.summary-line')?.textContent.includes(' · ') && sum.querySelectorAll('.need-row').length === 4 && sum.querySelector('.character-follow') && sum.querySelector('.mood-badge')
       && inner.querySelector('.moodlet-list') && inner.querySelector('.satisfaction-bar') && axes.join() === wantAxes.join() && inner.querySelector('.evolution-log')
       && bonds.querySelector('.family-list') && bonds.querySelector('.relations-list') && bonds.querySelector('.social-life') && bonds.querySelector('.bond-top')
       && life.querySelector('.story-box') && life.querySelector('.memory-list') && life.querySelector('.skills-list') && life.querySelector('.equipment-slots') && life.querySelector('.purse-box') && sentences >= 3, `${labels} ${axes.length} ${sentences}`);
@@ -52,7 +52,7 @@ const out = await page.evaluate(async () => {
   // 2. eski bölümlerdeki her bilgi bir sekmede (liste sürümlü tek test)
   {
     const old = [
-      ['Ruh Hali ve İç Dünya', 'inner'], ['Arzular, Korkular ve Yaşam Doyumu', 'inner'], ['Aile', 'bonds'], ['İlişkiler', 'bonds'], ['Sosyal Hayat', 'bonds'], ['Çıraklık', 'bonds'],
+      ['Şu Anki Ruh Hali', 'inner'], ['Arzular ve Korkular', 'inner'], ['Aile', 'bonds'], ['İlişkiler', 'bonds'], ['Sosyal Hayat', 'bonds'], ['Çıraklık', 'bonds'],
       ['Ekipman', 'life'], ['Kişisel Kese & Çanta', 'life'], ['Meslekler', 'life'], ['Anılar ve Hatıralar', 'life'],
     ];
     const oldParts = [
@@ -158,26 +158,31 @@ const out = await page.evaluate(async () => {
     check('29.9: çocukta Arzular / Korkular, Kişilik Eksenleri, Değişim Günlüğü ve Özet arzusu gizlenir; yetişkinde görünür', adultShown && hidden);
   }
 
-  // 8. Sakinler çekmecesi: ruh hali işareti ve özel gün simgesi
+  // 8. Sakinler çekmecesi: dikkat simgesi, ruh hali işareti ve özel gün simgesi
   {
     drawer.setCollapsed(false, false);
     drawer.rosterKey = '';
     drawer.render(game);
     const rowOf = (c) => drawer.rows.get(c.id);
     const a = adults()[0];
-    const b = adults()[1];
+    const b = adults().find((x) => x !== a && x.needs.hunger >= 25 && x.needs.energy >= 25 && x.needs.social >= 25 && x.needs.fun >= 25 && !x.illness && !x.isInjured) ?? adults()[1];
     const keepSpecial = a.specialDay;
     addMoodlet(a, 'mourning', s().totalMinutes, { reason: 'mourning', whoName: 'Deniz' });
     recomputeMood(a);
     a.specialDay = { day: s().time.day, kind: 'birthday', celebrated: false, gifted: false };
     drawer.render(game);
-    const shown = !rowOf(a).mark.hidden && rowOf(a).mark.classList.contains('is-trauma') && !rowOf(a).special.hidden;
-    const plain = rowOf(b).mark.hidden && rowOf(b).special.hidden;
+    const mourningShown = !rowOf(a).attention.hidden && rowOf(a).attention.dataset.attention === 'mourning' && rowOf(a).mark.hidden && !rowOf(a).special.hidden;
+    a.moodlets.length = 0;
+    addMoodlet(a, 'shaken', s().totalMinutes, { reason: 'shaken' });
+    recomputeMood(a);
+    drawer.render(game);
+    const shown = mourningShown && !rowOf(a).mark.hidden && rowOf(a).mark.classList.contains('is-trauma') && !rowOf(a).special.hidden;
+    const plain = rowOf(b).mark.hidden && rowOf(b).attention.hidden && rowOf(b).special.hidden;
     a.moodlets.length = 0;
     recomputeMood(a);
     a.specialDay = keepSpecial ?? null;
     drawer.render(game);
-    check('29.9: Sakinler çekmecesinin her satırında ruh hali işareti (travma / coşku / yorgunluk) ve özel gün simgesi; işaretsiz sakinde gizli', shown && plain && rowOf(a).mark.hidden && rowOf(a).special.hidden);
+    check('29.9: Sakinler çekmecesinin her satırında dikkat / ruh hali işareti (travma / coşku / yorgunluk) ve özel gün simgesi; işaretsiz sakinde gizli', shown && plain && rowOf(a).mark.hidden && rowOf(a).attention.hidden && rowOf(a).special.hidden);
   }
 
   // 9. Yaşam Öyküsü: aynı durum aynı metin (zarsız)

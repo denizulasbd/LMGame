@@ -1478,6 +1478,65 @@ Object.assign(ICONS, {
   heirloomJournal: ['P.......P', '.KKKKKKK.', 'KoPooooPK', 'KoPoYYoPK', 'KoPoYYoPK', 'KoPooooPK', 'KoPooooPK', '.KKKKKKK.', 'P.......P'],
 });
 
+// (37.1) Üst çubuk ve Halk penceresi için piksel yön okları ve onay/eksik simgeleri
+Object.assign(ICONS, {
+  arrowUp: [
+    '....h....',
+    '...hhh...',
+    '..hhghh..',
+    '.hhggghh.',
+    'hgggggggh',
+    '...ggg...',
+    '...gGg...',
+    '...gGg...',
+    '...GGG...',
+  ],
+  arrowDown: [
+    '...UUU...',
+    '...oUo...',
+    '...oUo...',
+    '...ooo...',
+    'ZoooooooZ',
+    '.ZZoooZZ.',
+    '..ZZoZZ..',
+    '...ZoZ...',
+    '....o....',
+  ],
+  arrowFlat: [
+    '.........',
+    '.........',
+    '.........',
+    '.qqqqqqq.',
+    '.rrrrrrr.',
+    '.RRRRRRR.',
+    '.........',
+    '.........',
+    '.........',
+  ],
+  tickOk: [
+    '.........',
+    '.......h.',
+    '......hh.',
+    '.....hgh.',
+    '.h..hggh.',
+    'hh.hggG..',
+    '.hhgGG...',
+    '..hgG....',
+    '...G.....',
+  ],
+  crossNo: [
+    '.........',
+    '.Zo...oZ.',
+    '.Zoo.ooZ.',
+    '..ooooo..',
+    '...ooo...',
+    '..ooooo..',
+    '.oUU.UUo.',
+    '.UU...UU.',
+    '.........',
+  ],
+});
+
 /** Dünyada (canvas) çizilecek simge: iş işaretleri, kaynak simgeleri. */
 export function getIconSprite(name) {
   return getSprite(`ui:icon:${name}`, ICONS[name]);

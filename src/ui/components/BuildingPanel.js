@@ -24,7 +24,8 @@
 import { CLOCK_GEAR } from '../../data/goldenAge.js';
 import { decorKey, decorSection } from './decorCards.js';
 import { justiceKey, justiceSection } from './justiceCards.js'; // (32.2)
-import { royalKey, royalSection, renownLines, grantStatusText } from './renownCards.js'; // (32.3)
+import { royalKey, royalSection } from './renownCards.js'; // (32.3)
+import { CIVIC_TEXT } from '../../data/civic.js'; // (37.0)
 import { universityKey, universitySection, academyUniversityLine } from './universityCards.js'; // (32.4)
 import { clubKey, clubSection } from './clubCards.js'; // (32.5)
 import { moveKey, moveSection } from './moveCards.js'; // (34.4)
@@ -736,8 +737,12 @@ export class BuildingPanel {
       el('div', { className: 'building-section-title', text: 'Krallık' }),
       el('div', { className: `decree luxury-card crown-card${cr.notice && !plan.ok ? ' is-revolt' : ''}` }, [
         el('div', { className: 'decree-head' }, [el('img', { src: getAnyIconURL('crown'), alt: '' }), `Krallık İtibarı %${Math.round(cr.reputation)}`, el('span', { className: 'decree-state', text: rep.name })]),
-        // (32.3) hedef, bu gecenin kayması ve en büyük üç neden (rozetin ipucuyla aynı döküm)
-        ...(engineOn('renown') ? [...renownLines(state).slice(1), grantStatusText(state)].filter(Boolean).map((t, i) => el('div', { className: `upgrade-text renown-line${i === 1 ? ' renown-reasons' : ''}`, text: t })) : []),
+        ...(engineOn('renown') ? [
+          el('div', { className: 'upgrade-row civic-summary-row' }, [
+            el('span', { className: 'upgrade-text', text: CIVIC_TEXT.renown.panelSummary(Math.round(cr.reputation), rep.name) }),
+            Object.assign(this.button(CIVIC_TEXT.buttons.details, CIVIC_TEXT.buttons.renownDetailsTip, () => this.events.emit('ui:openCivic', { section: 'renown' })), { className: 'hud-btn upgrade-button civic-details-btn' }),
+          ]),
+        ] : []),
         el('div', { className: `upgrade-text${cr.notice ? ' is-active' : ''}`, text: levyText }),
         el('div', { className: 'upgrade-text', text: `Ödenen vergi ${cr.paid}/${cr.levies} · teslim edilen ferman ${cr.delivered}${cr.statueRight ? " · Kraliyet Beratı: Aslanlı Heykel dikilebilir (İnşa Et → Peyzaj)" : ''}` }),
       ]),
@@ -759,8 +764,10 @@ export class BuildingPanel {
     const welfare = Math.round(trustWelfare(state));
     const bar = el('span', { className: 'need-bar trust-bar' }, [el('span', { className: `need-fill trust-fill is-${revolt ? 'revolt' : level.key}`, style: `width: ${value}%` })]);
     const status = revolt
-      ? `İSYAN: ${revolt.rioters.length} sakin işi bıraktı${revolt.raids.length ? `, ${revolt.raids.map((r) => r.target).join(', ')} yağmalanıyor` : ''}. Güven %${REVOLT.endTrust}'i aşınca (refah %${REVOLT.critical} üstündeyken) yatışır.`
-      : `${level.name}. Refah %${welfare}: yüksek refah ve karşılanan dilekler güveni artırır; güven ya da refah ${REVOLT.graceHours} saat %${REVOLT.critical} altında kalırsa isyan çıkar.`;
+      ? CIVIC_TEXT.trust.panelStatusRevolt(revolt.rioters.length, revolt.raids.map((r) => r.target).join(', '))
+      : CIVIC_TEXT.trust.panelStatus(level.name, welfare);
+    const detailsBtn = this.button(CIVIC_TEXT.buttons.details, CIVIC_TEXT.buttons.trustDetailsTip, () => this.events.emit('ui:openCivic', { section: 'trust' }));
+    detailsBtn.classList.add('upgrade-button', 'civic-details-btn');
     const reliefButton = (kind) => {
       const def = RELIEF[kind];
       const st = reliefStatus(state, kind);
@@ -781,7 +788,10 @@ export class BuildingPanel {
       el('div', { className: 'building-section-title', text: 'Yönetim Güveni' }),
       el('div', { className: `decree luxury-card${revolt ? ' is-revolt' : ''}` }, [
         el('div', { className: 'decree-head' }, [el('img', { src: getAnyIconURL(revolt ? 'torch' : 'trust'), alt: '' }), `Güven %${value}`, bar, el('span', { className: 'decree-state', text: revolt ? 'İsyan!' : level.name })]),
-        el('div', { className: `upgrade-text${revolt ? ' is-active' : ''}`, text: status }),
+        el('div', { className: 'upgrade-row civic-summary-row' }, [
+          el('div', { className: `upgrade-text${revolt ? ' is-active' : ''}`, text: status }),
+          detailsBtn,
+        ]),
         ...(petitions.length ? [el('div', { className: 'upgrade-text', text: 'Açık dilekçeler:' }), ...petitions] : []),
         reliefButton('food'),
         reliefButton('gold'),

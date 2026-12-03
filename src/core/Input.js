@@ -28,6 +28,7 @@ const KEY_BINDINGS = {
   toggleGoals: ['KeyO', 'KeyG'], // O; eski kısayol G de çalışır
   toggleStats: ['KeyI'],
   toggleGoods: ['KeyE'], // (35.0) Mallar penceresi
+  toggleCivic: ['KeyN'], // (37.0) Halk ve Krallık penceresi
   toggleCinematic: ['KeyF'],
   toggleEmotions: ['KeyM'], // (29.8) Duygu Katmanı
   homeCamera: ['Home'], // (34.4) kamerayı kasaba meydanına getir

@@ -251,9 +251,11 @@ const open = async (opts) => {
     const sel = [];
     const offSel = game.events.on('ui:selectBuilding', (id) => sel.push(id));
     hud.pulseWrap.click();
+    const civicOpen = !document.querySelector('.civic-window')?.hidden && document.querySelector('.civic-card[data-section="pulse"]')?.classList.contains('is-selected');
+    document.querySelector('.civic-window .civic-hall-btn')?.click();
     offSel();
     const hall = st.buildings.find((x) => x.functional && x.definition.civic) ?? st.buildings.find((x) => x.functional && x.type === 'fountain');
-    c('Nabız: yüz + ad + ok; ipucunda kademe sayıları ve üç neden; tıklayınca Belediye / meydan paneli', hud.pulseName.textContent.length > 0 && hud.pulseArrow.textContent.length === 1 && /Kırgın 1/.test(tip) && tip.includes('Ağır Vergi −84 · reddedilen dilekçe −30 · erzak dağıtımı +16') && tip.includes('isyan eşiği') && sel[0] === hall?.id && document.querySelector('.hud .trust-mini-mark'), tip.split('\n').slice(0, 3).join(' | '));
+    c('Nabız: yüz + ad + ok; ipucunda kademe sayıları ve üç neden; tıklayınca pencere açılır ve Belediye düğmesi paneli açar', hud.pulseName.textContent.length > 0 && Boolean(hud.pulseArrow.querySelector('img')) && ['up', 'flat', 'down'].includes(hud.pulseArrow.dataset.dir) && /Kırgın 1/.test(tip) && tip.includes('Ağır Vergi −84 · reddedilen dilekçe −30 · erzak dağıtımı +16') && civicOpen && sel[0] === hall?.id && !document.querySelector('.hud .trust-mini-mark'), tip.split('\n').slice(0, 3).join(' | '));
     // anında geri bildirim
     const fbs = [];
     game.events.on('pulse:feedback', (fb) => fbs.push(fb));
