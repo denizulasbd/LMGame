@@ -300,7 +300,13 @@ export class GoodsPanel {
     // Satış ve takas
     const sell = [];
     const p = d.prices;
-    if (p.export) sell.push(row(p.harborBuilt ? GOODS_TEXT.exportLine(p.export.value) : GOODS_TEXT.exportNoHarbor(p.export.value)));
+    if (p.export) {
+      const hasKeep = p.export.crateKeep !== null && p.export.crateKeep !== undefined;
+      const line = hasKeep
+        ? (p.harborBuilt ? GOODS_TEXT.exportCrateLine(p.export.value, p.export.crateKeep) : GOODS_TEXT.exportCrateNoHarbor(p.export.value, p.export.crateKeep))
+        : (p.harborBuilt ? GOODS_TEXT.exportLine(p.export.value) : GOODS_TEXT.exportNoHarbor(p.export.value));
+      sell.push(row(line));
+    }
     if (p.contract) {
       const saturated = p.contract.multiplier < 1 ? ` · ${GOODS_TEXT.contractSaturated(Math.round(p.contract.multiplier * 100))}` : '';
       const line = p.contract.regional

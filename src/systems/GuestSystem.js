@@ -32,14 +32,15 @@ export class GuestSystem {
    * @param {import('../core/Game.js').Game} game
    * @param {import('../world/World.js').World} world
    * @param {import('../utils/random.js').Random} rng yalnızca bu sistemin üreteci (seed + 34)
-   * @param {{ expeditions?: import('./ExpeditionSystem.js').ExpeditionSystem, attract?: boolean }} options
+   * @param {{ expeditions?: import('./ExpeditionSystem.js').ExpeditionSystem, economy?: import('./EconomySystem.js').EconomySystem, attract?: boolean }} options
    */
-  constructor(game, world, rng, { expeditions = null, attract = false } = {}) {
+  constructor(game, world, rng, { expeditions = null, economy = null, attract = false } = {}) {
     this.state = game.state;
     this.events = game.events;
     this.world = world;
     this.rng = rng;
     this.expeditions = expeditions;
+    this.economy = economy;
     this.attract = attract;
     this.character = null; // haritadaki konuk (yalnızca çalışma anında)
     this.targetKey = null;
@@ -339,7 +340,12 @@ export class GuestSystem {
     }
     const key = this.rng.pick(offers);
     const offer = BARTER_OFFERS[key];
-    for (const [r, q] of Object.entries(offer.cost)) this.state.resources[r] -= q;
+    // (36.1, ECO-07) economy.spend ile düş: resources:changed ve açlık uyarısı tetiklensin
+    if (this.economy) {
+      if (!this.economy.spend(offer.cost)) return false;
+    } else {
+      for (const [r, q] of Object.entries(offer.cost)) this.state.resources[r] -= q;
+    }
     if (this.expeditions) this.expeditions.grantFind(offer.grant, 'guest');
     g.barters += 1;
     const book = this.state.guestBook;

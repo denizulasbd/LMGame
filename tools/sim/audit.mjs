@@ -73,6 +73,17 @@ const PAGE_HELPERS = () => {
     const hours = (h) => sim.step(Math.round(h * 225));
     const scene = () => game.scenes.current;
     { const { ENGINES } = await import('/src/systems/Engines.js'); check('(29.4b) açılışta ENGINES şalterlerinin hepsi açık', Object.values(ENGINES).every((v) => v !== false), Object.keys(ENGINES).join(', ') || 'liste boş'); }
+    {
+      const { CONTRACTS, CONTRACT_MIN_PREMIUM, IMPORTS } = await import('/src/data/tradePost.js');
+      const { EXPORT } = await import('/src/data/trade.js');
+      const premiums = Object.entries(CONTRACTS).map(([r, c]) => [r, c.gold / (c.qty * (EXPORT.values[r] ?? 0))]);
+      check('(28.1) her ihracat sözleşmesi liman değerinin en az 1,4 katı', premiums.every(([, p]) => p >= CONTRACT_MIN_PREMIUM), premiums.map(([r, p]) => `${r} ×${p.toFixed(2)}`).join(' '));
+      const importParity = Object.entries(IMPORTS).map(([k, d]) => {
+        const val = Object.entries(d.get).reduce((sum, [r, q]) => sum + q * (EXPORT.values[r] ?? 0), 0);
+        return [k, d.give.gold ?? 0, val];
+      });
+      check('(36.1) her ithalat paketi fiyatı içeriğinin liman değerine eşit ya da üstünde', importParity.every(([, p, v]) => p >= v), importParity.map(([k, p, v]) => `${k} ${p}≥${v}`).join(' '));
+    }
     const rich = () => sim.give({ wood: 400, stone: 400, food: 300, iron: 100, wool: 100, bread: 100, gold: 2000 });
     const count = () => [...game.events.listeners.values()].reduce((n, set) => n + set.size, 0);
     const counter = (name) => {

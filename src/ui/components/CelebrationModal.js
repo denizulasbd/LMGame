@@ -4,6 +4,7 @@
 // Oyun durmaz; "Oynamaya Devam Et" pencereyi kapatır.
 import { getStructureSprite } from '../../art/sprites/index.js';
 import { BUILDINGS } from '../../data/buildings.js';
+import { tierUnlocks } from '../../systems/TownStatus.js';
 import { el } from '../dom.js';
 
 export class CelebrationModal {
@@ -84,9 +85,10 @@ export class CelebrationModal {
   /** Kasaba seviye atladı: yeni unvan, açılan yapının görseli (yoksa belediye / anıt) ve ödüller. */
   showTier({ tier, title }, state) {
     this.title.textContent = `Kasabanız büyüdü: ${tier.name}!`;
-    const unlocked = tier.unlocks?.[0];
+    const types = tierUnlocks(tier);
+    const unlocked = types[0];
     this.drawArt(getStructureSprite(unlocked ?? (tier.tier >= 4 ? 'townHall' : 'cabin'), { level: unlocked ? 1 : 2, frame: 1, sailFrame: 1 }), 2);
-    const unlocks = (tier.unlocks ?? []).map((type) => BUILDINGS[type].name);
+    const unlocks = types.map((type) => BUILDINGS[type].name);
     this.message.textContent =
       `${title}: ${state.characters.length} sakin, ${state.time.day}. gün. ` +
       (unlocks.length ? `Artık ${unlocks.join(', ')} inşa edebilirsin.` : 'Kasabanın şanı uzak diyarlara yayıldı.');

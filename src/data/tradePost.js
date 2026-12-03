@@ -56,9 +56,10 @@ export const MARKET = {
   recoverPerVisit: 0.05,
 };
 
+// (36.1, ECO-05) Her ithalat paketi fiyatı içeriğinin liman değerine (EXPORT.values) eşit ya da üstündedir.
 export const IMPORTS = {
-  wood: { name: 'Odun Paketi', give: { gold: 15 }, get: { wood: 30 }, stock: 3 },
-  stone: { name: 'Taş Paketi', give: { gold: 15 }, get: { stone: 25 }, stock: 3 },
-  iron: { name: 'Demir Paketi', give: { gold: 20 }, get: { iron: 10 }, stock: 3 },
+  wood: { name: 'Odun Paketi', give: { gold: 30 }, get: { wood: 30 }, stock: 3 },
+  stone: { name: 'Taş Paketi', give: { gold: 25 }, get: { stone: 25 }, stock: 3 },
+  iron: { name: 'Demir Paketi', give: { gold: 45 }, get: { iron: 10 }, stock: 3 },
 };
 export const IMPORT_KEYS = Object.keys(IMPORTS);

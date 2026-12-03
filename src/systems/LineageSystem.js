@@ -18,6 +18,7 @@
 // Yayınladığı olaylar: 'lineage:newHome' { a, b, home }, 'lineage:extendedFamily' { a, b, home }, 'lineage:housingPetition' { a, b },
 //   'lineage:handover' { elder, heir, home }, 'lineage:gen2Wedding' { a, b, first }.
 import { rebuildLineage, openFamily, headOf, chooseHearthHeir, hearthsOf } from './Lineage.js';
+import { NEW_HOME } from '../data/lineage.js';
 import { petitionOf } from './Citizens.js';
 import { PETITIONS } from '../data/citizens.js';
 import { developmentOpen } from './Temperament.js';
@@ -120,7 +121,7 @@ export class LineageSystem {
     // (27.2) Dilekçe sınırları: sakin başına bir açık dilekçe, kasabada en çok PETITIONS.maxOpen; çiftin ikisinden birinde zaten varsa yenisi açılmaz
     const list = this.state.petitions?.list ?? [];
     const allowed = this.petitions && !petitionOf(this.state, asker) && !petitionOf(this.state, partner) && list.length < PETITIONS.maxOpen;
-    const p = allowed ? this.petitions.open(asker, 'newHome') : null;
+    const p = allowed ? this.petitions.open(asker, NEW_HOME.petitionKind) : null;
     if (p) {
       lineage.petitions += 1;
       p.baseline = { ...(p.baseline ?? {}), partnerId: partner.id, cabins: this.world.getCompleted('cabin').length };
@@ -153,7 +154,7 @@ export class LineageSystem {
   housePetitioners() {
     if (!developmentOpen(this.state)) return;
     for (const p of [...(this.state.petitions?.list ?? [])]) {
-      if (p.kind !== 'newHome') continue;
+      if (p.kind !== NEW_HOME.petitionKind) continue;
       const a = this.world.getCharacter(p.characterId);
       const b = this.world.getCharacter(p.baseline?.partnerId);
       if (!a || !b || (a.homeId !== null && a.homeId === b.homeId)) continue;

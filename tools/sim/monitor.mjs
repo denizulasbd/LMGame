@@ -75,6 +75,7 @@ export async function installMonitor(page) {
     });
     // (29.3) "Ne kadar tatmin edildi": doyum örnekleri (yalnızca okur)
     window.__lifeMod = await import('/src/systems/LifeStages.js').catch(() => null); // (25.1)
+    window.__lifeData = await import('/src/data/lifeStages.js').catch(() => null); // (36.1, NPC-07)
     window.__lateMod = await import('/src/systems/LateGame.js').catch(() => null); // (28.4)
     window.__tsMod = await import('/src/systems/TownStatus.js').catch(() => null);
     window.__apprMod = await import('/src/systems/Apprenticeship.js').catch(() => null); // (25.2)
@@ -885,7 +886,12 @@ export async function installMonitor(page) {
                 late: m.late ?? null, // (28.4)
                 population: s.characters.length,
                 active: s.characters.filter((c) => !c.isVenerable).length,
-                lifespanMissing: s.characters.filter((c) => !c.role && !(c.lifespan >= 80 && c.lifespan <= 90)).length,
+                lifespanMissing: (() => {
+                  const ls = window.__lifeData?.LIFESPAN;
+                  const min = ls?.min ?? 67;
+                  const max = ls?.max ?? 75;
+                  return s.characters.filter((c) => !c.role && !(c.lifespan >= min && c.lifespan <= max)).length;
+                })(),
                 venerableWithHome: s.characters.filter((c) => c.isVenerable && c.homeId !== null).length,
               }
             : null,
