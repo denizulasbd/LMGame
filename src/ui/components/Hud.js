@@ -63,10 +63,7 @@ import { engineOn } from '../../systems/Engines.js';
 import { goldTooltip } from '../../systems/Money.js';
 import { reasonsText } from '../../systems/Loyalty.js';
 import { DISCONTENT } from '../../data/loyalty.js';
-
-const ARROWS = { up: '↑', flat: '→', down: '↓' };
-const ARROW_TEXT = { up: 'yükseliyor', flat: 'durgun', down: 'düşüyor' };
-const LEVEL_NAMES = { bitter: 'Kırgın', grumbling: 'Homurdanıyor', calm: 'Sakin', pleased: 'Memnun', loyal: 'Sadık' };
+import { CIVIC_UI, CIVIC_TEXT, PULSE_LEVELS, PULSE_ARROWS, PULSE_ARROW_TEXT } from '../../data/civic.js';
 
 /** (30.3) "≈ 2,4 gün" */
 export function formatDays(days) {
@@ -140,29 +137,14 @@ export class Hud {
     const capacity = housingCapacity(state);
     const status = immigrationStatus(state);
     const limit = immigrationBreakdown(state); // (34.2) seviye sınırı + açık parsellerin kotası
-    const trust = Math.round(trustValue(state));
-    const revolt = state.trust?.revolt ?? null;
-    const key = `${happiness}|${population}|${venerable}|${capacity}|${limit.total}|${limit.parcels}|${state.landscape?.percent}|${status.checks.map((c) => c.text).join("|")}|${trust}|${Boolean(revolt)}`;
+    const key = `${happiness}|${population}|${venerable}|${capacity}|${limit.total}|${limit.parcels}|${status.checks.map((c) => c.text).join('|')}`;
     if (key !== this.lastWelfare) {
       this.lastWelfare = key;
-      this.welfareFill.style.width = `${happiness}%`;
-      this.welfareFill.className = `need-fill welfare-fill is-${level.key}`;
       this.welfareValue.textContent = `%${happiness}`;
       this.welfareIcon.src = getIconDataURL(level.key === 'bad' ? 'frown' : 'smile');
-      // (18. aşama) Kasabanın estetiği refaha kalıcı küçük bir çarpan ekler
-      const beauty = state.landscape?.percent ? ` Kasaba estetiği (${state.landscape.score} puan): refah +%${state.landscape.percent}.` : ' Süs, fener, ağaç ve taş plakalarla kasabayı güzelleştirdikçe refah +%5\'e kadar artar.';
-      // (21. aşama) Yönetim Güveni
-      const tl = trustLevel(trust);
-      this.trustFill.style.width = `${trust}%`;
-      this.trustMark.style.left = `${REVOLT.critical}%`;
-      this.trustFill.className = `trust-mini-fill is-${revolt ? 'revolt' : tl.key}`;
-      this.trustWrap.className = `trust-mini is-${revolt ? 'revolt' : tl.key}`;
-      this.trustWrap.dataset.trust = String(trust);
-      this.trustIcon.src = getAnyIconURL(revolt ? 'torch' : 'trust');
-      const trustLine = revolt
-        ? `\nYönetim Güveni: %${trust} · İSYAN sürüyor! Güven %${REVOLT.endTrust}'in üstüne çıkınca yatışır (meydan havuzu / Belediye Konağı: erzak ve altın dağıt).`
-        : `\nYönetim Güveni: %${trust} (${tl.name}). Dilekçeleri karşılamak ve yüksek refah güveni artırır; reddetmek, açlık, soğuk ve %35 altı refah eritir. %${REVOLT.critical} altında uzun kalırsa isyan çıkar.`;
-      this.welfareRow.title = `Refah (ortalama mutluluk): ${level.name}. Göç için en az %${IMMIGRATION.minHappiness} gerekir.${beauty}${trustLine}`;
+      this.welfareRow.classList.remove('is-good', 'is-ok', 'is-bad');
+      this.welfareRow.classList.add(`is-${level.key}`);
+      this.welfareRow.title = CIVIC_TEXT.chips.welfareTip(happiness, level.name, IMMIGRATION.minHappiness);
       this.populationCount.textContent = `${population}/${capacity}`; // (28.3) örn. 28/30 (+2 Saygın)
       this.venerable.textContent = venerable ? ` (+${venerable} Saygın)` : '';
       this.venerable.title = venerable ? `Saygın (+${venerable}): yatağı olmayan, nüfus kotasına sayılmayan bilgeler. Kasabanın büyükleri; nasihat verirler.` : '';
@@ -170,7 +152,7 @@ export class Hud {
       this.population.classList.toggle('is-full', population >= capacity);
       const lines = status.checks.map((c) => `${c.ok ? '✓' : '✗'} ${c.text}`);
       this.renderPulse(state, true);
-      this.populationWrap.title = `${population} sakin / ${capacity} yatak${venerable ? ` (+${venerable} Saygın Büyük: yatağı olmayan, nüfus kotasına sayılmayan bilgeler)` : ''}. ${PARCEL_TEXT.limitLine({ ...limit, tier: limit.tier })}. Yarın 08:00 göç koşulları:\n${lines.join('\n')}`;
+      this.populationWrap.title = `${population} sakin / ${capacity} yatak${venerable ? ` (+${venerable} Saygın Büyük: yatağı olmayan, nüfus kotasına sayılmayan bilgeler)` : ''}. ${PARCEL_TEXT.limitLine({ ...limit, tier: limit.tier })}. Yarın 08:00 göç koşulları:\n${lines.join('\n')}\n${CIVIC_TEXT.chips.residentsTip}`;
     }
     this.renderPulse(state, false);
     this.renownBadge.render(state); // (32.3)
@@ -542,44 +524,42 @@ export class Hud {
     this.venerable = el('span', { className: 'hud-venerable' }); // (30.2) kendi ipucu var
     this.population = el('span', { className: 'hud-population' }, [this.venerable]);
     this.population.prepend(this.populationCount);
-    this.populationWrap = el('span', { className: 'hud-chip hud-pop' }, [el('img', { className: 'hud-icon', src: getAnyIconURL('people'), alt: '' }), this.population]);
+    this.popLabel = el('span', { className: 'hud-chip-label', text: CIVIC_TEXT.chips.populationLabel });
+    this.populationWrap = el('button', { className: 'hud-chip hud-pop', type: 'button', tabIndex: -1 }, [el('img', { className: 'hud-icon', src: getAnyIconURL('people'), alt: '' }), this.popLabel, this.population]);
+    this.populationWrap.addEventListener('mousedown', (e) => e.preventDefault());
+    this.populationWrap.addEventListener('click', () => game.events.emit('ui:toggleResidents'));
     this.muteButton = button('', 'Sesi kapat / aç', () => game.events.emit('ui:toggleMute'));
     this.muteIcon = el('img', { className: 'hud-btn-icon', alt: '' });
     this.muteButton.append(this.muteIcon);
     this.muteButton.classList.add('hud-mute');
 
-    // Refah: küçük gösterge (simge, çubuk, yüzde)
+    // (37.0) Refah: simge, etiket, yüzde (çubuk yok)
     this.welfareIcon = el('img', { className: 'hud-icon', alt: '' });
-    this.welfareFill = el('span', { className: 'need-fill welfare-fill' });
+    this.welfareLabel = el('span', { className: 'hud-chip-label', text: CIVIC_TEXT.chips.welfareLabel });
     this.welfareValue = el('span', { className: 'welfare-value' });
-    // (21. aşama) Yönetim Güveni: refah çipinin içinde küçük kalkan ve yüzde
-    // (ince üst çubuk dar: güven, refah çubuğunun altında ikinci ince çubuk ve sağda küçük kalkan; yüzdesi ipucunda)
-    this.trustFill = el('span', { className: 'trust-mini-fill' });
-    this.trustIcon = el('img', { className: 'hud-icon trust-icon', src: getAnyIconURL('trust'), alt: '' });
-    this.trustWrap = el('span', { className: 'trust-mini' }, [this.trustIcon]);
-    this.welfareRow = adoptTip(el('span', { className: 'hud-chip hud-welfare' }, [
+    this.welfareRow = adoptTip(el('button', { className: 'hud-chip hud-welfare', type: 'button', tabIndex: -1 }, [
       this.welfareIcon,
-      el('span', { className: 'welfare-bars' }, [el('span', { className: 'need-bar welfare-bar' }, [this.welfareFill])]),
+      this.welfareLabel,
       this.welfareValue,
     ]));
-    // (30.3) Halkın Nabzı: güven çubuğunun yerinde tek bileşen (yüz + ad, yön oku, Yönetim Güveni çubuğu ve isyan eşiği işareti, kalkan).
-    // İpucunda kademe başına sakin sayısı ve son 2 günün en büyük üç nedeni; tıklayınca Belediye Konağı / meydan paneli.
+    this.welfareRow.addEventListener('mousedown', (e) => e.preventDefault());
+    this.welfareRow.addEventListener('click', () => game.events.emit('ui:openCivic', { section: 'welfare' }));
+    // (30.3 / 37.0) Halkın Nabzı: yüz + etiket + ad + yön oku (güven çubuğu ve kalkan pencereye taşındı; tehlikede kırmızı yanıp söner)
     this.pulseFace = el('img', { className: 'hud-icon pulse-face', alt: '' });
+    this.pulseLabel = el('span', { className: 'hud-chip-label', text: CIVIC_TEXT.chips.pulseLabel });
     this.pulseName = el('span', { className: 'pulse-name' });
     this.pulseArrow = el('span', { className: 'pulse-arrow' });
-    this.trustMark = el('span', { className: 'trust-mini-mark' });
     this.pulseWrap = adoptTip(el('button', { className: 'hud-chip hud-pulse', type: 'button', tabIndex: -1 }, [
       this.pulseFace,
+      this.pulseLabel,
       this.pulseName,
       this.pulseArrow,
-      el('span', { className: 'trust-mini-bar' }, [this.trustFill, this.trustMark]),
-      this.trustWrap,
     ]));
     this.pulseWrap.addEventListener('mousedown', (e) => e.preventDefault());
-    this.pulseWrap.addEventListener('click', () => this.openHall());
+    this.pulseWrap.addEventListener('click', () => game.events.emit('ui:openCivic', { section: 'pulse' }));
     this.lastPulse = '';
-    // (32.3) Krallık İtibarı rozeti (Nabız'ın yanında; şalter kapalıyken gizli)
-    this.renownBadge = new RenownBadge(game, () => this.openHall());
+    // (32.3 / 37.0) Krallık İtibarı rozeti (Nabız'ın yanında; şalter kapalıyken gizli)
+    this.renownBadge = new RenownBadge(game, () => game.events.emit('ui:openCivic', { section: 'renown' }));
     // (30.3) Anında geri bildirim: üst çubuğun altında 4 saniyelik tek satır ("Halk: 12 sakin hoşnutsuz (Ağır Vergi)")
     this.feedbackLine = el('div', { className: 'pulse-feedback', hidden: true, role: 'status' });
     this.feedbackTimer = 0;
@@ -658,38 +638,37 @@ export class Hud {
     else this.game.events.emit('ui:toggleGoals');
   }
 
-  /** (30.3) Halkın Nabzı: yüz, ad, yön oku; ipucunda kademe sayıları, son 2 günün ilk üç nedeni ve güven. */
+  /** (30.3 / 37.0) Halkın Nabzı: yüz, ad, yön oku, tehlike sınıfı; ipucunda kademe sayıları ve son 2 günün ilk üç nedeni. */
   renderPulse(state, force) {
     const d = engineOn('discontent') ? this.game.scenes?.current?.discontent ?? null : null;
     this.pulseWrap.classList.toggle('is-off', !d);
     const trust = Math.round(trustValue(state));
     const revolt = Boolean(state.trust?.revolt);
+    const danger = revolt || trust < REVOLT.critical;
+    const warn = !danger && trust < CIVIC_UI.trustWarnBelow;
+    this.pulseWrap.classList.toggle('is-danger', danger);
+    this.pulseWrap.classList.toggle('is-warn', warn);
     if (!d) {
-      const key = `off|${trust}|${revolt}`;
+      const key = `off|${trust}|${revolt}|${danger}|${warn}`;
       if (!force && key === this.lastPulse) return;
       this.lastPulse = key;
-      this.pulseWrap.title = `Yönetim Güveni: %${trust}${revolt ? ' · İSYAN sürüyor!' : ''}\nİsyan eşiği %${REVOLT.critical}.\nTıkla: Belediye Konağı (vergi ve yardım)`;
+      this.pulseWrap.title = CIVIC_TEXT.chips.pulseOffTip(trust, revolt, REVOLT.critical);
       return;
     }
     const p = d.summary();
-    const counts = ['bitter', 'grumbling', 'calm', 'pleased', 'loyal'].map((k) => `${LEVEL_NAMES[k]} ${p.counts[k]}`).join(' · ');
+    const counts = ['bitter', 'grumbling', 'calm', 'pleased', 'loyal'].map((k) => `${PULSE_LEVELS[k]} ${p.counts[k]}`).join(' · ');
     const avg = Math.round(p.avg);
-    const key = `${p.face}|${p.dir}|${avg}|${counts}|${reasonsText(p.top)}|${trust}|${revolt}`;
+    const reasonLine = p.top.length ? reasonsText(p.top) : CIVIC_TEXT.chips.pulseNoReason;
+    const key = `${p.face}|${p.dir}|${avg}|${counts}|${reasonLine}|${danger}|${warn}`;
     if (!force && key === this.lastPulse) return;
     this.lastPulse = key;
     this.pulseFace.src = getAnyIconURL(p.icon);
     this.pulseName.textContent = p.name;
-    this.pulseArrow.textContent = ARROWS[p.dir];
+    this.pulseArrow.textContent = PULSE_ARROWS[p.dir];
     this.pulseArrow.className = `pulse-arrow is-${p.dir}`;
     this.pulseWrap.dataset.face = p.face;
     this.pulseWrap.dataset.dir = p.dir;
-    this.pulseWrap.title = [
-      `Halkın Nabzı: ${p.name} ${ARROWS[p.dir]} (ortalama sadakat ${avg > 0 ? '+' : avg < 0 ? '−' : ''}${Math.abs(avg)}, 24 saatte ${ARROW_TEXT[p.dir]})`,
-      counts,
-      `Son 2 gün: ${p.top.length ? reasonsText(p.top) : 'kayda değer bir değişim yok'}`,
-      `Yönetim Güveni: %${trust}${revolt ? ' · İSYAN sürüyor!' : ''} (isyan eşiği %${REVOLT.critical})`,
-      'Tıkla: Belediye Konağı (vergi ve yardım)',
-    ].join('\n');
+    this.pulseWrap.title = CIVIC_TEXT.chips.pulseTip(p.name, PULSE_ARROWS[p.dir], avg, PULSE_ARROW_TEXT[p.dir], counts, reasonLine);
   }
 
   /** (30.3) Anında geri bildirim satırı (4 gerçek saniye) ve Nabız'ın kısa renk parlaması. */

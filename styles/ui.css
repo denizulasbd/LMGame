@@ -1595,7 +1595,7 @@ button.relation-row:hover {
 }
 
 .hud-population {
-  cursor: help;
+  cursor: pointer;
 }
 
 .hud-mute {
@@ -1614,22 +1614,11 @@ button.relation-row:hover {
 
 .hud-welfare {
   font-size: 13px;
-  cursor: help;
 }
-
-.welfare-bar {
-  flex: 1;
-  height: 10px;
-}
-
-.welfare-fill.is-good { background: var(--ui-ok); }
-.welfare-fill.is-ok { background: var(--ui-warn); }
-.welfare-fill.is-bad { background: var(--ui-bad); }
 
 .welfare-value {
-  min-width: 36px;
   text-align: right;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .hud-buffs {
@@ -3176,14 +3165,8 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-.hud-welfare .welfare-bar {
-  width: 40px;
-  height: 8px;
-}
-
 .hud-welfare .welfare-value {
-  font-weight: 600;
-  min-width: 30px;
+  font-weight: 700;
 }
 
 .hud-pop.is-full .hud-population {
@@ -3211,7 +3194,7 @@ kbd {
   box-shadow: inset 0 0 0 1px var(--ui-frame);
 }
 
-/* Dar pencerede bölgeler alt alta / yan yana sarılır */
+/* Dar pencerede bölgeler alt alta / yan yana sarılır; çip etiketleri gizlenir */
 @media (max-width: 1240px) {
   .hud.topbar {
     display: flex;
@@ -3237,6 +3220,11 @@ kbd {
 
   .hud-season-chip {
     display: none !important;
+  }
+
+  .hud-zone-res .pulse-name,
+  .hud-zone-res .hud-venerable {
+    display: none;
   }
 
   .hud.topbar .hud-town-name {
@@ -4240,69 +4228,6 @@ kbd {
 }
 
 /* ---------- 21. aşama: kişisel kese ve çanta, dilekçeler, Yönetim Güveni, isyan ---------- */
-.welfare-bars {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.hud-welfare .welfare-bars .welfare-bar {
-  height: 6px;
-}
-
-.trust-mini-bar {
-  display: block;
-  width: 40px;
-  height: 3px;
-  background: rgba(0, 0, 0, 0.45);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.trust-mini-fill {
-  display: block;
-  height: 100%;
-  background: var(--ui-info);
-}
-
-.trust-mini-fill.is-ok {
-  background: var(--ui-ok);
-}
-
-.trust-mini-fill.is-low {
-  background: var(--ui-warn);
-}
-
-.trust-mini-fill.is-bad,
-.trust-mini-fill.is-revolt {
-  background: var(--ui-bad);
-}
-
-.trust-mini {
-  display: inline-flex;
-  align-items: center;
-}
-
-.hud.topbar .trust-mini .hud-icon {
-  width: 12px;
-  height: 12px;
-  image-rendering: pixelated;
-}
-
-.trust-mini.is-low .hud-icon,
-.trust-mini.is-bad .hud-icon {
-  filter: hue-rotate(160deg) saturate(1.6);
-}
-
-.trust-mini.is-revolt {
-  animation: trust-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes trust-pulse {
-  50% {
-    opacity: 0.45;
-  }
-}
 
 .buff-chip.is-action {
   font-family: var(--ui-font);
@@ -5157,8 +5082,9 @@ kbd {
     margin-left: auto;
   }
 
-
-  .hud-zone-res { margin-left: auto; }
+  .hud-zone-res .hud-chip-label {
+    display: none;
+  }
 }
 @media (max-width: 1240px) {
   .hud-zone-res { margin-left: 0; }
@@ -5322,7 +5248,18 @@ kbd {
 
 /* Üst şerit: uzun kasaba adı kısalır (tam ad ipucunda); mevsim çipiyle çakışmaz */
 .hud-town-name { max-width: min(34vw, 320px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hud-pop, .hud-pop * { cursor: help; }
+.hud-zone-res .hud-welfare,
+.hud-zone-res .hud-pulse,
+.hud-zone-res .hud-renown,
+.hud-zone-res .hud-pop { cursor: pointer; font: inherit; color: inherit; gap: 4px; padding: 0 7px; }
+.hud-zone-res .hud-welfare:hover,
+.hud-zone-res .hud-pulse:hover,
+.hud-zone-res .hud-renown:hover,
+.hud-zone-res .hud-pop:hover { filter: brightness(1.12); border-color: rgba(255, 214, 160, 0.35); }
+.hud-chip-label { font-size: 12px; color: var(--ui-ink-soft); white-space: nowrap; }
+.hud-welfare.is-good .welfare-value { color: var(--ui-ok); }
+.hud-welfare.is-ok .welfare-value { color: var(--ui-warn); }
+.hud-welfare.is-bad .welfare-value { color: var(--ui-bad); }
 
 /* Sakinler çekmecesi: izlenenler, dilek simgesi ve "?" ipucu */
 .resident-row.is-watched { box-shadow: inset 3px 0 0 var(--ui-highlight); }
@@ -5366,10 +5303,8 @@ kbd {
 .hover-tip-text { margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--ui-ink-soft); white-space: pre-line; font-variant-numeric: tabular-nums; }
 .hover-tip-text[hidden] { display: none; }
 #ui-layer.is-cinematic .hover-tip { display: none; }
-.hud-pulse { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font: inherit; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 1px 5px; }
-.hud-pulse:hover { border-color: rgba(255, 214, 160, 0.35); }
 .hud.topbar .hud-pulse .pulse-face { width: 16px; height: 16px; image-rendering: pixelated; }
-.hud-pulse .pulse-name { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.hud-pulse .pulse-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
 .hud-pulse .pulse-arrow { font-size: 13px; font-weight: 700; min-width: 0.8em; text-align: center; }
 .hud-pulse .pulse-arrow.is-up { color: var(--ui-ok); }
 .hud-pulse .pulse-arrow.is-down { color: var(--ui-bad); }
@@ -5377,13 +5312,14 @@ kbd {
 .hud-pulse[data-face='angry'] .pulse-name { color: var(--ui-bad); }
 .hud-pulse[data-face='grumbling'] .pulse-name { color: var(--ui-warn); }
 .hud-pulse[data-face='pleased'] .pulse-name, .hud-pulse[data-face='grateful'] .pulse-name { color: var(--ui-ok); }
-.hud-pulse.is-off .pulse-face, .hud-pulse.is-off .pulse-name, .hud-pulse.is-off .pulse-arrow { display: none; }
-.hud-pulse .trust-mini-bar { position: relative; overflow: visible; }
-.trust-mini-mark { position: absolute; top: -2px; width: 2px; height: 7px; margin-left: -1px; background: var(--ui-bad); border-radius: 1px; pointer-events: none; }
+.hud-pulse.is-off .pulse-face, .hud-pulse.is-off .hud-chip-label, .hud-pulse.is-off .pulse-name, .hud-pulse.is-off .pulse-arrow { display: none; }
+.hud-pulse.is-warn { border-color: var(--ui-warn); }
+.hud-pulse.is-danger { border-color: var(--ui-bad); animation: famine-blink 0.9s steps(2, jump-none) infinite; }
+@media (prefers-reduced-motion: reduce) { .hud-pulse.is-danger { animation: none; } }
 .hud-pulse.is-flash-bad { animation: pulse-flash-bad 1.2s ease-out 1; }
 .hud-pulse.is-flash-good { animation: pulse-flash-good 1.2s ease-out 1; }
-@keyframes pulse-flash-bad { 0%, 40% { background: rgba(239, 90, 76, 0.55); border-color: var(--ui-bad); } 100% { background: transparent; } }
-@keyframes pulse-flash-good { 0%, 40% { background: rgba(92, 192, 90, 0.5); border-color: var(--ui-ok); } 100% { background: transparent; } }
+@keyframes pulse-flash-bad { 0%, 40% { background: rgba(239, 90, 76, 0.55); border-color: var(--ui-bad); } 100% { background: var(--ui-card); } }
+@keyframes pulse-flash-good { 0%, 40% { background: rgba(92, 192, 90, 0.5); border-color: var(--ui-ok); } 100% { background: var(--ui-card); } }
 .pulse-feedback { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 6px; background: rgba(20, 13, 10, 0.92); border: 1px solid rgba(255, 214, 160, 0.3); color: var(--ui-ink); white-space: nowrap; animation: pulse-feedback-in 0.25s ease-out 1; }
 .pulse-feedback[hidden] { display: none; }
 .pulse-feedback.is-bad { border-color: var(--ui-bad); color: #ffd0c8; }
@@ -5397,15 +5333,6 @@ kbd {
 @keyframes famine-blink { 50% { background: rgba(239, 90, 76, 0.35); } }
 .loyalty-box .petition-head.loyalty-grumbling .petition-title { color: var(--ui-warn); }
 .loyalty-box .petition-head.loyalty-pleased .petition-title { color: var(--ui-ok); }
-/* dar üst çubuk (1500 px ve altı): Nabız iki katlı küçük rozet — üstte yüz ve ok, altta güven çubuğu; adı ve kalkan ipucunda */
-@media (max-width: 1500px) {
-  .hud-pulse { display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 2px; row-gap: 2px; padding: 1px 3px; }
-  .hud-pulse .pulse-name, .hud-pulse .trust-mini { display: none; }
-  .hud.topbar .hud-pulse .pulse-face { grid-column: 1; grid-row: 1; width: 14px; height: 14px; }
-  .hud-pulse .pulse-arrow { grid-column: 2; grid-row: 1; font-size: 13px; line-height: 14px; }
-  .hud-pulse .trust-mini-bar { grid-column: 1 / 3; grid-row: 2; width: 100%; min-width: 26px; }
-  .hud.topbar .hud-zone-res { gap: 3px; }
-}
 
 /* (30.4b) Kişili karar olayı: konu sakinlerin portresi */
 .dilemma-portraits { display: flex; justify-content: center; gap: 14px; margin: 6px 0 4px; }
@@ -5565,27 +5492,18 @@ kbd {
   .case-text, .case-quote { font-size: 12px; }
 }
 
-/* (32.3) Kasaba Şöhreti: Krallık İtibarı rozeti (Nabız'ın yanında), Lütufname, lütuf yapısı kartı, dava sonucundaki itibar satırı */
-.hud-renown { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; font: inherit; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 1px 5px; }
+/* (32.3 / 37.0) Kasaba Şöhreti: Krallık İtibarı rozeti (Nabız'ın yanında), Lütufname, lütuf yapısı kartı */
 .hud-renown[hidden] { display: none; }
-.hud-renown:hover { border-color: rgba(255, 214, 160, 0.35); }
 .hud.topbar .hud-renown .renown-crown { width: 16px; height: 16px; image-rendering: pixelated; }
 .hud-renown .renown-value { font-size: 13px; font-weight: 700; font-family: var(--ui-num-font); font-variant-numeric: tabular-nums; }
-.hud-renown .renown-name { font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--ui-ink-soft); }
+.hud-renown .renown-name { display: none; }
 .hud-renown .renown-arrow { font-size: 13px; font-weight: 700; min-width: 0.8em; text-align: center; }
 .hud-renown .renown-arrow.is-up { color: var(--ui-ok); }
 .hud-renown .renown-arrow.is-down { color: var(--ui-bad); }
 .hud-renown .renown-arrow.is-flat { color: var(--ui-ink-soft); }
-.hud-renown[data-level='favored'] .renown-name, .hud-renown[data-level='favored'] .renown-value { color: #e6c36a; }
-.hud-renown[data-level='good'] .renown-name { color: var(--ui-ok); }
-.hud-renown[data-level='bad'] .renown-name, .hud-renown[data-level='bad'] .renown-value { color: var(--ui-bad); }
-@media (max-width: 1500px) {
-  .hud-renown { display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 2px; row-gap: 0; padding: 1px 3px; }
-  .hud-renown .renown-name { display: none; }
-  .hud.topbar .hud-renown .renown-crown { grid-column: 1; grid-row: 1; width: 14px; height: 14px; }
-  .hud-renown .renown-arrow { grid-column: 2; grid-row: 1; font-size: 13px; line-height: 14px; }
-  .hud-renown .renown-value { grid-column: 1 / 3; grid-row: 2; font-size: 13px; line-height: 13px; text-align: center; }
-}
+.hud-renown.is-good .renown-value { color: var(--ui-ok); }
+.hud-renown.is-ok .renown-value { color: var(--ui-warn); }
+.hud-renown.is-bad .renown-value { color: var(--ui-bad); }
 .building-royal .royal-card.is-weak .decree-state { color: var(--ui-bad); }
 .renown-line.renown-reasons { color: var(--ui-ink); }
 .case-effects .case-renown.is-down { color: var(--ui-bad); }
@@ -5602,15 +5520,10 @@ kbd {
 .royal-letter-seal img { width: 22px; height: 22px; image-rendering: pixelated; }
 .royal-letter-close { font-size: 13px; margin-top: 8px; color: #5b3f24; }
 .royal-letter-actions { display: flex; justify-content: flex-end; }
-/* (32.3) telefon: rozet tek sütun (taç üstte, % altta, ok ipucunda); yer açmak için refah ve güven çubukları kısalır — nüfus satırı alta kaymasın */
-@media (max-width: 480px) {
-  .hud-renown { grid-template-columns: auto; padding: 0 2px; }
-  .hud-renown .renown-arrow { display: none; }
-  .hud.topbar .hud-renown .renown-crown { grid-column: 1; grid-row: 1; justify-self: center; }
-  .hud-renown .renown-value { grid-column: 1; font-size: 12px; }
-  .hud-welfare .welfare-bar { width: 22px; }
-  .hud-pulse .trust-mini-bar { min-width: 20px; }
-  .hud.topbar .hud-zone-res { gap: 2px; }
+@media (max-width: 620px) {
+  .hud-zone-res { gap: 3px; }
+  .hud-zone-res .hud-chip,
+  .hud-zone-res .resource { padding: 0 5px; }
 }
 
 /* (32.4) Darülfünun paneli: öğrenci satırları ve ilerleme çubukları */

@@ -91,6 +91,7 @@ export class ResidentList {
     this.setCollapsed(readCollapsed(), false);
 
     this.events = game.events;
+    game.events.on('ui:toggleResidents', () => this.setCollapsed(!this.collapsed));
     game.events.on('character:selected', (id) => {
       this.selectedId = id;
       for (const [rowId, { row }] of this.rows) row.classList.toggle('is-selected', rowId === id);

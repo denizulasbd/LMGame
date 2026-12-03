@@ -13,6 +13,7 @@ import { clubRenownLine } from './clubCards.js'; // (32.5)
 import { UNIVERSITY } from '../../data/university.js'; // (32.4)
 import { BUILDINGS } from '../../data/buildings.js';
 import { ROYAL_LETTER, ROYAL_EFFECTS, RENOWN_GRANT, RENOWN_DRIFT, RENOWN_LEVELS } from '../../data/renown.js';
+import { CIVIC_TEXT } from '../../data/civic.js';
 import { engineOn } from '../../systems/Engines.js';
 import { renownTarget, renownStep, renownLevelOf, renownReasonsText, royalWeakened, grantTownReady, rankOf } from '../../systems/Renown.js';
 
@@ -50,15 +51,16 @@ export function renownLines(state, s = renownSummary(state)) {
 }
 
 export class RenownBadge {
-  constructor(game, openHall) {
+  constructor(game, onOpen) {
     this.game = game;
     this.icon = el('img', { className: 'hud-icon renown-crown', src: getAnyIconURL('crown'), alt: '' });
+    this.label = el('span', { className: 'hud-chip-label', text: CIVIC_TEXT.chips.renownLabel });
     this.value = el('span', { className: 'renown-value' });
     this.name = el('span', { className: 'renown-name' });
     this.arrow = el('span', { className: 'renown-arrow' });
-    this.element = adoptTip(el('button', { className: 'hud-chip hud-renown', type: 'button', tabIndex: -1 }, [this.icon, this.value, this.name, this.arrow]));
+    this.element = adoptTip(el('button', { className: 'hud-chip hud-renown', type: 'button', tabIndex: -1 }, [this.icon, this.label, this.value, this.name, this.arrow]));
     this.element.addEventListener('mousedown', (e) => e.preventDefault());
-    this.element.addEventListener('click', () => openHall());
+    this.element.addEventListener('click', () => (onOpen ? onOpen() : game.events.emit('ui:openCivic', { section: 'renown' })));
     this.element.hidden = !engineOn('renown');
     this.last = '';
   }
@@ -75,7 +77,10 @@ export class RenownBadge {
     this.arrow.textContent = ARROWS[s.dir];
     this.arrow.className = `renown-arrow is-${s.dir}`;
     this.element.dataset.level = s.level.key;
-    this.element.title = [...renownLines(state, s), 'Tıkla: Belediye Konağı (Krallık)'].join('\n');
+    const status = s.level.key === 'favored' || s.level.key === 'good' ? 'good' : s.level.key === 'ok' ? 'ok' : 'bad';
+    this.element.classList.remove('is-good', 'is-ok', 'is-bad');
+    this.element.classList.add(`is-${status}`);
+    this.element.title = [...renownLines(state, s).slice(0, 3), CIVIC_TEXT.chips.clickDetail].join('\n');
   }
 }
 
