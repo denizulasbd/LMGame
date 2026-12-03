@@ -1082,12 +1082,15 @@
 }
 
 .relations-title {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  opacity: 0.6;
-  margin-bottom: 4px;
+  text-transform: none;
+  letter-spacing: normal;
+  opacity: 1;
+  color: var(--ui-highlight);
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--ui-frame);
+  margin-bottom: 6px;
 }
 
 .relations-list {
@@ -1098,10 +1101,11 @@
 
 .relations-empty {
   font-size: 12px;
-  opacity: 0.7;
-  padding: 4px 6px;
-  background: var(--ui-card);
-  border: 2px dashed var(--ui-wood);
+  color: var(--ui-ink-soft);
+  opacity: 1;
+  padding: 2px 0;
+  background: none;
+  border: 0;
 }
 
 .relation-row {
@@ -1254,7 +1258,8 @@ button.relation-row:hover {
 
 .mood-more-btn {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   padding: 1px 8px 2px;
   align-self: flex-start;
 }
@@ -1503,7 +1508,8 @@ button.relation-row:hover {
   gap: 6px;
   padding: 2px 6px;
   background: var(--ui-card);
-  border: 2px dashed var(--ui-wood);
+  border: 1px solid var(--ui-frame);
+  border-radius: 3px;
 }
 
 .relation-ruler .emotion-chips {
@@ -1547,7 +1553,7 @@ button.relation-row:hover {
   gap: 4px;
 }
 
-/* Çocuklarda yuvalar yerine tek satırlık not */
+/* Çocuklarda veya boş ekipmanda yuvalar yerine tek satırlık not */
 .equipment-slots.is-note {
   display: block;
 }
@@ -1563,8 +1569,13 @@ button.relation-row:hover {
   cursor: help;
 }
 
+.equipment-slot[hidden] {
+  display: none;
+}
+
 .equipment-slot.is-empty {
-  border-style: dashed;
+  border: 1px solid var(--ui-frame);
+  opacity: 0.55;
 }
 
 .equipment-slot.is-empty .equipment-icon {
@@ -3199,8 +3210,7 @@ kbd {
 }
 
 /* Bölüm başlıkları: net, küçük büyük harf etkisiyle */
-.building-section-title,
-.relations-title {
+.building-section-title {
   color: var(--ui-highlight);
   letter-spacing: 0.4px;
 }
@@ -4514,6 +4524,10 @@ kbd {
   gap: 3px;
 }
 
+.bag-slots.is-all-empty {
+  display: none;
+}
+
 .bag-slot {
   position: relative;
   display: flex;
@@ -4527,7 +4541,7 @@ kbd {
 }
 
 .bag-slot.is-empty {
-  border-style: dashed;
+  border-color: var(--ui-frame);
   opacity: 0.45;
 }
 
@@ -4535,15 +4549,22 @@ kbd {
   position: absolute;
   right: 1px;
   bottom: -1px;
-  font-size: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   text-shadow: 0 1px 0 #000, 1px 0 0 #000;
 }
 
 .bag-summary {
-  font-size: 11px;
-  opacity: 0.75;
+  font-size: 12px;
+  color: var(--ui-ink-soft);
   overflow-wrap: anywhere;
+}
+
+.bag-summary.is-empty {
+  font-size: 12px;
+  color: var(--ui-ink-soft);
+  opacity: 1;
 }
 
 .petition-box {
@@ -5011,11 +5032,60 @@ kbd {
   border-color: var(--ui-line);
 }
 
-.card-mini-name {
-  font-size: 13px;
-  font-weight: 700;
-  margin: 0 0 6px;
+.card-mini-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  margin-bottom: 6px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-frame);
+  border-radius: 4px;
 }
+
+.card-mini-portrait-frame {
+  flex: none;
+  padding: 2px 3px 0;
+  background: linear-gradient(var(--ui-card-info), var(--ui-card-ok) 70%, #a4dd5c 70%, #6cc04a);
+  border: 2px solid var(--ui-line);
+  line-height: 0;
+}
+
+.card-mini-portrait {
+  width: 24px;
+  height: 36px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.card-mini-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ui-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-mini-mood {
+  flex: none;
+  height: 20px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #5b4d3f;
+  color: var(--ui-ink);
+  border: 2px solid var(--ui-line);
+}
+
+.card-mini-mood.is-positive { background: #2b6e38; color: var(--ui-ink); }
+.card-mini-mood.is-negative { background: #d98a2c; color: var(--ui-ink-dark); }
+.card-mini-mood.is-trauma { background: #6e3480; color: var(--ui-ink); }
 
 .card-tab-body[hidden] {
   display: none;

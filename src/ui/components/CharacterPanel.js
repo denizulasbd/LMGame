@@ -76,6 +76,7 @@ import { CARD_UI, CARD_TEXT } from '../../data/cardUi.js';
 import { buildCompactNeeds, updateNeeds, renderLifeStageRow, buildSummaryBody } from './cardSummary.js';
 import { CardPersonalitySection } from './cardPersonality.js';
 import { CardInnerSection } from './cardInner.js';
+import { CardMiniHead } from './cardMiniHead.js';
 
 // (29.9) Kartın dört sekmesi; seçim tarayıcıda hatırlanır. Yalnızca etkin sekmenin gövdesi DOM'a takılır ve yalnızca o sekmenin bölümleri yenilenir.
 const TAB_KEY = CARD_UI.tabPrefKey;
@@ -228,23 +229,30 @@ export class CharacterPanel {
     this.watchLabel = this.watchButton.childNodes[1];
     this.game.events.on('story:watchChanged', () => this.updateFollowButton());
 
-    const section = (title, body) => el('div', { className: 'relations' }, [el('div', { className: 'relations-title', text: title }), body]);
+    const section = (title, body, titleTip = '') => {
+      const head = el('div', { className: 'relations-title', text: title });
+      if (titleTip) {
+        head.title = titleTip;
+        adoptTip(head);
+      }
+      return el('div', { className: 'relations' }, [head, body]);
+    };
     // (29.9) yeni sunumlar: tek cümlelik durum, en önemli arzu / korku, yaşam öyküsü, omuz omuza
     this.summaryLine = el('div', { className: 'summary-line' });
     this.desireBox = el('div', { className: 'desire-list' });
     this.desireSection = section(CARD_TEXT.titles.desire, this.desireBox);
     this.storyBox = el('div', { className: 'story-box' });
     this.bondTop = el('div', { className: 'bond-top' });
-    this.bondTopSection = section('Bu Oturumda En Çok Kiminle Omuz Omuza', this.bondTop); // (29.10) sayaç kayda girmez, yüklemede sıfırlanır
+    this.bondTopSection = section(CARD_TEXT.titles.bondTop, this.bondTop, CARD_TEXT.titles.bondTopTip); // (29.10) sayaç kayda girmez, yüklemede sıfırlanır
 
     const body = (id, children) => el('div', { className: 'card-tab-body', dataset: { tab: id } }, children);
     this.bodies = {
       summary: body('summary', buildSummaryBody(this)),
       inner: body('inner', this.innerView.nodes),
-      bonds: body('bonds', [section('Aile', this.familyList), section('İlişkiler', this.relationsList), section('Sosyal Hayat', this.socialList), (this.apprenticeSection = section('Çıraklık', this.apprenticeBox)), this.bondTopSection]),
-      life: body('life', [section('Yaşam Öyküsü', this.storyBox), section('Anılar ve Hatıralar', this.memoryBox), section('Meslekler', this.skillsList), section('Ekipman', this.equipmentList), section('Kişisel Kese & Çanta', this.purseBox)]),
+      bonds: body('bonds', [section(CARD_TEXT.titles.family, this.familyList), section(CARD_TEXT.titles.relations, this.relationsList), section(CARD_TEXT.titles.social, this.socialList), (this.apprenticeSection = section(CARD_TEXT.titles.apprentice, this.apprenticeBox)), this.bondTopSection]),
+      life: body('life', [section(CARD_TEXT.titles.story, this.storyBox), section(CARD_TEXT.titles.memories, this.memoryBox), section(CARD_TEXT.titles.skills, this.skillsList), section(CARD_TEXT.titles.equipment, this.equipmentList), section(CARD_TEXT.titles.purse, this.purseBox)]),
     };
-    this.miniName = el('h3', { className: 'card-mini-name', hidden: true });
+    this.miniHead = new CardMiniHead();
     this.tabButtons = {};
     this.tabBar = el('div', { className: 'card-tabs', role: 'tablist' }, TABS.map((t) => {
       const b = el('button', { className: 'card-tab', type: 'button', tabIndex: -1, title: t.label, dataset: { tab: t.id } }, [el('img', { src: getAnyIconURL(t.icon), alt: '' }), el('span', { className: 'card-tab-label', text: t.label })]);
@@ -256,7 +264,7 @@ export class CharacterPanel {
       return b;
     }));
     this.tabContent = el('div', { className: 'card-tab-content' });
-    this.element = el('div', { className: 'panel character-panel ui-interactive', hidden: true }, [closeButton, this.tabBar, this.miniName, this.tabContent]);
+    this.element = el('div', { className: 'panel character-panel ui-interactive', hidden: true }, [closeButton, this.tabBar, this.tabContent]);
     this.attachTab();
   }
 
@@ -280,9 +288,11 @@ export class CharacterPanel {
   }
 
   attachTab() {
+    const showMini = !this.allTabs && this.tab !== 'summary';
+    if (showMini) this.tabBar.after(this.miniHead.element);
+    else this.miniHead.element.remove();
     this.tabContent.replaceChildren(...(this.allTabs ? TAB_IDS.map((id) => this.bodies[id]) : [this.bodies[this.tab]]));
     this.tabBar.hidden = this.allTabs;
-    this.miniName.hidden = this.allTabs || this.tab === 'summary';
     for (const id of TAB_IDS) {
       this.tabButtons[id].classList.toggle('is-active', id === this.tab);
       this.tabButtons[id].setAttribute('aria-selected', String(id === this.tab));
@@ -400,7 +410,7 @@ export class CharacterPanel {
     this.lastDesire = null;
     this.lastStory = null;
     this.lastBondTop = null;
-    this.lastMiniName = null;
+    this.miniHead?.reset();
     this.innerView?.reset();
   }
 
@@ -413,9 +423,8 @@ export class CharacterPanel {
     }
     const on = (id) => this.allTabs || this.tab === id;
     const state = game.state;
-    if (this.lastMiniName !== character.name) {
-      this.lastMiniName = character.name;
-      this.miniName.textContent = character.name;
+    if (!this.allTabs && this.tab !== 'summary') {
+      this.miniHead.render(character);
     }
     if (on('summary')) {
       const identity = this.identityKey(character);
@@ -629,7 +638,7 @@ export class CharacterPanel {
         ])
       );
     }
-    const summary = inv.length ? inv.map((s) => `${s.name ?? ITEMS[s.kind].name}${s.qty > 1 ? ` ×${s.qty}` : ''}`).join(', ') : 'Çantası boş';
+    const summary = inv.length ? inv.map((s) => `${s.name ?? ITEMS[s.kind].name}${s.qty > 1 ? ` ×${s.qty}` : ''}`).join(', ') : CARD_TEXT.empty.bag;
     // (27.3) Aile yadigârının devir zinciri: ipucunun yanı sıra kartta da okunur bir satır
     const relic = inv.find((s) => s.heirloom);
     const chain = relic
@@ -638,7 +647,13 @@ export class CharacterPanel {
           el('div', { className: 'heirloom-chain', title: relic.heirloom.story }, relic.heirloom.chain.flatMap((name, i) => [...(i ? [el('span', { className: 'chain-arrow', text: '→' })] : []), el('span', { className: 'chain-link', text: name })])),
         ]
       : [];
-    this.purseBox.replaceChildren(coins, el('div', { className: 'bag-slots' }, slots), el('div', { className: 'bag-summary', text: summary }), ...chain);
+    const bagEmpty = inv.length === 0;
+    this.purseBox.replaceChildren(
+      coins,
+      el('div', { className: `bag-slots${bagEmpty ? ' is-all-empty' : ''}` }, slots),
+      el('div', { className: `bag-summary${bagEmpty ? ' is-empty' : ''}`, text: summary }),
+      ...chain
+    );
   }
 
   /** (29.6) Sadakat satırı (Sadık / Kırgın rozeti; eşik dışında gizli) ve (29.7) özel günde "Armağan Gönder". */
@@ -841,7 +856,7 @@ export class CharacterPanel {
       return;
     }
     if (entries.length === 0) {
-      this.relationsList.replaceChildren(el('div', { className: 'relations-empty', text: 'Henüz yakın bir bağı yok. Sohbet ettikçe ve birlikte çalıştıkça arkadaş olurlar.' }));
+      this.relationsList.replaceChildren(el('div', { className: 'relations-empty', text: CARD_TEXT.empty.relations }));
       return;
     }
     this.relationsList.replaceChildren(...entries.map((entry) => this.relationRow(character, entry)), ...rulerRow);
@@ -887,22 +902,26 @@ export class CharacterPanel {
     const key = `${character.isChild}:${SLOT_KEYS.map((s) => character.equipment[s]).join(',')}`;
     if (key === this.lastEquipment) return;
     this.lastEquipment = key;
-    this.equipmentList.classList.toggle('is-note', character.isChild);
     if (character.isChild) {
-      this.equipmentList.replaceChildren(el('div', { className: 'relations-empty', text: 'Çocuklar ekipman kuşanmaz; büyüyünce onlar da sıraya girer.' }));
+      this.equipmentList.classList.add('is-note');
+      this.equipmentList.replaceChildren(el('div', { className: 'relations-empty', text: CARD_TEXT.empty.equipmentChild }));
       return;
     }
+    const allEmpty = SLOT_KEYS.every((s) => !character.equipment[s]);
+    this.equipmentList.classList.toggle('is-note', allEmpty);
+    const slotEls = SLOT_KEYS.map((slot) => {
+      const item = character.equipment[slot];
+      const def = item ? EQUIPMENT[item] : null;
+      const title = def ? `${def.name}: ${def.description}` : `${EQUIPMENT_SLOTS[slot].name} yuvası boş. Zanaat Atölyesi üretince sakin gelip kuşanır.`;
+      return el('div', { className: `equipment-slot${def ? '' : ' is-empty'}`, hidden: allEmpty, title }, [
+        el('img', { className: 'equipment-icon', src: getIconDataURL(def ? def.icon : SLOT_PLACEHOLDER[slot]), alt: '' }),
+        el('span', { className: 'equipment-slot-name', text: EQUIPMENT_SLOTS[slot].name }),
+        el('span', { className: 'equipment-item', text: def ? def.shortName : 'Boş' }),
+      ]);
+    });
     this.equipmentList.replaceChildren(
-      ...SLOT_KEYS.map((slot) => {
-        const item = character.equipment[slot];
-        const def = item ? EQUIPMENT[item] : null;
-        const title = def ? `${def.name}: ${def.description}` : `${EQUIPMENT_SLOTS[slot].name} yuvası boş. Zanaat Atölyesi üretince sakin gelip kuşanır.`;
-        return el('div', { className: `equipment-slot${def ? '' : ' is-empty'}`, title }, [
-          el('img', { className: 'equipment-icon', src: getIconDataURL(def ? def.icon : SLOT_PLACEHOLDER[slot]), alt: '' }),
-          el('span', { className: 'equipment-slot-name', text: EQUIPMENT_SLOTS[slot].name }),
-          el('span', { className: 'equipment-item', text: def ? def.shortName : 'Boş' }),
-        ]);
-      })
+      ...(allEmpty ? [el('div', { className: 'relations-empty', text: CARD_TEXT.empty.equipment })] : []),
+      ...slotEls
     );
   }
 
@@ -939,7 +958,7 @@ export class CharacterPanel {
     if (key === this.lastSkills) return;
     this.lastSkills = key;
     if (skills.length === 0) {
-      const text = character.isChild ? 'Çocuklar çalışmaz; büyüyünce bir meslek edinir.' : 'Henüz bir işte deneyimi yok. Çalıştıkça Çıraklıktan Ustalığa yükselir.';
+      const text = character.isChild ? CARD_TEXT.empty.skillsChild : CARD_TEXT.empty.skills;
       this.skillsList.replaceChildren(el('div', { className: 'relations-empty', text }));
       return;
     }
@@ -981,7 +1000,7 @@ export class CharacterPanel {
               el('span', { text: m.text }),
             ])
           )
-        : [el('div', { className: 'relations-empty', text: 'Henüz anlatacak bir anısı yok.' })])
+        : [el('div', { className: 'relations-empty', text: CARD_TEXT.empty.memories })])
     );
     this.memoryToggle.hidden = memories.length <= 5;
     this.memoryToggle.textContent = this.showAllMemories ? 'Son Anılar' : `Tümünü Göster (${memories.length})`;
