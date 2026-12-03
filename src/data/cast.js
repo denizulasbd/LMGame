@@ -1,4 +1,4 @@
-// (33.1) Rastgele kadro: yeni oyunda başlangıç altılısının güvenlik kuralları, tanıdık yüz olasılıkları ve görünüş ayarları.
+// (33.1, 39.1) Rastgele kadro: yeni oyunda başlangıç altılısının güvenlik kuralları, başlangıç kadrosu ve göçmen yaş dilimleri, tanıdık yüz olasılıkları ve görünüş ayarları.
 // Mantık src/systems/Residents.js'tedir (saf); burada yalnızca sayılar var.
 import { STARTING_RESIDENT_COUNT } from './characters.js';
 
@@ -12,7 +12,7 @@ export const START_CAST = {
   usefulTraits: ['hardworking', 'ambitious', 'natureLover'], // işe yarar özellikler
   minUseful: 2, // en az 2 kişide bunlardan biri
   maxAttempts: 4000, // kurallar tutmazsa yeniden dener; bu kadar denemeden sonra aşağıdaki sabit plan
-  // Yaş dilimleri (ağırlıklı seçim); kurallar bir denemeyi reddeder, dilimler kabul oranını yükseltir
+  // Yaş dilimleri: başlangıç kadrosu ve göçmenler için ağırlıklı seçim (18-64); başlangıçta kurallar bir denemeyi reddeder, dilimler kabul oranını yükseltir
   ageBrackets: [
     { min: 18, max: 19, weight: 1 },
     { min: 20, max: 45, weight: 8 },

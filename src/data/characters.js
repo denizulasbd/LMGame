@@ -239,10 +239,6 @@ export const RESIDENT_POOL = [
 
 export const STARTING_RESIDENT_COUNT = 6;
 
-// (30.4a) Rastgele göçmenlerin yaş aralığı (tek zar: rng.int(min, max); sınırlar dışında çağrı değişmez).
-// 60 -> 66: her mevsim bir yaşla 50 günlük koşuda vefat 2-6 bandına girsin (tohum 77'de 60 ile 1 vefat)
-export const IMMIGRANT_AGE = { min: 18, max: SWIFT ? 66 : 60 };
-
 // Rastgele sakinlerin görünüm parçaları (33.1: adlar data/names.js'te; üretici src/systems/Residents.js)
 export const APPEARANCE_PARTS = {
   hair: ['short', 'long', 'bun', 'spiky', 'hat'],
