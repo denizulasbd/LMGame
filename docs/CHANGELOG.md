@@ -2,6 +2,12 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 37.1 — Halk arayüzü cilası (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
+- Yön okları (`arrowUp`/`arrowDown`/`arrowFlat`) ve göç koşulları (`tickOk`/`crossNo`) 9×9 piksel simgelere taşındı; Refah çipi ve kartı `heart` simgesine geçti (`30.3-weight.mjs` uyarlandı).
+- Halk ve Krallık penceresi içeriğe göre boyutlandı; dört kart üstte tek satırda (700 px altında 2×2), kartlara özgü başlıklı ve tekrar etmeyen metinlerle yeniden düzenlendi.
+- Kasaba Sakinleri sağ ruh hali şeridi görünmez yapıldı (`.resident-mood`, DOM korundu) ve süzgeç düğmeleri tek satırda 3 eşit sütuna (`Tümü`, `Dikkat (N)`, `İzlenen`) alındı.
+- Doğrulama (`--quick` iki dilimde): `cycles` 0 izinsiz, `44/44` aşama testi (`1177/1177` kontrol, `37.0-civic.mjs` `11/11`), `compat --sample` `654/654`, duman autopilot `42×15` `1/1` yeşil; 10 görüntü `docs/playtest/img37.1/`.
+
 ## Aşama 37.0 — Halk arayüzü (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
 - Üst çubuk çipleri sadeleşti: Refah çubuğu ve Nabız'daki güven çubuğu/kalkan kalktı; tehlikede kırmızı yanıp sönme ve turuncu uyarı eklendi; Refah/Nabız/İtibar çipleri Halk ve Krallık penceresini, Nüfus çipi sakin çekmecesini açar.
 - Yeni **Halk ve Krallık** penceresi (`CivicPanel.js`, kısayol `N`): solda 4 özet kartı, sağda "Şu an nasıl / Neden böyle / Ne yapabilirim" ayrıntıları, açık dilekçeler, Erzak/Altın Dağıt düğmeleri ve Belediye Konağı bağlantısı.

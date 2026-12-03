@@ -49,13 +49,18 @@ const out1 = await page.evaluate(async () => {
   sim.step(60);
   game.render(0);
 
-  // 1. Üst çubuk çipleri ve sırası; çubuk / kalkan yok
+  // 1. Üst çubuk çipleri ve sırası; çubuk / kalkan yok; piksel oklar ve ayrık Refah simgesi
   const resChildren = [...q('.hud-zone-res').children];
   const orderOk = ['.hud-goods', '[data-resource="food"]', '[data-resource="gold"]', '.hud-welfare', '.hud-pulse', '.hud-renown', '.hud-pop']
     .map((sel) => resChildren.findIndex((el) => el.matches(sel) || el.querySelector(sel)));
   const monotonic = orderOk.every((idx, i) => idx >= 0 && (i === 0 || idx > orderOk[i - 1]));
   const noBars = !q('.hud-welfare .welfare-bar') && !q('.hud-welfare .welfare-fill') && !q('.hud-pulse .trust-mini-bar') && !q('.hud-pulse .trust-mini') && !q('.hud-pulse .trust-mini-mark');
-  check('üst çubuk: Refah, Nabız, İtibar, Nüfus sırasında; Refah çubuğu ve Nabız güven çubuğu/kalkanı yok', monotonic && noBars, orderOk.join(','));
+  const pArr = q('.hud-pulse .pulse-arrow');
+  const rArr = q('.hud-renown .renown-arrow');
+  const arrowImgsOk = [pArr, rArr].every((el) => Boolean(el?.querySelector('img')) && ['up', 'flat', 'down'].includes(el?.dataset.dir) && el?.textContent === '');
+  const distinctIcons = q('.hud-welfare img.hud-icon')?.src !== q('.hud-pulse img.pulse-face')?.src;
+  check('üst çubuk: Refah, Nabız, İtibar, Nüfus sırası; çubuk/kalkan yok; piksel oklar ve ayrık Refah simgesi',
+    monotonic && noBars && arrowImgsOk && distinctIcons, `${orderOk.join(',')} arrows=${arrowImgsOk} icons=${distinctIcons}`);
 
   // 2. Çip tıklamaları doğru kartı açar; geçersiz section yok sayılır; seçili kart hatırlanır
   const civicOpen = () => !q('.civic-window').hidden;
@@ -95,7 +100,8 @@ const out1 = await page.evaluate(async () => {
   hud.renderPulse(st, true);
   check('tehlike: güven REVOLT.critical altında is-danger, 45\'te is-warn, 80\'de ikisi de yok', dangerLow && warn45 && clean80, `${dangerLow} ${warn45} ${clean80}`);
 
-  // 4. Pencere içeriği: her kartın kendi başlıkları, Refah göç listesi, Nabız 5 kapsül, Güven yardım düğmeleri, İtibar kademe adı
+  // 4. Pencere içeriği: her kartın kendi başlıkları, "Şu an nasıl?" yok, tekrar yok, Refah göç listesi simgeleri, Nabız 5 kapsül, Güven yardım düğmeleri, İtibar kademe adı
+  const { CIVIC_TEXT } = await import('/src/data/civic.js');
   const expectedBySec = {
     welfare: ['Neyden oluşuyor?', 'Yeni sakin gelir mi?'],
     pulse: ['Halk nasıl dağılıyor?', 'Son iki günde ne oldu?', 'Ne yapabilirim?'],
@@ -103,15 +109,28 @@ const out1 = await page.evaluate(async () => {
     renown: ['Krallığın gözünde', 'Krallık senden ne bekliyor?'],
   };
   const headingsOk = {};
+  const noNowHeading = {};
+  const noDupes = {};
   for (const sec of ['welfare', 'pulse', 'trust', 'renown']) {
     game.events.emit('ui:openCivic', { section: sec });
     const titles = qa('.civic-section-title').map((e) => e.textContent);
     headingsOk[sec] = expectedBySec[sec].every((t) => titles.includes(t));
+    noNowHeading[sec] = !titles.includes('Şu an nasıl?');
+    const def = CIVIC_TEXT.cards[sec].definition;
+    const hintStr = typeof def === 'function' ? def(REVOLT.critical, REVOLT.graceHours) : def;
+    const detailTxt = q('.civic-detail').textContent;
+    const first = detailTxt.indexOf(hintStr);
+    const singleDef = first >= 0 && detailTxt.indexOf(hintStr, first + hintStr.length) === -1;
+    const rowTexts = qa('.civic-detail .civic-row').map((r) => r.textContent.trim()).filter(Boolean);
+    noDupes[sec] = singleDef && new Set(rowTexts).size === rowTexts.length;
   }
   game.events.emit('ui:openCivic', { section: 'welfare' });
   const immChecks = TS.immigrationStatus(st).checks;
   const immRows = qa('.civic-detail .civic-check-row').filter((r) => Boolean(r.querySelector('img.civic-check-icon')));
-  const welfareOk = immRows.length === immChecks.length && immChecks.every((c, i) => immRows[i].textContent.includes(c.text));
+  const welfareOk = immRows.length === immChecks.length && immChecks.every((c, i) => {
+    const img = immRows[i].querySelector('img.civic-check-icon');
+    return immRows[i].textContent.includes(c.text) && img?.alt === (c.ok ? 'tamam' : 'eksik');
+  });
 
   game.events.emit('ui:openCivic', { section: 'pulse' });
   const pulsePills = qa('.civic-detail .civic-pill').map((e) => e.textContent);
@@ -146,9 +165,9 @@ const out1 = await page.evaluate(async () => {
   const renownText = q('.civic-detail').textContent;
   const renownOk = /(Kraliyet Gözdesi|Saygın|Sadık|Şüpheli)/.test(renownText);
 
-  check('pencere içeriği: her kartta 3 bölüm başlığı, Refah göç satırları, Nabız 5 kademe, Güven yardım düğmeleri, İtibar kademe adı',
-    Object.values(headingsOk).every(Boolean) && welfareOk && pulseOk && offOk && reliefs[0] === 'food' && renownOk,
-    `${JSON.stringify(headingsOk)} | ${welfareOk} ${pulseOk} ${offOk} ${reliefs} ${renownOk}`);
+  check('pencere içeriği: kendi başlıkları, tekrar yok, Refah göç simgeleri, Nabız 5 kapsül, Güven yardım düğmeleri, İtibar kademe adı',
+    Object.values(headingsOk).every(Boolean) && Object.values(noNowHeading).every(Boolean) && Object.values(noDupes).every(Boolean) && welfareOk && pulseOk && offOk && reliefs[0] === 'food' && renownOk,
+    `${JSON.stringify(headingsOk)} nowOff=${JSON.stringify(noNowHeading)} dup=${JSON.stringify(noDupes)} | ${welfareOk} ${pulseOk} ${offOk} ${reliefs} ${renownOk}`);
 
   // 5. Belediye Konağı'nı aç düğmesi: varken ui:selectBuilding, hiçbiri yokken ui:toggleGoals
   const hall = Civic.hallOf(st);
@@ -242,11 +261,16 @@ const out1 = await page.evaluate(async () => {
   q('.hud-pop').click();
   const toggled2 = drawer.collapsed === wasCollapsed;
 
+  const filterTops = qa('.resident-filter-btn').map((b) => Math.round(b.getBoundingClientRect().top));
+  const filterSameRow = filterTops.length === 3 && Math.max(...filterTops) - Math.min(...filterTops) <= 2;
+  const moodEls = qa('.resident-row .resident-mood');
+  const moodHiddenDom = moodEls.length === totalCount && moodEls.every((m) => getComputedStyle(m).display === 'none' && /(is-ok|is-warn|is-bad)/.test(m.className));
+
   c1.illness = null;
   c2.isInjured = false;
-  check('residentAttention öncelik sırası, özet sayısı, Dikkat süzgeci/tercih ve nüfus çipi çekmece aç/kapa',
-    [r1, r2, r3, r4, r5, r6].join() === 'rioter,ill,injured,need,petition,mourning' && summaryMatches && allRowsVisible && attnFilterOk && filterSaved && filterRestored && toggled1 && toggled2,
-    `${[r1, r2, r3, r4, r5, r6].join()} | sum=${summaryMatches} all=${allRowsVisible} attn=${attnFilterOk} saved=${filterSaved}/${filterRestored} pop=${toggled1}/${toggled2}`);
+  check('residentAttention öncelik sırası, özet sayısı, Dikkat süzgeci/tercih, tek satır süzgeç, gizli ruh şeridi ve nüfus çipi',
+    [r1, r2, r3, r4, r5, r6].join() === 'rioter,ill,injured,need,petition,mourning' && summaryMatches && allRowsVisible && attnFilterOk && filterSaved && filterRestored && toggled1 && toggled2 && filterSameRow && moodHiddenDom,
+    `${[r1, r2, r3, r4, r5, r6].join()} | sum=${summaryMatches} all=${allRowsVisible} attn=${attnFilterOk} saved=${filterSaved}/${filterRestored} pop=${toggled1}/${toggled2} row=${filterSameRow} mood=${moodHiddenDom}`);
 
   // 8. Kayıt temiz: SAVE_VERSION 42, yeni alan yok, kaydet -> yükle state korunur
   const beforeSave = JSON.stringify(st.toJSON());
@@ -278,6 +302,41 @@ results.push({
   name: 'klavye: N tuşu pencereyi açıp kapatır, Esc kapatır',
   ok: openByN && closeByN && openAgain && closeByEsc,
   detail: `${openByN} ${closeByN} ${openAgain} ${closeByEsc}`,
+});
+
+// ---- D. Pencere düzeni (37.1): 4 kart tek satır, 700 px altı 2×2 ve sabit 620 px değil
+await page.setViewportSize({ width: 1280, height: 800 });
+await page.evaluate(() => {
+  game.events.emit('ui:openCivic', { section: 'pulse' });
+  game.render(0);
+});
+const wideLayout = await page.evaluate(() => {
+  const win = document.querySelector('.civic-window');
+  const cards = [...document.querySelectorAll('.civic-card')].filter((e) => !e.hidden);
+  const tops = cards.map((e) => Math.round(e.getBoundingClientRect().top));
+  const h = Math.round(win.getBoundingClientRect().height);
+  return {
+    singleRow: cards.length === 4 && Math.max(...tops) - Math.min(...tops) <= 2,
+    notFixed620: h > 0 && h !== 620,
+    tops,
+    height: h,
+  };
+});
+await page.setViewportSize({ width: 390, height: 844 });
+await page.evaluate(() => game.render(0));
+const narrowLayout = await page.evaluate(() => {
+  const cards = [...document.querySelectorAll('.civic-card')].filter((e) => !e.hidden);
+  const tops = cards.map((e) => Math.round(e.getBoundingClientRect().top));
+  return {
+    grid2x2: cards.length === 4 && Math.abs(tops[0] - tops[1]) <= 2 && Math.abs(tops[2] - tops[3]) <= 2 && tops[2] > tops[0] + 10,
+    tops,
+  };
+});
+await page.setViewportSize({ width: 1280, height: 800 });
+results.push({
+  name: 'pencere düzeni: 4 kart tek satır, 700 px altında 2×2, yükseklik içeriğe göre (620 px sabit değil)',
+  ok: wideLayout.singleRow && wideLayout.notFixed620 && narrowLayout.grid2x2,
+  detail: `${JSON.stringify(wideLayout)} | ${JSON.stringify(narrowLayout)}`,
 });
 
 const ok = report(errors);
