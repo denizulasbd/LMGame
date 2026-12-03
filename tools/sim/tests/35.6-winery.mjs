@@ -353,8 +353,8 @@ const out = await page.evaluate(async () => {
     winerySpritesOk && vineVintageSpriteOk && iconsOk && renderOk,
     `winery=${winerySpritesOk} vine=${vineVintageSpriteOk} icons=${iconsOk} render=${renderOk}`);
 
-  check('moodlet sayısı 35; vintage_joy tanımı, sözleri ve kişilik sözleri (cheerful/glutton) tam',
-    MOODLET_KEYS.length === 35 &&
+  check('moodlet sayısı 36 (39.0); vintage_joy tanımı, sözleri ve kişilik sözleri (cheerful/glutton) tam',
+    MOODLET_KEYS.length === 36 &&
     MOODLETS.vintage_joy?.layer === 'action' &&
     MOODLETS.vintage_joy.tone === 'positive' &&
     MOODLETS.vintage_joy.hours === 10 &&

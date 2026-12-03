@@ -66,10 +66,10 @@ const errors = [];
     const rngStates = () => Object.entries(sc).filter(([, v]) => v && typeof v === 'object' && (v.rng instanceof Random || v.dice instanceof Random)).map(([k, v]) => `${k}:${(v.rng ?? v.dice).state}`).join(',');
 
     // ---- 1. veri
-    c('veri: şalter açık, kapasite 6, ders 14-16 / 90 dk, eşik 540, Gelişmiş Şehir (4) ve tek, kart tablosu 7, kayıt 42, moodlet 35 (35.6)',
+    c('veri: şalter açık, kapasite 6, ders 14-16 / 90 dk, eşik 540, Gelişmiş Şehir (4) ve tek, kart tablosu 7, kayıt 42, moodlet 36 (39.0)',
       ENGINES.university && ENGINES.educationMerit && UD.UNIVERSITY.capacity === 6 && UD.UNIVERSITY.hours.from === 14 && UD.UNIVERSITY.hours.to === 16 && UD.UNIVERSITY.minutesPerDay === 90 && UD.UNIVERSITY.graduateMinutes === 540 &&
       B.BUILDINGS.university.requiresTier === 4 && B.BUILDINGS.university.unique && B.BUILDINGS.university.category === 'Bilgi' && !B.BUILDINGS.university.cost.gold && B.BUILD_MENU.includes('university') &&
-      SD.STORY_TABLE_VERSION === 8 && CONFIG.SAVE_VERSION === 42 && Object.keys(MD.MOODLETS).length === 35);
+      SD.STORY_TABLE_VERSION === 8 && CONFIG.SAVE_VERSION === 42 && Object.keys(MD.MOODLETS).length === 36);
 
     // ---- 2. kilit
     st.town.tier = 3;

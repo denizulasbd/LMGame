@@ -54,8 +54,8 @@ results.push(...(await page.evaluate(async () => {
 
   // ---- 1. veri
   const harsh = D.SENTENCE_KEYS.map((k) => D.SENTENCES[k].harsh).join();
-  c('veri: şalter court açık, tohum + 43 izole, sekiz ceza (sertlik 0-6), Mahcup eylem katmanında (moodlet sayısı 35 (35.6: Bağbozumu Neşesi)), kartlar sürüm 6 (32.3), rehber sürüm 6',
-    ENGINES.court === true && D.COURT_SEED_OFFSET === 43 && D.SENTENCE_KEYS.length === 8 && harsh === '0,1,2,2,3,3.5,3.5,6' && MD.MOODLET_KEYS.length === 35 && MD.MOODLETS.shamed.layer === 'action' &&
+  c('veri: şalter court açık, tohum + 43 izole, sekiz ceza (sertlik 0-6), Mahcup eylem katmanında (moodlet sayısı 36 (39.0: Fazla Mesai Yorgunluğu)), kartlar sürüm 6 (32.3), rehber sürüm 6',
+    ENGINES.court === true && D.COURT_SEED_OFFSET === 43 && D.SENTENCE_KEYS.length === 8 && harsh === '0,1,2,2,3,3.5,3.5,6' && MD.MOODLET_KEYS.length === 36 && MD.MOODLETS.shamed.layer === 'action' &&
     SD.STORY_TABLE_VERSION === 8 && GD.GUIDE_TABLE_VERSION === 9 && GD.GUIDE_STEPS.some((s) => s.id === 'court') && CONFIG.SAVE_VERSION === 42 && B.BUILDINGS.courthouse.requiresTier === 3 && B.BUILDINGS.courthouse.unique && B.BUILD_MENU.includes('courthouse'), harsh);
 
   // ---- 2. saray yokken Muhtar kuralı aynen
