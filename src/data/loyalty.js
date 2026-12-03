@@ -122,6 +122,7 @@ export const PULSE_REASONS = {
   'verdict:lenient': 'hafif karar',
   'verdict:lax': 'gevşek karar',
   'verdict:exile': 'sürgün',
+  overtime: 'fazla mesai yorgunluğu', // (39.0)
   other: 'öteki',
 };
 

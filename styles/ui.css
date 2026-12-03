@@ -6042,3 +6042,60 @@ kbd {
   .civic-sections { grid-template-columns: 1fr; }
   .civic-card { padding: 6px 7px; }
 }
+
+/* (39.0) İş Gücü uyarı kartı: Fazla Mesai ve Kervan Ustaları (sol alt sütun) */
+.hire-card {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-color: var(--ui-warn);
+  animation: story-in 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) { .hire-card { animation: none; } }
+.hire-card[hidden] { display: none; }
+.hire-head { display: flex; align-items: center; gap: 6px; }
+.hire-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ui-ink-dark);
+  background: var(--ui-warn);
+  border: 1px solid var(--ui-line);
+  border-radius: 3px;
+  flex: none;
+}
+.hire-title { font-size: 14px; font-weight: 700; color: var(--ui-highlight); line-height: 1.2; }
+.hire-sub { margin: 0; font-size: 12px; line-height: 1.35; color: var(--ui-ink); }
+.hire-options { display: flex; flex-direction: column; gap: 5px; }
+.hire-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  font-family: var(--ui-font);
+  color: var(--ui-ink);
+  background: var(--ui-card);
+  border: 2px solid var(--ui-line);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--ui-frame);
+  cursor: pointer;
+}
+.hire-opt:hover:not(:disabled) { background: var(--ui-card-hi); border-color: var(--ui-highlight); }
+.hire-opt:disabled { opacity: 0.55; cursor: not-allowed; }
+.hire-opt.is-heavy:not(:disabled) { border-color: var(--ui-bad); }
+.hire-opt-title { font-size: 13px; font-weight: 700; color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+.hire-opt-names { font-size: 12px; font-weight: 600; color: var(--ui-highlight); }
+.hire-opt-names[hidden] { display: none; }
+.hire-opt-hint { font-size: 11px; line-height: 1.3; color: var(--ui-ink-soft); }
+.hire-opt-risk { font-size: 11px; font-weight: 700; line-height: 1.3; color: var(--ui-bad); }
+.hire-opt-risk[hidden] { display: none; }
+.hire-opt-reason { font-size: 11px; font-weight: 600; color: var(--ui-bad); font-variant-numeric: tabular-nums; }
+.hire-opt-reason[hidden] { display: none; }
+.hire-footer { display: flex; justify-content: flex-end; }
+.hire-wait { padding: 1px 10px 2px; font-size: 12px; background: var(--ui-wood-dark); }
+

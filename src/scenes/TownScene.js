@@ -132,6 +132,8 @@ import { RenownSystem } from '../systems/RenownSystem.js';
 import { RENOWN_SEED_OFFSET } from '../data/renown.js';
 import { UniversitySystem } from '../systems/UniversitySystem.js'; // (32.4)
 import { ClubSystem } from '../systems/ClubSystem.js'; // (32.5)
+import { HireSystem } from '../systems/HireSystem.js'; // (39.0)
+import { HIRE_SEED_OFFSET } from '../data/hire.js'; // (39.0)
 
 const SIGN_NAME_MAX_LENGTH = 24; // (18. aşama) mahalle tabelasının adı
 const FOLLOW_SMOOTHING = 5;      // büyük = kamera karaktere daha çabuk yetişir
@@ -350,6 +352,14 @@ export class TownScene extends Scene {
     // (32.3) Kasaba Şöhreti: yalnızca olay dinler (gün dönümünde itibar hedefe kayar: öteki gün dinleyicilerinden SONRA kurulur);
     // izole üreteç seed + 44 yalnızca Kraliyet Lütfu zarı
     this.renown = new RenownSystem(this.game, new Random(life + RENOWN_SEED_OFFSET), { attract: this.attract });
+    // (39.0) Kervan Ustaları ve Fazla Mesai (izole üreteç life + 46)
+    this.hire = new HireSystem(this.game, this.world, new Random(life + HIRE_SEED_OFFSET), {
+      jobs: this.jobs,
+      economy: this.economy,
+      loyalty: this.loyalty,
+      behavior: this.behavior,
+      attract: this.attract,
+    });
     this.systems = [
       this.weather,
       this.structures,
@@ -395,6 +405,7 @@ export class TownScene extends Scene {
       this.fairSystem,
       this.feastSystem,
       this.guestSystem,
+      this.hire, // (39.0)
       this.townDecor,
     ];
 
@@ -405,6 +416,7 @@ export class TownScene extends Scene {
     this.disposables = [
       this.guideSystem,
       this.storyDirector,
+      this.hire,
       this.timeSystem,
       this.construction,
       this.nature,
@@ -1093,20 +1105,22 @@ export class TownScene extends Scene {
     const point = input.getWorldPosition(this.camera);
     const visitor = point && !this.tools.isActive ? this.world.findVisitorAt(point.x, point.y) : null;
     const character = visitor ?? (point && !this.tools.isActive ? this.world.findCharacterAt(point.x, point.y) : null);
+    const crew = !character && point && !this.tools.isActive ? this.world.findCrewAt(point.x, point.y) : null;
+    const target = character ?? crew;
     const pet = point && !this.tools.isActive && this.game.state.animals.some((a) => a.hitTest?.(point.x, point.y));
     renderer.canvas.classList.toggle('is-pointing', Boolean(character) || Boolean(pet));
 
     this.hovered = hovered;
     this.hoveredCharacterId = character?.id ?? null;
     this.hoverRefresh -= dt;
-    const key = hovered ? `${hovered.tileX},${hovered.tileY},${this.hoveredCharacterId}` : '';
+    const key = hovered ? `${hovered.tileX},${hovered.tileY},${target?.id ?? ''}` : '';
     // Karo değişince ya da yapı durumu (meyve, ateş, inşaat) güncellensin diye arada bir yayınla
     if (key === this.hoverKey && (key === '' || this.hoverRefresh > 0)) return;
     this.hoverKey = key;
     this.hoverRefresh = HOVER_REFRESH_SECONDS;
 
     let info = hovered ? this.world.getTileInfo(hovered.tileX, hovered.tileY) : null;
-    if (info && character) info = { ...info, character: { id: character.id, name: character.name, visitor: Boolean(visitor), guest: Boolean(character.isGuest), label: character.isGuest ? character.activityLabel : null } };
+    if (info && target) info = { ...info, character: { id: target.id, name: target.name, visitor: Boolean(visitor), guest: Boolean(target.isGuest), crew: Boolean(crew), label: target.isGuest || crew ? target.activityLabel : null } };
     if (info) info.job = this.jobs.jobAt(hovered.tileX, hovered.tileY)?.type ?? null;
     // (34.2) kilitli toprakta parsel ipucu (ad, boyut, içerik, fiyat, kota) ve çerçeve vurgusu
     const lockedParcel = info?.locked && !this.tools.isActive && !this.cinematic ? this.parcelAt(hovered.tileX, hovered.tileY) : null;
@@ -1190,6 +1204,7 @@ export class TownScene extends Scene {
         guest.queueDraw(queue);
         this.guestFx.queue(queue, guest, this.game.state.activeGuest?.type, env.time);
       }
+      for (const crew of this.world.crews) crew.queueDraw(queue); // (39.0) Kervan Ustaları
       for (const animal of this.game.state.animals) animal.queueDraw(queue, env);
       for (const boat of this.world.boats ?? []) boat.queueDraw(queue, env);
     });
@@ -1207,6 +1222,7 @@ export class TownScene extends Scene {
     });
     layer('karakter efektleri', 'world', () => {
       for (const character of this.world.characters) character.drawEffects(renderer, this.animationTime);
+      for (const crew of this.world.crews) crew.drawEffects(renderer, this.animationTime); // (39.0)
       for (const boat of this.world.boats ?? []) boat.drawEffects(renderer, this.animationTime);
     });
     layer('yapraklar ve bulutlar', 'world', () => {
@@ -1259,6 +1275,7 @@ export class TownScene extends Scene {
       for (const character of this.world.characters) character.drawOverlay(renderer);
       for (const visitor of this.world.visitors) visitor.drawOverlay(renderer);
       for (const guest of this.world.guests) guest.drawOverlay(renderer);
+      for (const crew of this.world.crews) crew.drawOverlay(renderer); // (39.0) Kervan Ustaları
       for (const animal of this.game.state.animals) animal.drawOverlay(renderer);
     });
     // (25.2) Usta / çırak / bilge konuşma baloncukları (ekran koordinatında, net yazı)

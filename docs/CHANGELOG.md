@@ -2,6 +2,13 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 39.0 — Kervan Ustaları ve Fazla Mesai (kayıt sürümü 42 kalır; isteğe bağlı job.crew / job.overtimeIds)
+- Herkes sabit işindeyken verilen inşaat/toplama emirlerinde sol alt sütunda modal olmayan uyarı kartı (`HireCard.js`, `Hire.js`, `HireSystem.js`, `data/hire.js`) açılır; "Bekle" 6 saat erteler, yeni işte ya da serbest yetişkin gelince güncellenir.
+- **Fazla Mesai**: iş yüküne göre 1–3 dinç sabit yetişkin otomatik seçilir, `overtime` ruh hali (`shirk: false`) ve sadakat düşüşü (`−3`; `tiredLimit` ≥ 2 iken `−6` ve kasaba homurdanması `−1`, Halkın Nabzı nedeni `fazla mesai yorgunluğu`) alır; iş bitince yorulup sabit iş yerine döner (24 saat güvenlik tavanı).
+- **Kervan Ustaları**: komşu kasabadan altın karşılığı (iş yükü ve türe göre, en az 8 altın) gelen 1–3 görünür mevsimlik usta (`world.crews`, sabit negatif kimlikler `-100..-102`, nüfusa/konuta/yevmiyeye katılmaz); mesai saatinde çalışır, hasat doğrudan kasabaya eklenir, mesai bitince çıkıp sabah döner.
+- Kayıt güvenliği: `SAVE_VERSION` 42 kalır; yalnızca işler üzerindeki isteğe bağlı `crew` / `overtimeIds` / `overtimeSince` alanları kaydedilir ve yüklemede geçersiz değerler sessizce temizlenir (`GameState.js`).
+- Doğrulama (`--quick` iki dilimde `454 + 251 sn`, `--full` ek dilimler `215 + 291 + 543 sn`): `cycles` 0 izinsiz, `46/46` aşama testi (`1198/1198` kontrol; yeni `39.0-crew.mjs` `7/7`, 7 testte moodlet sayısı `35 → 36`), `compat --sample` `654/654`, `compat --all` `2042/2042`, duman (`42×15`) ve `42/7/101×30` otopilotları `1/1` yeşil; 6 görüntü `docs/playtest/img39.0/`.
+
 ## Aşama 38.0 — Sakin kartı arayüzü (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
 - Özet sekmesi kompakt hale getirildi: tek okunurluk/kontrast kuralı (Kalfa gümüş ve açık rozetler koyu yazılı), sarılan çip satırı, birleşik durum kartı, 2×2 simgeli ihtiyaçlar ve eşit alt düğmeler (`cardUi.js`, `CardInfo.js`, `cardSummary.js`).
 - "İç Dünya" sekmesi "Ruh Hali" adını aldı; yaşam doyumu etkisi yüzde çarpanlı hükme döküldü, ruh halleri 4 çip + `+N daha` ile toplandı, Arzular/Korkular `+N`/`−N doyum` ve yardım satırıyla birleşti, Kişilik katlanır (`cardPersonality.js`, `cardInner.js`) oldu.

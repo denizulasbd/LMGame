@@ -30,6 +30,7 @@ export class World {
     this.reservations = new Map(); // "x,y" -> karakter kimliği
     this.visitors = []; // kasabalı olmayan, haritada yürüyen karakterler (tüccar)
     this.guests = []; // (26.3) geçici gezgin konuk (Seyyar Ozan / Nadir Takasçı / Yaşlı Seyyah; GuestSystem): nüfusa, konuta, iş gücüne sayılmaz
+    this.crews = []; // (39.0) Kervan Ustaları (mevsimlik işçiler; HireSystem): nüfusa, konuta, iş gücüne sayılmaz
     this.boats = []; // nehirdeki ticaret teknesi (HarborSystem, 12. aşama; yalnızca çizim)
 
     // (34.1) Yol bulma ızgarası açık alanın sınır dikdörtgenine kırpılır (kilitli parseller aranmaz); refreshStaticData günceller
@@ -531,6 +532,11 @@ export class World {
   /** Dünya pikselindeki noktanın altındaki ziyaretçi. */
   findVisitorAt(worldX, worldY) {
     return this.visitors.find((v) => v.hitTest(worldX, worldY)) ?? null;
+  }
+
+  /** (39.0) Dünya pikselindeki noktanın altındaki Kervan Ustası (yalnızca fare üstü ipucu). */
+  findCrewAt(worldX, worldY) {
+    return this.crews.find((c) => c.visible && c.hitTest(worldX, worldY)) ?? null;
   }
 
   // ---------------------------------------------------------------------------

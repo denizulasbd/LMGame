@@ -23,7 +23,7 @@ import { foodSupply } from './TownStatus.js';
 
 const on = () => engineOn('discontent');
 // Oyuncunun yönetim eylemleri (anında geri bildirim)
-const ACTIONS = ['ui:setTaxRate', 'ui:rejectPetition', 'ui:acceptPetition', 'ui:grantPetition', 'ui:relief', 'ui:condolence', 'ui:giftSpecialDay', 'ui:chooseDilemma', 'ui:courtVerdict']; // (32.2) dava kararı
+const ACTIONS = ['ui:setTaxRate', 'ui:rejectPetition', 'ui:acceptPetition', 'ui:grantPetition', 'ui:relief', 'ui:condolence', 'ui:giftSpecialDay', 'ui:chooseDilemma', 'ui:courtVerdict', 'ui:callOvertime']; // (32.2) dava kararı, (39.0) fazla mesai
 
 export class DiscontentSystem {
   /**

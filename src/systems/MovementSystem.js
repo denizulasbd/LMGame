@@ -18,6 +18,7 @@ export class MovementSystem {
     this.step(this.world.characters, tick, now);
     this.step(this.world.visitors, tick, now);
     this.step(this.world.guests, tick, now);
+    this.step(this.world.crews, tick, now); // (39.0) Kervan Ustaları
   }
 
   step(list, tick, now) {

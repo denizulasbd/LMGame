@@ -55,6 +55,7 @@ import { restoreClubs } from '../systems/Clubs.js'; // (32.5)
 import { STORY_FILTERS } from '../data/storyCards.js';
 import { randomSeed } from '../utils/lifeSeed.js'; // (33.1)
 import { restoreRecentNames } from '../systems/Residents.js'; // (33.1)
+import { sanitizeJobHireFields } from '../systems/Hire.js'; // (39.0)
 
 
 /** Tohuma göre önerilen kasaba adı (aynı tohum aynı adı önerir). */
@@ -842,7 +843,10 @@ function sanitizeReferences(next) {
     if (Object.hasOwn(revolt, 'leaderId') && !people.has(revolt.leaderId)) revolt.leaderId = null; // (29.6) elebaşı hayatta değilse
     revolt.raids = revolt.raids.filter((r) => buildings.has(r.targetId)).map((r) => ({ ...r, members: r.members.filter((id) => people.has(id)) })).filter((r) => r.members.length > 0);
   }
-  pruneRites(next.rites, new Set(people.keys())); // (29.7)
+  const peopleIds = new Set(people.keys());
+  pruneRites(next.rites, peopleIds); // (29.7)
+  // (39.0) Kervan Ustaları ve Fazla Mesai: geçersiz / bozuk isteğe bağlı iş alanlarını sessizce temizle
+  for (const j of next.jobs) sanitizeJobHireFields(j, peopleIds);
   const residents = new Map();
   for (const c of next.characters) if (c.homeId !== null) residents.set(c.homeId, (residents.get(c.homeId) ?? 0) + 1);
   for (const c of next.characters) {

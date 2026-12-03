@@ -43,6 +43,7 @@ import { HEIRLOOMS } from '../data/heirloom.js';
 import { PARCEL_TEXT } from '../data/parcels.js'; // (34.2)
 import { WINE_TEXT } from '../data/wine.js'; // (35.6)
 import { HERD_TEXT } from '../data/herds.js'; // (35.7)
+import { HIRE_TEXT } from '../data/hire.js'; // (39.0)
 
 // İşlenmiş malların ilk üretimi
 const FIRST_GOODS_TEXT = {
@@ -383,6 +384,10 @@ export class JournalSystem {
       on('townHall:balanced', ({ building, from, to, amount }) =>
         this.log(`${building.name} erzak dengesini sağladı: ${amount} ${RESOURCES[from].name.toLocaleLowerCase('tr')} ambarlardan ${RESOURCES[to].name.toLocaleLowerCase('tr')} ambarına geçti`, RESOURCES[to].icon)
       ),
+      // (39.0) Fazla Mesai ve Kervan Ustaları
+      on('hire:overtimeCalled', ({ names, heavy }) => this.log(HIRE_TEXT.journalOvertime(names, heavy), 'sweat')),
+      on('hire:crewCalled', ({ n, price }) => this.log(HIRE_TEXT.journalCrew(n, price), 'hammer')),
+      on('hire:crewDone', () => this.log(HIRE_TEXT.journalCrewDone, 'hammer')),
     ];
     if (this.state.journal.length === 0) this.log('Kasabanın hikâyesi başladı', 'sun');
   }
