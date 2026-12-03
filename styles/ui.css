@@ -1220,13 +1220,15 @@ button.relation-row:hover {
 
 .moodlet-chip {
   display: grid;
-  grid-template-columns: 16px 1fr auto;
+  grid-template-columns: 16px 1fr;
   align-items: center;
   gap: 6px;
-  padding: 2px 6px;
+  padding: 3px 7px;
   background: var(--ui-card);
-  border: 2px solid var(--ui-wood);
-  border-left-width: 5px;
+  border: 1px solid var(--ui-frame);
+  border-left: 4px solid var(--ui-wood);
+  border-radius: 3px;
+  cursor: help;
 }
 
 .moodlet-chip.is-positive { border-left-color: #3f8f4d; }
@@ -1238,59 +1240,73 @@ button.relation-row:hover {
   width: 14px;
   height: 12px;
   image-rendering: pixelated;
-}
-
-.moodlet-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.2;
+  flex: none;
 }
 
 .moodlet-name {
   font-size: 12px;
-  font-weight: 700;
-}
-
-.moodlet-reason {
-  font-size: 10px;
-  opacity: 0.8;
-}
-
-.moodlet-effect {
-  font-size: 10px;
   font-weight: 600;
-  color: #f2c078;
-}
-
-.moodlet-chip.is-positive .moodlet-effect { color: #9be28a; }
-.moodlet-chip.is-trauma .moodlet-effect { color: #e6a8ee; }
-
-.moodlet-time {
-  font-size: 10px;
-  font-weight: 600;
-  opacity: 0.75;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ---------- Arzular, korkular ve yaşam doyumu (29.3) ---------- */
+.mood-more-btn {
+  margin-top: 4px;
+  font-size: 12px;
+  padding: 1px 8px 2px;
+  align-self: flex-start;
+}
+.mood-more-btn[hidden] { display: none; }
+
+/* ---------- (38.0) Ruh Hali hüküm bloğu + Arzular/Korkular tek liste ---------- */
+.inner-verdict {
+  padding: 7px 9px;
+  margin-bottom: 8px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-frame);
+  border-radius: 4px;
+}
+.inner-verdict[hidden] { display: none; }
+
+.verdict-text {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.verdict-text.is-crushed { color: var(--ui-bad); }
+.verdict-text.is-restless { color: var(--ui-warn); }
+.verdict-text.is-content { color: var(--ui-ink); }
+.verdict-text.is-fulfilled,
+.verdict-text.is-radiant { color: var(--ui-ok); }
+
+.verdict-advice {
+  font-size: 12px;
+  color: var(--ui-ink-soft);
+  margin-top: 4px;
+}
+
 .want-box {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .satisfaction-bar {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .satisfaction-track {
   height: 8px;
-  background: rgba(27, 20, 35, 0.45);
-  border: 2px solid var(--ui-wood);
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid var(--ui-line);
+  border-radius: 2px;
+  overflow: hidden;
 }
 
 .satisfaction-fill {
@@ -1300,8 +1316,9 @@ button.relation-row:hover {
 }
 
 .satisfaction-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -1311,31 +1328,24 @@ button.relation-row:hover {
 .satisfaction-bar.is-fulfilled .satisfaction-fill { background: #3f8f4d; }
 .satisfaction-bar.is-radiant .satisfaction-fill { background: #d9a520; }
 
-.want-subtitle {
-  font-size: 10px;
-  font-weight: 700;
-  opacity: 0.75;
-  margin-top: 2px;
-}
-
 .want-list,
 .desire-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .want-chip,
 .fear-chip {
-  display: grid;
-  grid-template-columns: 16px 1fr auto;
-  align-items: center;
-  gap: 6px;
-  padding: 1px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 7px;
   background: var(--ui-card);
-  border: 2px solid var(--ui-wood);
-  border-left-width: 5px;
-  border-left-color: #d9a520;
+  border: 1px solid var(--ui-frame);
+  border-left: 4px solid #d9a520;
+  border-radius: 3px;
+  cursor: help;
 }
 
 .fear-chip {
@@ -1343,16 +1353,104 @@ button.relation-row:hover {
   background: var(--ui-card-bad);
 }
 
+.want-row-top {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  gap: 6px;
+}
+
 .want-name {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.want-delta {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.want-delta.is-want { color: var(--ui-ok); }
+.want-delta.is-fear { color: var(--ui-bad); }
+
+.want-help {
+  font-size: 12px;
+  color: var(--ui-ink-soft);
+  padding-left: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .want-empty {
-  font-size: 10px;
-  opacity: 0.5;
-  padding: 0 6px;
+  font-size: 12px;
+  color: var(--ui-ink-soft);
+  padding: 2px 4px;
+}
+
+/* ---------- (38.0) Katlanır Kişilik bölümü ---------- */
+.card-fold {
+  margin-top: 10px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-frame);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+.card-fold[hidden] { display: none; }
+
+.card-fold-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 14px;
+  position: relative;
+}
+.card-fold-summary::-webkit-details-marker { display: none; }
+.card-fold-summary::after {
+  content: '+';
+  position: absolute;
+  right: 2px;
+  top: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ui-ink-soft);
+}
+.card-fold[open] .card-fold-summary::after { content: '−'; }
+
+.card-fold-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-highlight);
+}
+
+.card-fold-hint {
+  font-size: 12px;
+  color: var(--ui-ink-soft);
+}
+
+.card-fold-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-fold-sub {
+  margin-top: 0;
+}
+
+.card-fold-sub-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-ink-soft);
+  margin-bottom: 4px;
 }
 
 .buff-chip.hud-grief-chip {

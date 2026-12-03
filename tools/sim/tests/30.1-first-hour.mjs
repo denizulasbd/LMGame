@@ -409,7 +409,7 @@ for (const [w, h] of [[1024, 640], [1280, 800]]) {
     await page.evaluate(() => game.events.emit('ui:selectCharacter', game.state.characters[0].id));
     await page.waitForTimeout(700);
     const res = [];
-    for (const tab of ['Özet', 'İç Dünya', 'Bağlar', 'Hayat']) {
+    for (const tab of ['Özet', 'Ruh Hali', 'Bağlar', 'Hayat']) {
       await page.click(`.character-panel >> text=${tab}`); await page.waitForTimeout(250);
       res.push(await page.evaluate(() => { const p = [...document.querySelectorAll('.character-panel')].find((e) => !e.hidden).getBoundingClientRect(); const d = document.querySelector('.build-bar').getBoundingClientRect(); return Math.round(p.bottom) <= Math.round(d.top); }));
     }

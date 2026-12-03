@@ -74,15 +74,12 @@ import { engineOn } from '../../systems/Engines.js';
 import { lifeSeedOf } from '../../utils/lifeSeed.js';
 import { CARD_UI, CARD_TEXT } from '../../data/cardUi.js';
 import { buildCompactNeeds, updateNeeds, renderLifeStageRow, buildSummaryBody } from './cardSummary.js';
+import { CardPersonalitySection } from './cardPersonality.js';
+import { CardInnerSection } from './cardInner.js';
 
 // (29.9) Kartın dört sekmesi; seçim tarayıcıda hatırlanır. Yalnızca etkin sekmenin gövdesi DOM'a takılır ve yalnızca o sekmenin bölümleri yenilenir.
-const TAB_KEY = 'lmgame.ui.cardTab';
-const TABS = [
-  { id: 'summary', label: 'Özet', icon: 'star' },
-  { id: 'inner', label: 'İç Dünya', icon: 'sparkle' },
-  { id: 'bonds', label: 'Bağlar', icon: 'handshake' },
-  { id: 'life', label: 'Hayat', icon: 'book' },
-];
+const TAB_KEY = CARD_UI.tabPrefKey;
+const TABS = CARD_UI.tabs;
 const TAB_IDS = TABS.map((t) => t.id);
 
 function readTab() {
@@ -186,20 +183,20 @@ export class CharacterPanel {
     this.needRows = needRows;
     this.needsBox = needsBox;
 
-    // (29.2) Baskın ruh hali (Durum kartında) ve "Ruh Hali" listesi
+    // (29.2 / 38.0) Baskın ruh hali (Durum kartında) ve "Ruh Hali" sekmesi
     this.moodBadge = el('div', { className: 'mood-badge is-neutral', text: 'Dengeli' });
-    this.moodList = el('div', { className: 'moodlet-list' });
-    this.lastMoodVersion = -1;
-    this.lastMoodHour = -1;
-    this.lastMoodId = null;
-    // (29.3) Yaşam Doyumu çubuğu, Arzular ve Korkular (moodlet listesinin hemen altında; çocukta gizli)
-    this.satisfactionFill = el('span', { className: 'satisfaction-fill' });
-    this.satisfactionLabel = el('span', { className: 'satisfaction-label' });
-    this.satisfactionBar = el('div', { className: 'satisfaction-bar' }, [el('span', { className: 'satisfaction-track' }, [this.satisfactionFill]), this.satisfactionLabel]);
-    this.wantList = el('div', { className: 'want-list' });
-    this.fearList = el('div', { className: 'want-list fear-list' });
-    this.wantBox = el('div', { className: 'want-box' }, [this.satisfactionBar, el('div', { className: 'want-subtitle', text: 'Arzular' }), this.wantList, el('div', { className: 'want-subtitle', text: 'Korkular' }), this.fearList]);
-    this.lastWantKey = null;
+    this.personality = new CardPersonalitySection();
+    this.innerView = new CardInnerSection(this.personality);
+    this.moodList = this.innerView.moodList;
+    this.satisfactionFill = this.innerView.satisfactionFill;
+    this.satisfactionLabel = this.innerView.satisfactionLabel;
+    this.satisfactionBar = this.innerView.satisfactionBar;
+    this.wantBox = this.innerView.wantBox;
+    this.wantSection = this.innerView.wantSection;
+    this.axisList = this.personality.axisList;
+    this.axisSection = this.personality.axisSection;
+    this.evolutionList = this.personality.evolutionList;
+    this.evolutionSection = this.personality.evolutionSection;
     this.familyList = el('div', { className: 'family-list' });
     this.relationsList = el('div', { className: 'relations-list' });
     this.equipmentList = el('div', { className: 'equipment-slots' });
@@ -232,14 +229,10 @@ export class CharacterPanel {
     this.game.events.on('story:watchChanged', () => this.updateFollowButton());
 
     const section = (title, body) => el('div', { className: 'relations' }, [el('div', { className: 'relations-title', text: title }), body]);
-    // (29.9) yeni sunumlar: tek cümlelik durum, en önemli arzu / korku, kişilik ekseni çubukları, değişim günlüğü, yaşam öyküsü, omuz omuza
+    // (29.9) yeni sunumlar: tek cümlelik durum, en önemli arzu / korku, yaşam öyküsü, omuz omuza
     this.summaryLine = el('div', { className: 'summary-line' });
     this.desireBox = el('div', { className: 'desire-list' });
     this.desireSection = section(CARD_TEXT.titles.desire, this.desireBox);
-    this.axisList = el('div', { className: 'axis-list' });
-    this.axisSection = section('Kişilik Eksenleri', this.axisList);
-    this.evolutionList = el('div', { className: 'relations-list evolution-log' });
-    this.evolutionSection = section('Kişilik Değişim Günlüğü', this.evolutionList);
     this.storyBox = el('div', { className: 'story-box' });
     this.bondTop = el('div', { className: 'bond-top' });
     this.bondTopSection = section('Bu Oturumda En Çok Kiminle Omuz Omuza', this.bondTop); // (29.10) sayaç kayda girmez, yüklemede sıfırlanır
@@ -247,12 +240,7 @@ export class CharacterPanel {
     const body = (id, children) => el('div', { className: 'card-tab-body', dataset: { tab: id } }, children);
     this.bodies = {
       summary: body('summary', buildSummaryBody(this)),
-      inner: body('inner', [
-        section('Ruh Hali ve İç Dünya', this.moodList),
-        (this.wantSection = section('Arzular, Korkular ve Yaşam Doyumu', this.wantBox)),
-        this.axisSection,
-        this.evolutionSection,
-      ]),
+      inner: body('inner', this.innerView.nodes),
       bonds: body('bonds', [section('Aile', this.familyList), section('İlişkiler', this.relationsList), section('Sosyal Hayat', this.socialList), (this.apprenticeSection = section('Çıraklık', this.apprenticeBox)), this.bondTopSection]),
       life: body('life', [section('Yaşam Öyküsü', this.storyBox), section('Anılar ve Hatıralar', this.memoryBox), section('Meslekler', this.skillsList), section('Ekipman', this.equipmentList), section('Kişisel Kese & Çanta', this.purseBox)]),
     };
@@ -406,19 +394,14 @@ export class CharacterPanel {
     this.lastPurse = null;
     this.lastApprentice = null;
     this.lastPetition = null;
-    this.lastWantKey = null;
     this.lastLoyalty = null;
-    this.lastMoodId = null;
-    this.lastMoodVersion = -1;
-    this.lastMoodHour = -1;
     this.lastBadgeMood = null;
     this.lastSummary = null;
     this.lastDesire = null;
-    this.lastAxes = null;
-    this.lastEvolutions = null;
     this.lastStory = null;
     this.lastBondTop = null;
     this.lastMiniName = null;
+    this.innerView?.reset();
   }
 
   render(game) {
@@ -455,10 +438,7 @@ export class CharacterPanel {
       this.renderLoyalty(character, state);
     }
     if (on('inner')) {
-      this.renderMood(character, state);
-      this.renderWants(character, state);
-      this.renderAxes(character);
-      this.renderEvolutions(character);
+      this.innerView.render(character, state);
     }
     if (on('bonds')) {
       this.renderFamily(character, state);
@@ -497,13 +477,18 @@ export class CharacterPanel {
     this.summaryLine.className = `summary-line is-${character.mood.tone}`;
   }
 
-  /** Arzu / korku çipi (Özet ve İç Dünya sekmelerinde aynı görünüm). */
+  /** Özet arzu / korku çipi: yalnızca simge + kısa ad (ayrıntı Ruh Hali sekmesinde). */
   desireChip(kind, e, now) {
     const def = (kind === 'fear' ? FEARS : WANTS)[e.key];
-    return el('div', { className: kind === 'fear' ? 'fear-chip' : 'want-chip', title: kind === 'fear' ? `−${def.points} doyum (başına gelirse)` : `+${def.points} doyum (gerçekleşirse)` }, [
-      el('img', { className: 'moodlet-icon', src: getAnyIconURL(def.icon), alt: '' }),
-      el('span', { className: 'want-name', text: wantName(kind, e) }),
-      el('span', { className: 'moodlet-time', text: remainingText(e, now) }),
+    const left = remainingText(e, now);
+    const tip = kind === 'fear'
+      ? CARD_TEXT.inner.fearTip(def.points, left, def.burnedPoints)
+      : CARD_TEXT.inner.wantTip(def.points, left);
+    return el('div', { className: kind === 'fear' ? 'fear-chip' : 'want-chip', title: tip }, [
+      el('div', { className: 'want-row-top' }, [
+        el('img', { className: 'moodlet-icon', src: getAnyIconURL(def.icon), alt: '' }),
+        el('span', { className: 'want-name', text: wantName(kind, e) }),
+      ]),
     ]);
   }
 
@@ -523,55 +508,8 @@ export class CharacterPanel {
     const rows = [];
     if (want) rows.push(this.desireChip('want', want, now));
     if (fear) rows.push(this.desireChip('fear', fear, now));
-    if (!rows.length) rows.push(el('div', { className: 'want-empty', text: '— yeni bir heves bekliyor' }));
+    if (!rows.length) rows.push(el('div', { className: 'want-empty', text: CARD_TEXT.empty.desire }));
     this.desireBox.replaceChildren(...rows);
-  }
-
-  /** (29.9) Dört kişilik ekseni: iki kutup adı ve ortadan taşan küçük iki yönlü çubuk (çocukta gizli). */
-  renderAxes(character) {
-    const hidden = character.isChild || Boolean(character.role);
-    const key = hidden ? 'hidden' : `${character.id}:${(character.growth ?? []).join(',')}`;
-    if (key === this.lastAxes) return;
-    this.lastAxes = key;
-    this.axisSection.hidden = hidden;
-    if (hidden) return;
-    this.axisList.replaceChildren(
-      ...EVOLUTION_AXES.map((axis, i) => {
-        const v = Math.max(-100, Math.min(100, Math.round(character.growth?.[i] ?? 0)));
-        const half = Math.abs(v) / 2;
-        const fill = el('span', { className: 'axis-fill', style: v >= 0 ? `left: 50%; width: ${half}%` : `left: ${50 - half}%; width: ${half}%` });
-        return el('div', { className: 'axis-row', title: `${TRAITS[axis.minus].name} ↔ ${TRAITS[axis.plus].name}: ${v > 0 ? '+' : ''}${v}` }, [
-          el('span', { className: 'axis-minus', text: TRAITS[axis.minus].name }),
-          el('span', { className: 'axis-track' }, [el('span', { className: 'axis-mid' }), fill]),
-          el('span', { className: 'axis-plus', text: TRAITS[axis.plus].name }),
-        ]);
-      })
-    );
-  }
-
-  /** (29.9) Kişilik değişim günlüğü (c.evolutions): "G12 · Tükenmişliğin ardından: Çalışkan yanı söndü, Uykucu oldu". */
-  renderEvolutions(character) {
-    const hidden = character.isChild || Boolean(character.role);
-    const log = character.evolutions ?? [];
-    const key = hidden ? 'hidden' : `${character.id}:${log.map((e) => `${e.day}${e.kind}${e.to}`).join(',')}`;
-    if (key === this.lastEvolutions) return;
-    this.lastEvolutions = key;
-    this.evolutionSection.hidden = hidden;
-    if (hidden) return;
-    if (!log.length) {
-      this.evolutionList.replaceChildren(el('div', { className: 'relations-empty', text: 'Kişiliği henüz değişmedi: hayat onu şimdilik olduğu gibi bırakıyor.' }));
-      return;
-    }
-    this.evolutionList.replaceChildren(
-      ...[...log].reverse().map((e) => {
-        const text = EVOLUTION_TEXT.memory[e.kind]
-          .replace('{cause}', upperFirst(CAUSE_TEXT[e.cause] ?? EVOLUTION_TEXT.noCause))
-          .replace('{from}', TRAITS[e.from]?.name ?? '')
-          .replace('{to}', TRAITS[e.to]?.name ?? e.to)
-          .replace('{deep}', DEEP_TRAITS[e.to]?.name ?? '');
-        return el('div', { className: 'memory-row' }, [el('img', { src: getAnyIconURL('sparkle'), alt: '' }), el('span', { className: 'memory-day', text: `Gün ${e.day}` }), el('span', { text })]);
-      })
-    );
   }
 
   /** (29.9) Bağlar: BondSystem'in saydığı en çok yan yana çalışılan kişi (bu oturumdaki iş saatleri). */
@@ -594,7 +532,7 @@ export class CharacterPanel {
     this.bondTop.replaceChildren(
       ...(other
         ? [this.personChip(other), el('span', { className: 'social-value', text: ` ${best.hours} saat omuz omuza çalıştılar` })]
-        : [el('span', { className: 'social-value social-muted', text: 'Bu oturumda henüz yan yana uzun süre çalıştığı biri yok' })])
+        : [el('span', { className: 'social-value social-muted', text: CARD_TEXT.empty.bondTop })])
     );
   }
 
@@ -605,80 +543,6 @@ export class CharacterPanel {
     if (key === this.lastStory) return;
     this.lastStory = key;
     this.storyBox.textContent = lifeStory(character, state);
-  }
-
-  /**
-   * (29.2) Baskın ruh hali ve aktif moodlet çipleri. Yalnızca sakinin ruh hali değişince (mood.version) ya da saat dönünce
-   * (kalan süre) yeniden kurulur; öteki karelerde üç sayı karşılaştırılır, hiçbir şey tahsis edilmez.
-   */
-  renderMood(character, state) {
-    const mood = character.mood;
-    const hour = Math.floor(state.totalMinutes / 60);
-    if (this.lastMoodId === character.id && this.lastMoodVersion === mood.version && this.lastMoodHour === hour) return;
-    this.lastMoodId = character.id;
-    this.lastMoodVersion = mood.version;
-    this.lastMoodHour = hour;
-    const list = character.moodlets;
-    if (list.length === 0) {
-      this.moodList.replaceChildren(el('div', { className: 'relations-empty', text: 'Şu an içinde fırtına kopmuyor: gündelik hayatına dengeyle devam ediyor.' }));
-      return;
-    }
-    const soothing = soothingOf(character);
-    const order = { core: 0, action: 1, need: 2 };
-    const rows = [...list]
-      .sort((a, b) => order[MOODLETS[a.key].layer] - order[MOODLETS[b.key].layer] || MOODLETS[b.key].weight - MOODLETS[a.key].weight)
-      .map((m) => {
-        const def = MOODLETS[m.key];
-        const left = remainingHours(m, state.totalMinutes);
-        const effect = effectText(m, soothing);
-        return el('div', { className: `moodlet-chip is-${def.tone} layer-${def.layer}`, title: `${def.name} (${TIER_NAMES[m.tier]})${effect ? `: ${effect}` : ''}` }, [
-          el('img', { className: 'moodlet-icon', src: getAnyIconURL(def.icon), alt: '' }),
-          el('div', { className: 'moodlet-text' }, [
-            el('span', { className: 'moodlet-name', text: `${def.name}${m.tier !== 'minor' ? ` · ${TIER_NAMES[m.tier]}` : ''}` }),
-            el('span', { className: 'moodlet-reason', text: reasonText(m) }),
-            ...(effect ? [el('span', { className: 'moodlet-effect', text: effect })] : []),
-          ]),
-          el('span', { className: 'moodlet-time', text: left === null ? 'sürüyor' : `${left} sa` }),
-        ]);
-      });
-    this.moodList.replaceChildren(...rows);
-  }
-
-  /**
-   * (29.3) Yaşam Doyumu, Arzular ve Korkular. Yalnızca sakin, drive.version, doyum ya da saat değişince yeniden kurulur (moodlet listesiyle
-   * aynı disiplin); öteki karelerde tek bir anahtar karşılaştırılır.
-   */
-  renderWants(character, state) {
-    const hour = Math.floor(state.totalMinutes / 60);
-    const hidden = character.isChild || Boolean(character.role);
-    const key = hidden ? `${character.id}:hidden` : `${character.id}:${character.drive.version}:${character.satisfaction}:${hour}`;
-    if (key === this.lastWantKey) return;
-    this.lastWantKey = key;
-    this.wantSection.hidden = hidden;
-    if (hidden) return;
-    const value = character.satisfaction;
-    const tier = satisfactionTier(value);
-    this.satisfactionFill.style.width = `${value}%`;
-    this.satisfactionBar.className = `satisfaction-bar is-${tier.key}`;
-    this.satisfactionBar.title = `Yaşam doyumu ${value}/100 · ${tier.name}: ${tierEffectText(tier)}`;
-    this.satisfactionLabel.textContent = `${value} · ${tier.name}`;
-    const now = state.totalMinutes;
-    const chips = (kind, list, cap) => {
-      const catalog = kind === 'fear' ? FEARS : WANTS;
-      const rows = list.map((e) => {
-        const def = catalog[e.key];
-        const points = def.points;
-        return el('div', { className: kind === 'fear' ? 'fear-chip' : 'want-chip', title: kind === 'fear' ? `−${points} doyum (başına gelirse)` : `+${points} doyum (gerçekleşirse)` }, [
-          el('img', { className: 'moodlet-icon', src: getAnyIconURL(def.icon), alt: '' }),
-          el('span', { className: 'want-name', text: wantName(kind, e) }),
-          el('span', { className: 'moodlet-time', text: remainingText(e, now) }),
-        ]);
-      });
-      if (rows.length < cap) rows.push(el('div', { className: 'want-empty', text: '— yeni bir heves bekliyor' }));
-      return rows;
-    };
-    this.wantList.replaceChildren(...chips('want', character.wants, WANT_CAPS.wants));
-    this.fearList.replaceChildren(...chips('fear', character.fears, WANT_CAPS.fears));
   }
 
   /** (25.2) Çıraklık: çırağın ustası, dalı ve ilerlemesi; ustanın çırakları; Genç için "Çıraklığa Yaz". */

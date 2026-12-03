@@ -41,8 +41,8 @@ const out = await page.evaluate(async () => {
     const bonds = showTab('bonds');
     const life = showTab('life');
     const sentences = life.querySelector('.story-box').textContent.split('. ').length;
-    check('29.9: kart dört sekmeli (Özet, İç Dünya, Bağlar, Hayat); Özet portre / ad / evre / çipler / durum cümlesi / ihtiyaç / takip, İç Dünya moodlet / doyum / dört eksen / değişim günlüğü, Bağlar aile / ilişki / sosyal / omuz omuza, Hayat öykü / anı / meslek / ekipman / kese',
-      labels.join() === 'Özet,İç Dünya,Bağlar,Hayat' && sum.querySelector('.character-portrait') && sum.querySelector('.character-name') && sum.querySelector('.life-stage-row') && sum.querySelector('.trait-chip') && sum.querySelector('.summary-line')?.textContent.includes(' · ') && sum.querySelectorAll('.need-row').length === 4 && sum.querySelector('.character-follow') && sum.querySelector('.mood-badge')
+    check('29.9: kart dört sekmeli (Özet, Ruh Hali, Bağlar, Hayat); Özet portre / ad / evre / çipler / durum cümlesi / ihtiyaç / takip, Ruh Hali moodlet / doyum / dört eksen / değişim günlüğü, Bağlar aile / ilişki / sosyal / omuz omuza, Hayat öykü / anı / meslek / ekipman / kese',
+      labels.join() === 'Özet,Ruh Hali,Bağlar,Hayat' && sum.querySelector('.character-portrait') && sum.querySelector('.character-name') && sum.querySelector('.life-stage-row') && sum.querySelector('.trait-chip') && sum.querySelector('.summary-line')?.textContent.includes(' · ') && sum.querySelectorAll('.need-row').length === 4 && sum.querySelector('.character-follow') && sum.querySelector('.mood-badge')
       && inner.querySelector('.moodlet-list') && inner.querySelector('.satisfaction-bar') && axes.join() === wantAxes.join() && inner.querySelector('.evolution-log')
       && bonds.querySelector('.family-list') && bonds.querySelector('.relations-list') && bonds.querySelector('.social-life') && bonds.querySelector('.bond-top')
       && life.querySelector('.story-box') && life.querySelector('.memory-list') && life.querySelector('.skills-list') && life.querySelector('.equipment-slots') && life.querySelector('.purse-box') && sentences >= 3, `${labels} ${axes.length} ${sentences}`);
@@ -52,7 +52,7 @@ const out = await page.evaluate(async () => {
   // 2. eski bölümlerdeki her bilgi bir sekmede (liste sürümlü tek test)
   {
     const old = [
-      ['Ruh Hali ve İç Dünya', 'inner'], ['Arzular, Korkular ve Yaşam Doyumu', 'inner'], ['Aile', 'bonds'], ['İlişkiler', 'bonds'], ['Sosyal Hayat', 'bonds'], ['Çıraklık', 'bonds'],
+      ['Şu Anki Ruh Hali', 'inner'], ['Arzular ve Korkular', 'inner'], ['Aile', 'bonds'], ['İlişkiler', 'bonds'], ['Sosyal Hayat', 'bonds'], ['Çıraklık', 'bonds'],
       ['Ekipman', 'life'], ['Kişisel Kese & Çanta', 'life'], ['Meslekler', 'life'], ['Anılar ve Hatıralar', 'life'],
     ];
     const oldParts = [
