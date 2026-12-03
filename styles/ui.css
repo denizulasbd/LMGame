@@ -230,9 +230,34 @@
   text-overflow: ellipsis;
 }
 
+/* (38.0) Okunurluk tek kuralı: açık zeminli etiket/rozet/çiplerde yazı ve çerçeve koyu, beyaz iç çizgi/hale yok */
+.life-stage-badge.is-child,
+.life-stage-badge.is-youth,
+.life-stage-badge.is-elder,
+.life-stage-venerable,
+.craft-badge,
+.trait-chip.is-deep,
+.quirk-chip,
+.mood-badge.is-negative {
+  color: var(--ui-ink-dark);
+  border-color: var(--ui-line);
+  box-shadow: none;
+}
+
+/* Koyu zeminli etiket/rozet/çiplerde yazı açık, çerçeve koyu */
+.life-stage-badge.is-adult,
+.trait-chip,
+.mood-badge,
+.mood-badge.is-positive,
+.mood-badge.is-trauma {
+  color: var(--ui-ink);
+  border-color: var(--ui-line);
+  box-shadow: none;
+}
+
 /* ---------- Karakter bilgi paneli ---------- */
 .character-panel {
-  padding: 10px 12px 12px;
+  padding: 10px 12px 10px;
 }
 
 .character-panel[hidden] {
@@ -250,8 +275,15 @@
 
 .character-header {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
+  gap: 10px;
+  align-items: center;
+}
+
+.character-portrait-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
 }
 
 .character-portrait-frame {
@@ -270,29 +302,41 @@
 }
 
 .character-identity {
+  flex: 1;
   min-width: 0;
+  min-height: 90px;
   padding-right: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
 }
 
 .character-name {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.1;
-  margin-bottom: 4px;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .character-meta {
   font-size: 12px;
-  opacity: 0.75;
-  margin-bottom: 6px;
+  color: var(--ui-ink-soft);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* (25.1) Yaşam evresi rozeti: Çocuk (pembe), Genç (turuncu), Yetişkin (ahşap), Kıdemli Bilge (gümüş-mor, hafif parıltı) */
+/* (25.1 / 38.0) Yaşam evresi rozeti ve yaş tek satırda */
 .life-stage-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 4px;
+  gap: 4px 6px;
+  margin: 0;
   font-size: 12px;
 }
 
@@ -300,10 +344,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 7px 1px 3px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 7px 0 3px;
+  font-size: 12px;
   font-weight: 700;
   border: 2px solid var(--ui-line);
-  box-shadow: inset -2px -2px 0 rgba(27, 20, 35, 0.18), inset 2px 2px 0 rgba(255, 255, 255, 0.45);
   cursor: help;
 }
 
@@ -313,43 +359,41 @@
   image-rendering: pixelated;
 }
 
-.life-stage-badge.is-child {
-  background: #f7b3c4;
-}
-
-.life-stage-badge.is-youth {
-  background: #ffb870;
-}
-
-.life-stage-badge.is-adult {
-  background: var(--ui-wood);
-}
-
-.life-stage-badge.is-elder {
-  background: linear-gradient(#e6e3f3, #c7c0e6);
-  color: var(--ui-ink-dark);
-  box-shadow: inset -2px -2px 0 #9d93c9, inset 2px 2px 0 #ffffff, 0 0 0 1px #fff3b0;
-}
+.life-stage-badge.is-child { background: #f7b3c4; }
+.life-stage-badge.is-youth { background: #ffb870; }
+.life-stage-badge.is-adult { background: var(--ui-wood); }
+.life-stage-badge.is-elder { background: linear-gradient(#e6e3f3, #c7c0e6); }
 
 .life-stage-age {
   font-weight: 700;
 }
 
 .life-stage-note {
-  opacity: 0.75;
+  color: var(--ui-ink-soft);
 }
 
 /* (30.4a) yaklaşan bilgelik / ömrün son demleri */
 .life-stage-soon {
   font-size: 13px;
   font-style: italic;
-  opacity: 0.85;
+  color: var(--ui-ink-soft);
+}
+
+/* (38.0) Portre bloğunun altında tek yatay sarmalı çip sırası */
+.character-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 6px;
+}
+
+.character-chips-row:not(:has(.craft-badge:not([hidden]), .trait-chip)) {
+  display: none;
 }
 
 .character-traits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  display: contents;
 }
 
 /* (15. aşama) Zanaat rozeti: bronz (Çırak), gümüş (Kalfa), altın (Usta) */
@@ -357,13 +401,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  align-self: flex-start;
-  margin: 2px 0 4px;
-  padding: 1px 7px 1px 3px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 7px 0 3px;
   font-size: 12px;
   font-weight: 700;
   border: 2px solid var(--ui-line);
-  box-shadow: inset -2px -2px 0 rgba(27, 20, 35, 0.18), inset 2px 2px 0 rgba(255, 255, 255, 0.45);
 }
 
 .craft-badge[hidden] {
@@ -371,58 +414,50 @@
 }
 
 .craft-badge-icon {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   image-rendering: pixelated;
 }
 
-.craft-badge.is-bronze {
-  background: #e0a56a;
-}
-
-.craft-badge.is-silver {
-  background: #dfe3ea;
-}
-
-.craft-badge.is-gold {
-  background: #ffd23f;
-  color: var(--ui-ink-dark);
-  box-shadow: inset -2px -2px 0 #e0a030, inset 2px 2px 0 var(--ui-card-hi), 0 0 0 1px var(--ui-card-hi);
-}
+.craft-badge.is-bronze { background: #e0a56a; }
+.craft-badge.is-silver { background: #dfe3ea; }
+.craft-badge.is-gold { background: #ffd23f; }
 
 /* (28.3) Saygın Büyük etiketi */
 .life-stage-venerable {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  box-sizing: border-box;
   font-size: 12px;
   font-weight: 700;
-  color: var(--ui-ink-dark);
   background: linear-gradient(135deg, #ffe9a8 0%, #d9c2f5 100%);
   border: 2px solid var(--ui-line);
   padding: 0 6px;
-  margin-left: 4px;
+  cursor: help;
 }
 
 /* (28.2) Başusta rozeti: altın-mor */
 .craft-badge.is-grandmaster {
   background: linear-gradient(135deg, #ffd23f 0%, #b58cf0 100%);
-  color: var(--ui-ink-dark);
-  box-shadow: inset -2px -2px 0 #7a4fc0, inset 2px 2px 0 var(--ui-card-hi), 0 0 0 1px #ffd23f;
 }
 
 .trait-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  box-sizing: border-box;
   font-size: 12px;
   font-weight: 600;
-  padding: 1px 6px;
+  padding: 0 6px;
   background: var(--ui-wood);
   border: 2px solid var(--ui-line);
-  box-shadow: inset -1px -1px 0 var(--ui-wood-dark);
   cursor: help;
 }
 
 /* (29.4) derin biçim, sonradan edinilen / dönüşen özellik ve eğilim ipucu */
 .trait-chip.is-deep {
   background: #d9b64a;
-  border-color: #8a6b12;
-  box-shadow: inset -1px -1px 0 #a98618;
 }
 .trait-chip.is-evolved {
   border-style: dashed;
@@ -431,44 +466,90 @@
   margin-left: 4px;
   font-size: 10px;
   font-weight: 700;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 .trait-mark.trait-star {
-  color: #7a4fc0;
+  color: #5a2c9e;
   opacity: 1;
 }
 .trait-hint {
-  margin-top: 4px;
+  margin: 0 0 6px;
   font-size: 12px;
   font-style: italic;
-  opacity: 0.65;
+  color: var(--ui-ink-soft);
 }
 
+/* (38.0) Birleşik tek Durum kartı (kesikli çerçeve yok) */
 .character-status {
-  margin: 10px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 8px;
   padding: 6px 8px;
   background: var(--ui-card);
-  border: 2px dashed var(--ui-wood);
-  font-size: 14px;
-}
-
-.character-status-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  opacity: 0.6;
+  border: 1px solid var(--ui-frame);
+  border-radius: 4px;
+  font-size: 13px;
 }
 
 .character-status-text {
   font-weight: 600;
 }
 
-.character-needs {
+.character-status-mood {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.character-status-mood .mood-badge {
+  flex: none;
+  height: 20px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-width: 2px;
+}
+
+.character-status-mood .summary-line {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 12px;
+  color: var(--ui-ink-soft);
+}
+
+.character-conditions:empty {
+  display: none;
+}
+
+/* (38.0) Kompakt 2x2 İhtiyaçlar ızgarası (yalnızca .character-needs kapsamında) */
+.character-needs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.character-needs .need-row {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.need-icon {
+  width: 15px;
+  height: 15px;
+  image-rendering: pixelated;
+  display: block;
+  cursor: help;
 }
 
 .need-row {
@@ -487,6 +568,13 @@
   overflow: hidden;
 }
 
+.character-needs .need-bar {
+  height: 8px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid var(--ui-line);
+  border-radius: 2px;
+}
+
 /* Piksel bölmeli görünüm için çizgiler */
 .need-bar::after {
   content: '';
@@ -496,11 +584,19 @@
   pointer-events: none;
 }
 
+.character-needs .need-bar::after {
+  display: none;
+}
+
 .need-fill {
   display: block;
   height: 100%;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.15);
   transition: width 0.25s steps(4);
+}
+
+.character-needs .need-fill {
+  box-shadow: none;
 }
 
 .need-hunger { background: var(--need-hunger); }
@@ -526,11 +622,28 @@
   50% { border-color: var(--ui-bad); }
 }
 
-.character-follow {
-  display: block;
+.character-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.character-actions .hud-btn {
   width: 100%;
-  margin-top: 12px;
-  padding: 5px 8px 6px;
+  margin: 0;
+  padding: 4px 6px 5px;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.character-follow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
 }
 
 /* ---------- Kaynaklar (HUD) ---------- */
@@ -1091,14 +1204,13 @@ button.relation-row:hover {
   font-size: 11px;
   font-weight: 700;
   text-align: center;
-  color: #fff8e7;
-  background: #7a6a58;
-  border: 2px solid rgba(27, 20, 35, 0.6);
+  background: #5b4d3f;
+  border: 2px solid var(--ui-line);
 }
 
-.mood-badge.is-positive { background: #3f8f4d; }
-.mood-badge.is-negative { background: #c9782c; }
-.mood-badge.is-trauma { background: #7d3f8f; }
+.mood-badge.is-positive { background: #2b6e38; }
+.mood-badge.is-negative { background: #d98a2c; }
+.mood-badge.is-trauma { background: #6e3480; }
 
 .moodlet-list {
   display: flex;
@@ -4051,9 +4163,6 @@ kbd {
   align-items: center;
   gap: 3px;
   background: #ffe9a8;
-  color: var(--ui-ink-dark);
-  border-color: #c98f55;
-  box-shadow: inset -1px -1px 0 #e0a030;
 }
 
 .quirk-chip img {

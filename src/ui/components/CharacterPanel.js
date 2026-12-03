@@ -72,6 +72,8 @@ import { lifeStory, statusSentence } from '../../systems/LifeStory.js';
 import { grandmasterTitle as gmTitleOf } from '../../systems/Grandmaster.js';
 import { engineOn } from '../../systems/Engines.js';
 import { lifeSeedOf } from '../../utils/lifeSeed.js';
+import { CARD_UI, CARD_TEXT } from '../../data/cardUi.js';
+import { buildCompactNeeds, updateNeeds, renderLifeStageRow, buildSummaryBody } from './cardSummary.js';
 
 // (29.9) Kartın dört sekmesi; seçim tarayıcıda hatırlanır. Yalnızca etkin sekmenin gövdesi DOM'a takılır ve yalnızca o sekmenin bölümleri yenilenir.
 const TAB_KEY = 'lmgame.ui.cardTab';
@@ -180,20 +182,11 @@ export class CharacterPanel {
     const closeButton = this.button('✕', 'Kapat (Esc)', () => this.events.emit('ui:selectCharacter', null));
     closeButton.classList.add('character-close');
 
-    this.needRows = {};
-    const needs = NEED_KEYS.map((key) => {
-      const fill = el('span', { className: `need-fill need-${key}` });
-      const value = el('span', { className: 'need-value' });
-      const row = el('div', { className: 'need-row' }, [
-        el('span', { className: 'need-label', text: NEEDS[key].name }),
-        el('span', { className: 'need-bar' }, [fill]),
-        value,
-      ]);
-      this.needRows[key] = { row, fill, value };
-      return row;
-    });
+    const { needRows, needsBox } = buildCompactNeeds();
+    this.needRows = needRows;
+    this.needsBox = needsBox;
 
-    // (29.2) Baskın ruh hali (portrenin altında) ve "Ruh Hali ve İç Dünya" listesi
+    // (29.2) Baskın ruh hali (Durum kartında) ve "Ruh Hali" listesi
     this.moodBadge = el('div', { className: 'mood-badge is-neutral', text: 'Dengeli' });
     this.moodList = el('div', { className: 'moodlet-list' });
     this.lastMoodVersion = -1;
@@ -242,7 +235,7 @@ export class CharacterPanel {
     // (29.9) yeni sunumlar: tek cümlelik durum, en önemli arzu / korku, kişilik ekseni çubukları, değişim günlüğü, yaşam öyküsü, omuz omuza
     this.summaryLine = el('div', { className: 'summary-line' });
     this.desireBox = el('div', { className: 'desire-list' });
-    this.desireSection = section('Öne Çıkan Arzu ve Korku', this.desireBox);
+    this.desireSection = section(CARD_TEXT.titles.desire, this.desireBox);
     this.axisList = el('div', { className: 'axis-list' });
     this.axisSection = section('Kişilik Eksenleri', this.axisList);
     this.evolutionList = el('div', { className: 'relations-list evolution-log' });
@@ -253,20 +246,7 @@ export class CharacterPanel {
 
     const body = (id, children) => el('div', { className: 'card-tab-body', dataset: { tab: id } }, children);
     this.bodies = {
-      summary: body('summary', [
-        el('div', { className: 'character-header' }, [
-          el('div', { className: 'character-portrait-column' }, [el('div', { className: 'character-portrait-frame' }, [this.portrait]), this.moodBadge]),
-          el('div', { className: 'character-identity' }, [this.name, this.nameInput, this.stageBadge, this.meta, this.craftBadge, this.traits, this.traitHint]),
-        ]),
-        this.summaryLine,
-        el('div', { className: 'character-status' }, [el('span', { className: 'character-status-label', text: 'Durum' }), this.status, this.conditions]),
-        this.petitionBox,
-        this.loyaltyBox,
-        el('div', { className: 'character-needs' }, needs),
-        this.desireSection,
-        this.followButton,
-        this.watchButton,
-      ]),
+      summary: body('summary', buildSummaryBody(this)),
       inner: body('inner', [
         section('Ruh Hali ve İç Dünya', this.moodList),
         (this.wantSection = section('Arzular, Korkular ve Yaşam Doyumu', this.wantBox)),
@@ -406,25 +386,9 @@ export class CharacterPanel {
     this.resetCaches();
   }
 
-  /** (25.1) Yaşam evresi rozeti ve yaş: "Kıdemli Bilge · 70 yaşında · Emekli". */
+  /** (25.1 / 38.0) Yaşam evresi rozeti ve yaş tek satırda. */
   renderLifeStage(character) {
-    const key = LIFE_STAGES[character.lifeStage] ? character.lifeStage : character.isChild ? 'child' : 'adult';
-    const stage = LIFE_STAGES[key];
-    const daysToBirthday = birthdayIn(character);
-    const note =
-      key === 'elder' ? (character.retired ? 'Emekli · ağır işlerden muaf' : 'Gönüllü usta · kasabada çalışan el az') : key === 'youth' ? 'Çevik ve hevesli' : null;
-    const title = `${stage.description} Bir sonraki doğum gününe ${daysToBirthday} gün var.`;
-    // (30.4a) her mevsim bir yaş: yaş ibaresinin ipucu ve yaklaşan evre / ömür notu
-    const ageTip = `Sakinler her mevsim bir yaş alır. Bir sonraki yaşa ${daysToNextAge(character.ageInDays)} gün var.`;
-    const soon = lifeNoteOf(character);
-    this.stageBadge.replaceChildren(
-      el('span', { className: `life-stage-badge is-${key}`, title }, [el('img', { src: getAnyIconURL(stage.icon), alt: '' }), stage.name]),
-      el('span', { className: 'life-stage-age', text: `${character.age} yaşında`, title: ageTip }),
-      ...(note ? [el('span', { className: 'life-stage-note', text: note })] : []),
-      ...(soon ? [el('span', { className: `life-stage-soon is-${soon.key}`, text: soon.text })] : []),
-      // (28.3) Saygın Büyük: nüfus kotasından muaf, yatağı yok
-      ...(character.isVenerable ? [el('span', { className: 'life-stage-venerable', title: 'Ocağını ve yadigârını devretti; yatağını gençlere bıraktı. Nüfus sınırına sayılmaz; geceleri Bilgelik Evi\'nde, handa ya da belediyede sabahlar.', text: 'Saygın Büyük (Nüfus Kotasından Muaf)' })] : [])
-    );
+    renderLifeStageRow(this.stageBadge, character, lifeNoteOf);
   }
 
   /** null: yeni sakinin listeleri boş olsa bile (anahtar '') bir kez çizilsin, öncekinden kalmasın. */
@@ -481,15 +445,7 @@ export class CharacterPanel {
         this.lastStatus = character.activityLabel;
         this.status.textContent = character.activityLabel;
       }
-      for (const key of NEED_KEYS) {
-        const value = Math.round(character.needs[key]);
-        if (this.lastNeeds[key] === value) continue;
-        this.lastNeeds[key] = value;
-        const { row, fill, value: label } = this.needRows[key];
-        fill.style.width = `${value}%`;
-        label.textContent = String(value);
-        row.classList.toggle('is-low', value < LOW_NEED);
-      }
+      updateNeeds(this.needRows, character, this.lastNeeds);
       this.renderMoodBadge(character);
       this.renderSummaryLine(character, state);
       this.renderDesire(character, state);
