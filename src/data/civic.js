@@ -136,8 +136,8 @@ export const CIVIC_TEXT = {
     summaryCalm: (total) => `${total} sakin · Herkes yolunda`,
     filters: {
       all: 'Tümü',
-      attention: (count) => `Dikkat isteyenler (${count})`,
-      watched: 'İzlenenler',
+      attention: (count) => `Dikkat (${count})`,
+      watched: 'İzlenen',
     },
     emptyAttention: 'Şu an dikkat isteyen yok. Herkes yolunda.',
     emptyWatched: 'Henüz yakından izlenen sakin yok.',
