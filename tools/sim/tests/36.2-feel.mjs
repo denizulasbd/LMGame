@@ -248,5 +248,204 @@ const allErrors = [];
   await browser.close();
 }
 
+// ===========================================================================
+// BÖLÜM 2 — Kişiliğe bağlı 4 karar (NPC-08) ve festivalden ayrılma (NPC-06)
+// ===========================================================================
+{
+  const { browser, page, errors } = await openGame({ seed: 42 });
+  const out = await page.evaluate(async (S) => {
+    const { sim, game } = window;
+    const sc = () => game.scenes.current;
+    const out = [];
+    const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail: String(detail) });
+
+    const LC = await import('/src/systems/LeisureChoice.js');
+    const { buildTraitProfile } = await import('/src/ai/TraitProfile.js');
+    const { SEASON_FESTIVAL } = await import('/src/data/festivals.js');
+
+    const brain = sc().behavior.brain;
+    const world = sc().world;
+    const st = game.state;
+
+    sim.give({ wood: 500, stone: 500, food: 300, gold: 500 });
+    const inn = sim.place('inn', { instant: true });
+    if (inn) inn.lit = true;
+    const gazebo = sim.place('gazebo', { instant: true });
+    const oak = sim.place('oakTree', { instant: true });
+    if (oak) oak.plantedAt = st.totalMinutes - 99999; // ulu gölge ağacı
+    sim.place('bench', { instant: true });
+    sim.place('bench', { instant: true });
+
+    // Yardımcı karakter şablonu
+    const makeFake = (id, traits) => ({
+      id,
+      name: `Test${id}`,
+      traits,
+      profile: buildTraitProfile(traits),
+      lastDateAt: null,
+    });
+
+    // 1. Dört kararda rng.next çağrılmıyor (üreteci sayan sarmalayıcıyla)
+    const origNext = brain.rng.next.bind(brain.rng);
+    let rngCalls = 0;
+    brain.rng.next = () => {
+      rngCalls++;
+      return origNext();
+    };
+
+    const { canRomance } = await import('/src/systems/RelationshipSystem.js');
+    const origDur = brain.durationFor.bind(brain);
+    const origPick = brain.pickNearby.bind(brain);
+    const adults = st.characters.filter((c) => !c.isChild && !c.role);
+    const cA = adults[0];
+    const cB = adults.find((o) => o !== cA && canRomance(cA, o)) ?? adults[1];
+    for (const c of [cA, cB]) {
+      c.partnerId = null;
+      c.married = false;
+      c.lastDateAt = null;
+      c.newcomer = false;
+      c.insideBuildingId = null;
+      c.visible = true;
+      c.task = null;
+      c.needs.energy = 80;
+      c.needs.hunger = 80;
+      c.choiceSeq = { gazebo: 0, music: 0, viewpoint: 0, date: 0 };
+    }
+    sc().relationships.add(cA, cB, 70);
+
+    // 1a. planMusic (doğrudan — durationFor zaten kullanılmaz)
+    rngCalls = 0;
+    const musicPlans = [];
+    for (let i = 0; i < 10; i++) musicPlans.push(brain.planMusic(cA, 19, 60));
+    const musicRng = rngCalls;
+
+    // 1b. planSocial (çardağa davet; yalnız süre üretimi sabitlenerek karar ölçülür)
+    brain.durationFor = () => 60;
+    rngCalls = 0;
+    for (let i = 0; i < 10; i++) brain.planSocial(cA, 19);
+    const socialRng = rngCalls;
+
+    // 1c. planViewpoint (ağaç gölgesi / nehir kararı; yalnız karo seçimi sabitlenerek karar ölçülür)
+    brain.pickNearby = (pool) => pool[0] ?? null;
+    rngCalls = 0;
+    const viewPlans = [];
+    for (let i = 0; i < 10; i++) viewPlans.push(brain.planViewpoint(cA, 40));
+    const viewRng = rngCalls;
+
+    // 1d. planDate (flört kararı ve yer seçimi; süre sabit)
+    rngCalls = 0;
+    const datePlans = [];
+    for (let i = 0; i < 10; i++) {
+      cA.lastDateAt = null;
+      datePlans.push(brain.planDate(cA, 19));
+    }
+    const dateRng = rngCalls;
+
+    brain.durationFor = origDur;
+    brain.pickNearby = origPick;
+    brain.rng.next = origNext;
+
+    check(
+      'NPC-08: dört kararda (çardak, müzik yeri, manzara yeri, flört) rng.next hiç çağrılmıyor',
+      musicRng === 0 && socialRng === 0 && viewRng === 0 && dateRng === 0 && musicPlans.every(Boolean) && datePlans.some(Boolean),
+      `rng=[music:${musicRng}, social:${socialRng}, view:${viewRng}, date:${dateRng}] dates=${datePlans.filter(Boolean).length}`
+    );
+
+    // 2. Aynı kişilik iki ardışık boş zamanda iki yeri sırayla seçebiliyor; eşitlikte kimlik sırası
+    const neutral0 = makeFake(0, []);
+    const neutral1 = makeFake(1, []);
+    const mSeq = [LC.chooseMusicVenue(neutral0, { step: 0 }), LC.chooseMusicVenue(neutral0, { step: 1 })];
+    const vSeq = [LC.chooseViewpoint(neutral0, { step: 0 }), LC.chooseViewpoint(neutral0, { step: 1 })];
+    const tieDiff = LC.chooseMusicVenue(neutral0, { step: 0 }) !== LC.chooseMusicVenue(neutral1, { step: 0 });
+    check(
+      'NPC-08: aynı kişilik iki ardışık kararda iki yeri sırayla seçer, eşitlikte başlangıç kimlikten gelir',
+      mSeq[0] !== mSeq[1] && vSeq[0] !== vSeq[1] && tieDiff,
+      `music=${mSeq.join(',')} view=${vSeq.join(',')} tieDiff=${tieDiff}`
+    );
+
+    // 3. Doğa sever nehri, sosyal sakin hanı daha çok seçiyor (10 kararlık örnek) + tekdüze değil
+    const natureChar = makeFake(10, ['natureLover']);
+    const socialChar = makeFake(11, ['socialButterfly']);
+    const introChar = makeFake(12, ['introvert']);
+
+    let riverCount = 0;
+    let treeCount = 0;
+    for (let k = 0; k < 10; k++) {
+      if (LC.chooseViewpoint(natureChar, { step: k }) === 'river') riverCount++;
+      else treeCount++;
+    }
+    let innCount = 0;
+    let fountainCount = 0;
+    for (let k = 0; k < 10; k++) {
+      if (LC.chooseMusicVenue(socialChar, { step: k }) === 'inn') innCount++;
+      else fountainCount++;
+    }
+    let socialDates = 0;
+    let introDates = 0;
+    for (let k = 0; k < 10; k++) {
+      if (LC.shouldPlanDate(socialChar, { isPartner: false, score: 65, now: 1000, step: k })) socialDates++;
+      if (LC.shouldPlanDate(introChar, { isPartner: false, score: 65, now: 1000, step: k })) introDates++;
+    }
+    check(
+      'NPC-08: doğa sever nehri (10 karar), sosyal sakin hanı daha çok seçer; sosyal flörtü içine kapanıktan sıktır',
+      riverCount > treeCount && treeCount > 0 && innCount > fountainCount && fountainCount > 0 && socialDates > introDates && LC.dateCooldownMinutes(socialChar) < LC.dateCooldownMinutes(introChar),
+      `nature=[river:${riverCount},tree:${treeCount}] social=[inn:${innCount},fountain:${fountainCount}] dates=[soc:${socialDates},int:${introDates}] cd=[${LC.dateCooldownMinutes(socialChar)},${LC.dateCooldownMinutes(introChar)}]`
+    );
+
+    // 4. NPC-06: festivalde açlığı 5'e düşen sakin festivalden ayrılıp yer; enerjisi 5'e düşen uyur; anısı ve katılımı korunur
+    check('NPC-06: SEASON_FESTIVAL.leaveBelow data/festivals.js içinde tanımlı', SEASON_FESTIVAL.leaveBelow?.hunger === 10 && SEASON_FESTIVAL.leaveBelow?.energy === 10, JSON.stringify(SEASON_FESTIVAL.leaveBelow));
+
+    // Mevsimin son gününde 15:00'te festivali başlat (4. gün ilkbahar sonu)
+    st.time.day = 4;
+    st.time.hour = 15;
+    st.time.minute = 0;
+    st.resources.food = 200;
+    st.resources.bread = 40;
+    st.seasonFestival.day = 4;
+    st.seasonFestival.theme = 'spring';
+    st.seasonFestival.stage = 'announced';
+    sc().seasonFestivals.start();
+
+    // Sakinler festivale yerleşsin (attendees'e girsin)
+    for (let h = 0; h < 2; h++) sim.step(S);
+    const attendeesNow = [...(st.seasonFestival.attendees ?? [])];
+    const festGoers = st.characters.filter((c) => c.task?.activity === 'festival' && attendeesNow.includes(c.id));
+    const hungryGoer = festGoers[0];
+    const sleepyGoer = festGoers[1];
+
+    let leftAndAte = false;
+    let leftAndSlept = false;
+    if (hungryGoer && sleepyGoer) {
+      hungryGoer.needs.hunger = 5;
+      hungryGoer.needs.energy = 80;
+      sleepyGoer.needs.energy = 5;
+      sleepyGoer.needs.hunger = 80;
+      // Birkaç saat ilerle: aç olan yemek yiyip doysun, yorgun olan uyusun
+      for (let i = 0; i < 6; i++) {
+        sim.step(Math.round(S * 0.5));
+        if (hungryGoer.needs.hunger > 50) leftAndAte = true;
+        if (sleepyGoer.task?.activity === 'sleep' || sleepyGoer.needs.energy > 30) leftAndSlept = true;
+      }
+    }
+    const stillAttendee = Boolean(hungryGoer && st.seasonFestival.attendees.includes(hungryGoer.id));
+
+    // Festival gece yarısına kadar sürsün ve bitsin -> erken ayrılanın anısı yazılsın
+    let endGuard = 0;
+    while (st.seasonFestival.stage === 'active' && endGuard++ < 30) sim.step(S);
+    const hasMemory = Boolean(hungryGoer && hungryGoer.memories.some((m) => m.text.includes('Çiçek Şenliği')));
+
+    check(
+      'NPC-06: festivalde açlığı 5\'e düşen sakin ayrılıp yer, enerjisi 5\'e düşen uyur; katılımı ve festival anısı korunur',
+      Boolean(hungryGoer && sleepyGoer) && leftAndAte && leftAndSlept && stillAttendee && hasMemory,
+      `goers=${festGoers.length} ate=${leftAndAte} (h=${Math.round(hungryGoer?.needs.hunger ?? -1)}) slept=${leftAndSlept} (e=${Math.round(sleepyGoer?.needs.energy ?? -1)}) att=${stillAttendee} mem=${hasMemory}`
+    );
+
+    return out;
+  }, STEPS_PER_HOUR);
+  results.push(...out);
+  allErrors.push(...errors);
+  await browser.close();
+}
+
 const ok = report(allErrors);
 process.exit(ok ? 0 : 1);

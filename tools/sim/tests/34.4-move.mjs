@@ -130,6 +130,7 @@ const out = await page.evaluate(async () => {
   check('iş yeri: taşıma başladı', gRes.ok, gRes.reason);
   sim.give({ food: 20, wood: 100, stone: 100 }); // depo dolu olmasın (dolu depoda üretim durur)
   const prod0 = garden.producedToday;
+  worker.needs.hunger = 90; worker.needs.energy = 90; // (36.2) 1. bölüm sonrası mesai başında aç kalıp yemeğe gitmesin
   st().time.hour = 8; st().time.minute = 0;
   let producedWhileMoving = false;
   let movingHours = 0;

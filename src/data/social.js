@@ -2,21 +2,51 @@
 // ve kasaba dedikodusu. Hesaplar src/systems/SocialSystem.js ve src/ai/Brain.js'te; burada yalnızca sayılar ve adlar var.
 
 // Flört: bekâr iki yetişkinin ilişkisi crushScore'u (Dost) geçtiyse (ya da zaten sevgililerse) boş zamanlarında birbirlerini
-// randevuya çağırırlar. Brain her boş zaman kararında chance (sevgililer partnerChance) olasılıkla randevu planlar;
-// aynı sakin cooldownMinutes boyunca yeniden randevu istemez. Randevu yerleri: çardak (baş başa), han (aynı masa;
-// yalnızca akşam açıkken) ve yan yana iki bank (en çok benchGap karo aralıklı). Randevudaki çift birlikteyken
-// dakikada bonusRate fazladan ilişki puanı ve funPerMinute keyif kazanır; banktaki çift de aşık olabilir / evlenebilir.
+// randevuya çağırırlar. (36.2, NPC-08) Karar şansla değil ilişki puanı, kişilik çarpanı ve kişiliğe bağlı bekleme süresiyle
+// verilir (systems/LeisureChoice.js). Randevu yerleri: çardak (baş başa), han (aynı masa; yalnızca akşam açıkken) ve yan yana
+// iki bank (en çok benchGap karo aralıklı). Randevudaki çift birlikteyken dakikada bonusRate fazladan ilişki puanı ve
+// funPerMinute keyif kazanır; banktaki çift de aşık olabilir / evlenebilir.
 export const DATING = {
   crushScore: 40, // "Dost" seviyesi
-  chance: 0.35,
-  partnerChance: 0.55,
+  baseRate: 0.35, // bekârlar için temel randevu eğilimi
+  partnerRate: 0.55, // sevgililer için temel randevu eğilimi
+  scoreBonus: 0.2, // ilişki puanı 40..100 arasında arttıkça eklenen eğilim payı
+  rateRange: [0.15, 0.85],
   cooldownMinutes: 240,
+  traitRate: { socialButterfly: 1.35, cheerful: 1.15, introvert: 0.65, grumpy: 0.75 },
+  traitCooldown: { socialButterfly: 0.75, cheerful: 0.85, introvert: 1.5, grumpy: 1.25 },
   bonusRate: 0.12,
   funPerMinute: 0.25,
   socialPerMinute: 1.1,
   benchGap: 3,
   nearPixels: 40, // randevudakiler bu kadar yakınsa "birlikte" sayılır
   venues: { gazebo: 3, inn: 2, bench: 1.5 }, // yer seçim ağırlıkları
+};
+
+// (36.2, NPC-08) Kişiliğe bağlı boş zaman ve davet kararlarının katsayıları (saf hesap: systems/LeisureChoice.js).
+export const LEISURE_CHOICE = {
+  gazebo: {
+    otherBase: 1.85, // nötr sakinde çiçek (1) / (1 + 1.85) ≈ 0,35 pay
+    introvertMul: 1.5,
+    introvertOtherMul: 0.65,
+    elderMul: 1.5,
+    socialOtherMul: 1.7,
+    closeBondScore: 40,
+    closeBondMul: 1.3,
+    shareRange: [0.15, 0.75],
+  },
+  music: {
+    fountainBase: 1.5, // nötr sakinde han (1,5) ile eşit -> iki yer arasında sırayla döner
+    socialInnMul: 2.2,
+    cheerfulInnMul: 1.3,
+    introvertInnMul: 0.55,
+    introvertFountainMul: 1.5,
+    natureFountainMul: 1.6,
+    shareRange: [0.2, 0.8],
+  },
+  viewpoint: {
+    shareRange: [0.2, 0.8],
+  },
 };
 
 // Düğün kutlaması: evlenen çift ve en çok guests kadar dostu (ilişki puanı en az guestScore, uyanık, seferde değil)
