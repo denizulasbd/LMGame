@@ -158,26 +158,31 @@ const out = await page.evaluate(async () => {
     check('29.9: çocukta Arzular / Korkular, Kişilik Eksenleri, Değişim Günlüğü ve Özet arzusu gizlenir; yetişkinde görünür', adultShown && hidden);
   }
 
-  // 8. Sakinler çekmecesi: ruh hali işareti ve özel gün simgesi
+  // 8. Sakinler çekmecesi: dikkat simgesi, ruh hali işareti ve özel gün simgesi
   {
     drawer.setCollapsed(false, false);
     drawer.rosterKey = '';
     drawer.render(game);
     const rowOf = (c) => drawer.rows.get(c.id);
     const a = adults()[0];
-    const b = adults()[1];
+    const b = adults().find((x) => x !== a && x.needs.hunger >= 25 && x.needs.energy >= 25 && x.needs.social >= 25 && x.needs.fun >= 25 && !x.illness && !x.isInjured) ?? adults()[1];
     const keepSpecial = a.specialDay;
     addMoodlet(a, 'mourning', s().totalMinutes, { reason: 'mourning', whoName: 'Deniz' });
     recomputeMood(a);
     a.specialDay = { day: s().time.day, kind: 'birthday', celebrated: false, gifted: false };
     drawer.render(game);
-    const shown = !rowOf(a).mark.hidden && rowOf(a).mark.classList.contains('is-trauma') && !rowOf(a).special.hidden;
-    const plain = rowOf(b).mark.hidden && rowOf(b).special.hidden;
+    const mourningShown = !rowOf(a).attention.hidden && rowOf(a).attention.dataset.attention === 'mourning' && rowOf(a).mark.hidden && !rowOf(a).special.hidden;
+    a.moodlets.length = 0;
+    addMoodlet(a, 'shaken', s().totalMinutes, { reason: 'shaken' });
+    recomputeMood(a);
+    drawer.render(game);
+    const shown = mourningShown && !rowOf(a).mark.hidden && rowOf(a).mark.classList.contains('is-trauma') && !rowOf(a).special.hidden;
+    const plain = rowOf(b).mark.hidden && rowOf(b).attention.hidden && rowOf(b).special.hidden;
     a.moodlets.length = 0;
     recomputeMood(a);
     a.specialDay = keepSpecial ?? null;
     drawer.render(game);
-    check('29.9: Sakinler çekmecesinin her satırında ruh hali işareti (travma / coşku / yorgunluk) ve özel gün simgesi; işaretsiz sakinde gizli', shown && plain && rowOf(a).mark.hidden && rowOf(a).special.hidden);
+    check('29.9: Sakinler çekmecesinin her satırında dikkat / ruh hali işareti (travma / coşku / yorgunluk) ve özel gün simgesi; işaretsiz sakinde gizli', shown && plain && rowOf(a).mark.hidden && rowOf(a).attention.hidden && rowOf(a).special.hidden);
   }
 
   // 9. Yaşam Öyküsü: aynı durum aynı metin (zarsız)

@@ -4,12 +4,13 @@ import { BUILDINGS } from '../data/buildings.js';
 import { TOWN_BUFFS } from '../data/town.js';
 import { LATE_GAME } from '../data/lateGame.js';
 import { REVOLT } from '../data/citizens.js';
+import { NEEDS, NEED_KEYS } from '../data/characters.js';
 import { DISCONTENT } from '../data/loyalty.js';
 import { RENOWN_DRIFT } from '../data/renown.js';
 import { CIVIC_UI, CIVIC_TEXT, PULSE_ARROWS, RENOWN_ARROWS } from '../data/civic.js';
 import { townHappiness, happinessOf, happinessLevel, townHappinessBonus, activeBuffs } from './TownStatus.js';
 import { lateGameActive, missingLuxuries } from './LateGame.js';
-import { trustValue, trustLevel } from './Citizens.js';
+import { trustValue, trustLevel, isRioter } from './Citizens.js';
 import { engineOn } from './Engines.js';
 import { renownLevelOf } from './Renown.js';
 import { pulseStats, pulseFace, pulseDirection } from './Loyalty.js';
@@ -158,4 +159,41 @@ export function civicSummary(state, discontent = null) {
   };
 
   return [welfareCard, pulseCard, trustCard, renownCard];
+}
+
+/**
+ * Bir sakinin dikkat gerektirip gerektirmediğini öncelik sırasıyla döndürür:
+ * 1 isyancı > 2 hasta > 3 yaralı > 4 kritik ihtiyaç (<25) > 5 açık dilekçe > 6 yasta.
+ * Hiçbiri yoksa null.
+ */
+export function residentAttention(state, c) {
+  if (!c) return null;
+  const A = CIVIC_TEXT.residents.attention;
+  if (isRioter(state, c)) return { key: 'rioter', ...A.rioter };
+  if (c.illness) return { key: 'ill', ...A.ill };
+  if (c.isInjured) return { key: 'injured', ...A.injured };
+  let lowKey = null;
+  let lowVal = Infinity;
+  for (const k of NEED_KEYS) {
+    const v = c.needs?.[k] ?? 100;
+    if (v < lowVal) {
+      lowVal = v;
+      lowKey = k;
+    }
+  }
+  if (lowKey && lowVal < CIVIC_UI.criticalNeedBelow) {
+    return {
+      key: 'need',
+      name: A.need.name(NEEDS[lowKey].name),
+      icon: A.need.iconFor(lowKey),
+      rank: A.need.rank,
+    };
+  }
+  if (state.petitions?.list?.some((p) => p.characterId === c.id)) {
+    return { key: 'petition', ...A.petition };
+  }
+  if ((c.moodlets ?? []).some((m) => m.key === 'mourning')) {
+    return { key: 'mourning', ...A.mourning };
+  }
+  return null;
 }

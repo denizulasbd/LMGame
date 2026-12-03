@@ -5261,19 +5261,31 @@ kbd {
 .hud-welfare.is-ok .welfare-value { color: var(--ui-warn); }
 .hud-welfare.is-bad .welfare-value { color: var(--ui-bad); }
 
-/* Sakinler çekmecesi: izlenenler, dilek simgesi ve "?" ipucu */
+/* Sakinler çekmecesi: izlenenler, dilek simgesi, dikkat simgesi, ruh hali şeridi, süzgeç ve "?" ipucu */
+.resident-row { position: relative; padding-right: 10px; }
+.resident-row[hidden] { display: none; }
 .resident-row.is-watched { box-shadow: inset 3px 0 0 var(--ui-highlight); }
-.resident-watch { flex: none; width: 16px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0.35; }
+.resident-watch { flex: none; width: 16px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0; }
 .resident-watch img { width: 14px; height: 14px; image-rendering: pixelated; display: block; }
 .resident-row.is-watched .resident-watch, .resident-row:hover .resident-watch { opacity: 1; }
-.resident-wish { width: 14px; height: 14px; image-rendering: pixelated; flex: none; }
+.resident-wish, .resident-special { width: 12px; height: 12px; image-rendering: pixelated; flex: none; }
+.resident-wish[hidden], .resident-special[hidden], .resident-attention[hidden], .resident-mood-mark[hidden] { display: none; }
+.resident-attention { width: 16px; height: 16px; image-rendering: pixelated; flex: none; }
 .resident-mark.resident-mood-mark { width: 20px; height: 14px; }
+.resident-mood { position: absolute; right: 2px; top: 4px; bottom: 4px; width: 3px; height: auto; border: 0; border-radius: 2px; }
+.resident-summary { flex: none; margin-top: 3px; font-size: 13px; color: var(--ui-ink-soft); font-variant-numeric: tabular-nums; }
+.resident-filters { flex: none; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.resident-filter-btn { flex: 1 1 auto; font-size: 13px; padding: 1px 6px 2px; min-width: 0; font-variant-numeric: tabular-nums; }
+.resident-empty { flex: none; padding: 8px 4px; font-size: 13px; color: var(--ui-ink-soft); text-align: center; }
+.resident-empty[hidden] { display: none; }
+.resident-footer { flex: none; margin-top: 6px; padding: 3px 4px 1px; border: 0; border-top: 1px solid var(--ui-frame); background: none; color: var(--ui-ink-soft); font-family: var(--ui-font); font-size: 13px; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+.resident-footer:hover { color: var(--ui-highlight); }
 .resident-help { position: relative; flex: none; margin-left: 4px; }
 .resident-help-btn { padding: 0 6px; min-width: 0; line-height: 16px; font-size: 11px; cursor: help; }
-.resident-help-tip { position: absolute; top: calc(100% + 4px); right: 0; z-index: 46; width: 230px; padding: 6px 8px; font-size: 11px; line-height: 1.35; }
+.resident-help-tip { position: absolute; top: calc(100% + 4px); right: 0; z-index: 46; width: 250px; padding: 6px 8px; font-size: 11px; line-height: 1.35; }
 .resident-help-tip[hidden] { display: none; }
 .resident-help-tip div { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
-.resident-help-tip img { width: 20px; height: 14px; image-rendering: pixelated; flex: none; }
+.resident-help-tip img { width: 16px; height: 14px; image-rendering: pixelated; flex: none; object-fit: contain; }
 
 /* Sakin kartındaki "Yakından izle" yıldızı */
 .watch-toggle { display: inline-flex; align-items: center; gap: 4px; }

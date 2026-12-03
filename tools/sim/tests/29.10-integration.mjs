@@ -137,18 +137,28 @@ const out = await page.evaluate(async () => {
 
   // 10. çekmece işaretleri: title açıklaması; dengeli ruh halinde işaret yok
   {
+    const { residentAttention } = await import('/src/systems/Civic.js');
     const drawer = game.ui.components.find((x) => x.rows && x.rebuild);
     const [a, b] = adults();
+    const saveB = { needs: { ...b.needs }, illness: b.illness, isInjured: b.isInjured, moodlets: [...b.moodlets] };
+    const savePet = s().petitions?.list ? [...s().petitions.list] : [];
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     a.mood = { ...(a.mood ?? {}), feel: 'Dengeli', tone: 'neutral' };
     b.mood = { ...(b.mood ?? {}), feel: 'Coşkulu', tone: 'positive' };
+    b.needs = { hunger: 80, energy: 80, social: 80, fun: 80 };
+    b.illness = null;
+    b.isInjured = false;
+    b.moodlets = [];
+    if (s().petitions?.list) s().petitions.list = s().petitions.list.filter((p) => p.characterId !== b.id);
     b.specialDay = { day: s().time.day, kind: 'anniversary', celebrated: false, gifted: false };
     drawer.render?.(game);
     await frame();
     const ra = drawer.rows.get(a.id);
     const rb = drawer.rows.get(b.id);
-    const ok = ra && rb && ra.mark.hidden && !rb.mark.hidden && rb.mark.title.length > 0 && !rb.special.hidden && rb.special.title.includes('yıl dönümü');
+    const ok = ra && rb && !residentAttention(s(), b) && ra.mark.hidden && !rb.mark.hidden && rb.mark.title.length > 0 && !rb.special.hidden && rb.special.title.includes('yıl dönümü');
     b.specialDay = null;
+    Object.assign(b, saveB);
+    if (s().petitions) s().petitions.list = savePet;
     recomputeMood?.(a, s().totalMinutes);
     check('29.10: çekmece işaretlerinde title açıklaması var (özel gün türüyle); dengeli ruh halinde işaret yok', ok, `${ra?.mark.hidden} ${rb?.mark.hidden} ${rb?.mark.title} | ${rb?.special.title}`);
   }

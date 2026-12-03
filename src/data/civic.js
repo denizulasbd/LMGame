@@ -127,4 +127,33 @@ export const CIVIC_TEXT = {
     trustDetailsTip: 'Halk ve Krallık penceresinde Yönetim Güveni ayrıntılarını aç',
     renownDetailsTip: 'Halk ve Krallık penceresinde Krallık İtibarı ayrıntılarını aç',
   },
+  residents: {
+    summary: (total, attention) => `${total} sakin · ${attention} dikkat istiyor`,
+    summaryCalm: (total) => `${total} sakin · Herkes yolunda`,
+    filters: {
+      all: 'Tümü',
+      attention: (count) => `Dikkat isteyenler (${count})`,
+      watched: 'İzlenenler',
+    },
+    emptyAttention: 'Şu an dikkat isteyen yok. Herkes yolunda.',
+    emptyWatched: 'Henüz yakından izlenen sakin yok.',
+    footerBeds: (used, cap) => `Yatak ${used}/${cap} · Göç koşulları ▸`,
+    footerTip: 'Refah ve göç koşullarını aç',
+    attention: {
+      rioter: { name: 'İsyancı', icon: 'torch', rank: 1 },
+      ill: { name: 'Hasta', icon: 'sneeze', rank: 2 },
+      injured: { name: 'Yaralı', icon: 'bandage', rank: 3 },
+      need: { name: (needName) => `${needName} çok düşük`, iconFor: (key) => (key === 'hunger' ? 'food' : 'sweat'), rank: 4 },
+      petition: { name: 'Dilekçesi var', icon: 'scroll', rank: 5 },
+      mourning: { name: 'Yasta', icon: 'candle', rank: 6 },
+    },
+    legend: [
+      { icon: 'torch', text: 'İsyancı (yakın takip gerekir)' },
+      { icon: 'sneeze', text: 'Hasta (Şifacı iksiri ya da dinlenme gerekir)' },
+      { icon: 'bandage', text: 'Yaralı (yavaş çalışır)' },
+      { icon: 'food', text: 'Kritik ihtiyaç (tokluk, enerji, sosyallik veya keyif düşük)' },
+      { icon: 'scroll', text: 'Açık dilekçesi var' },
+      { icon: 'candle', text: 'Yasta' },
+    ],
+  },
 };
