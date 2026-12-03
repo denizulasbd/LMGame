@@ -453,7 +453,10 @@ export async function installMonitor(page) {
         // (stok sınırı denetlenmez: kiler yıkılınca ya da testler kaynak verince stok sınırın üstünde kalabilir, oyun bunu kırpmaz)
         {
           const pop = Math.max(1, s.characters.length);
-          const perCap = window.__foodSupplyOf(s) / pop;
+          const supply = window.__foodSupplyOf(s);
+          const perCap = supply / pop;
+          m.hungryHours = (m.hungryHours ?? 0) + s.characters.filter((c) => !c.role && !c.away && c.needs.hunger < 10).length;
+          (m.foodByDay ??= {})[s.time.day] = { supply: Math.round(supply), pop: s.characters.length, perCap: Math.round(perCap * 10) / 10 };
           if (s.time.day >= 3) {
             m.foodMinPerCap = Math.min(m.foodMinPerCap ?? Infinity, perCap);
             if (perCap < 3) m.foodCriticalSamples = (m.foodCriticalSamples ?? 0) + 1; // bir öğünlük bile besin yok
@@ -730,6 +733,8 @@ export async function installMonitor(page) {
             minPerCap: Number.isFinite(m.foodMinPerCap) ? Math.round(m.foodMinPerCap * 10) / 10 : null,
             avgPerCap: m.foodPerCapN ? Math.round((m.foodPerCapSum / m.foodPerCapN) * 10) / 10 : null,
             criticalHours: m.foodCriticalSamples ?? 0,
+            hungryHours: m.hungryHours ?? 0,
+            byDay: m.foodByDay ?? {},
             end: Math.round(window.__foodSupplyOf(s)),
           },
           agri: window.__granaryMod

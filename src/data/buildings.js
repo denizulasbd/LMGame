@@ -328,7 +328,7 @@ export const BUILDINGS = {
     buildWork: 260,
     workers: 1,
     workActivity: 'cook',
-    kitchen: { perHour: 6, foodPerMeal: 1, capacity: 20 },
+    kitchen: { perHour: 6, foodPerMeal: 2, capacity: 20 },
     gatherSpots: 'terrace',
     litHours: { from: 17, to: 1 },
   },
