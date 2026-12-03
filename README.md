@@ -46,6 +46,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Şaraphane panelinde **Hepsi satışa / Yarısı mahzene / Hepsi mahzene** | (35.6) 4 üzüm → 1 şarap; seçilen pay mahzende 12 fıçıya girer, 8 günde Yıllanmış Şarap olur; panel fıçı yaşlarını ve satış fiyatlarını gösterir |
 | Sebze Bahçesi panelinde **Ekim Tercihi: Buğday / Keten / Şerbetçiotu** | (24. aşama) Bahçeye ne ekileceğini seç: Buğday / Sebze yiyecek, Keten ve Meyve / Şerbetçiotu yeni hammadde üretir |
 | `E` / üst çubukta **Mallar** (ya da **Yiyecek** kutusu) | (35.0) Mallar penceresi: bütün mallar kategoriler altında (miktar, depo); mala tıklayınca nereden geldiği, nerede kullanıldığı, satış fiyatları ve **İnşa et** düğmesi |
+| `N` / üst çubukta **Refah**, **Nabız**, **İtibar** | (37.0) Halk ve Krallık penceresi: refah, halkın nabzı, yönetim güveni (dilekçeler, acil yardım) ve krallık itibarı ayrıntıları |
 | Üst çubukta kasaba adının yanındaki dört pip | Kasaba seviyesi; üzerine gelince sonraki seviyenin koşulları ve ödülleri |
 | Karar penceresindeki seçenekler | Sürpriz olayda kararını ver (oyun durur; 30 sn içinde seçmezsen varsayılan güvenli seçenek) |
 | Belediye Konağı panelinde **Fermanı İlan Et** | Büyük Ziyafet, Depo Genişletmesi ya da Zanaat Loncası fermanını ilan et |
