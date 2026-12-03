@@ -1,7 +1,7 @@
-// (33.1) Rastgele kadro: yeni sakinleri (başlangıç altılısı, göçmenler, yeni doğanlar) üreten SAF hesaplar. Durum değiştirmez; rastgelelik
-// yalnızca verilen üreteçten gelir. Ad havuzu data/names.js, kurallar ve olasılıklar data/cast.js, özellik / görünüş parçaları data/characters.js.
+// (33.1, 39.1) Rastgele kadro: yeni sakinleri (başlangıç altılısı, göçmenler, yeni doğanlar) üreten SAF hesaplar. Durum değiştirmez; rastgelelik
+// yalnızca verilen üreteçten gelir. Ad havuzu data/names.js, yaş dilimleri ve kurallar data/cast.js (START_CAST.ageBrackets), özellik / görünüş parçaları data/characters.js.
 // Sakinlerin KARARLARINA şans eklenmez: çeşitlilik yalnızca farklı insanlardan (ad, görünüş, kişilik, yaş) gelir.
-import { TRAITS, APPEARANCE_PARTS, RESIDENT_POOL, IMMIGRANT_AGE } from '../data/characters.js';
+import { TRAITS, APPEARANCE_PARTS, RESIDENT_POOL } from '../data/characters.js';
 import { RESIDENT_NAMES } from '../data/names.js';
 import { START_CAST, FAMILIAR, GRAY_HAIR, RECENT_NAMES_KEEP } from '../data/cast.js';
 import { clashesWithOwn } from '../ai/TraitProfile.js';
@@ -47,9 +47,14 @@ export function rollAppearance(rng, age) {
   return appearance;
 }
 
-/** Göçmen yaşı (data/characters.js -> IMMIGRANT_AGE). */
+function rollBracketAge(rng) {
+  const bracket = rng.weighted(START_CAST.ageBrackets.map((b) => [b, b.weight]));
+  return rng.int(bracket.min, bracket.max);
+}
+
+/** Göçmen yaşı: başlangıç kadrosuyla aynı ağırlıklı yaş dilimleri (data/cast.js -> START_CAST.ageBrackets, 18-64). */
 export function rollImmigrantAge(rng) {
-  return rng.int(IMMIGRANT_AGE.min, IMMIGRANT_AGE.max);
+  return rollBracketAge(rng);
 }
 
 /**
@@ -78,8 +83,7 @@ export function castProblems(cast) {
 }
 
 function rollAge(rng) {
-  const bracket = rng.weighted(START_CAST.ageBrackets.map((b) => [b, b.weight]));
-  return rng.int(bracket.min, bracket.max);
+  return rollBracketAge(rng);
 }
 
 /**

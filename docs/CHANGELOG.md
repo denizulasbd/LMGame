@@ -2,6 +2,12 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 39.1 — Göçmen yaş dağılımı (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
+- Göçmen yaşı artık başlangıç kadrosuyla aynı ağırlıklı yaş dilimlerini (`START_CAST.ageBrackets`, 18–64) tek yardımcı üzerinden (`rollBracketAge`) kullanır (`Residents.js`, `data/cast.js`); `IMMIGRANT_AGE` (18–66/60) kaldırıldı (`data/characters.js`), `RESIDENT_POOL` sabit yaşları ve mevcut sakinler değişmedi.
+- Ölçüm (`makeResident` × 2000 örnek): ortalama yaş **42,2 → 36,5**, 40+ oranı **%55,9 → %39,5**, 55+ oranı **%24,9 → %10,0**, 65+ oranı **%4,3 → %0,0** (20–45 arası **%52,8 → %68,0**).
+- Testler: `33.1-cast.mjs` göçmen yaşı kontrolü 18–64 ve 2000 örnek dağılım denetimiyle güncellendi (`isFamiliar` gerçek tanıdık yüz sayımıyla); `32.4-university.mjs` `apprenticeDay` sabit hayat tohumu zar sırası kaymasına uyarlandı (`life: 3 → 7`, ±%3 kontrolü korundu).
+- Doğrulama (`--quick` iki dilimde `432 + 285 sn`): `cycles` 0 izinsiz, `46/46` aşama testi (`1199/1199` kontrol), `compat --sample` `654/654`, duman otopilot (`42×15`) `1/1` yeşil.
+
 ## Aşama 39.0 — Kervan Ustaları ve Fazla Mesai (kayıt sürümü 42 kalır; isteğe bağlı job.crew / job.overtimeIds)
 - Herkes sabit işindeyken verilen inşaat/toplama emirlerinde sol alt sütunda modal olmayan uyarı kartı (`HireCard.js`, `Hire.js`, `HireSystem.js`, `data/hire.js`) açılır; "Bekle" 6 saat erteler, yeni işte ya da serbest yetişkin gelince güncellenir.
 - **Fazla Mesai**: iş yüküne göre 1–3 dinç sabit yetişkin otomatik seçilir, `overtime` ruh hali (`shirk: false`) ve sadakat düşüşü (`−3`; `tiredLimit` ≥ 2 iken `−6` ve kasaba homurdanması `−1`, Halkın Nabzı nedeni `fazla mesai yorgunluğu`) alır; iş bitince yorulup sabit iş yerine döner (24 saat güvenlik tavanı).

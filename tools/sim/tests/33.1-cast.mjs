@@ -130,8 +130,14 @@ const namesKey = (cast) => cast.map((c) => c.name).sort().join(',');
     const half = new Set(RESIDENT_NAMES.slice(0, RESIDENT_NAMES.length - 5));
     const rest = new Set(Array.from({ length: 5 }, () => { const n = R.pickName(rng, half); half.add(n); return n; }));
     check('havuzda 5 boş ad kalınca yalnızca onlar verilir', rest.size === 5 && [...rest].every((n) => RESIDENT_NAMES.slice(-5).includes(n)));
-    const ages = Array.from({ length: 300 }, (_, i) => R.makeResident(new Random(i + 1), {}).age);
-    check('göçmen yaşı IMMIGRANT_AGE aralığında', ages.every((a) => a >= 18 && a <= 66), `${Math.min(...ages)}-${Math.max(...ages)}`);
+    const ages = Array.from({ length: 2000 }, (_, i) => R.makeResident(new Random(i + 1), {}).age);
+    check('göçmen yaşı 18-64 aralığında (65 ve üstü yok)', ages.every((a) => a >= 18 && a <= 64), `${Math.min(...ages)}-${Math.max(...ages)}`);
+    const share20_45 = ages.filter((a) => a >= 20 && a <= 45).length / ages.length;
+    const share55_64 = ages.filter((a) => a >= 55 && a <= 64).length / ages.length;
+    const avgAge = ages.reduce((s, a) => s + a, 0) / ages.length;
+    check('göçmen yaş dağılımı (2000 örnek): 20-45 %62-%75, 55-64 %6-%15, ortalama 34-39',
+      share20_45 >= 0.62 && share20_45 <= 0.75 && share55_64 >= 0.06 && share55_64 <= 0.15 && avgAge >= 34 && avgAge <= 39,
+      `20-45:%${(share20_45 * 100).toFixed(1)} 55-64:%${(share55_64 * 100).toFixed(1)} ort:${avgAge.toFixed(1)}`);
     const olds = Array.from({ length: 300 }, (_, i) => R.makeResident(new Random(i + 7), { age: 60 }));
     const grayShare = olds.filter((c) => c.appearance.hairColor === 'gray').length / olds.length;
     check('60 yaşındakilerin çoğunun saçı gri', grayShare > 0.6 && grayShare < 0.95, grayShare.toFixed(2));
@@ -155,7 +161,6 @@ const namesKey = (cast) => cast.map((c) => c.name).sort().join(',');
     const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail });
     const scene = game.scenes.current;
     const s = game.state;
-    const poolNames = new Set(RESIDENT_POOL.map((r) => r.name));
     const living = new Set(s.characters.map((c) => c.name));
 
     // Son ayrılanlar: vefat eden sakinin adı kayda girer ve yeni gelene verilmez
@@ -167,8 +172,9 @@ const namesKey = (cast) => cast.map((c) => c.name).sort().join(',');
     const picks = Array.from({ length: 400 }, () => scene.population.pickResident());
     const clash = picks.filter((p) => forbidden.has(p.name)).length;
     check('göçmen: kasabadakilerle ve yeni ayrılanla ad çakışması yok (400 deneme)', clash === 0, `${clash} çakışma`);
-    const fam = picks.filter((p) => poolNames.has(p.name)).length;
-    const fresh = picks.filter((p) => !poolNames.has(p.name));
+    const isFamiliar = (c) => RESIDENT_POOL.some((r) => r.name === c.name && JSON.stringify(r.appearance) === JSON.stringify(c.appearance));
+    const fam = picks.filter(isFamiliar).length;
+    const fresh = picks.filter((p) => !isFamiliar(p));
     check('göçmen: yaklaşık %10 tanıdık yüz, geri kalanı yeni insan (400 denemede 15-70)', fam >= 15 && fam <= 70, `${fam}/400`);
     check('göçmen: yeni insanların adı büyük havuzdan, özellikleri 2 tane ve zıtsız', fresh.every((p) => RESIDENT_NAMES.includes(p.name) && p.traits.length === 2 && p.age >= 18), `${fresh.length} yeni`);
     check('göçmen: ad çeşitliliği yüksek (eski 24 adın çok ötesinde)', new Set(fresh.map((p) => p.name)).size >= 60, `${new Set(fresh.map((p) => p.name)).size} ayrı ad`);
