@@ -259,3 +259,11 @@ export function sourceHint(missingKeys) {
   const phrases = missingKeys.filter((k) => SOURCE_PHRASES[k]).map((k) => SOURCE_PHRASES[k]);
   return phrases.length ? ` · Topla aracıyla ${phrases.join(', ')}.` : '';
 }
+
+/** (36.3, NPC-09) Depo dolu olduğu için iade edilemeyen kaynak bildirimi: "Depo dolu: 12 odun iade edilemedi". */
+export function formatRefundOverflow(lost) {
+  const parts = Object.entries(lost ?? {})
+    .filter(([, v]) => v > 0)
+    .map(([k, v]) => `${v} ${(RESOURCES[k]?.name ?? k).toLocaleLowerCase('tr')}`);
+  return parts.length ? `Depo dolu: ${parts.join(', ')} iade edilemedi` : '';
+}

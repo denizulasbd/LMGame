@@ -64,9 +64,11 @@ export class CrisisSystem {
     this.rng = rng;
     this.attract = attract;
     this.state.crisis ??= emptyCrisis();
-    // Kayıt yüklendikten (sahne kurulduktan) sonraki ilk CRISIS.graceHours saatte, aktif bir kriz yoksa doğal kriz çıkmaz.
-    // Bu süre kayda girmez: kayıt -> yükleme gidiş-dönüşünde durum kaymaz.
-    this.graceUntil = crisisActive(this.state) ? null : this.state.totalMinutes + CRISIS.graceHours * 60;
+    // (36.3, SAV-04) Kriz bekleme süresi kayda girer (isteğe bağlı): kayıtta varsa korunur (yenilemeyle sıfırlanmaz);
+    // yeni oyunda ya da eski kayıtta alan yoksa ilk CRISIS.graceHours saatlik bekleme süresi uygulanır.
+    if (this.state.crisis.graceUntil === undefined) {
+      this.state.crisis.graceUntil = crisisActive(this.state) ? null : this.state.totalMinutes + CRISIS.graceHours * 60;
+    }
     this.helpers = new Map(); // yanan yapı kimliği -> kova atan sakin kimlikleri (kaydedilmez)
     this.assignCache = { at: -1, key: '', map: new Map() };
     const on = (name, handler) => game.events.on(name, handler);
@@ -90,6 +92,14 @@ export class CrisisSystem {
 
   get crisis() {
     return this.state.crisis;
+  }
+
+  get graceUntil() {
+    return this.state.crisis.graceUntil ?? null;
+  }
+
+  set graceUntil(value) {
+    this.state.crisis.graceUntil = value;
   }
 
   note(kind, text) {

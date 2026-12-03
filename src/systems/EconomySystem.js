@@ -11,7 +11,7 @@
 //     Bir ekmek dilimlenince artan yiyecek değeri pay olarak saklanır, hiçbir şey kaybolmaz.
 //   - Üretim yapıları produce() ile ekler: işlenmiş malların toplam üretimi state.stats.goods'a yazılır,
 //     kasabanın ilk yünü / demiri / ekmeği için 'goods:firstProduced' { resource, building } yayınlanır
-import { RESOURCES, BASE_STORAGE_CAPACITY, sourceHint } from '../data/resources.js';
+import { RESOURCES, BASE_STORAGE_CAPACITY, sourceHint, formatRefundOverflow } from '../data/resources.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { foodSupply } from './TownStatus.js';
 import { planMeal, mealOrder, foodGroupOf } from './Diet.js';
@@ -162,9 +162,24 @@ export class EconomySystem {
     return added;
   }
 
-  /** İnşaat iptali / yıkım iadesi. */
+  /** İnşaat iptali / yıkım iadesi. (36.3, NPC-09) Depo sınırı yüzünden kesilen miktar varsa bir kez kısa bildirim verir. */
   refund(cost = {}, ratio = 1) {
-    for (const [resource, value] of Object.entries(cost)) this.add(resource, Math.floor(value * ratio));
+    const lost = {};
+    for (const [resource, value] of Object.entries(cost ?? {})) {
+      const want = Math.floor(value * ratio);
+      if (want <= 0) continue;
+      const added = this.add(resource, want);
+      if (added < want) lost[resource] = want - added;
+    }
+    const keys = Object.keys(lost);
+    if (keys.length > 0) {
+      this.events.emit('toast', {
+        text: formatRefundOverflow(lost),
+        tone: 'warn',
+        icon: RESOURCES[keys[0]]?.icon ?? 'storage',
+      });
+    }
+    return lost;
   }
 
   // ---------------------------------------------------------------------------

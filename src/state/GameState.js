@@ -576,8 +576,8 @@ function restoreCrown(data) {
 }
 
 /**
- * (23. aşama) Kayıttaki kriz durumu: bilinmeyen tehlike sıklığı Dengeli olur; bekleyen baskın yalnızca geçerliyse sürer. (Kayıt
- * yüklendikten sonraki ilk CRISIS.graceHours saatin korunması CrisisSystem'de tutulur, kayda girmez.)
+ * (23. aşama) Kayıttaki kriz durumu: bilinmeyen tehlike sıklığı Dengeli olur; bekleyen baskın yalnızca geçerliyse sürer.
+ * (36.3, SAV-04) İsteğe bağlı graceUntil: kayıtta varsa (sayı ya da null) korunur; eski kayıtta yoksa tanımlanmaz (eski davranış).
  */
 function restoreCrisis(data) {
   const out = emptyCrisis();
@@ -588,6 +588,10 @@ function restoreCrisis(data) {
     out.raid = r && Number.isFinite(r.arriveAt) && Number.isFinite(r.warnedAt) ? { id: COUNT(r.id) || 1, warnedAt: r.warnedAt, arriveAt: r.arriveAt, early: Boolean(r.early), tribute: Math.max(1, COUNT(r.tribute)) } : null;
     out.nextRaidId = Math.max(1, COUNT(data.nextRaidId), (out.raid?.id ?? 0) + 1);
     out.lastFireDay = NUM(data.lastFireDay);
+    if ('graceUntil' in data) {
+      if (data.graceUntil === null) out.graceUntil = null;
+      else if (Number.isFinite(data.graceUntil)) out.graceUntil = data.graceUntil;
+    }
     for (const k of ['fires', 'extinguished', 'burned', 'raids', 'repelled', 'tributes', 'caught', 'injuries', 'treated', 'repairs']) out[k] = COUNT(data[k]);
     out.log = (Array.isArray(data.log) ? data.log : []).filter((l) => l && Number.isFinite(l.day) && typeof l.text === 'string').slice(-CRISIS.logSize);
   }

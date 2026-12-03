@@ -45,7 +45,8 @@ export class DiscontentSystem {
     this.feedback = null; // son geri bildirim { text, tone, count, reason, at }
     this.eatenMark = this.eatenNow();
     this.lowWarned = false;
-    this.striking = [];
+    // (36.3, SAV-04) Grev saatleri içindeyken yüklenirse grevdekiler kayıttan (yoksa durumdan) kurulur; 12:00'de strike:ended bir kez yayılır.
+    this.striking = this.restoreStriking();
     this.late = [];
     const sub = (name, fn) => game.events.on(name, (p) => on() && fn(p ?? {}));
     this.unsubscribers = [
@@ -55,6 +56,24 @@ export class DiscontentSystem {
       sub('time:newDay', () => this.newDay()),
       sub('rite:held', ({ condolence }) => condolence && this.flushPassive('condolence')),
     ];
+  }
+
+  /** (36.3, SAV-04) Açılışta grev saatleri içindeysek grevdekileri kayıttan ya da durumdan yeniden kurar. */
+  restoreStriking() {
+    if (!on()) return [];
+    const [h0, h1] = DISCONTENT.strike.hours;
+    const hour = this.state.time.hour;
+    if (hour < h0 || hour >= h1) {
+      if (this.state.pulse?.striking) delete this.state.pulse.striking;
+      return [];
+    }
+    const saved = Array.isArray(this.state.pulse?.striking) ? this.state.pulse.striking : null;
+    if (saved?.length) {
+      const alive = new Set(this.state.characters.map((c) => c.id));
+      const ids = saved.filter((id) => alive.has(id));
+      if (ids.length) return ids;
+    }
+    return strikerIds(this.state);
   }
 
   /** Son dinleyiciler: eylemi işleyen bütün sistemlerden SONRA bağlanır (TownScene kurulumun sonunda çağırır). */
@@ -184,10 +203,16 @@ export class DiscontentSystem {
     const [h0, h1] = DISCONTENT.strike.hours;
     if (hour === h0) {
       this.striking = strikerIds(this.state);
-      if (this.striking.length) this.events.emit('strike:started', { ids: [...this.striking] });
+      if (this.striking.length) {
+        this.pulse.striking = [...this.striking];
+        this.events.emit('strike:started', { ids: [...this.striking] });
+      } else if (this.state.pulse?.striking) {
+        delete this.state.pulse.striking;
+      }
     } else if (hour === h1 && this.striking.length) {
       const ids = this.striking;
       this.striking = [];
+      if (this.state.pulse?.striking) delete this.state.pulse.striking;
       this.events.emit('strike:ended', { ids });
     }
     this.grumble();

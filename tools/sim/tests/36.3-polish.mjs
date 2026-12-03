@@ -328,5 +328,207 @@ const allErrors = [];
   await browser.close();
 }
 
+// ===========================================================================
+// BÖLÜM 3 — Kayıtta kalan boşluklar ve iade uyarısı (SAV-04, SAV-05, NPC-09)
+// ===========================================================================
+{
+  const { browser, page, errors } = await openGame({ seed: 42 });
+  const out = await page.evaluate(async (S) => {
+    const { sim, game } = window;
+    const sc = () => game.scenes.current;
+    const out = [];
+    const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail: String(detail) });
+
+    const { CONFIG } = await import('/src/config.js');
+    const { CRISIS } = await import('/src/data/crisis.js');
+    const { SaveManager } = await import('/src/state/SaveManager.js');
+
+    check('SAVE_VERSION 42 olarak kaldı', CONFIG.SAVE_VERSION === 42, `v=${CONFIG.SAVE_VERSION}`);
+
+    // 1. SAV-04: kriz bekleme süresi (graceUntil) yeni oyunda kurulur, kayıt -> aç'ta korunur (sıfırlanmaz), eski kayıtta eski davranış
+    {
+      const initialGrace = sc().crisis.graceUntil;
+      const expectedInit = game.state.totalMinutes + CRISIS.graceHours * 60;
+      check(
+        'SAV-04 (yeni oyun): ilk 24 saatlik kriz bekleme süresi aynen başlar',
+        initialGrace === expectedInit && game.state.crisis.graceUntil === expectedInit,
+        `grace=${initialGrace} expected=${expectedInit}`
+      );
+
+      // 6 saat ilerle, kaydet ve yükle -> graceUntil ilerlememeli (initialGrace korunmalı)
+      sim.step(S * 6);
+      const minsAtSave = game.state.totalMinutes;
+      sc().saves.write('main');
+      game.events.emit('ui:load');
+      const afterLoadGrace = sc().crisis.graceUntil;
+      check(
+        'SAV-04 (kayıt -> aç): graceUntil kayıttaki değerle korunur, yenilemede +24 sa uzamaz',
+        afterLoadGrace === initialGrace && afterLoadGrace < minsAtSave + CRISIS.graceHours * 60,
+        `initial=${initialGrace} afterLoad=${afterLoadGrace} minsAtSave=${minsAtSave}`
+      );
+
+      // Eski kayıt (graceUntil alanı yok) -> eski davranış (totalMinutes + 24 sa)
+      const oldData = SaveManager.read('main');
+      delete oldData.crisis.graceUntil;
+      localStorage.setItem('lmgame.save.v2', JSON.stringify(oldData));
+      game.events.emit('ui:load');
+      const fallbackGrace = sc().crisis.graceUntil;
+      const expectedFallback = game.state.totalMinutes + CRISIS.graceHours * 60;
+      check(
+        'SAV-04 (eski kayıt): graceUntil alanı yoksa eski 24 saatlik bekleme davranışı çalışır',
+        fallbackGrace === expectedFallback,
+        `fallback=${fallbackGrace} expected=${expectedFallback}`
+      );
+    }
+
+    // 2. SAV-04: grev sırasında kayıt -> aç -> grev bitince strike:ended bir kez yayılır (hem kayıtlı hem eski kayıtta)
+    {
+      // 09:00'a kadar ilerle
+      let guard = 0;
+      while (game.state.time.hour !== 9 && guard++ < 48) sim.step(S);
+      game.state.trust.revolt = null;
+      const adults = game.state.characters.filter((c) => !c.role && !c.isChild && !c.away && !c.emigrating);
+      for (const c of adults.slice(0, 3)) c.loyalty = -80;
+
+      // 10:00'a geç -> grev başlasın
+      sim.step(S);
+      const startedCount = sc().discontent.striking.length;
+      const savedDuringStrike = sc().saves.write('main');
+      const snapStrike = SaveManager.read('main');
+
+      // Yükle (grev saatleri içinde: 10:xx)
+      game.events.emit('ui:load');
+      const restoredCount = sc().discontent.striking.length;
+      const ended = [];
+      const offEnd = game.events.on('strike:ended', (p) => ended.push(p.ids));
+      // 12:00'ı ve 13:00'ı geç -> strike:ended tam 1 kez
+      sim.step(S * 3);
+      offEnd();
+      check(
+        'SAV-04 (grev kayıt -> aç): grev sürerken yüklenince grevdekiler korunur ve 12:00\'de strike:ended tam 1 kez yayılır',
+        savedDuringStrike && startedCount >= 2 && (snapStrike.pulse?.striking?.length ?? 0) >= 2 && restoredCount >= 2 && ended.length === 1 && sc().discontent.striking.length === 0 && !game.state.pulse?.striking,
+        `started=${startedCount} restored=${restoredCount} ended=${ended.length} after=${sc().discontent.striking.length}`
+      );
+
+      // Eski kayıt (pulse.striking olmadan 10:xx'te kayıt) -> durumdan yeniden hesaplanır ve 12:00'de strike:ended 1 kez
+      const legacyStrike = JSON.parse(JSON.stringify(snapStrike));
+      if (legacyStrike.pulse) delete legacyStrike.pulse.striking;
+      localStorage.setItem('lmgame.save.v2', JSON.stringify(legacyStrike));
+      game.events.emit('ui:load');
+      const recomputedCount = sc().discontent.striking.length;
+      const endedLegacy = [];
+      const offLegacy = game.events.on('strike:ended', (p) => endedLegacy.push(p.ids));
+      sim.step(S * 3);
+      offLegacy();
+      check(
+        'SAV-04 (grev eski kayıt): pulse.striking yoksa grevdekiler durumdan yeniden hesaplanır ve strike:ended bir kez yayılır',
+        recomputedCount >= 2 && endedLegacy.length === 1 && sc().discontent.striking.length === 0,
+        `recomputed=${recomputedCount} ended=${endedLegacy.length}`
+      );
+    }
+
+    // 3. SAV-05: 06:00 otomatik kaydı bütün time:hour dinleyicileri bittikten sonra yazılır (son dinleyicinin değişikliği kayıtta var)
+    {
+      // Önceki gün yedeği (lmgame.save.prev) için bir main kaydı hazır olsun
+      sc().saves.write('main');
+      const prevBefore = SaveManager.read('main')?.time?.day;
+
+      // 05:00'a kadar ilerle
+      let guard = 0;
+      while (game.state.time.hour !== 5 && guard++ < 48) sim.step(S);
+
+      // Zincirin EN SONUNA bir time:hour dinleyicisi ekle (06:00'da altın +77 ve etiket yazar)
+      let inTimeHour = false;
+      let savedInsideTimeHour = null;
+      const origWrite = sc().saves.write.bind(sc().saves);
+      sc().saves.write = (slot) => {
+        if (slot === 'main' && savedInsideTimeHour === null) savedInsideTimeHour = inTimeHour;
+        return origWrite(slot);
+      };
+      const offProbe = game.events.on('time:hour', (h) => {
+        if (h === 6) {
+          inTimeHour = true;
+          game.state.resources.gold += 77;
+          game.state.town.name = 'SonDinleyiciKasabası';
+          // Dinleyici biterken bayrağı sıfırla (senkron çağrılsaydı write sırasında inTimeHour hâlâ true olurdu)
+          inTimeHour = false;
+        }
+      });
+
+      // 06:00'a tek saat ilerle
+      const goldBefore = game.state.resources.gold;
+      sim.step(S);
+      offProbe();
+      sc().saves.write = origWrite;
+
+      const autoMain = SaveManager.read('main');
+      const prevRaw = localStorage.getItem('lmgame.save.prev');
+      check(
+        'SAV-05: 06:00 otomatik kaydı son time:hour dinleyicisinden SONRA alınır ve değişikliğini içerir (prev yedeği korunur)',
+        savedInsideTimeHour === false && autoMain?.town?.name === 'SonDinleyiciKasabası' && autoMain?.resources?.gold >= goldBefore + 77 && Boolean(prevRaw),
+        `inHour=${savedInsideTimeHour} name=${autoMain?.town?.name} gold=${autoMain?.resources?.gold}/${goldBefore + 77} prev=${Boolean(prevRaw)} prevDay=${prevBefore}`
+      );
+    }
+
+    // 4. NPC-09: dolu depoda iptalde kesilen miktar tek bildirimle görünür (depo sınırı korunur); boş yer varsa uyarı yok
+    {
+      const toasts = [];
+      const offToast = game.events.on('toast', (t) => toasts.push(t.text));
+      const econ = sc().economy;
+      const limit = econ.limit('wood');
+
+      // 25 odunluk kulübe şantiyesi kur, sonra odunu limit - 13'e çıkar (25 iadenin 13'ü sığar, 12'si kesilir)
+      sim.give({ wood: limit, stone: 50 });
+      const spot = sim.findSpot('cabin');
+      const placed = spot ? sc().construction.placeSite('cabin', spot.x, spot.y, { quiet: true }) : null;
+      game.state.resources.wood = limit - 13;
+      toasts.length = 0;
+      if (placed?.ok) sc().construction.demolish(placed.building, { quiet: true });
+      const overflowToasts = toasts.filter((t) => t.startsWith('Depo dolu:'));
+      check(
+        'NPC-09 (dolu depo iadesi): kesilen miktar tek kısa bildirimle gösterilir ve depo sınırı aşılmaz',
+        placed?.ok && game.state.resources.wood === limit && overflowToasts.length === 1 && overflowToasts[0] === 'Depo dolu: 12 odun iade edilemedi',
+        `wood=${game.state.resources.wood}/${limit} toasts=${JSON.stringify(overflowToasts)}`
+      );
+
+      // Boş yer varken iptalde kesinti bildirimi çıkmaz
+      game.state.resources.wood = 40;
+      const spot2 = sim.findSpot('cabin');
+      const placed2 = spot2 ? sc().construction.placeSite('cabin', spot2.x, spot2.y, { quiet: true }) : null;
+      toasts.length = 0;
+      if (placed2?.ok) sc().construction.demolish(placed2.building, { quiet: true });
+      const overflowToasts2 = toasts.filter((t) => t.startsWith('Depo dolu:'));
+      offToast();
+      check(
+        'NPC-09 (boş depo iadesi): depo sınırı aşılmıyorsa iade kesinti bildirimi çıkmaz',
+        placed2?.ok && overflowToasts2.length === 0 && game.state.resources.wood === 40,
+        `wood=${game.state.resources.wood} toasts=${JSON.stringify(overflowToasts2)}`
+      );
+    }
+
+    // 5. Eski fikstür uyumluluğu: save-v42.json hatasız açılır ve yaşar
+    {
+      const { crisisActive } = await import('/src/systems/Crisis.js');
+      const raw = await (await fetch('/tools/sim/fixtures/save-v42.json')).text();
+      localStorage.setItem('lmgame.save.v2', raw);
+      game.events.emit('ui:load');
+      const pop = game.state.characters.length;
+      const expectedGrace = crisisActive(game.state) ? null : game.state.totalMinutes + CRISIS.graceHours * 60;
+      const graceOk = sc().crisis.graceUntil === expectedGrace;
+      sim.step(S * 2);
+      check(
+        'eski fikstür (save-v42.json): sorunsuz açılır, graceUntil eski davranışla başlar ve ilerler',
+        pop > 0 && graceOk,
+        `pop=${pop} active=${crisisActive(game.state)} grace=${sc().crisis.graceUntil} expected=${expectedGrace}`
+      );
+    }
+
+    return out;
+  }, STEPS_PER_HOUR);
+  results.push(...out);
+  allErrors.push(...errors);
+  await browser.close();
+}
+
 const ok = report(allErrors);
 process.exit(ok ? 0 : 1);
