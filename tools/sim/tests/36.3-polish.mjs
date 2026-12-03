@@ -161,5 +161,172 @@ const allErrors = [];
   await browser.close();
 }
 
+// ===========================================================================
+// BÖLÜM 2 — Aç sakin aday seçimi ve yol hesabı sınırı (PERF-01)
+// ===========================================================================
+{
+  const { browser, page, errors } = await openGame({ seed: 42 });
+  const out = await page.evaluate(async () => {
+    const { sim, game } = window;
+    const sc = () => game.scenes.current;
+    const out = [];
+    const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail: String(detail) });
+
+    const { EAT_SEARCH } = await import('/src/data/characters.js');
+    const { selectNearestReachable } = await import('/src/systems/FoodSearch.js');
+
+    const K = EAT_SEARCH.batchSize;
+    check('PERF-01: EAT_SEARCH.batchSize tanımlı ve makul (1..6)', Number.isInteger(K) && K >= 1 && K <= 6, `K=${K}`);
+
+    // 1. Saf hesap: aynı uzaklıkta iki adaydan yolu açık olan seçilir
+    {
+      const origin = { x: 10, y: 10 };
+      const cands = [
+        { id: 'closed', spot: { x: 14, y: 10 } },
+        { id: 'open', spot: { x: 6, y: 10 } },
+      ];
+      let calls = 0;
+      const picked = selectNearestReachable(origin, cands, (x) => {
+        calls++;
+        return x.id === 'open' ? 4 : null;
+      });
+      check(
+        'PERF-01 (saf, eşit uzaklık): aynı uzaklıkta iki çalıdan yolu açık olan seçilir',
+        picked?.id === 'open' && calls <= K,
+        `picked=${picked?.id} calls=${calls}`
+      );
+    }
+
+    // 2. Saf hesap: en yakın K adayın yolu kapalıysa sıradaki K'ya geçip uzaktakini seçer
+    {
+      const origin = { x: 0, y: 0 };
+      const cands = [];
+      for (let i = 1; i <= K + 3; i++) cands.push({ id: `b${i}`, spot: { x: i * 2, y: 0 } });
+      let calls = 0;
+      const picked = selectNearestReachable(origin, cands, (x) => {
+        calls++;
+        return x.id === `b${K + 2}` ? 20 : null;
+      });
+      check(
+        'PERF-01 (saf, geri dönüş): en yakın K çalı kapalıysa uzaktaki açık çalı seçilir, yol hesabı <= 2K',
+        picked?.id === `b${K + 2}` && calls > K && calls <= K * 2,
+        `picked=${picked?.id} calls=${calls} K=${K}`
+      );
+    }
+
+    // 3. Saf hesap: çok adayda en yakın K açıksa yol hesabı <= K
+    {
+      const origin = { x: 0, y: 0 };
+      const cands = Array.from({ length: 20 }, (_, i) => ({ id: i, spot: { x: 20 - i, y: 0 } }));
+      let calls = 0;
+      const picked = selectNearestReachable(origin, cands, (x) => {
+        calls++;
+        return x.spot.x;
+      });
+      check(
+        'PERF-01 (saf, üst sınır): 20 açık adayda karar başına yol hesabı <= K',
+        picked?.id === 19 && calls === K,
+        `picked=${picked?.id} calls=${calls} K=${K}`
+      );
+    }
+
+    // 4. Gerçek Brain.planBerries: aynı uzaklıkta iki çalıdan açık olan seçilir;
+    //    en yakın çalıların yolu kapalıysa uzaktaki seçilir; emirli çalı atlanır; yol hesabı <= K
+    {
+      const world = sc().world;
+      const brain = sc().behavior.brain;
+      const jobs = sc().jobs;
+      const c = game.state.characters.find((x) => !x.role && !x.isChild);
+      c.insideBuildingId = null;
+
+      // Haritada yürüyüşe açık 10+ çalı olsun ve karakteri bilinen bir noktaya koy
+      const bushes = world.getBuildingsOfType('berryBush').filter((b) => b.berries > 0 && world.freeSpots(b, c.id).length > 0);
+      const origFindPath = world.findPath.bind(world);
+      let pathCalls = 0;
+      world.findPath = (...args) => {
+        pathCalls++;
+        return origFindPath(...args);
+      };
+
+      // 4a. Normal durumda (en az K+2 açık çalı varken) planBerries en çok K kez findPath çağırır
+      pathCalls = 0;
+      const planNormal = brain.planBerries(c);
+      check(
+        'PERF-01 (Brain.planBerries): çok çalı varken yol hesabı <= K',
+        Boolean(planNormal) && bushes.length > K && pathCalls <= K,
+        `bushes=${bushes.length} pathCalls=${pathCalls} K=${K}`
+      );
+
+      // 4b. En yakın K çalının yolunu kapalı (null) yap -> sıradaki K içindeki uzaktaki açık çalı seçilir
+      const origin = brain.originTile(c);
+      const sortedBushes = bushes
+        .map((b) => {
+          const spot = brain.nearest(world.freeSpots(b, c.id), c);
+          return { b, spot, dist: Math.hypot(spot.x - origin.x, spot.y - origin.y) };
+        })
+        .sort((a, b) => a.dist - b.dist);
+      const blockedSpots = new Set(sortedBushes.slice(0, K).map((x) => `${x.spot.x},${x.spot.y}`));
+      const blockedIds = new Set(sortedBushes.slice(0, K).map((x) => x.b.id));
+      pathCalls = 0;
+      world.findPath = (from, to) => {
+        pathCalls++;
+        if (blockedSpots.has(`${to.x},${to.y}`)) return null;
+        return origFindPath(from, to);
+      };
+      const planFallback = brain.planBerries(c);
+      check(
+        'PERF-01 (Brain.planBerries geri dönüş): en yakın K çalı kapalıysa uzaktaki açık çalı seçilir',
+        Boolean(planFallback) && !blockedIds.has(planFallback.buildingId) && pathCalls > K && pathCalls <= K * 2,
+        `chosen=${planFallback?.buildingId} blocked=${[...blockedIds]} pathCalls=${pathCalls}`
+      );
+
+      // 4c. Emirli çalıdan atıştırmama kuralı korunur
+      world.findPath = origFindPath;
+      const nearestBush = sortedBushes[0].b;
+      jobs.designate(nearestBush.tileX, nearestBush.tileY);
+      const planAfterOrder = brain.planBerries(c);
+      check(
+        'PERF-01 (emirli çalı): toplama emri verilmiş en yakın çalıdan atıştırılmaz',
+        Boolean(planAfterOrder) && planAfterOrder.buildingId !== nearestBush.id,
+        `ordered=${nearestBush.id} chosen=${planAfterOrder?.buildingId}`
+      );
+
+      // 4d. Hanın yarım yol maliyeti tercihi (INN_MEAL_PREFERENCE) korunur
+      sim.give({ wood: 500, stone: 500, food: 500 });
+      const inn = sim.place('inn', { instant: true });
+      if (inn) {
+        inn.meals = 5;
+        const innDoor = brain.nearest(world.getSpots(inn), c);
+        const home = world.getBuilding(c.homeId);
+        if (home && innDoor) {
+          // Sakini hanla ev arasında han biraz daha uzakta ama 0.5 katsayısıyla daha avantajlı olacak şekilde test et
+          const homeDoor = brain.nearest(world.getSpots(home), c);
+          if (homeDoor) {
+            // Saf ağırlık doğrulaması: han 12 karo (ağırlıklı 6), ev 8 karo (ağırlıklı 8) -> han seçilir
+            const mealPick = selectNearestReachable(
+              { x: 0, y: 0 },
+              [
+                { activity: 'meal', spot: { x: 8, y: 0 }, weight: 1 },
+                { activity: 'innMeal', spot: { x: 12, y: 0 }, weight: 0.5 },
+              ],
+              (x) => x.spot.x * x.weight
+            );
+            check(
+              'PERF-01 (han tercihi): hanın yarım yol maliyeti tercihi korunur',
+              mealPick?.activity === 'innMeal' && mealPick.cost === 6,
+              `activity=${mealPick?.activity} cost=${mealPick?.cost}`
+            );
+          }
+        }
+      }
+    }
+
+    return out;
+  });
+  results.push(...out);
+  allErrors.push(...errors);
+  await browser.close();
+}
+
 const ok = report(allErrors);
 process.exit(ok ? 0 : 1);

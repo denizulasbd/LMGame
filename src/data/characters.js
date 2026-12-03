@@ -29,6 +29,9 @@ export const DEFAULT_WORK = { speed: 1, energyCost: 0.05, funCost: 0.015, breakC
 // Bu eşiklerin altına düşen ihtiyaç için karakter harekete geçer
 export const DEFAULT_THRESHOLDS = { hunger: 35, energy: 22, social: 45 };
 
+// (36.3, PERF-01) Aç sakin kararında önce kuş uçuşu en yakın K adaya tam yol (A*) hesaplanır; yol yoksa sıradaki K'ya geçilir.
+export const EAT_SEARCH = { batchSize: 3 };
+
 // Boş zaman etkinliklerinin varsayılan tercih ağırlıkları (src/data/activities.js'teki adlar)
 export const DEFAULT_LEISURE = {
   stroll: 1,
