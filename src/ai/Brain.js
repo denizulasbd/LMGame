@@ -71,6 +71,7 @@ import { crimeReady, isBanned, banBlocks, serviceDue } from '../systems/Justice.
 import { COURT, SHAME, JUSTICE, CRIMES } from '../data/justice.js';
 import { DISCONTENT } from '../data/loyalty.js';
 import { chooseGazeboInvite, chooseMusicVenue, chooseViewpoint, dateCooldownMinutes, shouldPlanDate, chooseDateVenue } from '../systems/LeisureChoice.js'; // (36.2, NPC-08)
+import { selectNearestReachable } from '../systems/FoodSearch.js'; // (36.3, PERF-01)
 
 const COLD_SEASONS = ['autumn', 'winter']; // (29.3) "Soğukta üşümek" korkusunun sıcak mekân arayışı
 
@@ -678,28 +679,40 @@ export class Brain {
    */
   planMeal(c) {
     const origin = this.originTile(c);
-    const places = [];
-    // (32.2) Uzaklaştırma cezalısı hana giremez; evde ve kilerde yemek her zaman serbest
-    if (!isBanned(this.world.state, c)) for (const inn of this.world.getCompleted('inn')) if (inn.meals > 0) places.push({ place: inn, activity: 'innMeal' });
-    // Kilerde yiyecek ya da ekmek (2,5 yiyecek değerinde) varsa evde / kilerde oturup yenir
-    if (this.economy.canFeed(MEAL_FOOD_COST)) {
-      for (const storage of this.world.getCompleted('storage')) places.push({ place: storage, activity: 'meal' });
-      const home = this.world.getBuilding(c.homeId);
-      if (home && !home.underConstruction) places.push({ place: home, activity: 'meal' });
-    }
-
-    let best = null;
-    for (const { place, activity } of places) {
+    const candidates = [];
+    const addPlace = (place, activity) => {
       // Zaten oradaysa yürümeden yer
       if (c.insideBuildingId === place.id) return { activity, buildingId: place.id, cost: 0, duration: this.durationFor(activity) };
       const doors = this.world.getSpots(place);
-      if (doors.length === 0) continue;
-      const spot = this.nearest(doors, c);
-      const path = this.world.findPath(origin, spot);
-      if (!path) continue;
-      const cost = this.world.pathCost(path) * (activity === 'innMeal' ? INN_MEAL_PREFERENCE : 1);
-      if (!best || cost < best.cost) best = { place, activity, spot, cost };
+      if (doors.length === 0) return null;
+      candidates.push({ place, activity, spot: this.nearest(doors, c), weight: activity === 'innMeal' ? INN_MEAL_PREFERENCE : 1 });
+      return null;
+    };
+    // (32.2) Uzaklaştırma cezalısı hana giremez; evde ve kilerde yemek her zaman serbest
+    if (!isBanned(this.world.state, c)) {
+      for (const inn of this.world.getCompleted('inn')) {
+        if (inn.meals <= 0) continue;
+        const hit = addPlace(inn, 'innMeal');
+        if (hit) return hit;
+      }
     }
+    // Kilerde yiyecek ya da ekmek (2,5 yiyecek değerinde) varsa evde / kilerde oturup yenir
+    if (this.economy.canFeed(MEAL_FOOD_COST)) {
+      for (const storage of this.world.getCompleted('storage')) {
+        const hit = addPlace(storage, 'meal');
+        if (hit) return hit;
+      }
+      const home = this.world.getBuilding(c.homeId);
+      if (home && !home.underConstruction) {
+        const hit = addPlace(home, 'meal');
+        if (hit) return hit;
+      }
+    }
+
+    const best = selectNearestReachable(origin, candidates, ({ spot, weight }) => {
+      const path = this.world.findPath(origin, spot);
+      return path ? this.world.pathCost(path) * weight : null;
+    });
     if (!best) return null;
     return {
       activity: best.activity,
@@ -923,18 +936,18 @@ export class Brain {
 
   planBerries(c) {
     const origin = this.originTile(c);
-    let best = null;
+    const candidates = [];
     for (const bush of this.world.getBuildingsOfType('berryBush')) {
       // Toplama emri verilmiş çalıdan atıştırılmaz (kilere gidecek)
       if (bush.berries <= 0 || this.jobs.jobAt(bush.tileX, bush.tileY)) continue;
       const spots = this.world.freeSpots(bush, c.id);
       if (spots.length === 0) continue;
-      const spot = this.nearest(spots, c);
-      const path = this.world.findPath(origin, spot);
-      if (!path) continue;
-      const cost = this.world.pathCost(path);
-      if (!best || cost < best.cost) best = { bush, spot, cost };
+      candidates.push({ bush, spot: this.nearest(spots, c) });
     }
+    const best = selectNearestReachable(origin, candidates, ({ spot }) => {
+      const path = this.world.findPath(origin, spot);
+      return path ? this.world.pathCost(path) : null;
+    });
     if (!best) return null;
     return {
       activity: 'eat',

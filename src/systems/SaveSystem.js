@@ -28,6 +28,7 @@ export class SaveSystem {
     this.reloadScene = reloadScene;
     this.attract = attract; // başlangıç ekranının arka plan kasabası: hiçbir şey kaydedilmez
     this.lastPrevDay = null; // (36.0, SAV-03) oyun günü başına bir kez önceki gün yedeği
+    this.pendingAutosave = false; // (36.3, SAV-05) 06:00'daki bütün time:hour dinleyicileri bittikten sonra yazılır
 
     // Arka plandaki tanıtım kasabası oturum kaydı yazmaz (F5 yine başlangıç ekranını açar)
     this.persistSession = () => {
@@ -54,17 +55,27 @@ export class SaveSystem {
       game.events.on('ui:importSave', ({ text }) => this.importSave(text)),
       game.events.on('ui:startNewTown', ({ name, seed }) => this.startNewTown(name, seed)),
       game.events.on('time:hour', (hour) => {
-        if (hour === CONFIG.AUTOSAVE_HOUR && !this.attract) this.autosave();
+        if (hour === CONFIG.AUTOSAVE_HOUR && !this.attract) this.pendingAutosave = true;
       }),
     ];
     this.announce();
   }
 
   destroy() {
+    this.pendingAutosave = false;
     this.unsubscribers.forEach((off) => off());
     window.removeEventListener('pagehide', this.persistSession);
     window.removeEventListener('beforeunload', this.persistSession);
     document.removeEventListener('visibilitychange', this.onVisibility);
+  }
+
+  /** (36.3, SAV-05) 06:00'daki bütün 'time:hour' dinleyicileri ve adım güncellemeleri bittikten sonra otomatik kaydı yazar. */
+  flushAutosave() {
+    if (!this.pendingAutosave) return false;
+    this.pendingAutosave = false;
+    if (this.attract) return false;
+    this.autosave();
+    return true;
   }
 
   snapshot() {

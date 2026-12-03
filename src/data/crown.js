@@ -161,6 +161,7 @@ export const STARVING = {
   hungerBelow: 10, // açlık bunun altındaysa o saat "aç saat" sayılır
   hoursPerDay: 12, // bir oyun gününde bu kadar saat aç kalan sakin için o gün "aç gün"dür
   days: 3, // ardışık bu kadar aç günden sonra sakin kasabadan ayrılır (days - 1. gün sonunda uyarı)
+  maxGroupsPerDay: 1, // (36.3) gün dönümü başına açlıktan en çok bu kadar aile ayrılır
 };
 
 export const STARVING_TEXT = {

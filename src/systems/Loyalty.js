@@ -212,6 +212,10 @@ export function restorePulse(data) {
     out.reasons = out.reasons.slice(-DISCONTENT.pulse.dayWindow);
   }
   if (Array.isArray(data.eaten)) out.eaten = data.eaten.map(Number).filter((v) => Number.isFinite(v) && v >= 0).slice(-DISCONTENT.famine.windowDays);
+  if (Array.isArray(data.striking)) {
+    const ids = [...new Set(data.striking.map(Number).filter((v) => Number.isInteger(v) && v >= 0))];
+    if (ids.length) out.striking = ids;
+  }
   return out;
 }
 

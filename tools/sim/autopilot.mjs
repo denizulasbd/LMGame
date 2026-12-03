@@ -398,7 +398,7 @@ await page.evaluate(async (off) => {
 await page.evaluate((passive) => {
   const game = window.game;
   const sim = window.sim;
-  window.__stats = { crafted: { material: 0, fallback: 0 }, minWelfare: 100, daily: [], spent: { research: {}, wonder: {}, crates: 0 }, gears: 0 };
+  window.__stats = { crafted: { material: 0, fallback: 0 }, minWelfare: 100, daily: [], spent: { research: {}, wonder: {}, crates: 0, crateValuables: {} }, gears: 0 };
   game.events.on('goldenAge:gearCast', () => window.__stats.gears++);
   window.__stats.patrolShifts = 0;
   game.events.on('work:shiftEnded', ({ activity }) => activity === 'patrol' && window.__stats.patrolShifts++); // (23. aşama) bekçi vardiyaları
@@ -411,7 +411,24 @@ await page.evaluate((passive) => {
   game.events.on('building:projectStarted', ({ building, kind }) => {
     if (kind === 'stage') addSpent(window.__stats.spent.wonder, building.project.spec?.cost ?? building.definition.wonder.stages[building.wonderStage].cost);
   });
-  game.events.on('harbor:cratePrepared', () => window.__stats.spent.crates++);
+  // (36.3) Sandıkla hazırlanan ve tekneyle giden değerli malları say
+  const pendingCrateValuables = {};
+  game.events.on('harbor:cratePrepared', ({ cargo } = {}) => {
+    window.__stats.spent.crates++;
+    const keep = window.__export?.crate?.keep ?? {};
+    for (const [r, v] of Object.entries(cargo ?? {})) {
+      if (keep[r] !== undefined) pendingCrateValuables[r] = (pendingCrateValuables[r] ?? 0) + v;
+    }
+  });
+  game.events.on('harbor:shipped', ({ cargo } = {}) => {
+    for (const [r, v] of Object.entries(cargo ?? {})) {
+      const n = Math.min(v, pendingCrateValuables[r] ?? 0);
+      if (n > 0) {
+        window.__stats.spent.crateValuables[r] = (window.__stats.spent.crateValuables[r] ?? 0) + n;
+        pendingCrateValuables[r] -= n;
+      }
+    }
+  });
   window.__stats.weather = {};
   game.events.on('adventure:resolved', ({ success }) => { if (!success) window.__stats.mishaps = (window.__stats.mishaps ?? 0) + 1; });
   game.events.on('weather:changed', ({ type }) => (window.__stats.weather[type] = (window.__stats.weather[type] ?? 0) + 1));
@@ -1108,8 +1125,9 @@ await page.evaluate((passive) => {
     };
     const yearDay = s.time.day % 16;
     const autumn = yearDay >= 8 && yearDay < 13;
-    if (res.wood < (autumn ? 90 : 45) && pending('chop') < 4) designateNear(['oak', 'pine'], 4);
-    if (res.stone < 35 && pending('mine') < 3) designateNear(['rock'], 2);
+    const wantHarbor = profile !== 'novice' && s.town.tier >= 3 && s.buildings.some((b) => b.type === 'townHall') && !s.buildings.some((b) => b.type === 'harbor') && !window.__noHarborSpot;
+    if (res.wood < (wantHarbor ? 140 : autumn ? 90 : 45) && pending('chop') < 4) designateNear(['oak', 'pine'], 4);
+    if (res.stone < (wantHarbor ? 90 : 35) && pending('mine') < 3) designateNear(['rock'], 2);
     // (30.3) kıtlık senaryosunda oyuncu kıtlığa tepki vermez: toplama emri yok
     if (res.food < 25 && pending('forage') < 3 && !(window.__famine && s.time.day >= window.__famine)) {
       for (const bush of world.getBuildingsOfType('berryBush')) {
@@ -1127,6 +1145,15 @@ await page.evaluate((passive) => {
 
     // (30.6) acemi: ferman, araştırma, liman, kule, keşif, imar yok; yalnızca iki günde bir tek yapı kararı
     if (profile !== 'novice') {
+    // (36.3) Kasaba seviyesinde limanı (Büyük Ticaret Limanı) kurabiliyorsa kursun (oyuncu gibi: kaynak yetince bekletmeden)
+    if (wantHarbor && s.buildings.filter((b) => (b.underConstruction || b.project) && b.type !== 'wonder').length < 2) {
+      const hCost = window.__buildings?.harbor?.cost;
+      if (hCost && scene.economy.canAfford(hCost) && res.wood >= (hCost.wood ?? 0) + 10) {
+        const spot = sim.findSpot('harbor', 45);
+        if (spot) scene.construction.placeSite('harbor', spot.x, spot.y);
+        else window.__noHarborSpot = true;
+      }
+    }
     // Belediye fermanları: stoklar dolunca
     const cap = s.storageCapacity;
     if (world.getCompleted('townHall').length) {
@@ -1149,15 +1176,19 @@ await page.evaluate((passive) => {
     }
     // Liman: fazlalık ihracatı açık. Harika için biriktirirken sınır yüksek (taş, demir ve yün kalsın), önce düşük (250),
     // harika bitince oyunun varsayılanı (400); (14. aşama) stok 400'ün çok üstüne çıkınca Büyük İhracat Seferi;
-    // harika yükselirken ihracat sandığı hazırlanmaz
+    // (36.3) sandık boşken değerli mallardan biri keep + 10'u geçince de ihracat sandığı hazırlanır.
     const wonder = s.buildings.find((b) => b.type === 'wonder');
     // (20. aşama) Ulu Saat Kulesi Kasaba seviyesinde ve 20 sakinle açılır: o andan itibaren biriktirilir
     const towerOpen = s.town.tier >= window.__wonder.requiresTier && s.characters.length >= window.__wonder.requiresPopulation;
     const saving = (towerOpen || wonder) && !wonder?.wonderComplete;
+    const keepMap = window.__export?.crate?.keep ?? {};
+    const hasValuableCrate = Object.entries(keepMap).some(([r, k]) => (res[r] ?? 0) > k + 10);
     for (const h of world.getCompleted('harbor')) {
       const threshold = saving ? 550 : wonder?.wonderComplete ? 400 : 250; // harika bitince oyunun varsayılan sınırı
       if (h.exportThreshold !== threshold) game.events.emit('ui:setExportThreshold', { buildingId: h.id, threshold });
-      if (!saving && !h.crate && (res.wool > 300 || res.iron > 300 || res.bread > 300)) game.events.emit('ui:prepareCrate', { buildingId: h.id });
+      if (!h.crate && (hasValuableCrate || (!saving && (res.wool > 300 || res.iron > 300 || res.bread > 300)))) {
+        game.events.emit('ui:prepareCrate', { buildingId: h.id });
+      }
       // (14. aşama) Harika bitince stok 250'nin çok üstündeyse Büyük İhracat Seferi
       const over = ['wood', 'stone', 'food', 'wool', 'iron', 'bread'].reduce((a, r) => a + Math.max(0, res[r] - 400), 0);
       if (!saving && wonder?.wonderComplete && over > 900 && window.__harbor.grandVoyageStatus(s).ok) game.events.emit('ui:grandVoyage', { buildingId: h.id });
@@ -1370,9 +1401,9 @@ await page.evaluate((passive) => {
       next = 'cabin';
       nextSpot = null;
     }
-    // (30.6) acemi yalnızca hedeflerin istediği kadar (3) yükseltme yapar; (35.8) Kasaba'da Ticaret İskelesi ve Belediye Konağı kurulana dek 4 üstü yükseltme beklesin
+    // (30.6) acemi yalnızca hedeflerin istediği kadar (3) yükseltme yapar; (35.8 / 36.3) Kasaba'da Ticaret İskelesi, Belediye Konağı ve Liman kurulana dek 4 üstü yükseltme beklesin
     const upgradedNow = s.buildings.filter((b) => b.functional && b.upgraded).length;
-    const holdUpgrades = (profile === 'novice' && upgradedNow >= 3) || (profile !== 'novice' && !window.__noAgri && s.town.tier >= 3 && (!counts.tradingPost || !counts.townHall) && upgradedNow >= 4);
+    const holdUpgrades = (profile === 'novice' && upgradedNow >= 3) || (profile !== 'novice' && !window.__noAgri && s.town.tier >= 3 && (!counts.tradingPost || !counts.townHall || wantHarbor) && upgradedNow >= 4);
     if (res.wood > 70 && res.stone > 55 && !holdUpgrades) {
       for (const type of UPGRADES) {
         const b = s.buildings.find((x) => x.type === type && x.functional && !x.upgraded && !x.project && !x.damaged);
@@ -1392,6 +1423,7 @@ await page.evaluate((passive) => {
       if (s.town.tier >= 2 && !(counts.chickenCoop ?? 0) && next !== 'garden' && next !== 'quarry' && next !== 'inn') { next = 'chickenCoop'; nextSpot = null; }
     }
     if (!next) return;
+    if (wantHarbor && next !== 'cabin' && next !== 'harbor') return;
     if (!ESSENTIAL.includes(next) && res.wood - (WOOD[next] ?? 0) < (autumn ? 50 : 15)) return;
     const spot = nextSpot ?? safetySpot(next) ?? (SAFETY.includes(next) ? null : sim.findSpot(next, next === 'quarry' ? 45 : 30));
     if (profile === 'novice' && window.__nov) { const d = (window.__nov.dbg ??= []); if (d.length < 400 && (!d.length || d.at(-1).next !== next || d.at(-1).day !== s.time.day)) d.push({ day: s.time.day, next, spot: Boolean(spot), wood: res.wood, stone: res.stone }); }
@@ -1410,6 +1442,7 @@ await page.evaluate(async () => {
   window.__luxury = await import('/src/systems/Luxury.js');
   window.__relicKeys = (await import('/src/data/luxury.js')).RELIC_KEYS;
   window.__harbor = await import('/src/systems/HarborSystem.js');
+  window.__export = (await import('/src/data/trade.js')).EXPORT; // (36.3) sandık değerli mal eşikleri
   window.__masterworks = await import('/src/systems/Masterworks.js');
   window.__exploration = await import('/src/systems/Exploration.js');
   window.__adventures = (await import('/src/data/exploration.js')).ADVENTURES;
@@ -1600,7 +1633,7 @@ const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const fmt = (o) => Object.entries(o).map(([r, v]) => `${r} ${v}`).join(', ') || '-';
 const { spent } = report.stats;
 console.log(`araştırmalar (${report.research.length}/4: ${report.research.join(', ') || '-'}): ${sum(spent.research)} birim (${fmt(spent.research)})`);
-console.log(`ihracat: ${report.trade.shipments} sefer, ${sum(report.trade.exported)} birim (${fmt(report.trade.exported)}), ${report.trade.goldEarned} altın kazanıldı; ${spent.crates} sandık`);
+console.log(`ihracat: ${report.trade.shipments} sefer, ${sum(report.trade.exported)} birim (${fmt(report.trade.exported)}), ${report.trade.goldEarned} altın kazanıldı; ${spent.crates} sandık (değerli: ${sum(spent.crateValuables ?? {})} birim: ${fmt(spent.crateValuables ?? {})})`);
 const g = report.stats.gold;
 console.log(`altın harcaması (harika sonrası): ${report.goldSpent} altın · yadigârlar ${g.relics} (${report.relics.length}/5), lüks mallar ${g.goods}, fermanlar ${g.decrees}; ${g.items.length} alım`);
 console.log(`peyzaj: ${report.decor} · arşiv (gün:altın) ${report.history}`);
@@ -2106,7 +2139,7 @@ const progress358 = await page.evaluate(() => {
   const m = window.__town.townMetrics(s);
   const tiers = window.__nov?.tiers ?? {};
   const avg = (a) => (a.length ? Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 100) / 100 : 0);
-  const chainTypes = ['chickenCoop', 'field', 'goatPen', 'dairy', 'cowBarn', 'butcher', 'orchard', 'vineyard', 'winery', 'tradingPost'];
+  const chainTypes = ['chickenCoop', 'field', 'goatPen', 'dairy', 'cowBarn', 'butcher', 'orchard', 'vineyard', 'winery', 'tradingPost', 'harbor'];
   const chainBuilt = Object.fromEntries(chainTypes.map((t) => [t, s.buildings.filter((b) => b.type === t && b.functional).length]).filter(([, n]) => n > 0));
   return {
     tiers: { village: tiers[2] ?? null, town: tiers[3] ?? null, city: tiers[4] ?? null },
@@ -2114,6 +2147,8 @@ const progress358 = await page.evaluate(() => {
     lastBlock4: PR.lastBlock4,
     avgDiet: avg(PR.dietDays),
     regionalExport: m.regionalExport,
+    crates: window.__stats?.spent?.crates ?? 0,
+    crateValuables: window.__stats?.spent?.crateValuables ?? {},
     famineDays: PR.famineDays,
     emigrants: s.crown?.emigrants ?? 0,
     avgWelfare: Math.round(avg(PR.welfareDays) * 10) / 10,
@@ -2123,7 +2158,7 @@ const progress358 = await page.evaluate(() => {
 });
 console.log(
   `(35.8) seviye: Köy G${progress358.tiers.village ?? '-'} · Kasaba G${progress358.tiers.town ?? '-'} (son tutan: ${(progress358.lastBlock3 ?? []).join(',') || '-'}) · Şehir G${progress358.tiers.city ?? '-'} (son tutan: ${(progress358.lastBlock4 ?? []).join(',') || '-'}) · ` +
-    `ort. sofra ${progress358.avgDiet} · yöresel ihracat ${progress358.regionalExport} altın · kıtlık günü ${progress358.famineDays} · terk eden ${progress358.emigrants} (açlıktan ${mon.food.starvationLeft ?? 0}) · ort. refah %${progress358.avgWelfare} · zincir ${JSON.stringify(progress358.chainBuilt)}`
+    `ort. sofra ${progress358.avgDiet} · yöresel ihracat ${progress358.regionalExport} altın · sandık ${progress358.crates} (değerli ${sum(progress358.crateValuables)} birim: ${fmt(progress358.crateValuables)}) · kıtlık günü ${progress358.famineDays} · terk eden ${progress358.emigrants} (açlıktan ${mon.food.starvationLeft ?? 0}) · ort. refah %${progress358.avgWelfare} · zincir ${JSON.stringify(progress358.chainBuilt)}`
 );
 if (options.json) {
   // (32.6b) A/B özeti: hazine son gün ve son 5 günün ortalaması, 32 yapılarının kuruluş günleri, doyum, suç, itibar, Krallık Vergisi

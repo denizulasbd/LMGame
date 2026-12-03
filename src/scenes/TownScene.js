@@ -746,6 +746,7 @@ export class TownScene extends Scene {
         this.fireflies.update(dt, this.map);
         this.audio.update(dt, tick.hour);
       });
+      safely('otomatik kayıt', () => this.saves.flushAutosave()); // (36.3, SAV-05) 06:00 dinleyicilerinin tamamından sonra
     }
 
     safely('hikâye kartı kuyruğu', () => this.storyDirector.sync()); // (30.2) hikâye kartı kuyruğu (oyun saati işleri); zar çekmez, simülasyona yazmaz
