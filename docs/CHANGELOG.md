@@ -8,6 +8,7 @@ Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 sat�
 - Özet dışı sekmelere kompakt mini başlık (`CardMiniHead`) eklendi; Bağlar ve Hayat başlıkları netleştirildi, kesikli çerçeveler kaldırılıp boş ekipman ve çanta tek satıra indirildi.
 - Kayıt biçimi değişmedi (`SAVE_VERSION` 42; yalnızca sekme ve Kişilik katlama tercihi `localStorage`'a yazılır).
 - Doğrulama (`--quick` iki dilimde, `550 + 201 sn`): `cycles` 0 izinsiz, `45/45` aşama testi (`1188/1188` kontrol; `38.0-card.mjs` `11/11`, `29.10-integration.mjs` Omuz Omuza uyarlandı), `compat --sample` `654/654`, duman otopilot `42×15` `1/1` yeşil; `docs/playtest/img38.0/`.
+- **Düzeltme cila**: Özet'te "Öne Çıkan Arzu ve Korku" başlığı kalkıp arzu ve korku tek satırlık yan yana şeride (`.desire-strip`, `26 px`, kart yüksekliği `424 → 388 px`) alındı; Ruh Hali'nde uzun arzu/korku adları kesilmeden 2 satıra sarıldı (`38.0-card.mjs` 14/14).
 
 ## Aşama 37.1 — Halk arayüzü cilası (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
 - Yön okları (`arrowUp`/`arrowDown`/`arrowFlat`) ve göç koşulları (`tickOk`/`crossNo`) 9×9 piksel simgelere taşındı; Refah çipi ve kartı `heart` simgesine geçti (`30.3-weight.mjs` uyarlandı).

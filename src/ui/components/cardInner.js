@@ -150,10 +150,11 @@ export class CardInnerSection {
       const help = (isFear ? FEAR_HELP[entry.key] : WANT_HELP[entry.key]) ?? '';
       const left = remainingText(entry, now);
       const pts = def.points;
+      const title = wantName(kind, entry);
       const tipMain = isFear
         ? CARD_TEXT.inner.fearTip(pts, left, def.burnedPoints)
         : CARD_TEXT.inner.wantTip(pts, left);
-      const tip = help ? `${tipMain}\n${help}` : tipMain;
+      const tip = [title, tipMain, help].filter(Boolean).join('\n');
 
       return adoptTip(el('div', { className: isFear ? 'fear-chip' : 'want-chip', title: tip }, [
         el('div', { className: 'want-row-top' }, [

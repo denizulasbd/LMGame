@@ -41,7 +41,6 @@ export const CARD_TEXT = {
   watchTip: 'Başına gelen her şey (küçük olaylar dahil) hikâye kartı olur; en çok 3 sakin',
   needTip: (name, value) => `${name}: ${value} / 100`,
   titles: {
-    desire: 'Öne Çıkan Arzu ve Korku',
     mood: 'Şu Anki Ruh Hali',
     wants: 'Arzular ve Korkular',
     personality: 'Kişilik',

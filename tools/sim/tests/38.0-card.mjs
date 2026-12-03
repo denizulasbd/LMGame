@@ -102,8 +102,21 @@ const out = await page.evaluate(async () => {
     const panelRect = panel.element.getBoundingClientRect();
     const buildRect = document.querySelector('.build-bar')?.getBoundingClientRect();
     const noBuildOverlap = !buildRect || panelRect.bottom <= buildRect.top + 1 || panelRect.left >= buildRect.right - 1;
-    const fitH = panelRect.height <= 460 && noBuildOverlap;
-    check('38.0: Özet 2x2 ihtiyaç ızgarası, yükseklik <= 460 px ve alt çubuğu kapatmaz', grid2x2 && fitH, `h=${Math.round(panelRect.height)}, pb=${Math.round(panelRect.bottom)}, bt=${buildRect ? Math.round(buildRect.top) : '-'}, rows=[${needRects.map((r) => `${Math.round(r.left)}x${Math.round(r.top)}`).join(', ')}]`);
+    const fitH = panelRect.height <= 460 && panelRect.height < 424 && noBuildOverlap;
+    check('38.0: Özet 2x2 ihtiyaç ızgarası, düzeltme sonrası kısalan kart (< 424 px) alt çubuğu kapatmaz', grid2x2 && fitH, `h=${Math.round(panelRect.height)} (önce 424), pb=${Math.round(panelRect.bottom)}, bt=${buildRect ? Math.round(buildRect.top) : '-'}, rows=[${needRects.map((r) => `${Math.round(r.left)}x${Math.round(r.top)}`).join(', ')}]`);
+
+    // Düzeltme 1a & 1b: .desire-strip yan yana (yükseklik < 30 px) ve "Öne Çıkan Arzu ve Korku" başlığı yok
+    const strip = panel.element.querySelector('.desire-strip');
+    const stripWant = strip?.querySelector('.want-chip')?.getBoundingClientRect();
+    const stripFear = strip?.querySelector('.fear-chip')?.getBoundingClientRect();
+    const stripOk = stripWant && stripFear
+      && Math.abs(stripWant.top - stripFear.top) <= 2
+      && stripWant.height < 30
+      && stripFear.height < 30
+      && stripFear.left > stripWant.right - 1;
+    check('38.0: Özet .desire-strip içinde arzu ve korku yan yana (<=2px fark, <30px yükseklik)', stripOk, `want=${stripWant ? `${Math.round(stripWant.left)}x${Math.round(stripWant.top)}(${Math.round(stripWant.height)})` : '-'} fear=${stripFear ? `${Math.round(stripFear.left)}x${Math.round(stripFear.top)}(${Math.round(stripFear.height)})` : '-'}`);
+    const hasOldDesireTitle = [...panel.element.querySelectorAll('.relations-title')].some((t) => t.textContent.includes('Öne Çıkan Arzu ve Korku'));
+    check('38.0: Özet sekmesinde "Öne Çıkan Arzu ve Korku" başlığı yok', !hasOldDesireTitle);
 
     // 3. & 4. Rozet/çip kontrast >= 4.5 ve Kalfa (is-silver) koyu metin rengi
     const kalfaEl = document.querySelector('.craft-badge.is-silver');
@@ -163,6 +176,17 @@ const out = await page.evaluate(async () => {
       && wantRow?.querySelector('.want-help')?.textContent.length > 5
       && fearRow?.querySelector('.want-help')?.textContent.length > 5;
     check('38.0: Arzular ve Korkular tek listede +N / −N doyum ve tek satır yardım gösterir', deltasOk, `${wantRow?.textContent} || ${fearRow?.textContent}`);
+
+    // Düzeltme 2c: 24 karakterden uzun arzu adı Ruh Hali'nde kesilmeden en çok 2 satıra sarılır
+    const longNameEl = wantRow?.querySelector('.want-name');
+    const longCs = longNameEl ? getComputedStyle(longNameEl) : null;
+    const longRect = longNameEl?.getBoundingClientRect();
+    const lines = longCs && longRect ? Math.round(longRect.height / parseFloat(longCs.lineHeight)) : 0;
+    const wrapOk = Boolean(longNameEl)
+      && longNameEl.textContent.length > 24
+      && longNameEl.scrollHeight <= longNameEl.clientHeight + 1
+      && lines >= 1 && lines <= 2;
+    check('38.0: Ruh Hali uzun arzu adı (>24 karakter) kesilmeden en çok 2 satıra sarılır', wrapOk, `len=${longNameEl?.textContent.length} lines=${lines} h=${Math.round(longRect?.height ?? 0)} scrollH=${longNameEl?.scrollHeight} clientH=${longNameEl?.clientHeight}`);
 
     // 8. Kişilik <details class="card-fold"> varsayılan kapalı, DOM'da .axis-row var, tıklanınca açılır
     const fold = document.querySelector('.card-fold');

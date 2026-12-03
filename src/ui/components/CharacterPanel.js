@@ -239,8 +239,8 @@ export class CharacterPanel {
     };
     // (29.9) yeni sunumlar: tek cümlelik durum, en önemli arzu / korku, yaşam öyküsü, omuz omuza
     this.summaryLine = el('div', { className: 'summary-line' });
-    this.desireBox = el('div', { className: 'desire-list' });
-    this.desireSection = section(CARD_TEXT.titles.desire, this.desireBox);
+    this.desireBox = el('div', { className: 'desire-list desire-strip' });
+    this.desireSection = el('div', { className: 'relations desire-section' }, [this.desireBox]);
     this.storyBox = el('div', { className: 'story-box' });
     this.bondTop = el('div', { className: 'bond-top' });
     this.bondTopSection = section(CARD_TEXT.titles.bondTop, this.bondTop, CARD_TEXT.titles.bondTopTip); // (29.10) sayaç kayda girmez, yüklemede sıfırlanır
@@ -490,14 +490,16 @@ export class CharacterPanel {
   /** Özet arzu / korku çipi: yalnızca simge + kısa ad (ayrıntı Ruh Hali sekmesinde). */
   desireChip(kind, e, now) {
     const def = (kind === 'fear' ? FEARS : WANTS)[e.key];
+    const title = wantName(kind, e);
     const left = remainingText(e, now);
-    const tip = kind === 'fear'
+    const effectTip = kind === 'fear'
       ? CARD_TEXT.inner.fearTip(def.points, left, def.burnedPoints)
       : CARD_TEXT.inner.wantTip(def.points, left);
+    const tip = `${title}\n${effectTip}`;
     return el('div', { className: kind === 'fear' ? 'fear-chip' : 'want-chip', title: tip }, [
       el('div', { className: 'want-row-top' }, [
         el('img', { className: 'moodlet-icon', src: getAnyIconURL(def.icon), alt: '' }),
-        el('span', { className: 'want-name', text: wantName(kind, e) }),
+        el('span', { className: 'want-name', text: title }),
       ]),
     ]);
   }
@@ -518,6 +520,7 @@ export class CharacterPanel {
     const rows = [];
     if (want) rows.push(this.desireChip('want', want, now));
     if (fear) rows.push(this.desireChip('fear', fear, now));
+    this.desireBox.className = `desire-list desire-strip${rows.length === 1 ? ' is-single' : rows.length === 0 ? ' is-empty' : ''}`;
     if (!rows.length) rows.push(el('div', { className: 'want-empty', text: CARD_TEXT.empty.desire }));
     this.desireBox.replaceChildren(...rows);
   }

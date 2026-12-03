@@ -1333,11 +1333,25 @@ button.relation-row:hover {
 .satisfaction-bar.is-fulfilled .satisfaction-fill { background: #3f8f4d; }
 .satisfaction-bar.is-radiant .satisfaction-fill { background: #d9a520; }
 
-.want-list,
-.desire-list {
+.want-list {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.desire-section {
+  margin-top: 8px;
+}
+
+.desire-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.desire-strip.is-single,
+.desire-strip.is-empty {
+  grid-template-columns: 1fr;
 }
 
 .want-chip,
@@ -1360,18 +1374,51 @@ button.relation-row:hover {
 
 .want-row-top {
   display: grid;
-  grid-template-columns: 16px 1fr auto;
-  align-items: center;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
   gap: 6px;
+}
+
+.want-row-top .moodlet-icon {
+  margin-top: 1px;
 }
 
 .want-name {
   font-size: 13px;
+  line-height: 1.25;
   font-weight: 600;
   min-width: 0;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.desire-strip .want-chip,
+.desire-strip .fear-chip {
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  justify-content: center;
+}
+
+.desire-strip .want-row-top {
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+
+.desire-strip .want-row-top .moodlet-icon {
+  margin-top: 0;
+}
+
+.desire-strip .want-name {
+  display: block;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
 }
 
 .want-delta {
