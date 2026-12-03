@@ -46,7 +46,7 @@ export function civicSummary(state, discontent = null) {
   const welfareCard = {
     key: 'welfare',
     name: CIVIC_TEXT.cards.welfare.name,
-    icon: hapLevel.key === 'bad' ? 'frown' : 'smile',
+    icon: CIVIC_UI.welfareIcon,
     value: happiness,
     valueText: `%${happiness}`,
     statusText: hapLevel.name,

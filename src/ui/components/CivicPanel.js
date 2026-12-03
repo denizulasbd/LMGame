@@ -11,7 +11,7 @@ import { IMMIGRATION } from '../../data/town.js';
 import { PARCEL_TEXT } from '../../data/parcels.js';
 import { TRUST, REVOLT, RELIEF, PETITION_KINDS } from '../../data/citizens.js';
 import { DECREES } from '../../data/crown.js';
-import { CIVIC_UI, CIVIC_TEXT, PULSE_LEVELS, PULSE_ARROWS, PULSE_ARROW_TEXT } from '../../data/civic.js';
+import { CIVIC_UI, CIVIC_TEXT, DIRECTION_ICONS, PULSE_LEVELS, PULSE_ARROWS, PULSE_ARROW_TEXT } from '../../data/civic.js';
 import { civicSummary, welfareReasons, hallOf } from '../../systems/Civic.js';
 import { townHappiness, happinessLevel, immigrationStatus, immigrationBreakdown } from '../../systems/TownStatus.js';
 import { trustValue, trustLevel } from '../../systems/Citizens.js';
@@ -90,7 +90,8 @@ export class CivicPanel {
     for (const key of CIVIC_UI.sections) {
       const icon = el('img', { className: 'civic-card-icon', alt: '' });
       const name = el('span', { className: 'civic-card-name' });
-      const arrow = el('span', { className: 'civic-card-arrow' });
+      const arrowImg = el('img', { alt: '' });
+      const arrow = el('span', { className: 'civic-card-arrow' }, [arrowImg]);
       const value = el('span', { className: 'civic-card-value' });
       const status = el('span', { className: 'civic-card-status' });
       const button = noFocus(
@@ -103,7 +104,7 @@ export class CivicPanel {
       );
       button.addEventListener('click', () => this.select(key));
       this.list.append(button);
-      this.cards.set(key, { button, icon, name, arrow, value, status });
+      this.cards.set(key, { button, icon, name, arrow, arrowImg, value, status });
     }
   }
 
@@ -156,8 +157,16 @@ export class CivicPanel {
       if (card.name.textContent !== item.name) card.name.textContent = item.name;
       if (card.value.textContent !== item.valueText) card.value.textContent = item.valueText;
       if (card.status.textContent !== item.statusText) card.status.textContent = item.statusText;
-      card.arrow.textContent = item.arrow;
-      card.arrow.className = `civic-card-arrow is-${item.arrowDir}`;
+      const showArrow = (item.key === 'pulse' || item.key === 'renown') && !item.off;
+      card.arrow.hidden = !showArrow;
+      if (showArrow) {
+        const dirWord = PULSE_ARROW_TEXT[item.arrowDir];
+        card.arrowImg.src = getAnyIconURL(DIRECTION_ICONS[item.arrowDir]);
+        card.arrow.dataset.dir = item.arrowDir;
+        card.arrow.title = dirWord;
+        card.arrow.setAttribute('aria-label', dirWord);
+        card.arrow.className = `civic-card-arrow is-${item.arrowDir}`;
+      }
       card.button.className = `civic-card is-${item.status}${item.off ? ' is-off' : ''}${item.key === this.selected ? ' is-selected' : ''}`;
     }
 
@@ -239,7 +248,14 @@ export class CivicPanel {
       ];
       const actionRows = [
         el('div', { className: 'civic-sub-title', text: CIVIC_TEXT.welfare.immigrationSub }),
-        ...imm.checks.map((c) => row(`${c.ok ? '✓' : '✗'} ${c.text}`, c.ok ? 'is-good' : 'is-bad')),
+        ...imm.checks.map((c) => el('div', { className: `civic-row civic-check-row ${c.ok ? 'is-good' : 'is-bad'}` }, [
+          el('img', {
+            className: 'civic-check-icon',
+            src: getAnyIconURL(c.ok ? CIVIC_UI.checkIcons.ok : CIVIC_UI.checkIcons.no),
+            alt: c.ok ? CIVIC_UI.checkIcons.okAlt : CIVIC_UI.checkIcons.noAlt,
+          }),
+          c.text,
+        ])),
         row(PARCEL_TEXT.limitLine(limit), 'civic-row-note'),
         row(CIVIC_TEXT.welfare.advice, 'civic-row-note'),
       ];

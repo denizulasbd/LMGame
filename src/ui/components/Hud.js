@@ -63,7 +63,7 @@ import { engineOn } from '../../systems/Engines.js';
 import { goldTooltip } from '../../systems/Money.js';
 import { reasonsText } from '../../systems/Loyalty.js';
 import { DISCONTENT } from '../../data/loyalty.js';
-import { CIVIC_UI, CIVIC_TEXT, PULSE_LEVELS, PULSE_ARROWS, PULSE_ARROW_TEXT } from '../../data/civic.js';
+import { CIVIC_UI, CIVIC_TEXT, PULSE_LEVELS, DIRECTION_ICONS, PULSE_ARROW_TEXT } from '../../data/civic.js';
 import { civicSummary, hallOf } from '../../systems/Civic.js';
 
 /** (30.3) "≈ 2,4 gün" */
@@ -142,7 +142,7 @@ export class Hud {
     if (key !== this.lastWelfare) {
       this.lastWelfare = key;
       this.welfareValue.textContent = welfareCard.valueText;
-      this.welfareIcon.src = getIconDataURL(welfareCard.icon);
+      this.welfareIcon.src = getAnyIconURL(welfareCard.icon);
       this.welfareRow.classList.remove('is-good', 'is-ok', 'is-bad');
       this.welfareRow.classList.add(`is-${welfareCard.status}`);
       this.welfareRow.title = CIVIC_TEXT.chips.welfareTip(happiness, welfareCard.statusText, IMMIGRATION.minHappiness);
@@ -549,7 +549,8 @@ export class Hud {
     this.pulseFace = el('img', { className: 'hud-icon pulse-face', alt: '' });
     this.pulseLabel = el('span', { className: 'hud-chip-label', text: CIVIC_TEXT.chips.pulseLabel });
     this.pulseName = el('span', { className: 'pulse-name' });
-    this.pulseArrow = el('span', { className: 'pulse-arrow' });
+    this.pulseArrowImg = el('img', { alt: '' });
+    this.pulseArrow = el('span', { className: 'pulse-arrow' }, [this.pulseArrowImg]);
     this.pulseWrap = adoptTip(el('button', { className: 'hud-chip hud-pulse', type: 'button', tabIndex: -1 }, [
       this.pulseFace,
       this.pulseLabel,
@@ -663,11 +664,15 @@ export class Hud {
     this.lastPulse = key;
     this.pulseFace.src = getAnyIconURL(pulseCard.icon);
     this.pulseName.textContent = pulseCard.valueText;
-    this.pulseArrow.textContent = pulseCard.arrow;
+    const arrowWord = PULSE_ARROW_TEXT[pulseCard.arrowDir];
+    this.pulseArrowImg.src = getAnyIconURL(DIRECTION_ICONS[pulseCard.arrowDir]);
+    this.pulseArrow.dataset.dir = pulseCard.arrowDir;
+    this.pulseArrow.title = arrowWord;
+    this.pulseArrow.setAttribute('aria-label', arrowWord);
     this.pulseArrow.className = `pulse-arrow is-${pulseCard.arrowDir}`;
     this.pulseWrap.dataset.face = pulseCard.face;
     this.pulseWrap.dataset.dir = pulseCard.arrowDir;
-    this.pulseWrap.title = CIVIC_TEXT.chips.pulseTip(pulseCard.valueText, pulseCard.arrow, avg, PULSE_ARROW_TEXT[pulseCard.arrowDir], counts, reasonLine);
+    this.pulseWrap.title = CIVIC_TEXT.chips.pulseTip(pulseCard.valueText, pulseCard.arrow, avg, arrowWord, counts, reasonLine);
   }
 
   /** (30.3) Anında geri bildirim satırı (4 gerçek saniye) ve Nabız'ın kısa renk parlaması. */

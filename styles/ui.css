@@ -5317,10 +5317,8 @@ kbd {
 #ui-layer.is-cinematic .hover-tip { display: none; }
 .hud.topbar .hud-pulse .pulse-face { width: 16px; height: 16px; image-rendering: pixelated; }
 .hud-pulse .pulse-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
-.hud-pulse .pulse-arrow { font-size: 13px; font-weight: 700; min-width: 0.8em; text-align: center; }
-.hud-pulse .pulse-arrow.is-up { color: var(--ui-ok); }
-.hud-pulse .pulse-arrow.is-down { color: var(--ui-bad); }
-.hud-pulse .pulse-arrow.is-flat { color: var(--ui-ink-soft); }
+.hud-pulse .pulse-arrow { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.hud-pulse .pulse-arrow img { width: 12px; height: 12px; image-rendering: pixelated; display: block; }
 .hud-pulse[data-face='angry'] .pulse-name { color: var(--ui-bad); }
 .hud-pulse[data-face='grumbling'] .pulse-name { color: var(--ui-warn); }
 .hud-pulse[data-face='pleased'] .pulse-name, .hud-pulse[data-face='grateful'] .pulse-name { color: var(--ui-ok); }
@@ -5509,10 +5507,8 @@ kbd {
 .hud.topbar .hud-renown .renown-crown { width: 16px; height: 16px; image-rendering: pixelated; }
 .hud-renown .renown-value { font-size: 13px; font-weight: 700; font-family: var(--ui-num-font); font-variant-numeric: tabular-nums; }
 .hud-renown .renown-name { display: none; }
-.hud-renown .renown-arrow { font-size: 13px; font-weight: 700; min-width: 0.8em; text-align: center; }
-.hud-renown .renown-arrow.is-up { color: var(--ui-ok); }
-.hud-renown .renown-arrow.is-down { color: var(--ui-bad); }
-.hud-renown .renown-arrow.is-flat { color: var(--ui-ink-soft); }
+.hud-renown .renown-arrow { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.hud-renown .renown-arrow img { width: 12px; height: 12px; image-rendering: pixelated; display: block; }
 .hud-renown.is-good .renown-value { color: var(--ui-ok); }
 .hud-renown.is-ok .renown-value { color: var(--ui-warn); }
 .hud-renown.is-bad .renown-value { color: var(--ui-bad); }
@@ -5674,10 +5670,11 @@ kbd {
 .civic-card.is-warn .civic-card-value { color: var(--ui-warn); }
 .civic-card.is-bad .civic-card-value, .civic-card.is-danger .civic-card-value { color: var(--ui-bad); }
 .civic-card-status { font-size: 13px; color: var(--ui-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.civic-card-arrow { font-size: 13px; font-weight: 700; }
-.civic-card-arrow.is-up { color: var(--ui-ok); }
-.civic-card-arrow.is-down { color: var(--ui-bad); }
-.civic-card-arrow.is-flat { color: var(--ui-ink-soft); }
+.civic-card-arrow { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.civic-card-arrow[hidden] { display: none; }
+.civic-card-arrow img { width: 12px; height: 12px; image-rendering: pixelated; display: block; }
+.civic-check-row { display: flex; align-items: center; gap: 5px; }
+.civic-check-icon { width: 13px; height: 13px; image-rendering: pixelated; flex: none; display: block; }
 .civic-detail-head { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 4px; align-items: center; margin-bottom: 6px; }
 .civic-detail-icon { width: 32px; height: 32px; image-rendering: pixelated; }
 .civic-detail-name { font-size: 17px; font-weight: 600; color: var(--ui-highlight); }

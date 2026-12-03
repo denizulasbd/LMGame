@@ -14,6 +14,8 @@ export const CIVIC_UI = {
   residentFilters: ['all', 'attention', 'watched'],
   defaultResidentFilter: 'all',
   windowIcon: 'people',
+  welfareIcon: 'heart',
+  checkIcons: { ok: 'tickOk', no: 'crossNo', okAlt: 'tamam', noAlt: 'eksik' },
 };
 
 export const PULSE_LEVELS = {
@@ -24,6 +26,7 @@ export const PULSE_LEVELS = {
   loyal: 'Sadık',
 };
 
+export const DIRECTION_ICONS = { up: 'arrowUp', flat: 'arrowFlat', down: 'arrowDown' };
 export const PULSE_ARROWS = { up: '↑', flat: '→', down: '↓' };
 export const PULSE_ARROW_TEXT = { up: 'yükseliyor', flat: 'durgun', down: 'düşüyor' };
 export const RENOWN_ARROWS = { up: '▲', flat: '▬', down: '▼' };

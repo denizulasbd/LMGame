@@ -105,7 +105,7 @@ const out1 = await page.evaluate(async () => {
   }
   game.events.emit('ui:openCivic', { section: 'welfare' });
   const immChecks = TS.immigrationStatus(st).checks;
-  const immRows = qa('.civic-detail .civic-row').filter((r) => /^[✓✗]\s/.test(r.textContent));
+  const immRows = qa('.civic-detail .civic-check-row').filter((r) => Boolean(r.querySelector('img.civic-check-icon')));
   const welfareOk = immRows.length === immChecks.length && immChecks.every((c, i) => immRows[i].textContent.includes(c.text));
 
   game.events.emit('ui:openCivic', { section: 'pulse' });

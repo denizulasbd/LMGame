@@ -13,7 +13,7 @@ import { clubRenownLine } from './clubCards.js'; // (32.5)
 import { UNIVERSITY } from '../../data/university.js'; // (32.4)
 import { BUILDINGS } from '../../data/buildings.js';
 import { ROYAL_LETTER, ROYAL_EFFECTS, RENOWN_GRANT, RENOWN_DRIFT, RENOWN_LEVELS } from '../../data/renown.js';
-import { CIVIC_TEXT } from '../../data/civic.js';
+import { CIVIC_TEXT, DIRECTION_ICONS, PULSE_ARROW_TEXT } from '../../data/civic.js';
 import { engineOn } from '../../systems/Engines.js';
 import { renownTarget, renownStep, renownLevelOf, renownReasonsText, royalWeakened, grantTownReady, rankOf } from '../../systems/Renown.js';
 
@@ -57,7 +57,8 @@ export class RenownBadge {
     this.label = el('span', { className: 'hud-chip-label', text: CIVIC_TEXT.chips.renownLabel });
     this.value = el('span', { className: 'renown-value' });
     this.name = el('span', { className: 'renown-name' });
-    this.arrow = el('span', { className: 'renown-arrow' });
+    this.arrowImg = el('img', { alt: '' });
+    this.arrow = el('span', { className: 'renown-arrow' }, [this.arrowImg]);
     this.element = adoptTip(el('button', { className: 'hud-chip hud-renown', type: 'button', tabIndex: -1 }, [this.icon, this.label, this.value, this.name, this.arrow]));
     this.element.addEventListener('mousedown', (e) => e.preventDefault());
     this.element.addEventListener('click', () => (onOpen ? onOpen() : game.events.emit('ui:openCivic', { section: 'renown' })));
@@ -74,7 +75,11 @@ export class RenownBadge {
     const s = renownSummary(state);
     this.value.textContent = `%${Math.round(s.value)}`;
     this.name.textContent = s.level.name;
-    this.arrow.textContent = ARROWS[s.dir];
+    const dirWord = PULSE_ARROW_TEXT[s.dir];
+    this.arrowImg.src = getAnyIconURL(DIRECTION_ICONS[s.dir]);
+    this.arrow.dataset.dir = s.dir;
+    this.arrow.title = dirWord;
+    this.arrow.setAttribute('aria-label', dirWord);
     this.arrow.className = `renown-arrow is-${s.dir}`;
     this.element.dataset.level = s.level.key;
     const status = s.level.key === 'favored' || s.level.key === 'good' ? 'good' : s.level.key === 'ok' ? 'ok' : 'bad';
