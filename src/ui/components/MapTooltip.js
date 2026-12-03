@@ -62,7 +62,13 @@ export class MapTooltip {
       tone = 'is-warn';
     } else if (info.character) {
       name = info.character.name;
-      status = info.character.visitor ? 'Gezgin tüccar · tıkla ve takas et' : info.character.guest ? `Gezgin konuk · ${info.character.label ?? 'kasabada misafir'} · tıkla ve tanış` : 'Kasaba sakini · tıkla ve incele';
+      status = info.character.visitor
+        ? 'Gezgin tüccar · tıkla ve takas et'
+        : info.character.guest
+          ? `Gezgin konuk · ${info.character.label ?? 'kasabada misafir'} · tıkla ve tanış`
+          : info.character.crew
+            ? info.character.label ?? 'Kervan Ustası'
+            : 'Kasaba sakini · tıkla ve incele';
     } else if (info.building) {
       name = info.building.name;
       const job = info.job && info.job !== 'build' ? ` · Emir: ${JOBS[info.job].name}` : '';
