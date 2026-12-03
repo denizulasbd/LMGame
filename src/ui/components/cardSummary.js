@@ -43,7 +43,7 @@ export function renderLifeStageRow(container, character, lifeNoteOf) {
   const { key, stage, note, title, ageTip } = stageSummary(character);
   const soon = lifeNoteOf(character);
   const stageBadge = adoptTip(el('span', { className: `life-stage-badge is-${key}`, title }, [el('img', { src: getAnyIconURL(stage.icon), alt: '' }), stage.name]));
-  const ageEl = adoptTip(el('span', { className: 'life-stage-age', text: `· ${character.age} yaşında`, title: ageTip }));
+  const ageEl = adoptTip(el('span', { className: 'life-stage-age', text: `${character.age} yaşında`, title: ageTip }));
   const children = [stageBadge, ageEl];
   if (note) children.push(adoptTip(el('span', { className: 'life-stage-note', text: key === 'elder' ? (character.retired ? 'Emekli' : 'Gönüllü') : note, title: note })));
   if (soon) children.push(el('span', { className: `life-stage-soon is-${soon.key}`, text: soon.text }));

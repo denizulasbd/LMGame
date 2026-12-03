@@ -405,6 +405,7 @@ export class CharacterPanel {
     this.lastApprentice = null;
     this.lastPetition = null;
     this.lastLoyalty = null;
+    this.lastBadge = null;
     this.lastBadgeMood = null;
     this.lastSummary = null;
     this.lastDesire = null;

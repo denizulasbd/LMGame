@@ -2,6 +2,13 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 38.0 — Sakin kartı arayüzü (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
+- Özet sekmesi kompakt hale getirildi: tek okunurluk/kontrast kuralı (Kalfa gümüş ve açık rozetler koyu yazılı), sarılan çip satırı, birleşik durum kartı, 2×2 simgeli ihtiyaçlar ve eşit alt düğmeler (`cardUi.js`, `CardInfo.js`, `cardSummary.js`).
+- "İç Dünya" sekmesi "Ruh Hali" adını aldı; yaşam doyumu etkisi yüzde çarpanlı hükme döküldü, ruh halleri 4 çip + `+N daha` ile toplandı, Arzular/Korkular `+N`/`−N doyum` ve yardım satırıyla birleşti, Kişilik katlanır (`cardPersonality.js`, `cardInner.js`) oldu.
+- Özet dışı sekmelere kompakt mini başlık (`CardMiniHead`) eklendi; Bağlar ve Hayat başlıkları netleştirildi, kesikli çerçeveler kaldırılıp boş ekipman ve çanta tek satıra indirildi.
+- Kayıt biçimi değişmedi (`SAVE_VERSION` 42; yalnızca sekme ve Kişilik katlama tercihi `localStorage`'a yazılır).
+- Doğrulama (`--quick` iki dilimde, `550 + 201 sn`): `cycles` 0 izinsiz, `45/45` aşama testi (`1188/1188` kontrol; `38.0-card.mjs` `11/11`, `29.10-integration.mjs` Omuz Omuza uyarlandı), `compat --sample` `654/654`, duman otopilot `42×15` `1/1` yeşil; `docs/playtest/img38.0/`.
+
 ## Aşama 37.1 — Halk arayüzü cilası (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
 - Yön okları (`arrowUp`/`arrowDown`/`arrowFlat`) ve göç koşulları (`tickOk`/`crossNo`) 9×9 piksel simgelere taşındı; Refah çipi ve kartı `heart` simgesine geçti (`30.3-weight.mjs` uyarlandı).
 - Halk ve Krallık penceresi içeriğe göre boyutlandı; dört kart üstte tek satırda (700 px altında 2×2), kartlara özgü başlıklı ve tekrar etmeyen metinlerle yeniden düzenlendi.

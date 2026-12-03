@@ -230,7 +230,18 @@
   text-overflow: ellipsis;
 }
 
-/* (38.0) Okunurluk tek kuralı: açık zeminli etiket/rozet/çiplerde yazı ve çerçeve koyu, beyaz iç çizgi/hale yok */
+/* (38.0) Okunurluk tek kuralı: koyu zeminli etiket/rozet/çiplerde yazı açık, çerçeve koyu */
+.life-stage-badge.is-adult,
+.trait-chip,
+.mood-badge,
+.mood-badge.is-positive,
+.mood-badge.is-trauma {
+  color: var(--ui-ink);
+  border-color: var(--ui-line);
+  box-shadow: none;
+}
+
+/* Açık zeminli etiket/rozet/çiplerde yazı ve çerçeve koyu, beyaz iç çizgi/hale yok */
 .life-stage-badge.is-child,
 .life-stage-badge.is-youth,
 .life-stage-badge.is-elder,
@@ -240,17 +251,6 @@
 .quirk-chip,
 .mood-badge.is-negative {
   color: var(--ui-ink-dark);
-  border-color: var(--ui-line);
-  box-shadow: none;
-}
-
-/* Koyu zeminli etiket/rozet/çiplerde yazı açık, çerçeve koyu */
-.life-stage-badge.is-adult,
-.trait-chip,
-.mood-badge,
-.mood-badge.is-positive,
-.mood-badge.is-trauma {
-  color: var(--ui-ink);
   border-color: var(--ui-line);
   box-shadow: none;
 }
@@ -1385,11 +1385,9 @@ button.relation-row:hover {
 
 .want-help {
   font-size: 12px;
+  line-height: 1.25;
   color: var(--ui-ink-soft);
   padding-left: 22px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .want-empty {
@@ -5000,13 +4998,13 @@ kbd {
 }
 
 .card-tab {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 3px 2px;
+  padding: 3px 5px;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
