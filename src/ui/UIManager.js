@@ -40,6 +40,7 @@ import { StoryFeed } from './components/StoryFeed.js';
 import { HoverTip } from './components/HoverTip.js';
 import { CaseModal } from './components/CaseModal.js'; // (32.2)
 import { RoyalLetter } from './components/renownCards.js'; // (32.3)
+import { HireCard } from './components/HireCard.js'; // (39.0)
 
 const BOTTOM_GAP = 10; // dock ile pencere kenarı / sağ sütun arasındaki boşluk (piksel)
 
@@ -87,6 +88,7 @@ export class UIManager {
       new MapTooltip(game),
       new ParcelCard(game), // (34.2) kilitli toprağa tıklayınca parsel kartı
       new StoryFeed(game), // (30.2)
+      new HireCard(game), // (39.0)
       new GuideCard(game), // (30.1)
       new ScrollArrows(game), // (Erişilebilirlik) kayan panellerin yanında ▲ / ▼ düğmeleri; Ayarlar'dan açılır
     ];

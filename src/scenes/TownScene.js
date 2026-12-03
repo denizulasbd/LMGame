@@ -132,6 +132,8 @@ import { RenownSystem } from '../systems/RenownSystem.js';
 import { RENOWN_SEED_OFFSET } from '../data/renown.js';
 import { UniversitySystem } from '../systems/UniversitySystem.js'; // (32.4)
 import { ClubSystem } from '../systems/ClubSystem.js'; // (32.5)
+import { HireSystem } from '../systems/HireSystem.js'; // (39.0)
+import { HIRE_SEED_OFFSET } from '../data/hire.js'; // (39.0)
 
 const SIGN_NAME_MAX_LENGTH = 24; // (18. aşama) mahalle tabelasının adı
 const FOLLOW_SMOOTHING = 5;      // büyük = kamera karaktere daha çabuk yetişir
@@ -350,6 +352,14 @@ export class TownScene extends Scene {
     // (32.3) Kasaba Şöhreti: yalnızca olay dinler (gün dönümünde itibar hedefe kayar: öteki gün dinleyicilerinden SONRA kurulur);
     // izole üreteç seed + 44 yalnızca Kraliyet Lütfu zarı
     this.renown = new RenownSystem(this.game, new Random(life + RENOWN_SEED_OFFSET), { attract: this.attract });
+    // (39.0) Kervan Ustaları ve Fazla Mesai (izole üreteç life + 46)
+    this.hire = new HireSystem(this.game, this.world, new Random(life + HIRE_SEED_OFFSET), {
+      jobs: this.jobs,
+      economy: this.economy,
+      loyalty: this.loyalty,
+      behavior: this.behavior,
+      attract: this.attract,
+    });
     this.systems = [
       this.weather,
       this.structures,
@@ -395,6 +405,7 @@ export class TownScene extends Scene {
       this.fairSystem,
       this.feastSystem,
       this.guestSystem,
+      this.hire, // (39.0)
       this.townDecor,
     ];
 
@@ -405,6 +416,7 @@ export class TownScene extends Scene {
     this.disposables = [
       this.guideSystem,
       this.storyDirector,
+      this.hire,
       this.timeSystem,
       this.construction,
       this.nature,

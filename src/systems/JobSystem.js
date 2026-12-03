@@ -151,6 +151,7 @@ export class JobSystem {
   addJob(fields) {
     const job = { id: this.state.nextJobId++, progress: 0, assignees: [], ...fields };
     this.jobs.push(job);
+    this.events.emit('job:added', { job });
     return job;
   }
 
@@ -290,6 +291,11 @@ export class JobSystem {
     });
   }
 
+  /** (39.0) Sakin, geçerli bir iş emrinde fazla mesaiye çağrılmış mı? */
+  isOvertime(c) {
+    return this.jobs.some((j) => Array.isArray(j.overtimeIds) && j.overtimeIds.includes(c.id) && this.isValid(j));
+  }
+
   /**
    * Karakter için en uygun işi bulur: önce şantiyeler, sonra toplama emirleri,
    * sonra üretim binalarındaki boş koltuklar. Yakın olan tercih edilir. Çocuklar çalışmaz; oyuncunun
@@ -299,8 +305,10 @@ export class JobSystem {
   findWorkFor(c, origin) {
     // (25.1) Emekli Kıdemli Bilge ağır işlere gitmez (çekirdek sakin kuralıyla gönüllü bilgeler çalışır)
     if (c.isChild || c.retired) return null;
-    // (13. aşama) Oyuncunun sabitlediği sakin yalnızca kendi iş yerinde çalışır (orası boştaysa dinlenir)
-    if (c.workplaceId !== null && c.workplaceId !== undefined) return this.pinnedWork(c, origin);
+    // (13. aşama) Oyuncunun sabitlediği sakin yalnızca kendi iş yerinde çalışır (39.0: fazla mesaide çağrıldığı işlere gider)
+    const pinned = c.workplaceId !== null && c.workplaceId !== undefined;
+    const overtime = pinned && this.isOvertime(c);
+    if (pinned && !overtime) return this.pinnedWork(c, origin);
     const candidates = [];
     const freeSpot = (spots) => {
       const free = spots.filter((s) => !this.world.isReserved(s.x, s.y, c.id));
@@ -320,6 +328,7 @@ export class JobSystem {
     const bonds = engineOn('bonds');
     const grateful = hasAnyTag(c, 'grateful');
     for (const job of this.jobs) {
+      if (overtime && !job.overtimeIds?.includes(c.id)) continue;
       const full = job.assignees.length >= JOBS[job.type].maxWorkers && !job.assignees.includes(c.id);
       if (full || !this.isValid(job)) continue;
       // (34.3) Ağaç / kaya temizlenen şantiyede inşaat, alan açılana kadar başlamaz
@@ -330,30 +339,32 @@ export class JobSystem {
       const helping = grateful && job.assignees.some((id) => hasTag(c, id, 'grateful')) ? EMOTION_RULES.helpTiles : 0;
       if (spot) candidates.push({ priority: job.urgent ? -1 : JOBS[job.type].priority, d: dist(spot, origin) - preference(job.type) - helping - (bonds ? crewBond(this.state, c, job.assignees) * BOND_RULES.tilesPerPoint : 0), job, spot });
     }
-    for (const building of this.world.getCompleted()) {
-      const def = BUILDINGS[building.type];
-      const workers = building.workerSlots;
-      if (!workers || (building.workerIds.size >= workers && !building.workerIds.has(c.id))) continue;
-      if (building.frozen || building.idle) continue; // kışın donmuş tarlada, malzemesiz atölyede iş yok
-      if (building.excludedWorkers.has(c.id)) continue; // oyuncu bu işten çıkardı
-      // (32.4) Müderris yetişkindir (öğrenci ve Genç olmaz); çırağı olan usta tezgâhından ayrılmaz (çırağın ilerlemesi ustaya bağlı)
-      if (def.university && (c.lifeStage === 'youth' || c.higherStudy || apprenticesOf(this.state, c).length > 0)) continue;
-      if (!building.workerIds.has(c.id) && this.reservedForPinned(building) >= workers - building.workerIds.size) continue; // yuvalar sabit çalışanlara ayrılmış
-      if (!building.workerIds.has(c.id) && this.expertWaiting(c, building)) continue;
-      const spot = freeSpot(this.world.getSpots(building));
-      // (23. aşama) Gözcü Kulesi'nde nöbet, üretim yuvaları dolunca boşta kalan yetişkinlerin işidir (üretimden daha az öncelikli)
-      // (24.2) Dokuma Tezgâhı ve Şerbethane lüks / ticaret fazlası işlerdir: fırıncı, çiftçi ve inşaat yuvalarından sonra gelir
-      // (32.4) Darülfünun'un Müderris yuvası yalnızca ders saatinde açıktır (yapı başka saatte boşta): üretimden önce gelir; eğitimli öne çıkar
-      const priority = def.guard ? PRODUCTION_PRIORITY + 1 : def.luxury ? PRODUCTION_PRIORITY + LUXURY_WORK.priority : def.university ? PRODUCTION_PRIORITY - 0.5 : PRODUCTION_PRIORITY;
-      const scholar = def.university ? educationLevel(c) * UNIVERSITY.professorEducatedTiles : 0;
-      if (spot) candidates.push({ priority, d: dist(spot, origin) - preference(def.workActivity) - scholar - (bonds ? crewBond(this.state, c, building.workerIds) * BOND_RULES.tilesPerPoint : 0), building, spot });
+    if (!overtime) {
+      for (const building of this.world.getCompleted()) {
+        const def = BUILDINGS[building.type];
+        const workers = building.workerSlots;
+        if (!workers || (building.workerIds.size >= workers && !building.workerIds.has(c.id))) continue;
+        if (building.frozen || building.idle) continue; // kışın donmuş tarlada, malzemesiz atölyede iş yok
+        if (building.excludedWorkers.has(c.id)) continue; // oyuncu bu işten çıkardı
+        // (32.4) Müderris yetişkindir (öğrenci ve Genç olmaz); çırağı olan usta tezgâhından ayrılmaz (çırağın ilerlemesi ustaya bağlı)
+        if (def.university && (c.lifeStage === 'youth' || c.higherStudy || apprenticesOf(this.state, c).length > 0)) continue;
+        if (!building.workerIds.has(c.id) && this.reservedForPinned(building) >= workers - building.workerIds.size) continue; // yuvalar sabit çalışanlara ayrılmış
+        if (!building.workerIds.has(c.id) && this.expertWaiting(c, building)) continue;
+        const spot = freeSpot(this.world.getSpots(building));
+        // (23. aşama) Gözcü Kulesi'nde nöbet, üretim yuvaları dolunca boşta kalan yetişkinlerin işidir (üretimden daha az öncelikli)
+        // (24.2) Dokuma Tezgâhı ve Şerbethane lüks / ticaret fazlası işlerdir: fırıncı, çiftçi ve inşaat yuvalarından sonra gelir
+        // (32.4) Darülfünun'un Müderris yuvası yalnızca ders saatinde açıktır (yapı başka saatte boşta): üretimden önce gelir; eğitimli öne çıkar
+        const priority = def.guard ? PRODUCTION_PRIORITY + 1 : def.luxury ? PRODUCTION_PRIORITY + LUXURY_WORK.priority : def.university ? PRODUCTION_PRIORITY - 0.5 : PRODUCTION_PRIORITY;
+        const scholar = def.university ? educationLevel(c) * UNIVERSITY.professorEducatedTiles : 0;
+        if (spot) candidates.push({ priority, d: dist(spot, origin) - preference(def.workActivity) - scholar - (bonds ? crewBond(this.state, c, building.workerIds) * BOND_RULES.tilesPerPoint : 0), building, spot });
+      }
     }
 
     candidates.sort((a, b) => a.priority - b.priority || a.d - b.d);
     for (const candidate of candidates.slice(0, PATH_CHECKS)) {
       if (this.world.findPath(origin, candidate.spot)) return candidate;
     }
-    return null;
+    return overtime ? this.pinnedWork(c, origin) : null;
   }
 }
 

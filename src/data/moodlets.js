@@ -54,6 +54,8 @@ export const MOODLETS = {
   // (32.2) Sürgün edilen sakinin geride kalan ailesi: keyif çabuk kaçar, sohbetten az tat alır, kalabalıktan hafifçe kaçınır (Brain)
   shamed: { name: 'Mahcup', layer: 'action', tone: 'negative', icon: 'sulk', hours: 72, weight: 2, priority: 4, feel: 'Kederli', effects: { joyRateMul: 1.12, socialMul: 0.8 } },
   dread_realized: { name: 'Korktuğu Başına Geldi', layer: 'action', tone: 'negative', icon: 'sulk', hours: 12, weight: 3, priority: 5, feel: 'Sarsılmış', effects: { joyRateMul: 1.2, scareMul: 1.5 }, seek: true },
+  // (39.0) Fazla mesai yorgunluğu: işi bırakmasın diye shirk: false
+  overtime: { name: 'Fazla Mesai Yorgunluğu', layer: 'action', tone: 'negative', icon: 'sweat', hours: 24, weight: 2, priority: 5, feel: 'Yorgun', effects: { workMul: 0.92, joyRateMul: 1.2 }, shirk: false },
 
   // --- Katman B: ihtiyaç ve çevre ---
   exhausted: { name: 'Tükenmiş', layer: 'need', tone: 'negative', icon: 'zzz', hours: null, weight: 3, priority: 6, feel: 'Yorgun', effects: { moveMul: 0.82, workMul: 0.8 }, shirk: true },
@@ -213,6 +215,7 @@ export const MOOD_REASONS = {
   celebrated_anniversary: 'Eşi {who} ile yıl dönümünü kutladı',
   forgotten_birthday: 'Doğum günü unutuldu',
   forgotten_anniversary: 'Evlilik yıl dönümü unutuldu',
+  overtime: 'Sabit işinden alınıp fazla mesaiye çağrıldı', // (39.0)
   // (29.3) arzu / korku sonuçları: wish_<arzu> ve dread_<korku> (adı data/wants.js'ten; {who} hedef kişinin adı)
   ...Object.fromEntries(Object.entries(WANTS).map(([k, w]) => [`wish_${k}`, `Dileği oldu: ${w.name}`])),
   ...Object.fromEntries(Object.entries(FEARS).map(([k, f]) => [`dread_${k}`, `Korktuğu başına geldi: ${f.name}`])),
@@ -255,6 +258,7 @@ export const MOOD_LINES = {
   special_day: ['Bugün benim günüm!', 'Ne güzel bir sabah!'],
   celebrated: ['Beni unutmadınız!', 'İyi ki varsınız!'],
   forgotten: ['Kimse hatırlamadı...', 'Demek unuttular.'],
+  overtime: ['Bir de bu çıktı başımıza...', 'Sırtım tutuldu ama bitirelim bari.', 'Fazla mesai dediler, koştuk geldik.'], // (39.0)
 };
 // Kişiliğe özgü söz: moodlet -> özellik / huy -> söz
 export const TRAIT_LINES = {
