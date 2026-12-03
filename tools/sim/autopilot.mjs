@@ -2123,7 +2123,7 @@ const progress358 = await page.evaluate(() => {
 });
 console.log(
   `(35.8) seviye: Köy G${progress358.tiers.village ?? '-'} · Kasaba G${progress358.tiers.town ?? '-'} (son tutan: ${(progress358.lastBlock3 ?? []).join(',') || '-'}) · Şehir G${progress358.tiers.city ?? '-'} (son tutan: ${(progress358.lastBlock4 ?? []).join(',') || '-'}) · ` +
-    `ort. sofra ${progress358.avgDiet} · yöresel ihracat ${progress358.regionalExport} altın · kıtlık günü ${progress358.famineDays} · terk eden ${progress358.emigrants} · ort. refah %${progress358.avgWelfare} · zincir ${JSON.stringify(progress358.chainBuilt)}`
+    `ort. sofra ${progress358.avgDiet} · yöresel ihracat ${progress358.regionalExport} altın · kıtlık günü ${progress358.famineDays} · terk eden ${progress358.emigrants} (açlıktan ${mon.food.starvationLeft ?? 0}) · ort. refah %${progress358.avgWelfare} · zincir ${JSON.stringify(progress358.chainBuilt)}`
 );
 if (options.json) {
   // (32.6b) A/B özeti: hazine son gün ve son 5 günün ortalaması, 32 yapılarının kuruluş günleri, doyum, suç, itibar, Krallık Vergisi

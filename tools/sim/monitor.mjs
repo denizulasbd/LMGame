@@ -137,6 +137,10 @@ export async function installMonitor(page) {
       on('social:partyStarted', 'parties');
       m.events.homesFreed = 0;
       on('social:homeFreed', 'homesFreed');
+      m.starvationLeft = 0;
+      game.events.on('exodus:leaving', ({ ids, reason } = {}) => {
+        if (reason === 'starvation') m.starvationLeft += ids?.length ?? 0;
+      });
       game.events.on('adventure:resolved', ({ success }) => {
         m.events.adventures++;
         if (!success) m.events.mishaps++;
@@ -734,6 +738,7 @@ export async function installMonitor(page) {
             avgPerCap: m.foodPerCapN ? Math.round((m.foodPerCapSum / m.foodPerCapN) * 10) / 10 : null,
             criticalHours: m.foodCriticalSamples ?? 0,
             hungryHours: m.hungryHours ?? 0,
+            starvationLeft: m.starvationLeft ?? 0,
             byDay: m.foodByDay ?? {},
             end: Math.round(window.__foodSupplyOf(s)),
           },

@@ -34,7 +34,7 @@ import { SKILLS } from '../data/skills.js';
 import { formatTownTitle } from './TownStatus.js';
 import { cargoValue } from './HarborSystem.js';
 import { PETITION_KINDS } from '../data/citizens.js';
-import { TAX_RATES, DECREE_ITEMS } from '../data/crown.js';
+import { TAX_RATES, DECREE_ITEMS, STARVING_TEXT } from '../data/crown.js';
 import { genitive, ablative } from '../utils/turkish.js';
 import { QUIRKS } from '../data/social.js';
 import { ITEMS } from '../data/citizens.js';
@@ -320,7 +320,15 @@ export class JournalSystem {
       on('crown:decreeFailed', ({ def, outcome, gold, food }) => this.log(`Ferman ${outcome === 'rejected' ? 'reddedildi' : 'yerine getirilmedi'}: ${def.name} · Krallık cezası ${gold} altın${food ? `, ${food} yiyecek` : ''}`, 'decree')),
       on('exodus:started', () => this.log('ALARM · Umut tükendi: sakinler köyü terk etmeyi konuşuyor, göçmenler artık gelmiyor', 'bundle')),
       on('exodus:ended', () => this.log('Kasabaya umut döndü: terk edişler durdu', 'heart')),
-      on('exodus:leaving', ({ names }) => this.log(`${names.join(' ve ')} bohçasını topladı, köyü terk etmek için yola çıktı`, 'bundle')),
+      on('starvation:warning', ({ name }) => this.log(STARVING_TEXT.warn(name), 'bundle')),
+      on('exodus:leaving', ({ names, lead, reason }) =>
+        this.log(
+          reason === 'starvation'
+            ? STARVING_TEXT.leave(lead?.name ?? names[0])
+            : `${names.join(' ve ')} bohçasını topladı, köyü terk etmek için yola çıktı`,
+          'bundle'
+        )
+      ),
       on('population:died', ({ character, text, cause }) => this.log(text, cause === 'age' ? 'book' : 'heart')),
       on('venerable:became', ({ character }) => this.log(`${character.name} Saygın Büyük oldu: ocağını ve yadigârını devretti, yatağını gençlere bıraktı`, 'star')),
       on('population:left', ({ character, coins, items, reason }) => reason === 'death' || reason === 'exile' ? null : this.log(`${character.name} kesesindeki ${coins} altın ve çantasındaki ${items} eşyayla köyden temelli ayrıldı. Geride boş bir ev ve hüzün kaldı`, 'bundle')),

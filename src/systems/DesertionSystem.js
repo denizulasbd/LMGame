@@ -10,13 +10,14 @@
 //   Şöhret     : terk ediş sürerken ve güven çok düşükken göçmen gelmez (TownStatus.immigrationStatus -> Crown.js).
 // Ayrılan sakinin bütün referansları (ev, iş yeri, eş / ebeveyn bağları, ilişkiler, dedikodu, kutlama, dilekçe, isyan, iş
 // emri, rezervasyon) temizlenir. Durum: state.exodus ve sakinin `emigrating` alanı (kayda girer).
-import { EXODUS } from '../data/crown.js';
+import { EXODUS, STARVING_TEXT } from '../data/crown.js';
 import { emptyExodus } from './Crown.js';
 import { trustValue } from './Citizens.js';
 import { trustWelfare } from './TrustSystem.js';
 import { happinessOf } from './TownStatus.js';
 import { engineOn } from './Engines.js';
 import { unrestKey, loyaltyTier } from './Loyalty.js';
+import { isHungryHour, nextHungryDays, starvationPlan } from './Starvation.js';
 
 export class DesertionSystem {
   /**
@@ -36,6 +37,7 @@ export class DesertionSystem {
     this.state.exodus ??= emptyExodus();
     this.unsubscribers = [
       game.events.on('time:hour', () => this.hourly()),
+      game.events.on('time:newDay', () => this.onNewDay()),
       game.events.on('citizen:emigrated', ({ character }) => this.depart(character)),
     ];
   }
@@ -60,6 +62,8 @@ export class DesertionSystem {
     // Yola çıkıp kenara varamayan ayrılmış sayılır
     for (const c of [...s.characters]) if (c.emigrating && now - c.emigrating.since > EXODUS.leaveTimeoutMinutes) this.depart(c);
     if (this.attract) return;
+    // (36.2, NPC-04) Uzun açlık saatlik örneklemesi (yeni rastgelelik yok)
+    for (const c of s.characters) if (isHungryHour(c)) c.hungryHoursToday = (c.hungryHoursToday ?? 0) + 1;
     const despair = trustValue(s) < EXODUS.despairBelow || trustWelfare(s) < EXODUS.despairBelow;
     if (!despair) {
       e.lowSince = null;
@@ -149,8 +153,28 @@ export class DesertionSystem {
     return null;
   }
 
+  /** (36.2, NPC-04) Gün dönümünde aç gün sayaçlarını günceller; eşiğe ulaşanları uyarır ya da yola çıkarır. */
+  onNewDay() {
+    const s = this.state;
+    for (const c of s.characters) {
+      if (c.role) continue;
+      c.hungryDays = nextHungryDays(c.hungryDays, c.hungryHoursToday);
+      c.hungryHoursToday = 0;
+    }
+    if (this.attract || this.exodus.active) return;
+    const { warnings, departures } = starvationPlan(s.characters, (c) => this.familyOf(c), { exodusActive: this.exodus.active });
+    for (const group of departures) {
+      const lead = group[0];
+      this.startLeaving(group, { reason: 'starvation', toast: STARVING_TEXT.leave(lead.name) });
+    }
+    for (const c of warnings) {
+      this.events.emit('starvation:warning', { character: c, name: c.name, hungryDays: c.hungryDays });
+      this.events.emit('toast', { text: STARVING_TEXT.warn(c.name), tone: 'warn', icon: 'bundle' });
+    }
+  }
+
   /** Yola çıkış: sakinler harita kenarındaki bir çıkışa yürür (Brain -> planEmigrate). */
-  startLeaving(group) {
+  startLeaving(group, { reason = 'exodus', toast = null } = {}) {
     const now = this.state.totalMinutes;
     const exit = this.world.findEntryTile(this.rng);
     for (const c of group) {
@@ -158,8 +182,9 @@ export class DesertionSystem {
       if (c.visible) c.showBubble('bundle', 3);
     }
     const lead = group[0];
-    this.events.emit('exodus:leaving', { ids: group.map((c) => c.id), names: group.map((c) => c.name), lead });
-    this.events.emit('toast', { text: `${group.map((c) => c.name).join(', ')} bohçasını topladı: köyü terk ediyor${group.length > 1 ? 'lar' : ''}.`, tone: 'warn', icon: 'bundle' });
+    this.events.emit('exodus:leaving', { ids: group.map((c) => c.id), names: group.map((c) => c.name), lead, reason });
+    const text = toast ?? `${group.map((c) => c.name).join(', ')} bohçasını topladı: köyü terk ediyor${group.length > 1 ? 'lar' : ''}.`;
+    this.events.emit('toast', { text, tone: 'warn', icon: 'bundle' });
     if (!exit) for (const c of group) this.depart(c);
   }
 
