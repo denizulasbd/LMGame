@@ -125,6 +125,11 @@ const allErrors = [];
     );
 
     // 3. 3 sakinli kasabada kimse gitmez (ve uyarı da çıkmaz)
+    // (36.3) Günlük 1 aile sınırı nedeniyle 6 -> 3'e inmek birden çok gün sürer; önce çekirdek 3'e indir
+    for (let d = 0; d < 6 && game.state.characters.filter((c) => !c.role).length > EXODUS.core; d++) {
+      advanceOneDay(true);
+      for (let h = 0; h < 14 && game.state.characters.some((c) => c.emigrating); h++) sim.step(S);
+    }
     const warnBeforeCore = warnings.length;
     const leaveBeforeCore = leavings.length;
     for (const c of game.state.characters) { c.hungryDays = STARVING.days - 1; c.hungryHoursToday = 0; c.needs.hunger = 0; }
