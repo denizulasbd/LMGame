@@ -70,6 +70,7 @@ import { shouldStrike } from '../systems/Loyalty.js';
 import { crimeReady, isBanned, banBlocks, serviceDue } from '../systems/Justice.js';
 import { COURT, SHAME, JUSTICE, CRIMES } from '../data/justice.js';
 import { DISCONTENT } from '../data/loyalty.js';
+import { chooseGazeboInvite, chooseMusicVenue, chooseViewpoint, dateCooldownMinutes, shouldPlanDate, chooseDateVenue } from '../systems/LeisureChoice.js'; // (36.2, NPC-08)
 
 const COLD_SEASONS = ['autumn', 'winter']; // (29.3) "Soğukta üşümek" korkusunun sıcak mekân arayışı
 
@@ -94,7 +95,6 @@ const LANDMARK_LEISURE = new Map([
 
 const GATHERING_ACTIVITIES = ['campfire', 'fountain', 'inn', 'gazebo'];
 const ALWAYS_OPEN_GATHERINGS = ['fountain', 'gazebo']; // ateş yanarken, han akşamları açıkken; bunlar hep açık
-const GAZEBO_INVITE_CHANCE = 0.35; // davet edenin çardağı seçme olasılığı (sevgilisi / eşi varsa her zaman)
 const INN_MEAL_PREFERENCE = 0.5; // handaki sıcak yemek, yol maliyeti yarıymış gibi tercih edilir
 const EVENING_START = 17;
 const EVENING_END = 2;
@@ -974,15 +974,18 @@ export class Brain {
     const evening = hour >= EVENING_START || hour < EVENING_END;
     // Akşamları han kamp ateşinden de çok sevilir
     let place = evening ? inn ?? campfire ?? fountain : fountain ?? campfire ?? inn;
-    // (13. aşama) Çiftler çardakta baş başa oturmayı, dostlar da arada bir orada sohbeti sever
+    // (13. aşama) Çiftler çardakta baş başa oturmayı, dostlar da kişiliklerine göre sırayla orada sohbeti sever (36.2, NPC-08)
     const gazebo = calm.find((b) => b.type === 'gazebo' && this.world.freeGatherSpots(b, c.id).length >= 2);
     const lover = c.partnerId !== null && c.partnerId !== undefined ? this.world.getCharacter(c.partnerId) : null;
-    if (gazebo && ((lover && this.isAvailableForChat(lover, hour)) || this.rng.next() < GAZEBO_INVITE_CHANCE)) place = gazebo;
+    const loverReady = Boolean(lover && this.isAvailableForChat(lover, hour));
+    const candidate = loverReady ? lover : this.findPartner(c, hour);
+    const partnerScore = candidate ? this.relationships.get(c, candidate) : 0;
+    if (gazebo && chooseGazeboInvite(c, { hasAvailableLover: loverReady, partnerScore, step: this.nextChoice(c, 'gazebo') })) place = gazebo;
     if (!place) return null;
 
     const plan = this.planGathering(c, place);
     if (!plan) return null;
-    const partner = place === gazebo && lover && this.isAvailableForChat(lover, hour) ? lover : this.findPartner(c, hour);
+    const partner = place === gazebo && loverReady ? lover : candidate;
     if (partner) plan.inviteId = partner.id;
     return plan;
   }
@@ -1344,15 +1347,16 @@ export class Brain {
     return this.freeBenches(c).filter((b) => lanterns.some((l) => Math.abs(l.tileX - b.tileX) <= r && Math.abs(l.tileY - b.tileY) <= r));
   }
 
-  /** Müzisyen: akşamları handa (açıksa) ya da meydan havuzunun başında çalar. */
+  /** Müzisyen: akşamları handa (açıksa) ya da meydan havuzunun başında çalar (36.2, NPC-08: kişilikle). */
   planMusic(c, hour, duration) {
     if (!this.isMusicHour(hour)) return null;
     const inn = isBanned(this.world.state, c) ? null : this.world.getCompleted('inn').find((b) => b.lit); // (32.2) Han yasağı
     const fountain = this.world.getCompleted('fountain')[0];
-    const venues = [inn, fountain].filter(Boolean);
-    if (inn && fountain && this.rng.next() < 0.45) venues.reverse();
+    const pick = chooseMusicVenue(c, { hasInn: Boolean(inn), hasFountain: Boolean(fountain), step: this.nextChoice(c, 'music') });
+    if (!pick) return null;
+    const venues = pick === 'inn' ? [inn, fountain].filter(Boolean) : [fountain, inn].filter(Boolean);
     for (const venue of venues) {
-      const plan = this.planGathering(c, venue);
+      const plan = this.planGathering(c, venue, null, 'gather', duration);
       if (!plan) continue;
       const atInn = venue.type === 'inn';
       return { ...plan, activity: 'music', placeTo: atInn ? 'Hana' : 'Meydana', placeAt: atInn ? 'Handa' : 'Meydanda', duration };
@@ -1360,14 +1364,16 @@ export class Brain {
     return null;
   }
 
-  /** Doğa Tutkunu: süs ağacının gölgesinde ya da nehir kenarında manzarayı izler. */
+  /** Doğa Tutkunu: süs ağacının gölgesinde ya da nehir kenarında manzarayı izler (36.2, NPC-08: kişilikle). */
   planViewpoint(c, duration) {
     const trees = this.shadeTrees(QUIRK_RULES.viewTreeStage);
-    const treeSpot = trees.length ? this.pickNearby(this.shadeSpots(c, trees), c, 30) : null;
-    const riverSpot = this.pickNearby(this.world.riverbankSpots, c, 26);
-    const useTree = treeSpot && (!riverSpot || this.rng.next() < 0.6);
-    const spot = useTree ? treeSpot : riverSpot;
+    const treeCandidates = trees.length ? this.shadeSpots(c, trees) : [];
+    const pick = chooseViewpoint(c, { hasTree: treeCandidates.length > 0, hasRiver: this.world.riverbankSpots.length > 0, step: this.nextChoice(c, 'viewpoint') });
+    if (!pick) return null;
+    const firstSpot = pick === 'tree' ? this.pickNearby(treeCandidates, c, 30) : this.pickNearby(this.world.riverbankSpots, c, 26);
+    const spot = firstSpot ?? (pick === 'tree' ? this.pickNearby(this.world.riverbankSpots, c, 26) : this.pickNearby(treeCandidates, c, 30));
     if (!spot) return null;
+    const useTree = firstSpot ? pick === 'tree' : pick !== 'tree';
     return { activity: 'viewpoint', spot, reserve: true, facing: spot.facing ?? 'down', view: useTree ? 'tree' : 'river', duration };
   }
 
@@ -1428,37 +1434,46 @@ export class Brain {
     return { activity: 'homeDinner', buildingId: home.id, spot: this.nearest(doors, c), finalPoint: home.entrancePoint, duration };
   }
 
+  /** (36.2, NPC-08) Sakinin çalışma anındaki kural sıra sayacını bir ilerletir (kaydedilmez). */
+  nextChoice(c, key) {
+    const seq = (c.choiceSeq ??= { gazebo: 0, music: 0, viewpoint: 0, date: 0 });
+    const step = seq[key] ?? 0;
+    seq[key] = step + 1;
+    return step;
+  }
+
   /**
    * Flört: sevgilisini ya da hoşlandığı kişiyi (ilişki puanı en az DATING.crushScore, aşık olabilecekleri biri)
    * randevuya çağırır: çardakta baş başa, handa aynı masada ya da yan yana iki bankta. Davet BehaviorSystem.invite'ta.
+   * (36.2, NPC-08) Karar ve buluşma yeri kişilik + ilişki puanı + bekleme süresiyle verilir (şans yok).
    */
   planDate(c, hour) {
     const now = this.world.state.totalMinutes;
-    if (c.lastDateAt !== null && now - c.lastDateAt < DATING.cooldownMinutes) return null;
+    if (c.lastDateAt !== null && now - c.lastDateAt < dateCooldownMinutes(c)) return null;
     const lover = c.partnerId !== null ? partnerOf(this.world.state, c) : null;
-    if (this.rng.next() >= (lover ? DATING.partnerChance : DATING.chance)) return null;
     let target = lover;
+    let score = lover ? this.relationships.get(c, lover) : 0;
     if (!target) {
       let best = null;
       for (const o of this.world.characters) {
         if (o === c || !canRomance(c, o)) continue;
-        const score = this.relationships.get(c, o);
-        if (score >= DATING.crushScore && (!best || score > best.score)) best = { o, score };
+        const s = this.relationships.get(c, o);
+        if (s >= DATING.crushScore && (!best || s > best.score)) best = { o, score: s };
       }
       target = best?.o ?? null;
+      score = best?.score ?? 0;
     }
     if (!target || !this.isAvailableForDate(target, c, hour)) return null;
     if (target.lastDateAt !== null && now - target.lastDateAt < DATING.cooldownMinutes / 2) return null;
+    const step = this.nextChoice(c, 'date');
+    if (!shouldPlanDate(c, { isPartner: Boolean(lover), score, now, step })) return null;
 
-    const options = [];
     const gazebo = this.availableGatherings().find((b) => b.type === 'gazebo' && this.world.freeGatherSpots(b, c.id).length >= 2);
-    if (gazebo) options.push(['gazebo', DATING.venues.gazebo]);
     const inn = isBanned(this.world.state, c) ? null : this.availableGatherings().find((b) => b.type === 'inn' && this.world.freeGatherSpots(b, c.id).length >= 2); // (32.2) Han yasağı
-    if (inn) options.push(['inn', DATING.venues.inn]);
     const benches = this.benchPair(c);
-    if (benches) options.push(['bench', DATING.venues.bench]);
-    if (options.length === 0) return null;
-    const venue = this.rng.weighted(options);
+    const available = [gazebo && 'gazebo', inn && 'inn', benches && 'bench'].filter(Boolean);
+    const venue = chooseDateVenue(c, available, step);
+    if (!venue) return null;
     let plan = null;
     if (venue === 'bench') plan = { ...this.benchPlan(benches[0], 'bench', this.durationFor('bench')), dateBenchId: benches[1].id };
     else plan = this.planGathering(c, venue === 'gazebo' ? gazebo : inn);

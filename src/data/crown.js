@@ -155,3 +155,15 @@ export const EXODUS = {
   immigrationSlowBelow: 50, // bunun altındaysa sabah en çok 1 göçmen
   logSize: 12,
 };
+
+// (36.2, NPC-04) Uzun açlıkta göç: ölüm ve kasvet yok; ardışık günlerce aç kalan sakin (ailesiyle) bohçasını toplar.
+export const STARVING = {
+  hungerBelow: 10, // açlık bunun altındaysa o saat "aç saat" sayılır
+  hoursPerDay: 12, // bir oyun gününde bu kadar saat aç kalan sakin için o gün "aç gün"dür
+  days: 3, // ardışık bu kadar aç günden sonra sakin kasabadan ayrılır (days - 1. gün sonunda uyarı)
+};
+
+export const STARVING_TEXT = {
+  warn: (name) => `${name} günlerdir aç; yarın da yiyecek bulamazsa kasabadan ayrılacak.`,
+  leave: (name) => `${name} açlığa daha fazla dayanamadı, bohçasını topladı.`,
+};

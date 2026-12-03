@@ -53,6 +53,7 @@ import { WANTS, FEARS, WANT_CAPS } from '../data/wants.js';
 import { sanitizeLoyalty } from '../systems/Loyalty.js';
 import { sanitizeHigherStudy, sanitizeGraduate } from '../systems/University.js'; // (32.4)
 import { sanitizeClub } from '../systems/Clubs.js'; // (32.5)
+import { sanitizeHungryCount } from '../systems/Starvation.js'; // (36.2, NPC-04)
 import { getEaselSprite } from '../art/sprites/structuresClubs.js'; // (32.5)
 
 const HALF_WIDTH = CHARACTER_WIDTH / 2;
@@ -157,6 +158,8 @@ export class Character extends Entity {
     higherStudy = null,
     graduate = null,
     club = null,
+    hungryDays = 0,
+    hungryHoursToday = 0,
   }) {
     super({ id, x, y });
     this.name = name;
@@ -267,6 +270,9 @@ export class Character extends Entity {
     this.graduate = sanitizeGraduate(graduate);
     // (32.5) Hobi evi üyeliği (isteğe bağlı, kayda yalnızca doluyken girer): { key, since, missed } — ClubSystem yazar
     this.club = sanitizeClub(club);
+    // (36.2, NPC-04) Uzun açlık sayacı (isteğe bağlı, kayda yalnızca > 0 iken girer; eski kayıtta 0)
+    this.hungryDays = sanitizeHungryCount(hungryDays);
+    this.hungryHoursToday = sanitizeHungryCount(hungryHoursToday);
     this.drive = neutralDrive();
     recomputeDrive(this);
     this.mood = neutralMood();
@@ -720,6 +726,8 @@ export class Character extends Entity {
       ...(this.higherStudy ? { higherStudy: this.higherStudy } : {}), // (32.4)
       ...(this.graduate ? { graduate: this.graduate } : {}), // (32.4)
       ...(this.club ? { club: { key: this.club.key, since: this.club.since, missed: this.club.missed } } : {}), // (32.5)
+      ...(this.hungryDays > 0 ? { hungryDays: this.hungryDays } : {}), // (36.2, NPC-04)
+      ...(this.hungryHoursToday > 0 ? { hungryHoursToday: this.hungryHoursToday } : {}), // (36.2, NPC-04)
     };
   }
 

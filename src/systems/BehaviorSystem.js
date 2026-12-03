@@ -76,6 +76,8 @@ import { genitive } from '../utils/turkish.js';
 import { TEMPERAMENT } from '../data/temperament.js';
 import { clubBellInterrupts } from './Clubs.js'; // (32.6a)
 import { fieldWorkLabel } from './Fields.js'; // (35.4)
+import { SEASON_FESTIVAL } from '../data/festivals.js'; // (36.2, NPC-06)
+import { foodItemOf } from './Citizens.js'; // (36.2, NPC-06)
 
 const INTERRUPTIBLE_KINDS = new Set(['social', 'leisure', 'idle', 'work']);
 const TOWER_BUBBLES = ['hammer', 'hammer', 'sweat', 'sparkle']; // (20. aşama) Ulu Saat Kulesi şantiyesinde
@@ -260,7 +262,7 @@ export class BehaviorSystem {
         task.leavingHome = false;
         c.activityLabel = this.travelLabel(task, activity);
       }
-      if (INTERRUPTIBLE_KINDS.has(activity.kind) && this.shouldStop(c, activity, tick.hour)) {
+      if ((INTERRUPTIBLE_KINDS.has(activity.kind) && this.shouldStop(c, activity, tick.hour)) || (task.activity === 'festival' && this.festivalNeedsExit(c))) {
         this.endTask(c);
         return;
       }
@@ -919,6 +921,14 @@ export class BehaviorSystem {
     }
   }
 
+  /** (36.2, NPC-06) Festivalde açlık ya da enerji kritik eşiğe düşerse sakin yiyebilmek / uyuyabilmek için erken ayrılır. */
+  festivalNeedsExit(c) {
+    const lim = SEASON_FESTIVAL.leaveBelow;
+    if (c.needs.hunger < lim.hunger && (this.brain.canEat() || foodItemOf(c))) return true;
+    if (c.needs.energy < lim.energy && this.brain.canSleep(c)) return true;
+    return false;
+  }
+
   shouldStop(c, activity, hour) {
     if (activity.kind === 'work' && !isWorkHours(hour)) return true;
     return this.brain.hasUrgentNeed(c, hour);
@@ -932,8 +942,9 @@ export class BehaviorSystem {
       return task.nap ? needs.energy >= 85 : needs.energy >= 97;
     }
     if ((task.activity === 'eat' || task.activity === 'meal' || task.activity === 'innMeal') && needs.hunger >= 99.5) return true;
-    // Şenlik bitince herkes dağılır
+    // Şenlik bitince herkes dağılır; (36.2, NPC-06) açlığı ya da enerjisi kritik olan sakin festivalden erken ayrılır
     if (activity.kind === 'festival' && !this.world.state.events.festival.active) return true;
+    if (task.activity === 'festival' && this.festivalNeedsExit(c)) return true;
     if (INTERRUPTIBLE_KINDS.has(activity.kind) && this.shouldStop(c, activity, hour)) return true;
     // (29.2) gururlu / akıştaki / ilhamlı sakin tezgâh başında daha uzun kalır
     const stretch = activity.kind === 'work' && c.mood.focus ? MOOD_RULES.focusDuration : 1;
