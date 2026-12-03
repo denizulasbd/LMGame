@@ -95,13 +95,18 @@ const out1 = await page.evaluate(async () => {
   hud.renderPulse(st, true);
   check('tehlike: güven REVOLT.critical altında is-danger, 45\'te is-warn, 80\'de ikisi de yok', dangerLow && warn45 && clean80, `${dangerLow} ${warn45} ${clean80}`);
 
-  // 4. Pencere içeriği: 4 kartta 3 bölüm başlığı, Refah göç listesi, Nabız 5 kademe, Güven yardım düğmeleri, İtibar kademe adı
-  const expectedSections = ['Şu an nasıl?', 'Neden böyle?', 'Ne yapabilirim?'];
+  // 4. Pencere içeriği: her kartın kendi başlıkları, Refah göç listesi, Nabız 5 kapsül, Güven yardım düğmeleri, İtibar kademe adı
+  const expectedBySec = {
+    welfare: ['Neyden oluşuyor?', 'Yeni sakin gelir mi?'],
+    pulse: ['Halk nasıl dağılıyor?', 'Son iki günde ne oldu?', 'Ne yapabilirim?'],
+    trust: ['İsyan uzak mı?', 'Açık dilekçeler', 'Acil yardım'],
+    renown: ['Krallığın gözünde', 'Krallık senden ne bekliyor?'],
+  };
   const headingsOk = {};
   for (const sec of ['welfare', 'pulse', 'trust', 'renown']) {
     game.events.emit('ui:openCivic', { section: sec });
     const titles = qa('.civic-section-title').map((e) => e.textContent);
-    headingsOk[sec] = expectedSections.every((t) => titles.includes(t));
+    headingsOk[sec] = expectedBySec[sec].every((t) => titles.includes(t));
   }
   game.events.emit('ui:openCivic', { section: 'welfare' });
   const immChecks = TS.immigrationStatus(st).checks;
@@ -109,8 +114,8 @@ const out1 = await page.evaluate(async () => {
   const welfareOk = immRows.length === immChecks.length && immChecks.every((c, i) => immRows[i].textContent.includes(c.text));
 
   game.events.emit('ui:openCivic', { section: 'pulse' });
-  const pulseText = q('.civic-detail').textContent;
-  const pulseOk = ['Kırgın:', 'Homurdanıyor:', 'Sakin:', 'Memnun:', 'Sadık:'].every((k) => pulseText.includes(k));
+  const pulsePills = qa('.civic-detail .civic-pill').map((e) => e.textContent);
+  const pulseOk = ['Kırgın', 'Homurdanıyor', 'Sakin', 'Memnun', 'Sadık'].every((k, i) => pulsePills[i]?.startsWith(`${k} `));
 
   // Güven: kaynak yokken disabled ve nedeni yazılı; yeterliyken 'ui:relief' yayınlanır
   st.trust.relief = {};

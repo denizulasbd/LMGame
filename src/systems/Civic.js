@@ -7,7 +7,7 @@ import { REVOLT } from '../data/citizens.js';
 import { NEEDS, NEED_KEYS } from '../data/characters.js';
 import { DISCONTENT } from '../data/loyalty.js';
 import { RENOWN_DRIFT } from '../data/renown.js';
-import { CIVIC_UI, CIVIC_TEXT, PULSE_ARROWS, RENOWN_ARROWS } from '../data/civic.js';
+import { CIVIC_UI, CIVIC_TEXT, PULSE_ARROWS, PULSE_ARROW_TEXT, RENOWN_ARROWS } from '../data/civic.js';
 import { townHappiness, happinessOf, happinessLevel, townHappinessBonus, activeBuffs } from './TownStatus.js';
 import { lateGameActive, missingLuxuries } from './LateGame.js';
 import { trustValue, trustLevel, isRioter } from './Citizens.js';
@@ -22,7 +22,7 @@ export function hallOf(state) {
     ?? null;
 }
 
-/** Refahın "Neden böyle?" dökümü (saf veri). */
+/** Refahın "Neyden oluşuyor?" dökümü (saf veri). */
 export function welfareReasons(state) {
   const people = state.characters;
   const avg = people.length ? Math.round(people.reduce((sum, c) => sum + happinessOf(c), 0) / people.length) : 0;
@@ -99,7 +99,7 @@ export function civicSummary(state, discontent = null) {
       icon: p.icon,
       value: Math.round(p.avg),
       valueText: p.name,
-      statusText: `${p.avg > 0 ? '+' : p.avg < 0 ? '−' : ''}${Math.abs(Math.round(p.avg))}`,
+      statusText: PULSE_ARROW_TEXT[p.dir],
       status: pulseStatus,
       face: p.face,
       arrow: PULSE_ARROWS[p.dir],
