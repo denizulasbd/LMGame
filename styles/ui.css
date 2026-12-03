@@ -5638,3 +5638,72 @@ kbd {
   .goods-list, .goods-detail { overflow: visible; }
   .goods-detail { margin-top: 8px; }
 }
+
+/* (37.0) Halk ve Krallık penceresi */
+.modal-window.civic-window { display: flex; flex-direction: column; width: min(920px, 94vw); height: min(620px, 100%); overflow: hidden; padding-bottom: 10px; }
+.civic-window .modal-header { flex: none; position: static; }
+.civic-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; }
+.civic-list, .civic-detail { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.civic-list { display: flex; flex-direction: column; gap: 6px; }
+.civic-detail { padding: 8px 10px; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: inset 0 0 0 1px var(--ui-frame); }
+.civic-card { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 8px; row-gap: 2px; align-items: center; padding: 8px 10px; font-family: var(--ui-font); font-size: 13px; color: var(--ui-ink); text-align: left; cursor: pointer; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-frame); }
+.civic-card[hidden] { display: none; }
+.civic-card:hover { filter: brightness(1.12); }
+.civic-card.is-selected { background: var(--ui-card-hi); border-color: var(--ui-highlight); }
+.civic-card.is-warn { border-color: var(--ui-warn); }
+.civic-card.is-danger { border-color: var(--ui-bad); animation: famine-blink 0.9s steps(2, jump-none) infinite; }
+@media (prefers-reduced-motion: reduce) { .civic-card.is-danger { animation: none; } }
+.civic-card.is-off { opacity: 0.55; }
+.civic-card-icon { grid-row: 1 / 4; width: 24px; height: 24px; image-rendering: pixelated; }
+.civic-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.civic-card-name { font-size: 13px; font-weight: 600; color: var(--ui-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.civic-card-value { font-size: 17px; font-weight: 700; font-family: var(--ui-num-font); font-variant-numeric: tabular-nums; }
+.civic-card.is-good .civic-card-value { color: var(--ui-ok); }
+.civic-card.is-warn .civic-card-value { color: var(--ui-warn); }
+.civic-card.is-bad .civic-card-value, .civic-card.is-danger .civic-card-value { color: var(--ui-bad); }
+.civic-card-status { font-size: 13px; color: var(--ui-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.civic-card-arrow { font-size: 13px; font-weight: 700; }
+.civic-card-arrow.is-up { color: var(--ui-ok); }
+.civic-card-arrow.is-down { color: var(--ui-bad); }
+.civic-card-arrow.is-flat { color: var(--ui-ink-soft); }
+.civic-detail-head { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 4px; align-items: center; margin-bottom: 6px; }
+.civic-detail-icon { width: 32px; height: 32px; image-rendering: pixelated; }
+.civic-detail-name { font-size: 17px; font-weight: 600; color: var(--ui-highlight); }
+.civic-detail-hint { font-size: 13px; color: var(--ui-ink-soft); }
+.civic-bar-wrap { margin-bottom: 10px; }
+.civic-bar { position: relative; height: 8px; background: rgba(0, 0, 0, 0.4); border-radius: 3px; overflow: visible; }
+.civic-bar-fill { display: block; height: 100%; border-radius: 3px; background: var(--ui-ok); }
+.civic-bar-fill.is-ok, .civic-bar-fill.is-warn { background: var(--ui-warn); }
+.civic-bar-fill.is-bad, .civic-bar-fill.is-danger { background: var(--ui-bad); }
+.civic-bar-fill.is-off { background: var(--ui-ink-soft); opacity: 0.4; }
+.civic-bar-mark { position: absolute; top: -2px; width: 2px; height: 12px; margin-left: -1px; background: var(--ui-bad); border-radius: 1px; pointer-events: none; }
+.civic-section { margin-bottom: 10px; }
+.civic-section-title { margin-bottom: 3px; font-size: 13px; font-weight: 600; color: var(--ui-highlight); }
+.civic-sub-title { margin: 4px 0 2px; font-size: 13px; font-weight: 600; color: var(--ui-ink-soft); }
+.civic-row { padding: 2px 0; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.civic-row.is-good { color: var(--ui-ok); }
+.civic-row.is-ok, .civic-row.is-warn { color: var(--ui-warn); }
+.civic-row.is-bad { color: var(--ui-bad); }
+.civic-row-note { color: var(--ui-ink-soft); }
+.civic-petition-row { display: block; width: 100%; text-align: left; font-size: 13px; padding: 3px 8px; margin: 3px 0; font-variant-numeric: tabular-nums; }
+.civic-relief-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 5px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.civic-relief-cost { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.civic-relief-cost img { width: 16px; height: 16px; image-rendering: pixelated; }
+.civic-relief-cost.is-missing { color: var(--ui-bad); }
+.civic-relief-btn { font-size: 13px; padding: 2px 10px; }
+.civic-relief-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.civic-relief-meta { font-size: 13px; color: var(--ui-ink-soft); font-variant-numeric: tabular-nums; }
+.civic-relief-reason { flex-basis: 100%; font-size: 13px; color: var(--ui-bad); font-variant-numeric: tabular-nums; }
+.civic-actions { margin-top: 6px; }
+.civic-hall-btn { font-size: 13px; padding: 3px 10px; }
+.civic-summary-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.civic-details-btn { flex: none; font-size: 12px; padding: 1px 8px; }
+
+@media (max-width: 700px) {
+  .modal-window.civic-window { overflow-y: auto; height: auto; }
+  .civic-layout { display: block; }
+  .civic-list, .civic-detail { overflow: visible; }
+  .civic-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; padding-right: 0; }
+  .civic-card { padding: 6px 8px; }
+  .civic-detail { margin-top: 8px; }
+}

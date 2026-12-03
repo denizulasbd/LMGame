@@ -248,12 +248,14 @@ const open = async (opts) => {
     st.pulse = { daily: [0], reasons: [{ day, totals: { 'tax:heavy': -84, petitionRejected: -30, 'relief:food': 16 } }] };
     hud.renderWelfare(st);
     const tip = hud.pulseWrap.title;
-    const opened = [];
-    const offOpen = game.events.on('ui:openCivic', (p) => opened.push(p));
+    const sel = [];
+    const offSel = game.events.on('ui:selectBuilding', (id) => sel.push(id));
     hud.pulseWrap.click();
-    offOpen();
+    const civicOpen = !document.querySelector('.civic-window')?.hidden && document.querySelector('.civic-card[data-section="pulse"]')?.classList.contains('is-selected');
+    document.querySelector('.civic-window .civic-hall-btn')?.click();
+    offSel();
     const hall = st.buildings.find((x) => x.functional && x.definition.civic) ?? st.buildings.find((x) => x.functional && x.type === 'fountain');
-    c('Nabız: yüz + ad + ok; ipucunda kademe sayıları ve üç neden; tıklayınca Halk ve Krallık (Nabız) açılır', hud.pulseName.textContent.length > 0 && hud.pulseArrow.textContent.length === 1 && /Kırgın 1/.test(tip) && tip.includes('Ağır Vergi −84 · reddedilen dilekçe −30 · erzak dağıtımı +16') && opened[0]?.section === 'pulse' && !document.querySelector('.hud .trust-mini-mark'), tip.split('\n').slice(0, 3).join(' | '));
+    c('Nabız: yüz + ad + ok; ipucunda kademe sayıları ve üç neden; tıklayınca pencere açılır ve Belediye düğmesi paneli açar', hud.pulseName.textContent.length > 0 && hud.pulseArrow.textContent.length === 1 && /Kırgın 1/.test(tip) && tip.includes('Ağır Vergi −84 · reddedilen dilekçe −30 · erzak dağıtımı +16') && civicOpen && sel[0] === hall?.id && !document.querySelector('.hud .trust-mini-mark'), tip.split('\n').slice(0, 3).join(' | '));
     // anında geri bildirim
     const fbs = [];
     game.events.on('pulse:feedback', (fb) => fbs.push(fb));

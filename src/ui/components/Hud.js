@@ -64,6 +64,7 @@ import { goldTooltip } from '../../systems/Money.js';
 import { reasonsText } from '../../systems/Loyalty.js';
 import { DISCONTENT } from '../../data/loyalty.js';
 import { CIVIC_UI, CIVIC_TEXT, PULSE_LEVELS, PULSE_ARROWS, PULSE_ARROW_TEXT } from '../../data/civic.js';
+import { civicSummary, hallOf } from '../../systems/Civic.js';
 
 /** (30.3) "≈ 2,4 gün" */
 export function formatDays(days) {
@@ -130,8 +131,8 @@ export class Hud {
    * oyuncu yeni sakin için ev mi kurmalı, mutluluğu mu artırmalı, bir bakışta anlasın.
    */
   renderWelfare(state) {
-    const happiness = Math.round(townHappiness(state));
-    const level = happinessLevel(happiness);
+    const [welfareCard] = civicSummary(state, null);
+    const happiness = welfareCard.value;
     const population = activePopulation(state); // (28.3) Saygın Büyükler nüfus kotasına sayılmaz
     const venerable = state.characters.length - population;
     const capacity = housingCapacity(state);
@@ -140,11 +141,11 @@ export class Hud {
     const key = `${happiness}|${population}|${venerable}|${capacity}|${limit.total}|${limit.parcels}|${status.checks.map((c) => c.text).join('|')}`;
     if (key !== this.lastWelfare) {
       this.lastWelfare = key;
-      this.welfareValue.textContent = `%${happiness}`;
-      this.welfareIcon.src = getIconDataURL(level.key === 'bad' ? 'frown' : 'smile');
+      this.welfareValue.textContent = welfareCard.valueText;
+      this.welfareIcon.src = getIconDataURL(welfareCard.icon);
       this.welfareRow.classList.remove('is-good', 'is-ok', 'is-bad');
-      this.welfareRow.classList.add(`is-${level.key}`);
-      this.welfareRow.title = CIVIC_TEXT.chips.welfareTip(happiness, level.name, IMMIGRATION.minHappiness);
+      this.welfareRow.classList.add(`is-${welfareCard.status}`);
+      this.welfareRow.title = CIVIC_TEXT.chips.welfareTip(happiness, welfareCard.statusText, IMMIGRATION.minHappiness);
       this.populationCount.textContent = `${population}/${capacity}`; // (28.3) örn. 28/30 (+2 Saygın)
       this.venerable.textContent = venerable ? ` (+${venerable} Saygın)` : '';
       this.venerable.title = venerable ? `Saygın (+${venerable}): yatağı olmayan, nüfus kotasına sayılmayan bilgeler. Kasabanın büyükleri; nasihat verirler.` : '';
@@ -213,7 +214,7 @@ export class Hud {
       };
       const openGoals = () => ev.emit('ui:toggleGoals');
       const openJournal = () => ev.emit('ui:toggleJournal');
-      const hallB = state.buildings.find((x) => x.functional && BUILDINGS[x.type].civic) ?? state.buildings.find((x) => x.functional && x.type === 'fountain');
+      const hallB = hallOf(state);
       const openHall = () => (hallB ? ev.emit('ui:selectBuilding', hallB.id) : openGoals());
       const openCrown = () => { openHall(); if (hallB) ev.emit('ui:scrollToCrown'); }; // (33.0) ferman / tahsildar çipi: Belediye paneli, Krallık bölümüne kaydırılır
       const selectChar = (id) => () => (Number.isFinite(id) && id >= 0 ? ev.emit('ui:selectCharacter', id) : openJournal());
@@ -632,8 +633,7 @@ export class Hud {
 
   /** (30.3) Belediye Konağı (yoksa meydan havuzu) paneli: vergi ve yardım düğmelerinin olduğu yer. */
   openHall() {
-    const state = this.game.state;
-    const hall = state.buildings.find((x) => x.functional && BUILDINGS[x.type].civic) ?? state.buildings.find((x) => x.functional && x.type === 'fountain');
+    const hall = hallOf(this.game.state);
     if (hall) this.game.events.emit('ui:selectBuilding', hall.id);
     else this.game.events.emit('ui:toggleGoals');
   }
@@ -641,18 +641,17 @@ export class Hud {
   /** (30.3 / 37.0) Halkın Nabzı: yüz, ad, yön oku, tehlike sınıfı; ipucunda kademe sayıları ve son 2 günün ilk üç nedeni. */
   renderPulse(state, force) {
     const d = engineOn('discontent') ? this.game.scenes?.current?.discontent ?? null : null;
-    this.pulseWrap.classList.toggle('is-off', !d);
-    const trust = Math.round(trustValue(state));
-    const revolt = Boolean(state.trust?.revolt);
-    const danger = revolt || trust < REVOLT.critical;
-    const warn = !danger && trust < CIVIC_UI.trustWarnBelow;
+    const [, pulseCard, trustCard] = civicSummary(state, d);
+    this.pulseWrap.classList.toggle('is-off', pulseCard.off);
+    const danger = trustCard.status === 'danger';
+    const warn = trustCard.status === 'warn';
     this.pulseWrap.classList.toggle('is-danger', danger);
     this.pulseWrap.classList.toggle('is-warn', warn);
-    if (!d) {
-      const key = `off|${trust}|${revolt}|${danger}|${warn}`;
+    if (pulseCard.off || !d) {
+      const key = `off|${trustCard.value}|${trustCard.revolt}|${danger}|${warn}`;
       if (!force && key === this.lastPulse) return;
       this.lastPulse = key;
-      this.pulseWrap.title = CIVIC_TEXT.chips.pulseOffTip(trust, revolt, REVOLT.critical);
+      this.pulseWrap.title = CIVIC_TEXT.chips.pulseOffTip(trustCard.value, trustCard.revolt, REVOLT.critical);
       return;
     }
     const p = d.summary();
@@ -662,13 +661,13 @@ export class Hud {
     const key = `${p.face}|${p.dir}|${avg}|${counts}|${reasonLine}|${danger}|${warn}`;
     if (!force && key === this.lastPulse) return;
     this.lastPulse = key;
-    this.pulseFace.src = getAnyIconURL(p.icon);
-    this.pulseName.textContent = p.name;
-    this.pulseArrow.textContent = PULSE_ARROWS[p.dir];
-    this.pulseArrow.className = `pulse-arrow is-${p.dir}`;
-    this.pulseWrap.dataset.face = p.face;
-    this.pulseWrap.dataset.dir = p.dir;
-    this.pulseWrap.title = CIVIC_TEXT.chips.pulseTip(p.name, PULSE_ARROWS[p.dir], avg, PULSE_ARROW_TEXT[p.dir], counts, reasonLine);
+    this.pulseFace.src = getAnyIconURL(pulseCard.icon);
+    this.pulseName.textContent = pulseCard.valueText;
+    this.pulseArrow.textContent = pulseCard.arrow;
+    this.pulseArrow.className = `pulse-arrow is-${pulseCard.arrowDir}`;
+    this.pulseWrap.dataset.face = pulseCard.face;
+    this.pulseWrap.dataset.dir = pulseCard.arrowDir;
+    this.pulseWrap.title = CIVIC_TEXT.chips.pulseTip(pulseCard.valueText, pulseCard.arrow, avg, PULSE_ARROW_TEXT[pulseCard.arrowDir], counts, reasonLine);
   }
 
   /** (30.3) Anında geri bildirim satırı (4 gerçek saniye) ve Nabız'ın kısa renk parlaması. */
