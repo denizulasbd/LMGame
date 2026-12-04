@@ -12,14 +12,15 @@ const lives = [101, 202, 303]; // farklı hayat tohumları: aynı harita, farkl�
 const shots = [];
 for (const life of lives) {
   const { browser, page, errors } = await openGame({ seed, life, stopLoop: false, viewport: { width: 1280, height: 800 } });
-  await page.evaluate(() => { try { localStorage.setItem('lmgame.ui.residentsCollapsed', '0'); } catch { /* yok */ } });
   await page.reload();
   await page.waitForFunction(() => window.game?.scenes?.current?.world);
   await page.waitForTimeout(1500);
   const names = await page.evaluate(() => game.state.characters.map((c) => `${c.name} (${c.age})`).join(', '));
   console.log(`hayat ${life}: ${names}`);
   await page.screenshot({ path: `${out}/kasaba-${life}.png` });
-  const panel = page.locator('.resident-drawer .panel.residents').first();
+  await page.evaluate(() => game.events.emit('ui:openCivic', { section: 'residents' }));
+  await page.waitForTimeout(700);
+  const panel = page.locator('.residents').first();
   const buf = await panel.screenshot();
   shots.push({ life, data: buf.toString('base64'), names });
   if (errors.length) console.log(errors.join('\n'));

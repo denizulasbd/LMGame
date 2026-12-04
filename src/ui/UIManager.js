@@ -5,7 +5,6 @@
 // Yerleşim (17. aşama, ferah arayüz):
 //   top     : ekranın en üstünde ince, yarı saydam tek satırlık bilgi çubuğu (kasaba · zaman ve hız · kaynaklar)
 //   toasts  : üst çubuğun hemen altında ortada beliren bildirimler
-//   drawer  : sağ üstte açılıp kapanan "Kasaba Sakinleri" çekmecesi (kapalıyken yalnızca ince bir sekme)
 //   cards   : sağ altta bağımsız bilgi kartı (sakin, yapı, takas); çekmeceyle aynı sütunda, üst üste binmez
 //   bottom  : alt ortada birleşik araç çubuğu (dock): araçlar ve pencere düğmeleri
 //   modal   : ekranın ortasında açılan pencereler (Günlük, Hedefler, Arşiv, Ayarlar); bkz. ModalHost
@@ -15,7 +14,6 @@
 import { el } from './dom.js';
 import { ModalHost } from './ModalHost.js';
 import { Hud } from './components/Hud.js';
-import { ResidentList } from './components/ResidentList.js';
 import { CharacterPanel } from './components/CharacterPanel.js';
 import { GuestPanel } from './components/GuestPanel.js';
 import { BuildingPanel } from './components/BuildingPanel.js';
@@ -51,13 +49,12 @@ export class UIManager {
     this.slots = {
       top: el('div', { className: 'ui-topbar' }),
       toasts: el('div', { className: 'ui-top' }),
-      drawer: el('div', { className: 'ui-drawer' }),
       cards: el('div', { className: 'ui-cards' }),
       bottom: el('div', { className: 'ui-bottom' }),
       left: el('div', { className: 'ui-left' }), // (30.2) sol alt sütun: Duygu Katmanı açıklaması, hikâye kartları, rehber kartı
       free: root,
     };
-    const right = el('div', { className: 'ui-right' }, [this.slots.drawer, this.slots.cards]);
+    const right = el('div', { className: 'ui-right' }, [this.slots.cards]);
     root.append(this.slots.top, this.slots.toasts, right, this.slots.bottom, this.slots.left);
     this.modals = new ModalHost(root, game);
 
@@ -67,7 +64,6 @@ export class UIManager {
       this.hoverTip,
       new Hud(game),
       new TradePanel(game),
-      new ResidentList(game),
       new CharacterPanel(game),
       new GuestPanel(game), // (27.3) gezgin konuk kartı
       new BuildingPanel(game),

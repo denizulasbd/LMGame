@@ -9,7 +9,7 @@ export const CIVIC_UI = {
   trustWarnBelow: 50,
   criticalNeedBelow: 25,
   reorderIntervalMs: 2000,
-  sections: ['welfare', 'pulse', 'trust', 'renown'],
+  sections: ['welfare', 'pulse', 'trust', 'renown', 'residents'],
   defaultSection: 'welfare',
   residentFilters: ['all', 'attention', 'watched'],
   defaultResidentFilter: 'all',
@@ -70,6 +70,10 @@ export const CIVIC_TEXT = {
     trust: {
       name: 'Yönetim Güveni',
       definition: (critical, graceHours) => `İsyan ölçüsü. %${critical} altında ${graceHours} saat kalırsa halk ayaklanır.`,
+    },
+    residents: {
+      name: 'Sakinler',
+      definition: 'Kasabadaki herkes: ne yaptığı, dikkat isteyip istemediği. Birine tıklayınca kartı açılır.',
     },
     renown: {
       name: 'Krallık İtibarı',

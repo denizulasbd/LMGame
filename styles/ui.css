@@ -165,11 +165,6 @@
   font-size: 15px;
 }
 
-.resident-toggle {
-  min-width: 28px;
-  padding: 0 6px 1px;
-}
-
 .resident-list {
   display: flex;
   flex-direction: column;
@@ -3583,57 +3578,14 @@ kbd {
   pointer-events: auto;
 }
 
-.resident-drawer {
-  position: relative;
+.residents {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  min-height: 0;
-  max-height: 100%;
   width: 100%;
-}
-
-.resident-drawer .residents {
-  display: flex;
-  flex-direction: column;
-  width: 100%; /* bilgi kartıyla aynı genişlik: sağ sütun tek hizada */
   min-height: 0;
-  max-height: 100%;
-  padding: 6px 8px 8px;
-  transition: transform 0.24s ease, opacity 0.2s ease;
 }
 
-.resident-drawer .residents.is-opening {
-  animation: drawer-in 0.24s ease-out;
-}
-
-@keyframes drawer-in {
-  from {
-    transform: translateX(calc(100% + 16px));
-    opacity: 0;
-  }
-}
-
-/* Kapanırken sağa kayar; animasyon bitince JS paneli tamamen gizler ([hidden]) */
-.resident-drawer.is-collapsed .residents {
-  position: absolute;
-  top: 0;
-  right: 0;
-  pointer-events: none !important;
-}
-
-.resident-drawer .residents.is-closing {
-  animation: drawer-out 0.18s ease-in forwards;
-}
-
-@keyframes drawer-out {
-  to {
-    transform: translateX(calc(100% + 16px));
-    opacity: 0;
-  }
-}
-
-.resident-drawer .resident-header {
+.residents .resident-header {
   gap: 6px;
   font-size: 14px;
 }
@@ -3644,60 +3596,34 @@ kbd {
   image-rendering: pixelated;
 }
 
-.resident-drawer .resident-title {
+.residents .resident-title {
   flex: 1;
 }
 
-.resident-drawer .resident-list {
-  flex: 1 1 auto;
-  min-height: 0;
+.residents .resident-list {
+  max-height: min(46vh, 420px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 2px;
 }
 
-.resident-drawer .resident-row {
+.residents .resident-row {
   border-radius: 4px;
   color: var(--ui-ink);
 }
 
-.resident-drawer .resident-row:hover {
-  background: var(--ui-card);
+.residents .resident-row:hover {
+  background: var(--ui-paper-shade);
 }
 
-.resident-drawer .resident-row.is-selected {
+.residents .resident-row.is-selected {
   background: var(--ui-card-hi);
   border-color: rgba(255, 210, 63, 0.55);
 }
 
-.resident-drawer .resident-status {
+.residents .resident-status {
   color: var(--ui-ink-soft);
   opacity: 1;
-}
-
-/* Kapalı çekmecenin ince sekmesi */
-.resident-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 8px 0 6px;
-  font-size: 14px;
-  background: var(--ui-paper);
-  border-radius: var(--ui-radius) 0 0 var(--ui-radius);
-  margin-right: -8px;
-  box-shadow: inset 0 0 0 1px var(--ui-frame), 0 3px 10px rgba(0, 0, 0, 0.3);
-}
-
-.resident-tab img {
-  width: 16px;
-  height: 16px;
-  image-rendering: pixelated;
-}
-
-.resident-tab-caret {
-  font-size: 10px;
-  opacity: 0.7;
 }
 
 /* ---------- Birleşik alt dock ---------- */
@@ -5621,7 +5547,6 @@ kbd {
 
 /* Telefon genişliğinde sakinler çekmecesi ya da sağ alt kart açıkken sol alt sütun gizlenir (kartlar çekmece kapanınca sürer) */
 @media (max-width: 620px) {
-  #ui-layer:has(.resident-drawer:not(.is-collapsed)) .ui-left,
   #ui-layer:has(.ui-cards > .panel:not([hidden])) .ui-left { display: none; }
   .hud-under { max-width: calc(100vw - 16px); }
 }
@@ -5973,8 +5898,8 @@ kbd {
 .modal-window.civic-window { display: flex; flex-direction: column; width: min(760px, 94vw); height: auto; max-height: 100%; overflow-y: auto; padding-bottom: 12px; }
 .civic-window .modal-header { flex: none; position: static; }
 .civic-layout { display: flex; flex-direction: column; gap: 10px; }
-.civic-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.civic-list:has(.civic-card[data-section="renown"][hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.civic-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.civic-list:has(.civic-card[data-section="renown"][hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .civic-detail { padding: 10px 12px; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: inset 0 0 0 1px var(--ui-frame); }
 .civic-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; font-family: var(--ui-font); font-size: 13px; color: var(--ui-ink); text-align: left; cursor: pointer; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-frame); }
 .civic-card[hidden] { display: none; }

@@ -20,7 +20,7 @@ const out = await page.evaluate(async () => {
   const scene = () => game.scenes.current;
   const adults = () => s().characters.filter((c) => !c.isChild && !c.role && !c.away);
   const panel = game.ui.components.find((x) => x.setTab);
-  const drawer = game.ui.components.find((x) => x.rows && x.rebuild);
+  const drawer = game.ui.components.find((x) => x.residents)?.residents; // (cila) liste Halk ve Krallık > Sakinler bölümünde
   const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const who = adults()[0];
   localStorage.removeItem('lmgame.ui.cardTab');
@@ -160,7 +160,6 @@ const out = await page.evaluate(async () => {
 
   // 8. Sakinler çekmecesi: dikkat simgesi, ruh hali işareti ve özel gün simgesi
   {
-    drawer.setCollapsed(false, false);
     drawer.rosterKey = '';
     drawer.render(game);
     const rowOf = (c) => drawer.rows.get(c.id);

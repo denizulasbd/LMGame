@@ -278,14 +278,9 @@ const out = await page.evaluate(async () => {
     check('29.8: Duygu Katmanı kapalıyken işaret yalnızca seçili ve imlecin üstündeki sakinde; açıkken herkeste', count(false, null, null) === 0 && one > 0 && count(false, 1, 2) === one * 2 && count(true, null, null) === one * 4);
   }
 
-  // 14. dock düğmesi
+  // 14. dock düğmesi kalktı (cila): Duygu Katmanı yalnızca M tuşuyla açılır, dock'ta düğme yok
   {
-    const btn = document.querySelector('.dock-btn.emotion-toggle');
-    const layer = scene().expression;
-    layer.setEnabled(true);
-    const active = btn?.classList.contains('is-active');
-    layer.setEnabled(false);
-    check('29.8: dock\'ta "Duygular" düğmesi (kısayol M) ve açıkken etkin görünümü', btn && btn.querySelector('.dock-key')?.textContent === 'M' && /Duygular/.test(btn.getAttribute('aria-label')) && active && !btn.classList.contains('is-active'));
+    check('29.8: dock\'ta artık \"Duygular\" düğmesi yok (M tuşu katmanı yine açıp kapatır)', !document.querySelector('.dock-btn.emotion-toggle') && ![...document.querySelectorAll('.dock .dock-label')].some((l) => l.textContent === 'Duygular'));
   }
   return out;
 });

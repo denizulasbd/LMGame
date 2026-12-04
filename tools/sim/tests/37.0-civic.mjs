@@ -208,8 +208,10 @@ const out1 = await page.evaluate(async () => {
   q('.civic-window .modal-close')?.click();
 
   // 7. residentAttention öncelik sırası ve Kasaba Sakinleri süzgeci
-  const drawer = game.ui.components.find((x) => x.rows && x.rebuild);
-  drawer.setCollapsed(false, false);
+  // (cila) liste artık Halk ve Krallık penceresinin Sakinler bölümünde
+  const drawer = game.ui.components.find((x) => x.residents)?.residents;
+  game.events.emit('ui:openCivic', { section: 'residents' });
+  game.render(0);
   const adults = st.characters.filter((x) => !x.role && !x.isChild);
   const [c0, c1, c2, c3] = adults;
   const clearChar = (c) => {
@@ -255,11 +257,14 @@ const out1 = await page.evaluate(async () => {
   q('.resident-filter-btn[data-filter="all"]').click();
 
   // Nüfus çipi çekmeceyi açıp kapatır
-  const wasCollapsed = drawer.collapsed;
+  const civicShown = () => !q('.civic-window').hidden;
+  const wasShown = civicShown();
   q('.hud-pop').click();
-  const toggled1 = drawer.collapsed !== wasCollapsed;
+  const toggled1 = civicShown() !== wasShown;
   q('.hud-pop').click();
-  const toggled2 = drawer.collapsed === wasCollapsed;
+  const toggled2 = civicShown() === wasShown && q('.civic-card.is-selected')?.dataset.section === 'residents';
+  q('.civic-window .modal-close')?.click();
+  game.render(0);
 
   const filterTops = qa('.resident-filter-btn').map((b) => Math.round(b.getBoundingClientRect().top));
   const filterSameRow = filterTops.length === 3 && Math.max(...filterTops) - Math.min(...filterTops) <= 2;
@@ -316,7 +321,7 @@ const wideLayout = await page.evaluate(() => {
   const tops = cards.map((e) => Math.round(e.getBoundingClientRect().top));
   const h = Math.round(win.getBoundingClientRect().height);
   return {
-    singleRow: cards.length === 4 && Math.max(...tops) - Math.min(...tops) <= 2,
+    singleRow: cards.length === 5 && Math.max(...tops) - Math.min(...tops) <= 2,
     notFixed620: h > 0 && h !== 620,
     tops,
     height: h,
@@ -328,7 +333,7 @@ const narrowLayout = await page.evaluate(() => {
   const cards = [...document.querySelectorAll('.civic-card')].filter((e) => !e.hidden);
   const tops = cards.map((e) => Math.round(e.getBoundingClientRect().top));
   return {
-    grid2x2: cards.length === 4 && Math.abs(tops[0] - tops[1]) <= 2 && Math.abs(tops[2] - tops[3]) <= 2 && tops[2] > tops[0] + 10,
+    grid2x2: cards.length === 5 && Math.abs(tops[0] - tops[1]) <= 2 && Math.abs(tops[2] - tops[3]) <= 2 && tops[2] > tops[0] + 10,
     tops,
   };
 });
