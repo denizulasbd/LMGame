@@ -57,6 +57,7 @@ import { CraftingSystem } from '../systems/CraftingSystem.js';
 import { EquipmentWearSystem } from '../systems/EquipmentWearSystem.js'; // (40.1)
 import { MarketCycleSystem } from '../systems/MarketCycleSystem.js'; // (40.2)
 import { UpkeepSystem } from '../systems/UpkeepSystem.js'; // (40.3)
+import { StoryArcSystem } from '../systems/StoryArcSystem.js'; // (40.5)
 import { JournalSystem } from '../systems/JournalSystem.js';
 import { SaveSystem } from '../systems/SaveSystem.js';
 import { GuideSystem } from '../systems/GuideSystem.js'; // (30.1) rehber kartları
@@ -340,6 +341,7 @@ export class TownScene extends Scene {
     this.milestones = new MilestoneSystem(this.game, this.world, TILE_TYPES.cobble.id);
     this.townLevel = new TownLevelSystem(this.game, this.world, this.economy, { attract: this.attract });
     this.dilemmas = new DilemmaSystem(this.game, this.world, new Random(life + 10), { economy: this.economy, population: this.population, loyalty: this.loyalty, chemistry: this.chemistry, moodlets: this.moodlets, health: this.health, desertion: this.desertion, relationships: this.relationships }, { attract: this.attract });
+    this.storyArcs = new StoryArcSystem(this.game, { dilemmas: this.dilemmas }, { attract: this.attract }); // (40.5)
     this.expeditions = new ExpeditionSystem(this.game, this.world, { economy: this.economy, health: this.health, dilemmas: this.dilemmas }, new Random(life + 17));
     // (26.3) Gezgin Konuklar: Seyyar Ozan, Nadir Takasçı, Yaşlı Seyyah (kendi üreteci seed + 34; Altın Çağ'dan sonra)
     this.guestSystem = new GuestSystem(this.game, this.world, new Random(life + 34), { expeditions: this.expeditions, economy: this.economy, attract: this.attract });
@@ -405,6 +407,7 @@ export class TownScene extends Scene {
       this.milestones,
       this.townLevel,
       this.dilemmas,
+      this.storyArcs, // (40.5)
       this.expeditions,
       this.nature,
       this.clearing,
@@ -467,6 +470,7 @@ export class TownScene extends Scene {
       this.animals,
       this.civic,
       this.dilemmas,
+      this.storyArcs, // (40.5)
       this.research,
       this.harbor,
       this.luxury,

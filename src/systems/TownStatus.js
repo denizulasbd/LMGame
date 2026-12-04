@@ -22,6 +22,7 @@ import { aestheticWelfareMultiplier } from './Landscape.js';
 import { taxWorkMultiplier, reputationForImmigration } from './Crown.js';
 import { elderWelfare, activePopulation } from './LifeStages.js';
 import { populationLimitBreakdown } from './ParcelMarket.js'; // (34.2)
+import { traceImmigrationBonus } from './StoryArcs.js'; // (40.5)
 
 /** Bir sakinin mutluluğu 0-100: ihtiyaçlarının ağırlıklı ortalaması. */
 export function happinessOf(character) {
@@ -173,9 +174,11 @@ export function immigrationLimit(state) {
   return immigrationBreakdown(state).total;
 }
 
-/** (34.2) Göç sınırının dökümü: seviye sınırı + açık parsellerin kotası (en çok PARCEL_MARKET.maxPopulation; seviye sınırının altına inmez). */
+/** (34.2, 40.5) Göç sınırının dökümü: seviye sınırı + açık parsellerin kotası + kalıcı Dünya İzi bonusu. */
 export function immigrationBreakdown(state) {
-  return populationLimitBreakdown(state, townTier(state).maxPopulation ?? IMMIGRATION.maxPopulation);
+  const base = populationLimitBreakdown(state, townTier(state).maxPopulation ?? IMMIGRATION.maxPopulation);
+  const trace = traceImmigrationBonus(state);
+  return trace > 0 ? { ...base, trace, total: base.total + trace } : base;
 }
 
 // ---------------------------------------------------------------------------

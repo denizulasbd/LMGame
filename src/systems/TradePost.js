@@ -12,6 +12,7 @@
 import { RESOURCES } from '../data/resources.js';
 import { doctrineContractMultiplier } from './Doctrine.js';
 import { cycleMultiplier } from './MarketCycle.js'; // (40.2)
+import { traceContractMultiplier } from './StoryArcs.js'; // (40.5)
 import { VISIT, CONTRACTS, FIXED_CONTRACTS, ROTATING_CONTRACTS, REGIONAL_CONTRACT, MARKET, IMPORTS } from '../data/tradePost.js';
 import { storageLimit } from './Granary.js';
 
@@ -85,7 +86,7 @@ export function priceMultiplier(state, resource) {
 }
 
 export function contractPrice(state, contract) {
-  return Math.max(1, Math.round(contract.gold * priceMultiplier(state, contract.resource) * cycleMultiplier(state, contract.resource) * doctrineContractMultiplier(state))); // (28.4) Ticaret Doktrini, (40.2) Yıllık Piyasa
+  return Math.max(1, Math.round(contract.gold * priceMultiplier(state, contract.resource) * cycleMultiplier(state, contract.resource) * doctrineContractMultiplier(state) * traceContractMultiplier(state))); // (28.4, 40.2, 40.5)
 }
 
 /** (40.2) İthalat paketinin yıllık piyasa çarpanlı altın fiyatı (yukarı yuvarlanır, en az 1). */

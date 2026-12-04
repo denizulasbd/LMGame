@@ -21,6 +21,7 @@ import { Boat } from '../entities/Boat.js';
 import { relicExportCapacity, relicExportValue } from './Luxury.js';
 import { cycleMultiplier } from './MarketCycle.js'; // (40.2)
 import { upkeepFactor } from './Upkeep.js'; // (40.3)
+import { traceExportMultiplier, traceCapacityMultiplier } from './StoryArcs.js'; // (40.5)
 
 const T = 16;
 
@@ -32,7 +33,7 @@ export function cargoValue(cargo, multiplier = 1, perResource = null) {
 
 /** Teknenin taşıyabileceği en çok birim (Denizci Pusulası ile artar; Büyük İhracat Seferi'nde 2,5 katı; bakım ödenmezse yarıya iner). */
 export function boatCapacity(state, grand = false) {
-  return Math.round(EXPORT.capacity * relicExportCapacity(state) * (grand ? EXPORT.grandVoyage.capacityMultiplier : 1) * upkeepFactor(state, 'harbor'));
+  return Math.round(EXPORT.capacity * relicExportCapacity(state) * traceCapacityMultiplier(state) * (grand ? EXPORT.grandVoyage.capacityMultiplier : 1) * upkeepFactor(state, 'harbor'));
 }
 
 /** Büyük İhracat Seferi ilan edilebilir mi? { ok, reason, price, waitDays } (arayüz de aynı sonucu gösterir). */
@@ -181,7 +182,7 @@ export class HarborSystem {
     b.crate = { ...(b.crate ?? {}) };
     for (const [r, v] of Object.entries(taken)) b.crate[r] = (b.crate[r] ?? 0) + v;
     this.events.emit('harbor:cratePrepared', { building: b, cargo: taken });
-    this.events.emit('toast', { text: `İhracat sandığı rıhtımda (${cargoValue(taken, 1, (r) => cycleMultiplier(this.state, r))} altın değerinde); sıradaki tekne yükleyecek`, tone: 'info', icon: 'boat' });
+    this.events.emit('toast', { text: `İhracat sandığı rıhtımda (${cargoValue(taken, 1, (r) => cycleMultiplier(this.state, r) * traceExportMultiplier(this.state, r))} altın değerinde); sıradaki tekne yükleyecek`, tone: 'info', icon: 'boat' });
     return taken;
   }
 
@@ -413,8 +414,8 @@ export class HarborSystem {
     const gold = cargoValue(
       cargo,
       relicExportValue(this.state) * researchExportMultiplier(this.state) * doctrineExportMultiplier(this.state) * (grand ? EXPORT.grandVoyage.valueBonus : 1),
-      (r) => cycleMultiplier(this.state, r)
-    ); // (28.4, 40.2)
+      (r) => cycleMultiplier(this.state, r) * traceExportMultiplier(this.state, r)
+    ); // (28.4, 40.2, 40.5)
     const trade = this.trade;
     let bonus = null;
     if (gold > 0) {

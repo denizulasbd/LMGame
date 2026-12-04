@@ -8,6 +8,7 @@
 // açılır: metin kafileyi, seçenek açıklamaları bu kafileyle kaza riskini söyler.
 import { DILEMMAS, DILEMMA_SCHEDULE } from '../../data/dilemmas.js';
 import { ADVENTURES } from '../../data/exploration.js';
+import { arcChapterDef } from '../../systems/StoryArcs.js'; // (40.5)
 import { RESOURCES } from '../../data/resources.js';
 import { getAnyIconURL, getIconDataURL } from '../../art/ui/index.js';
 import { getCharacterPortraitURL } from '../../art/sprites/index.js';
@@ -50,7 +51,12 @@ export class DilemmaModal {
       return;
     }
     const adventure = active.kind === 'adventure';
-    const def = adventure ? ADVENTURES[active.id] : DILEMMAS[active.id];
+    const arc = active.kind === 'arc';
+    const def = adventure ? ADVENTURES[active.id] : arc ? arcChapterDef(active.arcId, active.chapter, active.traceId) : DILEMMAS[active.id];
+    if (!def) {
+      this.element.hidden = true;
+      return;
+    }
     this.element.classList.toggle('is-adventure', adventure);
     const resources = game.state.resources;
     const statuses = def.options.map((o) => active.options?.find((x) => x.id === o.id) ?? { ok: true, reason: null });

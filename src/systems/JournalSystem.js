@@ -45,6 +45,7 @@ import { PARCEL_TEXT } from '../data/parcels.js'; // (34.2)
 import { WINE_TEXT } from '../data/wine.js'; // (35.6)
 import { HERD_TEXT } from '../data/herds.js'; // (35.7)
 import { HIRE_TEXT } from '../data/hire.js'; // (39.0)
+import { STORY_ARC_SCHEDULE, STORY_ARC_TEXT } from '../data/storyArcs.js'; // (40.5)
 
 // İşlenmiş malların ilk üretimi
 const FIRST_GOODS_TEXT = {
@@ -393,6 +394,10 @@ export class JournalSystem {
       on('hire:overtimeCalled', ({ names, heavy }) => this.log(HIRE_TEXT.journalOvertime(names, heavy), 'sweat')),
       on('hire:crewCalled', ({ n, price }) => this.log(HIRE_TEXT.journalCrew(n, price), 'hammer')),
       on('hire:crewDone', () => this.log(HIRE_TEXT.journalCrewDone, 'hammer')),
+      // (40.5) Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri
+      on('storyArc:chapter', ({ arc, chapter, def }) => this.log(STORY_ARC_TEXT.journalChapter(arc.title, chapter + 1, STORY_ARC_SCHEDULE.totalChapters, def.title), arc.icon)),
+      on('storyArc:chosen', ({ def, option, auto }) => this.log(STORY_ARC_TEXT.journalChosen(def.modalTitle, option.label, auto), def.icon)),
+      on('storyArc:finished', ({ arc, trace }) => this.log(STORY_ARC_TEXT.journalFinished(arc.title, trace.name, trace.effectText), trace.icon)),
     ];
     if (this.state.journal.length === 0) this.log('Kasabanın hikâyesi başladı', 'sun');
   }

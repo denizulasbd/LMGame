@@ -35,6 +35,7 @@ import { getSeason } from '../data/seasons.js';
 import { freeBeds, immigrationLimit } from './TownStatus.js';
 import { clamp } from '../utils/math.js';
 import { stormResistance } from './ResearchSystem.js';
+import { arcChapterDef } from './StoryArcs.js'; // (40.5)
 
 /** Bir olayın başlığı (kışın fırtına "Kar Fırtınası"). */
 export function dilemmaTitle(dilemma, state) {
@@ -72,11 +73,17 @@ export class DilemmaSystem {
       game.events.on('ui:setDilemmaTimer', ({ on }) => (this.state.settings.dilemmaTimer = Boolean(on))),
     ];
     if (this.dilemma.nextDay === null) this.scheduleNext(DILEMMA_SCHEDULE.firstDay);
-    // Kayıtta açık bir karar penceresi varsa oyun yine durur ve pencere açılır
+    // Kayıtta açık bir karar penceresi varsa oyun yine durur ve pencere açılır; tanımı bozuksa sessizce kapanır
     if (this.dilemma.active && !attract) {
-      this.publishOptions();
-      this.events.emit('time:setPaused', true);
-      this.events.emit('dilemma:opened', { active: this.dilemma.active });
+      if (!this.definitionFor(this.dilemma.active)) {
+        const wasPaused = this.dilemma.active.wasPaused;
+        this.dilemma.active = null;
+        if (!wasPaused) this.events.emit('time:setPaused', false);
+      } else {
+        this.publishOptions();
+        this.events.emit('time:setPaused', true);
+        this.events.emit('dilemma:opened', { active: this.dilemma.active });
+      }
     }
   }
 
@@ -105,9 +112,11 @@ export class DilemmaSystem {
     if (d.storm && this.state.totalMinutes >= d.storm.at) this.strike();
   }
 
-  /** Açık pencerenin tanımı: olay (DILEMMAS) ya da seferdeki macera (ADVENTURES). */
+  /** Açık pencerenin tanımı: olay (DILEMMAS), seferdeki macera (ADVENTURES) ya da hikâye zinciri bölümü ('arc'). */
   definitionFor(active) {
-    return active?.kind === 'adventure' ? ADVENTURES[active.id] : DILEMMAS[active?.id];
+    if (active?.kind === 'adventure') return ADVENTURES[active.id];
+    if (active?.kind === 'arc') return arcChapterDef(active.arcId, active.chapter, active.traceId);
+    return DILEMMAS[active?.id];
   }
 
   /**
@@ -131,6 +140,29 @@ export class DilemmaSystem {
     const wasPaused = d.active.wasPaused;
     d.active = null;
     if (!wasPaused) this.events.emit('time:setPaused', false);
+  }
+
+  /** (40.5) Çok günlü hikâye zincirinin bir bölüm penceresini açar; normal ikilem takvimini ileri alır. */
+  openArcChapter(arcId, chapter, traceId = null) {
+    const d = this.dilemma;
+    const def = arcChapterDef(arcId, chapter, traceId);
+    if (this.attract || d.active || !def) return false;
+    d.active = {
+      id: def.id,
+      kind: 'arc',
+      arcId,
+      chapter,
+      traceId: def.traceId ?? traceId ?? null,
+      remaining: DILEMMA_SCHEDULE.timeoutSeconds,
+      wasPaused: this.state.time.paused,
+      title: def.modalTitle,
+      text: def.text,
+    };
+    this.scheduleNext();
+    this.publishOptions();
+    this.events.emit('time:setPaused', true);
+    this.events.emit('dilemma:opened', { active: d.active });
+    return true;
   }
 
   // ---------------------------------------------------------------------------
@@ -291,11 +323,24 @@ export class DilemmaSystem {
     const active = this.dilemma.active;
     if (!active) return;
     const def = this.definitionFor(active);
+    if (!def) {
+      const wasPaused = active.wasPaused;
+      this.dilemma.active = null;
+      if (!wasPaused) this.events.emit('time:setPaused', false);
+      return;
+    }
     if (active.kind === 'adventure') {
       // Macera seçenekleri her zaman seçilebilir; açıklamaları bu kafileyle riski içerir
       active.options = def.options.map((o) => ({ id: o.id, ok: true, reason: null, detail: active.details?.[o.id] ?? o.detail }));
       active.defaultId = (def.options.find((o) => o.default) ?? def.options[def.options.length - 1]).id;
       active.title = def.title;
+      return;
+    }
+    if (active.kind === 'arc') {
+      active.options = def.options.map((o) => ({ id: o.id, ...this.optionStatus(o) }));
+      active.defaultId = this.defaultOption(def).id;
+      active.title = def.modalTitle ?? def.title;
+      active.text = def.text;
       return;
     }
     active.options = def.options.map((o) => ({ id: o.id, ...this.optionStatus(o), ...(o.midgame && engineOn('novicePath') ? { cost: { ...this.priced(o).cost } } : {}) }));
@@ -325,6 +370,10 @@ export class DilemmaSystem {
     if (!d.active) return;
     if (d.active.kind === 'adventure') {
       this.chooseAdventure(optionId, auto);
+      return;
+    }
+    if (d.active.kind === 'arc') {
+      this.chooseArc(optionId, auto);
       return;
     }
     const def = DILEMMAS[d.active.id];
@@ -368,9 +417,36 @@ export class DilemmaSystem {
     this.events.emit('adventure:chosen', { id, optionId: option.id, auto });
   }
 
-  apply(id, effect, ctx = {}) {
+  /** (40.5) Hikâye zinciri bölümü seçimi: mevcut maliyet/etki akışıyla uygulanır ve 'storyArc:chosen' yayılır. */
+  chooseArc(optionId, auto) {
+    const d = this.dilemma;
+    const def = this.definitionFor(d.active);
+    if (!def) {
+      const wasPaused = d.active.wasPaused;
+      d.active = null;
+      if (!wasPaused) this.events.emit('time:setPaused', false);
+      return;
+    }
+    let option = def.options.find((o) => o.id === optionId);
+    if (!option || !this.optionStatus(option).ok) {
+      if (!auto) {
+        if (option) this.events.emit('toast', { text: this.optionStatus(option).reason, tone: 'warn', icon: def.icon });
+        return;
+      }
+      option = this.defaultOption(def);
+    }
+    const { arcId, chapter, traceId, wasPaused } = d.active;
+    d.active = null;
+    this.economy.spend(option.cost ?? {});
+    this.apply(def.id, option.effect ?? {}, {}, true);
+    this.state.stats.dilemmas = (this.state.stats.dilemmas ?? 0) + 1;
+    if (!wasPaused) this.events.emit('time:setPaused', false);
+    this.events.emit('storyArc:chosen', { arcId, chapter, traceId, optionId: option.id, option, def, auto });
+  }
+
+  apply(id, effect, ctx = {}, alwaysMidgame = false) {
     const state = this.state;
-    if (engineOn('midgame')) this.applyMidgame(id, effect, ctx);
+    if (alwaysMidgame || engineOn('midgame')) this.applyMidgame(id, effect, ctx);
     if (effect.buff) state.buffs[effect.buff] = state.totalMinutes + TOWN_BUFFS[effect.buff].hours * 60;
     if (effect.fun) {
       for (const c of state.characters) {
