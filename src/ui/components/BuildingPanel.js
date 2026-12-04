@@ -81,6 +81,7 @@ import { CONTRACTS, MARKET, IMPORTS, IMPORT_KEYS } from '../../data/tradePost.js
 import { contractStatus, importStatus, priceMultiplier, shipDocked } from '../../systems/TradePost.js';
 import { cycleMultiplier, cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
 import { upkeepBuildingLine } from '../../systems/Upkeep.js'; // (40.3)
+import { aestheticPenaltyInfo } from '../../systems/Synergy.js'; // (40.4)
 import { clothWelfare } from '../../systems/Refinery.js';
 import { DOCTRINES, DOCTRINE_KEYS } from '../../data/doctrines.js';
 import { GRANDMASTER, PROFESSIONS } from '../../data/apprenticeship.js';
@@ -1425,6 +1426,7 @@ export class BuildingPanel {
         lines.push(building.lit ? 'Feneri yanıyor' : 'Feneri akşam yanar');
         break;
       case 'workshop':
+        if (building.factors?.synergy > 1 && building.factors.synergyText) lines.push(building.factors.synergyText); // (40.4)
         lines.push(`Bugün üretilen: ${building.producedToday} ekipman`);
         lines.push('Alet demirden, palto ve çanta yünden yapılır; üreten yapı yoksa eski usulle odun, taş ve yiyecekten');
         lines.push('Sakinler boşta kalan ekipmanı buradan ya da kilerden alıp kuşanır');
@@ -1647,6 +1649,9 @@ export class BuildingPanel {
       default:
         break;
     }
+    // (40.4) Taş Ocağı / Demir Madeni dibindeki ev ve hobi evleri için estetik düşüş satırı
+    const penalty = aestheticPenaltyInfo(state.buildings, building);
+    if (penalty.text) lines.push(penalty.text);
     // (18. aşama) Süsün çevreye kattığı estetik ve bulunduğu köşenin güzelliği
     if (AESTHETIC.values[building.type] && building.functional) {
       const here = state.landscapeAt?.(building.tileX, building.tileY) ?? null; // (34.1) dünya koordinatıyla (genişleyen harita)
@@ -1694,6 +1699,7 @@ export class BuildingPanel {
     if (f.scheme > 1) lines.push(`Antik Su Kemeri Şeması: +${percent(f.scheme - 1)}`);
     if (f.vines > 1) lines.push(`Üzüm asmaları (${f.vineCount}): +${percent(f.vines - 1)}`);
     if (f.scarecrow > 1) lines.push(`Korkuluk: +${percent(f.scarecrow - 1)}`); // (31. aşama)
+    if (f.synergy > 1 && f.synergyText) lines.push(f.synergyText); // (40.4)
     return lines;
   }
 
@@ -1704,6 +1710,7 @@ export class BuildingPanel {
     const scale = (cost) => Object.fromEntries(Object.entries(cost).map(([r, v]) => [r, v * perHour]));
     const value = Object.entries(output).reduce((sum, [r, v]) => sum + v * perHour * (RESOURCES[r].foodValue ?? 0), 0);
     const lines = [`Saatlik (${processing.worker ?? 'fırıncı'} başı): ${formatCost(scale(input))} → ${formatCost(scale(output))}${value ? ` (${String(value).replace('.', ',')} yiyecek değeri)` : ''}`];
+    if (building.factors?.synergy > 1 && building.factors.synergyText) lines.push(building.factors.synergyText); // (40.4)
     lines.push(building.processStatus ?? (building.active ? processing.active ?? 'Değirmen öğütüyor, fırın yanıyor' : processing.ready ?? 'Hazır: fırıncı mesaide gelir'));
     lines.push(`Bugün çıkan: +${building.producedToday} ${RESOURCES[Object.keys(output)[0]].name.toLocaleLowerCase('tr')}`);
     if (building.type === 'mill') lines.push('Öğünlerde önce ekmek yenir: 1 ekmek 2,5 yiyecek sayılır ve biraz keyif verir');
