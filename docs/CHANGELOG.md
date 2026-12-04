@@ -2,6 +2,14 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 40.1 — Ekipman Eskimesi (kayıt sürümü 42 kalır; isteğe bağlı c.equipmentWear)
+- Giyilen ekipmanlar Köy (kademe 2) ve üstünde saatlik tikle eskir (`data/equipment.js`, saf `systems/EquipmentWear.js`, `systems/EquipmentWearSystem.js`); Mezra'da (kademe 1) sayaç ilerlemez, kademe düşerse mevcut sayaç silinmeden durur.
+- Ömürler (rastgelelik yok): Sağlam Alet **24 gün**, Sırt Çantası **22 gün**, Kışlık Palto **12 giyilen gün** (yalnızca sonbahar ve kışta giyildiği günlerde eskir); depodaki ekipman eskimez.
+- Ömrü dolan ekipman yuvadan kalkar (depoya dönmez), `'equipment:broken'` olayı, tek satırlık sakin bildirim ve günlük kaydı (`JournalSystem.js`) düşer; sakin mevcut akışla yenisini kuşanır veya atölye eksiği otomatik üretir, yeni ekipman sayacı 0'dan başlar.
+- Arayüz kancaları: Sakin kartı Hayat sekmesinde her yuvada durum etiketi (`Sağlam` / `Yıpranıyor` / `Eskimek üzere`) ve ipucunda kalan gün (`CharacterPanel.js`); Zanaat Atölyesi panelinde `N > 0` iken `"N ekipman eskimek üzere"` satırı (`BuildingPanel.js`).
+- Kayıt güvenliği: `SAVE_VERSION` 42 kalır; isteğe bağlı `c.equipmentWear` en çok 2 ondalıkla kaydedilir, geçersiz veya boş yuva değerleri yüklemede sessizce temizlenir (`Character.js`).
+- Doğrulama (`--quick` iki dilimde `425 + 330 sn`): `cycles` 0 izinsiz, `47/47` aşama testi (`1205/1205` kontrol; yeni `40.1-wear.mjs` `6/6`), `compat --sample` `654/654`, duman otopilot (`42×15`) `1/1` yeşil.
+
 ## Aşama 39.1 — Göçmen yaş dağılımı (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
 - Göçmen yaşı artık başlangıç kadrosuyla aynı ağırlıklı yaş dilimlerini (`START_CAST.ageBrackets`, 18–64) tek yardımcı üzerinden (`rollBracketAge`) kullanır (`Residents.js`, `data/cast.js`); `IMMIGRANT_AGE` (18–66/60) kaldırıldı (`data/characters.js`), `RESIDENT_POOL` sabit yaşları ve mevcut sakinler değişmedi.
 - Ölçüm (`makeResident` × 2000 örnek): ortalama yaş **42,2 → 36,5**, 40+ oranı **%55,9 → %39,5**, 55+ oranı **%24,9 → %10,0**, 65+ oranı **%4,3 → %0,0** (20–45 arası **%52,8 → %68,0**).
