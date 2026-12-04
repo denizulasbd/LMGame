@@ -215,9 +215,11 @@ results.push(...(await page.evaluate(async () => {
   const fountain = sim.place('peaceFountain');
   const risk1 = J.crimeRisk(st, someone);
   c('Barış Çeşmesi (2x2, tek): suç riski ×0,85 (Justice faktör listesinde `renown`)', fountain?.type === 'peaceFountain' && Math.abs(risk1 / risk0 - 0.85) < 1e-9 && J.riskFactors(st, someone).renown === 0.85 && /yalnızca bir/.test(sc.construction.globalBlock('peaceFountain') ?? ''), `${risk0} → ${risk1}`);
+  const { lateBonusMultiplier } = await import('/src/systems/LateGame.js');
+  const bonusMult = lateBonusMultiplier(st);
   const bonus0 = TS.townHappinessBonus(st);
   const garden = sim.place('royalRoseGarden');
-  c('Gül Bahçesi (3x3): refah +2, yüksek estetik, aşk ×1,2', garden && TS.townHappinessBonus(st) === bonus0 + 2 && L.AESTHETIC.values.royalRoseGarden >= 6 && R.renownRomanceFactor(st) === 1.2);
+  c('Gül Bahçesi (3x3): refah +2, yüksek estetik, aşk ×1,2', garden && Math.abs((TS.townHappinessBonus(st) - bonus0) - 2 * bonusMult) < 1e-9 && L.AESTHETIC.values.royalRoseGarden >= 6 && R.renownRomanceFactor(st) === 1.2);
   const academy = sim.place('academy');
   st.research.active = { id: 'gears', progress: 0 };
   sc.research.work(academy, 100);
@@ -230,7 +232,7 @@ results.push(...(await page.evaluate(async () => {
   c('Kraliyet Arşivi (2x3): araştırma hızı ×1,15; Tarihçe\'de Kraliyet Defteri', archive && Math.abs(withA / without - 1.15) < 1e-9 && RC.royalLedger(st)?.title === 'Kasabanın Kraliyet Defteri', `${withA}/${without}`);
   st.crown.reputation = 20;
   const weakRisk = J.crimeRisk(st, someone);
-  c('Şüpheli\'de etkiler yarıya iner (risk ×0,925, refah +1, araştırma ×1,075; panelde yazılı)', Math.abs(weakRisk / risk0 - 0.925) < 1e-9 && TS.townHappinessBonus(st) === bonus0 + 1 && Math.abs(R.renownResearchFactor(st) - 1.075) < 1e-9 && RC.royalBuildingLines(st, 'peaceFountain').some((l) => /yarıya/.test(l)));
+  c('Şüpheli\'de etkiler yarıya iner (risk ×0,925, refah +1, araştırma ×1,075; panelde yazılı)', Math.abs(weakRisk / risk0 - 0.925) < 1e-9 && Math.abs((TS.townHappinessBonus(st) - bonus0) - 1 * bonusMult) < 1e-9 && Math.abs(R.renownResearchFactor(st) - 1.075) < 1e-9 && RC.royalBuildingLines(st, 'peaceFountain').some((l) => /yarıya/.test(l)));
   st.crown.reputation = 60;
 
   // ---- 8. dava sonucu satırı
