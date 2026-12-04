@@ -363,9 +363,14 @@ for (const { name, raw } of fixtures) {
       news: s.characters.filter((c) => c.lastNews).length,
       party: s.social.party !== null,
     };
+    loaded.gold = s.resources.gold; // (40.6) yükleme anındaki hazine
+    let upkeepGold = 0;
+    let arcGold = 0;
     const startDay = s.time.day;
     let sawRoll = false; // (29.3) yüklemeden sonra 06:00 dolumu gerçekleşti mi (karar pencereleri "bir günü" kısaltabilir)
     offs.push(game.events.on('time:hour', (h) => { if (h === 6) sawRoll = true; }));
+    offs.push(game.events.on('upkeep:paid', ({ total } = {}) => { upkeepGold += total?.gold ?? 0; })); // (40.3)
+    offs.push(game.events.on('storyArc:chosen', ({ option } = {}) => { if (option?.effect?.gold > 0) arcGold += option.effect.gold; })); // (40.5)
     window.sim.step(225 * 24); // bir gün
     // Yolda bir sefer varsa macera pencereleri oyunu (gerçek zamanda 30 sn) durdurur: gün dönene kadar biraz daha ilerlet
     for (let guard = 0; s.time.day === startDay && guard < 48; guard++) window.sim.step(225);
@@ -409,6 +414,8 @@ for (const { name, raw } of fixtures) {
       trade: s.trade,
       gold: s.resources.gold,
       taxGold: s.tax.totalGold, // (22. aşama) iç vergi hazineye altın getirir
+      upkeepGold, // (40.3) 24 saatlik koşuda ödenen kamu bakımı altını
+      arcGold, // (40.5) 24 saatlik koşuda hikâye bölümü varsayılan seçeneğinden gelen altın
       academy: s.buildings.filter((b) => b.type === 'academy' || b.type === 'harbor' || b.type === 'wonder').length,
       luxury: s.luxury,
       history: s.history.length,
@@ -853,14 +860,14 @@ for (const { name, raw } of fixtures) {
   else results.push({ name: `${tag}: fermanlar korundu`, ok: r.civic.storageLevel === (data.civic.storageLevel ?? 0) && r.civic.craftGuild === Boolean(data.civic.craftGuild), detail: `depo kademesi ${r.civic.storageLevel}` });
   if (data.version < 10) {
     results.push({
-      name: `${tag}: araştırma, liman ve hazine boş başlar (hazinede yalnızca iç vergiden gelen altın)`,
-      ok: r.research.active === null && Object.keys(r.research.done).length === 0 && r.trade.shipments === 0 && r.gold <= r.taxGold && r.academy === 0 && r.civic.expeditionsSinceTalisman >= 0,
+      name: `${tag}: araştırma, liman ve hazine boş başlar (hazinede yalnızca iç vergi / hikâye altını)`,
+      ok: r.research.active === null && Object.keys(r.research.done).length === 0 && r.trade.shipments === 0 && r.loaded.gold === 0 && r.gold <= r.taxGold + r.arcGold && r.academy === 0 && r.civic.expeditionsSinceTalisman >= 0,
     });
   } else {
     results.push({
       name: `${tag}: araştırmalar, hazine ve harika korundu`,
-      ok: Object.keys(r.research.done).length === Object.keys(data.research.done).length && r.gold >= data.resources.gold && r.wonderStage === Math.max(...data.buildings.filter((b) => b.type === 'wonder').map((b) => b.wonderStage), 0),
-      detail: `${Object.keys(r.research.done).length} araştırma, ${r.gold} altın, harika aşaması ${r.wonderStage}`,
+      ok: Object.keys(r.research.done).length === Object.keys(data.research.done).length && r.loaded.gold === data.resources.gold && r.gold >= data.resources.gold - r.upkeepGold && r.wonderStage === Math.max(...data.buildings.filter((b) => b.type === 'wonder').map((b) => b.wonderStage), 0),
+      detail: `${Object.keys(r.research.done).length} araştırma, ${r.gold} altın (bakım −${r.upkeepGold}), harika aşaması ${r.wonderStage}`,
     });
   }
   if (data.version < 11) {
