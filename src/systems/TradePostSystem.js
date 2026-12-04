@@ -158,17 +158,18 @@ export class TradePostSystem {
       return false;
     }
     const def = IMPORTS[kind];
+    const gold = status.gold;
     const tp = this.state.tradePost;
-    if (!this.economy.spend(def.give)) return false;
+    if (!this.economy.spend({ gold })) return false;
     for (const [r, v] of Object.entries(def.get)) {
       this.economy.add(r, v);
       tp.imported[r] = (tp.imported[r] ?? 0) + v;
     }
     tp.ship.stock[kind] -= 1;
     tp.imports += 1;
-    tp.goldSpent += def.give.gold;
-    this.events.emit('trade:imported', { kind, def });
-    this.events.emit('toast', { text: `${def.name} ambara indi (${def.give.gold} altın)`, tone: 'info', icon: RESOURCES[Object.keys(def.get)[0]].icon });
+    tp.goldSpent += gold;
+    this.events.emit('trade:imported', { kind, def, gold });
+    this.events.emit('toast', { text: `${def.name} ambara indi (${gold} altın)`, tone: 'info', icon: RESOURCES[Object.keys(def.get)[0]].icon });
     return true;
   }
 

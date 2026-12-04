@@ -11,6 +11,7 @@
 //   shipDocked(state)         : gemi / kervan şu an kasabada mı
 import { RESOURCES } from '../data/resources.js';
 import { doctrineContractMultiplier } from './Doctrine.js';
+import { cycleMultiplier } from './MarketCycle.js'; // (40.2)
 import { VISIT, CONTRACTS, FIXED_CONTRACTS, ROTATING_CONTRACTS, REGIONAL_CONTRACT, MARKET, IMPORTS } from '../data/tradePost.js';
 import { storageLimit } from './Granary.js';
 
@@ -84,7 +85,14 @@ export function priceMultiplier(state, resource) {
 }
 
 export function contractPrice(state, contract) {
-  return Math.max(1, Math.round(contract.gold * priceMultiplier(state, contract.resource) * doctrineContractMultiplier(state))); // (28.4) Ticaret Doktrini
+  return Math.max(1, Math.round(contract.gold * priceMultiplier(state, contract.resource) * cycleMultiplier(state, contract.resource) * doctrineContractMultiplier(state))); // (28.4) Ticaret Doktrini, (40.2) Yıllık Piyasa
+}
+
+/** (40.2) İthalat paketinin yıllık piyasa çarpanlı altın fiyatı (yukarı yuvarlanır, en az 1). */
+export function importPrice(state, kind) {
+  const def = IMPORTS[kind];
+  if (!def) return 0;
+  return Math.max(1, Math.ceil(def.give.gold * cycleMultiplier(state, kind)));
 }
 
 export function shipDocked(state) {
@@ -112,14 +120,14 @@ export function contractStatus(state, index) {
 
 export function importStatus(state, kind) {
   const def = IMPORTS[kind];
-  if (!def) return { ok: false, reason: 'Böyle bir paket yok' };
-  if (!shipDocked(state)) return { ok: false, reason: 'Tüccar kasabada değil' };
-  if (!tradePostReady(state)) return { ok: false, reason: 'Ticaret İskelesi çalışmıyor' };
-  if ((state.tradePost.ship.stock?.[kind] ?? 0) <= 0) return { ok: false, reason: 'Bu ziyarette tüccarın stoğu bitti' };
-  const gold = def.give.gold;
-  if ((state.resources.gold ?? 0) < gold) return { ok: false, reason: `Yetersiz altın (${state.resources.gold ?? 0}/${gold})` };
+  if (!def) return { ok: false, reason: 'Böyle bir paket yok', gold: 0 };
+  const gold = importPrice(state, kind);
+  if (!shipDocked(state)) return { ok: false, reason: 'Tüccar kasabada değil', gold };
+  if (!tradePostReady(state)) return { ok: false, reason: 'Ticaret İskelesi çalışmıyor', gold };
+  if ((state.tradePost.ship.stock?.[kind] ?? 0) <= 0) return { ok: false, reason: 'Bu ziyarette tüccarın stoğu bitti', gold };
+  if ((state.resources.gold ?? 0) < gold) return { ok: false, reason: `Yetersiz altın (${state.resources.gold ?? 0}/${gold})`, gold };
   for (const [r, v] of Object.entries(def.get)) {
-    if ((state.resources[r] ?? 0) + v > storageLimit(state, r)) return { ok: false, reason: `${RESOURCES[r].name} deposunda yer yok` };
+    if ((state.resources[r] ?? 0) + v > storageLimit(state, r)) return { ok: false, reason: `${RESOURCES[r].name} deposunda yer yok`, gold };
   }
-  return { ok: true, reason: null };
+  return { ok: true, reason: null, gold };
 }

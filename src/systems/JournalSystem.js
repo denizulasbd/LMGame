@@ -240,6 +240,7 @@ export class JournalSystem {
       on('merchant:arrived', ({ name }) => this.log(`${name} kasabaya geldi`, 'sparkle')),
       on('merchant:left', ({ name, nextVisitDay }) => this.log(`${name} ayrıldı; Gün ${nextVisitDay} gibi yine gelir`, 'sparkle')),
       on('trade:completed', ({ offer }) => this.log(`Takas: ${describeOffer(offer)}`, 'sparkle')),
+      on('market:cycleChanged', ({ cycle, text }) => this.log(text, cycle.icon)),
       on('immigration:blocked', ({ reason }) => this.log(`Göçmenler gelmedi: ${reason}`, 'heart')),
       on('time:seasonChanged', ({ season }) => this.log(season.arrival, season.icon)),
       on('heating:cold', () => this.log('Odun bitti! Evler soğudu, sakinler üşüyor', 'cold')),
