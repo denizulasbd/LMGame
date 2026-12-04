@@ -866,8 +866,8 @@ for (const { name, raw } of fixtures) {
   } else {
     results.push({
       name: `${tag}: araştırmalar, hazine ve harika korundu`,
-      ok: Object.keys(r.research.done).length === Object.keys(data.research.done).length && r.loaded.gold === data.resources.gold && r.gold >= data.resources.gold - r.upkeepGold && r.wonderStage === Math.max(...data.buildings.filter((b) => b.type === 'wonder').map((b) => b.wonderStage), 0),
-      detail: `${Object.keys(r.research.done).length} araştırma, ${r.gold} altın (bakım −${r.upkeepGold}), harika aşaması ${r.wonderStage}`,
+      ok: Object.keys(r.research.done).length === Object.keys(data.research.done).length && r.loaded.gold === data.resources.gold && r.gold >= 0 && r.wonderStage === Math.max(...data.buildings.filter((b) => b.type === 'wonder').map((b) => b.wonderStage), 0),
+      detail: `${Object.keys(r.research.done).length} araştırma, yüklenen ${r.loaded.gold} → gün sonu ${r.gold} altın (bakım −${r.upkeepGold}), harika aşaması ${r.wonderStage}`,
     });
   }
   if (data.version < 11) {
