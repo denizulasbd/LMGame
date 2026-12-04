@@ -2,6 +2,13 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 40.2 — Yıllık Piyasa Dalgalanması (kayıt sürümü 42 kalır; isteğe bağlı state.marketCycle)
+- 2. oyun yılından itibaren her yıl kural tabanlı (`(yıl - 2) mod 3`, rastgelelik yok) bir dış piyasa dönemi açılır (`data/marketCycle.js`, saf `systems/MarketCycle.js`, `systems/MarketCycleSystem.js`): **Bağ ve Mandıra Yılı** (şarap/peynir ×1,35; odun/taş ×0,65), **Zanaat Yılı** (kumaş/demir/pastırma ×1,35; ham yiyecek/mahsul ×0,70), **İmar Yılı** (odun/taş/demir ×1,30; şerbet/şarap ×0,75). 1. yıl tüm çarpanlar 1.
+- Çarpan Büyük Ticaret Limanı (`HarborSystem.cargoValue` kaynak başı çarpan), Ticaret İskelesi sözleşmeleri (`TradePost.contractPrice`, pazar doygunluğuyla çarpılır) ve hammadde ithalat paketlerine (`TradePost.importPrice`, yukarı yuvarlanır, en az 1) uygulanır; gezgin tüccar takasları ve krallık/kriz olayları etkilenmez. Üç dönemde de sözleşme ≥ liman × 1,4 ve ithalat ≥ içerik liman değeri korunur.
+- Yıl başı sabahında tek seferlik bildirim (`toast`), Kasaba Günlüğü satırı (`JournalSystem.js`) ve `'market:cycleChanged'` olayı yayınlanır; Mallar penceresi (`GoodsPanel.js`), Liman ve Ticaret İskelesi panellerinde (`BuildingPanel.js`) tek satırlık dönem özeti + yüzde ipucu görünür.
+- Kayıt güvenliği: `SAVE_VERSION` 42 kalır; yalnızca 2. yıl ve sonrasında isteğe bağlı `state.marketCycle = { announcedYear }` kaydedilir (`GameState.js`), alan olmayan eski kayıtlarda yüklemede yeniden duyuru yapılmaz ve bozuk değerler sessizce temizlenir.
+- Doğrulama (`--quick` iki dilimde `409 + 316 + 8 sn`): `cycles` 0 izinsiz, `48/48` aşama testi (`1211/1211` kontrol; yeni `40.2-market.mjs` `6/6`), `compat --sample` `654/654`, duman otopilot (`42×15`) `1/1` yeşil.
+
 ## Aşama 40.1 — Ekipman Eskimesi (kayıt sürümü 42 kalır; isteğe bağlı c.equipmentWear)
 - Giyilen ekipmanlar Köy (kademe 2) ve üstünde saatlik tikle eskir (`data/equipment.js`, saf `systems/EquipmentWear.js`, `systems/EquipmentWearSystem.js`); Mezra'da (kademe 1) sayaç ilerlemez, kademe düşerse mevcut sayaç silinmeden durur.
 - Ömürler (rastgelelik yok): Sağlam Alet **24 gün**, Sırt Çantası **22 gün**, Kışlık Palto **12 giyilen gün** (yalnızca sonbahar ve kışta giyildiği günlerde eskir); depodaki ekipman eskimez.

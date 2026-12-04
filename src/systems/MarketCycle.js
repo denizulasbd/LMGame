@@ -79,12 +79,13 @@ export function cycleAnnouncement(cycle) {
 /**
  * Kayıttan gelen marketCycle alanını temizler.
  * Alan yoksa (eski kayıt) veya bozuksa announcedYear = currentYear atanır ki yüklemede yeniden
- * duyuru yapılmasın; sonraki yıl başında normal biçimde duyurulsun.
+ * duyuru yapılmasın; 1. yılda henüz duyurulacak dönem olmadığından null döner.
  */
 export function sanitizeMarketCycle(raw, currentYear = 1) {
   const safeYear = Number.isFinite(currentYear) && currentYear >= 1 ? Math.floor(currentYear) : 1;
-  if (raw && typeof raw === 'object' && typeof raw.announcedYear === 'number' && Number.isInteger(raw.announcedYear) && raw.announcedYear >= 1) {
-    return { announcedYear: raw.announcedYear };
-  }
-  return { announcedYear: safeYear };
+  const year =
+    raw && typeof raw === 'object' && typeof raw.announcedYear === 'number' && Number.isInteger(raw.announcedYear) && raw.announcedYear >= 1
+      ? raw.announcedYear
+      : safeYear;
+  return year >= MARKET_CYCLE.startYear ? { announcedYear: year } : null;
 }
