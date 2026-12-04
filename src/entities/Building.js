@@ -69,6 +69,7 @@ import { getBubbleSprite, BUBBLE_WIDTH, BUBBLE_HEIGHT, getIconSprite } from '../
 import { winterize } from '../art/seasons.js';
 import { PEACE_FOUNTAIN_ART, ROYAL_ARCHIVE_ART } from '../art/sprites/structuresRoyal.js'; // (32.3)
 import { UNIVERSITY_ART } from '../art/sprites/structuresUniversity.js'; // (32.4)
+import { SHADOWS } from '../data/graphics.js'; // (G) güneş gölgeleri: düz görsel sınırı
 
 const T = CONFIG.TILE_SIZE;
 
@@ -615,6 +616,11 @@ export class Building extends Entity {
     this.sailPhase = (this.sailPhase + dt * this.sailSpeed) % (MILL_ART.sailFrames * 1000);
   }
 
+  /** (G) Görsel taban alanından yükselmiyorsa (tarla, döşeme) yere yatıktır: güneş gölgesi düşürmez. */
+  isFlatArt(sprite) {
+    return sprite.height <= this.height + SHADOWS.flatSlack;
+  }
+
   /** Görseli derinlik kuyruğuna ekler (karolarının alt kenarına hizalı). */
   queueDraw(queue, env) {
     // Sürü yapıları (koyun ağılı, 35.2'den beri kümes ve keçi ağılı): arka katman (zemin, barınak, yan çitler) + hayvanlar + ön çit;
@@ -623,7 +629,7 @@ export class Building extends Entity {
       const back = getHerdLayer(this.type, 'back', env.season);
       const front = getHerdLayer(this.type, 'front', env.season);
       const top = this.y + this.height - back.height;
-      queue.addImage(this.y + 4, back, this.x, top);
+      queue.addImage(this.y + 4, back, this.x, top, this.isFlatArt(back));
       this.flock?.queueDraw(queue, this.x, this.y);
       queue.addImage(this.y + this.height - BASELINE_INSET[this.type], front, this.x, top);
       return;
@@ -633,12 +639,12 @@ export class Building extends Entity {
       const back = getGazeboLayer('back');
       const front = env.season === 'winter' ? winterize(getGazeboLayer('front'), GAZEBO_WINTER_ROOF) : getGazeboLayer('front');
       const top = this.y + this.height - back.height;
-      queue.addImage(this.y + 4, back, this.x, top);
+      queue.addImage(this.y + 4, back, this.x, top, this.isFlatArt(back));
       queue.addImage(this.y + this.height - BASELINE_INSET.gazebo, front, this.x, top);
       return;
     }
     const sprite = this.currentSprite(env);
-    queue.addImage(this.sortY, sprite, this.x, this.y + this.height - sprite.height);
+    queue.addImage(this.sortY, sprite, this.x, this.y + this.height - sprite.height, this.isFlatArt(sprite));
     // (24.3) Ticaret İskelesi'ne yanaşan gemi (suda) ya da kervan (yolda): yanaştığı karonun dibine hizalı
     if (this.type === 'tradingPost' && this.visitor && !this.underConstruction) {
       const v = this.visitor;

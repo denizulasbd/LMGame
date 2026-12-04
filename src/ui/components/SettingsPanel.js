@@ -3,6 +3,7 @@
 //   Tehlike Sıklığı : (23. aşama) Huzurlu / Dengeli / Çetin: doğal yangın ve haydut baskını sıklığı (kayda girer)
 //   Erişilebilirlik: panel kaydırma okları (▲ / ▼; tercih bu cihazda hatırlanır)
 //   Ses      : sesi aç / kapat (tercih hatırlanır)
+//   Grafik   : (G) ışık, parıltı, gölge, su, renk, kenar kararması (GraphicsSection; tercih bu cihazda)
 //   Bilgi    : harita tohumu ve yakınlaştırma
 //   Kontroller: bütün kısayollar
 // Dock'taki "Ayarlar" düğmesi açar; ✕ / Esc / dışına tıklamak kapatır. Düğmeler yalnızca olay yayınlar.
@@ -14,6 +15,8 @@ import { STORY_FILTERS } from '../../data/storyCards.js';
 import { readLegendHidden } from './StoryFeed.js';
 import { readScrollArrows } from './ScrollArrows.js';
 import { loopErrorStats } from '../../core/Safety.js';
+import { GraphicsSection } from './GraphicsSection.js';
+import { getGraphicsSettings } from '../../rendering/GraphicsSettings.js';
 
 const CONFIRM_TIMEOUT_MS = 6000;
 
@@ -133,6 +136,7 @@ export class SettingsPanel {
       this.errorList,
     ]);
     this.lastErrorKey = '';
+    this.graphics = new GraphicsSection(getGraphicsSettings()); // (G)
 
     this.window = el('div', { className: 'panel settings-panel ui-interactive', hidden: true }, [
       modalHeader('Ayarlar', () => this.setOpen(false), { icon: 'gear' }),
@@ -145,6 +149,7 @@ export class SettingsPanel {
       section('Kararlar', el('div', { className: 'settings-row settings-timer-row' }, [el('span', { className: 'settings-label', text: 'Kararlarda süre sınırı:' }), ...this.timerButtons])),
       section('Erişilebilirlik', el('div', { className: 'settings-row settings-arrows-row' }, [el('span', { className: 'settings-label', text: 'Panel kaydırma okları:' }), ...this.arrowButtons])),
       section('Ses ve görünüm', el('div', { className: 'settings-row' }, [this.muteButton]), this.info),
+      this.graphics.element,
       section('Kontroller', el('div', { className: 'settings-keys-list' }, keys)),
     ]);
     this.modal = { id: 'settings', element: this.window };
@@ -211,6 +216,7 @@ export class SettingsPanel {
       this.lastInfo = text;
       this.info.textContent = text;
     }
+    this.graphics.render(game.scenes?.current?.gfx?.stats ?? null);
     const errKey = `${loopErrorStats.total}:${loopErrorStats.recent.length}:${loopErrorStats.last?.where ?? ''}:${loopErrorStats.last?.message ?? ''}`;
     if (errKey !== this.lastErrorKey) {
       this.lastErrorKey = errKey;

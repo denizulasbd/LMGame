@@ -6044,3 +6044,33 @@ kbd {
 .hire-footer { display: flex; justify-content: flex-end; }
 .hire-wait { padding: 1px 10px 2px; font-size: 12px; background: var(--ui-wood-dark); }
 
+
+/* (G) Ayarlar > Grafik */
+.settings-gfx-row {
+  margin: 3px 0;
+}
+
+.settings-gfx-name {
+  min-width: 128px;
+}
+
+.settings-gfx-toggle {
+  min-width: 64px;
+  justify-content: center;
+}
+
+.settings-gfx-slider {
+  flex: 1 1 120px;
+  max-width: 200px;
+  accent-color: #e8b060;
+}
+
+.settings-gfx-value {
+  min-width: 36px;
+  text-align: right;
+}
+
+.settings-gfx-row.is-off .settings-gfx-slider,
+.settings-gfx-row.is-off .settings-gfx-value {
+  opacity: 0.45;
+}

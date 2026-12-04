@@ -10,9 +10,10 @@ export class RenderQueue {
     this.count = 0;
   }
 
-  /** Hazır bir görseli kuyruğa ekler. */
-  addImage(sortY, image, x, y) {
+  /** Hazır bir görseli kuyruğa ekler. (G) flat: yere yatık görsel (tarla, döşeme); güneş gölgesi düşürmez. */
+  addImage(sortY, image, x, y, flat = false) {
     this.push(sortY, image, x, y, null);
+    this.items[this.count - 1].flat = flat;
   }
 
   /** Özel çizim fonksiyonu ekler: draw(renderer) */
@@ -45,7 +46,16 @@ export class RenderQueue {
     item.a = a;
     item.b = b;
     item.c = c;
+    item.flat = false;
     this.count++;
+  }
+
+  /** (G) Boşaltmadan önce kuyruktaki görselleri gezer (güneş gölgeleri): fn(image, x, y, flat). Özel çizimler atlanır. */
+  forEachImage(fn) {
+    for (let i = 0; i < this.count; i++) {
+      const item = this.items[i];
+      if (item.image) fn(item.image, item.x, item.y, item.flat);
+    }
   }
 
   /** (34.4) Kuyruğu boşaltır (çizim katmanı hata verip flush yarıda kalırsa). */
