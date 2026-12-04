@@ -1645,6 +1645,17 @@ button.relation-row:hover {
   opacity: 0.6;
 }
 
+.equipment-wear {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.equipment-wear.is-fresh { color: var(--ui-ok); }
+.equipment-wear.is-worn { color: var(--ui-warn); }
+.equipment-wear.is-failing { color: var(--ui-bad); }
+
 /* ---------- Yapı paneli: çalışanlar ve zanaat atölyesi (9. aşama) ---------- */
 .building-crafting[hidden] {
   display: none;
@@ -1775,6 +1786,13 @@ button.relation-row:hover {
 
 .craft-stock-need {
   opacity: 0.7;
+}
+
+.craft-wear-note {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ui-warn);
 }
 
 /* ---------- Kasaba günlüğü ---------- */
@@ -2659,7 +2677,7 @@ button.relation-row:hover {
   margin: 0;
   font-size: 22px;
   line-height: 1.1;
-  color: #8e3a2a;
+  color: #f3c44f;
   text-shadow: 1px 1px 0 var(--ui-card);
 }
 
@@ -5843,8 +5861,10 @@ kbd {
 .goods-window .modal-header { flex: none; position: static; }
 .goods-treasury { font-size: 14px; font-weight: 600; color: var(--ui-highlight); white-space: nowrap; }
 .goods-diet { font-size: 13px; white-space: nowrap; margin-right: 10px; cursor: help; } /* (35.1) */
-.goods-filter { flex: none; display: flex; gap: 6px; margin-bottom: 8px; }
+.goods-filter { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
 .goods-filter-btn { font-size: 13px; padding: 1px 10px 2px; }
+.goods-market { margin-left: auto; font-size: 12px; color: var(--ui-ink-soft); cursor: help; }
+.goods-market.is-active { color: var(--ui-highlight); font-weight: 600; }
 .goods-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
 .goods-list, .goods-detail { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 .goods-detail { padding: 8px 10px; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: inset 0 0 0 1px var(--ui-frame); }

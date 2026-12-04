@@ -23,13 +23,14 @@ import { clubTag } from './clubCards.js'; // (32.5)
 import { getCharacterSprite, getCharacterPortraitURL, characterHeight, CHARACTER_WIDTH, CHARACTER_HEIGHT } from '../../art/sprites/index.js';
 import { NEEDS, NEED_KEYS, TRAITS } from '../../data/characters.js';
 import { PANEL_LIST_SIZE, PANEL_MIN_LEVEL, PANEL_RIVAL_BELOW, MIN_FRIENDSHIP } from '../../data/relationships.js';
-import { EQUIPMENT, EQUIPMENT_SLOTS, SLOT_KEYS } from '../../data/equipment.js';
+import { EQUIPMENT, EQUIPMENT_SLOTS, SLOT_KEYS, WEAR_TEXT } from '../../data/equipment.js';
 import { topFriends, worstRelation, partnerOf, childrenOf, getFriendship, levelForScore } from '../../systems/RelationshipSystem.js';
 import { chemistryFor, chemistryLevel, tagsOf } from '../../systems/Chemistry.js';
 import { EMOTION_TAGS, RULER_ID } from '../../data/chemistry.js';
 import { topSkills, progressToNext, primarySkill } from '../../systems/SkillSystem.js';
 import { isShivering } from '../../systems/HeatingSystem.js';
 import { coldProtection } from '../../systems/Equipment.js';
+import { wearStage, remainingDays, wearTooltip } from '../../systems/EquipmentWear.js'; // (40.1)
 import { opposingTrait } from '../../ai/TraitProfile.js';
 import { getSeason } from '../../data/seasons.js';
 import { ILLNESS, VIGOR } from '../../data/health.js';
@@ -901,9 +902,14 @@ export class CharacterPanel {
     return row;
   }
 
-  /** Ekipman yuvaları: kuşandığı ekipmanın simgesi ve adı, boşsa soluk simge. */
+  /** Ekipman yuvaları: kuşandığı ekipmanın simgesi, adı ve aşınma durumu, boşsa soluk simge. */
   renderEquipment(character) {
-    const key = `${character.isChild}:${SLOT_KEYS.map((s) => character.equipment[s]).join(',')}`;
+    const key = `${character.isChild}:${SLOT_KEYS.map((s) => {
+      const item = character.equipment[s];
+      if (!item) return '';
+      const worn = character.equipmentWear?.[s] ?? 0;
+      return `${item}:${wearStage(worn, item)}:${Math.ceil(remainingDays(worn, item))}`;
+    }).join(',')}`;
     if (key === this.lastEquipment) return;
     this.lastEquipment = key;
     if (character.isChild) {
@@ -916,11 +922,16 @@ export class CharacterPanel {
     const slotEls = SLOT_KEYS.map((slot) => {
       const item = character.equipment[slot];
       const def = item ? EQUIPMENT[item] : null;
-      const title = def ? `${def.name}: ${def.description}` : `${EQUIPMENT_SLOTS[slot].name} yuvası boş. Zanaat Atölyesi üretince sakin gelip kuşanır.`;
+      const worn = def ? character.equipmentWear?.[slot] ?? 0 : 0;
+      const stage = def ? wearStage(worn, item) : null;
+      const title = def
+        ? `${def.name}: ${def.description}\n${wearTooltip(worn, item)}`
+        : `${EQUIPMENT_SLOTS[slot].name} yuvası boş. Zanaat Atölyesi üretince sakin gelip kuşanır.`;
       return el('div', { className: `equipment-slot${def ? '' : ' is-empty'}`, hidden: allEmpty, title }, [
         el('img', { className: 'equipment-icon', src: getIconDataURL(def ? def.icon : SLOT_PLACEHOLDER[slot]), alt: '' }),
         el('span', { className: 'equipment-slot-name', text: EQUIPMENT_SLOTS[slot].name }),
         el('span', { className: 'equipment-item', text: def ? def.shortName : 'Boş' }),
+        ...(stage ? [el('span', { className: `equipment-wear is-${stage}`, text: WEAR_TEXT.stages[stage] })] : []),
       ]);
     });
     this.equipmentList.replaceChildren(

@@ -749,15 +749,15 @@ export class BehaviorSystem {
       return true;
     }
     if (building.definition.crafting) {
-      const working = this.crafting.work(building, amount, c);
+      const working = this.crafting.work(building, amount * (building.efficiency ?? 1), c);
       if (working) c.activityLabel = this.performLabel(c, task, ACTIVITIES[task.activity]);
       return working;
     }
     // (24.2) Lüks atölye boşa düştüyse (kasaba açlıkta, malzeme yok) dokumacı / mahzen ustası işi bırakıp gıdaya döner
     if (building.definition.luxury && building.idle) return false;
     if (building.definition.field) return this.fields.work(building, amount, c); // (35.4) Büyük Tarla
-    // (13. aşama) Güneş Saati Küresi üretim ve işleme yapılarında verimi artırır
-    if (building.definition.processing) return this.process(building, amount * relicProductionMultiplier(this.state) * (building.type === 'mill' ? schemeBakeMultiplier(this.state) : 1), c);
+    // (13. aşama) Güneş Saati Küresi üretim ve işleme yapılarında verimi artırır; (40.4) building.efficiency komşuluk sinerjisini taşır
+    if (building.definition.processing) return this.process(building, amount * (building.efficiency ?? 1) * relicProductionMultiplier(this.state) * (building.type === 'mill' ? schemeBakeMultiplier(this.state) : 1), c);
     const production = productionOf(building); // (24. aşama) bahçede seçili mahsulün ürünü ve verimi
     if (!production) return false;
     // Verim (oduncu için çevredeki ağaç sayısı) StructureSystem'de hesaplanır; Bereket Boynuzu yiyeceği artırır

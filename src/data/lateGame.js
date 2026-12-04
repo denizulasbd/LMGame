@@ -12,5 +12,15 @@ export const LATE_GAME = {
     cloth: { name: 'Kumaş / Kıyafet', hint: 'Dokuma Tezgâhı çalıştır, kumaş stoğu ya da Dayanıklı Giysi olsun' },
     hotMeal: { name: 'Handa sıcak yemek', hint: 'Handa pişmiş yemek bulunsun (kilerde yiyecek, aşçı)' },
   },
+  // (40.3) Yükselen Beklenti: Gelişmiş Şehir / Altın Çağ'da sofra çeşidi veya Han/Giysi akışı aksarsa
+  // kalıcı refah bonuslarının toplam katkısı geçici olarak bu çarpanla azalır (geçici ziyafetlere dokunmaz).
+  expectation: {
+    minDiet: 3,
+    dietFactor: 0.75,
+    flowFactor: 0.75,
+    minMultiplier: 0.5,
+    dietLabel: 'Sofra',
+    flowLabel: 'Han/Giysi',
+  },
 };
 export const LATE_GAME_KEYS = Object.keys(LATE_GAME.luxuries);

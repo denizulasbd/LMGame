@@ -36,7 +36,7 @@ import { STORM } from '../../data/dilemmas.js';
 import { RESOURCES, RESOURCE_KEYS, formatCost } from '../../data/resources.js';
 import { TOWN_HALL, CIVIC_PROJECTS, CIVIC_PROJECT_KEYS, TOWN_BUFFS } from '../../data/town.js';
 import { civicStatus, CivicSystem } from '../../systems/CivicSystem.js';
-import { EQUIPMENT, EQUIPMENT_KEYS, CRAFT_MODES } from '../../data/equipment.js';
+import { EQUIPMENT, EQUIPMENT_KEYS, CRAFT_MODES, WEAR_TEXT } from '../../data/equipment.js';
 import { getSeason } from '../../data/seasons.js';
 import { RESEARCH, RESEARCH_KEYS, SCHOOL } from '../../data/research.js';
 import { EXPORT } from '../../data/trade.js';
@@ -45,6 +45,7 @@ import { cargoValue, exportExcess, cratePreview, boatStatus, boatCapacity, grand
 import { relicExportValue } from '../../systems/Luxury.js';
 import { rallyStatus, isRallyActive, RALLY } from '../../systems/RallySystem.js';
 import { lacking } from '../../systems/Equipment.js';
+import { countFailingEquipment } from '../../systems/EquipmentWear.js'; // (40.1)
 import { arePartners } from '../../systems/RelationshipSystem.js';
 import { getStructureSprite } from '../../art/sprites/index.js';
 import { getIconDataURL, getAnyIconURL } from '../../art/ui/index.js';
@@ -78,6 +79,9 @@ import { CROPS, AGRI_KEYS, SPOILAGE } from '../../data/crops.js';
 import { INN_SHERBET, GARMENT, CLOTH_WELFARE } from '../../data/refinery.js';
 import { CONTRACTS, MARKET, IMPORTS, IMPORT_KEYS } from '../../data/tradePost.js';
 import { contractStatus, importStatus, priceMultiplier, shipDocked } from '../../systems/TradePost.js';
+import { cycleMultiplier, cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
+import { upkeepBuildingLine } from '../../systems/Upkeep.js'; // (40.3)
+import { aestheticPenaltyInfo } from '../../systems/Synergy.js'; // (40.4)
 import { clothWelfare } from '../../systems/Refinery.js';
 import { DOCTRINES, DOCTRINE_KEYS } from '../../data/doctrines.js';
 import { GRANDMASTER, PROFESSIONS } from '../../data/apprenticeship.js';
@@ -257,7 +261,7 @@ export class BuildingPanel {
     const next = this.nextStep(building);
     const affordable = next ? Object.entries(next.spec.cost).every(([r, v]) => state.resources[r] >= v) : false;
     const craftKey = building.definition.crafting
-      ? [building.craftMode, building.craft?.item, Math.floor(building.craftRatio * 20), building.craftStatus, EQUIPMENT_KEYS.map((k) => state.equipment[k]).join(',')].join(':')
+      ? [building.craftMode, building.craft?.item, Math.floor(building.craftRatio * 20), building.craftStatus, countFailingEquipment(state.characters), EQUIPMENT_KEYS.map((k) => state.equipment[k]).join(',')].join(':')
       : '';
     const decreeKey = building.definition.civic
       ? CIVIC_PROJECT_KEYS.map((id) => {
@@ -284,6 +288,7 @@ export class BuildingPanel {
             JSON.stringify(grandVoyageStatus(state)),
             state.resources.gold,
             state.trade.shipments,
+            cycleSummary(state).key,
           ].join(':')
         : '';
     const luxuryKey =
@@ -307,7 +312,7 @@ export class BuildingPanel {
     // (24. aşama) ekim tercihi ve silo / bozulma durumu
     const cropKey = cropOf(building) || building.definition.granary ? [building.crop, hasGranary(state), JSON.stringify(state.granary?.spoiled ?? {})].join(':') : '';
     // (24.3) dış ticaret: ziyaret, sözleşmeler, pazar, ithalat stoğu ve ilgili stoklar
-    const tradeKey = building.type === 'tradingPost' ? JSON.stringify([state.tradePost, state.resources, Math.floor(state.totalMinutes / 60)]) : '';
+    const tradeKey = building.type === 'tradingPost' ? JSON.stringify([state.tradePost, state.resources, Math.floor(state.totalMinutes / 60), cycleSummary(state).key]) : '';
     // (27.3) Büyük Ziyafet Sofrası (meydan havuzu, Belediye Konağı): sofra, evre, ikram sayacı ve bonus bitişleri (saat)
     const feastKey = building.type === 'fountain' || building.definition.civic ? JSON.stringify([state.currentFeast, currentFair(state)?.phase ?? null, ...FEAST.buffs.rich.map((k) => Math.ceil(((state.buffs[k] ?? 0) - state.totalMinutes) / 60))]) : '';
     // (29.7) anma töreni ve kitabe (anıt, meydan havuzu, Belediye Konağı)
@@ -598,10 +603,12 @@ export class BuildingPanel {
         el('span', { className: 'craft-stock-need', text: missing ? `${missing} kişide yok` : 'herkeste var' }),
       ]);
     });
+    const failing = countFailingEquipment(state.characters);
     this.crafting.replaceChildren(
       el('div', { className: 'building-section-title', text: 'Üretim' }),
       el('div', { className: 'craft-modes' }, modes),
       el('div', { className: `upgrade-text${building.craft ? ' is-active' : ''}`, text: current }),
+      ...(failing > 0 ? [el('div', { className: 'craft-wear-note', text: WEAR_TEXT.workshopFailing(failing) })] : []),
       el('div', { className: 'craft-stock-list' }, stock)
     );
   }
@@ -1143,9 +1150,10 @@ export class BuildingPanel {
       b.classList.toggle('is-active', threshold === t);
       return b;
     });
+    const market = cycleSummary(state);
     const excess = exportExcess(state, threshold);
     const excessText = Object.keys(excess).length
-      ? `Şu an sınırı aşan: ${cargoText(excess)} (≈${cargoValue(excess, relicExportValue(state))} altın; tekne en çok ${boatCapacity(state)} birim alır)`
+      ? `Şu an sınırı aşan: ${cargoText(excess)} (≈${cargoValue(excess, relicExportValue(state), (r) => cycleMultiplier(state, r))} altın; tekne en çok ${boatCapacity(state)} birim alır)`
       : threshold === null
         ? 'Kapalı: tekne yalnızca rıhtımdaki sandığı götürür'
         : `Şu an ${threshold}'ü aşan stok yok`;
@@ -1163,13 +1171,14 @@ export class BuildingPanel {
     const values = Object.entries(EXPORT.values).map(([r, v]) => `${RESOURCES[r].name.toLocaleLowerCase('tr')} ${v}`).join(' · ');
     const children = [
       el('div', { className: 'building-section-title', text: 'Nehir İhracatı' }),
+      el('div', { className: `upgrade-text market-cycle-line${market.active ? ' is-active' : ''}`, text: market.line, title: market.tip }),
       el('div', { className: 'upgrade-text', text: 'Otomatik fazlalık ihracatı (stok sınırı):' }),
       el('div', { className: 'craft-modes' }, chips),
       el('div', { className: 'upgrade-text', text: excessText }),
       el('div', { className: 'upgrade-row' }, [el('span', { className: 'build-costs' }, costs.length ? costs : [el('span', { className: 'person-empty', text: 'Sandık için fazla mal yok' })]), crate]),
       el('div', { className: 'upgrade-text', text: `İhracat sandığıyla en çok ${EXPORT.crate.perResource} birim gider (${keepRule}).` }),
     ];
-    if (building.crate) children.push(el('div', { className: 'upgrade-text is-active', text: `Rıhtımda bekleyen sandık: ${cargoText(building.crate)} (≈${cargoValue(building.crate, relicExportValue(state))} altın)` }));
+    if (building.crate) children.push(el('div', { className: 'upgrade-text is-active', text: `Rıhtımda bekleyen sandık: ${cargoText(building.crate)} (≈${cargoValue(building.crate, relicExportValue(state), (r) => cycleMultiplier(state, r))} altın)` }));
     children.push(el('div', { className: 'upgrade-text is-active', text: boatStatus(state) }));
     // (14. aşama) Büyük İhracat Seferi fermanı
     const gv = grandVoyageStatus(state);
@@ -1247,7 +1256,11 @@ export class BuildingPanel {
     const now = state.totalMinutes;
     const ship = shipDocked(state) ? tp.ship : null;
     const who = ship?.mode === 'caravan' ? 'Kervan' : 'Ticaret Gemisi';
-    const children = [el('div', { className: 'building-section-title', text: ship ? `${who} burada` : 'Dış Ticaret' })];
+    const market = cycleSummary(state);
+    const children = [
+      el('div', { className: 'building-section-title', text: ship ? `${who} burada` : 'Dış Ticaret' }),
+      el('div', { className: `upgrade-text market-cycle-line${market.active ? ' is-active' : ''}`, text: market.line, title: market.tip }),
+    ];
     if (ship) {
       children.push(el('div', { className: 'upgrade-text is-active', text: `${who} ${Math.max(1, Math.ceil((ship.leavesAt - now) / 60))} saat daha kalacak · ziyaret ${tp.visits}` }));
       ship.contracts.forEach((c, index) => {
@@ -1279,7 +1292,7 @@ export class BuildingPanel {
         const def = IMPORTS[kind];
         const st = importStatus(state, kind);
         const [r, v] = Object.entries(def.get)[0];
-        const b = this.button(`${def.name}: ${v} ${RESOURCES[r].name} → ${def.give.gold} Altın`, st.ok ? `Anında ambara iner · bu ziyarette ${ship.stock[kind]} paket kaldı` : st.reason, () => this.events.emit('ui:importPackage', { kind }));
+        const b = this.button(`${def.name}: ${v} ${RESOURCES[r].name} → ${st.gold} Altın`, st.ok ? `Anında ambara iner · bu ziyarette ${ship.stock[kind]} paket kaldı` : st.reason, () => this.events.emit('ui:importPackage', { kind }));
         b.classList.add('craft-mode', 'import-button');
         b.dataset.kind = kind;
         b.disabled = !st.ok;
@@ -1413,6 +1426,7 @@ export class BuildingPanel {
         lines.push(building.lit ? 'Feneri yanıyor' : 'Feneri akşam yanar');
         break;
       case 'workshop':
+        if (building.factors?.synergy > 1 && building.factors.synergyText) lines.push(building.factors.synergyText); // (40.4)
         lines.push(`Bugün üretilen: ${building.producedToday} ekipman`);
         lines.push('Alet demirden, palto ve çanta yünden yapılır; üreten yapı yoksa eski usulle odun, taş ve yiyecekten');
         lines.push('Sakinler boşta kalan ekipmanı buradan ya da kilerden alıp kuşanır');
@@ -1635,6 +1649,9 @@ export class BuildingPanel {
       default:
         break;
     }
+    // (40.4) Taş Ocağı / Demir Madeni dibindeki ev ve hobi evleri için estetik düşüş satırı
+    const penalty = aestheticPenaltyInfo(state.buildings, building);
+    if (penalty.text) lines.push(penalty.text);
     // (18. aşama) Süsün çevreye kattığı estetik ve bulunduğu köşenin güzelliği
     if (AESTHETIC.values[building.type] && building.functional) {
       const here = state.landscapeAt?.(building.tileX, building.tileY) ?? null; // (34.1) dünya koordinatıyla (genişleyen harita)
@@ -1649,6 +1666,9 @@ export class BuildingPanel {
       const high = Math.round((MASTERWORK.baseChance + MASTERWORK.pinnedBonus + MASTERWORK.toolBonus) * 100);
       lines.push(`Usta işi eser: Usta çalışanlar mesai sonunda %${low}-${high} şansla ${masterpiece.name} çıkarır`);
     }
+    // (40.3) Kamu yapıları günlük bakım durumu (ödendi / ödenemedi)
+    const upkeepLine = upkeepBuildingLine(state, building);
+    if (upkeepLine) lines.push(upkeepLine.text);
     return lines;
   }
 
@@ -1682,6 +1702,7 @@ export class BuildingPanel {
     if (f.scheme > 1) lines.push(`Antik Su Kemeri Şeması: +${percent(f.scheme - 1)}`);
     if (f.vines > 1) lines.push(`Üzüm asmaları (${f.vineCount}): +${percent(f.vines - 1)}`);
     if (f.scarecrow > 1) lines.push(`Korkuluk: +${percent(f.scarecrow - 1)}`); // (31. aşama)
+    if (f.synergy > 1 && f.synergyText) lines.push(f.synergyText); // (40.4)
     return lines;
   }
 
@@ -1692,6 +1713,7 @@ export class BuildingPanel {
     const scale = (cost) => Object.fromEntries(Object.entries(cost).map(([r, v]) => [r, v * perHour]));
     const value = Object.entries(output).reduce((sum, [r, v]) => sum + v * perHour * (RESOURCES[r].foodValue ?? 0), 0);
     const lines = [`Saatlik (${processing.worker ?? 'fırıncı'} başı): ${formatCost(scale(input))} → ${formatCost(scale(output))}${value ? ` (${String(value).replace('.', ',')} yiyecek değeri)` : ''}`];
+    if (building.factors?.synergy > 1 && building.factors.synergyText) lines.push(building.factors.synergyText); // (40.4)
     lines.push(building.processStatus ?? (building.active ? processing.active ?? 'Değirmen öğütüyor, fırın yanıyor' : processing.ready ?? 'Hazır: fırıncı mesaide gelir'));
     lines.push(`Bugün çıkan: +${building.producedToday} ${RESOURCES[Object.keys(output)[0]].name.toLocaleLowerCase('tr')}`);
     if (building.type === 'mill') lines.push('Öğünlerde önce ekmek yenir: 1 ekmek 2,5 yiyecek sayılır ve biraz keyif verir');

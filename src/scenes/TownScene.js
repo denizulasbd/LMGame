@@ -54,6 +54,10 @@ import { DiscontentSystem } from '../systems/DiscontentSystem.js';
 import { ConflictSystem } from '../systems/ConflictSystem.js';
 import { FamilySystem } from '../systems/FamilySystem.js';
 import { CraftingSystem } from '../systems/CraftingSystem.js';
+import { EquipmentWearSystem } from '../systems/EquipmentWearSystem.js'; // (40.1)
+import { MarketCycleSystem } from '../systems/MarketCycleSystem.js'; // (40.2)
+import { UpkeepSystem } from '../systems/UpkeepSystem.js'; // (40.3)
+import { StoryArcSystem } from '../systems/StoryArcSystem.js'; // (40.5)
 import { JournalSystem } from '../systems/JournalSystem.js';
 import { SaveSystem } from '../systems/SaveSystem.js';
 import { GuideSystem } from '../systems/GuideSystem.js'; // (30.1) rehber kartları
@@ -248,6 +252,9 @@ export class TownScene extends Scene {
     this.rites = new RiteSystem(this.game, this.world, speech41, { economy: this.economy, relationships: this.relationships, loyalty: this.loyalty });
     this.social = new SocialSystem(this.game, this.world, new Random(life + 19), { relationships: this.relationships });
     this.crafting = new CraftingSystem(this.game, this.world, this.economy);
+    this.equipmentWear = new EquipmentWearSystem(this.game, this.world, { attract: this.attract }); // (40.1)
+    this.marketCycle = new MarketCycleSystem(this.game, { attract: this.attract }); // (40.2)
+    this.upkeep = new UpkeepSystem(this.game, this.economy, { attract: this.attract }); // (40.3)
     this.health = new HealthSystem(this.game, this.world, new Random(life + 8));
     this.animals = new AnimalSystem(this.game, this.world, new Random(life + 9));
     this.civic = new CivicSystem(this.game, this.world, this.economy);
@@ -333,6 +340,7 @@ export class TownScene extends Scene {
     });
     this.milestones = new MilestoneSystem(this.game, this.world, TILE_TYPES.cobble.id);
     this.townLevel = new TownLevelSystem(this.game, this.world, this.economy, { attract: this.attract });
+    this.storyArcs = new StoryArcSystem(this.game, { dilemmas: () => this.dilemmas }, { attract: this.attract }); // (40.5) sabah 10:00'da normal ikilemden önce çalışır (arka arkaya pencere olmasın)
     this.dilemmas = new DilemmaSystem(this.game, this.world, new Random(life + 10), { economy: this.economy, population: this.population, loyalty: this.loyalty, chemistry: this.chemistry, moodlets: this.moodlets, health: this.health, desertion: this.desertion, relationships: this.relationships }, { attract: this.attract });
     this.expeditions = new ExpeditionSystem(this.game, this.world, { economy: this.economy, health: this.health, dilemmas: this.dilemmas }, new Random(life + 17));
     // (26.3) Gezgin Konuklar: Seyyar Ozan, Nadir Takasçı, Yaşlı Seyyah (kendi üreteci seed + 34; Altın Çağ'dan sonra)
@@ -372,6 +380,9 @@ export class TownScene extends Scene {
       this.economy,
       this.jobs,
       this.crafting,
+      this.equipmentWear, // (40.1)
+      this.marketCycle, // (40.2)
+      this.upkeep, // (40.3)
       new NeedsSystem(this.world),
       this.health,
       new MovementSystem(this.world),
@@ -396,6 +407,7 @@ export class TownScene extends Scene {
       this.milestones,
       this.townLevel,
       this.dilemmas,
+      this.storyArcs, // (40.5)
       this.expeditions,
       this.nature,
       this.clearing,
@@ -451,10 +463,14 @@ export class TownScene extends Scene {
       this.family,
       this.social,
       this.crafting,
+      this.equipmentWear, // (40.1)
+      this.marketCycle, // (40.2)
+      this.upkeep, // (40.3)
       this.townLevel,
       this.animals,
       this.civic,
       this.dilemmas,
+      this.storyArcs, // (40.5)
       this.research,
       this.harbor,
       this.luxury,

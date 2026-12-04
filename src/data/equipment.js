@@ -75,3 +75,41 @@ export const CRAFTING = {
   spareStock: 2,
   coatSeasons: ['autumn', 'winter'], // bu mevsimlerde palto önceliklidir ve sakinler giyer
 };
+
+// (40.1) Ekipman eskimesi: giyilen oyun günü cinsinden ömürler ve durum eşikleri.
+// Mezra (kademe 1) iken eskime kapalıdır; Köy (minTier: 2) ve üstünde açılır.
+// Kışlık palto yalnızca CRAFTING.coatSeasons mevsimlerinde giyildiği için yalnız o günlerde eskir.
+export const EQUIPMENT_WEAR = {
+  minTier: 2,
+  hoursPerDay: 24,
+  decimals: 2,
+  lifespan: {
+    sturdyTool: 24,
+    backpack: 22,
+    winterCoat: 12,
+  },
+  // Kalan ömür oranına göre aşınma evreleri (remaining / lifespan):
+  //   > wornBelow     -> 'fresh'   (Sağlam)
+  //   > failingBelow  -> 'worn'    (Yıpranıyor)
+  //   <= failingBelow -> 'failing' (Eskimek üzere)
+  thresholds: {
+    wornBelow: 0.5,
+    failingBelow: 0.2,
+  },
+};
+
+export const WEAR_TEXT = {
+  stages: {
+    fresh: 'Sağlam',
+    worn: 'Yıpranıyor',
+    failing: 'Eskimek üzere',
+  },
+  remainingTip: (days) => (days < 1 ? 'Kalan ömür: 1 günden az' : `Kalan ömür: ~${Math.ceil(days)} gün`),
+  workshopFailing: (n) => `${n} ekipman eskimek üzere`,
+  wornOut: {
+    sturdyTool: (ownerGen) => `${ownerGen} aleti yıprandı; atölyeden yenisini bekliyor.`,
+    winterCoat: (ownerGen) => `${ownerGen} paltosu yıprandı; atölyeden yenisini bekliyor.`,
+    backpack: (ownerGen) => `${ownerGen} çantası yıprandı; atölyeden yenisini bekliyor.`,
+  },
+};
+

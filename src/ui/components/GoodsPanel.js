@@ -9,6 +9,7 @@ import { el } from '../dom.js';
 import { modalHeader } from '../dockButton.js';
 import { getAnyIconURL } from '../../art/ui/index.js';
 import { goodsCatalog, goodsDetail, goodsKeys, goodsDiet } from '../../systems/Goods.js';
+import { cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
 import { GOODS_UI, GOODS_TEXT, GOODS_USE_GROUPS } from '../../data/goods.js';
 
 function readPref(key, fallback) {
@@ -51,6 +52,8 @@ export class GoodsPanel {
 
     this.dietInfo = el('span', { className: 'goods-diet' }); // (35.1) Sofra: dün N çeşit (ipucunda gruplar)
     this.dietKey = '';
+    this.marketInfo = el('div', { className: 'goods-market' }); // (40.2) Yılın Piyasası tek satır
+    this.marketKey = '';
     this.treasury = el('span', { className: 'goods-treasury' });
     this.filterButtons = GOODS_UI.filters.map((id) => {
       const b = noFocus(el('button', { className: 'hud-btn goods-filter-btn', type: 'button', text: GOODS_TEXT.filters[id], dataset: { filter: id } }));
@@ -65,7 +68,7 @@ export class GoodsPanel {
     this.detail.append(this.head, this.storage, this.sections);
     this.window = el('div', { className: 'panel goods-window ui-interactive', hidden: true }, [
       modalHeader(GOODS_TEXT.title, () => this.setOpen(false), { icon: 'bread', extra: [this.dietInfo, this.treasury] }),
-      el('div', { className: 'goods-filter' }, this.filterButtons.map(([, b]) => b)),
+      el('div', { className: 'goods-filter' }, [...this.filterButtons.map(([, b]) => b), this.marketInfo]),
       el('div', { className: 'goods-layout' }, [this.list, this.detail]),
     ]);
     this.modal = { id: 'goods', element: this.window };
@@ -127,6 +130,14 @@ export class GoodsPanel {
       this.dietKey = dietKey;
       this.dietInfo.textContent = diet.text;
       this.dietInfo.title = diet.tip;
+    }
+    const market = cycleSummary(state);
+    const marketKey = `${market.line}|${market.tip}`;
+    if (marketKey !== this.marketKey) {
+      this.marketKey = marketKey;
+      this.marketInfo.textContent = market.line;
+      this.marketInfo.title = market.tip;
+      this.marketInfo.classList.toggle('is-active', market.active);
     }
     for (const [id, b] of this.filterButtons) b.classList.toggle('is-active', id === this.filter);
     this.renderGrid(catalog);

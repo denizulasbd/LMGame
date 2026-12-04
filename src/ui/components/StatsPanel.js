@@ -23,6 +23,7 @@ import { engineOn } from '../../systems/Engines.js';
 import { royalLedger } from './renownCards.js'; // (32.3)
 import { universityLedger } from './universityCards.js'; // (32.4)
 import { clubLedger } from './clubCards.js'; // (32.5)
+import { chronicleEntries } from '../../systems/StoryArcs.js'; // (40.5)
 
 const CHART_W = 236;
 const CHART_H = 84;
@@ -259,7 +260,7 @@ export class StatsPanel {
     const ga = state.goldenAge ?? {};
     const tower = towerOf(state);
     const leader = towerMasterOf(state);
-    const key = JSON.stringify([ch, ga.since, ga.chimes, ga.books, tower?.wonderStage, tower?.underConstruction, leader, state.townName, state.heirloom?.archive?.length, state.rites?.held, state.rites?.names?.length, state.justice?.exiles?.length]);
+    const key = JSON.stringify([ch, ga.since, ga.chimes, ga.books, tower?.wonderStage, tower?.underConstruction, leader, state.townName, state.heirloom?.archive?.length, state.rites?.held, state.rites?.names?.length, state.justice?.exiles?.length, state.storyArcs]);
     if (key === this.lastChronicle) return;
     this.lastChronicle = key;
     const when = (v) => (v && Number.isFinite(v.day) ? `Gün ${v.day}${Number.isFinite(v.hour) ? `, ${String(v.hour).padStart(2, '0')}:00` : ''}` : '');
@@ -309,6 +310,8 @@ export class StatsPanel {
         ...((l) => (l ? [entry('crown', l.title, [l.body.join(' · ')], l.meta)] : []))(royalLedger(state)),
         ...((l) => (l ? [entry('book', l.title, [l.body.join(' · ')], l.meta)] : []))(universityLedger(state)), // (32.4)
         ...((l) => (l ? [entry('heart', l.title, [l.body.join(' · ')], l.meta)] : []))(clubLedger(state)), // (32.5)
+        // (40.5) Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri
+        ...chronicleEntries(state).map((e) => entry(e.icon, e.title, [e.pending ? pending(e.body) : gold(e.body)], e.meta)),
         entry('bell', 'Altın Çağ', isGoldenAge(state) ? [gold(`${when(ch.goldenAge ?? ga.since)}`), ' · çalışma şevki +%10, refah +%10', ...(ga.books ? [` · kitaplıkta ${ga.books} antik kitap`] : [])] : [pending('Kule tamamlanınca başlar')]),
       ])
     );

@@ -5,6 +5,7 @@
 //   lateDiscontent(state)      : refahtan düşen puan (eksik lüks sayısı x perMissing; aktif değilse 0)
 import { LATE_GAME, LATE_GAME_KEYS } from '../data/lateGame.js';
 import { isGoldenAge } from './GoldenAge.js';
+import { dietVariety } from './Diet.js'; // (40.3)
 
 export function lateGameActive(state) {
   return (state.town?.tier ?? 1) >= LATE_GAME.minTier || isGoldenAge(state);
@@ -31,4 +32,29 @@ export function missingLuxuries(state) {
 
 export function lateDiscontent(state) {
   return lateGameActive(state) ? missingLuxuries(state).length * LATE_GAME.perMissing : 0;
+}
+
+/**
+ * (40.3) Yükselen Beklenti: Gelişmiş Şehir / Altın Çağ'da Sofra Çeşidi < 3 veya Han/Giysi akışı
+ * aksarsa kalıcı refah bonuslarının katkısı geçici olarak azalır (alt sınır 0,5; akış düzelince 1).
+ */
+export function lateExpectation(state) {
+  if (!lateGameActive(state)) return { multiplier: 1, causes: [] };
+  const exp = LATE_GAME.expectation;
+  const causes = [];
+  let mult = 1;
+  if (dietVariety(state) < exp.minDiet) {
+    mult *= exp.dietFactor;
+    causes.push(exp.dietLabel);
+  }
+  const checks = luxuryChecks(state);
+  if (!checks.cloth || !checks.hotMeal) {
+    mult *= exp.flowFactor;
+    causes.push(exp.flowLabel);
+  }
+  return { multiplier: Math.max(exp.minMultiplier, mult), causes };
+}
+
+export function lateBonusMultiplier(state) {
+  return lateExpectation(state).multiplier;
 }

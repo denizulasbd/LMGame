@@ -88,6 +88,7 @@ export const CIVIC_TEXT = {
     extraBonus: (bonus) => `Süs, bonus ve yapılardan ${bonus > 0 ? '+' : '−'}${String(Math.abs(bonus)).replace('.', ',')}`,
     aesthetic: (pct) => `Kasaba güzelliği: +%${pct}`,
     missingLuxury: (names, loss) => `Eksik lüks: ${names} (−${loss})`,
+    expectation: (causes, pct) => `${causes} akışı aksıyor: kalıcı bonuslar %${pct}`,
     buffHappiness: (name, delta) => `${name}: ${delta > 0 ? '+' : '−'}${Math.abs(delta)}`,
     advice: 'Süs, fener ve ağaç plakaları refahı yükseltir.',
   },

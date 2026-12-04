@@ -19,17 +19,21 @@ import { TOWN_BUFFS } from '../data/town.js';
 import { isWithinHours } from './StructureSystem.js';
 import { Boat } from '../entities/Boat.js';
 import { relicExportCapacity, relicExportValue } from './Luxury.js';
+import { cycleMultiplier } from './MarketCycle.js'; // (40.2)
+import { upkeepFactor } from './Upkeep.js'; // (40.3)
+import { traceExportMultiplier, traceCapacityMultiplier } from './StoryArcs.js'; // (40.5)
 
 const T = 16;
 
-/** Yükün altın değeri (multiplier: Denizci Pusulası). */
-export function cargoValue(cargo, multiplier = 1) {
-  return Math.floor(Object.entries(cargo ?? {}).reduce((sum, [r, v]) => sum + v * (EXPORT.values[r] ?? 0), 0) * multiplier);
+/** Yükün altın değeri (multiplier: Denizci Pusulası; perResource: kaynak başına çarpan, ör. yıllık piyasa). */
+export function cargoValue(cargo, multiplier = 1, perResource = null) {
+  const factor = typeof perResource === 'function' ? perResource : () => 1;
+  return Math.floor(Object.entries(cargo ?? {}).reduce((sum, [r, v]) => sum + v * (EXPORT.values[r] ?? 0) * factor(r), 0) * multiplier);
 }
 
-/** Teknenin taşıyabileceği en çok birim (Denizci Pusulası ile artar; Büyük İhracat Seferi'nde 2,5 katı). */
+/** Teknenin taşıyabileceği en çok birim (Denizci Pusulası ile artar; Büyük İhracat Seferi'nde 2,5 katı; bakım ödenmezse yarıya iner). */
 export function boatCapacity(state, grand = false) {
-  return Math.round(EXPORT.capacity * relicExportCapacity(state) * (grand ? EXPORT.grandVoyage.capacityMultiplier : 1));
+  return Math.round(EXPORT.capacity * relicExportCapacity(state) * traceCapacityMultiplier(state) * (grand ? EXPORT.grandVoyage.capacityMultiplier : 1) * upkeepFactor(state, 'harbor'));
 }
 
 /** Büyük İhracat Seferi ilan edilebilir mi? { ok, reason, price, waitDays } (arayüz de aynı sonucu gösterir). */
@@ -178,7 +182,7 @@ export class HarborSystem {
     b.crate = { ...(b.crate ?? {}) };
     for (const [r, v] of Object.entries(taken)) b.crate[r] = (b.crate[r] ?? 0) + v;
     this.events.emit('harbor:cratePrepared', { building: b, cargo: taken });
-    this.events.emit('toast', { text: `İhracat sandığı rıhtımda (${cargoValue(taken)} altın değerinde); sıradaki tekne yükleyecek`, tone: 'info', icon: 'boat' });
+    this.events.emit('toast', { text: `İhracat sandığı rıhtımda (${cargoValue(taken, 1, (r) => cycleMultiplier(this.state, r) * traceExportMultiplier(this.state, r))} altın değerinde); sıradaki tekne yükleyecek`, tone: 'info', icon: 'boat' });
     return taken;
   }
 
@@ -407,7 +411,11 @@ export class HarborSystem {
     const boat = this.trade.boat;
     const cargo = boat.cargo ?? {};
     const grand = Boolean(boat.grand);
-    const gold = cargoValue(cargo, relicExportValue(this.state) * researchExportMultiplier(this.state) * doctrineExportMultiplier(this.state) * (grand ? EXPORT.grandVoyage.valueBonus : 1)); // (28.4)
+    const gold = cargoValue(
+      cargo,
+      relicExportValue(this.state) * researchExportMultiplier(this.state) * doctrineExportMultiplier(this.state) * (grand ? EXPORT.grandVoyage.valueBonus : 1),
+      (r) => cycleMultiplier(this.state, r) * traceExportMultiplier(this.state, r)
+    ); // (28.4, 40.2, 40.5)
     const trade = this.trade;
     let bonus = null;
     if (gold > 0) {

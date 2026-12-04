@@ -25,6 +25,7 @@ import { storageLimit } from './Granary.js';
 import { luxuryHungry } from './Refinery.js';
 import { PASTURE } from '../data/herds.js';
 import { processingOf } from './Recipes.js';
+import { synergyOf } from './Synergy.js'; // (40.4) komşuluk sinerjisi
 
 const MIN_TREE_EFFICIENCY = 0.25; // oduncunun çevresinde hiç ağaç yokken bile biraz üretir
 
@@ -85,6 +86,9 @@ export function productionFactors(building, world, raining, season) {
   const well = building.type === 'garden' ? wellGardenMultiplier(world.state, building) : 1;
   // (31. aşama) Korkuluk: 2 karo yakınındaki bahçeye kuş dadanmaz
   const scarecrow = scarecrowGardenMultiplier(world.state, building);
+  // (40.4) Komşuluk sinerjisi: canlı hesap (kayda girmez)
+  const syn = synergyOf(world.buildings, building);
+  const synergy = syn.factor;
   return {
     seasonal,
     seasonalRaw,
@@ -100,7 +104,9 @@ export function productionFactors(building, world, raining, season) {
     vineCount,
     well,
     scarecrow,
-    total: seasonal * trees * pasture * rain * biome * upgrade * scheme * vines * well * scarecrow,
+    synergy,
+    synergyText: syn.text,
+    total: seasonal * trees * pasture * rain * biome * upgrade * scheme * vines * well * scarecrow * synergy,
   };
 }
 
@@ -214,6 +220,10 @@ export class StructureSystem {
       if (def.production) {
         building.factors = productionFactors(building, this.world, raining, season);
         building.efficiency = building.factors.total;
+      } else if (def.processing || def.crafting) {
+        const syn = synergyOf(this.world.buildings, building);
+        building.factors = { synergy: syn.factor, synergyText: syn.text, total: syn.factor };
+        building.efficiency = syn.factor;
       }
       building.frozen = Boolean(def.production?.seasonal) && building.efficiency <= 0;
       if (!def.crafting && !def.processing && !def.apothecary && !def.field) building.idle = false;

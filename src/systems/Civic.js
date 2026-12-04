@@ -9,7 +9,7 @@ import { DISCONTENT } from '../data/loyalty.js';
 import { RENOWN_DRIFT } from '../data/renown.js';
 import { CIVIC_UI, CIVIC_TEXT, PULSE_ARROWS, PULSE_ARROW_TEXT, RENOWN_ARROWS } from '../data/civic.js';
 import { townHappiness, happinessOf, happinessLevel, townHappinessBonus, activeBuffs } from './TownStatus.js';
-import { lateGameActive, missingLuxuries } from './LateGame.js';
+import { lateGameActive, missingLuxuries, lateExpectation } from './LateGame.js';
 import { trustValue, trustLevel, isRioter } from './Citizens.js';
 import { engineOn } from './Engines.js';
 import { renownLevelOf } from './Renown.js';
@@ -32,10 +32,11 @@ export function welfareReasons(state) {
   const late = lateGameActive(state);
   const missing = late ? missingLuxuries(state).map((k) => ({ key: k, name: LATE_GAME.luxuries[k].name })) : [];
   const missingLoss = missing.length * LATE_GAME.perMissing;
+  const exp = lateExpectation(state); // (40.3)
   const buffs = activeBuffs(state)
     .filter((b) => TOWN_BUFFS[b.key]?.happiness)
     .map((b) => ({ key: b.key, name: b.name, happiness: TOWN_BUFFS[b.key].happiness }));
-  return { avg, bonus, aestheticPct, aestheticScore, missing, missingLoss, buffs };
+  return { avg, bonus, aestheticPct, aestheticScore, missing, missingLoss, bonusMult: exp.multiplier, expectationCauses: exp.causes, buffs };
 }
 
 /** Dört kartın (Refah, Halkın Nabzı, Yönetim Güveni, Krallık İtibarı) ortak görüntü modeli. */

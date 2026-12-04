@@ -8,6 +8,7 @@ import { levyAmount } from './Crown.js';
 import { allOutputs } from './Recipes.js';
 import { fieldOutputs } from './Fields.js';
 import { CLUB_KEYS } from '../data/clubs.js';
+import { upkeepTooltipLine } from './Upkeep.js'; // (40.3)
 
 const tierName = (t) => TOWN_TIERS[Math.max(1, Math.min(TOWN_TIERS.length, t)) - 1].name;
 const tierOf = (state) => state.town?.tier ?? 1;
@@ -66,6 +67,8 @@ export function goldTooltip(state, ledger) {
   const lines = [`Kasaba Hazinesi: ${state.resources.gold ?? 0} altın`];
   const inc = recentIncome(ledger, state.time.day, 3);
   lines.push(inc.items.length ? `Son 3 gün gelir: +${inc.total} (${inc.items.map((i) => `${i.name} ${i.amount}`).join(', ')})` : 'Son 3 gün gelir: yok');
+  const upkeepLine = upkeepTooltipLine(state); // (40.3)
+  if (upkeepLine) lines.push(upkeepLine);
   const pay = upcomingPayments(state);
   lines.push(pay.length ? `Yaklaşan: ${pay.map((p) => `${p.text} ${p.amount} altın (${p.inDays === 0 ? 'bugün' : `${p.inDays} gün sonra`})`).join(' · ')}` : 'Yaklaşan ödeme: yok');
   lines.push('', 'Altın kazanmanın yolları:');

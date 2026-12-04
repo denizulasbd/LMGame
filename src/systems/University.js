@@ -10,6 +10,7 @@ import { PROFESSIONS } from '../data/apprenticeship.js';
 import { SKILLS, SKILL_LEVELS } from '../data/skills.js';
 import { primarySkill } from './SkillSystem.js';
 import { engineOn } from './Engines.js';
+import { upkeepFactor } from './Upkeep.js'; // (40.3)
 import { AGING } from '../data/lifeStages.js';
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -143,12 +144,13 @@ export function guestInside(state, building) {
   return state.characters.some((o) => o.task?.activity === 'uniTalk' && o.task.buildingId === building?.id && o.task.phase === 'perform');
 }
 
-/** Bu dakikanın ders çarpanı ve parçaları: { total, professor, archive, guest }. */
+/** Bu dakikanın ders çarpanı ve parçaları: { total, professor, archive, guest, upkeep }. */
 export function lectureMultiplier(state, building) {
   const professor = professorInside(state, building) ? U.professorMultiplier : 1;
   const archive = archiveFactor(state);
   const guest = guestInside(state, building) ? U.guestMultiplier : 1;
-  return { total: professor * archive * guest, professor, archive, guest };
+  const upkeep = upkeepFactor(state, 'university'); // (40.3)
+  return { total: professor * archive * guest * upkeep, professor, archive, guest, upkeep };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------- kancalar

@@ -6,6 +6,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { AESTHETIC, DARKNESS, ORNAMENTAL_TREES, aestheticPercent } from '../data/landscape.js';
 import { CONFIG } from '../config.js';
 import { clubAesthetic } from './Clubs.js'; // (32.5) hobi evlerinin ürünleri (tavanlı)
+import { aestheticPenalty } from './Synergy.js'; // (40.4) taş ocağı / maden dibinde hafif estetik düşüşü
 
 const T = CONFIG.TILE_SIZE;
 
@@ -18,12 +19,14 @@ export function treeGrowth(building, now) {
 }
 
 /** Bir yapının estetik değeri (fidan büyüdükçe tam değere ulaşır; inşaattaki yapı sayılmaz). */
-export function aestheticValue(building) {
+export function aestheticValue(building, buildings = null) {
   const value = AESTHETIC.values[building.type];
   if (!value || !building.functional) return 0;
-  if (BUILDINGS[building.type].ornamentalTree) return value * (0.35 + 0.65 * (building.growth ?? 1));
-  if (BUILDINGS[building.type].clubHouse) return value + clubAesthetic(building); // (32.5) tarh / tablo başına, tavanlı
-  return value;
+  let base = value;
+  if (BUILDINGS[building.type].ornamentalTree) base = value * (0.35 + 0.65 * (building.growth ?? 1));
+  else if (BUILDINGS[building.type].clubHouse) base = value + clubAesthetic(building); // (32.5) tarh / tablo başına, tavanlı
+  const penalty = buildings ? aestheticPenalty(buildings, building) : 1;
+  return Math.max(0, base * penalty);
 }
 
 /**
@@ -44,7 +47,7 @@ export function computeAestheticField(map, buildings) {
     }
   };
   for (const b of buildings) {
-    const value = aestheticValue(b);
+    const value = aestheticValue(b, buildings);
     if (!value) continue;
     const { w, h } = BUILDINGS[b.type].size;
     spread(b.tileX + (w - 1) / 2, b.tileY + (h - 1) / 2, value, AESTHETIC.radius + (Math.max(w, h) - 1) / 2);
@@ -62,7 +65,7 @@ export function computeAestheticField(map, buildings) {
 /** Kasabanın toplam estetik puanı: süslerin değerleri + döşemeli zeminin (taş plaka, parke) küçük katkısı. */
 export function townAestheticScore(map, buildings) {
   let score = 0;
-  for (const b of buildings) score += aestheticValue(b);
+  for (const b of buildings) score += aestheticValue(b, buildings);
   let tiles = 0;
   const open = map.openBounds; // (34.1)
   for (let y = open.y0; y < open.y1; y++) {

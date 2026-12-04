@@ -39,6 +39,7 @@ import { aestheticLevel } from '../systems/Landscape.js';
 import { drawHintLabel, wrapText, DANGER_COLOR } from '../rendering/MapLabels.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { moveCost, moveCostText } from '../systems/Moving.js';
+import { previewHint } from '../systems/Synergy.js'; // (40.4) komşuluk sinerjisi önizleme ipucu
 
 const GHOST_ALPHA = 0.6;
 const T = CONFIG.TILE_SIZE;
@@ -555,6 +556,9 @@ export class ToolController {
       const here = this.world.aesthetics?.[this.world.map.index(anchor.x, anchor.y)] ?? 0;
       const level = aestheticLevel(here);
       const beauty = value ? ` · Çevre estetiği +${value}${level ? ` (burası: ${level})` : ''}` : '';
+      // (40.4) Komşuluk sinerjisi / maden estetik uyarısı (yalnızca previewKey yenilenirken hesaplanır)
+      const synergy = previewHint(this.world.buildings, this.buildType, anchor.x, anchor.y, { ignoreId: this.moving?.id });
+      const synPart = synergy ? ` · ${synergy}` : '';
       const how = this.isBrushBuild() ? 'tıkla ya da sürükleyerek diz' : 'tıkla ve kur';
       // (34.3) Ağaç ve kaya olan yere kurulabilir: işaretli karolar ve "Önce 3 ağaç ve 1 kaya temizlenecek (+24 odun, +9 taş)" notu
       // (34.3) Yol üstüne inşa: "2 yol karosu sökülecek"; işaretlenmişse "onaylamak için yeniden tıkla"
@@ -563,7 +567,8 @@ export class ToolController {
       const head = this.moving ? MOVE_TEXT.hint(this.moving.name, moveCostText(this.buildType)) : `${def.name} · ${formatCost(def.cost)}`;
       return {
         ok: check.ok,
-        text: check.ok ? `${head}${biome}${beauty}${note ? ` · ${note}` : ''}${this.moving ? '' : ` · ${how}`}` : check.reason,
+        text: check.ok ? `${head}${biome}${beauty}${synPart}${note ? ` · ${note}` : ''}${this.moving ? '' : ` · ${how}`}` : check.reason,
+        synergy: check.ok ? synergy : null,
         note,
         clears: check.ok ? check.clears.tiles : null,
         roads: check.ok ? check.roads : null,
@@ -700,6 +705,10 @@ export class ToolController {
     if (this.preview.ok && this.preview.note) {
       this.drawLabel(renderer, camera, this.preview.note, anchor.x, anchor.y, size.w, size.h, 'info', null, dy);
       dy += this.wrapCache.get(this.preview.note).lines.length * 15 + 14;
+    }
+    if (this.preview.ok && this.preview.synergy) {
+      this.drawLabel(renderer, camera, this.preview.synergy, anchor.x, anchor.y, size.w, size.h, 'info', null, dy);
+      dy += this.wrapCache.get(this.preview.synergy).lines.length * 15 + 14;
     }
     if (this.paintActive() && !p.blocked && p.complete && p.visibleOk === 0) {
       const tile = this.hovered;

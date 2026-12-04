@@ -246,13 +246,14 @@ export class CivicPanel {
       const imm = immigrationStatus(state);
       const limit = immigrationBreakdown(state);
       const needsHappinessAdvice = imm.checks.some((c) => c.key === 'happiness' && !c.ok);
-      const key = `${hap}|${reasons.avg}|${reasons.bonus}|${reasons.aestheticPct}|${reasons.missing.map((m) => m.key).join()}|${reasons.buffs.map((b) => b.key).join()}|${imm.checks.map((c) => `${c.ok}:${c.text}`).join('|')}|${limit.total}:${limit.parcels}|${needsHappinessAdvice}`;
+      const key = `${hap}|${reasons.avg}|${reasons.bonus}|${reasons.aestheticPct}|${reasons.missing.map((m) => m.key).join()}|${reasons.bonusMult}|${reasons.buffs.map((b) => b.key).join()}|${imm.checks.map((c) => `${c.ok}:${c.text}`).join('|')}|${limit.total}:${limit.parcels}|${needsHappinessAdvice}`;
 
       const whyRows = [
         row(CIVIC_TEXT.welfare.avgBase(reasons.avg)),
         ...(reasons.bonus !== 0 ? [row(CIVIC_TEXT.welfare.extraBonus(reasons.bonus))] : []),
         ...(reasons.aestheticPct > 0 ? [row(CIVIC_TEXT.welfare.aesthetic(reasons.aestheticPct))] : []),
         ...(reasons.missing.length ? [row(CIVIC_TEXT.welfare.missingLuxury(reasons.missing.map((m) => m.name).join(', '), reasons.missingLoss), 'is-bad')] : []),
+        ...(reasons.bonusMult < 1 ? [row(CIVIC_TEXT.welfare.expectation(reasons.expectationCauses.join('/'), Math.round(reasons.bonusMult * 100)), 'is-bad')] : []),
         ...reasons.buffs.map((b) => row(CIVIC_TEXT.welfare.buffHappiness(b.name, b.happiness), b.happiness > 0 ? 'is-good' : 'is-bad')),
       ];
       const immRows = [
