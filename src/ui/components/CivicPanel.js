@@ -22,6 +22,7 @@ import { engineOn } from '../../systems/Engines.js';
 import { renownSummary, renownLines, grantStatusText } from './renownCards.js';
 import { educationRenownLine } from './universityCards.js';
 import { clubRenownLine } from './clubCards.js';
+import { ResidentList } from './ResidentList.js';
 
 function readPref(key, fallback) {
   try {
@@ -63,6 +64,7 @@ export class CivicPanel {
     this.detailKey = '';
     this.detailHeadKey = '';
     this.cards = new Map();
+    this.residents = new ResidentList(game); // (Sakinler bölümü) liste kendi satırlarını yönetir; burada yalnızca takılır
 
     this.list = el('div', { className: 'civic-list' });
     this.buildCards();
@@ -85,6 +87,8 @@ export class CivicPanel {
     this.modal = { id: 'civic', element: this.window };
 
     game.events.on('ui:toggleCivic', () => this.setOpen(!this.open));
+    // Üst çubuktaki sakin sayısı: pencere Sakinler bölümündeyken kapatır, değilse o bölümde açar
+    game.events.on('ui:toggleResidents', () => (this.open && this.selected === 'residents' ? this.setOpen(false) : this.setOpen(true, 'residents')));
     game.events.on('ui:openCivic', (payload) => this.setOpen(true, payload?.section));
   }
 
@@ -196,6 +200,8 @@ export class CivicPanel {
       this.barLabel.className = `civic-bar-label is-${card.status}`;
     }
 
+    this.barWrap.hidden = Boolean(card.noBar);
+    if (card.key === 'residents') this.residents.render(this.game);
     const { key, nodes } = this.buildDetailBody(state, discontent, card);
     const fullKey = `${card.key}|${key}`;
     if (fullKey !== this.detailKey) {
@@ -231,6 +237,8 @@ export class CivicPanel {
       b.addEventListener('click', () => this.openHall(scrollToCrown));
       return el('div', { className: 'civic-actions' }, [b]);
     };
+
+    if (card.key === 'residents') return { key: 'residents', nodes: [this.residents.element] };
 
     if (card.key === 'welfare') {
       const hap = Math.round(townHappiness(state));

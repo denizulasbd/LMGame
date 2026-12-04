@@ -138,7 +138,7 @@ const out = await page.evaluate(async () => {
   // 10. çekmece işaretleri: title açıklaması; dengeli ruh halinde işaret yok
   {
     const { residentAttention } = await import('/src/systems/Civic.js');
-    const drawer = game.ui.components.find((x) => x.rows && x.rebuild);
+    const drawer = game.ui.components.find((x) => x.residents)?.residents; // (cila) liste Halk ve Krallık > Sakinler bölümünde
     const [a, b] = adults();
     const saveB = { needs: { ...b.needs }, illness: b.illness, isInjured: b.isInjured, moodlets: [...b.moodlets] };
     const savePet = s().petitions?.list ? [...s().petitions.list] : [];

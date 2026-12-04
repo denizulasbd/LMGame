@@ -1,4 +1,4 @@
-// Sağ üstteki "Kasaba Sakinleri" çekmecesi: herkesin portresi, adı, şu an ne yaptığı ve dikkat durumu.
+// Halk ve Krallık penceresindeki "Sakinler" bölümü (eski sağ üst çekmece kalktı; üst çubuktaki sakin sayısı bu bölümü açar): herkesin portresi, adı, şu an ne yaptığı ve dikkat durumu.
 // (37.0) Başlık altında özet satırı, süzgeçler (Tümü / Dikkat isteyenler / İzlenenler), tek öne çıkan durum
 // simgesi (dikkat simgesi > ruh hali işareti), rank sıralaması (en çok 2 sn'de bir, fare üstündeyken durur)
 // ve altta Yatak / Göç koşulları bağlantısı ('ui:openCivic' { section: 'welfare' }).
@@ -17,31 +17,6 @@ import { housingCapacity } from '../../systems/TownStatus.js';
 
 // (29.8) çekmecedeki ruh hali işareti: Duygu Katmanı ile AYNI simge (30.2: ExpressionLayer.markIconURL) ve özel gün simgesi
 const MARK_CLASS = { cloud: 'is-trauma', sparkle: 'is-positive', sweat: 'is-negative' };
-
-const COLLAPSED_KEY = 'lmgame.ui.residentsCollapsed';
-
-const DRAWER_CLOSE_MS = 180; // kapanma animasyonunun süresi (CSS drawer-out ile aynı)
-
-// Telefon genişliğinde (tercih kaydedilmemişse) çekmece kapalı başlar; oyun alanı kapanmasın
-const NARROW_SCREEN = 620;
-
-function readCollapsed() {
-  const narrow = typeof window !== 'undefined' && window.innerWidth <= NARROW_SCREEN;
-  try {
-    const stored = localStorage.getItem(COLLAPSED_KEY);
-    return stored === null ? narrow : stored === '1';
-  } catch {
-    return narrow;
-  }
-}
-
-function writeCollapsed(collapsed) {
-  try {
-    localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0');
-  } catch {
-    /* depolama erişilemez: tercih yalnızca bu oturumda geçerli */
-  }
-}
 
 function readFilter() {
   try {
@@ -76,8 +51,6 @@ const noFocus = (b) => {
 
 export class ResidentList {
   constructor(game) {
-    this.slot = 'drawer';
-    this.collapsed = false;
     this.selectedId = null;
     this.rows = new Map(); // karakter kimliği -> { row, status, mood, mark, attention, special, wish, ... }
     this.rosterKey = '';
@@ -102,9 +75,6 @@ export class ResidentList {
     this.helpButton = noFocus(el('button', { className: 'hud-btn resident-help-btn', type: 'button', text: '?', title: 'Simgeler ne demek?' }));
     this.helpButton.addEventListener('click', () => (this.helpTip.hidden = !this.helpTip.hidden));
     this.helpWrap = el('span', { className: 'resident-help' }, [this.helpButton, this.helpTip]);
-    this.toggle = noFocus(el('button', { className: 'hud-btn resident-toggle', type: 'button', text: '▸', title: 'Listeyi gizle' }));
-    this.toggle.setAttribute('aria-label', 'Sakinler listesini gizle');
-    this.toggle.addEventListener('click', () => this.setCollapsed(true));
 
     this.summary = el('div', { className: 'resident-summary' });
     this.filterButtons = new Map();
@@ -127,30 +97,17 @@ export class ResidentList {
     this.footerBtn = noFocus(el('button', { className: 'resident-footer', type: 'button', title: CIVIC_TEXT.residents.footerTip }));
     this.footerBtn.addEventListener('click', () => this.events.emit('ui:openCivic', { section: 'welfare' }));
 
-    this.panel = el('div', { className: 'panel residents ui-interactive' }, [
-      el('div', { className: 'resident-header' }, [el('img', { className: 'resident-title-icon', src: getAnyIconURL('people'), alt: '' }), this.title, this.helpWrap, this.toggle]),
+    this.panel = el('div', { className: 'residents' }, [
+      el('div', { className: 'resident-header' }, [el('img', { className: 'resident-title-icon', src: getAnyIconURL('people'), alt: '' }), this.title, this.helpWrap]),
       this.summary,
       this.filterBar,
       this.list,
       this.emptyMsg,
       this.footerBtn,
     ]);
-    // Kapalıyken kalan ince sekme
-    this.tabCount = el('span', { className: 'resident-tab-count' });
-    this.tab = noFocus(
-      el('button', { className: 'hud-btn resident-tab ui-interactive', type: 'button', title: 'Kasaba Sakinleri listesini aç' }, [
-        el('img', { src: getAnyIconURL('people'), alt: '' }),
-        this.tabCount,
-        el('span', { className: 'resident-tab-caret', text: '◂' }),
-      ])
-    );
-    this.tab.setAttribute('aria-label', 'Sakinler listesini aç');
-    this.tab.addEventListener('click', () => this.setCollapsed(false));
-    this.element = el('div', { className: 'resident-drawer' }, [this.tab, this.panel]);
-    this.setCollapsed(readCollapsed(), false);
+    this.element = this.panel;
 
     this.events = game.events;
-    game.events.on('ui:toggleResidents', () => this.setCollapsed(!this.collapsed));
     game.events.on('character:selected', (id) => {
       this.selectedId = id;
       for (const [rowId, { row }] of this.rows) row.classList.toggle('is-selected', rowId === id);
@@ -162,35 +119,6 @@ export class ResidentList {
     writeFilter(this.filter);
     this.lastSummary = '';
     if (this.gameRef) this.applyFilters(this.gameRef.state);
-  }
-
-  setCollapsed(collapsed, remember = true) {
-    const changed = collapsed !== this.collapsed;
-    this.collapsed = collapsed;
-    clearTimeout(this.closeTimer);
-    this.element.classList.toggle('is-collapsed', collapsed);
-    this.panel.setAttribute('aria-hidden', String(collapsed));
-    this.tab.hidden = !collapsed;
-    this.panel.classList.remove('is-opening', 'is-closing');
-    if (collapsed) {
-      // Sağa doğru kayarak kapanır, ardından tamamen gizlenir (ekran dışında görünmez bir panel kalmaz)
-      if (changed && this.panel.offsetParent !== null) {
-        void this.panel.offsetWidth;
-        this.panel.classList.add('is-closing');
-        this.closeTimer = setTimeout(() => (this.panel.hidden = true), DRAWER_CLOSE_MS);
-      } else {
-        this.panel.hidden = true;
-      }
-    } else {
-      this.panel.hidden = false;
-      // Açılırken sağdan kayarak gelir (animasyon her açılışta yeniden başlar)
-      if (changed) {
-        void this.panel.offsetWidth;
-        this.panel.classList.add('is-opening');
-      }
-    }
-    if (remember) writeCollapsed(collapsed);
-    if (!collapsed) this.rosterKey = ''; // kapalıyken güncellenmeyen satırlar yenilensin
   }
 
   rebuild(characters, watched = []) {
@@ -275,11 +203,8 @@ export class ResidentList {
     if (rosterKey !== this.rosterKey) {
       this.rosterKey = rosterKey;
       this.title.textContent = `Kasaba Sakinleri (${characters.length})`;
-      this.tabCount.textContent = String(characters.length);
       this.rebuild(characters, watched);
     }
-    if (this.collapsed) return;
-
     const attnMap = new Map();
     for (const c of characters) {
       const entry = this.rows.get(c.id);

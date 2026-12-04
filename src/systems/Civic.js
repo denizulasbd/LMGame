@@ -158,7 +158,26 @@ export function civicSummary(state, discontent = null) {
     minDay: RENOWN_DRIFT.minDay,
   };
 
-  return [welfareCard, pulseCard, trustCard, renownCard];
+  // 5. Sakinler (liste bölümü; çubuğu yoktur)
+  const people = (state.characters ?? []).filter((c) => !c.visitor);
+  const attentionCount = people.filter((c) => residentAttention(state, c)).length;
+  const residentsCard = {
+    key: 'residents',
+    name: CIVIC_TEXT.cards.residents.name,
+    icon: CIVIC_UI.windowIcon,
+    value: people.length,
+    valueText: `${people.length} kişi`,
+    statusText: attentionCount > 0 ? `${attentionCount} dikkat` : '',
+    status: attentionCount > 0 ? 'warn' : 'ok',
+    arrow: '',
+    arrowDir: 'flat',
+    barPct: 0,
+    noBar: true,
+    off: false,
+    hidden: false,
+  };
+
+  return [welfareCard, pulseCard, trustCard, renownCard, residentsCard];
 }
 
 /**

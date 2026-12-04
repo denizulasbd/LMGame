@@ -1245,12 +1245,15 @@ const PAGE_HELPERS = () => {
   after = await state();
   results.push({ name: 'sakin adı yazılırken oyun tuşları kaçmaz', ok: after.cam.join() === before.cam.join() && after.tool === 'select' && after.paused === before.paused && !after.cinematic && !after.modal, detail: JSON.stringify(after) });
   // Ad kutusu açıkken sağdaki listeden ikinci sakini seç (liste odağı çalmaz), sonra Enter
+  await page.evaluate(() => window.game.events.emit('ui:openCivic', { section: 'residents' }));
+  await page.waitForTimeout(700);
   const rowCount = await page.locator('.residents .resident-row').count();
   const row = page.locator('.residents .resident-row').nth(1);
   if ((await row.count()) > 0) await row.click();
   else await page.evaluate((id) => window.game.events.emit('ui:selectCharacter', id), ids[1].id);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(100);
+  await page.evaluate(() => window.game.events.emit('ui:toggleCivic'));
   const names = await page.evaluate((ids) => ids.map(({ id }) => window.game.state.characters.find((c) => c.id === id).name), ids);
   results.push({
     name: 'ad kutusu açıkken başka sakin seçilince ad ilk sakine yazılır, ikinciye değil',
@@ -1329,7 +1332,6 @@ const PAGE_HELPERS = () => {
   const { browser, page, errors } = await openGame({ seed: 12 });
   await page.evaluate(() => {
     const sim = window.sim;
-    localStorage.removeItem('lmgame.ui.residentsCollapsed');
     sim.give({ wood: 400, stone: 400, food: 300 });
     for (const t of ['storage', 'market', 'inn', 'lumberHut', 'garden']) sim.place(t);
     sim.step(225 * 3);
@@ -1356,7 +1358,7 @@ const PAGE_HELPERS = () => {
       const clip = (a, b) => ({ left: Math.max(a.left, b.left), right: Math.min(a.right, b.right), top: Math.max(a.top, b.top), bottom: Math.min(a.bottom, b.bottom), width: a.width });
       const px = (b) => `${Math.round(b.left)},${Math.round(b.top)}-${Math.round(b.right)},${Math.round(b.bottom)}`;
       const regions = () => {
-        const collapsed = q('.resident-drawer').classList.contains('is-collapsed');
+        const collapsed = true; // (cila) sağ üst sakinler çekmecesi kalktı; liste Halk ve Krallık penceresinde
         // Kart sütunundaki görünen kartların birleşimi (ör. takas penceresi ve altında sakin kartı)
         const cardEls = shown('.ui-cards > .panel');
         const union = cardEls.length
@@ -1365,7 +1367,7 @@ const PAGE_HELPERS = () => {
         return {
           collapsed,
           top: visible(q('.hud.topbar')) ? rect(q('.hud.topbar')) : null,
-          drawer: visible(q(collapsed ? '.resident-tab' : '.residents')) ? rect(q(collapsed ? '.resident-tab' : '.residents')) : null,
+          drawer: null,
           card: union ? clip(union, rect(q('.ui-cards'))) : null,
           cards: rect(q('.ui-cards')),
           column: rect(q('.ui-right')),
@@ -1476,8 +1478,7 @@ const PAGE_HELPERS = () => {
         E.emit('relationship:married', { a: people[0], b: people[1] });
         E.emit('population:died', { character: people[2], age: 70, cause: 'age', text: 'Uzun bir hayat sürdü ve herkesin sevgisini kazandı' });
         scene.expression.setEnabled(true);
-        if (window.innerWidth <= 620 && !q('.resident-drawer').classList.contains('is-collapsed')) q('.resident-toggle').click();
-        await wait(320);
+                await wait(320);
         game.render(0);
         await frame();
         game.render(0);
@@ -1508,7 +1509,6 @@ const PAGE_HELPERS = () => {
         dir.visible = [];
         game.render(0);
         s.watched = [];
-        if (window.innerWidth <= 620 && q('.resident-drawer').classList.contains('is-collapsed')) q('.resident-tab').click();
         await wait(320);
       }
       // 1. Yapı kartı (han) ve sakin kartı
@@ -1523,14 +1523,9 @@ const PAGE_HELPERS = () => {
       await frame();
       inspect('takas kartı');
       select(s.characters[0].id);
-      // 3. Çekmece kapalıyken sakin kartı
-      q('.resident-toggle').click();
-      await wait(260); // kapanma animasyonu bitsin
-      inspect('çekmece kapalı + sakin kartı');
-      if (!visible(q('.resident-tab')) || visible(q('.residents'))) problems.push('çekmece kapanınca yalnızca sekme kalmıyor');
-      q('.resident-tab').click();
-      await wait(320); // açılma animasyonu bitsin
-      if (!visible(q('.residents')) || visible(q('.resident-tab'))) problems.push('sekmeye tıklayınca liste geri açılmıyor');
+      // 3. Sakin kartı tek başına (sağ üst çekmece yok)
+      await wait(100);
+      inspect('sakin kartı tek başına');
       // 4. İnşa aracı: yapı listesi dock'un üstünde
       E.emit('ui:setTool', { tool: 'build', buildType: 'cabin' });
       await frame();
@@ -1593,7 +1588,6 @@ const PAGE_HELPERS = () => {
   const H = 768;
   const { browser, page, errors } = await openGame({ seed: 8, stopLoop: false, viewport: { width: W, height: H } });
   await page.evaluate(() => {
-    localStorage.removeItem('lmgame.ui.residentsCollapsed');
     window.game.state.time.paused = true;
   });
   const ui = () =>
@@ -1606,8 +1600,8 @@ const PAGE_HELPERS = () => {
         modals: [...document.querySelectorAll('.modal-window')].filter(vis).map((m) => m.dataset.modal),
         backdrop: vis(q('.modal-backdrop')),
         list: vis(q('.residents')) && vis(q('.resident-list')),
-        tab: vis(q('.resident-tab')),
-        tabCount: q('.resident-tab-count')?.textContent ?? '',
+        civicOpen: vis(q('.civic-window')),
+        popText: q('.hud-pop')?.textContent ?? '',
         selected: scene.selectedId,
         tool: scene.tools.tool,
         tooltip: vis(q('.map-tooltip')),
@@ -1626,31 +1620,26 @@ const PAGE_HELPERS = () => {
   };
   const pass = (name, ok, detail = '') => results.push({ name, ok: Boolean(ok), detail });
 
-  // --- Sakinler çekmecesi: ▸ kapatır, sekme açar, tercih hatırlanır ---
+  // --- Sakinler: sağ üstte sabit liste yok; üst çubuktaki sakin sayısı Halk ve Krallık > Sakinler'i açar / kapatır ---
   let u = await ui();
   const residents = await page.evaluate(() => window.game.state.characters.filter((c) => !c.visitor).length);
-  pass('sakinler listesi açık başlar', u.list && !u.tab);
-  await page.click('.resident-toggle');
-  u = await until((v) => v.tab && !v.list);
-  pass('▸ düğmesi sakinler listesini kapatır, yalnızca ince sekme kalır (kişi simgesi ve sayı)', !u.list && u.tab && u.tabCount === String(residents), `${u.tabCount}/${residents}`);
-  const tabBox = await page.evaluate(() => {
-    const t = document.querySelector('.resident-tab').getBoundingClientRect();
-    return { w: t.width, h: t.height, right: t.right };
-  });
-  pass('kapalı çekmecenin sekmesi küçük ve sağ kenarda', tabBox.w < 90 && tabBox.h < 50 && W - tabBox.right < 12, JSON.stringify(tabBox));
-  pass('çekmece tercihi hatırlanır', (await page.evaluate(() => localStorage.getItem('lmgame.ui.residentsCollapsed'))) === '1');
-  await page.click('.resident-tab');
-  u = await until((v) => v.list);
-  pass('sekmeye tıklayınca liste sağdan açılır', u.list && !u.tab && (await page.evaluate(() => document.querySelector('.residents').classList.contains('is-opening') || document.querySelector('.resident-drawer').classList.contains('is-opening'))));
-  pass('çekmece düğmeleri haritaya tıklama geçirmez', u.tool === 'select' && u.selected === null, JSON.stringify(u));
+  pass('sakinler listesi artık ekranda sabit durmaz (pencere kapalıyken yok)', !u.list && !u.civicOpen && (await page.locator('.resident-drawer, .resident-tab').count()) === 0);
+  await page.click('.hud-pop');
+  u = await until((v) => v.list && v.civicOpen);
+  const rowsNow = await page.locator('.residents .resident-row').count();
+  pass('üst çubuktaki sakin sayısına tıklayınca Halk ve Krallık penceresi Sakinler bölümüyle açılır', u.list && u.civicOpen && rowsNow === residents, `${rowsNow}/${residents}`);
+  await page.click('.hud-pop');
+  u = await until((v) => !v.civicOpen);
+  pass('sakin sayısına yeniden tıklayınca pencere kapanır', !u.civicOpen && !u.list);
+  pass('pencere düğmeleri haritaya tıklama geçirmez', u.tool === 'select' && u.selected === null, JSON.stringify(u));
 
   // --- Dock: sıra, kısayollar, ipuçları ---
   const dock = await page.evaluate(() =>
     [...document.querySelectorAll('.dock .dock-btn')].map((b) => ({ label: b.querySelector('.dock-label').textContent, key: b.querySelector('.dock-key')?.textContent ?? '' }))
   );
   pass(
-    'dock tek çubukta: İnşa Et, Topla, Yık | Hedefler, Günlük, Arşiv, Duygular, Fotoğraf, Ayarlar',
-    dock.map((d) => d.label).join(',') === 'İnşa Et,Topla,Yık,Hedefler,Günlük,Arşiv,Duygular,Fotoğraf,Ayarlar' && dock.map((d) => d.key).join(',') === 'B,H,X,O,J,I,M,F,',
+    'dock tek çubukta: İnşa Et, Topla, Yık | Hedefler, Günlük, Arşiv, Fotoğraf, Ayarlar',
+    dock.map((d) => d.label).join(',') === 'İnşa Et,Topla,Yık,Hedefler,Günlük,Arşiv,Fotoğraf,Ayarlar' && dock.map((d) => d.key).join(',') === 'B,H,X,O,J,I,F,',
     dock.map((d) => `${d.label}(${d.key})`).join(' ')
   );
   await page.hover('.dock .journal-toggle');
@@ -1791,16 +1780,17 @@ const PAGE_HELPERS = () => {
   pass('pencere açıkken harita ipucu gizlenir', !u.tooltip && u.tool === 'select' && u.modals.join() === 'journal', JSON.stringify(u));
   await page.keyboard.press('Escape');
 
-  // --- Sakin kartı: listedeki satıra tıklayınca sağ altta bağımsız kart ---
+  // --- Sakin kartı: Sakinler bölümündeki satıra tıklayınca sağ altta bağımsız kart açılır ---
+  await page.evaluate(() => window.game.events.emit('ui:openCivic', { section: 'residents' }));
+  await page.waitForTimeout(700);
   await page.click('.residents .resident-row');
   await page.waitForTimeout(150);
   const card = await page.evaluate(() => {
     const c = document.querySelector('.ui-cards .character-panel:not(.trade-panel)');
-    const l = document.querySelector('.residents').getBoundingClientRect();
     const b = c && !c.hidden ? c.getBoundingClientRect() : null;
-    return b && { right: b.right, left: b.left, top: b.top, listRight: l.right, listBottom: l.bottom };
+    return b && { right: b.right, left: b.left, top: b.top };
   });
-  pass('listeden seçilen sakinin kartı sağ altta, listeyle aynı hizada açılır', card && Math.abs(card.right - card.listRight) <= 1 && card.top >= card.listBottom && card.left > W / 2, JSON.stringify(card));
+  pass('listeden seçilen sakinin kartı sağ altta açılır', card && card.left > W / 2 && card.right <= W + 1, JSON.stringify(card));
   pass('etkileşim boyunca sayfa hatası yok', errors.length === 0, errors.slice(0, 2).join(' | '));
   allErrors.push(...errors);
   await browser.close();

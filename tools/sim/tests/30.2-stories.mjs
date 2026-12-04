@@ -248,8 +248,11 @@ const open = async (opts) => {
     c('izlenen sakinin öncelik 1 olayı süzgeçten bağımsız kart olur, kartta yıldız görünür', card?.event === 'relationship:reconciled' && Boolean(star) && !star.hidden, `${dir.visible.length}`);
     // çekmece sırası ve simgeler
     st.watched = [k.id, b.id];
+    game.events.emit('ui:openCivic', { section: 'residents' }); // (cila) liste Halk ve Krallık > Sakinler'de
+    game.render(0);
     const list = document.querySelector('.resident-list');
     const rosterOrder = () => [...list.querySelectorAll('.resident-row .resident-name')].map((n) => n.textContent);
+    game.ui.components.find((x) => x.residents).refreshAt = -Infinity;
     game.render(0);
     const rows = rosterOrder();
     c('sakinler çekmecesinde izlenenler en üstte (izleme sırasıyla)', rows[0] === k.name && rows[1] === b.name && list.querySelectorAll('.resident-row.is-watched').length === 2, rows.slice(0, 3).join());
@@ -258,6 +261,7 @@ const open = async (opts) => {
     k.moodlets.push({ key: 'shaken', tier: 'major', since: 0, until: null, reason: 'x' });
     const { recomputeMood } = await import('/src/systems/Moodlets.js');
     recomputeMood(k);
+    game.ui.components.find((x) => x.residents).refreshAt = -Infinity;
     game.render(0);
     const row = [...list.querySelectorAll('.resident-row')].find((r2) => r2.querySelector('.resident-name').textContent === k.name);
     const mk = moodMarkOf(k);
@@ -443,7 +447,6 @@ const open = async (opts) => {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(150);
     const r = await page.evaluate(async () => {
-      if (innerWidth <= 620) document.querySelector('.resident-drawer:not(.is-collapsed) .resident-toggle')?.click(); // telefonda çekmece kapalı başlar
       await new Promise((rr) => setTimeout(rr, 300));
       const frame = () => new Promise((rr) => requestAnimationFrame(() => requestAnimationFrame(rr)));
       const E = game.events;
@@ -492,7 +495,7 @@ const open = async (opts) => {
         'kart': [...document.querySelectorAll('.story-card')],
         'rehber': document.querySelector('.guide-card'),
         'dock': document.querySelector('.dock.build-bar'),
-        'sakinler': document.querySelector('.residents') ?? document.querySelector('.resident-tab'),
+        'sakinler': document.querySelector('.residents'),
       };
       const rs = [];
       for (const [name, v] of Object.entries(parts)) for (const e of [].concat(v)) if (vis(e)) rs.push([name, rect(e)]);

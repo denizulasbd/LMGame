@@ -452,3 +452,8 @@ Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 sat�
 | Tören = vefat günü | 0=0 | 0=0 | 2=2 | 1=1 | 0=0 | 1=1 |
 | Sadık / Kırgın (≤ %40) | 0/0 | 3/0 | 0/0 | 0/0 | 0/0 | 0/0 |
 `compat --all`: 1917/1917. Tohum 13'te uç kademe %29 (31 kişide 9; kademe sınırları dondurulmuş testte sabit), sapma olarak bırakıldı.
+
+## Cila — Arayüz sadeleştirme (kayıt sürümü değişmez, simülasyon değişmedi)
+- Alt dock'taki "Duygular (M)" düğmesi kalktı; Duygu Katmanı yalnızca M tuşuyla açılır (tercih ve açıklama ayarı yerinde).
+- Sağ üstteki sabit "Kasaba Sakinleri" çekmecesi kalktı. Liste, Halk ve Krallık penceresinde (N) yeni "Sakinler" bölümü oldu; üst çubuktaki sakin sayısı bu bölümü açar / kapatır. `ResidentList` bölümün gövdesi olarak `CivicPanel` içinde takılır.
+- Testler: yalnızca yerleşim beklentileri (dock düğmesi yok, 5 kart, liste pencerede) güncellendi; `audit.mjs` / `shots33.1.mjs` yeni yola uyarlandı.
