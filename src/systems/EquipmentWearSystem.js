@@ -4,8 +4,20 @@
 // olayı ve sakin tek satırlık bildirim yayınlanır. Yeni ekipman kuşanıldığında sayaç sıfırlanır.
 // Saf hesaplar src/systems/EquipmentWear.js'te, sayılar ve metinler src/data/equipment.js'tedir.
 import { EQUIPMENT, SLOT_KEYS, EQUIPMENT_WEAR } from '../data/equipment.js';
+import { ITEMS } from '../data/citizens.js';
 import { getSeason } from '../data/seasons.js';
+import { inventoryCapacity } from './Citizens.js';
 import { advance, isBroken, isWearActive, formatWearBroken } from './EquipmentWear.js';
+
+/** Sırt Çantası kırıldığında çanta kapasitesi düşer; taşan yadigâr-dışı yuvaları sondan temizle. */
+function trimInventoryToCapacity(c) {
+  if (!Array.isArray(c.inventory)) return;
+  const cap = inventoryCapacity(c);
+  for (let i = c.inventory.length - 1; i >= 0 && c.inventory.length > cap; i--) {
+    if (!ITEMS[c.inventory[i]?.kind]?.heirloom) c.inventory.splice(i, 1);
+  }
+  while (c.inventory.length > cap) c.inventory.pop();
+}
 
 export class EquipmentWearSystem {
   /**
@@ -63,6 +75,7 @@ export class EquipmentWearSystem {
           c.equipment[slot] = null;
           delete c.equipmentWear[slot];
           if (slot === 'clothing') c.coatVisible = false;
+          if (slot === 'bag') trimInventoryToCapacity(c);
           this.events.emit('equipment:broken', { character: c, item });
           this.events.emit('toast', {
             text: formatWearBroken(c.name, item),
