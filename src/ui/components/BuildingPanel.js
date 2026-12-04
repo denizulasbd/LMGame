@@ -1666,6 +1666,9 @@ export class BuildingPanel {
       const high = Math.round((MASTERWORK.baseChance + MASTERWORK.pinnedBonus + MASTERWORK.toolBonus) * 100);
       lines.push(`Usta işi eser: Usta çalışanlar mesai sonunda %${low}-${high} şansla ${masterpiece.name} çıkarır`);
     }
+    // (40.3) Kamu yapıları günlük bakım durumu (ödendi / ödenemedi)
+    const upkeepLine = upkeepBuildingLine(state, building);
+    if (upkeepLine) lines.push(upkeepLine.text);
     return lines;
   }
 
@@ -1724,8 +1727,6 @@ export class BuildingPanel {
       lines.push(inns.length ? `Hanlardaki fıçı: ${inns.map((b) => `${b.sherbet}/${INN_SHERBET.capacity}`).join(', ')} · içilen bardak ${state.stats.sherbetServed ?? 0}` : 'Fıçılar hana taşınır: kasabada bir Kasaba Hanı olmalı');
     }
     if (building.definition.luxury) lines.push('Lüks iş: fırıncı, çiftçi ve yapı ustası yuvaları doluyken çalışılır; kasaba açken durur');
-    const upkeepLine = upkeepBuildingLine(state, building);
-    if (upkeepLine) lines.push(upkeepLine.text);
     return lines;
   }
 }
