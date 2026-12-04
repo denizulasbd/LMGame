@@ -54,6 +54,7 @@ import { DiscontentSystem } from '../systems/DiscontentSystem.js';
 import { ConflictSystem } from '../systems/ConflictSystem.js';
 import { FamilySystem } from '../systems/FamilySystem.js';
 import { CraftingSystem } from '../systems/CraftingSystem.js';
+import { EquipmentWearSystem } from '../systems/EquipmentWearSystem.js'; // (40.1)
 import { JournalSystem } from '../systems/JournalSystem.js';
 import { SaveSystem } from '../systems/SaveSystem.js';
 import { GuideSystem } from '../systems/GuideSystem.js'; // (30.1) rehber kartları
@@ -248,6 +249,7 @@ export class TownScene extends Scene {
     this.rites = new RiteSystem(this.game, this.world, speech41, { economy: this.economy, relationships: this.relationships, loyalty: this.loyalty });
     this.social = new SocialSystem(this.game, this.world, new Random(life + 19), { relationships: this.relationships });
     this.crafting = new CraftingSystem(this.game, this.world, this.economy);
+    this.equipmentWear = new EquipmentWearSystem(this.game, this.world, { attract: this.attract }); // (40.1)
     this.health = new HealthSystem(this.game, this.world, new Random(life + 8));
     this.animals = new AnimalSystem(this.game, this.world, new Random(life + 9));
     this.civic = new CivicSystem(this.game, this.world, this.economy);
@@ -372,6 +374,7 @@ export class TownScene extends Scene {
       this.economy,
       this.jobs,
       this.crafting,
+      this.equipmentWear, // (40.1)
       new NeedsSystem(this.world),
       this.health,
       new MovementSystem(this.world),
@@ -451,6 +454,7 @@ export class TownScene extends Scene {
       this.family,
       this.social,
       this.crafting,
+      this.equipmentWear, // (40.1)
       this.townLevel,
       this.animals,
       this.civic,

@@ -36,7 +36,7 @@ import { STORM } from '../../data/dilemmas.js';
 import { RESOURCES, RESOURCE_KEYS, formatCost } from '../../data/resources.js';
 import { TOWN_HALL, CIVIC_PROJECTS, CIVIC_PROJECT_KEYS, TOWN_BUFFS } from '../../data/town.js';
 import { civicStatus, CivicSystem } from '../../systems/CivicSystem.js';
-import { EQUIPMENT, EQUIPMENT_KEYS, CRAFT_MODES } from '../../data/equipment.js';
+import { EQUIPMENT, EQUIPMENT_KEYS, CRAFT_MODES, WEAR_TEXT } from '../../data/equipment.js';
 import { getSeason } from '../../data/seasons.js';
 import { RESEARCH, RESEARCH_KEYS, SCHOOL } from '../../data/research.js';
 import { EXPORT } from '../../data/trade.js';
@@ -45,6 +45,7 @@ import { cargoValue, exportExcess, cratePreview, boatStatus, boatCapacity, grand
 import { relicExportValue } from '../../systems/Luxury.js';
 import { rallyStatus, isRallyActive, RALLY } from '../../systems/RallySystem.js';
 import { lacking } from '../../systems/Equipment.js';
+import { countFailingEquipment } from '../../systems/EquipmentWear.js'; // (40.1)
 import { arePartners } from '../../systems/RelationshipSystem.js';
 import { getStructureSprite } from '../../art/sprites/index.js';
 import { getIconDataURL, getAnyIconURL } from '../../art/ui/index.js';
@@ -257,7 +258,7 @@ export class BuildingPanel {
     const next = this.nextStep(building);
     const affordable = next ? Object.entries(next.spec.cost).every(([r, v]) => state.resources[r] >= v) : false;
     const craftKey = building.definition.crafting
-      ? [building.craftMode, building.craft?.item, Math.floor(building.craftRatio * 20), building.craftStatus, EQUIPMENT_KEYS.map((k) => state.equipment[k]).join(',')].join(':')
+      ? [building.craftMode, building.craft?.item, Math.floor(building.craftRatio * 20), building.craftStatus, countFailingEquipment(state.characters), EQUIPMENT_KEYS.map((k) => state.equipment[k]).join(',')].join(':')
       : '';
     const decreeKey = building.definition.civic
       ? CIVIC_PROJECT_KEYS.map((id) => {
@@ -598,10 +599,12 @@ export class BuildingPanel {
         el('span', { className: 'craft-stock-need', text: missing ? `${missing} kişide yok` : 'herkeste var' }),
       ]);
     });
+    const failing = countFailingEquipment(state.characters);
     this.crafting.replaceChildren(
       el('div', { className: 'building-section-title', text: 'Üretim' }),
       el('div', { className: 'craft-modes' }, modes),
       el('div', { className: `upgrade-text${building.craft ? ' is-active' : ''}`, text: current }),
+      ...(failing > 0 ? [el('div', { className: 'craft-wear-note', text: WEAR_TEXT.workshopFailing(failing) })] : []),
       el('div', { className: 'craft-stock-list' }, stock)
     );
   }
