@@ -454,6 +454,85 @@ await page.evaluate((passive) => {
       sim.log.push(`${sim.stamp()} ${name} ${what} ${extra}`.trim());
     });
   }
+  // (40.6) Geç oyun ekonomisi ölçümü: bakım, ekipman eskimesi, piyasa dönemi, Gelişmiş Şehir refahı, hikâye zincirleri (yalnızca dinler/okur)
+  const S40 = (window.__stats40 = {
+    upkeep: { totalGold: 0, totalMat: {}, paidDays: 0, missedDays: 0, missedEvents: 0, byTier: {}, daily: [] },
+    wear: { broken: 0, brokenByTier: {}, brokenByItem: {}, crafted: 0, unequipped: [], workHours: { workshop: { work: 0, open: 0 }, ironMine: { work: 0, open: 0 }, sheepFarm: { work: 0, open: 0 } } },
+    market: { cycles: [], harborByYear: {} },
+    gold: { daily: [], zeroStreakTown: 0, zeroCurTown: 0, minTown: Infinity, negativeDays: 0 },
+    cityWelfare: [],
+    arcs: { opened: [], finished: [] },
+  });
+  game.events.on('upkeep:paid', ({ day, paid, unpaid, total } = {}) => {
+    const tier = game.state.town.tier;
+    const g = total?.gold ?? 0;
+    S40.upkeep.totalGold += g;
+    for (const [r, v] of Object.entries(total ?? {})) if (r !== 'gold' && v > 0) S40.upkeep.totalMat[r] = (S40.upkeep.totalMat[r] ?? 0) + v;
+    if ((unpaid?.length ?? 0) > 0) S40.upkeep.missedDays++;
+    else if ((paid?.length ?? 0) > 0) S40.upkeep.paidDays++;
+    S40.upkeep.byTier[tier] = (S40.upkeep.byTier[tier] ?? 0) + g;
+    S40.upkeep.daily.push({ day, tier, gold: g, unpaid: unpaid?.length ?? 0 });
+  });
+  game.events.on('upkeep:missed', () => { S40.upkeep.missedEvents++; });
+  game.events.on('equipment:broken', ({ item } = {}) => {
+    const tier = game.state.town.tier;
+    S40.wear.broken++;
+    S40.wear.brokenByTier[tier] = (S40.wear.brokenByTier[tier] ?? 0) + 1;
+    if (item) S40.wear.brokenByItem[item] = (S40.wear.brokenByItem[item] ?? 0) + 1;
+  });
+  game.events.on('equipment:crafted', () => { S40.wear.crafted++; });
+  game.events.on('market:cycleChanged', ({ year, cycle } = {}) => {
+    if (cycle) S40.market.cycles.push({ year, key: cycle.key, name: cycle.name });
+  });
+  game.events.on('harbor:shipped', ({ cargo, gold } = {}) => {
+    const s = game.state;
+    const y = window.__marketCycle?.yearOf?.(s) ?? Math.floor(((s.time?.day ?? 1) - 1) / 16) + 1;
+    const base = window.__harbor?.cargoValue?.(cargo, 1) ?? gold;
+    const cycled = window.__harbor?.cargoValue?.(cargo, 1, (r) => window.__marketCycle?.cycleMultiplier?.(s, r) ?? 1) ?? gold;
+    const rec = (S40.market.harborByYear[y] ??= { shipments: 0, actual: 0, base: 0, cycleDiff: 0 });
+    rec.shipments++;
+    rec.actual += gold ?? 0;
+    rec.base += base;
+    rec.cycleDiff += cycled - base;
+  });
+  game.events.on('storyArc:chapter', ({ arcId, chapter } = {}) => {
+    if (chapter === 0) S40.arcs.opened.push({ arcId, day: game.state.time.day });
+  });
+  game.events.on('storyArc:finished', ({ arcId, choices, traceId, trace, day } = {}) => {
+    S40.arcs.finished.push({ arcId, day: day ?? game.state.time.day, choices, traceId, traceName: trace?.name ?? traceId });
+  });
+  game.events.on('time:hour', (h) => {
+    if (h < 8 || h > 16) return;
+    const s = game.state;
+    for (const type of ['workshop', 'ironMine', 'sheepFarm']) {
+      const bIds = new Set(s.buildings.filter((b) => b.type === type && b.functional && !b.damaged).map((b) => b.id));
+      if (!bIds.size) continue;
+      S40.wear.workHours[type].open++;
+      if (s.characters.some((c) => c.task?.phase === 'perform' && bIds.has(c.task.workBuildingId))) S40.wear.workHours[type].work++;
+    }
+  });
+  game.events.on('time:newDay', (day) => {
+    const s = game.state;
+    const tier = s.town.tier;
+    const g = Math.round(s.resources.gold ?? 0);
+    S40.gold.daily.push({ day, tier, gold: g });
+    if (g < 0) S40.gold.negativeDays++;
+    if (tier >= 3) {
+      S40.gold.minTown = Math.min(S40.gold.minTown, g);
+      if (g <= 0) { S40.gold.zeroCurTown++; S40.gold.zeroStreakTown = Math.max(S40.gold.zeroStreakTown, S40.gold.zeroCurTown); }
+      else S40.gold.zeroCurTown = 0;
+    }
+    const adults = s.characters.filter((c) => !c.isChild && !c.role);
+    const noAny = adults.filter((c) => !c.equipment?.tool && !c.equipment?.clothing && !c.equipment?.bag).length;
+    const noTool = adults.filter((c) => !c.equipment?.tool).length;
+    const noBag = adults.filter((c) => !c.equipment?.bag).length;
+    S40.wear.unequipped.push({ day, tier, adults: adults.length, noAny, noTool, noBag });
+    if (tier >= 4 || s.goldenAge?.since) {
+      const m = window.__townMetrics(s);
+      const exp = window.__lateGame?.lateBonusMultiplier?.(s) ?? { factor: 1, diet: false, flow: false };
+      S40.cityWelfare.push({ day, welfare: Math.round((m.welfare ?? 0) * 10) / 10, factor: exp.factor, dietPen: Boolean(exp.diet), flowPen: Boolean(exp.flow), dietGroups: m.dietGroups ?? 0 });
+    }
+  });
 
   // Kurulum sırası (kulübeler yatak dolunca araya girer) ve yükseltme sırası
   const PLAN = [
@@ -492,6 +571,65 @@ await page.evaluate((passive) => {
       }
     }
     return null;
+  };
+  // (40.6) Komşuluk sinerjisi: Değirmen/Mandıra/Şaraphane/Zanaat Atölyesi ilgili komşunun (3 karo) yakınına yerleşir; yer yoksa eski davranışa düşer
+  const synergySpot = (type) => {
+    const rules = window.__synergyData?.SYNERGY_RULES;
+    const dist = window.__synergy?.footprintDistance;
+    const def = window.__buildings?.[type];
+    if (!rules || !dist || !def) return null;
+    const rule = rules.find((r) => r.target === type);
+    if (!rule) return null;
+    const scene = game.scenes.current;
+    const sources = game.state.buildings.filter((b) => rule.sources.includes(b.type) && (b.functional || b.underConstruction) && !b.damaged);
+    if (!sources.length) return null;
+    const { w, h } = def.size;
+    for (const src of sources) {
+      const sDef = window.__buildings?.[src.type];
+      if (!sDef) continue;
+      const { w: sw, h: sh } = sDef.size;
+      const pad = rule.radius;
+      for (let dy = -pad - h; dy <= sh + pad; dy++) {
+        for (let dx = -pad - w; dx <= sw + pad; dx++) {
+          const x = src.tileX + dx;
+          const y = src.tileY + dy;
+          if (dist(x, y, w, h, src.tileX, src.tileY, sw, sh) > rule.radius) continue;
+          if (scene.construction.checkPlacement(type, x, y).ok) return { x, y };
+        }
+      }
+    }
+    return null;
+  };
+  // (40.6) Taş Ocağı / Demir Madeni dibine (2 karo) ev ve hobi evi koyma; uygun yer yoksa eski findSpot'a düş
+  const nearPenaltySource = (type, x, y) => {
+    const pen = window.__synergyData?.AESTHETIC_PENALTY;
+    const dist = window.__synergy?.footprintDistance;
+    const def = window.__buildings?.[type];
+    if (!pen || !dist || !def || !pen.targets.includes(type)) return false;
+    const { w, h } = def.size;
+    for (const b of game.state.buildings) {
+      if (!pen.sources.includes(b.type) || (!b.functional && !b.underConstruction) || b.damaged) continue;
+      const bSize = window.__buildings?.[b.type]?.size;
+      if (!bSize) continue;
+      if (dist(x, y, w, h, b.tileX, b.tileY, bSize.w, bSize.h) <= pen.radius) return true;
+    }
+    return false;
+  };
+  const cleanHomeSpot = (type, maxR = 30) => {
+    const scene = game.scenes.current;
+    const plaza = scene.world.landmarks.plaza;
+    for (let r = 2; r <= maxR; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const x = plaza.centerX + dx;
+          const y = plaza.centerY + dy;
+          if (nearPenaltySource(type, x, y)) continue;
+          if (scene.construction.checkPlacement(type, x, y).ok) return { x, y };
+        }
+      }
+    }
+    return sim.findSpot(type, maxR);
   };
   // (35.8) İnek Ahırı için otlak karosu en bol olan geçerli yer
   const pastureSpot = (type = 'cowBarn', maxR = 32) => {
@@ -700,6 +838,25 @@ await page.evaluate((passive) => {
       game.events.emit('ui:chooseDilemma', { optionId: pick.id });
       return;
     }
+    // (40.6) Hikâye zinciri bölümleri: arc tanımını DilemmaSystem'den oku, karşılanabilir ilk olumlu seçeneği seç (rastgelelik yok)
+    if (active.kind === 'arc') {
+      if (window.__profile === 'novice') {
+        game.events.emit('ui:chooseDilemma', { optionId: active.defaultId });
+        return;
+      }
+      const def = system.definitionFor?.(active);
+      const opts = def?.options ?? [];
+      const upkeepRes = (window.__upkeep?.dailyUpkeep?.(game.state)?.gold ?? 0) * 3;
+      const affordable = (o) => {
+        if (!system.optionStatus(o).ok) return false;
+        const gCost = o.cost?.gold ?? 0;
+        if (gCost > 0 && (game.state.resources.gold ?? 0) - gCost < upkeepRes) return false;
+        return true;
+      };
+      const pick = opts.find(affordable) ?? opts.find((o) => system.optionStatus(o).ok) ?? { id: active.defaultId };
+      game.events.emit('ui:chooseDilemma', { optionId: pick.id });
+      return;
+    }
     const def = window.__dilemmaDefs?.[active.id];
     // (30.6) acemi: her zaman varsayılan seçenek
     if (window.__profile === 'novice') {
@@ -822,11 +979,14 @@ await page.evaluate((passive) => {
     }
     // 3) Sokak eşyaları ve süs ağaçları (sırayla; her çağrıda en çok bir tane)
     const have = (t) => s.buildings.filter((b) => b.type === t).length;
+    const upkeepRes = (window.__upkeep?.dailyUpkeep?.(s)?.gold ?? 0) * 3;
     const planned = {};
     for (const item of DECOR_PLAN) {
       planned[item.type] = (planned[item.type] ?? 0) + item.count;
       if (have(item.type) >= planned[item.type] || s.town.tier < item.tier || res.wood < item.wood) continue;
-      if (!scene.economy.canAfford(window.__buildings[item.type].cost)) continue;
+      const dCost = window.__buildings[item.type].cost;
+      if (!scene.economy.canAfford(dCost)) continue;
+      if ((dCost?.gold ?? 0) > 0 && res.gold - dCost.gold < upkeepRes) continue;
       const spot = sim.findSpot(item.type, 14);
       if (spot && scene.construction.placeSite(item.type, spot.x, spot.y, { quiet: true }).ok) {
         L.decor[item.type] = (L.decor[item.type] ?? 0) + 1;
@@ -974,7 +1134,8 @@ await page.evaluate((passive) => {
           const def = type ? window.__buildingsData?.BUILDINGS?.[type] : null;
           const pad = { wood: 40, stone: 20, wool: 5 };
           if (def && !busy && s.time.day - (CL.lastPlaced ?? -9) >= 2 && Object.entries(def.cost).every(([r, v]) => (res[r] ?? 0) >= v + (pad[r] ?? 10))) {
-            const spot = sim.findSpotNearHomes(type, 18) ?? sim.findSpot(type, 18); // (32.6a) konutların ağırlık merkezine yakın, yola bağlı
+            const near = sim.findSpotNearHomes(type, 18);
+            const spot = (near && !nearPenaltySource(type, near.x, near.y) ? near : null) ?? cleanHomeSpot(type, 18); // (32.6a/40.6) konutlara yakın, maden dibi değil
             if (spot && scene.construction.placeSite(type, spot.x, spot.y)?.ok) CL.lastPlaced = s.time.day;
           }
         }
@@ -1082,7 +1243,8 @@ await page.evaluate((passive) => {
             X.gold += gold;
           }
         });
-        const reserveGold = 400 + (s.crown.notice ? s.crown.notice.amount : 0);
+        const upkeepRes = (window.__upkeep?.dailyUpkeep?.(s)?.gold ?? 0) * 3;
+        const reserveGold = 400 + (s.crown.notice ? s.crown.notice.amount : 0) + upkeepRes;
         const LOW = { wood: 60, stone: 50, iron: 20 };
         for (const kind of ['wood', 'stone', 'iron']) {
           if (res[kind] < LOW[kind] && res.gold >= reserveGold && TPm.importStatus(s, kind).ok) {
@@ -1232,7 +1394,7 @@ await page.evaluate((passive) => {
           if (!sp) noSpot[type] = s.time.day;
           return sp;
         }
-        return safetySpot(type) ?? sim.findSpot(type, 34);
+        return synergySpot(type) ?? safetySpot(type) ?? sim.findSpot(type, 34);
       };
       if (!busyChain && activeSites < 2) {
         const order = [];
@@ -1297,35 +1459,37 @@ await page.evaluate((passive) => {
       }
     }
     // (20. aşama) Altın Çağ: prestij peyzajı (bir Mermer Çeşme, iki Altın Çağ Feneri) ve tüccarın nadir malları
+    // (40.6) Lüks/ferman/peyzaj harcamalarında hazinede günlük bakım toplamının en az ~3 katı rezerv bırakılır
+    const upkeepReserve = (window.__upkeep?.dailyUpkeep?.(s)?.gold ?? 0) * 3;
     if (wonder?.wonderComplete && s.goldenAge?.since) {
       const count = (t) => s.buildings.filter((b) => b.type === t).length;
-      if (count('marbleFountain') < 1 && res.gold >= 600 && res.stone >= 120) {
+      if (count('marbleFountain') < 1 && res.gold >= 600 + upkeepReserve && res.stone >= 120) {
         const spot = sim.findSpot('marbleFountain', 14);
         if (spot) scene.construction.placeSite('marbleFountain', spot.x, spot.y);
-      } else if (count('goldenLantern') < 2 && res.gold >= 300 && res.iron >= 10) {
+      } else if (count('goldenLantern') < 2 && res.gold >= 300 + upkeepReserve && res.iron >= 10) {
         const spot = sim.findSpot('goldenLantern', 12);
         if (spot) scene.construction.placeSite('goldenLantern', spot.x, spot.y);
       }
       const m = s.events.merchant;
       if (scene.townEvents.canTrade()) {
-        for (const id of ['ancientBooks', 'rareSeeds']) if ((m.stock[id] ?? 0) > 0 && res.gold >= 500) game.events.emit('ui:trade', { offerId: id });
+        for (const id of ['ancientBooks', 'rareSeeds']) if ((m.stock[id] ?? 0) > 0 && res.gold >= 500 + upkeepReserve) game.events.emit('ui:trade', { offerId: id });
       }
     }
 
     // (13. aşama) Harika bitince hazine: önce yadigârlar (biraz yedek kalsın), ipek ve mermer, baharat, altın fermanları
-    // (22. aşama) Kraliyet Tahsildarı yoldayken vergi parası ayrılır
-    const levyReserve = s.crown.notice ? s.crown.notice.amount + 300 : 0;
+    // (22. aşama) Kraliyet Tahsildarı yoldayken vergi parası ayrılır; (40.6) günlük bakımın ~3 katı rezerv eklenir
+    const levyReserve = (s.crown.notice ? s.crown.notice.amount + 300 : 0) + upkeepReserve;
     if (wonder?.wonderComplete && res.gold >= levyReserve) {
       const L = window.__luxury;
       const source = world.getCompleted('harbor').length ? 'harbor' : 'merchant';
       const price = L.relicPrice(s);
       const relic = window.__relicKeys.find((id) => !s.luxury.relics[id]);
-      if (relic && price !== null && res.gold >= price + 300) game.events.emit('ui:buyRelic', { id: relic, source });
-      if (!s.luxury.silk && res.gold >= 900) game.events.emit('ui:buyLuxury', { id: 'silkMarble', source });
-      if ((s.buffs.spices ?? 0) <= s.totalMinutes && res.gold >= 1200 && L.luxuryStatus(s, 'spiceCrate', source).ok) game.events.emit('ui:buyLuxury', { id: 'spiceCrate', source });
-      if (res.gold >= 2500 && L.goldDecreeStatus(s, 'goldBonus').ok) game.events.emit('ui:goldDecree', { id: 'goldBonus' });
+      if (relic && price !== null && res.gold >= price + 300 + upkeepReserve) game.events.emit('ui:buyRelic', { id: relic, source });
+      if (!s.luxury.silk && res.gold >= 900 + upkeepReserve) game.events.emit('ui:buyLuxury', { id: 'silkMarble', source });
+      if ((s.buffs.spices ?? 0) <= s.totalMinutes && res.gold >= 1200 + upkeepReserve && L.luxuryStatus(s, 'spiceCrate', source).ok) game.events.emit('ui:buyLuxury', { id: 'spiceCrate', source });
+      if (res.gold >= 2500 + upkeepReserve && L.goldDecreeStatus(s, 'goldBonus').ok) game.events.emit('ui:goldDecree', { id: 'goldBonus' });
       const busy = s.buildings.filter((b) => b.underConstruction || b.project).length;
-      if (busy >= 2 && res.gold >= 3000 && L.goldDecreeStatus(s, 'royalArchitects').ok) game.events.emit('ui:goldDecree', { id: 'royalArchitects' });
+      if (busy >= 2 && res.gold >= 3000 + upkeepReserve && L.goldDecreeStatus(s, 'royalArchitects').ok) game.events.emit('ui:goldDecree', { id: 'royalArchitects' });
     }
 
     // (16. aşama) Keşif: Belediye Konağı ya da Liman varsa erzak bolken sefer düzenle; yazıtları çöz; ganimetleri dik
@@ -1390,7 +1554,7 @@ await page.evaluate((passive) => {
       planned[type] = (planned[type] ?? 0) + 1;
       if ((counts[type] ?? 0) >= planned[type]) continue;
       if (planned[type] >= (OPTIONAL[type] ?? Infinity)) {
-        const spot = safetySpot(type) ?? (SAFETY.includes(type) ? null : sim.findSpot(type, type === 'harbor' ? 45 : 30));
+        const spot = synergySpot(type) ?? safetySpot(type) ?? (SAFETY.includes(type) ? null : sim.findSpot(type, type === 'harbor' ? 45 : 30));
         if (!spot) continue;
         nextSpot = spot;
       }
@@ -1425,7 +1589,10 @@ await page.evaluate((passive) => {
     if (!next) return;
     if (wantHarbor && next !== 'cabin' && next !== 'harbor') return;
     if (!ESSENTIAL.includes(next) && res.wood - (WOOD[next] ?? 0) < (autumn ? 50 : 15)) return;
-    const spot = nextSpot ?? safetySpot(next) ?? (SAFETY.includes(next) ? null : sim.findSpot(next, next === 'quarry' ? 45 : 30));
+    const nextGold = window.__buildings?.[next]?.cost?.gold ?? 0;
+    const planUpkeepRes = (window.__upkeep?.dailyUpkeep?.(s)?.gold ?? 0) * 3;
+    if (nextGold > 0 && ['cherryTree', 'gazebo', 'marbleArch', 'flowerFence', 'flowerBed'].includes(next) && res.gold - nextGold < planUpkeepRes) return;
+    const spot = nextSpot ?? synergySpot(next) ?? safetySpot(next) ?? (SAFETY.includes(next) ? null : next === 'cabin' ? cleanHomeSpot('cabin', 30) : sim.findSpot(next, next === 'quarry' ? 45 : 30));
     if (profile === 'novice' && window.__nov) { const d = (window.__nov.dbg ??= []); if (d.length < 400 && (!d.length || d.at(-1).next !== next || d.at(-1).day !== s.time.day)) d.push({ day: s.time.day, next, spot: Boolean(spot), wood: res.wood, stone: res.stone }); }
     if (spot && scene.construction.placeSite(next, spot.x, spot.y)?.ok) window.__novLast = s.time.day;
   };
@@ -1453,6 +1620,13 @@ await page.evaluate(async () => {
   window.__trust = await import('/src/systems/TrustSystem.js');
   window.__crown = await import('/src/systems/Crown.js');
   window.__crisis = await import('/src/systems/Crisis.js');
+  window.__upkeep = await import('/src/systems/Upkeep.js').catch(() => null); // (40.6)
+  window.__synergy = await import('/src/systems/Synergy.js').catch(() => null);
+  window.__synergyData = await import('/src/data/synergy.js').catch(() => null);
+  window.__marketCycle = await import('/src/systems/MarketCycle.js').catch(() => null);
+  window.__storyArcs = await import('/src/systems/StoryArcs.js').catch(() => null);
+  window.__lateGame = await import('/src/systems/LateGame.js').catch(() => null);
+  window.__wearMod = await import('/src/systems/EquipmentWear.js').catch(() => null);
   window.__granary = await import('/src/systems/Granary.js');
   window.__tradePost = await import('/src/systems/TradePost.js');
   window.__appr = await import('/src/systems/Apprenticeship.js'); // (25.2)
@@ -2160,6 +2334,105 @@ console.log(
   `(35.8) seviye: Köy G${progress358.tiers.village ?? '-'} · Kasaba G${progress358.tiers.town ?? '-'} (son tutan: ${(progress358.lastBlock3 ?? []).join(',') || '-'}) · Şehir G${progress358.tiers.city ?? '-'} (son tutan: ${(progress358.lastBlock4 ?? []).join(',') || '-'}) · ` +
     `ort. sofra ${progress358.avgDiet} · yöresel ihracat ${progress358.regionalExport} altın · sandık ${progress358.crates} (değerli ${sum(progress358.crateValuables)} birim: ${fmt(progress358.crateValuables)}) · kıtlık günü ${progress358.famineDays} · terk eden ${progress358.emigrants} (açlıktan ${mon.food.starvationLeft ?? 0}) · ort. refah %${progress358.avgWelfare} · zincir ${JSON.stringify(progress358.chainBuilt)}`
 );
+const stats40 = await page.evaluate(() => {
+  const s = window.game.state;
+  const S40 = window.__stats40 ?? {};
+  const syn = window.__synergy;
+  const synTargets = ['mill', 'dairy', 'winery', 'workshop'];
+  const synEligible = s.buildings.filter((b) => synTargets.includes(b.type) && b.functional);
+  const synActive = syn ? synEligible.filter((b) => syn.synergyOf(s.buildings, b).factor > 1) : [];
+  const penTargets = ['cabin', 'gardenClub', 'sewingClub', 'paintingClub'];
+  const penBuildings = s.buildings.filter((b) => penTargets.includes(b.type) && b.functional);
+  const penCount = syn ? penBuildings.filter((b) => syn.aestheticPenalty(s.buildings, b) < 1).length : 0;
+  const unq = S40.wear?.unequipped ?? [];
+  const unqAfterWorkshop = unq.filter((u) => u.tier >= 2);
+  const avgNoAny = unqAfterWorkshop.length ? Math.round((unqAfterWorkshop.reduce((a, u) => a + u.noAny, 0) / unqAfterWorkshop.length) * 10) / 10 : 0;
+  const maxNoAny = unqAfterWorkshop.length ? Math.max(...unqAfterWorkshop.map((u) => u.noAny)) : 0;
+  const avgNoAnyPct = unqAfterWorkshop.length ? Math.round((unqAfterWorkshop.reduce((a, u) => a + (u.adults ? u.noAny / u.adults : 0), 0) / unqAfterWorkshop.length) * 1000) / 10 : 0;
+  const avgNoToolPct = unqAfterWorkshop.length ? Math.round((unqAfterWorkshop.reduce((a, u) => a + (u.adults ? u.noTool / u.adults : 0), 0) / unqAfterWorkshop.length) * 1000) / 10 : 0;
+  const workShare = {};
+  for (const [k, v] of Object.entries(S40.wear?.workHours ?? {})) {
+    workShare[k] = v.open ? Math.round((v.work / v.open) * 100) : null;
+  }
+  const cw = S40.cityWelfare ?? [];
+  const cityWelfare = cw.length ? {
+    days: cw.length,
+    avg: Math.round((cw.reduce((a, x) => a + x.welfare, 0) / cw.length) * 10) / 10,
+    min: Math.min(...cw.map((x) => x.welfare)),
+    max: Math.max(...cw.map((x) => x.welfare)),
+    at90Plus: cw.filter((x) => x.welfare >= 90).length,
+    dietPenDays: cw.filter((x) => x.dietPen).length,
+    flowPenDays: cw.filter((x) => x.flowPen).length,
+    factorBelow1Days: cw.filter((x) => x.factor < 1).length,
+  } : null;
+  const traces = window.__storyArcs?.earnedTraces?.(s)?.map((t) => t.name) ?? [];
+  const goldIn = window.__nov?.gold?.in ?? {};
+  const goldOut = window.__nov?.gold?.out ?? {};
+  const goldInTotal = Object.values(goldIn).reduce((a, b) => a + b, 0);
+  const up = S40.upkeep ?? {};
+  const upDays = (up.daily ?? []).length;
+  const townGoldIn = goldInTotal;
+  const upkeepSharePct = townGoldIn > 0 ? Math.round(((up.totalGold ?? 0) / townGoldIn) * 1000) / 10 : 0;
+  const curCycle = window.__marketCycle?.cycleSummary?.(s) ?? null;
+  return {
+    upkeep: {
+      totalGold: up.totalGold ?? 0,
+      totalMat: up.totalMat ?? {},
+      days: upDays,
+      avgGoldPerDay: upDays ? Math.round(((up.totalGold ?? 0) / upDays) * 10) / 10 : 0,
+      paidDays: up.paidDays ?? 0,
+      missedDays: up.missedDays ?? 0,
+      missedEvents: up.missedEvents ?? 0,
+      byTier: up.byTier ?? {},
+      shareOfTotalIncomePct: upkeepSharePct,
+    },
+    gold: {
+      in: goldIn,
+      out: goldOut,
+      inTotal: goldInTotal,
+      minTown: Number.isFinite(S40.gold?.minTown) ? S40.gold.minTown : null,
+      zeroStreakTown: S40.gold?.zeroStreakTown ?? 0,
+      negativeDays: S40.gold?.negativeDays ?? 0,
+      end: Math.round(s.resources.gold ?? 0),
+    },
+    wear: {
+      broken: S40.wear?.broken ?? 0,
+      brokenByTier: S40.wear?.brokenByTier ?? {},
+      brokenByItem: S40.wear?.brokenByItem ?? {},
+      crafted: S40.wear?.crafted ?? 0,
+      avgNoAny,
+      maxNoAny,
+      avgNoAnyPct,
+      avgNoToolPct,
+      workShare,
+    },
+    market: {
+      current: curCycle?.name ?? 'Durağan',
+      cycles: S40.market?.cycles ?? [],
+      harborByYear: S40.market?.harborByYear ?? {},
+    },
+    cityWelfare,
+    synergy: {
+      active: synActive.length,
+      eligible: synEligible.length,
+      types: synActive.map((b) => b.type),
+      penalizedHomes: penCount,
+      totalHomes: penBuildings.length,
+    },
+    arcs: {
+      opened: S40.arcs?.opened ?? [],
+      finished: S40.arcs?.finished ?? [],
+      traces,
+    },
+  };
+});
+console.log(
+  `(40.6) bakım: ${stats40.upkeep.totalGold} altın (${stats40.upkeep.days} gün, ort ${stats40.upkeep.avgGoldPerDay}/gün, gelirin %${stats40.upkeep.shareOfTotalIncomePct}'i, ödenmeyen ${stats40.upkeep.missedDays} gün) · ` +
+    `ekipman: kırılan ${stats40.wear.broken} (${JSON.stringify(stats40.wear.brokenByTier)}), üretilen ${stats40.wear.crafted}, ekipmansız yetişkin ort ${stats40.wear.avgNoAny} (%${stats40.wear.avgNoAnyPct}, en çok ${stats40.wear.maxNoAny}) · ` +
+    `piyasa: ${stats40.market.current} (${JSON.stringify(stats40.market.harborByYear)}) · ` +
+    `sinerji: ${stats40.synergy.active}/${stats40.synergy.eligible} (maden dibi ev ${stats40.synergy.penalizedHomes}) · ` +
+    `hikâye: açılan ${stats40.arcs.opened.map((a) => `${a.arcId}@G${a.day}`).join(',') || '-'}, biten ${stats40.arcs.finished.map((a) => `${a.arcId}@G${a.day}:${a.traceName}`).join(',') || '-'}`
+);
 if (options.json) {
   // (32.6b) A/B özeti: hazine son gün ve son 5 günün ortalaması, 32 yapılarının kuruluş günleri, doyum, suç, itibar, Krallık Vergisi
   const abStats = await page.evaluate(() => {
@@ -2178,7 +2451,7 @@ if (options.json) {
     };
   });
   const endState = await page.evaluate(() => ({ pop: window.game.state.characters.length, trust: Math.round(window.game.state.trust?.value ?? 0), trustMin: Math.round(window.game.state.trust?.min ?? 0), revolts: window.game.state.stats?.revolts ?? null })); // (32.2) ölçüm özeti
-  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
+  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
 }
 console.log('Sayfa hataları:', errors.length ? `\n${errors.slice(0, 20).join('\n')}` : 'yok');
 if (cdp) {
