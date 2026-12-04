@@ -25,6 +25,7 @@
 // doğrudan çağırabilir (startFire, warnRaid, resolveRaid, injure).
 import { CRISIS, FIRE, GUARD, BANDIT, INJURY, REPAIR, CRISIS_DIFFICULTY } from '../data/crisis.js';
 import { FATAL } from '../data/lifeStages.js';
+import { upkeepFactor } from './Upkeep.js'; // (40.3)
 import {
   emptyCrisis,
   crisisRate,
@@ -184,7 +185,7 @@ export class CrisisSystem {
     }
     const tower = towerOf(s);
     if (!tower) return;
-    this.trust.adjust(GUARD.trustPerHour + tower.workerIds.size * GUARD.trustPerGuard);
+    this.trust.adjust((GUARD.trustPerHour + tower.workerIds.size * GUARD.trustPerGuard) * upkeepFactor(s, 'guardTower'));
   }
 
   // ---------------------------------------------------------------------------

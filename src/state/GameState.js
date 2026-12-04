@@ -33,6 +33,7 @@ import { emptyLifeStages, restoreLifeStages } from '../systems/LifeStages.js';
 import { emptyApprenticeshipState, restoreApprenticeshipState } from '../systems/Apprenticeship.js';
 import { emptyTradePost, restoreTradePost } from '../systems/TradePost.js';
 import { sanitizeMarketCycle } from '../systems/MarketCycle.js'; // (40.2)
+import { sanitizeUpkeep } from '../systems/Upkeep.js'; // (40.3)
 import { CRISIS_DIFFICULTY, CRISIS } from '../data/crisis.js';
 import { SEASON_FESTIVALS } from '../data/festivals.js';
 import { WEATHER_TYPES } from '../data/weather.js';
@@ -236,6 +237,7 @@ export class GameState {
     this.university = null; // (32.4) Darülfünun sayaçları (isteğe bağlı; ilk kabulde kurulur): { admitted, graduated, dropped, left, studentDays, lectureMinutes, fields, apprentices, grandmasters }
     this.clubs = null; // (32.5) Hobi evleri (isteğe bağlı; ilk buluşma / üyelikte kurulur): { [kulüp]: { sessions, lastSession, attendance: [[kimlik]] (son 4), recent: [0/1], works, products, paintings?, live?, out?, ... } }
     this.marketCycle = null; // (40.2) Yıllık Piyasa Dalgalanması (isteğe bağlı): { announcedYear }
+    this.upkeep = null; // (40.3) Kamu yapıları günlük bakımı (isteğe bağlı): { day, unpaid, missedStreak? }
     this.pulse = null; // (30.3) Halkın Nabzı (isteğe bağlı): { daily: [son 3 günün ortalaması], reasons: [{ day, totals }] (son 2 gün), eaten?: [günlük tüketim] }
     this.guide = emptyGuide(); // (30.1) rehber kartları: { done: [adım kimlikleri], off: bool, at?: { adım: oyun dakikası } }
     this.evolution = emptyEvolutionStats(); // (29.4) kişilik evrimi sayaçları: { turned, deepened, acquired (özellik -> adet), total }
@@ -366,6 +368,7 @@ export class GameState {
       ...(this.university ? { university: this.university } : {}), // (32.4)
       ...(this.clubs ? { clubs: this.clubs } : {}), // (32.5)
       ...(this.marketCycle ? { marketCycle: this.marketCycle } : {}), // (40.2)
+      ...(this.upkeep ? { upkeep: this.upkeep } : {}), // (40.3)
     };
   }
 
@@ -517,6 +520,7 @@ export class GameState {
     next.university = restoreUniversity(data.university); // (32.4) yoksa null
     next.clubs = restoreClubs(data.clubs, new Set(next.characters.map((c) => c.id))); // (32.5) yoksa null
     next.marketCycle = sanitizeMarketCycle(data.marketCycle, getSeason(next.time.day).year); // (40.2) yoksa açılışta yeniden duyurmaz
+    next.upkeep = sanitizeUpkeep(data.upkeep); // (40.3) yoksa null (o gün hepsi ödendi sayılır)
     next.justice = data.justice ? restoreJustice(data.justice, new Set(next.characters.map((c) => c.id))) : null; // (32.1) yoksa boş
     // (34.1) Sürüm ≤ 41 hücreleri koordinata çevrilir (göçten geçmeyen yükleme yolları için de; zaten koordinatlıysa değişmez)
     // (36.0) Biçimi geçersiz arazi hücreleri ayıklanır (kaydı bozuk saymaz; harita dışı kalanları applyTerrain atlar)

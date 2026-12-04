@@ -56,6 +56,7 @@ import { FamilySystem } from '../systems/FamilySystem.js';
 import { CraftingSystem } from '../systems/CraftingSystem.js';
 import { EquipmentWearSystem } from '../systems/EquipmentWearSystem.js'; // (40.1)
 import { MarketCycleSystem } from '../systems/MarketCycleSystem.js'; // (40.2)
+import { UpkeepSystem } from '../systems/UpkeepSystem.js'; // (40.3)
 import { JournalSystem } from '../systems/JournalSystem.js';
 import { SaveSystem } from '../systems/SaveSystem.js';
 import { GuideSystem } from '../systems/GuideSystem.js'; // (30.1) rehber kartları
@@ -252,6 +253,7 @@ export class TownScene extends Scene {
     this.crafting = new CraftingSystem(this.game, this.world, this.economy);
     this.equipmentWear = new EquipmentWearSystem(this.game, this.world, { attract: this.attract }); // (40.1)
     this.marketCycle = new MarketCycleSystem(this.game, { attract: this.attract }); // (40.2)
+    this.upkeep = new UpkeepSystem(this.game, this.economy, { attract: this.attract }); // (40.3)
     this.health = new HealthSystem(this.game, this.world, new Random(life + 8));
     this.animals = new AnimalSystem(this.game, this.world, new Random(life + 9));
     this.civic = new CivicSystem(this.game, this.world, this.economy);
@@ -378,6 +380,7 @@ export class TownScene extends Scene {
       this.crafting,
       this.equipmentWear, // (40.1)
       this.marketCycle, // (40.2)
+      this.upkeep, // (40.3)
       new NeedsSystem(this.world),
       this.health,
       new MovementSystem(this.world),
@@ -459,6 +462,7 @@ export class TownScene extends Scene {
       this.crafting,
       this.equipmentWear, // (40.1)
       this.marketCycle, // (40.2)
+      this.upkeep, // (40.3)
       this.townLevel,
       this.animals,
       this.civic,

@@ -80,6 +80,7 @@ import { INN_SHERBET, GARMENT, CLOTH_WELFARE } from '../../data/refinery.js';
 import { CONTRACTS, MARKET, IMPORTS, IMPORT_KEYS } from '../../data/tradePost.js';
 import { contractStatus, importStatus, priceMultiplier, shipDocked } from '../../systems/TradePost.js';
 import { cycleMultiplier, cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
+import { upkeepBuildingLine } from '../../systems/Upkeep.js'; // (40.3)
 import { clothWelfare } from '../../systems/Refinery.js';
 import { DOCTRINES, DOCTRINE_KEYS } from '../../data/doctrines.js';
 import { GRANDMASTER, PROFESSIONS } from '../../data/apprenticeship.js';
@@ -1716,6 +1717,8 @@ export class BuildingPanel {
       lines.push(inns.length ? `Hanlardaki fıçı: ${inns.map((b) => `${b.sherbet}/${INN_SHERBET.capacity}`).join(', ')} · içilen bardak ${state.stats.sherbetServed ?? 0}` : 'Fıçılar hana taşınır: kasabada bir Kasaba Hanı olmalı');
     }
     if (building.definition.luxury) lines.push('Lüks iş: fırıncı, çiftçi ve yapı ustası yuvaları doluyken çalışılır; kasaba açken durur');
+    const upkeepLine = upkeepBuildingLine(state, building);
+    if (upkeepLine) lines.push(upkeepLine.text);
     return lines;
   }
 }

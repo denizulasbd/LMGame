@@ -6,6 +6,7 @@
 import { CONFIG } from '../config.js';
 import { NOTICE_BOARD, BANDSTAND, HERO_STATUE } from '../data/townDecor.js';
 import { engineOn } from './Engines.js';
+import { upkeepFactor } from './Upkeep.js'; // (40.3)
 import { clamp } from '../utils/math.js';
 import {
   hasNoticeBoard,
@@ -149,7 +150,7 @@ export class TownDecorSystem {
       const stand = this.world.getBuilding(s.rally.venueId);
       if (!stand) return;
       this.concertId = stand.id;
-      const mul = bardInTown(s) ? BANDSTAND.bardMul : 1;
+      const mul = (bardInTown(s) ? BANDSTAND.bardMul : 1) * upkeepFactor(s, 'bandstand');
       for (const c of s.characters) {
         if (c.away || c.isSleeping || c.role || !listening(stand, c, T)) continue;
         c.needs.fun = clamp(c.needs.fun + BANDSTAND.funPerMinute * mul * steps, 0, 100);

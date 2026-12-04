@@ -4,7 +4,8 @@
 // 10. aşama: kasabanın toplam yiyecek değeri (ekmek 2,5 sayılır), kasaba seviyesi (Mezra -> Gelişmiş
 // Şehir) ölçütleri ve unvanı, belediyenin iş verimi çarpanı.
 import { renownHappiness } from './RoyalEffects.js'; // (32.3; 32.6a döngüsüz modül)
-import { lateDiscontent } from './LateGame.js';
+import { lateDiscontent, lateBonusMultiplier } from './LateGame.js';
+import { upkeepFactor } from './Upkeep.js'; // (40.3)
 import { engineOn } from './Engines.js';
 import { goldenWelfareMultiplier, goldenWorkMultiplier } from './GoldenAge.js';
 import { silkPrestige } from './Luxury.js';
@@ -49,22 +50,25 @@ export function townHappiness(state) {
  * (11. aşama) etkin bonuslar (Büyük Ziyafet, Panayır, İyilik Şöhreti) ve keşiflerden gelen kadim tılsımlar.
  */
 export function townHappinessBonus(state) {
-  let bonus = (prestige(state)?.happinessBonus ?? 0) + landmarkBonus(state) + (townTier(state).happiness ?? 0);
-  for (const key of Object.keys(TOWN_BUFFS)) {
-    if (TOWN_BUFFS[key].happiness && isBuffActive(state, key)) bonus += TOWN_BUFFS[key].happiness;
-  }
-  bonus += (state.civic?.relics ?? 0) * EXPEDITION.relicHappiness;
+  // Kalıcı bonuslar (40.3: Gelişmiş Şehir / Altın Çağ'da Sofra veya Han/Giysi akışı aksarsa geçici olarak çarpılır)
+  let permanent = (prestige(state)?.happinessBonus ?? 0) + landmarkBonus(state) + (townTier(state).happiness ?? 0);
+  permanent += (state.civic?.relics ?? 0) * EXPEDITION.relicHappiness;
   // (13. aşama) İpek Kumaş ve Mermer Sütunlar: Seviye 2 yapıların kalıcı prestiji
-  bonus += silkPrestige(state);
+  permanent += silkPrestige(state);
   // (15. aşama) Kasaba Arşivi'nin vitrininde sergilenen usta işi eserler
-  bonus += masterworkHappiness(state);
+  permanent += masterworkHappiness(state);
   // (24.2) Dokunan keten kumaş: her 40 topta kalıcı +1 (en çok +3)
-  bonus += clothWelfare(state);
+  permanent += clothWelfare(state);
   // (25.1) Emekli Kıdemli Bilgeler: her biri +1 (en çok +3); bilge yoksa 0
-  bonus += elderWelfare(state);
+  permanent += elderWelfare(state);
   // (32.3) Kraliyet Gül Bahçesi: +2 (Şüpheli'de +1; yoksa / şalter kapalıyken 0)
-  bonus += renownHappiness(state);
-  return bonus;
+  permanent += renownHappiness(state);
+  // Geçici bonuslar (Büyük Ziyafet, Panayır vb.) etkilenmez
+  let temporary = 0;
+  for (const key of Object.keys(TOWN_BUFFS)) {
+    if (TOWN_BUFFS[key].happiness && isBuffActive(state, key)) temporary += TOWN_BUFFS[key].happiness;
+  }
+  return permanent * lateBonusMultiplier(state) + temporary;
 }
 
 /** Tamamlanmış prestij yapısının (anıt) kalıcı bonusu ya da null. */
@@ -292,12 +296,15 @@ export function formatTownTitle(name, tierDef) {
   return `${name} ${tierDef.suffix}`;
 }
 
-/** Tamamlanmış belediyenin (civic) kasaba çapındaki iş ve inşaat hızı çarpanı (yoksa 1). */
+/** Tamamlanmış belediyenin (civic) kasaba çapındaki iş ve inşaat hızı çarpanı (yoksa 1; bakım ödenmezse katkısı yarıya iner). */
 export function civicWorkMultiplier(state) {
   let value = 1;
   for (const b of state.buildings) {
     const civic = BUILDINGS[b.type].civic;
-    if (civic && b.functional) value = Math.max(value, civic.workSpeed ?? 1);
+    if (civic && b.functional) {
+      const bonus = ((civic.workSpeed ?? 1) - 1) * upkeepFactor(state, b.type);
+      value = Math.max(value, 1 + bonus);
+    }
   }
   return value;
 }

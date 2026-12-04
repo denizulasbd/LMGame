@@ -20,6 +20,7 @@
 //               'resentful' etiketi (karalama). 'population:left' { reason: 'exile' }; sayaç justice.stats.court.exiled.
 import { COURT, SENTENCES, VERDICT_EFFECTS, REVEAL, EXILE, SHAME, COURT_TEXT, BANDS, BAND_REASONS, STATEMENTS, VICTIM_PLEAS, WITNESS_LINES, VICTIM_RELATION, CRIMES } from '../data/justice.js';
 import { engineOn } from './Engines.js';
+import { upkeepFactor } from './Upkeep.js'; // (40.3)
 import { addMemory } from './MemorySystem.js';
 import { getFriendship } from './RelationshipSystem.js';
 import { removeResident } from './DesertionSystem.js';
@@ -325,7 +326,7 @@ export class CourtSystem {
       if (!got) return;
       touched.set(x.id, (touched.get(x.id) ?? 0) + got);
     };
-    if (e.trust) out.trust = this.trust?.adjust(e.trust, reason) ?? 0;
+    if (e.trust) out.trust = this.trust?.adjust(e.trust > 0 ? e.trust * upkeepFactor(s, 'courthouse') : e.trust, reason) ?? 0;
     const kinSet = () => {
       const set = new Map([[c.id, c]]);
       for (const x of kinOf(s, c)) set.set(x.id, x);

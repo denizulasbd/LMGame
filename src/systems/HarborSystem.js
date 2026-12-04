@@ -20,6 +20,7 @@ import { isWithinHours } from './StructureSystem.js';
 import { Boat } from '../entities/Boat.js';
 import { relicExportCapacity, relicExportValue } from './Luxury.js';
 import { cycleMultiplier } from './MarketCycle.js'; // (40.2)
+import { upkeepFactor } from './Upkeep.js'; // (40.3)
 
 const T = 16;
 
@@ -29,9 +30,9 @@ export function cargoValue(cargo, multiplier = 1, perResource = null) {
   return Math.floor(Object.entries(cargo ?? {}).reduce((sum, [r, v]) => sum + v * (EXPORT.values[r] ?? 0) * factor(r), 0) * multiplier);
 }
 
-/** Teknenin taşıyabileceği en çok birim (Denizci Pusulası ile artar; Büyük İhracat Seferi'nde 2,5 katı). */
+/** Teknenin taşıyabileceği en çok birim (Denizci Pusulası ile artar; Büyük İhracat Seferi'nde 2,5 katı; bakım ödenmezse yarıya iner). */
 export function boatCapacity(state, grand = false) {
-  return Math.round(EXPORT.capacity * relicExportCapacity(state) * (grand ? EXPORT.grandVoyage.capacityMultiplier : 1));
+  return Math.round(EXPORT.capacity * relicExportCapacity(state) * (grand ? EXPORT.grandVoyage.capacityMultiplier : 1) * upkeepFactor(state, 'harbor'));
 }
 
 /** Büyük İhracat Seferi ilan edilebilir mi? { ok, reason, price, waitDays } (arayüz de aynı sonucu gösterir). */
