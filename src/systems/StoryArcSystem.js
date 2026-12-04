@@ -15,14 +15,21 @@ export class StoryArcSystem {
   constructor(game, { dilemmas }, { attract = false } = {}) {
     this.state = game.state;
     this.events = game.events;
-    this.dilemmas = dilemmas;
+    this._dilemmas = dilemmas;
     this.attract = attract;
+    this.pendingOpen = false;
     this.unsubscribers = [
       game.events.on('time:hour', (hour) => {
-        if (hour >= DILEMMA_SCHEDULE.hour) this.maybeOpen();
+        if (hour !== DILEMMA_SCHEDULE.hour) return;
+        if (this.state.dilemma?.active) this.pendingOpen = true;
+        else this.maybeOpen();
       }),
       game.events.on('storyArc:chosen', (payload) => this.onChosen(payload)),
     ];
+  }
+
+  get dilemmas() {
+    return typeof this._dilemmas === 'function' ? this._dilemmas() : this._dilemmas;
   }
 
   destroy() {
@@ -30,10 +37,11 @@ export class StoryArcSystem {
   }
 
   update() {
-    // Başka bir karar penceresi saat 10:00'da açık idiyse, kapanır kapanmaz bekleyen bölüm açılır
-    if (this.attract) return;
+    // Başka bir karar penceresi sabah saat 10:00'da açık idiyse, kapanır kapanmaz bekleyen bölüm açılır
+    if (this.attract || !this.pendingOpen) return;
     if (this.state.dilemma?.active) return;
-    if ((this.state.time?.hour ?? 0) >= DILEMMA_SCHEDULE.hour) this.maybeOpen();
+    this.pendingOpen = false;
+    this.maybeOpen();
   }
 
   maybeOpen() {
@@ -55,7 +63,7 @@ export class StoryArcSystem {
 
   openCurrent() {
     const cur = this.state.storyArcs?.current;
-    if (!cur) return false;
+    if (!cur || !this.dilemmas) return false;
     const arc = STORY_ARCS[cur.id];
     if (!arc) {
       this.state.storyArcs.current = null;

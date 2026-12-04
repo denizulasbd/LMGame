@@ -87,8 +87,8 @@ const out = await page.evaluate(async () => {
   game.state.dilemma.active = { id: 'bards', remaining: 30, wasPaused: false };
   game.state.time.day = dayOfYear(2);
   game.state.time.hour = DILEMMA_SCHEDULE.hour;
-  const openedWhileBlocked = sc().storyArcs.maybeOpen();
-  const stillBlocked = !openedWhileBlocked && game.state.storyArcs === null;
+  game.events.emit('time:hour', DILEMMA_SCHEDULE.hour);
+  const stillBlocked = game.state.dilemma.active?.id === 'bards' && game.state.storyArcs === null;
 
   // Engelleyen pencere kapanınca bölüm 1 açılır
   game.state.dilemma.active = null;

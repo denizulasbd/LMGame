@@ -2,6 +2,13 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 40.5 — Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri (kayıt sürümü 42 kalır; isteğe bağlı state.storyArcs)
+- 2. oyun yılından itibaren kural sırasıyla (rastgelelik yok, aynı anda en çok 1 zincir, her zincir oyunda 1 kez, bitişten sonra 4 gün ara) 3 bölümlü ve 11–13 günlük 3 büyük hikâye zinciri açılır (`data/storyArcs.js`, saf `systems/StoryArcs.js`, `systems/StoryArcSystem.js`): **Krallıkta Kıtlık Yılı** (Köy+, 5+6=11 gün), **Rakip Tüccar Loncası** (Liman/İskele, 5+7=12 gün) ve **Yeni Kralın Fermanı** (Kasaba+, 6+7=13 gün).
+- Bölümler mevcut karar penceresiyle (`DilemmaSystem.js` `'arc'` türü, `DilemmaModal.js`) sabah 10:00'da (`DILEMMA_SCHEDULE.hour`) ve normal ikilemden önce açılır (`scheduleNext` çağrılır, arka arkaya pencere açılmaz; başka pencere açıksa kapanana dek bekler, süreli modda varsayılan seçenek uygulanır).
+- 1. × 2. bölüm seçimleri finalde kalıcı bir **Dünya İzi** kazandırır (zincir başına 3 iz, toplam 27/27 rota eksiksiz): ihracat `+%10` (`HarborSystem.js`), tekne kapasitesi `+%10` (`HarborSystem.js`), iskele sözleşmeleri `+%8` (`TradePost.js`) veya göç sınırı `+2` (`TownStatus.js`); izler **Tarihçe Kütüğü**'ne (`StatsPanel.js`) ve günlüğe (`JournalSystem.js`) işlenir.
+- Kayıt güvenliği (`GameState.js`): `SAVE_VERSION` 42 kalır; isteğe bağlı `state.storyArcs` temizlenerek kaydedilir/yüklenir, bilinmeyen bitmiş zincirler silinmeden etkisiz korunur, bozuk açık pencere sessizce kapanır ve oyun duraklatmada donmaz.
+- Doğrulama (`--quick` iki dilimde + düzeltme tekrarı, `421 + 335 + 15 sn`): `cycles` 0 izinsiz, `51/51` aşama testi (`1231/1231` kontrol; yeni `40.5-arcs.mjs` `7/7`), `compat --sample` `654/654`, duman otopilot (`42×15`) `1/1` yeşil.
+
 ## Aşama 40.4 — Zorlamasız Bölge Uzmanlaşması (kayıt sürümü 42 kalır, yeni kayıt alanı yok)
 - Üretim zincirlerini yan yana kurmaya doğal teşvik (`data/synergy.js`, saf `systems/Synergy.js`; tümü haritadan canlı hesaplanır, yığılmaz, yalnızca tamamlanmış ve hasarsız komşular sayılır, yarıçap `3` karo, verim `+%15` / `×1,15`): **Değirmen** ← Büyük Tarla / Sebze Bahçesi; **Mandıra** ← İnek Ahırı / Keçi Ağılı (keçi sütü mandırayı doğrudan beslediği için eklendi); **Şaraphane** ← Bağ; **Zanaat Atölyesi** ← Demir Madeni.
 - Verim çarpanı tek ve temiz noktadan uygulanır (`StructureSystem.js` `productionFactors` + işleme/zanaat `building.factors`/`efficiency`, `BehaviorSystem.js` işleme ve zanaat adımı); çift uygulama yok.
