@@ -11,6 +11,7 @@ import { DayNightOverlay, getAmbientColor } from '../rendering/DayNightOverlay.j
 import { WeatherEffects } from '../rendering/WeatherEffects.js';
 import { FireflyField } from '../rendering/Fireflies.js';
 import { RenderQueue } from '../rendering/RenderQueue.js';
+import { GraphicsPipeline } from '../rendering/GraphicsPipeline.js'; // (G)
 import { drawTileCursor, drawAreaCursor } from '../rendering/TileCursor.js';
 import { drawJobMarkers } from '../rendering/JobMarkers.js';
 import { generateTown } from '../world/WorldGenerator.js';
@@ -514,6 +515,7 @@ export class TownScene extends Scene {
 
     this.queue = new RenderQueue();
     this.dayNight = new DayNightOverlay();
+    this.gfx = new GraphicsPipeline(); // (G) gölge, gerçek ışık, su, parıltı, renk (Ayarlar > Grafik)
     this.weatherFx = new WeatherEffects();
     this.fireflies = new FireflyField(life);
     this.festivalFx = new FestivalEffects();
@@ -1225,6 +1227,7 @@ export class TownScene extends Scene {
       for (const boat of this.world.boats ?? []) boat.queueDraw(queue, env);
     });
     layer('şenlik süsleri', 'world', () => this.queueFestivalDecor(env));
+    layer('güneş gölgeleri', 'screen', () => this.gfx.beforeObjects(renderer, this.camera, queue, hour, weather)); // (G) gölgeler ve su aynası
     layer('derinlik kuyruğu', 'world', () => {
       try {
         queue.flush(renderer);
@@ -1260,7 +1263,8 @@ export class TownScene extends Scene {
       const fair = currentFair(this.game.state);
       const fairSite = fair ? fairVenue(this.world) : null;
       if (fair && fairSite) this.fairDecor.collectLights(lights, fairSite, fair.type, fair.phase, currentFeastOf(this.game.state));
-      this.dayNight.render(renderer, this.camera, hour, lights, weather, season.tint);
+      // (G) efektler kapalıysa klasik örtü (DayNightOverlay), açıksa WebGL kanalı
+      this.gfx.drawAtmosphere(renderer, { camera: this.camera, hour, lights, weather, seasonTint: season.tint, map: this.map, time: this.animationTime, dayNight: this.dayNight });
     });
 
     // Atmosferin üstü: ateşböcekleri, yağmur, balonlar, iş işaretleri, araç önizlemesi ve imleç gece de net görünsün

@@ -72,6 +72,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Üst çubuğun altındaki **Haydut izleri · N sa** çipi (ya da Gözcü Kulesi / Belediye / meydan paneli) | (23. aşama) Haydut Baskını penceresi: A bekçilerle püskürt, B haraç öde, C hazırlıksız yakalan |
 | Üst çubuğun altındaki **… yanıyor · %N** çipi | (23. aşama) Yanan yapıyı seç; panelinden Acil Seferberlik ilan et |
 | Ayarlar > **Tehlike Sıklığı** (Huzurlu / Dengeli / Çetin) | (23. aşama) Doğal yangın ve haydut baskını sıklığı (kayda girer) |
+| Ayarlar > **Grafik** (Kapalı / Düşük / Orta / Yüksek) | (41.0) Gerçek ışık, parıltı, güneş gölgeleri, su yansımaları, renk, kenar kararması; her biri aç/kapat + güç (cihazda saklanır, kayda girmez) |
 | Bilgelik Evi panelinde **Araştır** | Kasaba araştırmasını başlat (maliyet peşin; Bilge çalıştıkça ilerler) |
 | Liman panelinde **Kapalı / 250+ / 400+ / 550+** ve **İhracat Sandığı Hazırla** | Otomatik fazlalık ihracatının stok sınırını seç; rıhtıma bir ihracat sandığı koy |
 | Harikanın panelinde **Aşamayı Başlat** | Büyük Vadi Saat Kulesi'nin sıradaki aşamasını (Gövde, Görkemli Kule) başlat |

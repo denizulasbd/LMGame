@@ -2,6 +2,16 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 41.0 — Grafik efektleri (kayıt sürümü değişmez, simülasyon değişmedi)
+- Oyun kareyi eskisi gibi 2D çizer; WebGL son işlem kanalı (`rendering/PostFX.js`) üstüne ışık, su, parıltı, renk ve kenar kararması ekler. Kanal: `rendering/GraphicsPipeline.js`; sayılar `data/graphics.js`.
+- Gerçek ışık: saate göre renkli ortam ışığı (çarpan) + fenerlerin ışık haritası; üst üste binen ışıklar beyaza patlamaz. Kapalıyken eski `DayNightOverlay` çizilir.
+- Parıltı (bloom): gece parlak yerler (fener, ateş, yanan pencereler) etrafa taşar; gündüz yüksek eşik ve düşük güç.
+- Güneş gölgeleri (`SunShadows.js`, WebGL gerekmez): kuyruktaki her görselin silüeti saate göre yatırılır (sabah batıya, akşam doğuya). Tarla gibi düz yapılar gölge düşürmez (`Building.isFlatArt`).
+- Su: her nesne kendi tabanına göre aynalanır (`WaterReflections.js`); shader aynayı yalnızca suyun mavi piksellerinde dalgalandırarak gösterir; gündüz pırıltı, gece ışık parlaması.
+- Ayarlar > Grafik: Kapalı / Düşük / Orta / Yüksek; her efekt Açık/Kapalı + güç (%0-100), elle değişince "Özel". Tercih `lmgame.ui.graphics` (cihazda), kayda girmez. Varsayılan Orta; ekran kartı yoksa (yazılım çizici) Kapalı. `?gfx=high` adreste o oturum için zorlar.
+- WebGL yoksa ya da kanal çökerse oyun klasik görünümle sürer (Ayarlar'da not). Pencere ayrıntısı (cam) bu aşamada yok.
+- Test: `tools/sim/tests/41.0-graphics.mjs` (21 kontrol).
+
 ## Aşama 40.6 — Büyük Denge Ölçümü, Otopilot Uyumu ve Cila (kayıt sürümü 42 kalır)
 - **Karşılaştırma tabanı (`origin/main` vs dal, 42/7/101 × 30 gün + 42 × 60 gün; ayrıntı `docs/playtest/img40/40.6-olcum.md`):** Köy geçişi ort. `7,33 → 7,33` (`0,0%`), Kasaba `12,67 → 12,33` (`−2,6%`, tüm tohumlar `±2` gün içinde); Mezra/Köy bakım ve kırılan ekipman `0`; Kasaba sonrası sıfır hazine serisi `0` gün; bakım gelirin `%1,2–2,4`'ü (`0` ödenmeyen gün); ekipmansız yetişkin ort. `%4,8–10,6`; Gelişmiş Şehir refahı 25 günün 24'ünde `%88` bandında (`%90` tavanına yapışmıyor). Veri sayılarında ince ayar gerekmedi.
 - **Otopilot uyumu (`tools/sim/autopilot.mjs`):** lüks/ferman/peyzaj/ithalat harcamalarına `3×` günlük bakım rezervi, Değirmen/Mandıra/Şaraphane/Atölye için komşuluk sinerji tercihi (sinerji `4/5–5/5`), ev/hobi evleri için maden/taş ocağı dibi kaçınması, hikâye zincirlerinde (`kind === 'arc'`) `definitionFor` ile kural tabanlı olumlu seçim ve `(40.6)` ölçüm raporu eklendi.
