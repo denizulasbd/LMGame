@@ -48,6 +48,7 @@ export class StoryDirector {
     this.tally = {}; // (42.1) günün küçük sosyal haberleri: { friend, bestFriend, wantLove, quarrel, reconcile } (22:00 özetinde sayılır, sıfırlanır)
     this.crimeCards = { day: -1, n: 0 }; // (32.1) "Yalnızca önemli" süzgecinde bugünkü suç kartı sayısı
     this.clubCards = { day: -1, n: 0 }; // (32.5) "Yalnızca önemli" süzgecinde bugünkü kulüp kartı sayısı
+    this.mediumCards = { day: -1, n: 0 }; // (42.1) "Yalnızca önemli" süzgecinde bugünkü öncelik-3 kart sayısı
     this.paused = false;
     this.hovered = false;
     this.unsubscribers = [];
@@ -174,6 +175,16 @@ export class StoryDirector {
         return false;
       }
       this.clubCards.n += 1;
+    }
+    // (42.1) "Yalnızca önemli" süzgecinde günde en çok mediumPerDay öncelik-3 kart; fazlası gün özetine (izlenen sakinin kartı sayılmaz)
+    if (card.priority === 3 && !card.once && filter === 'important' && !isWatchedCard(card, this.watched)) {
+      if (this.mediumCards.day !== card.day) this.mediumCards = { day: card.day, n: 0 };
+      if (this.mediumCards.n >= L.mediumPerDay) {
+        this.missed.push(card);
+        this.record(card, false);
+        return false;
+      }
+      this.mediumCards.n += 1;
     }
     const res = enqueue(this.queue, card);
     this.queue = res.queue;

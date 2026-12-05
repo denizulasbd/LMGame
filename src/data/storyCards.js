@@ -15,6 +15,7 @@ export const STORY_LIMITS = {
   specialStartHour: 6, // özel gün sabahı kartı (RiteSystem 06:00'da işaretler)
   storyChars: 220, // "Öyküsünü oku" ile açılan metnin üst sınırı
   crimePerDay: 1, // (32.1) "Yalnızca önemli" süzgecinde günde en çok bu kadar suç kartı (fazlası gün özetine; izlenen sakinin kartı sayılmaz)
+  mediumPerDay: 2, // (42.1) "Yalnızca önemli" süzgecinde günde en çok bu kadar öncelik-3 kart (usta işi eser, suç, kulüp kilometre taşı...); fazlası gün özetine. Öncelik 4-5 (aşk, düğün, doğum, vefat, ruh ikizi, ikilem sonucu, kriz) sınırsız
   clubPerDay: 1, // (32.5) "Yalnızca önemli" süzgecinde günde en çok bu kadar kulüp kartı
 };
 
@@ -25,14 +26,14 @@ export const STORY_PRIORITY = {
   'relationship:married': 4,
   'family:childBorn': 4,
   'trait:evolved': 4,
-  'special:morning': 3,
-  'special:forgotten': 3,
-  'want:fulfilled': 3,
-  'fear:realized': 3,
+  'special:morning': 2, // (42.1) 3 -> 2: doğum günü / yıl dönümü akşam özetine kalır (5 günlük yaşta her gün biri vardır)
+  'special:forgotten': 2, // (42.1) 3 -> 2
+  'want:fulfilled': 2, // (42.1) 3 -> 2: dilek sakin panelinde ve günlükte; büyük dilekler (evlilik, evlat) zaten kendi kartını alır
+  'fear:realized': 2, // (42.1) 3 -> 2
   'apprentice:grandmaster': 3,
-  'masterwork:created': 3,
-  'relationship:partnered': 3, // (42.1) aşk büyük haberdir (2 -> 3: kart olur)
-  'chemistry:kindred': 3, // (42.1) ruh ikizi büyük haberdir (2 -> 3: kart olur)
+  'masterwork:created': 2, // (42.1) 3 -> 2: usta işi eser günlükte ve akşam özetinde
+  'relationship:partnered': 4, // (42.1) aşk büyük haberdir (2 -> 4: kart olur, günlük sınıra takılmaz)
+  'chemistry:kindred': 4, // (42.1) ruh ikizi büyük haberdir (2 -> 4)
   'loyalty:changed': 2,
   'moodlet:mourning': 2,
   'moodlet:consoled': 2,

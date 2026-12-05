@@ -179,7 +179,8 @@ export function bondCraft(state, a, b, hours = 1) {
 // (42.1) Basamak saatleri: çiftin Dost / Yakın Arkadaş seviyesine ne zaman çıktığı (oyun dakikası). İlişki kaydındaki isteğe
 // bağlı `since: { friend, bestFriend }` alanı; iki yönde aynıdır, seviyeden düşünce silinir. Eski kayıtta yoktur: o zaman bekleme yok.
 
-const STEP_KEYS = ['friend', 'bestFriend'];
+const GATE_KEYS = ['friend', 'bestFriend']; // Dost ve Yakın Arkadaş basamak aralığı bunlara bakar
+const STEP_KEYS = [...GATE_KEYS, 'kindred']; // (42.1) 'kindred': ruh ikizi bağının kurulduğu an (kasaba çapında ara için)
 
 /** Çiftin bu basamağa çıktığı dakika (kayıt yoksa undefined). */
 export function stepAt(a, b, key) {
@@ -191,7 +192,7 @@ export function lastStepAt(a, b) {
   const since = a?.relationships?.[b?.id]?.since;
   if (!since) return undefined;
   let last;
-  for (const key of STEP_KEYS) if (Number.isFinite(since[key]) && (last === undefined || since[key] > last)) last = since[key];
+  for (const key of GATE_KEYS) if (Number.isFinite(since[key]) && (last === undefined || since[key] > last)) last = since[key];
   return last;
 }
 
@@ -213,6 +214,20 @@ export function clearSteps(a, b, keys) {
     for (const key of keys) delete rel.since[key];
     if (Object.keys(rel.since).length === 0) delete rel.since;
   }
+}
+
+/** Kasabadaki en son `key` basamağı (örn. 'kindred'); hiç yoksa undefined. */
+export function townLastStepAt(characters, key) {
+  let last;
+  for (const c of characters) {
+    const rel = c.relationships;
+    if (!rel) continue;
+    for (const id in rel) {
+      const at = rel[id]?.since?.[key];
+      if (Number.isFinite(at) && (last === undefined || at > last)) last = at;
+    }
+  }
+  return last;
 }
 
 /** Çift bu basamakta en az `days` gündür mü? Basamak saati yoksa (eski kayıt) sağlanmış sayılır. */

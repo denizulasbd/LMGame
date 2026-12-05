@@ -21,7 +21,7 @@ const open = async (opts) => {
     const st = game.state;
     const [a, b, k, d] = st.characters.filter((x) => !x.role);
     const mk = (ev, p, ctx = {}) => S.makeCard(ev, p, { state: st, ...ctx });
-    const prio = { 'population:died': 5, 'rite:started': 5, 'relationship:married': 4, 'family:childBorn': 4, 'trait:evolved': 4, 'special:morning': 3, 'special:forgotten': 3, 'want:fulfilled': 3, 'fear:realized': 3, 'apprentice:grandmaster': 3, 'masterwork:created': 3, 'relationship:partnered': 3, 'chemistry:kindred': 3, 'loyalty:changed': 2, 'moodlet:mourning': 2, 'moodlet:consoled': 2, 'family:grownUp': 2, 'venerable:became': 2, 'relationship:quarrel': 1, 'relationship:reconciled': 1 };
+    const prio = { 'population:died': 5, 'rite:started': 5, 'relationship:married': 4, 'family:childBorn': 4, 'trait:evolved': 4, 'special:morning': 2, 'special:forgotten': 2, 'want:fulfilled': 2, 'fear:realized': 2, 'apprentice:grandmaster': 3, 'masterwork:created': 2, 'relationship:partnered': 4, 'chemistry:kindred': 4, 'loyalty:changed': 2, 'moodlet:mourning': 2, 'moodlet:consoled': 2, 'family:grownUp': 2, 'venerable:became': 2, 'relationship:quarrel': 1, 'relationship:reconciled': 1 };
     c('tablo: sürüm 8 (30.3: pantry:low; 30.6: hasar kartları; 32.1: suç kartları; 32.2: mahkeme kartları; 32.3: itibar kartları; 32.4: Darülfünun kartları; 32.5: kulüp kartları), 20 olayın önceliği şartnameyle aynı', D.STORY_TABLE_VERSION === 8 && D.STORY_PRIORITY['pantry:low'] === 4 && Object.entries(prio).every(([e, p]) => D.STORY_PRIORITY[e] === p) && D.STORY_LIMITS.visible === 2 && D.STORY_LIMITS.queue === 6 && D.STORY_LIMITS.fadeSeconds === 20 && D.STORY_FILTERS.important.min === 3 && D.STORY_DEFAULT_FILTER === 'important');
     const cases = [
       ['population:died', { character: a, age: 70, text: 'x' }, { story: 'Deniz bir gün geldi. İkinci cümle.' }, `${a.name} aramızdan ayrıldı. Deniz bir gün geldi.`],
@@ -142,12 +142,14 @@ const open = async (opts) => {
     a.specialDay = { day: st.time.day, kind: 'birthday', celebrated: false, gifted: false };
     st.time.hour = 8;
     const gold0 = st.resources.gold;
+    E.emit('ui:setStoryFilter', { filter: 'all' }); // (42.1) doğum günü kartı artık öncelik 2: eylem düğmesi 'Hepsi' süzgecinde sınanır
     dir.scanSpecial();
     const gcard = dir.visible.find((x) => x.event === 'special:morning');
     const hasBtn = gcard?.action?.type === 'gift';
     E.emit('ui:storyAction', { uid: gcard.uid });
     E.emit('ui:storyAction', { uid: gcard.uid });
     c('"Armağan Gönder" gerçekten uygular ve yalnızca bir kez (5 altın)', hasBtn && a.specialDay.gifted === true && st.resources.gold === gold0 - 5, `${gold0} -> ${st.resources.gold}`);
+    E.emit('ui:setStoryFilter', { filter: 'important' });
     // taziye, bir kez
     reset();
     st.rites.active = { names: ['Deniz'], day: st.time.day, place: null, condolence: false, attendees: [], ids: [], dead: [] };

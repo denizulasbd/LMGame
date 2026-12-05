@@ -89,6 +89,7 @@ export const EMOTION_RULES = {
   jealousFun: -0.04,
   kindredScore: 75, // Ruh İkizi: kimya +2 / +3 ve ilişki "En İyi Arkadaş" seviyesine ulaşmış (zamanla filizlenir)
   kindredBestDays: 7, // (42.1) ... ve en az bu kadar gündür (bir mevsim) "En İyi Arkadaş" kalmış: ruh ikizi nadir olur
+  kindredGapDays: 7, // (42.1) kasabada iki ruh ikizi bağı arası en az bu kadar gün (bir mevsimde en çok bir): ruh ikizi nadir olur
   craftHours: 24, // zanaat bağı: aynı atölyede bu kadar saat başında birlikte çalışmış olmak
   elderAdmireScore: 40, // sohbet ettiği Kıdemli Bilgeye, dostuysa hayran olur
   healerLevel: 2, // kulübede o an çalışan yoksa minnet, en usta şifacıya (en az Kalfa) gider

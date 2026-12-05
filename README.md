@@ -872,7 +872,7 @@ bir evde boş yatak varsa) yer açmak için oraya taşınır. Göçmenler evli �
 - **Gün:** Çalışmaz, ekipman kuşanmaz, 07:30–20:30 arası uyanıktır. Meydanda, hanın önünde, havuz, kamp
   ateşi ve anıt çevresinde koşturup oynar, çiçek koklar.
 - **Neşe:** Oynayan bir çocuğun 44 piksel yakınındaki yetişkinlerin keyfi dakikada +0,05 artar.
-- **Büyüme:** 6–8 gün sonra 18 yaşında yetişkin olur. Günlüğe yazılır, çalışmaya başlar, o da evlenebilir.
+- **Büyüme:** 26–30 gün (bir takvim yılı) sonra 18 yaşında yetişkin olur; kartta yaşı 5'ten 18'e düzgün artar. Günlüğe yazılır, çalışmaya başlar, o da evlenebilir.
 
 ### Zıt kişilikler, atışma ve barışma
 
@@ -1017,8 +1017,8 @@ dosyalarındadır; mantık `EconomySystem`, `BehaviorSystem`, `CraftingSystem`, 
 | Keçi Ağılı (35.2) | 3x3 | Odun 30, Taş 15 | **Köy**'de açılır; yalnız kayalık yere (6 karo içinde en az 2 kaya / çakıl). 1 çoban; saatte **+2,5 keçi sütü** ve **sonbaharda +0,4 et** (35.7), yem istemez. Kış %80. |
 | İnek Ahırı (35.3) | 4x3 | Odun 60, Taş 30, Yiyecek 20 | **Köy**'de açılır; 2 işçi, kişi başı saatte **+3 inek sütü** ve **sonbaharda +0,6 et** (35.7). Çevresinde boş otlak (çimen / çayır) ister (azaldıkça verim %40'a kadar düşer). Süt başına **0,25 arpa / yiyecek** (önce arpa) yem yer (**kışın iki kat**). İlkbahar %110, kış %70; Bereketli Toprak'ta **+%25**. |
 | Büyük Tarla (35.4) | 4x4 | Odun 35, Taş 10 | **Köy**'de açılır; 2 işçi. **Döngülü tarım**: ilkbahar/yaz ekimi → büyüme (günlük kısa bakım; büyürken işçiler başka işe gider; yağmur +%25) → **toplu hasat**. Panelden **Arpa / Sebze / Buğday** seçilir; kış gelmeden biçilmeyen olgun ekin yarıya iner, olgunlaşmamış ekin yatar. |
-| Meyve Bahçesi (35.5) | 4x4 | Odun 40, Taş 10, Yiyecek 15 | **Köy**'de açılır; 2 işçi. **Çok yıllık**: fidanlar bir kez dikilir (10 sa), 6 günde olgunlaşır; sonra her yaz ve sonbahar 2 günde kendiliğinden **50 meyve** bağlar (nadasa dönmez). Kışın ağaçlar ölmez, dalda kalan meyve donar. |
-| Bağ (35.5, 35.6) | 4x3 | Odun 50, Taş 25 | **Kasaba**'da açılır; güneşli yamaç (çayır ya da kayalık yakını) ister; 2 işçi. **Çok yıllık**: asmalar 10 günde olgunlaşır; her sonbahar **Bağbozumu** başlar (+4 geçici ek el, katılanlara Bağbozumu Neşesi ve anı) ve tek büyük **110 üzüm** hasadı verir (Şaraphane şarap yapar). Kışın asmalar ölmez. |
+| Meyve Bahçesi (35.5) | 4x4 | Odun 40, Taş 10, Yiyecek 15 | **Köy**'de açılır; 2 işçi. **Çok yıllık**: fidanlar bir kez dikilir (10 sa), 6 günde olgunlaşır; sonra her yaz ve sonbahar 2 günde kendiliğinden **88 meyve** bağlar (nadasa dönmez). Kışın ağaçlar ölmez, dalda kalan meyve donar. |
+| Bağ (35.5, 35.6) | 4x3 | Odun 50, Taş 25 | **Kasaba**'da açılır; güneşli yamaç (çayır ya da kayalık yakını) ister; 2 işçi. **Çok yıllık**: asmalar 10 günde olgunlaşır; her sonbahar **Bağbozumu** başlar (+4 geçici ek el, katılanlara Bağbozumu Neşesi ve anı) ve tek büyük **193 üzüm** hasadı verir (Şaraphane şarap yapar). Kışın asmalar ölmez. |
 | Yel Değirmeni ve Fırın | 3x3 | Odun 40, Taş 35 | **Köy** seviyesinde açılır; önce bir Sebze Bahçesi gerekir. 1 **fırıncı** fırının ağzında çalışır: saatte **4 yiyecek → 4 ekmek** (10 yiyecek değeri). Kışın da çalışır. Kilerde yiyecek yoksa ya da ekmek deposu doluysa boşta kalır, panel nedenini yazar. |
 | Mandıra (35.3) | 3x2 | Odun 40, Taş 30 | **Köy**'de açılır; 1 **peynirci** saatte 2 kez **3 süt → 1 peynir** yapar. Panelden **Otomatik / İnek Peyniri / Keçi Peyniri** tarifi seçilir (otomatikte elde hangi süt çoksa). Peynir bozulmaz. |
 | Kasap ve Tütsühane (35.7) | 3x2 | Odun 40, Taş 25 | **Köy**'de açılır; 1 **kasap** saatte 2 kez **3 et + 1 odun → 2 pastırma** yapar. Taze eti tuzlayıp tütsüleyerek bozulmayan kışlık gıdaya ve ihraç malına çevirir; kilerde et yokken boşta bekler. |

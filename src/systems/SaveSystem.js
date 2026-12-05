@@ -124,7 +124,12 @@ export class SaveSystem {
     // (30.1) Oturum kaydı da her sabah tazelenir: sayfa kapanış olayları hiç çalışmasa (tarayıcı sonlandırıldı) en çok bir gün gider
     this.persistSession();
     if (this.write('main')) {
-      this.events.emit('toast', { text: 'Otomatik kaydedildi', tone: 'info', icon: 'sparkle' });
+      // (42.1) "Otomatik kaydedildi" bildirimi yedi günde bir (mevsim başı); kayıt yine her sabah yazılır
+      const day = this.state?.time?.day ?? 0;
+      if (this.lastAutoToastDay === undefined || day - this.lastAutoToastDay >= CONFIG.AUTOSAVE_TOAST_GAP_DAYS) {
+        this.lastAutoToastDay = day;
+        this.events.emit('toast', { text: 'Otomatik kaydedildi', tone: 'info', icon: 'sparkle' });
+      }
     } else {
       this.notifyWriteFailed();
     }

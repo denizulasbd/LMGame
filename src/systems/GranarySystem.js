@@ -9,7 +9,7 @@
 //                  bozulan miktar state.granary.spoiled'a yazılır; günde bir kez bildirim gösterilir. Silo kurulunca hiçbir
 //                  mahsul bozulmaz. Rastgelelik yoktur (oyunun hiçbir üretecine dokunmaz).
 // Durum: state.granary (kayda girer).
-import { CROPS, SPOIL_NOTICES } from '../data/crops.js';
+import { CROPS, SPOIL_NOTICES, SPOIL_NOTICE_GAP_DAYS } from '../data/crops.js';
 import { RESOURCES } from '../data/resources.js';
 import { isRainActive } from '../data/weather.js';
 import { getSeason } from '../data/seasons.js';
@@ -88,7 +88,7 @@ export class GranarySystem {
     if (Object.keys(out).length) {
       this.events.emit('granary:spoiled', { lost: out });
       for (const [kind, lostMap] of Object.entries(byKind)) {
-        if (this.noticeDays[kind] === this.state.time.day) continue;
+        if (this.noticeDays[kind] !== undefined && this.state.time.day - this.noticeDays[kind] < SPOIL_NOTICE_GAP_DAYS) continue; // (42.1) günde bir -> 3 günde bir: aynı uyarı her gün tekrarlanmaz
         this.noticeDays[kind] = this.state.time.day;
         const list = Object.entries(lostMap).map(([k, v]) => `${v} ${RESOURCES[k].name.toLocaleLowerCase('tr')}`).join(', ');
         const notice = SPOIL_NOTICES[kind] ?? SPOIL_NOTICES.other;

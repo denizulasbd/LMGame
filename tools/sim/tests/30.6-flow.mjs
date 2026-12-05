@@ -264,6 +264,8 @@ const open = async (opts) => {
 
     // ---- hikâye kartı: 20 sn; eylemi geçerli kart kapatılana dek kalır
     reset();
+    const filter0 = st.settings.storyCards;
+    st.settings.storyCards = 'all'; // (42.1) doğum günü kartı artık öncelik 2: eylem düğmeli kart 'Hepsi' süzgecinde sınanır
     const card = S.makeCard('special:morning', { character: people[0], kind: 'birthday' }, { state: st, day: st.time.day });
     dir.offer(card);
     dir.tick(0, {});
@@ -275,6 +277,7 @@ const open = async (opts) => {
     dir.tick(21, {});
     const gone = !dir.visible.some((x) => x.event === 'special:morning');
     reset();
+    st.settings.storyCards = filter0;
     c('hikâye kartı: 20 sn; eylem düğmeli kart eylem geçerliyken (60 sn sonra bile) kalır, eylem yapılınca süresi işler', D.STORY_LIMITS.fadeSeconds === 20 && st0?.enabled && stays && gone, `${D.STORY_LIMITS.fadeSeconds} ${st0?.enabled} ${stays} ${gone}`);
 
     // ---- hasar kartı: fırtına / baskın sonrası tek kart; "Git" ilk hasarlı yapıyı seçer; çip sırayla gezer

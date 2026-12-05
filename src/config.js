@@ -3,6 +3,8 @@ export const CONFIG = {
   // --- Oyun ---
   GAME_TITLE: 'Pikselköy',     // başlangıç ekranındaki oyun adı
 
+  AUTOSAVE_TOAST_GAP_DAYS: 7, // (42.1) "Otomatik kaydedildi" bildirimi bu kadar günde bir (kayıt yine her sabah yazılır)
+
   // --- Dünya ---
   TILE_SIZE: 16,              // Bir karonun piksel boyutu
   MAP_WIDTH: 80,              // Karo cinsinden harita genişliği (yeni oyunlar; 8. aşama)

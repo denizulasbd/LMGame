@@ -30,8 +30,11 @@ export async function installTempo(page) {
       T.cards.shown++;
       T.cards.perDay[day()] = (T.cards.perDay[day()] ?? 0) + 1;
     });
-    on('toast', ({ tone }) => {
+    on('toast', ({ tone, text }) => {
       T.toasts.total++;
+      const kind = String(text ?? '').replace(/[0-9%+\-.,!]+/g, '').trim().split(/\s+/).slice(0, 3).join(' ');
+      T.toasts.byKind ??= {};
+      T.toasts.byKind[kind] = (T.toasts.byKind[kind] ?? 0) + 1;
       T.toasts.byTone[tone ?? 'info'] = (T.toasts.byTone[tone ?? 'info'] ?? 0) + 1;
       T.toasts.perDay[day()] = (T.toasts.perDay[day()] ?? 0) + 1;
     });
@@ -86,6 +89,7 @@ export async function readTempo(page) {
       toasts: T.toasts.total,
       toastsPerDay: Math.round((T.toasts.total / days) * 100) / 100,
       toastsByTone: T.toasts.byTone,
+      toastsByKind: Object.fromEntries(Object.entries(T.toasts.byKind ?? {}).sort((x, y) => y[1] - x[1]).slice(0, 90)),
       journal: T.journal.total,
       journalPerDay: Math.round((T.journal.total / days) * 100) / 100,
       weatherLines: T.journal.weather,

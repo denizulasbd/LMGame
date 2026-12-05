@@ -56,6 +56,8 @@ export const SPOILAGE = {
   perHour: 0.004,
 };
 
+export const SPOIL_NOTICE_GAP_DAYS = 3; // (42.1) aynı türün bozulma bildirimi arası (gün); önceden her gün
+
 // (35.3) Bozulma bildirim metinleri: türe göre ayrı metin, her tür için günde en çok bir bildirim (GranarySystem)
 export const SPOIL_NOTICES = {
   crop: {
