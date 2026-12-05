@@ -31,6 +31,8 @@ Ceza yok, kapı var: kimse ölmez, yapı yıkılmaz; ama büyüme ve kalite üre
 - 42.0 durumu (2026-12-05): dalda bitti (c4b7324), kapı --quick bende yeşil (53/53 dosya, 1266 kontrol, compat 675/675). Kayıt v43, state.calendar.offset ile eski kayıtta yıl/mevsim korunuyor.
 - 42.0 ölçümünden çıkan açık sorular ve önerilerim (42.1 promptuna kondu): kış 7 gün sürünce 2 Kiler'li kasabada odun yetmiyor -> sayı aynı, sonbaharda kış hazırlığı uyarısı + otopilot Kiler; Kışlık Palto 12 -> 14 giyilen gün; çok yıllık ekin hasadı x7/4 (günlük verim korunur); çocukluk 6-8 gün çok kısa -> yaklaşık bir takvim yılı (26-30 gün).
 
+- 42.1 durumu (2026-12-05): dalda bitti (845e728). Kart/gün ~%44 azaldı, ilk aşk G7-10, ilk düğün G15-18, ruh ikizi 30 günde 2-3, ikilem tekrarı 0, Kasaba +1 gün. Açık kalan notlar: bildirim (toast) yalnız %12-20 azaldı (öneri: dokunma, çoğu oyuncunun kendi işinin geri bildirimi); 30. günde yetişkin nüfus 2-8 az (öneri: göçe dokunma); günlükte günde ~55 satır, atışma ~7/gün ve dostluk dalgalanması yüksek (ileride bakılabilir).
+
 ### 43 Bağlı Ekonomi (yeni sistem yok, mevcut kapılar)
 - 43.0 Bağ haritası (salt okunur rapor): her mal ve yapı için "kim kullanıyor, yoksa ne kaybedilir". "Olsa da olur" listesi kanıtla çıkar.
 - 43.1 Mevcut kapılar mal istesin:
