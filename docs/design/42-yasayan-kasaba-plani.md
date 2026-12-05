@@ -48,6 +48,8 @@ Ceza yok, kapı var: kimse ölmez, yapı yıkılmaz; ama büyüme ve kalite üre
 - 43.0 durumu (2026-12-05): bagli-ekonomi-43 dalında (zamanin-ritmi-42'den açıldı) rapor docs/design/43.0-bag-haritasi.md. Bulgular: keten/şerbetçiotu/kumaş/şerbet 30 günde 0; et hep yeniyor, pastırma 0; demirin %64'ü depoda, Sağlam Alet hiç kırılmıyor; altının %88'i iç vergi + Liman + ferman ödülü, bakım %1,1; şerbet arzusu şerbet yokken doğuyor.
 - 43.1 kararları (kullanıcı seçimi bana bıraktı): raporun 7 YAP maddesi (Yükselt'e Mezra'da üretilebilen demir/yün, Yükselen Beklenti Kasaba'da hafif kademe, bakımda demir/kumaş ve biraz daha altın, Alet/Çanta ömrü 14 gün, işlenmiş mal fermanları requires ile, Kasap varken et en son yenir, şerbet arzusu gerçek şerbete bağlı) + kış uyarısı Odun Yığını / Ürün Silosu önersin. Liman altın hızı 44'e, Kasaba+ göçte 2 besin grubu 43.1 ölçümünden sonra karar. Kasaba'ya yeni seviye koşulu yok.
 
+- 43.1 durumu (2026-12-05): kodlandı (3ea56d3), --quick yeşil; Köy +2/+5 gecikti (ilk yükseltme demir/yün istiyor), tohum 101'de kıtlık 1->4. Kararım: kasabanın İLK yükseltmesi zincir malı istemez (Köy aynı kalır), diğerleri aynen; tohum 101 kıtlığı teşhis; eski kayıtta ömrü aşmış ekipman toplu kırılmasın; ödeme kaydı olmayan eski yapı yıkımında yün/demir iadesi olmasın; Kasap-erken ve Şerbethane ölçüm koşuları; sonra --full. Bakım payı ve Liman 44'e; göçte 2 besin grubu 44'te. Karşılanamayan arzular (have_child, chat_kindred, go_expedition, be_heard, reconcile, craft_masterwork) 45'e not.
+
 ### 44 Akan Para
 - Bakım kasaba büyüdükçe artar (hedef gelirin ~%15-25'i, ölçerek).
 - Hazine 60 günde belli bir bantta dolaşır (bant 43 sonrası ölçümle konur).
