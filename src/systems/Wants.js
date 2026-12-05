@@ -125,6 +125,12 @@ function hasStructure(state, types) {
   return state.buildings.some((b) => types.includes(b.type) && b.functional && !b.damaged && !b.underConstruction);
 }
 
+/** (43.1) Şerbet içilebilir mi: bir handa fıçı şerbet var ya da Şerbethane çalışıyor ve kilerde şerbet stoğu var. */
+function sherbetAvailable(state) {
+  if (state.buildings.some((b) => b.type === 'inn' && b.functional && (b.sherbet ?? 0) >= 1)) return true;
+  return hasStructure(state, ['brewery']) && (state.resources?.sherbet ?? 0) >= 1;
+}
+
 function lovedOnes(state, c) {
   const ids = new Set([...c.parentIds, ...(c.parents ?? [])]);
   const p = partner(state, c);
@@ -198,7 +204,10 @@ const WANT_TESTS = {
     const p = partner(state, c);
     if (!p || (fixed && p !== fixed)) return NO;
     // (uyarlama) han yalnızca akşam 17:00-01:00 yanar, dolum 06:00'dadır: "ışığı yanan han" = akşam yanacak sağlam bir han
-    return hasStructure(state, ['inn']) ? yes(p) : NO;
+    if (!hasStructure(state, ['inn'])) return NO;
+    // (43.1) Arzu yalnızca şerbet gerçekten içilebilirken doğar: handa fıçı var ya da Şerbethane çalışıp kilerde şerbet var.
+    // Doğmuş arzu (fixed) han durdukça sürer; stok bir an sıfırlansa da arzu düşmez.
+    return fixed || sherbetAvailable(state) ? yes(p) : NO;
   },
   // (uyarlama) social:familyDinner yalnızca aynı evde yaşayan eşlerin akşam yemeğinde yayınlanır: "aileden biri" = evdeki eş
   family_dinner(state, c) {

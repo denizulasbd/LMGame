@@ -53,12 +53,15 @@ const out = await page.evaluate(async () => {
 
   // 2) Kasaba'da (tier 3) functional yapılar için bakım düşer; ödeme sırası sabit; yetmeyen atlanır, sıradaki ödenir
   s.town.tier = 3;
-  // townHall (4g+1w), courthouse (3g+1s), guardTower (2g+1s), university (6g+1w+1s), bandstand (3g+1w)
-  // Tam 7 altın, 1 odun, 2 taş ver -> townHall (4g+1w) ödenir (kalan 3g, 0w, 2s), courthouse (3g+1s) ödenir (kalan 0g, 0w, 1s),
+  // (43.1 bedelleri) townHall (6g+1w+1d), courthouse (4g+1s+1 kumaş), guardTower (4g+1s+1d), university (8g+1w+1s+1 kumaş), bandstand (4g+1w+1 şerbet); d = demir
+  // Tam 10 altın, 1 odun, 2 taş, 1 demir, 1 kumaş ver -> townHall (6g+1w+1d) ödenir (kalan 4g, 0w, 2s, 0d, 1k), courthouse (4g+1s+1k) ödenir (kalan 0g, 0w, 1s),
   // guardTower/university/bandstand ödenemez.
-  s.resources.gold = 7;
+  s.resources.gold = 10;
   s.resources.wood = 1;
   s.resources.stone = 2;
+  s.resources.iron = 1;
+  s.resources.cloth = 1;
+  s.resources.sherbet = 0;
   s.upkeep = null;
   const missedEvents = [];
   const restoredEvents = [];
@@ -74,17 +77,19 @@ const out = await page.evaluate(async () => {
     stone: s.resources.stone,
     unpaid: [...(s.upkeep?.unpaid ?? [])],
   };
-  // Şimdi sadece 2 altın ve 1 taş verip ertesi gün: townHall (4g) ve courthouse (3g) ödenemez, AMA sıradaki guardTower (2g+1s) ödenir!
-  s.resources.gold = 2;
+  // Şimdi sadece 4 altın, 1 taş ve 1 demir verip ertesi gün: townHall (6g) ve courthouse (kumaş yok) ödenemez, AMA sıradaki guardTower (4g+1s+1d) ödenir!
+  s.resources.gold = 4;
   s.resources.wood = 0;
   s.resources.stone = 1;
+  s.resources.iron = 1;
+  s.resources.cloth = 0;
   s.time.day = 4;
   game.events.emit('time:hour', UPKEEP.hour);
   const skipOrderOk =
     upkeepFactor(s, 'townHall') === 0.5 &&
     upkeepFactor(s, 'courthouse') === 0.5 &&
     upkeepFactor(s, 'guardTower') === 1 &&
-    lastPaid?.total?.gold === 2 &&
+    lastPaid?.total?.gold === 4 &&
     lastPaid?.total?.stone === 1;
   // Üst üste 2. gün ödenmeyen university için ikinci kez upkeep:missed gelmemeli
   const uniMissCount = missedEvents.filter((e) => e.type === 'university').length;
@@ -103,7 +108,7 @@ const out = await page.evaluate(async () => {
 
   // 3) Ödenmeyen yapı functional kalır, upkeepFactor 0.5; ertesi sabah stok varsa 1'e döner ve restored yayılır
   const functionalWhileUnpaid = townHall.functional && !townHall.damaged && upkeepFactor(s, 'townHall') === 0.5;
-  sim.give({ gold: 500, wood: 500, stone: 500 });
+  sim.give({ gold: 500, wood: 500, stone: 500, iron: 500, cloth: 500, sherbet: 500 });
   s.time.day = 5;
   game.events.emit('time:hour', UPKEEP.hour);
   const restoredOk =

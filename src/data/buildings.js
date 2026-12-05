@@ -135,7 +135,7 @@ export const BUILDINGS = {
     upgrade: {
       name: 'Taş Ev',
       description: 'İki katlı, kiremit çatılı taş ev. 4 kişilik; yalıtımlı olduğu için kışın %30 daha az odun yakar, içinde uyuyanlar keyifle uyanır.',
-      cost: { wood: 20, stone: 25 },
+      cost: { wood: 20, stone: 25, wool: 10 }, // (43.1) Taş Ev: yün (Koyun Ağılı) de ister
       buildWork: 180,
       capacity: 4,
       heatingFactor: 0.7,
@@ -159,7 +159,7 @@ export const BUILDINGS = {
     upgrade: {
       name: 'Kereste Atölyesi',
       description: 'Hızar tezgâhlı gelişmiş atölye: 2 çalışan, odun üretimi +%40; karda verim %70\'in altına düşmez.',
-      cost: { wood: 20, stone: 20 },
+      cost: { wood: 20, stone: 20, iron: 10 }, // (43.1) Kereste Atölyesi: hızar demiri
       buildWork: 160,
       workers: 2,
       productionBonus: 0.4,
@@ -184,7 +184,7 @@ export const BUILDINGS = {
     upgrade: {
       name: 'Cam Sera',
       description: 'Cam çatılı sera: kışın donmaz, kar yağarken bile %60 verimle taze yiyecek üretir.',
-      cost: { wood: 25, stone: 30 },
+      cost: { wood: 25, stone: 30, iron: 10 }, // (43.1) Cam Sera: demir çerçeve
       buildWork: 180,
       seasonalFloor: 0.6,
     },
@@ -263,7 +263,7 @@ export const BUILDINGS = {
     upgrade: {
       name: 'Derin Maden Ocağı',
       description: 'Güçlendirilmiş vinç, raylar ve maden vagonu: taş üretimi +%50.',
-      cost: { wood: 30, stone: 20 },
+      cost: { wood: 30, stone: 20, iron: 12 }, // (43.1) Derin Maden Ocağı: ray ve vagon demiri
       buildWork: 220,
       productionBonus: 0.5,
     },

@@ -1016,6 +1016,12 @@
   font-weight: 600;
 }
 
+.upgrade-text.is-missing {
+  margin-top: 4px;
+  color: var(--ui-bad);
+  font-weight: 600;
+}
+
 .upgrade-row {
   display: flex;
   align-items: center;

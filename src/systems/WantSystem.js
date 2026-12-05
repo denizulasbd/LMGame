@@ -335,9 +335,11 @@ export class WantSystem {
   /** Handa şerbet: ziyafet arzusu ya da eşiyle birlikte (aynı handa) içiyorsa "handa şerbet" arzusu. */
   onSherbet(c, inn) {
     if (!this.eligible(c)) return;
-    for (const w of c.wants) {
-      if (w.key === 'feast_meal') return void this.fulfil(c, w);
-      if (w.key === 'sherbet_with_spouse' && this.together(c, w.whoId, inn)) return void this.fulfil(c, w);
+    // (43.1) Erken dönüş yüzünden kaçan kontrol: ziyafet arzusu önce sıradaysa "handa şerbet" arzusu hiç denenmiyordu. fulfil() listeyi
+    // değiştirdiği için kopya üzerinde dolaşılır; ikisi de gerçekleşebilir.
+    for (const w of [...c.wants]) {
+      if (w.key === 'feast_meal') this.fulfil(c, w);
+      else if (w.key === 'sherbet_with_spouse' && this.together(c, w.whoId, inn)) this.fulfil(c, w);
     }
   }
 

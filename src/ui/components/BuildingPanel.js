@@ -95,6 +95,7 @@ import { condolenceStatus, riteWindow } from '../../systems/Rites.js';
 import { foodSupply } from '../../systems/TownStatus.js';
 import { RITE_RULES } from '../../data/rites.js';
 import { engineOn } from '../../systems/Engines.js';
+import { missingText, missingHintText } from '../../systems/UpgradeCost.js'; // (43.1)
 
 const thumbnailCache = new Map();
 
@@ -1358,13 +1359,15 @@ export class BuildingPanel {
         ])
       );
       const missing = Object.entries(spec.cost).filter(([r, v]) => state.resources[r] < v).map(([r]) => RESOURCES[r].name);
+      const missingWhy = kind === 'upgrade' ? missingText(spec.cost, state.resources) : null; // (43.1) "4 demir eksik"
       const label = PROJECT_WORDS[kind].start;
-      const go = this.button(label, missing.length ? `Yetersiz kaynak: ${missing.join(', ')}` : 'İnşaatçılar gelip çalışmaya başlar', () =>
+      const go = this.button(label, missing.length ? missingWhy ?? `Yetersiz kaynak: ${missing.join(', ')}` : 'İnşaatçılar gelip çalışmaya başlar', () =>
         this.events.emit('ui:startProject', building.id)
       );
       go.classList.add('upgrade-button');
       go.disabled = missing.length > 0;
       children.push(el('div', { className: 'upgrade-row' }, [el('span', { className: 'build-costs' }, costs), go]));
+      if (missingWhy) children.push(el('div', { className: 'upgrade-text is-missing', text: missingHintText(spec.cost, state.resources) }));
     }
     this.upgrade.replaceChildren(...children);
   }

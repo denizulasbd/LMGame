@@ -14,7 +14,7 @@
 import { RESOURCES, BASE_STORAGE_CAPACITY, sourceHint, formatRefundOverflow } from '../data/resources.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { foodSupply } from './TownStatus.js';
-import { planMeal, mealOrder, foodGroupOf } from './Diet.js';
+import { planMeal, mealOrder, foodGroupOf, deferredFoods } from './Diet.js';
 import { DEFAULT_FOOD_GROUP } from '../data/diet.js';
 import { civicStorageBonus } from './CivicSystem.js';
 import { storageLimit, isAgricultural } from './Granary.js';
@@ -204,7 +204,8 @@ export class EconomySystem {
    */
   consumeFood(units, { preferRaw = false, history = [] } = {}) {
     if (!this.canFeed(units)) return { ok: false, bread: false, groups: [], items: {} };
-    const first = preferRaw && Number.isInteger(units) ? mealOrder(this.state.resources, history, { preferRaw: true })[0] : null;
+    const defer = deferredFoods(this.state); // (43.1) Kasap varken taze et en son yenir
+    const first = preferRaw && Number.isInteger(units) ? mealOrder(this.state.resources, history, { preferRaw: true, defer })[0] : null;
     if (first === 'food' && this.amount('food') >= units) {
       this.spend({ food: units });
       this.eaten = (Number.isFinite(this.eaten) ? this.eaten : 0) + (Number.isFinite(units) ? units : 0); // (36.0, ECO-02) handaki aşçı porsiyonu da yenen besindir
@@ -212,7 +213,7 @@ export class EconomySystem {
       return { ok: true, bread: false, groups: [foodGroupOf('food')], items: { food: units } };
     }
     const pantry = this.state.pantry;
-    const plan = planMeal(this.state.resources, pantry.credit, units, history, { preferRaw: Boolean(first && first !== 'food') });
+    const plan = planMeal(this.state.resources, pantry.credit, units, history, { preferRaw: Boolean(first && first !== 'food'), defer });
     if (!plan.ok) return { ok: false, bread: false, groups: [], items: {} };
     this.spend(plan.spend);
     pantry.credit = plan.credit;

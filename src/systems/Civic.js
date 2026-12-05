@@ -36,7 +36,7 @@ export function welfareReasons(state) {
   const buffs = activeBuffs(state)
     .filter((b) => TOWN_BUFFS[b.key]?.happiness)
     .map((b) => ({ key: b.key, name: b.name, happiness: TOWN_BUFFS[b.key].happiness }));
-  return { avg, bonus, aestheticPct, aestheticScore, missing, missingLoss, bonusMult: exp.multiplier, expectationCauses: exp.causes, buffs };
+  return { avg, bonus, aestheticPct, aestheticScore, missing, missingLoss, bonusMult: exp.multiplier, expectationCauses: exp.causes, expectationHints: exp.hints ?? [], buffs }; // (43.1) hints: Kasaba'da eksiğin tek cümlesi
 }
 
 /** Dört kartın (Refah, Halkın Nabzı, Yönetim Güveni, Krallık İtibarı) ortak görüntü modeli. */

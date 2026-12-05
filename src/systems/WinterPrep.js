@@ -48,7 +48,28 @@ export function winterNeeds(state, woodPerDay) {
     woodStock: Math.floor(state.resources.wood ?? 0),
     foodStock: Math.floor(state.resources.food ?? 0),
     short: wood > woodLimit || food > foodLimit,
+    ...winterAdvice({ wood, food, woodLimit, foodLimit }, state.town?.tier ?? 1), // (43.1) advice, suggest
   };
+}
+
+/**
+ * (43.1) Depo yetmiyorsa öneri: SAF hesap. wood > woodLimit ise Kiler ya da Odun Yığını; food > foodLimit ise Kiler
+ * (kasaba Köy ya da üstündeyse Ürün Silosu da). Dönüş: { advice: [cümle], suggest: ['storage' | 'woodpile' | 'silo'] }.
+ */
+export function winterAdvice({ wood, food, woodLimit, foodLimit }, tier = 1) {
+  const advice = [];
+  const suggest = [];
+  if (wood > woodLimit) {
+    advice.push(WINTER_PREP_TEXT.woodShort);
+    suggest.push('storage', 'woodpile');
+  }
+  if (food > foodLimit) {
+    const silo = tier >= WINTER_PREP.siloMinTier;
+    advice.push(silo ? WINTER_PREP_TEXT.foodShortSilo : WINTER_PREP_TEXT.foodShort);
+    if (!suggest.includes('storage')) suggest.push('storage');
+    if (silo) suggest.push('silo');
+  }
+  return { advice, suggest };
 }
 
 /** Uyarının tek satırı. */

@@ -84,8 +84,8 @@ export const EQUIPMENT_WEAR = {
   hoursPerDay: 24,
   decimals: 2,
   lifespan: {
-    sturdyTool: 24,
-    backpack: 22,
+    sturdyTool: 14, // (43.1) 24 -> 14: Sağlam Alet gerçek bir demir tüketicisi olsun (30 günde hiç kırılmıyordu)
+    backpack: 14, // (43.1) 22 -> 14
     winterCoat: 14, // (42.1) 12 -> 14: bir palto bir soğuk dönemi (sonbahar + kış = 14 gün) dayanır
   },
   // Kalan ömür oranına göre aşınma evreleri (remaining / lifespan):

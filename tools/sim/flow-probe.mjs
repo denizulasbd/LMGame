@@ -15,6 +15,8 @@ export async function installFlow(page) {
         in: { tax: 0, harbor: 0, crate: 0, contract: 0, trader: 0, decree: 0, event: 0, other: 0 },
         out: { levy: 0, upkeep: 0, import: 0, buildHire: 0, parcel: 0, decree: 0, event: 0, other: 0 },
         byDay: {},
+        inCum: {},
+        upkeepCum: {},
       },
       pendingCrate: {},
       lastDockedCrateRatio: 0,
@@ -117,6 +119,8 @@ export async function installFlow(page) {
       if (d < 1 || F.sampledDays.has(d)) return;
       F.sampledDays.add(d);
       F.gold.byDay[d] = Math.floor(s.resources.gold ?? 0);
+      F.gold.inCum[d] = Object.values(F.gold.in).reduce((x, y) => x + y, 0); // (43.1) günlük gelir / bakım payı için birikimli
+      F.gold.upkeepCum[d] = F.gold.out.upkeep;
       for (const r of Object.keys(s.resources ?? {})) {
         if (r === 'gold') continue;
         const lim = eco.limit(r);
@@ -125,6 +129,18 @@ export async function installFlow(page) {
       scanBuildings();
     };
     game.events.on('time:newDay', (day) => sampleDay(day - 1));
+
+    // (43.1) Kasaba refah saatleri: kademe 3 iken ortalama refah ve %68 altına düşen saat sayısı (yalnızca okur)
+    F.welfareHours = { tier: {}, min: 100 };
+    game.events.on('time:hour', () => {
+      const tier = s.town?.tier ?? 1;
+      const w = Number(s.town?.welfare ?? 0);
+      const t = (F.welfareHours.tier[tier] ??= { hours: 0, sum: 0, below68: 0 });
+      t.hours += 1;
+      t.sum += w;
+      if (w < 68) t.below68 += 1;
+      if (tier === 3 && w < F.welfareHours.min) F.welfareHours.min = w;
+    });
 
     // Fast-path flags for hot methods (zero stack-trace overhead on produce/consumeFood/refund)
     let inProduce = 0;
@@ -265,10 +281,13 @@ export async function readFlow(page) {
         inTotal: Object.values(F.gold.in).reduce((a, b) => a + b, 0),
         outTotal: Object.values(F.gold.out).reduce((a, b) => a + b, 0),
         treasury,
+        inCum: F.gold.inCum,
+        upkeepCum: F.gold.upkeepCum,
         endStock: Math.floor(s.resources.gold ?? 0),
       },
       builtEver: [...F.builtEver].sort(),
       builtCounts: counts,
+      welfareHours: F.welfareHours,
     };
   });
 }

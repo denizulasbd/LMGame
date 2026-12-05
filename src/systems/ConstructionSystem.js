@@ -33,6 +33,7 @@ import { CLEARING_TEXT } from '../data/clearing.js';
 import { clearingInfo, clearingNote } from './Clearing.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { moveCost, moveBlock } from './Moving.js';
+import { missingText, paidUpgradeCost } from './UpgradeCost.js'; // (43.1)
 
 export const DEMOLISH_REFUND = 0.5;
 const LOCKED_REASON = PARCEL_TEXT.locked; // (34.1) kilitli parsel
@@ -512,7 +513,7 @@ export class ConstructionSystem {
       }
     };
     add(def.cost, building.underConstruction && building.buildProgress === 0 ? 1 : DEMOLISH_REFUND);
-    if (building.project?.kind === 'upgrade') add(building.project.paid ?? def.upgrade?.cost, DEMOLISH_REFUND);
+    if (building.project?.kind === 'upgrade') add(paidUpgradeCost(building), DEMOLISH_REFUND); // (43.1) eski kayıtta ödenmemiş demir / yün iade edilmez
     else if (def.upgrade && building.upgraded) add(def.upgrade.cost, DEMOLISH_REFUND);
     return out;
   }
@@ -631,7 +632,7 @@ export class ConstructionSystem {
     if (def.item) this.world.state.exploration.items[def.item] = (this.world.state.exploration.items[def.item] ?? 0) + 1;
     // Yükseltilmiş ya da yükseltilmekte olan yapıda yükseltme maliyetinin de yarısı geri gelir
     if (building.project?.kind === 'upgrade') {
-      const upgradeCost = building.project.paid ?? def.upgrade?.cost;
+      const upgradeCost = paidUpgradeCost(building); // (43.1)
       if (upgradeCost) this.economy.refund(upgradeCost, DEMOLISH_REFUND);
     } else if (def.upgrade && building.upgraded) {
       this.economy.refund(def.upgrade.cost, DEMOLISH_REFUND);
@@ -703,7 +704,7 @@ export class ConstructionSystem {
     if (building.underConstruction) reason = 'Önce inşaatı bitmeli';
     else if (building.project) reason = PROJECT_WORDS[kind].busy;
     else if (!this.hasReachableRing(building)) reason = 'Çevresine ulaşılamıyor: önce bir yol aç';
-    else if (!this.economy.canAfford(spec.cost)) reason = this.economy.shortfall(spec.cost);
+    else if (!this.economy.canAfford(spec.cost)) reason = kind === 'upgrade' ? missingText(spec.cost, this.world.state.resources) : this.economy.shortfall(spec.cost); // (43.1) "4 demir eksik"
     return { ok: !reason, reason, kind, spec };
   }
 
@@ -747,7 +748,7 @@ export class ConstructionSystem {
   cancelProject(building) {
     if (!building?.project) return { ok: false, reason: 'Sürmekte olan bir iş yok' };
     // (36.1, NPC-02) Ödenen bedel varsa onu iade et; eski kayıtta (paid yok) canlı hesapla; projectFor null ise iadesiz güvenle iptal et
-    const cost = building.project.paid ?? this.projectFor(building)?.spec?.cost ?? null;
+    const cost = building.project.kind === 'upgrade' ? paidUpgradeCost(building) : building.project.paid ?? this.projectFor(building)?.spec?.cost ?? null; // (43.1) eski kayıtta (paid yok) 43.1 öncesi bedel
     const ratio = building.project.progress === 0 ? 1 : DEMOLISH_REFUND;
     for (const job of [...this.jobs.jobs]) if (job.buildingId === building.id && job.project) this.jobs.cancel(job);
     building.project = null;

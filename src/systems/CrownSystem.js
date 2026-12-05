@@ -12,7 +12,7 @@
 //                     ('ui:rejectDecree') Krallık para / erzak cezası keser.
 //   Aslanlı Heykel  : Kraliyet Beratı'yla açılır (yapı: royalStatue); kalıcı refah (townBonus) ve saat başı güven.
 // Durum: state.crown (kayda girer).
-import { LEVY, LEVY_EASE, DECREES, DECREE_KEYS, DECREE, DECREE_ITEMS, ROYAL_STATUE } from '../data/crown.js';
+import { LEVY, LEVY_EASE, DECREES, DECREE_KEYS, DECREE, DECREE_ITEMS, ROYAL_STATUE, PROCESSED_DECREE_GOODS } from '../data/crown.js';
 import { GOLDEN_AGE } from '../data/goldenAge.js';
 import { emptyCrown, nextOnSchedule, levyAmount, levyPlan, decreeNeed, decreeStatus, reputationLevel } from './Crown.js';
 import { isGoldenAge } from './GoldenAge.js';
@@ -147,12 +147,18 @@ export class CrownSystem {
     const s = this.state;
     if ((s.town?.tier ?? 1) < DECREE.minTier) return [];
     const has = (type) => s.buildings.some((b) => b.functional && b.type === type);
+    // (43.1) Kasaba ve üstünde işlenmiş mal fermanı (yapı şartı sağlanmış, ham değil) varken ham mal fermanları daha seyrek gelir
+    const processedOpen = (s.town?.tier ?? 1) >= DECREE.rawMinTier && DECREE_KEYS.some((k) => {
+      const d = DECREES[k];
+      return !d.raw && d.need && d.requires.length > 0 && d.requires.every(has) && Object.keys(d.need(1)).some((r) => PROCESSED_DECREE_GOODS.has(r));
+    });
     return DECREE_KEYS.filter((k) => {
       const def = DECREES[k];
       if (!def.requires.every(has)) return false;
       if (def.kind === 'research') return researchLeft(s);
       if (def.kind === 'masterwork') return (s.masterworks?.made ?? 0) > 0;
       if (def.reward.item === 'statueRight' && this.crown.statueRight) return this.rng.next() < 0.4; // berat alındıysa daha seyrek
+      if (def.raw && processedOpen) return this.rng.next() < DECREE.rawKeepChance;
       return true;
     });
   }
