@@ -3,7 +3,8 @@
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
 ## Aşama 43.1 — Bağlı Ekonomi: mevcut kapılara mal bağlama (kayıt sürümü 43 kalır; yeni kayıt alanı yok)
-- Yükseltme: Taş Ev +10 yün; Kereste Atölyesi +10 demir; Cam Sera +10 demir; Derin Maden Ocağı +12 demir (`data/buildings.js`). Düğme "4 demir eksik" der, panelde kaynak ipucu çıkar (`systems/UpgradeCost.js`, `data/links.js`). Eski kayıtta süren yükseltme yeniden ücretlenmez, iptalde eski bedel iade edilir.
+- Yükseltme (ilk yükseltme hariç, aşağıya bak): Taş Ev +10 yün; Kereste Atölyesi +10 demir; Cam Sera +10 demir; Derin Maden Ocağı +12 demir (`data/buildings.js`). Düğme "4 demir eksik" der, panelde kaynak ipucu çıkar (`systems/UpgradeCost.js`, `data/links.js`). Eski kayıtta süren yükseltme yeniden ücretlenmez, iptalde eski bedel iade edilir.
+- Düzeltme: kasabanın İLK yükseltmesi eski odun / taş bedelini ister (Köy gecikmesi kalktı; `UpgradeCost.isFirstUpgrade`); iptalde ödenen iade edilir. Eski kayıtta ömrü aşan alet / çanta yüklemede ömrün 1-3 gün altına iner (yayılarak kırılır); yükseltilmiş yapı yıkımında yün / demir iade edilmez.
 - Ekipman ömrü: Sağlam Alet 24 → 14, Sırt Çantası 22 → 14 gün (`data/equipment.js`).
 - Kasaba (kademe 3) hafif "Yükselen Beklenti": giysi (Dokuma Tezgâhı) ve sıcak yemek (Han) yoksa kalıcı refah çarpanı en çok %10 kırpılır (taban 0,8; Şehir kademesi aynı). Refah kartında tek cümle ipucu.
 - Bakım: Liman 8 altın+odun+demir, Belediye 6+odun+demir, Gözcü Kulesi 4+taş+demir, Adalet Sarayı 4+taş+kumaş, Darülfünun 8+odun+taş+kumaş, Müzik Köşkü 4+odun+şerbet. Ödenmezse yine yarı etki.

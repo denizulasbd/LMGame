@@ -815,6 +815,8 @@ sütunda açılır.
 | Sebze Bahçesi | **Cam Sera** | Odun 25, Taş 30, Demir 10 | Beyaz çerçeveli cam duvarlar ve çatı, içinde domatesler. **Kışın donmaz**, kışın da **%60** verimle taze yiyecek üretir. Bereketli toprakta +%25 de eklenir. |
 | Taş Ocağı | **Derin Maden Ocağı** | Odun 30, Taş 20, Demir 12 | Ahşap destekli maden girişi, raylar, taş dolu vagon, demir kuşaklı vinç. Taş üretimi **+%50**. |
 
+Kasabanın **ilk yükseltmesi** (hangi yapı olursa olsun) yalnızca eski odun ve taş bedelini ister (Taş Ev: Odun 20, Taş 25; Kereste Atölyesi: Odun 20, Taş 20; Cam Sera: Odun 25, Taş 30; Derin Maden Ocağı: Odun 30, Taş 20); sonraki yükseltmeler tablodaki yün / demiri de ister.
+
 **Denge ve test (simülasyon, 5 harita):**
 - **Onarım:** Üç harabe de her haritada ulaşılabilir çıktı. Onarım iki inşaatçıyla yaklaşık yarım iş gününde bitiyor; erzak hazinesi stoğa giriyor.
 - **Kış:** Cam Sera kışın günde 25–40 yiyecek üretti, Kereste Atölyesi karda iki çalışanla %98 verimle çalıştı.
