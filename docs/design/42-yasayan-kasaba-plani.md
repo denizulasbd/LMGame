@@ -27,7 +27,9 @@ Ceza yok, kapı var: kimse ölmez, yapı yıkılmaz; ama büyüme ve kalite üre
 - 42.0 Takvim: mevsim 4 -> 7 gün (yıl 28). Günle ölçülen sayılar gözden geçirilir (ekin, piyasa yılı, ekipman ömrü, hikâye zinciri boşlukları, kış odunu, festivaller). Eski kayıtlarda mevsim kaymasın diye göç + yeni fikstür.
 - 42.1 Duygusal tempo: arkadaşlık / aşk / ruh ikizi arasında gerçek süre; günde sınırlı büyük olay; küçük bildirimler akşam özetinde. Hedef: 60 günde ruh ikizi ~3-6.
 - Karar (2026-12-05): yaşlanma 5 günde bir yaş (4 çok hızlı, 7 çok uzun). Bir kuşak (0-18) ~90 gün, ömür (80-90 yaş) ~400-450 gün.
-- Dal: zamanin-ritmi-42 (42.0 ve 42.1 aynı dalda).
+- Dal: zamanin-ritmi-42 (42.0 ve 42.1 aynı dalda; kullanıcı hepsi bitince tek seferde merge edecek).
+- 42.0 durumu (2026-12-05): dalda bitti (c4b7324), kapı --quick bende yeşil (53/53 dosya, 1266 kontrol, compat 675/675). Kayıt v43, state.calendar.offset ile eski kayıtta yıl/mevsim korunuyor.
+- 42.0 ölçümünden çıkan açık sorular ve önerilerim (42.1 promptuna kondu): kış 7 gün sürünce 2 Kiler'li kasabada odun yetmiyor -> sayı aynı, sonbaharda kış hazırlığı uyarısı + otopilot Kiler; Kışlık Palto 12 -> 14 giyilen gün; çok yıllık ekin hasadı x7/4 (günlük verim korunur); çocukluk 6-8 gün çok kısa -> yaklaşık bir takvim yılı (26-30 gün).
 
 ### 43 Bağlı Ekonomi (yeni sistem yok, mevcut kapılar)
 - 43.0 Bağ haritası (salt okunur rapor): her mal ve yapı için "kim kullanıyor, yoksa ne kaybedilir". "Olsa da olur" listesi kanıtla çıkar.
