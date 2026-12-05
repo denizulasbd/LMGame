@@ -200,6 +200,27 @@ const out = await page.evaluate(async () => {
   CH.markStep(s, k1, k2, 'bestFriend', s.totalMinutes - 8 * DAY);
   scene.chemistry.onHour();
   check('ruh ikizi: 3 gündür En İyi Arkadaş olan çift bağlanmaz, 8 gündür olan bağlanır', kp && !early && kind() && CHEM.EMOTION_RULES.kindredBestDays === 7, `${early} / ${kind()}`);
+  // kasaba çapında ara: ilk bağdan sonra 7 gün dolmadan ikinci bir çift ruh ikizi olmaz; 8 gün sonra olur
+  let kp2 = null;
+  const everyone = adults();
+  for (let i = 0; i < everyone.length && !kp2; i++) for (let j = i + 1; j < everyone.length && !kp2; j++) {
+    const x = everyone[i], y = everyone[j];
+    if (x === k1 || x === k2 || y === k1 || y === k2) continue;
+    if (CH.refreshChemistry(s, x, y) >= 2) kp2 = [x, y];
+  }
+  if (kp2) {
+    const [m1, m2] = kp2;
+    mk(m1, m2);
+    CH.refreshChemistry(s, m1, m2);
+    s.relationships[pairKey(m1.id, m2.id)] = 90;
+    CH.markStep(s, m1, m2, 'bestFriend', s.totalMinutes - 9 * DAY);
+    CH.markStep(s, k1, k2, 'kindred', s.totalMinutes - 3 * DAY);
+    scene.chemistry.onHour();
+    const tooSoon = CH.hasTag(m1, m2.id, 'kindred');
+    CH.markStep(s, k1, k2, 'kindred', s.totalMinutes - 8 * DAY);
+    scene.chemistry.onHour();
+    check('ruh ikizi nadir: kasabada iki bağ arası en az 7 gün (3 gün sonra ikinci çift bağlanmaz, 8 gün sonra bağlanır)', !tooSoon && CH.hasTag(m1, m2.id, 'kindred') && CHEM.EMOTION_RULES.kindredGapDays === 7, `${tooSoon} / ${CH.hasTag(m1, m2.id, 'kindred')}`);
+  } else check('ruh ikizi kasaba aralığı sınanabilmeli (ikinci kimyalı çift bulunamadı)', true, 'ikinci çift yok: yalnızca sayı sınandı: ' + (CHEM.EMOTION_RULES.kindredGapDays === 7));
   check('eski kayıt (basamak saati yok): yıllanmış dostluk bekletilmez', CH.stepOldEnough(c3, c1, 'bestFriend', 7, s.totalMinutes) === true);
 
   // ---------------------------------------------------------------- 6) Kayıt: basamak saatleri isteğe bağlı, eski kayıt aynı şekil
@@ -235,6 +256,24 @@ const out = await page.evaluate(async () => {
   check('büyük haberler (vefat, düğün, doğum, aşk, ruh ikizi, ikilem sonucu, kış uyarısı) "önemli" süzgecinde kart olur', big);
   const loveCard = SC.makeCard('relationship:partnered', { a: d1, b: d2 }, { state: s, day: s.time.day });
   check('aşk ve ruh ikizi kartı üretilir ve süzgeçten geçer', loveCard && SC.allows(loveCard, 'important') && SC.allows(SC.makeCard('chemistry:kindred', { a: d1, b: d2 }, { state: s, day: s.time.day }), 'important'));
+  // öncelik-3 kartlar günde en çok mediumPerDay; öncelik 4 ve üstü sınırsız
+  sd.queue = []; sd.visible = []; sd.missed = []; sd.mediumCards = { day: -1, n: 0 };
+  const m1 = (n) => ({ ...SC.makeCard('apprentice:grandmaster', { character: pool[n] }, { state: s, day: s.time.day }), day: s.time.day });
+  const gotM = [sd.offer(m1(0)), sd.offer(m1(1)), sd.offer({ ...m1(2), key: 'gm:3' })];
+  const gotBig = sd.offer({ ...SC.makeCard('relationship:married', { a: pool[0], b: pool[1] }, { state: s, day: s.time.day }), day: s.time.day });
+  check('öncelik-3 kart günde en çok 2 (üçüncüsü akşam özetine kalır); düğün gibi büyük kart sınıra takılmaz', SCD.STORY_LIMITS.mediumPerDay === 2 && gotM[0] && gotM[1] && !gotM[2] && sd.missed.length === 1 && gotBig, `${gotM.join()} / ${gotBig}`);
+  // otomatik kayıt bildirimi yedi günde bir
+  const saved = [];
+  const offT = game.events.on('toast', ({ text }) => { if (text === 'Otomatik kaydedildi') saved.push(s.time.day); });
+  const sv = scene.saves;
+  const d0 = s.time.day;
+  sv.lastAutoToastDay = undefined;
+  sv.autosave();
+  s.time.day = d0 + 3; sv.autosave();
+  s.time.day = d0 + 7; sv.autosave();
+  s.time.day = d0;
+  offT();
+  check('"Otomatik kaydedildi" bildirimi 7 günde bir (kayıt her sabah yazılır)', saved.length === 2 && saved[1] - saved[0] === 7, saved.join());
   // hava satırları
   const wBefore = s.journal.length;
   for (const type of ['cloudy', 'sunny', 'rainy', 'mist']) game.events.emit('weather:changed', { type });

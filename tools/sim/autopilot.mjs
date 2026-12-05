@@ -1591,11 +1591,11 @@ await page.evaluate((passive) => {
       // (35.8) ... ve Rehber'in sofra kartını: Köy'de ikinci besin grubu için Tavuk Kümesi kurulur
       if (s.town.tier >= 2 && !(counts.chickenCoop ?? 0) && next !== 'garden' && next !== 'quarry' && next !== 'inn') { next = 'chickenCoop'; nextSpot = null; }
     }
-    // (42.1) Kışa hazırlık: kış ihtiyacı (odun ya da yiyecek) depoyu aşıyorsa ve kışa en çok 10 gün kaldıysa sıradaki yapı Kiler olur
+    // (42.1) Kışa hazırlık: kış ihtiyacı (odun ya da yiyecek) depoyu aşıyorsa ve sonbahardaysak (kışa en çok 7 gün) sıradaki yapı Kiler olur
     // (inşaatı süren Kiler varsa bir daha eklenmez; kasabada en çok 8 Kiler). --no-winter-kiler: eski otopilot (42.0 ile karşılaştırma)
     if (window.__winterPrep && window.__heatingMod && !window.__noWinterKiler && profile !== 'novice') {
       const toW = window.__winterPrep.daysToWinter(s);
-      if (toW > 0 && toW <= 10 && (counts.storage ?? 0) < 8 && !s.buildings.some((b) => b.type === 'storage' && b.underConstruction)) {
+      if (toW > 0 && toW <= 7 && (counts.storage ?? 0) < 8 && !s.buildings.some((b) => b.type === 'storage' && b.underConstruction)) {
         const needs = window.__winterPrep.winterNeeds(s, window.__heatingMod.winterHeatingPerDay(s));
         if (needs.short) { next = 'storage'; nextSpot = null; (window.__winterKiler ??= []).includes(s.time.day) || window.__winterKiler.push(s.time.day); }
       }

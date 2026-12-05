@@ -2,6 +2,14 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 42.1 — Zamanın Ritmi: duygusal tempo (kayıt sürümü 43 kalır; isteğe bağlı `c.relationships[id].since`)
+- 42.0'dan taşınanlar: Kışlık Palto 12 → 14 gün (`equipment.js`); çok yıllık hasat x7/4 (Meyve Bahçesi 50 → 88, Bağ 110 → 193; `matureDays` / `regrowDays` aynı, günlük verim 41.0 düzeyinde); kış sayıları (ısınma, depo, Kiler) AYNI.
+- Kışa hazırlık uyarısı (`WinterPrep.js` saf hesap + `data/winterPrep.js` metin; `HeatingSystem` 08:00'de kışa 3-4 gün ve 1 gün kala): kış süresi, sakin ve ev sayısı, gereken odun / yiyecek, deponun aldığı; yetmiyorsa "bir Kiler daha kur ya da şimdiden stokla". Hikâye kartı (öncelik 4) + Kasaba Günlüğü satırı. Otopilot sonbaharda ihtiyaç depoyu aşıyorsa Kiler kurar (`--no-winter-kiler` eski davranış).
+- Çocukluk 6-8 → 26-30 gün (`CHILDREN.growDays`), doğumda 5 yaş; kartta yaş 5 → 18 düzgün artar (`LifeStages.childAgeStep`; eski kayıttaki çocuğun `growsUpAt` değişmez, kalan günlere yayılır). Evlilikten ilk çocuğa 7, çocuklar arası 14 gün.
+- İlişki temposu (`RELATIONSHIP_PACE`, `ROMANCE.minFriendDays` 5, `MARRIAGE.minPartnerDays` 7 / `fallbackDays` 10): Dost ve Yakın Arkadaş aynı yazımda / 3 günden kısa arayla art arda olmaz; aşk için en az 5 gündür Dost; nişan 7 gün. Ruh ikizi: en az 7 gündür En İyi Arkadaş + kasabada iki bağ arası 7 gün (30 günde ≈ 3). Basamak saatleri isteğe bağlı `since` alanında (eski kayıtta yoksa beklemez).
+- Bildirimler: dost oldu / yakın arkadaş / atıştı / barıştı / gönlüne göre birini buldu kart değil, günlüğe yazılır (aynı çiftin aynı gün satırları tek satırda birleşir, `journalPairs.js`) ve 22:00'de tek özet kartında sayılır; günlükte hava satırı yalnızca mevsim değişiminde ve fırtınada; aşk ve ruh ikizi öncelik 4, doğum günü / dilek / korku / usta işi eser öncelik 2, öncelik-3 kart günde en çok 2 (`mediumPerDay`); otomatik kayıt bildirimi 7 günde bir, bozulma uyarısı 3 günde bir; ikilem tekrar aralığı 6-8 → 28 gün.
+- Test: yeni `42.1-tempo.mjs` (41); 30.2, 30.3, 30.4b, 30.6, 35.5, 35.6 ve compat'ın çocuk yaşı kontrolü yeni sayılara / önceliklere uyarlandı (kontrol silinmedi). Ölçüm: `docs/playtest/42.1-olcum.md`.
+
 ## Aşama 42.0 — Zamanın Ritmi: takvim (kayıt sürümü 43)
 - Mevsim 4 → 7 gün, yıl 16 → 28 gün (`config.js` `DAYS_PER_SEASON`; gerekçe: oyun çok hızlı akıyordu). Yaşlanma 4 → 5 günde bir yaş (`AGING.swiftDaysPerAge`; kullanıcı kararı: "ne 4 kadar hızlı ne 7 kadar uzun"). Gençlik 12 → 15 gün.
 - Doğum günü takvim yılında tam bir kez (`Rites.isBirthday`: `ageInDays % 28 === 0`; eski 4/16 sayılarıyla aynı sonuç), yıl dönümü 28 günde bir. Yaş alınan günlerin yayılımı `AGING.birthdaySpread` 8 (16 günlük yaşa göre gün) → 0,5 (bir yaşın payı; 4 ve 5 günlük yaşta 2 gün, sonuç aynı).
