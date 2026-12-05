@@ -1,0 +1,54 @@
+# Yaşayan Kasaba planı (Aşama 42-45 taslağı)
+
+Durum: TASLAK, kullanıcı onayı bekliyor. Kod değişikliği yok. Tarih: 2026-12-05. Dayandığı sürüm: main 4360cd1 (Aşama 41.0).
+
+## Neden
+Oyuncu gözüyle değerlendirme (kendi oyunum + 60 günlük otopilot + oyuncu günlükleri 5 ve 6):
+- Otopilot sabit planla 27. günde Gelişmiş Şehir oluyor; 60. günde 24.352 altın, refah %100, itibar %87. 30. günden sonra amaç ve gerilim yok.
+- Bakım gelirin yalnızca %0,5'i; para yalnızca giriyor.
+- Seviye koşulları sayı (nüfus, yapı, yükseltme, refah); üretim zincirleri kapı açmıyor. Peynir/süt/şarap "olsa da olur".
+- Yapı yükseltmeleri yalnızca odun + taş istiyor; işlenmiş malların alıcısı az.
+- Olaylar çok hızlı: 2. günde aşk + ruh ikizi; 60 günde 28 ruh ikizi, 22 doğum; 2 günde 25 günlük kaydı.
+- Sakin arzusu "eşiyle handa şerbet" 60 günde 181 kez doğdu, 0 kez gerçekleşti.
+
+## Kullanıcı kararları (2026-12-05)
+- Oyunun sonu yok: Sims gibi nesiller boyu, oyuncu istediği kadar kendi köyünü yaşatır.
+- Mevsim 7 gün (yıl 28 gün). İlişki ve olay hızı yavaşlar.
+- Müzik / ses şimdilik planda yok.
+- Her şey birbirine bağlı olsun; para ve kaynak sınırsızlaşmasın. "Chill ama fazla basit değil", denge bozulmasın.
+- Başlangıç seçeneği, senaryo, zorluk seçimi yok: oyuncu kendi hikâyesini yazar.
+- Yeni bir gösterge sistemi yok (aile standardı gibi): oyuncunun baktığı sistem sayısı artmasın. Bağları mevcut sistemlere kur.
+
+## İlke
+Ceza yok, kapı var: kimse ölmez, yapı yıkılmaz; ama büyüme ve kalite üretim zincirlerine bağlıdır. Yeni pencere, yeni sayaç, yeni çip yok; var olan kapılar (seviye koşulları, Yükselt, bakım, göç, ferman, arzular, ekipman) mal ister ve eksik olan var olan yerlerde (Hedefler, Halk ve Krallık > Refah kartı, yapı paneli) söylenir.
+
+## Aşamalar
+### 42 Zamanın Ritmi
+- 42.0 Takvim: mevsim 4 -> 7 gün (yıl 28). Günle ölçülen sayılar gözden geçirilir (ekin, piyasa yılı, ekipman ömrü, hikâye zinciri boşlukları, kış odunu, festivaller). Eski kayıtlarda mevsim kaymasın diye göç + yeni fikstür.
+- 42.1 Duygusal tempo: arkadaşlık / aşk / ruh ikizi arasında gerçek süre; günde sınırlı büyük olay; küçük bildirimler akşam özetinde. Hedef: 60 günde ruh ikizi ~3-6.
+- Açık karar: yaşlanma 4 günde bir yaş kalsın (öneri) mı, her mevsim bir yaş (7 gün) mı.
+
+### 43 Bağlı Ekonomi (yeni sistem yok, mevcut kapılar)
+- 43.0 Bağ haritası (salt okunur rapor): her mal ve yapı için "kim kullanıyor, yoksa ne kaybedilir". "Olsa da olur" listesi kanıtla çıkar.
+- 43.1 Mevcut kapılar mal istesin:
+  - Yükselt (Seviye 2 yapılar): odun/taş yanında işlenmiş mal (ör. Taş Ev kumaş, Derin Maden demir, Cam Sera dişli). Kasaba/Şehir'in "yükseltilmiş yapı" koşulu böylece zincire bağlanır.
+  - Seviye koşulları: Kasaba sofra 2 ve Şehir sofra 3 + yöresel ihracat zaten var; Kasaba'ya giysi/kumaş akışı gibi tek ek koşul düşünülür (Köy aynı kalır).
+  - Göç: "Yeni sakin gelir mi?" listesine sofra / lüks eksiği eklenir (Refah kartında zaten görünüyor).
+  - Yükselen Beklenti (40.3) yalnız Şehir'de değil Kasaba'dan itibaren devreye girer.
+  - Bakım (40.3): altının yanında mal (odun, taş, demir, kumaş).
+  - Kraliyet fermanları: odun/taş yerine kasabanın ürettiği işlenmiş mallar.
+  - Arzular: gerçekleşmeyen arzular (handa şerbet) gerçek mal akışına bağlanır ve gerçekleşebilir olur.
+- Eksik olan her şey tek yerde: Refah kartındaki "Eksik" satırı ve Hedefler'deki seviye satırları.
+
+### 44 Akan Para
+- Bakım kasaba büyüdükçe artar (hedef gelirin ~%15-25'i, ölçerek).
+- Hazine 60 günde belli bir bantta dolaşır (bant 43 sonrası ölçümle konur).
+- Biriken para için mevcut yerler: ferman, ithalat, kasaba projeleri, düğün/ziyafet.
+
+### 45 Nesiller (sonsuz oyunun kalbi)
+- Mevcut Aile Kütüğü, ocak, yadigâr, çıraklık üstüne: soy ağacı görünümü, meslek geleneği, miras.
+- Kasabanın kuşakları: nesil değişince Tarihçe'ye bölüm; yeni kuşağın beklentisi bir basamak yükselir (mevcut Yükselen Beklenti üzerinden).
+- Geçmişe bağlanan olaylar (sürgün edilen döner, affedilen usta olur); olay kartlarının tekrarı azalır.
+
+## Denge güvencesi
+Her aşamada otopilot 3 tohum x 30 gün: seviye günleri, refah bandı, hazine bandı, kıtlık günü önceden konan hedeflerle karşılaştırılır. Kayıt: compat yeşil, yeni alanlar isteğe bağlı.
