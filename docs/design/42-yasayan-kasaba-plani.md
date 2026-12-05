@@ -45,6 +45,9 @@ Ceza yok, kapı var: kimse ölmez, yapı yıkılmaz; ama büyüme ve kalite üre
   - Arzular: gerçekleşmeyen arzular (handa şerbet) gerçek mal akışına bağlanır ve gerçekleşebilir olur.
 - Eksik olan her şey tek yerde: Refah kartındaki "Eksik" satırı ve Hedefler'deki seviye satırları.
 
+- 43.0 durumu (2026-12-05): bagli-ekonomi-43 dalında (zamanin-ritmi-42'den açıldı) rapor docs/design/43.0-bag-haritasi.md. Bulgular: keten/şerbetçiotu/kumaş/şerbet 30 günde 0; et hep yeniyor, pastırma 0; demirin %64'ü depoda, Sağlam Alet hiç kırılmıyor; altının %88'i iç vergi + Liman + ferman ödülü, bakım %1,1; şerbet arzusu şerbet yokken doğuyor.
+- 43.1 kararları (kullanıcı seçimi bana bıraktı): raporun 7 YAP maddesi (Yükselt'e Mezra'da üretilebilen demir/yün, Yükselen Beklenti Kasaba'da hafif kademe, bakımda demir/kumaş ve biraz daha altın, Alet/Çanta ömrü 14 gün, işlenmiş mal fermanları requires ile, Kasap varken et en son yenir, şerbet arzusu gerçek şerbete bağlı) + kış uyarısı Odun Yığını / Ürün Silosu önersin. Liman altın hızı 44'e, Kasaba+ göçte 2 besin grubu 43.1 ölçümünden sonra karar. Kasaba'ya yeni seviye koşulu yok.
+
 ### 44 Akan Para
 - Bakım kasaba büyüdükçe artar (hedef gelirin ~%15-25'i, ölçerek).
 - Hazine 60 günde belli bir bantta dolaşır (bant 43 sonrası ölçümle konur).
