@@ -54,7 +54,7 @@ import { sanitizeLoyalty } from '../systems/Loyalty.js';
 import { sanitizeHigherStudy, sanitizeGraduate } from '../systems/University.js'; // (32.4)
 import { sanitizeClub } from '../systems/Clubs.js'; // (32.5)
 import { sanitizeHungryCount } from '../systems/Starvation.js'; // (36.2, NPC-04)
-import { sanitizeEquipmentWear } from '../systems/EquipmentWear.js'; // (40.1)
+import { sanitizeEquipmentWear, settleWearOnLoad } from '../systems/EquipmentWear.js'; // (40.1)
 import { getEaselSprite } from '../art/sprites/structuresClubs.js'; // (32.5)
 
 const HALF_WIDTH = CHARACTER_WIDTH / 2;
@@ -180,7 +180,7 @@ export class Character extends Entity {
     this.lastChildAt = lastChildAt; // ailesine son çocuğun katıldığı oyun dakikası
     this.relocating = relocating; // evlenince eşiyle paylaşacağı yeni eve taşınacak
     this.equipment = { ...EMPTY_EQUIPMENT, ...(equipment ?? {}) };
-    this.equipmentWear = sanitizeEquipmentWear(equipmentWear, this.equipment); // (40.1) isteğe bağlı aşınma sayacı (giyilen gün)
+    this.equipmentWear = settleWearOnLoad(sanitizeEquipmentWear(equipmentWear, this.equipment), this.equipment, id); // (40.1) isteğe bağlı aşınma sayacı (giyilen gün); (43.1) ömrü aşan sayaç yüklemede ömrün 1-3 gün altına
     // 11. aşama: sağlık ve keşif seferi
     this.illness = illness ? { ...illness } : null; // üşütme: { since, remaining (oyun dakikası) }
     this.exposure = exposure; // hastalığa yakınlık 0-100 (soğuk, yağmur, açlık, bitkinlik; data/health.js)

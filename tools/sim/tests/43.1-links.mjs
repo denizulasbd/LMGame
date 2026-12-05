@@ -37,12 +37,37 @@ const out = await page.evaluate(async () => {
     const c = BUILDINGS[type].upgrade.cost;
     check(`${type} yükseltmesi ${res} ister (Kasaba malı yok: kumaş / şerbet / yağ yok)`, c[res] > 0 && !c.cloth && !c.sherbet && !c.gold, JSON.stringify(c));
   }
+  // ---- 1a) (43.1 düzeltme) Kasabanın İLK yükseltmesi zincirsiz: yalnızca eski odun / taş; sonrakiler yeni bedel
+  const UC = await import('/src/systems/UpgradeCost.js');
+  const LT = (await import('/src/data/links.js')).LINK_TEXT;
+  const firstB = sim.place('lumberHut', { instant: true });
+  const secondB = sim.place('quarry', { instant: true });
+  s.resources.iron = 0;
+  s.resources.wool = 0;
+  check('hiç yükseltme yokken ilk yükseltme yalnızca eski odun ve taş ister (demir / yün istemez)',
+    UC.isFirstUpgrade(s.buildings) && scene.construction.checkProject(firstB).ok && JSON.stringify(scene.construction.checkProject(firstB).spec.cost) === JSON.stringify(LEGACY_UPGRADE_COST.lumberHut), JSON.stringify(scene.construction.checkProject(firstB).spec?.cost));
+  check('yapı panelinde ilk yükseltme satırı çıkar ("İlk yükseltme: yalnızca odun ve taş")', UC.hasFirstUpgradeDiscount(firstB, s.buildings) && LT.firstUpgrade === 'İlk yükseltme: yalnızca odun ve taş', LT.firstUpgrade);
+  s.resources.wood = 999; s.resources.stone = 999;
+  const w0 = s.resources.wood; const st0 = s.resources.stone;
+  const st1 = scene.construction.startProject(firstB);
+  check('ilk yükseltme başlar, yalnızca odun ve taş düşer, ödenen bedel kaydedilir', st1.ok && s.resources.wood === w0 - LEGACY_UPGRADE_COST.lumberHut.wood && s.resources.stone === st0 - LEGACY_UPGRADE_COST.lumberHut.stone && !('iron' in firstB.project.paid), JSON.stringify(firstB.project?.paid));
+  const c2 = scene.construction.checkProject(secondB);
+  check('iki yükseltme aynı anda: yalnızca ilki indirimli, ikincisi yeni bedeli (demir) ister', !c2.ok && c2.reason === `${BUILDINGS.quarry.upgrade.cost.iron} demir eksik` && !UC.hasFirstUpgradeDiscount(secondB, s.buildings), c2.reason);
+  s.resources.wood = Math.max(0, scene.economy.limit('wood') - 100); s.resources.stone = Math.max(0, scene.economy.limit('stone') - 100); // depo tavanının altında ölç (fazla stok iadeyi kırpmasın)
+  const wC = s.resources.wood; const sC = s.resources.stone; const iC = s.resources.iron;
+  scene.construction.cancelProject(firstB);
+  check('iptalde yalnızca gerçekten ödenen bedel iade edilir (demir / yün çıkmaz)', s.resources.wood === wC + LEGACY_UPGRADE_COST.lumberHut.wood && s.resources.stone === sC + LEGACY_UPGRADE_COST.lumberHut.stone && s.resources.iron === iC, `${s.resources.wood - wC}/${s.resources.stone - sC}/${s.resources.iron - iC}`);
+  check('iptalden sonra kasabada yükseltme kalmadığı için ilk yükseltme yine indirimli', UC.isFirstUpgrade(s.buildings), '');
+  sim.give({ wood: 999, stone: 999 });
+  scene.construction.startProject(firstB);
+  scene.construction.completeProject(firstB);
+  check('tamamlanmış yükseltme varken sonrakiler yeni bedeli ister (zincir kapanır)', firstB.upgraded && !UC.isFirstUpgrade(s.buildings) && !scene.construction.checkProject(secondB).ok, '');
+
   const lumber = sim.place('lumberHut', { instant: true });
   s.resources.iron = 0;
   const miss0 = scene.construction.checkProject(lumber);
   const need = BUILDINGS.lumberHut.upgrade.cost.iron;
   check('eksik demirde sebep "N demir eksik"', !miss0.ok && miss0.reason === `${need} demir eksik`, miss0.reason);
-  const UC = await import('/src/systems/UpgradeCost.js');
   check('yapı panelindeki satır eksik malın kaynağını da söyler', UC.missingHintText({ wool: 10 }, { wool: 0 }) === '10 yün eksik · Koyun Ağılı yün üretir.' && UC.missingHintText({ iron: 10 }, { iron: 6 }) === '4 demir eksik · Demir Madeni demir çıkarır.' && UC.missingHintText({ wood: 5 }, { wood: 9 }) === null, UC.missingHintText({ wool: 10 }, { wool: 0 }));
   s.resources.iron = 4;
   const miss4 = scene.construction.checkProject(lumber);
@@ -72,9 +97,33 @@ const out = await page.evaluate(async () => {
   scene.construction.cancelProject(cab);
   check('paid yazılmamış eski yükseltme iptalinde ödenmemiş yün iade edilmez (eski bedel iade)', s.resources.wool === 20, `${s.resources.wool}`);
 
+  // (43.1 düzeltme, Bölüm 3) Ödeme kaydı olmayan (eski kayıttan gelen) yükseltilmiş yapı yıkılırken yün / demir iade edilmez
+  const upgBuilding = scene.world.state.buildings.find((b) => b.id === quarry.id);
+  s.resources.wood = Math.max(0, scene.economy.limit('wood') - 100); s.resources.stone = Math.max(0, scene.economy.limit('stone') - 100);
+  const prevIron = s.resources.iron;
+  const prevWood = s.resources.wood;
+  const prevStone = s.resources.stone;
+  const preview = scene.construction.demolishRefund(upgBuilding);
+  scene.construction.demolish(upgBuilding, { quiet: true });
+  const expWood = Math.floor(BUILDINGS.quarry.cost.wood * 0.5) + Math.floor(LEGACY_UPGRADE_COST.quarry.wood * 0.5);
+  check('eski kayıttan yükseltilmiş yapı yıkılınca demir / yün iade edilmez, odun ve taş eski bedele göre döner',
+    !preview.iron && !preview.wool && s.resources.iron === prevIron && s.resources.wood - prevWood === expWood && preview.wood === expWood && s.resources.stone > prevStone,
+    JSON.stringify({ preview, iron: s.resources.iron - prevIron, wood: s.resources.wood - prevWood, expWood }));
+  sim.give({ wood: 999, stone: 999, food: 999, gold: 999 });
+
   // ---------------------------------------------------------------- 2) Alet / çanta 14 gün
   check('Sağlam Alet ve Sırt Çantası 14 gün, Palto 14 gün', EQ.EQUIPMENT_WEAR.lifespan.sturdyTool === 14 && EQ.EQUIPMENT_WEAR.lifespan.backpack === 14 && EQ.EQUIPMENT_WEAR.lifespan.winterCoat === 14, JSON.stringify(EQ.EQUIPMENT_WEAR.lifespan));
   check('alet 14. günde kırılır, 13,9. günde kırılmaz', WEAR.isBroken(14, 'sturdyTool') && !WEAR.isBroken(13.9, 'sturdyTool') && WEAR.isBroken(14, 'backpack'), '');
+
+  // (43.1 düzeltme, Bölüm 3) Eski kayıtta ömrünü aşmış ekipman yüklemede ilk saatte toplu kırılmaz: sayaç ömrün 1-3 gün altına iner
+  const gaps = new Set();
+  for (const id of ['a1', 'a2', 'a3', 'b7', 'c9', 'd4', 'e5']) {
+    const w = WEAR.settleWearOnLoad({ tool: 22, bag: 30 }, { tool: 'sturdyTool', bag: 'backpack' }, id);
+    gaps.add(14 - w.tool);
+    check(`yükleme (${id}): ömrü aşan sayaç 11-13 güne iner, kırılmaz`, w.tool >= 11 && w.tool <= 13 && w.bag >= 11 && w.bag <= 13 && !WEAR.isBroken(w.tool, 'sturdyTool') && !WEAR.isBroken(w.bag, 'backpack'), JSON.stringify(w));
+  }
+  check('düşüş sakine göre 1-3 gün arası ve kimliğe göre sabit (aynı kimlik aynı sonuç)', [...gaps].every((g) => g >= 1 && g <= 3) && gaps.size >= 2 && JSON.stringify(WEAR.settleWearOnLoad({ tool: 20 }, { tool: 'sturdyTool' }, 'a1')) === JSON.stringify(WEAR.settleWearOnLoad({ tool: 20 }, { tool: 'sturdyTool' }, 'a1')), [...gaps].join());
+  check('ömrü dolmamış sayaçlara yüklemede dokunulmaz', JSON.stringify(WEAR.settleWearOnLoad({ tool: 13.5, bag: 4 }, { tool: 'sturdyTool', bag: 'backpack' }, 'a1')) === JSON.stringify({ tool: 13.5, bag: 4 }), '');
 
   // ---------------------------------------------------------------- 3) Kasaba'da hafif Yükselen Beklenti
   const hall = sim.place('inn', { instant: true });
@@ -178,6 +227,16 @@ const out = await page.evaluate(async () => {
   const m1 = s.resources.meat;
   const eat = scene.economy.consumeFood(2);
   check('consumeFood başka yiyecek yokken eti yer', eat.ok && s.resources.meat < m1, `${s.resources.meat}/${m1}`);
+  // (43.1 düzeltme) Kıtlık kuralı: kilerde yenebilir her şey yenir; Kasap varken bile et / pastırma kalınca kimse aç bırakılmaz
+  for (const k of DIET.foodKeys()) s.resources[k] = 0;
+  s.pantry.credit = 0;
+  s.resources.meat = 5;
+  s.resources.pastirma = 2;
+  const supplyStart = scene.economy.foodSupply();
+  let fed = 0;
+  while (fed < 30 && scene.economy.canFeed(3) && scene.economy.consumeFood(3).ok) fed++;
+  check('Kasap varken kilerde yalnızca et ve pastırma kaldıysa hepsi yenir (öğün sayısı beklenen, geriye yenebilir bir şey kalmaz)',
+    DIET.deferredFoods(s).has('meat') && fed === Math.floor(supplyStart / 3) && scene.economy.foodSupply() < 3 && s.resources.meat + s.resources.pastirma <= 1, `fed=${fed} start=${supplyStart} left=${s.resources.meat}/${s.resources.pastirma} defer=${[...DIET.deferredFoods(s)]} supplyNow=${scene.economy.foodSupply()}`);
   s.buildings.splice(s.buildings.indexOf(butcher), 1);
   check('Kasap yokken davranış aynı (erteleme yok)', DIET.deferredFoods(s).size === 0, '');
 
@@ -223,6 +282,17 @@ const out = await page.evaluate(async () => {
   const needs = WP.winterNeeds(s, 9999); // çok yüksek odun ihtiyacı: odun yetmez
   const line = WP.winterPrepLine(needs);
   check('uyarı satırı Odun Yığını önerisini söyler (+25 depo, %15 daha az odun)', needs.short && /Odun Yığını/.test(line) && /\+25/.test(line) && /%15/.test(line), line);
+  // ---------------------------------------------------------------- 9) Gerçek kayıt -> yükleme (en sonda: yüklemeden sonra eski s / scene referansları geçersiz)
+  // Gerçek kayıt -> yükleme: 10 sakinin alet sayacı 22 gün; yüklemeden sonra hiçbiri kırık sayılmaz, birkaç gün içinde yayılarak kırılır
+  const wearers = adults().slice(0, 6);
+  for (const c of wearers) { c.equipment.tool = 'sturdyTool'; c.equipmentWear = { tool: 22 }; }
+  const wearerIds = wearers.map((c) => c.id);
+  game.events.emit('ui:save');
+  game.events.emit('ui:load');
+  const sNew = game.state;
+  const loaded = sNew.characters.filter((c) => wearerIds.includes(c.id));
+  check('kayıttan yüklenince ömrü aşan alet sayaçları 11-13 güne iner (toplu kırılma yok)', loaded.length === wearerIds.length && loaded.every((c) => c.equipmentWear.tool >= 11 && c.equipmentWear.tool <= 13), JSON.stringify(loaded.map((c) => c.equipmentWear)));
+
   return out;
 });
 results.push(...out);

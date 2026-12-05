@@ -33,3 +33,41 @@ export function paidUpgradeCost(building) {
   const def = BUILDINGS[building.type];
   return building.project?.paid ?? LEGACY_UPGRADE_COST[building.type] ?? def?.upgrade?.cost ?? null;
 }
+
+/**
+ * (43.1 düzeltme) İlk yükseltme zincirsiz: kasabada tamamlanmış ya da sürmekte olan hiçbir yükseltme yokken
+ * başlatılan yükseltme yalnızca eski odun / taş bedelini ister. Eski kayıtta zaten yükseltilmiş yapı varsa indirim yoktur.
+ */
+export function isFirstUpgrade(buildings = []) {
+  return !buildings.some((b) => b.upgraded || b.project?.kind === 'upgrade');
+}
+
+/** Yapının şimdi başlatılacak yükseltmesinin bedeli (ilk yükseltmede eski odun / taş, sonrakilerde güncel bedel). */
+export function upgradeCostFor(building, buildings = []) {
+  const cost = BUILDINGS[building.type]?.upgrade?.cost ?? null;
+  if (!cost) return null;
+  const legacy = LEGACY_UPGRADE_COST[building.type];
+  return legacy && isFirstUpgrade(buildings) ? { ...legacy } : cost;
+}
+
+/** Yükseltme tanımı, bedeli ilk-yükseltme kuralına göre değiştirilmiş (tanımın kendisi değişmez). */
+export function upgradeSpecFor(building, buildings = []) {
+  const spec = BUILDINGS[building.type]?.upgrade;
+  if (!spec) return null;
+  const cost = upgradeCostFor(building, buildings);
+  return cost === spec.cost ? spec : { ...spec, cost };
+}
+
+/** İlk yükseltme indirimi şu an geçerli mi? (panelde tek satır bilgi için) */
+export function hasFirstUpgradeDiscount(building, buildings = []) {
+  return Boolean(LEGACY_UPGRADE_COST[building.type]) && !building.upgraded && !building.project && isFirstUpgrade(buildings);
+}
+
+/**
+ * Tamamlanmış (Seviye 2) yapı yıkılırken iade edilecek yükseltme payının bedeli. Ödeme kaydı yapıda saklanmadığından
+ * (yeni kayıt alanı yok) her zaman eski odun / taş bedeli esas alınır: ödenmemiş yün ve demir hiçbir zaman iade edilmez.
+ */
+export function completedUpgradeCost(building) {
+  const def = BUILDINGS[building.type];
+  return LEGACY_UPGRADE_COST[building.type] ?? def?.upgrade?.cost ?? null;
+}

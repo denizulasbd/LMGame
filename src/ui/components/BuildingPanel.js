@@ -95,7 +95,8 @@ import { condolenceStatus, riteWindow } from '../../systems/Rites.js';
 import { foodSupply } from '../../systems/TownStatus.js';
 import { RITE_RULES } from '../../data/rites.js';
 import { engineOn } from '../../systems/Engines.js';
-import { missingText, missingHintText } from '../../systems/UpgradeCost.js'; // (43.1)
+import { missingText, missingHintText, upgradeSpecFor, hasFirstUpgradeDiscount } from '../../systems/UpgradeCost.js'; // (43.1)
+import { LINK_TEXT } from '../../data/links.js'; // (43.1)
 
 const thumbnailCache = new Map();
 
@@ -1322,7 +1323,7 @@ export class BuildingPanel {
       const stage = def.wonder.stages[building.wonderStage];
       return { kind: 'stage', spec: { ...stage, buildWork: stage.work }, index: building.wonderStage };
     }
-    if (def.upgrade && !building.upgraded) return { kind: 'upgrade', spec: def.upgrade };
+    if (def.upgrade && !building.upgraded) return { kind: 'upgrade', spec: upgradeSpecFor(building, this.lastState?.buildings ?? []) }; // (43.1) ilk yükseltme zincirsiz
     return null;
   }
 
@@ -1367,6 +1368,7 @@ export class BuildingPanel {
       go.classList.add('upgrade-button');
       go.disabled = missing.length > 0;
       children.push(el('div', { className: 'upgrade-row' }, [el('span', { className: 'build-costs' }, costs), go]));
+      if (kind === 'upgrade' && hasFirstUpgradeDiscount(building, state.buildings)) children.push(el('div', { className: 'upgrade-text', text: LINK_TEXT.firstUpgrade })); // (43.1) ilk yükseltme
       if (missingWhy) children.push(el('div', { className: 'upgrade-text is-missing', text: missingHintText(spec.cost, state.resources) }));
     }
     this.upgrade.replaceChildren(...children);

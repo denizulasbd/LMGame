@@ -33,7 +33,7 @@ import { CLEARING_TEXT } from '../data/clearing.js';
 import { clearingInfo, clearingNote } from './Clearing.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { moveCost, moveBlock } from './Moving.js';
-import { missingText, paidUpgradeCost } from './UpgradeCost.js'; // (43.1)
+import { missingText, paidUpgradeCost, upgradeSpecFor, completedUpgradeCost } from './UpgradeCost.js'; // (43.1)
 
 export const DEMOLISH_REFUND = 0.5;
 const LOCKED_REASON = PARCEL_TEXT.locked; // (34.1) kilitli parsel
@@ -514,7 +514,7 @@ export class ConstructionSystem {
     };
     add(def.cost, building.underConstruction && building.buildProgress === 0 ? 1 : DEMOLISH_REFUND);
     if (building.project?.kind === 'upgrade') add(paidUpgradeCost(building), DEMOLISH_REFUND); // (43.1) eski kayıtta ödenmemiş demir / yün iade edilmez
-    else if (def.upgrade && building.upgraded) add(def.upgrade.cost, DEMOLISH_REFUND);
+    else if (def.upgrade && building.upgraded) add(completedUpgradeCost(building), DEMOLISH_REFUND); // (43.1) ödeme kaydı yok: eski odun / taş bedeli
     return out;
   }
 
@@ -635,7 +635,7 @@ export class ConstructionSystem {
       const upgradeCost = paidUpgradeCost(building); // (43.1)
       if (upgradeCost) this.economy.refund(upgradeCost, DEMOLISH_REFUND);
     } else if (def.upgrade && building.upgraded) {
-      this.economy.refund(def.upgrade.cost, DEMOLISH_REFUND);
+      this.economy.refund(completedUpgradeCost(building), DEMOLISH_REFUND); // (43.1)
     }
     this.events.emit('building:removed', building);
     if (!quiet) {
@@ -690,7 +690,7 @@ export class ConstructionSystem {
       const stage = def.wonder.stages[building.wonderStage];
       return { kind: 'stage', spec: { ...stage, buildWork: stage.work } };
     }
-    if (def.upgrade && !building.upgraded) return { kind: 'upgrade', spec: def.upgrade };
+    if (def.upgrade && !building.upgraded) return { kind: 'upgrade', spec: upgradeSpecFor(building, this.world.state.buildings) }; // (43.1) ilk yükseltme zincirsiz
     return null;
   }
 

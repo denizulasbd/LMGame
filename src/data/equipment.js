@@ -88,6 +88,9 @@ export const EQUIPMENT_WEAR = {
     backpack: 14, // (43.1) 22 -> 14
     winterCoat: 14, // (42.1) 12 -> 14: bir palto bir soğuk dönemi (sonbahar + kış = 14 gün) dayanır
   },
+  // (43.1) Yüklemede ömründen fazla kullanılmış ekipman (ömürler kısaldı) ilk saatte toplu kırılmasın diye ömrün
+  // loadGap.min..(min + spread - 1) gün altına indirilir; gün sakinin kimliğinden sabit türetilir (rastgelelik yok).
+  loadGap: { min: 1, spread: 3 },
   // Kalan ömür oranına göre aşınma evreleri (remaining / lifespan):
   //   > wornBelow     -> 'fresh'   (Sağlam)
   //   > failingBelow  -> 'worn'    (Yıpranıyor)

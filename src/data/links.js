@@ -11,6 +11,8 @@ export const LEGACY_UPGRADE_COST = {
 };
 
 export const LINK_TEXT = {
+  // Kasabanın ilk yükseltmesinde yapı panelindeki tek satır (yün / demir istenmez)
+  firstUpgrade: 'İlk yükseltme: yalnızca odun ve taş',
   // Yükselt düğmesinin eksik mal sebebi: "4 demir eksik" ya da "4 demir, 2 yün eksik"
   missing: (parts) => `${parts.join(', ')} eksik`,
   missingPart: (amount, name) => `${amount} ${name}`,
