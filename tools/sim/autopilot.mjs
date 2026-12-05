@@ -1657,6 +1657,26 @@ await page.evaluate(async () => {
       if (miss.length) PR.lastBlock4 = miss;
     }
   });
+  // (42.0) Takvim ölçümü (yalnızca okur): kış saatleri, odunun bittiği (ocaklar sönük) saatler, kışta kıtlık günleri, kış başında
+  // stok / depo sınırı ve en düşük stoklar, gün sonu hazine ve nüfus
+  const CAL = (window.__cal420 = { winterHours: 0, coldHours: [], winterFamine: 0, winterStart: null, minWood: null, minFood: null, gold: [], pop: [] });
+  window.game.events.on('time:hour', () => {
+    const s = window.game.state;
+    if (!window.__seasons.getSeason(s.time.day).cold) return;
+    CAL.winterHours++;
+    if (s.heating?.cold) CAL.coldHours.push(`G${s.time.day} ${s.time.hour}`);
+    const eco = window.game.scenes.current?.economy;
+    if (!CAL.winterStart && eco) CAL.winterStart = { day: s.time.day, wood: s.resources.wood, woodLimit: eco.limit('wood'), food: window.__foodSupply(s), foodLimit: eco.limit('food') };
+    CAL.minWood = Math.min(CAL.minWood ?? Infinity, s.resources.wood);
+    CAL.minFood = Math.min(CAL.minFood ?? Infinity, window.__foodSupply(s));
+  });
+  window.game.events.on('time:newDay', () => {
+    const s = window.game.state;
+    const pop = Math.max(1, s.characters.filter((c) => !c.role).length);
+    if (window.__seasons.getSeason(Math.max(1, s.time.day - 1)).cold && window.__foodSupply(s) < pop * 3) CAL.winterFamine++;
+    CAL.gold.push(s.resources.gold);
+    CAL.pop.push(s.characters.filter((c) => !c.role && !c.isVenerable).length);
+  });
 });
 
 function summary() {
@@ -2336,6 +2356,20 @@ console.log(
   `(35.8) seviye: Köy G${progress358.tiers.village ?? '-'} · Kasaba G${progress358.tiers.town ?? '-'} (son tutan: ${(progress358.lastBlock3 ?? []).join(',') || '-'}) · Şehir G${progress358.tiers.city ?? '-'} (son tutan: ${(progress358.lastBlock4 ?? []).join(',') || '-'}) · ` +
     `ort. sofra ${progress358.avgDiet} · yöresel ihracat ${progress358.regionalExport} altın · sandık ${progress358.crates} (değerli ${sum(progress358.crateValuables)} birim: ${fmt(progress358.crateValuables)}) · kıtlık günü ${progress358.famineDays} · terk eden ${progress358.emigrants} (açlıktan ${mon.food.starvationLeft ?? 0}) · ort. refah %${progress358.avgWelfare} · zincir ${JSON.stringify(progress358.chainBuilt)}`
 );
+{
+  // (42.0) takvim ölçümü satırı
+  const C = await page.evaluate(() => {
+    const s = window.game.state;
+    const C = window.__cal420 ?? {};
+    return { ...C, births: s.stats?.births ?? 0, deaths: s.lifeStages?.deaths ?? 0, year: window.__seasons.getSeason(s.time.day).year, season: window.__seasons.getSeason(s.time.day).name };
+  });
+  const avg = (a) => (a?.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
+  console.log(
+    `(42.0) takvim: ${C.year}. yıl ${C.season} · kış ${C.winterHours} saat · odun bitti ${C.coldHours?.length ?? 0} saat (${(C.coldHours ?? []).slice(0, 6).join(', ') || '-'}) · kışta kıtlık günü ${C.winterFamine} · ` +
+      `kış başı odun ${C.winterStart?.wood ?? '-'}/${C.winterStart?.woodLimit ?? '-'} besin ${C.winterStart?.food ?? '-'}/${C.winterStart?.foodLimit ?? '-'} (G${C.winterStart?.day ?? '-'}) · kışta en az odun ${C.minWood ?? '-'} besin ${C.minFood ?? '-'} · ` +
+      `doğum ${C.births} · vefat ${C.deaths} · ort. nüfus ${avg(C.pop)} · son nüfus ${C.pop?.at(-1) ?? '-'} · gün sonu hazine ${(C.gold ?? []).filter((_, i) => i % 5 === 4).join('/')} (son ${C.gold?.at(-1) ?? '-'})`
+  );
+}
 const stats40 = await page.evaluate(() => {
   const s = window.game.state;
   const S40 = window.__stats40 ?? {};

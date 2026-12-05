@@ -2,6 +2,16 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 42.0 — Zamanın Ritmi: takvim (kayıt sürümü 43)
+- Mevsim 4 → 7 gün, yıl 16 → 28 gün (`config.js` `DAYS_PER_SEASON`; gerekçe: oyun çok hızlı akıyordu). Yaşlanma 4 → 5 günde bir yaş (`AGING.swiftDaysPerAge`; kullanıcı kararı: "ne 4 kadar hızlı ne 7 kadar uzun"). Gençlik 12 → 15 gün.
+- Doğum günü takvim yılında tam bir kez (`Rites.isBirthday`: `ageInDays % 28 === 0`; eski 4/16 sayılarıyla aynı sonuç), yıl dönümü 28 günde bir. Yaş alınan günlerin yayılımı `AGING.birthdaySpread` 8 (16 günlük yaşa göre gün) → 0,5 (bir yaşın payı; 4 ve 5 günlük yaşta 2 gün, sonuç aynı).
+- Eski kayıt (v42 ve öncesi): gün sayacı ve gün numarası tutan hiçbir alan değişmez; isteğe bağlı `state.calendar = { offset }` takvimi kaydırır, yıl ve mevsim aynı kalır, mevsim içindeki gün oransal (3/4 → 5/7). `getSeason` kaymayı kendisi uygular (Game canlı durumu `bindCalendar` ile bağlar). Yeni oyunda alan yazılmaz; bozuk değer 0.
+- Yaş göçü: `ageInDays` / `agedDays` eski birimden (v40-: 16, v41-42: 4 gün) 5 günlüğe bir kez ölçeklenir (`rescaleAgeDays`); yaş, evre ve yaş içi ilerleme korunur.
+- Metinler: kart yaş ipucu `data/cardUi.js` (sayı `AGING`'den), README takvim satırları. Kulüp mevsim sırası takvim kaymasıyla (`ClubSystem.seasonIndexOf`); piyasa yılı ve zincir yılı durumun kendi kaymasıyla (`seasonOf`).
+- Gözden geçirilip DEĞİŞMEYEN gün sayıları (`src/data/`): lütuf arası 24, Alet 24 / Çanta 22 / Palto 12, zincir bölümleri 5-7 ve ara 4, çok yıllık `matureDays` 6/10 `regrowDays` 2/0, ikilem gün eşikleri; gerekçeler ve kullanıcıya sorulanlar `docs/playtest/42.0-olcum.md`.
+- Test: yeni `42.0-calendar.mjs` (14), fikstür `save-v42-takvim.json` (2. yıl yazının ortası; çocuk, genç, yetişkin, bilge) ve compat kontrolleri; eski takvime bağlı 30.4a, 29.7, 30.4b, 32.4, 35.4, 35.5, 35.7, 40.1 testleri ve "kayıt sürümü 42" kontrolleri `CALENDAR` / `AGING` / 43 ile uyarlandı. Otopilotun sonbahar odunu takvimden; yeni `(42.0) takvim` ölçüm satırı.
+- Ölçüm (main / dal, 42-7-101 × 30 gün): Köy G7-7-8 / 8-6-7, Kasaba G15-13-9 / 14-13-14, Şehir -/28/25 / -/-/30; kış saatlerinde odun bitti 9/0/1 / 40/0/5 saat; dalda tohum 42 kışta 3 kıtlık günü. 7 günlük kış büyük kasabada depo sınırını aşıyor (ayrıntı ölçüm notunda; sayıya dokunulmadı).
+
 ## Aşama 41.0 — Grafik efektleri (kayıt sürümü değişmez, simülasyon değişmedi)
 - Oyun kareyi eskisi gibi 2D çizer; WebGL son işlem kanalı (`rendering/PostFX.js`) üstüne ışık, su, parıltı, renk ve kenar kararması ekler. Kanal: `rendering/GraphicsPipeline.js`; sayılar `data/graphics.js`.
 - Gerçek ışık: saate göre renkli ortam ışığı (çarpan) + fenerlerin ışık haritası; üst üste binen ışıklar beyaza patlamaz. Kapalıyken eski `DayNightOverlay` çizilir.
