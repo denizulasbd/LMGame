@@ -2,7 +2,7 @@
 // Sayılar ve metinler src/data/storyArcs.js'te; zamanlama ve olaylar src/systems/StoryArcSystem.js'tedir.
 // Döngü yasağı: TownStatus / HarborSystem / TradePost / GameState bu modülü okur; burası yalnızca data'ya bağlıdır.
 import { STORY_ARCS, STORY_ARC_ORDER, STORY_ARC_SCHEDULE, WORLD_TRACES, STORY_ARC_TEXT } from '../data/storyArcs.js';
-import { getSeason } from '../data/seasons.js';
+import { seasonOf } from '../data/seasons.js';
 
 export function emptyStoryArcs() {
   return { current: null, done: {}, nextAllowedDay: 0 };
@@ -20,7 +20,7 @@ export function arcEligible(state, arcId) {
   const sa = state.storyArcs;
   if (sa?.done?.[arcId]) return false;
   const req = arc.requires ?? {};
-  const year = getSeason(state.time?.day ?? 1).year;
+  const year = seasonOf(state).year;
   if (year < (req.minYear ?? STORY_ARC_SCHEDULE.startYear)) return false;
   if (req.minTier && (state.town?.tier ?? 1) < req.minTier) return false;
   if (req.anyBuilding && !req.anyBuilding.some((t) => hasCompletedBuilding(state, t))) return false;
@@ -167,7 +167,7 @@ export function traceImmigrationBonus(state) {
 /** StatsPanel.renderChronicle için satırlar: { icon, title, body, meta, pending }. */
 export function chronicleEntries(state) {
   const sa = state?.storyArcs;
-  const year = getSeason(state?.time?.day ?? 1).year;
+  const year = seasonOf(state).year;
   return STORY_ARC_ORDER.map((arcId) => {
     const arc = STORY_ARCS[arcId];
     const done = sa?.done?.[arcId];

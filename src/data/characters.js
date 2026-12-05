@@ -159,7 +159,7 @@ export const RESIDENT_POOL = [
   },
   {
     name: 'Mehmet',
-    age: SWIFT ? 55 : 41, // (30.4a) 41 -> 55: 50 günlük koşuda Altın Çağ'dan sonra bilgeleşip yadigâr bıraksın (her mevsim bir yaş)
+    age: SWIFT ? 55 : 41, // (30.4a) 41 -> 55: uzun koşuda Altın Çağ'dan sonra bilgeleşip yadigâr bıraksın (30.4a: her mevsim bir yaş; 42.0: 5 günde bir yaş, 50 gün sonra)
     traits: ['hardworking', 'glutton'],
     appearance: { hair: 'short', hairColor: 'black', skin: 'tan', shirt: 'forest', pants: 'brown' },
   },

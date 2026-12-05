@@ -102,7 +102,7 @@ const open = async (opts) => {
   await browser.close();
 }
 
-// ---------------------------------------------------------------- §2 Her mevsim bir yaş, takvim yılı
+// ---------------------------------------------------------------- §2 (42.0) 5 günde bir yaş, takvim yılı 28 gün (sayılar AGING / CALENDAR'dan)
 {
   const { browser, page } = await open({ seed: 5 });
   results.push(...(await page.evaluate(async () => {
@@ -116,69 +116,73 @@ const open = async (opts) => {
     const RI = await import('/src/systems/Rites.js');
     const { Character } = await import('/src/entities/Character.js');
     const st = game.state;
-    c('bir yaş = AGING.daysPerAge = 4 gün; takvim yılı CALENDAR.daysPerYear = 16 gün (yıl dönümü, eski ad AGING.daysPerYear); şalter ENGINES.swiftAging',
-      AGING.daysPerAge === 4 && CALENDAR.daysPerYear === 16 && AGING.daysPerYear === 16 && SPECIAL_RULES.yearDays === 16 && ENGINES.swiftAging === true && AGING.elderAt === 65 && AGING.youthUntil === 21);
-    // 4 günde bir yaş
+    const D = AGING.daysPerAge; // (42.0) bir yaş: 5 gün
+    const Y = CALENDAR.daysPerYear; // (42.0) takvim yılı: 28 gün
+    c('bir yaş = AGING.daysPerAge = 5 gün; takvim yılı CALENDAR.daysPerYear = 28 gün (yıl dönümü, eski ad AGING.daysPerYear); şalter ENGINES.swiftAging',
+      D === 5 && D === AGING.swiftDaysPerAge && Y === 28 && Y === CALENDAR.daysPerSeason * 4 && AGING.daysPerYear === Y && SPECIAL_RULES.yearDays === Y && ENGINES.swiftAging === true && AGING.elderAt === 65 && AGING.youthUntil === 21);
+    // D günde bir yaş
     const a = new Character({ id: 900, name: 'Y', age: 30, traits: [] });
     const ages = [];
-    for (let d = 0; d < 8; d++) { a.ageOneDay(); ages.push(a.age); }
+    for (let d = 0; d < 2 * D; d++) { a.ageOneDay(); ages.push(a.age); }
     const off = LS.birthdayOffset(900);
-    c('4 günde bir yaş (doğum günü kimlikten: bir yaşın ilk yarısı); kurucunun gün sayacı yaş x 4 + sapma', a.ageInDays === 30 * 4 + off + 8 && ages.filter((x, i) => i > 0 && x !== ages[i - 1]).length === 2 && LS.birthdaySpread() === 2 && off < 2, `${ages.join()} · sapma ${off}`);
+    c('5 günde bir yaş (yaş aldığı gün kimlikten: bir yaşın ilk yarısı); kurucunun gün sayacı yaş x 5 + sapma', a.ageInDays === 30 * D + off + 2 * D && ages.filter((x, i) => i > 0 && x !== ages[i - 1]).length === 2 && LS.birthdaySpread() === Math.floor(D / 2) && off < LS.birthdaySpread(), `${ages.join()} · sapma ${off}`);
     // evre geçişleri doğru yaşta
     const y = new Character({ id: 902, name: 'G', age: 20, traits: [] });
     const e = new Character({ id: 904, name: 'B', age: 64, traits: [] });
     const steps = [];
-    for (let d = 0; d < 8; d++) {
+    for (let d = 0; d < 2 * D; d++) {
       const cy = y.ageOneDay();
       const ce = e.ageOneDay();
       if (cy) steps.push(`${cy.to}@${y.age}`);
       if (ce) steps.push(`${ce.to}@${e.age}`);
     }
-    c('evre geçişleri: Genç 21 yaşında Yetişkin, Yetişkin 65 yaşında Kıdemli Bilge (en geç 4 gün içinde)', y.lifeStage === 'adult' && e.lifeStage === 'elder' && [...steps].sort().join() === 'adult@21,elder@65', steps.join());
-    // doğum günü yılda bir (16 gün), yıl dönümü 16 gün
+    c('evre geçişleri: Genç 21 yaşında Yetişkin, Yetişkin 65 yaşında Kıdemli Bilge (en geç 2 yaş içinde)', y.lifeStage === 'adult' && e.lifeStage === 'elder' && [...steps].sort().join() === 'adult@21,elder@65', steps.join());
+    // doğum günü takvim yılında bir (Y gün), yıl dönümü Y gün
     const b = new Character({ id: 906, name: 'D', age: 30, traits: [] });
     const bdays = [];
-    for (let d = 0; d < 64; d++) { b.ageOneDay(); if (RI.isBirthday(b)) bdays.push(d); }
+    for (let d = 0; d < 4 * Y; d++) { b.ageOneDay(); if (RI.isBirthday(b)) bdays.push(d); }
     const gaps = bdays.slice(1).map((d, i) => d - bdays[i]);
     const w = { weddingDay: 10, married: true };
-    const ann = [14, 18, 22, 26, 42].map((d) => RI.isAnniversary(w, d));
-    c('doğum günü kutlaması yılda bir (64 günde 4 kez, 16 gün arayla; o gün yaş alır); kalan gün tutarlı', bdays.length === 4 && gaps.every((g) => g === 16) && RI.daysToBirthday({ ageInDays: 16 * 5 - 3 }) === 3, `${bdays.join()}`);
-    c('evlilik yıl dönümü 16 günde bir (4, 8, 12 gün sonra değil)', ann.join() === 'false,false,false,true,true', ann.join());
-    // şalter kapalıyken 16 gün
+    const ann = [10 + Y / 4, 10 + Y / 2, 10 + (3 * Y) / 4, 10 + Y, 10 + 2 * Y].map((d) => RI.isAnniversary(w, d));
+    c('doğum günü kutlaması yılda bir (4 yılda 4 kez, 28 gün arayla); kalan gün tutarlı', bdays.length === 4 && gaps.every((g) => g === Y) && RI.daysToBirthday({ ageInDays: Y * 5 - 3 }) === 3, `${bdays.join()}`);
+    c('evlilik yıl dönümü 28 günde bir (çeyrek, yarım, üç çeyrek yıl sonra değil)', ann.join() === 'false,false,false,true,true', ann.join());
+    // şalter kapalıyken bir yaş bir takvim yılı
     ENGINES.swiftAging = false;
     const k = new Character({ id: 908, name: 'K', age: 30, traits: [] });
     const kAge = [];
-    for (let d = 0; d < 16; d++) { k.ageOneDay(); kAge.push(k.age); }
-    const offState = [AGING.daysPerAge, LS.ageFromDays(30 * 16), LS.birthdaySpread(), kAge.filter((x, i) => i > 0 && x !== kAge[i - 1]).length];
+    for (let d = 0; d < Y; d++) { k.ageOneDay(); kAge.push(k.age); }
+    const offState = [AGING.daysPerAge, LS.ageFromDays(30 * Y), LS.birthdaySpread(), kAge.filter((x, i) => i > 0 && x !== kAge[i - 1]).length];
     ENGINES.swiftAging = true;
-    c('şalter kapalıyken bir yaş 16 gün (yayılım 8, eski kural)', offState.join() === '16,30,8,1', offState.join());
+    c('şalter kapalıyken bir yaş bir takvim yılı (28 gün; yayılım yarım yıl)', offState.join() === `${Y},30,${Y / 2},1`, offState.join());
     // kuşak yaşı farkı tam yıl
     const g1 = new Character({ id: 3, name: 'A1', age: 25, traits: [] });
     const g2 = new Character({ id: 4, name: 'A2', age: 40, traits: [] });
     c('kuşak yaşı farkı (ageGap) yeni hızla da tam yıl', LS.ageGap(g1, g2) === 15, `${LS.ageGap(g1, g2)}`);
-    // kurucular: açılışta 4 günlük yaşla kuruldu
+    // kurucular: açılışta 5 günlük yaşla kuruldu
     const founders = st.characters.filter((x) => !x.role);
-    c('kurucuların gün sayacı açılışta yeni hızla (yaş = gün / 4)', founders.length >= 6 && founders.every((x) => Math.floor(x.ageInDays / 4) === x.age && x.ageInDays < x.age * 4 + 2), founders.map((x) => `${x.age}:${x.ageInDays}`).join(' '));
+    c('kurucuların gün sayacı açılışta yeni hızla (yaş = gün / 5)', founders.length >= 6 && founders.every((x) => Math.floor(x.ageInDays / D) === x.age && x.ageInDays < x.age * D + LS.birthdaySpread()), founders.map((x) => `${x.age}:${x.ageInDays}`).join(' '));
     return out;
   })));
   await browser.close();
 }
 
-// şalterin açılıştan önce okunması: enginesOff ile açılan oyunda kurucu yaşları 16 günlük
+// şalterin açılıştan önce okunması: enginesOff ile açılan oyunda kurucu yaşları bir takvim yılı (28 gün)
 {
   const { browser, page } = await open({ seed: 5, enginesOff: ['swiftAging'] });
   results.push(...(await page.evaluate(async () => {
     const out = [];
     const c = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail });
     const { ENGINES } = await import('/src/systems/Engines.js');
+    const { CALENDAR } = await import('/src/data/seasons.js');
+    const Y = CALENDAR.daysPerYear;
     const founders = game.state.characters.filter((x) => !x.role);
-    c('enginesOff: şalter Engines.js yüklenirken okunur (öteki şalterler açık); kurucular 16 günlük yaşla kurulur', ENGINES.swiftAging === false && ENGINES.bonds === true && founders.every((x) => Math.floor(x.ageInDays / 16) === x.age && x.ageInDays >= x.age * 16), founders.map((x) => `${x.age}:${x.ageInDays}`).join(' '));
+    c('enginesOff: şalter Engines.js yüklenirken okunur (öteki şalterler açık); kurucular takvim yılı (28 gün) yaşla kurulur', ENGINES.swiftAging === false && ENGINES.bonds === true && founders.every((x) => Math.floor(x.ageInDays / Y) === x.age && x.ageInDays >= x.age * Y), founders.map((x) => `${x.age}:${x.ageInDays}`).join(' '));
     return out;
   })));
   await browser.close();
 }
 
-// ---------------------------------------------------------------- §2.3 Kayıt sürümü 41: v40 -> v41 göçü
+// ---------------------------------------------------------------- §2.3 Kayıt sürümü 41 (42.0: 43): v40 -> v43 göçü (16 günlük yaştan bugünkü 5 günlüğe bir kez)
 {
   const raw40 = fs.readFileSync(new URL('../fixtures/save-v40.json', import.meta.url), 'utf8');
   const { browser, page } = await open({ seed: 1 });
@@ -187,6 +191,7 @@ const open = async (opts) => {
     const c = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail });
     const { CONFIG } = await import('/src/config.js');
     const { SaveManager } = await import('/src/state/SaveManager.js');
+    const D = (await import('/src/data/lifeStages.js')).AGING.daysPerAge;
     const data = JSON.parse(raw);
     const before = new Map(data.characters.map((x) => [x.id, x]));
     let mathCalls = 0;
@@ -199,20 +204,20 @@ const open = async (opts) => {
     const s = game.state;
     const live = s.characters.filter((x) => before.has(x.id) && Number.isFinite(before.get(x.id).ageInDays));
     const same = live.every((x) => x.age === Math.floor(before.get(x.id).ageInDays / 16) && x.lifeStage === before.get(x.id).lifeStage);
-    c('v40 -> v41: her sakinin yaşı (yıl) ve evresi aynı', CONFIG.SAVE_VERSION === 42 && data.version === 40 && live.length >= 20 && same, `${live.length} sakin`);
+    c('v40 -> v43: her sakinin yaşı (yıl) ve evresi aynı', CONFIG.SAVE_VERSION === 43 && data.version === 40 && live.length >= 20 && same, `${live.length} sakin`);
     const ratio = live.every((x) => {
       const old = before.get(x.id);
       const cohortOld = old.ageInDays - (old.agedDays ?? 0);
-      return x.ageInDays === Math.floor(old.ageInDays / 4) && x.ageInDays % 4 === Math.floor(((old.ageInDays % 16) * 4) / 16) && x.agedDays === x.ageInDays - Math.floor(cohortOld / 4);
+      return x.ageInDays === Math.floor((old.ageInDays * D) / 16) && x.ageInDays % D === Math.floor(((old.ageInDays % 16) * D) / 16) && x.agedDays === x.ageInDays - Math.floor((cohortOld * D) / 16);
     });
-    c('v40 -> v41: yaş içindeki ilerleme oranı korunur (gün x 4/16, aşağı); kuşak yaşı aynı oranla', ratio);
+    c('v40 -> v43: yaş içindeki ilerleme oranı korunur (gün x 5/16, aşağı); kuşak yaşı aynı oranla', ratio);
     const idem = SaveManager.read('main');
     game.events.emit('ui:save');
     const re = JSON.parse(localStorage.getItem('lmgame.save.v2'));
     localStorage.setItem('lmgame.save.v2', JSON.stringify(re));
     const again = SaveManager.read('main');
     const noRescale = again.characters.every((x) => re.characters.find((y) => y.id === x.id).ageInDays === x.ageInDays);
-    c('v41 kaydı yeniden ölçeklenmez (gidiş-dönüş birebir)', migrated && idem && re.version === 42 && noRescale, `Math.random ${mathCalls}`);
+    c('güncel (v43) kayıt yeniden ölçeklenmez (gidiş-dönüş birebir)', migrated && idem && re.version === 43 && noRescale, `Math.random ${mathCalls}`);
     return out;
   }, raw40)));
   await browser.close();
@@ -295,7 +300,7 @@ const open = async (opts) => {
     panel.renderLifeStage(who);
     const ageEl = panel.stageBadge.querySelector('.life-stage-age');
     const tip = ageEl?.getAttribute('data-tip') ?? ageEl?.title ?? '';
-    c('sakin kartı: yaş ibaresinin ipucu "Sakinler her mevsim bir yaş alır."', tip.startsWith('Sakinler her mevsim bir yaş alır.'), tip);
+    c('sakin kartı: yaş ibaresinin ipucu "Sakinler 5 günde bir yaş alır." (42.0; AGING.daysPerAge)', tip.startsWith(`Sakinler ${(await import('/src/data/lifeStages.js')).AGING.daysPerAge} günde bir yaş alır.`), tip);
     // notlar
     const keep = { age: who.age, lifeStage: who.lifeStage, lifespan: who.lifespan, ageInDays: who.ageInDays };
     Object.assign(who, { age: 63, lifeStage: 'adult', lifespan: 72 });
@@ -326,7 +331,8 @@ const open = async (opts) => {
     c('rehber kartı: ilk doğal vefatta (kaza değil) "Sakinlerin ömrü var. ..." bir kez; "Anladım"dan sonra yeniden çıkmaz', accident !== 'lifespan' && first?.id === 'lifespan' && first.text === 'Sakinlerin ömrü var. Vefat edenler anıtta anılır; öyküleri kitabede kalır.' && again !== 'lifespan' && G.CONDITIONS.lifespan.done({}) === false, `${accident} / ${first?.id} / ${again}`);
     st.guide = { done: [], off: true };
     // sızıntı: bir gün dönümü boyunca bu aşamanın kancaları hiçbir üreteci ilerletmez
-    for (const x of st.characters) if (!x.role) { x.ageInDays = x.age * 4 + 2; x.agedDays = Math.max(1, x.agedDays); }
+    const perAge = (await import('/src/data/lifeStages.js')).AGING.daysPerAge; // (42.0) 4 -> AGING.daysPerAge
+    for (const x of st.characters) if (!x.role) { x.ageInDays = x.age * perAge + 2; x.agedDays = Math.max(1, x.agedDays); }
     const brain = sc.behavior.brain;
     const rngs = [brain.rng, brain.citizenRng, ...Object.values(sc).filter((v) => v && typeof v === 'object' && v.rng && typeof v.rng.state === 'number').map((v) => v.rng)];
     const r0 = JSON.stringify(rngs.map((r) => r.state));

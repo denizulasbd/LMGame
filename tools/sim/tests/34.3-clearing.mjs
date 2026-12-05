@@ -73,13 +73,13 @@ const out = await page.evaluate(async () => {
     { x: sap.x, y: sap.y, tree: 'oak', stage: 'sapling', hours: 10 },
   ];
   const snap = sc().saves.snapshot();
-  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...snap, version: 42 }));
+  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...snap, version: 43 }));
   game.events.emit('ui:load');
   const m2 = sc().map;
   check('eski kayıt: açık alandaki kütükler kalktı', stumpTiles.every((t) => m2.getObject(t.x, t.y) === null), stumpTiles.map((t) => m2.getObject(t.x, t.y)).join());
   check('eski kayıt: kütük aşamasındaki kayıtlar düştü, fidan aşaması sürüyor', st.regrowth.length === 1 && st.regrowth[0].stage === 'sapling' && m2.getObject(sap.x, sap.y) === 'sapling', JSON.stringify(st.regrowth));
   const snap2 = sc().saves.snapshot();
-  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...snap2, version: 42 }));
+  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...snap2, version: 43 }));
   game.events.emit('ui:load');
   check('ikinci yükleme: aynı sonuç (bir kerelik temizlik zararsız)', game.state.regrowth.length === 1 && sc().map.getObject(sap.x, sap.y) === 'sapling');
   // Fidan hâlâ büyüyor: 36 saate yetişince ağaç olur
@@ -199,7 +199,7 @@ const out = await page.evaluate(async () => {
   const plan3 = sitePlan('cabin', (r) => r.clears.trees >= 1);
   const site3 = sc().construction.placeSite('cabin', plan3.x, plan3.y);
   const sj = st.jobs.filter((j) => j.siteId === site3.building.id).length;
-  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...sc().saves.snapshot(), version: 42 }));
+  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...sc().saves.snapshot(), version: 43 }));
   game.events.emit('ui:load');
   const b3 = game.state.buildings.find((b) => b.tileX === plan3.x && b.tileY === plan3.y && b.underConstruction);
   check('kayıt-yükleme: şantiye ve alan açma işleri korunur', b3 && game.state.jobs.filter((j) => j.siteId === b3.id).length === sj && sc().world.isClearing(b3), `${sj}`);

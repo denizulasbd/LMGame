@@ -213,7 +213,7 @@ const out = await page.evaluate(async () => {
     check('38.0: Özet dışı sekmede kompakt .card-mini-head görünür', Boolean(miniHead && miniHead.querySelector('.card-mini-portrait') && miniHead.querySelector('.card-mini-title')?.textContent === target.name && miniHead.querySelector('.card-mini-mood')));
 
     // SAVE_VERSION 42 korunur
-    check('38.0: SAVE_VERSION 42 değişmedi', CONFIG.SAVE_VERSION === 42, `SAVE_VERSION=${CONFIG.SAVE_VERSION}`);
+    check('38.0: SAVE_VERSION 43 (42.0)', CONFIG.SAVE_VERSION === 43, `SAVE_VERSION=${CONFIG.SAVE_VERSION}`);
   } finally {
     Object.assign(target, saved);
     recomputeMood(target, game.state.totalMinutes);

@@ -115,7 +115,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Gezgin tüccara ya da tüccar varken Pazar Yeri'ne tık | Takas penceresini aç |
 | Üst çubukta hoparlör düğmesi (ya da Ayarlar > Ses) | Sesi kapat / aç (tercih hatırlanır; ses ilk tıklamayla başlar) |
 | Üst çubukta **6/8** nüfus çipinin üzerine gel | Yarın sabahki göç koşulları (yatak, yiyecek, refah) |
-| Üst çubukta mevsim çipi ("Sonbahar 2/4") | Hangi mevsimde ve kaçıncı gününde olduğun; üzerine gelince yıl |
+| Üst çubukta mevsim çipi ("Sonbahar 2/7") | Hangi mevsimde ve kaçıncı gününde olduğun; üzerine gelince yıl |
 | Ayarlar: **Kaydet** / **Yükle** / **Yeni Harita** | Oyunu kaydet, son kayda dön, rastgele yeni haritayla baştan başla (onay ister) |
 | WASD / ok tuşları | Kamerayı kaydır (takibi bırakır) |
 | `Home` (34.4) | Kasabaya dön: kamera meydana gelir (takip bırakılır); kamera bozulursa kendiliğinden de meydana döner |
@@ -669,9 +669,9 @@ açılır. Sessiz tercihi `localStorage`'da (`config.js` → `AUDIO_MUTE_KEY`) s
 
 ## Mevsimler, kış ve ustalık (6. aşama)
 
-Yıl dört mevsimdir, her biri 4 gün sürer (`config.js` → `DAYS_PER_SEASON`; yıl = 16 gün). Oyun 1. gün
-ilkbaharda başlar. Mevsim oyun gününden hesaplanır, bu yüzden kayıtla birlikte doğru mevsim geri gelir.
-HUD'da gün ve saatin altında mevsim simgesi ve "Sonbahar · Gün 2/4" görünür. Mevsim değişince
+Yıl dört mevsimdir, her biri 7 gün sürer (42.0; `config.js` → `DAYS_PER_SEASON`; yıl = 28 gün). Oyun 1. gün
+ilkbaharda başlar. Mevsim oyun gününden (eski kayıtta takvim kaymasıyla, `state.calendar`) hesaplanır, bu yüzden kayıtla birlikte doğru mevsim geri gelir.
+HUD'da gün ve saatin altında mevsim simgesi ve "Sonbahar 2/7" görünür. Mevsim değişince
 günlüğe kayıt düşer ve yumuşak bir akor çalar.
 
 | Mevsim | Görünüm | Etki |
@@ -1607,7 +1607,7 @@ unvanlar kalır.
 
 ### Dört mevsimin büyük festivalleri
 
-Her mevsimin son günü (4., 8., 12., 16. gün döngüsü) kutlanır:
+Her mevsimin son günü (42.0: 7., 14., 21., 28. gün döngüsü) kutlanır:
 - **Akış:** Sabah 08:00'de duyurulur (bildirim, günlük, HUD'da yanıp sönen festival etiketi). 15:00'te başlar ve
   gece yarısına kadar sürer. Sakinler festival yerinde toplanıp dans eder; festival boyunca temaya özgü ezgi çalar.
 - **Varış:** Sakin festivale ilk vardığında bir kez ziyafet, elma şırası ya da keyif alır.
@@ -2785,9 +2785,9 @@ kasabaya bilgelik katar. Sayılar `data/lifeStages.js`'te, saf hesaplar `systems
 
 ### Yaş döngüsü
 
-- Her sakinin `lifeStage` evresi ve gün cinsinden yaşı (`ageInDays`) vardır; `age` (yıl) bundan türetilir. **Bir yaş = bir oyun yılı**
-  (4 mevsim x 4 gün = 16 gün). Yaş yalnızca **gün dönümünde (00:00)** ilerler; gezgin tüccar gibi ziyaretçiler yaşlanmaz.
-- Doğum günleri kimlikten türetilir ve yılın ilk 8 gününe dağılır (herkes aynı gün yaşlanmaz); **rastgelelik yoktur**.
+- Her sakinin `lifeStage` evresi ve gün cinsinden yaşı (`ageInDays`) vardır; `age` (yıl) bundan türetilir. **Bir yaş = 5 oyun günü**
+  (42.0; `AGING.daysPerAge`; 25.1'de bir oyun yılıydı). Yaş yalnızca **gün dönümünde (00:00)** ilerler; gezgin tüccar gibi ziyaretçiler yaşlanmaz.
+- Yaş alınan günler kimlikten türetilir ve bir yaşın ilk yarısına dağılır (herkes aynı gün yaşlanmaz); doğum günü kutlaması takvim yılında (28 gün) birdir; **rastgelelik yoktur**.
 - Büyüyen çocuk 18 yaşında **Genç** başlar; 21. doğum gününde **Yetişkin**, 70. doğum gününde **Kıdemli Bilge** olur. Evreler geri
   dönmez (kazanılmış yetişkinlik ve bilgelik korunur). Kuruluş sakinlerinin en yaşlısı (66) ilk kez yaklaşık 57-64. günlerde bilgeleşir;
   otopilotlu 64 günlük koşuda (tohum 42) Deniz 63. gün 00:00'da kasabanın ilk Kıdemli Bilgesi oldu.

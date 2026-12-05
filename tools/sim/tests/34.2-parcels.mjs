@@ -230,7 +230,7 @@ const out2 = await second.page.evaluate(async () => {
   const expectLimit = TS.immigrationLimit(st);
   const expectGold = st.resources.gold;
   const ids = [...st.parcels];
-  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...snap, version: 42 }));
+  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...snap, version: 43 }));
   game.events.emit('ui:load');
   const st2 = game.state;
   const m2 = game.scenes.current.map;

@@ -127,7 +127,7 @@ const out = await page.evaluate(async () => {
     `mill="${hintBuildMill}" | field="${hintBuildField}" | quarry="${hintBuildQuarry}" | cabin="${hintBuildCabin}"`
   );
 
-  // 5) Kayıt gidiş-dönüş: SAVE_VERSION 42, sinerji kaydedilmez, yüklenince canlı yeniden hesaplanır
+  // 5) Kayıt gidiş-dönüş: SAVE_VERSION 43 (42.0), sinerji kaydedilmez, yüklenince canlı yeniden hesaplanır
   const world = sc().world;
   const savedMill = mk(901, 'mill', 10, 10);
   const savedField = mk(902, 'field', 14, 10);
@@ -147,8 +147,8 @@ const out = await page.evaluate(async () => {
   world.buildings.splice(world.buildings.indexOf(savedMill), 1);
   world.buildings.splice(world.buildings.indexOf(savedField), 1);
   check(
-    '5) Kayıt sürümü 42 kalır; sinerji kaydedilmez, yüklenince canlı hesaplanır ve panelde görünür',
-    CONFIG.SAVE_VERSION === 42 &&
+    '5) Kayıt sürümü 43 (42.0); sinerji kaydedilmez, yüklenince canlı hesaplanır ve panelde görünür',
+    CONFIG.SAVE_VERSION === 43 &&
       Math.abs(liveFactor - expected) < 1e-9 &&
       Math.abs(liveEff - expected) < 1e-9 &&
       panelLines.some((l) => l.includes('Komşuluk: +%15')) &&

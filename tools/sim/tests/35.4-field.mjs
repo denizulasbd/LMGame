@@ -201,8 +201,8 @@ const out = await page.evaluate(async () => {
   // ---- 6. Kış kuralları: olgun yarıya iner, büyüyen kaybedilir, kışın işçi gelmez, ilkbaharda yeniden başlar
   const toasts = [];
   const offToast = game.events.on('toast', (t) => toasts.push(t));
-  // Sonbahar son günü (kışa 1 gün) uyarı
-  st.time.day = dayOf('autumn', 4);
+  // Sonbahar son günü (kışa 1 gün) uyarı (42.0: son gün takvimden)
+  st.time.day = dayOf('autumn', getSeason(1).daysInSeason);
   f4.stage = 'ripe';
   f4.crop = 'wheat';
   f4.yieldLeft = 100;
@@ -376,7 +376,7 @@ const out = await page.evaluate(async () => {
   game.events.emit('ui:load');
   sim.step(5);
   const loadedField = game.state.buildings.find((b) => b.type === 'field');
-  check('kayıt/yükleme: growing (%40) tarla durumu (aşama, ilerleme, next, sayaçlar) korunur; bahçede field alanı yok', CONFIG.SAVE_VERSION === 42 && snapField?.field?.stage === 'growing' && !('field' in snapGarden) && loadedField?.field?.stage === 'growing' && loadedField.field.crop === 'barley' && loadedField.field.next === 'vegetables' && Math.abs(loadedField.field.progress - 0.4) < 0.05 && loadedField.field.tendedToday === true && loadedField.field.tendedDays === 2 && loadedField.field.grownDays === 2 && loadedField.field.sownDay === 2, JSON.stringify(loadedField?.field));
+  check('kayıt/yükleme: growing (%40) tarla durumu (aşama, ilerleme, next, sayaçlar) korunur; bahçede field alanı yok', CONFIG.SAVE_VERSION === 43 && snapField?.field?.stage === 'growing' && !('field' in snapGarden) && loadedField?.field?.stage === 'growing' && loadedField.field.crop === 'barley' && loadedField.field.next === 'vegetables' && Math.abs(loadedField.field.progress - 0.4) < 0.05 && loadedField.field.tendedToday === true && loadedField.field.tendedDays === 2 && loadedField.field.grownDays === 2 && loadedField.field.sownDay === 2, JSON.stringify(loadedField?.field));
 
   const raw = await (await fetch('/tools/sim/fixtures/save-v42-asama34.1.json')).text();
   localStorage.setItem('lmgame.save.v2', raw);

@@ -236,7 +236,7 @@ const open = async (opts) => {
     const offVals = [JSON.stringify(BUILDINGS.quarry.cost), TOWN_TIERS[1].requires.population, TOWN_TIERS[2].requires.buildings, TOWN_TIERS[2].requires.upgraded, Cr.coinTax(probe, 20)];
     ENGINES.novicePath = true;
     c('denge ayarları: Taş Ocağı yalnızca odunla (50; eski odun 35 + taş 15), Köy nüfus 12 (13), Kasaba yapı 15 / yükseltme 2 (17 / 3), 4 altınlık keseden %20 vergi 1 (0); şalter kapalıyken eski değerler', onVals.join() === '{"wood":50},12,15,2,1' && offVals.join() === '{"wood":35,"stone":15},13,17,3,0', `${onVals} | ${offVals}`);
-    c('kayıt sürümü 42 (34.1), yeni alan yalnızca çalışma anında', CONFIG.SAVE_VERSION === 42 && !JSON.stringify(sc.saves.snapshot()).includes('goldDry'));
+    c('kayıt sürümü 43 (42.0), yeni alan yalnızca çalışma anında', CONFIG.SAVE_VERSION === 43 && !JSON.stringify(sc.saves.snapshot()).includes('goldDry'));
     return out;
   })));
   await browser.close();

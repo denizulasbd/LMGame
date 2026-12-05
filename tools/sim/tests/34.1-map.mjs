@@ -107,7 +107,7 @@ const out = await page.evaluate(async () => {
   const before = { road: map.get(road.x, road.y), tree: map.getObject(tree.x, tree.y), bed: res.ok ? { x: res.building.tileX, y: res.building.tileY, type: res.building.type } : null };
   const snap = scene.saves.snapshot();
   check('kayıt v42 biçimi: koordinatlı arazi, parseller', snap.terrain.every((cell) => cell.length === 5) && snap.parcels.includes(parcel.id) && snap.terrain.some((cell) => cell[1] < 0), `${snap.terrain.length} hücre`);
-  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...snap, version: 42 }));
+  localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...snap, version: 43 }));
   game.events.emit('ui:load');
   const s2 = game.scenes.current;
   const m2 = s2.map;

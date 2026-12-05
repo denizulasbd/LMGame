@@ -93,6 +93,8 @@
 //   save-v42.json: 34.2'nin oyunu (kayıt sürümü 42, bugünkü): save-v41.json yüklenip iki parsel SATIN ALINDI (p1n0, p1w0; 34.2 bölünmesi),
 //                  açılan parselde yol, kütükler ve bir çiçek tarhı. Arazi farkları dünya koordinatıyla (eksi koordinatlı hücreler). Eski
 //                  kayıtlarda (sürüm 2-41) indeksli hücreler çekirdek genişliğiyle koordinata çevrilir, parsel açılmamıştır
+//   save-v42-takvim.json: (42.0) otopilotla 22 gün (tohum 42, main 41.0 kodu, kayıt sürümü 42): 23. gün, 2. yılın yazının 3. günü (4 günlük mevsim);
+//                  2 Kıdemli Bilge, 1 genç, 5 çocuk, piyasa yılı 2 duyurulmuş, süren hikâye zinciri. v43'te takvim kayması yazılır (yıl, mevsim korunur)
 //   save-v42-asama34.1.json: 34.1'in oyunu (kayıt sürümü 42; v42 ailesinin ikinci fikstürü): aynı kayıt, ESKİ parsel kimlikleriyle (r1n1, r1w0:
 //                  34.1 bölünmesi, 51 parsel). 34.2'de parseller büyüdü: eski kimlikler açılışta yeni parsellere çevrilir (eski dikdörtgene
 //                  değen bütün yeni parseller açılır); hiçbir arazi farkı ve yapı kilitli kalmaz (aşağıda özel kontrol)
@@ -235,6 +237,11 @@ for (const { name, raw } of fixtures) {
     // (25.1) yaşam evreleri (yüklendiği an)
     loaded.life = s.characters.map((c) => ({ id: c.id, age: c.age, days: c.ageInDays, aged: c.agedDays, stage: c.lifeStage, child: c.isChild, retired: c.retired, role: Boolean(c.role) }));
     loaded.daysPerAge = (await import('/src/data/lifeStages.js')).AGING.daysPerAge; // (30.4a)
+    { // (42.0) takvim: yüklenen kaydın günü, yılı, mevsimi ve takvim kayması
+      const SEAS = await import('/src/data/seasons.js');
+      const sn = SEAS.getSeason(s.time.day);
+      loaded.cal = { day: s.time.day, year: sn.year, season: sn.index, dayOfSeason: sn.dayOfSeason, offset: s.calendar?.offset ?? 0, perSeason: SEAS.CALENDAR.daysPerSeason, saved: 'calendar' in s.toJSON() };
+    }
     loaded.lifeState = JSON.stringify(s.lifeStages);
     // (25.5) yadigârlar (yüklendiği an)
     loaded.heirloom = {
@@ -666,13 +673,28 @@ for (const { name, raw } of fixtures) {
       results.push({ name: `${tag}: vadi karakteri ve kasaba doktrini korundu`, ok: V.key === data.valley && V.key === V.expected && V.doctrine === JSON.stringify(data.doctrine), detail: `${V.key} · doktrin ${data.doctrine.chosen ?? '-'}` });
     }
   }
+  // (42.0) takvim: eski kaydın (v42 ve öncesi, 4 günlük mevsim) yılı ve mevsimi korunur, gün sayacı değişmez, mevsim içindeki gün oransal
+  {
+    const C = r.loaded.cal;
+    if (data.version < 43) {
+      const idx = Math.max(0, data.time.day - 1);
+      const oldYear = Math.floor(idx / 16) + 1;
+      const oldSeason = Math.floor(idx / 4) % 4;
+      const mapped = Math.min(C.perSeason, Math.floor((((idx % 4) + 0.5) * C.perSeason) / 4) + 1);
+      results.push({
+        name: `${tag}: v42 -> v43 takvim: gün sayacı aynı, yıl ve mevsim korundu, mevsim içindeki gün oransal (kayma yalnızca gerekirse kayıtta)`,
+        ok: C.day === data.time.day && C.year === oldYear && C.season === oldSeason && C.dayOfSeason === mapped && C.offset >= 0 && C.saved === C.offset > 0,
+        detail: `G${C.day} · ${C.year}. yıl · mevsim ${C.season} · ${C.dayOfSeason}/${C.perSeason} · kayma ${C.offset}`,
+      });
+    }
+  }
   // (25.1) yaşam evreleri
   {
     const L = r.loaded.life;
-    const D = r.loaded.daysPerAge; // (30.4a) bir yaş kaç gün (her mevsim bir yaş: 4)
+    const D = r.loaded.daysPerAge; // (30.4a, 42.0) bir yaş kaç gün (5 günde bir yaş)
     const valid = (x) => (x.child ? x.stage === 'child' : ['youth', 'adult', 'elder'].includes(x.stage)) && Number.isInteger(x.days) && x.days >= 0 && x.age === Math.floor(x.days / D);
-    // (30.4a) v40 -> v41: gün cinsinden yaş 16 günlük yaştan D günlüğe ölçeklenir (aşağı yuvarlama)
-    const scaled = (days) => (data.version < 41 ? Math.floor((days * D) / 16) : days);
+    // (30.4a, 42.0) gün cinsinden yaş eski kaydın bir yaşından (v40 ve öncesi 16, v41-v42 4 gün) D günlüğe bir kez ölçeklenir (aşağı yuvarlama)
+    const scaled = (days) => (data.version < 41 ? Math.floor((days * D) / 16) : data.version < 43 ? Math.floor((days * D) / 4) : days);
     if (data.version < 24) {
       const ageOf = new Map(data.characters.map((c) => [c.id, c.age]));
       const expected = (x) => (x.child ? 'child' : x.age >= 65 ? 'elder' : 'adult');
@@ -696,6 +718,15 @@ for (const { name, raw } of fixtures) {
           return x.age === Math.floor(old / 16) && x.stage === saved.get(x.id).lifeStage && x.days % D === Math.floor(((old % 16) * D) / 16) && x.aged <= x.days;
         });
         results.push({ name: `${tag}: v40 -> v41 göçü: her sakinin yaşı ve evresi aynı, yaş içindeki ilerleme oranı korundu`, ok: ok41 && same.length > 0, detail: `${same.length} sakin · bir yaş ${D} gün` });
+      }
+      // (42.0) v41/v42 -> v43: 4 günlük yaştan D günlüğe; yaş, evre ve yaş içindeki ilerleme oranı korundu (aşağı yuvarlama)
+      if (data.version >= 41 && data.version < 43) {
+        const same = L.filter((x) => saved.has(x.id) && Number.isFinite(saved.get(x.id).ageInDays));
+        const ok43 = same.every((x) => {
+          const old = saved.get(x.id).ageInDays;
+          return x.age === Math.floor(old / 4) && x.stage === saved.get(x.id).lifeStage && x.days % D === Math.floor(((old % 4) * D) / 4) && x.aged <= x.days;
+        });
+        results.push({ name: `${tag}: v42 -> v43 göçü: her sakinin yaşı ve evresi aynı, yaş içindeki ilerleme oranı korundu`, ok: ok43 && same.length > 0, detail: `${same.length} sakin · bir yaş ${D} gün` });
       }
       const elders = L.filter((x) => x.stage === 'elder');
       const core = L.filter((x) => !x.child && !x.role && x.stage !== 'elder').length;
@@ -920,6 +951,68 @@ for (const { name, raw } of fixtures) {
     results.push({ name: `${fixName}: arazi farkları ve yapılar yerinde, kilitli kalan yok`, ok: r.wrong === 0 && r.lockedTerrain === 0 && r.lockedBuildings === 0 && r.alive > 0, detail: `${r.wrong} farklı, ${r.lockedTerrain} kilitli arazi, ${r.lockedBuildings} kilitli yapı` });
   } else {
     results.push({ name: `${fixName}: fikstür var`, ok: false, detail: 'yok' });
+  }
+}
+
+// ---- (42.0) v42 takvim fikstürü: 2. yılda, mevsim ortasında (4 günlük mevsim) çocuk + genç + yetişkin + Kıdemli Bilge. v43'te aynı yıl,
+// aynı mevsim, aynı yaşlar ve evreler; gün sayacı ve gün numarası tutan alanlar değişmez; piyasa yılı yeniden duyurulmaz; gidiş-dönüş aynı
+{
+  const fixName = 'save-v42-takvim.json';
+  const path = new URL(`./fixtures/${fixName}`, import.meta.url);
+  if (fs.existsSync(path)) {
+    const raw = fs.readFileSync(path, 'utf8');
+    const src = JSON.parse(raw);
+    const r = await page.evaluate(async (raw) => {
+      const game = window.game;
+      const SEAS = await import('/src/data/seasons.js');
+      const { AGING } = await import('/src/data/lifeStages.js');
+      const announced = [];
+      const off = game.events.on('market:cycleChanged', (p) => announced.push(p));
+      localStorage.setItem('lmgame.save.v2', raw);
+      game.events.emit('ui:load');
+      const s = game.state;
+      const scene = game.scenes.current;
+      const view = () => {
+        const sn = SEAS.getSeason(s.time.day);
+        return { day: s.time.day, year: sn.year, season: sn.key, dayOfSeason: sn.dayOfSeason, offset: s.calendar?.offset ?? 0 };
+      };
+      const out = { D: AGING.daysPerAge, cal: view(), market: s.marketCycle?.announcedYear ?? null, arc: JSON.stringify(s.storyArcs?.current ?? null) };
+      out.people = s.characters.map((c) => ({ id: c.id, age: c.age, days: c.ageInDays, stage: c.lifeStage, child: c.isChild, wedding: c.weddingDay }));
+      out.fields = s.buildings.filter((b) => b.field).map((b) => ({ id: b.id, planted: b.field.plantedDay ?? null }));
+      const snap = scene.saves.snapshot();
+      out.snapCalendar = snap.calendar ?? null;
+      // gidiş-dönüş: kayıt yeniden yüklenince aynı takvim
+      localStorage.setItem('lmgame.save.v2', JSON.stringify({ ...snap, version: 43, savedAt: Date.now() }));
+      game.events.emit('ui:load');
+      out.round = view();
+      // bir gün yaşa: mevsim aniden değişmez, piyasa yeniden duyurulmaz
+      const startDay = s.time.day;
+      window.sim.step(225 * 24);
+      for (let guard = 0; s.time.day === startDay && guard < 48; guard++) window.sim.step(225);
+      out.after = view();
+      out.marketAfter = s.marketCycle?.announcedYear ?? null;
+      out.announced = announced.length;
+      off?.();
+      return out;
+    }, raw);
+    const tag = fixName;
+    const stages = new Set(src.characters.map((c) => c.lifeStage));
+    const oldIdx = src.time.day - 1;
+    results.push({ name: `${tag}: fikstür v42, 2. yılda, mevsim ortasında; çocuk, genç, yetişkin ve Kıdemli Bilge var`, ok: src.version === 42 && Math.floor(oldIdx / 16) === 1 && [1, 2].includes(oldIdx % 4) && ['child', 'youth', 'adult', 'elder'].every((k) => stages.has(k)), detail: `G${src.time.day} · ${[...stages].join(', ')}` });
+    const C = r.cal;
+    results.push({ name: `${tag}: aynı yıl ve mevsim, gün sayacı aynı, mevsim içindeki gün oransal (eski 3/4 -> 5/7), kayma kayda yazılıyor`, ok: C.day === src.time.day && C.year === 2 && C.season === src.season && C.dayOfSeason === Math.floor((((oldIdx % 4) + 0.5) * 7) / 4) + 1 && C.offset > 0 && r.snapCalendar?.offset === C.offset, detail: JSON.stringify(C) });
+    const saved = new Map(src.characters.map((c) => [c.id, c]));
+    const bad = r.people.filter((x) => {
+      const o = saved.get(x.id);
+      return !o || x.age !== Math.floor(o.ageInDays / 4) || x.stage !== o.lifeStage || x.child !== (o.lifeStage === 'child') || x.days !== Math.floor((o.ageInDays * r.D) / 4) || (x.wedding ?? null) !== (o.weddingDay ?? null);
+    });
+    results.push({ name: `${tag}: herkesin yaşı ve evresi aynı (bir yaş ${r.D} gün), evlilik günleri değişmedi`, ok: bad.length === 0 && r.people.length === src.characters.length, detail: bad.slice(0, 4).map((x) => `${x.id}:${x.age}/${x.stage}`).join(', ') || `${r.people.length} sakin` });
+    const srcFields = new Map(src.buildings.filter((b) => b.field).map((b) => [b.id, b.field.plantedDay ?? null]));
+    results.push({ name: `${tag}: gün numarası tutan alanlar değişmedi (dikim günü, piyasa yılı, hikâye zinciri)`, ok: r.fields.every((f) => srcFields.get(f.id) === f.planted) && r.market === (src.marketCycle?.announcedYear ?? null) && r.arc === JSON.stringify(src.storyArcs?.current ?? null), detail: `piyasa yılı ${r.market} · zincir ${r.arc}` });
+    results.push({ name: `${tag}: gidiş-dönüş (v43 kaydı) aynı takvim`, ok: JSON.stringify(r.round) === JSON.stringify(C), detail: JSON.stringify(r.round) });
+    results.push({ name: `${tag}: bir gün sonra aynı yıl ve mevsim, piyasa yeniden duyurulmadı`, ok: r.after.day === C.day + 1 && r.after.year === C.year && r.after.season === C.season && r.after.dayOfSeason === C.dayOfSeason + 1 && r.marketAfter === r.market && r.announced === 0, detail: JSON.stringify(r.after) });
+  } else {
+    results.push({ name: `save-v42-takvim.json: fikstür var`, ok: false, detail: 'yok' });
   }
 }
 

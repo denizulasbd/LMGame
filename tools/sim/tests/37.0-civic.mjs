@@ -277,14 +277,14 @@ const out1 = await page.evaluate(async () => {
     [r1, r2, r3, r4, r5, r6].join() === 'rioter,ill,injured,need,petition,mourning' && summaryMatches && allRowsVisible && attnFilterOk && filterSaved && filterRestored && toggled1 && toggled2 && filterSameRow && moodHiddenDom,
     `${[r1, r2, r3, r4, r5, r6].join()} | sum=${summaryMatches} all=${allRowsVisible} attn=${attnFilterOk} saved=${filterSaved}/${filterRestored} pop=${toggled1}/${toggled2} row=${filterSameRow} mood=${moodHiddenDom}`);
 
-  // 8. Kayıt temiz: SAVE_VERSION 42, yeni alan yok, kaydet -> yükle state korunur
+  // 8. Kayıt temiz: SAVE_VERSION 43 (42.0), yeni alan yok, kaydet -> yükle state korunur
   const beforeSave = JSON.stringify(st.toJSON());
   game.events.emit('ui:save');
   const raw = JSON.parse(localStorage.getItem('lmgame.save.v2'));
   game.events.emit('ui:load');
   const afterLoad = JSON.stringify(game.state.toJSON());
-  check('kayıt temiz: SAVE_VERSION 42, kayda yeni alan eklenmedi ve kaydet → yükle tutarlı',
-    raw.version === 42 && CONFIG.SAVE_VERSION === 42 && JSON.stringify(Object.keys(game.state)) === keysAtStart && beforeSave === afterLoad);
+  check('kayıt temiz: SAVE_VERSION 43 (42.0), kayda yeni alan eklenmedi ve kaydet → yükle tutarlı',
+    raw.version === 43 && CONFIG.SAVE_VERSION === 43 && JSON.stringify(Object.keys(game.state)) === keysAtStart && beforeSave === afterLoad);
 
   return out;
 });

@@ -14,7 +14,7 @@ import { legacyTerrainToCoords } from '../world/TerrainSnapshot.js';
 import { STARTING_RESOURCES, BASE_STORAGE_CAPACITY } from '../data/resources.js';
 import { STARTING_WEATHER } from '../data/weather.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { getSeason } from '../data/seasons.js';
+import { seasonOf, sanitizeCalendarOffset } from '../data/seasons.js';
 import { TOWN_NAMES, TOWN_NAME_MAX_LENGTH } from '../data/town.js';
 import { EQUIPMENT_KEYS } from '../data/equipment.js';
 import { RESEARCH } from '../data/research.js';
@@ -238,6 +238,7 @@ export class GameState {
     this.university = null; // (32.4) Darülfünun sayaçları (isteğe bağlı; ilk kabulde kurulur): { admitted, graduated, dropped, left, studentDays, lectureMinutes, fields, apprentices, grandmasters }
     this.clubs = null; // (32.5) Hobi evleri (isteğe bağlı; ilk buluşma / üyelikte kurulur): { [kulüp]: { sessions, lastSession, attendance: [[kimlik]] (son 4), recent: [0/1], works, products, paintings?, live?, out?, ... } }
     this.marketCycle = null; // (40.2) Yıllık Piyasa Dalgalanması (isteğe bağlı): { announcedYear }
+    this.calendar = null; // (42.0) takvim kayması (isteğe bağlı; yalnızca v42 ve öncesinden göç eden kayıtta): { offset } — yeni oyunda null, kayda yazılmaz
     this.upkeep = null; // (40.3) Kamu yapıları günlük bakımı (isteğe bağlı): { day, unpaid, missedStreak? }
     this.storyArcs = null; // (40.5) Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri (isteğe bağlı)
     this.pulse = null; // (30.3) Halkın Nabzı (isteğe bağlı): { daily: [son 3 günün ortalaması], reasons: [{ day, totals }] (son 2 gün), eaten?: [günlük tüketim] }
@@ -357,7 +358,7 @@ export class GameState {
       heating: this.heating,
       milestones: this.milestones,
       stats: this.stats,
-      season: getSeason(this.time.day).key, // bilgi amaçlı: mevsim yüklenirken günden yeniden hesaplanır
+      season: seasonOf(this).key, // bilgi amaçlı: mevsim yüklenirken günden yeniden hesaplanır
       characters: this.characters.map((c) => c.toJSON()),
       buildings: this.buildings.map((b) => b.toJSON()),
       // (30.1) isteğe bağlı alanlar: anahtar sırası hep sonda; boş tercih yazılmaz
@@ -370,6 +371,7 @@ export class GameState {
       ...(this.university ? { university: this.university } : {}), // (32.4)
       ...(this.clubs ? { clubs: this.clubs } : {}), // (32.5)
       ...(this.marketCycle ? { marketCycle: this.marketCycle } : {}), // (40.2)
+      ...(this.calendar?.offset > 0 ? { calendar: { offset: this.calendar.offset } } : {}), // (42.0)
       ...(this.upkeep ? { upkeep: this.upkeep } : {}), // (40.3)
       ...(this.storyArcs ? { storyArcs: this.storyArcs } : {}), // (40.5)
     };
@@ -394,6 +396,9 @@ export class GameState {
       ? { width: data.map.width, height: data.map.height, generator: data.map.generator }
       : { width: CONFIG.LEGACY_MAP_SIZE, height: CONFIG.LEGACY_MAP_SIZE, generator: 1 };
     next.time = { ...next.time, ...data.time };
+    // (42.0) takvim kayması: bozuk ya da eksik değer sessizce 0'a (alan yok) düşer
+    const calendarShift = sanitizeCalendarOffset(data.calendar?.offset);
+    next.calendar = calendarShift > 0 ? { offset: calendarShift } : null;
     next.resources = { ...next.resources, ...data.resources };
     // 10. aşamadan eski kayıtlarda yün, demir ve ekmek yoktur: 0 başlar
     for (const key of Object.keys(next.resources)) next.resources[key] = Math.max(0, Math.floor(Number(next.resources[key]) || 0));
@@ -522,7 +527,7 @@ export class GameState {
     next.renown = restoreRenown(data.renown); // (32.3) yoksa null
     next.university = restoreUniversity(data.university); // (32.4) yoksa null
     next.clubs = restoreClubs(data.clubs, new Set(next.characters.map((c) => c.id))); // (32.5) yoksa null
-    next.marketCycle = sanitizeMarketCycle(data.marketCycle, getSeason(next.time.day).year); // (40.2) yoksa açılışta yeniden duyurmaz
+    next.marketCycle = sanitizeMarketCycle(data.marketCycle, seasonOf(next).year); // (40.2) yoksa açılışta yeniden duyurmaz
     next.upkeep = sanitizeUpkeep(data.upkeep); // (40.3) yoksa null (o gün hepsi ödendi sayılır)
     next.storyArcs = sanitizeStoryArcs(data.storyArcs); // (40.5) yoksa null; bozuk/bilinmeyen değerler güvenle temizlenir
     if (next.dilemma.active?.kind === 'arc') {

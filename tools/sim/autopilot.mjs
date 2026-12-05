@@ -486,7 +486,7 @@ await page.evaluate((passive) => {
   });
   game.events.on('harbor:shipped', ({ cargo, gold } = {}) => {
     const s = game.state;
-    const y = window.__marketCycle?.yearOf?.(s) ?? Math.floor(((s.time?.day ?? 1) - 1) / 16) + 1;
+    const y = window.__marketCycle?.yearOf?.(s) ?? window.__seasons.getSeason(s.time?.day ?? 1).year;
     const base = window.__harbor?.cargoValue?.(cargo, 1) ?? gold;
     const cycled = window.__harbor?.cargoValue?.(cargo, 1, (r) => window.__marketCycle?.cycleMultiplier?.(s, r) ?? 1) ?? gold;
     const rec = (S40.market.harborByYear[y] ??= { shipments: 0, actual: 0, base: 0, cycleDiff: 0 });
@@ -1285,8 +1285,9 @@ await page.evaluate((passive) => {
         }
       }
     };
-    const yearDay = s.time.day % 16;
-    const autumn = yearDay >= 8 && yearDay < 13;
+    // (42.0) sonbahar (ve yazın son günü): kış odunu biriktirme; eski "gün % 16" yerine takvimden
+    const season = window.__seasons.getSeason(s.time.day);
+    const autumn = season.key === 'autumn' || (season.key === 'summer' && season.dayOfSeason === season.daysInSeason);
     const wantHarbor = profile !== 'novice' && s.town.tier >= 3 && s.buildings.some((b) => b.type === 'townHall') && !s.buildings.some((b) => b.type === 'harbor') && !window.__noHarborSpot;
     if (res.wood < (wantHarbor ? 140 : autumn ? 90 : 45) && pending('chop') < 4) designateNear(['oak', 'pine'], 4);
     if (res.stone < (wantHarbor ? 90 : 35) && pending('mine') < 3) designateNear(['rock'], 2);
@@ -1624,6 +1625,7 @@ await page.evaluate(async () => {
   window.__synergy = await import('/src/systems/Synergy.js').catch(() => null);
   window.__synergyData = await import('/src/data/synergy.js').catch(() => null);
   window.__marketCycle = await import('/src/systems/MarketCycle.js').catch(() => null);
+  window.__seasons = await import('/src/data/seasons.js'); // (42.0) takvim: mevsim ve yıl getSeason'dan (sabit 16 / 4 gün yok)
   window.__storyArcs = await import('/src/systems/StoryArcs.js').catch(() => null);
   window.__lateGame = await import('/src/systems/LateGame.js').catch(() => null);
   window.__wearMod = await import('/src/systems/EquipmentWear.js').catch(() => null);

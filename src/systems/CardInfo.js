@@ -2,7 +2,7 @@
 // Durum değiştirmez, olay yaymaz, DOM bilmez; yalnızca data/ ve systems/ içe aktarır.
 import { CARD_TEXT } from '../data/cardUi.js';
 import { SATISFACTION } from '../data/wants.js';
-import { LIFE_STAGES } from '../data/lifeStages.js';
+import { LIFE_STAGES, AGING } from '../data/lifeStages.js';
 import { satisfactionTier } from './Wants.js';
 import { daysToNextAge } from './LifeStages.js';
 import { daysToBirthday } from './Rites.js';
@@ -54,7 +54,7 @@ export function stageSummary(character) {
       : key === 'youth'
         ? 'Çevik ve hevesli'
         : null;
-  const title = `${stage.description} Bir sonraki doğum gününe ${daysToBirthday(character)} gün var.`;
-  const ageTip = `Sakinler her mevsim bir yaş alır. Bir sonraki yaşa ${daysToNextAge(character.ageInDays)} gün var.`;
+  const title = CARD_TEXT.stageTitle(stage.description, daysToBirthday(character));
+  const ageTip = CARD_TEXT.ageTip(AGING.daysPerAge, daysToNextAge(character.ageInDays));
   return { key, stage, note, title, ageTip };
 }
