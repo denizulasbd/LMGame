@@ -49,6 +49,7 @@
 //   --speed   : oyun hızı (varsayılan 4); 1x'te aynı oyun günü dört kat çok, daha küçük adımla geçer
 //   --stories : (30.2) hikâye kartı günlüğünü dosyaya yazar (gün başına kart sayımı); --story-filter all|important|off süzgeci seçer
 //   --save    : simülasyon sonunda oyunu kayıt dosyasına yazar (uyumluluk testinin fikstürü için)
+//   --no-winter-kiler : (42.1) kışa hazırlık Kiler kuralı kapalı (42.0 otopilotu); --tempo : (42.1) duygusal tempo ölçümü (kart, bildirim, günlük, ilişki sayıları)
 //   --crisis  : (23. aşama) tehlike sıklığı (varsayılan dengeli); huzurlu + --no-safety, 22. aşamayla bire bir aynı koşuyu verir
 //   --crisis-state : (23. aşama) kayıttan hemen önce bir yangın, bir hasarlı yapı, bir yaralı ve bekleyen bir haydut baskını oluşturur
 //               (save-v20.json fikstürü bu bayrakla üretilir: kriz alanlarının hepsi kayda girer)
@@ -80,6 +81,7 @@ import { openGame, parseArgs, runHours, capOutput } from './lib.mjs';
 
 capOutput('autopilot');
 import { installMonitor, monitorReport } from './monitor.mjs';
+import { installTempo, readTempo } from './tempo-probe.mjs'; // (42.1)
 import { buildMidState32 } from './state32.mjs';
 
 const { positional, options } = parseArgs();
@@ -95,6 +97,7 @@ const speed = Number(options.speed ?? 4);
 const { browser, page, errors } = await openGame({ seed, life: options.life !== undefined && options.life !== true ? Number(options.life) : seed, enginesOff: typeof options['engines-off'] === 'string' ? options['engines-off'] : null }); // (30.4a) açılıştan önce
 await page.evaluate((speed) => (window.game.state.time.speed = speed), speed);
 await installMonitor(page);
+if (options.tempo) await installTempo(page); // (42.1) duygusal tempo ölçümü (yalnızca dinler)
 // (34.1) --cpuprofile: koşu boyunca CPU profili; sonunda en pahalı 15 işlev (kendi süresi) basılır
 const cdp = options.cpuprofile ? await page.context().newCDPSession(page) : null;
 if (cdp) {
@@ -152,6 +155,7 @@ if (options.evo) {
 }
 await page.evaluate((o) => {
   window.__noSafety = o.noSafety;
+  window.__noWinterKiler = o.noWinterKiler; // (42.1) --no-winter-kiler: kış ihtiyacı depoyu aşsa da Kiler kurmaz (42.0 otopilotu)
   window.__noAgri = o.noAgri; // (24. aşama)
   window.__noApprentice = o.noApprentice; // (25.2)
   if (o.crisis) window.game.state.crisis.difficulty = o.crisis; // doğrudan durumdan (bildirim / ses tüketmesin: huzurlu + --no-safety koşusu 22. aşamayla bire bir aynı olmalı)
@@ -164,7 +168,7 @@ await page.evaluate((o) => {
   // Şalterler her durumda açık kalır; engines-off'ta yapılar zaten kurulamaz (öteki aşamaların ölçüm tabanları değişmez).
   window.__b32 = o.b32;
   window.__allow32 = (st) => !window.__b32 || (window.__b32 === 'defer' && Boolean(st.goldenAge?.since));
-}, { judge, famine: options.famine ? Number(options.famine === true ? 5 : options.famine) : null,  noSafety: Boolean(options['no-safety']), noAgri: Boolean(options['no-agri']), noApprentice: Boolean(options['no-apprentice']), crisis: options.crisis ?? null, profile: options.profile ?? null, crimeDiag: Boolean(options['crime-diag']), noClubs: Boolean(options['no-clubs']), b32: options['no-32-builds'] ? 'none' : options['build-32-early'] ? null : 'defer' }); // (32.6b) varsayılan: 32'nin yapıları Ulu Saat Kulesi'nden sonra
+}, { judge, famine: options.famine ? Number(options.famine === true ? 5 : options.famine) : null,  noSafety: Boolean(options['no-safety']), noWinterKiler: Boolean(options['no-winter-kiler']), noAgri: Boolean(options['no-agri']), noApprentice: Boolean(options['no-apprentice']), crisis: options.crisis ?? null, profile: options.profile ?? null, crimeDiag: Boolean(options['crime-diag']), noClubs: Boolean(options['no-clubs']), b32: options['no-32-builds'] ? 'none' : options['build-32-early'] ? null : 'defer' }); // (32.6b) varsayılan: 32'nin yapıları Ulu Saat Kulesi'nden sonra
 if (options.profile && !['tyrant', 'benevolent', 'careless', 'repent', 'repent2', 'novice'].includes(options.profile)) {
   console.log(`bilinmeyen --profile: ${options.profile} (tyrant | benevolent | careless | repent | repent2 | novice)`);
   process.exit(2);
@@ -1587,6 +1591,15 @@ await page.evaluate((passive) => {
       // (35.8) ... ve Rehber'in sofra kartını: Köy'de ikinci besin grubu için Tavuk Kümesi kurulur
       if (s.town.tier >= 2 && !(counts.chickenCoop ?? 0) && next !== 'garden' && next !== 'quarry' && next !== 'inn') { next = 'chickenCoop'; nextSpot = null; }
     }
+    // (42.1) Kışa hazırlık: kış ihtiyacı (odun ya da yiyecek) depoyu aşıyorsa ve kışa en çok 10 gün kaldıysa sıradaki yapı Kiler olur
+    // (inşaatı süren Kiler varsa bir daha eklenmez; kasabada en çok 8 Kiler). --no-winter-kiler: eski otopilot (42.0 ile karşılaştırma)
+    if (window.__winterPrep && window.__heatingMod && !window.__noWinterKiler && profile !== 'novice') {
+      const toW = window.__winterPrep.daysToWinter(s);
+      if (toW > 0 && toW <= 10 && (counts.storage ?? 0) < 8 && !s.buildings.some((b) => b.type === 'storage' && b.underConstruction)) {
+        const needs = window.__winterPrep.winterNeeds(s, window.__heatingMod.winterHeatingPerDay(s));
+        if (needs.short) { next = 'storage'; nextSpot = null; (window.__winterKiler ??= []).includes(s.time.day) || window.__winterKiler.push(s.time.day); }
+      }
+    }
     if (!next) return;
     if (wantHarbor && next !== 'cabin' && next !== 'harbor') return;
     if (!ESSENTIAL.includes(next) && res.wood - (WOOD[next] ?? 0) < (autumn ? 50 : 15)) return;
@@ -1626,6 +1639,8 @@ await page.evaluate(async () => {
   window.__synergyData = await import('/src/data/synergy.js').catch(() => null);
   window.__marketCycle = await import('/src/systems/MarketCycle.js').catch(() => null);
   window.__seasons = await import('/src/data/seasons.js'); // (42.0) takvim: mevsim ve yıl getSeason'dan (sabit 16 / 4 gün yok)
+  window.__winterPrep = await import('/src/systems/WinterPrep.js').catch(() => null); // (42.1) kış ihtiyacı (42.0 sunucusunda yoksa Kiler kuralı kapalı)
+  window.__heatingMod = await import('/src/systems/HeatingSystem.js').catch(() => null);
   window.__storyArcs = await import('/src/systems/StoryArcs.js').catch(() => null);
   window.__lateGame = await import('/src/systems/LateGame.js').catch(() => null);
   window.__wearMod = await import('/src/systems/EquipmentWear.js').catch(() => null);
@@ -2370,6 +2385,16 @@ console.log(
       `doğum ${C.births} · vefat ${C.deaths} · ort. nüfus ${avg(C.pop)} · son nüfus ${C.pop?.at(-1) ?? '-'} · gün sonu hazine ${(C.gold ?? []).filter((_, i) => i % 5 === 4).join('/')} (son ${C.gold?.at(-1) ?? '-'})`
   );
 }
+const tempo421 = options.tempo ? await readTempo(page) : null;
+if (tempo421) {
+  const c = tempo421.counts;
+  const f = tempo421.firstDay;
+  console.log(
+    `(42.1) tempo: dostluk ${c.friend ?? 0} · yakın arkadaş ${c.bestFriend ?? 0} · aşk ${c.romance ?? 0} (ilk G${f.romance ?? '-'}) · evlilik ${c.wedding ?? 0} (ilk G${f.wedding ?? '-'}) · ruh ikizi ${c.kindred ?? 0} · doğum ${c.birth ?? 0} · vefat ${c.death ?? 0} · atışma ${c.quarrel ?? 0} · barışma ${c.reconcile ?? 0} · ` +
+      `kart/gün ${tempo421.cardsPerDay} (${tempo421.cardsShown}) · bildirim/gün ${tempo421.toastsPerDay} (${tempo421.toasts}) · günlük/gün ${tempo421.journalPerDay} (hava ${tempo421.weatherLines}) · ` +
+      `ikilem ${tempo421.dilemmas} (ilk G${tempo421.dilemmaFirstDay ?? '-'}, ort. aralık ${tempo421.dilemmaGapAvg ?? '-'}, tekrar ${tempo421.dilemmaRepeats}, 28 gün içinde tekrar ${tempo421.dilemmaRepeatsWithin28}) · son nüfus çocuk ${tempo421.children} / yetişkin ${tempo421.adults}`
+  );
+}
 const stats40 = await page.evaluate(() => {
   const s = window.game.state;
   const S40 = window.__stats40 ?? {};
@@ -2487,7 +2512,7 @@ if (options.json) {
     };
   });
   const endState = await page.evaluate(() => ({ pop: window.game.state.characters.length, trust: Math.round(window.game.state.trust?.value ?? 0), trustMin: Math.round(window.game.state.trust?.min ?? 0), revolts: window.game.state.stats?.revolts ?? null })); // (32.2) ölçüm özeti
-  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
+  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
 }
 console.log('Sayfa hataları:', errors.length ? `\n${errors.slice(0, 20).join('\n')}` : 'yok');
 if (cdp) {

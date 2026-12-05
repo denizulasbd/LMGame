@@ -31,8 +31,8 @@ export const STORY_PRIORITY = {
   'fear:realized': 3,
   'apprentice:grandmaster': 3,
   'masterwork:created': 3,
-  'relationship:partnered': 2,
-  'chemistry:kindred': 2,
+  'relationship:partnered': 3, // (42.1) aşk büyük haberdir (2 -> 3: kart olur)
+  'chemistry:kindred': 3, // (42.1) ruh ikizi büyük haberdir (2 -> 3: kart olur)
   'loyalty:changed': 2,
   'moodlet:mourning': 2,
   'moodlet:consoled': 2,
@@ -42,6 +42,7 @@ export const STORY_PRIORITY = {
   'relationship:reconciled': 1,
   'parcel:bought': 4, // (34.2) kasaba genişledi (önemli kart)
   'pantry:low': 4, // (30.3) kiler bir günden az yeter
+  'winter:prep': 4, // (42.1) kışa hazırlık uyarısı (kışa 3-4 gün ve 1 gün kala)
   'storm:struck': 4, // (30.6) fırtına / kurt sonrası hasar kartı
   'crisis:raidResolved': 4, // (30.6) baskın sonrası hasar kartı (yalnızca yapı hasar gördüyse)
   'dilemma:resolved': 4, // (30.4b) orta oyun kararının sonucu (yalnızca yeni kartlar)
@@ -84,3 +85,17 @@ export const STORY_TEXT = {
   summaryLead: 'Bugün kasabada:',
   watchedTip: 'Yakından izlenen sakin',
 };
+
+// (42.1) Küçük sosyal haberler kart olmaz: Kasaba Günlüğü'ne yazılır ve akşam bir özet kartında sayılır ("Bugün kasabada: 3 yeni
+// dostluk, 1 atışma, 2 barışma"). Kart olmayan dilekler (gönlüne göre birini buldu) ve özet satırlarının adları:
+export const STORY_SMALL_WANTS = ['find_love', 'make_friend', 'reconcile', 'chat_kindred'];
+export const STORY_TALLY_ORDER = ['friend', 'bestFriend', 'wantLove', 'quarrel', 'reconcile'];
+export const STORY_TALLY_TEXT = {
+  friend: (n) => `${n} yeni dostluk`,
+  bestFriend: (n) => `${n} yakın arkadaşlık`,
+  wantLove: (n) => `${n} gönül bulma`,
+  quarrel: (n) => `${n} atışma`,
+  reconcile: (n) => `${n} barışma`,
+};
+// Özet satırında ayrıca sayılan olaylar (kart olmayan ötekiler özetin sonuna kendi cümleleriyle eklenir)
+export const STORY_TALLIED_EVENTS = ['relationship:quarrel', 'relationship:reconciled', 'want:fulfilled'];

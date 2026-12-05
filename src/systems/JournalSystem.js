@@ -25,7 +25,7 @@ import { fieldName } from './University.js'; // (32.4)
 import { clubName } from './Clubs.js'; // (32.5)
 import { CLUB_TEXT, CLUBS } from '../data/clubs.js'; // (32.5)
 import { TIERS } from '../data/feast.js';
-import { WEATHER_TYPES } from '../data/weather.js';
+import { WEATHER_TYPES, WEATHER_JOURNAL_TYPES } from '../data/weather.js';
 import { RESOURCES } from '../data/resources.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import { formatWearBroken } from './EquipmentWear.js'; // (40.1)
@@ -46,6 +46,7 @@ import { WINE_TEXT } from '../data/wine.js'; // (35.6)
 import { HERD_TEXT } from '../data/herds.js'; // (35.7)
 import { HIRE_TEXT } from '../data/hire.js'; // (39.0)
 import { STORY_ARC_SCHEDULE, STORY_ARC_TEXT } from '../data/storyArcs.js'; // (40.5)
+import { JOURNAL_PAIR_VERBS } from '../data/journalPairs.js'; // (42.1)
 
 // İşlenmiş malların ilk üretimi
 const FIRST_GOODS_TEXT = {
@@ -116,8 +117,8 @@ export class JournalSystem {
         if (!building.underConstruction && !building.definition.brush) this.log(`${building.name} yıkıldı`, 'demolish');
       }),
       on('relationship:levelUp', ({ a, b, level }) => {
-        if (level.key === 'friend') this.log(`${a.name} ve ${b.name} dost oldu`, 'heart');
-        if (level.key === 'bestFriend') this.log(`${a.name} ve ${b.name} yakın arkadaş oldu`, 'heart');
+        if (level.key === 'friend') this.logPair(a, b, 'friend', `${a.name} ve ${b.name} dost oldu`, 'heart');
+        if (level.key === 'bestFriend') this.logPair(a, b, 'bestFriend', `${a.name} ve ${b.name} yakın arkadaş oldu`, 'heart');
       }),
       on('relationship:levelDown', ({ a, b, level }) => {
         if (level.key === 'dislike') this.log(`${a.name} ile ${b.name} artık birbirinden hoşlanmıyor`, 'sulk');
@@ -128,18 +129,20 @@ export class JournalSystem {
         if (!firstToday || kind === 'encounter') return;
         // (29.1) zıt özelliği olmayan ama kimyası tutmayan çiftin atışması
         const why = traits ? `${TRAITS[traits[0]].name} ${a.name}, ${TRAITS[traits[1]].name.toLocaleLowerCase('tr')} ${b.name} ile` : `Kimyası tutmayan ${a.name}, ${b.name} ile`;
-        this.log(`${why} atıştı${place ? ` (${place})` : ''}`, 'angry');
+        this.logPair(a, b, 'quarrel', `${why} atıştı${place ? ` (${place})` : ''}`, 'angry');
       }),
       // (29.2) yas ve teselli
       on('moodlet:mourning', ({ character, whoName }) => this.log(`${character.name}, ${genitive(whoName)} yasını tutuyor`, 'candle')),
       on('moodlet:consoled', ({ by, character, trauma }) => this.log(`${by.name}, ${trauma.key === 'mourning' ? 'yaslı' : trauma.key === 'shaken' ? 'sarsılmış' : 'kalbi kırık'} ${character.name} adlı dostunu teselli etti`, 'handshake')),
-      on('chemistry:kindred', ({ a, b }) => this.log(`${a.name} ile ${b.name} arasında ruh ikizi bağı filizlendi`, 'love')),
-      on('relationship:reconciled', ({ a, b, place }) => this.log(`${a.name} ile ${b.name} ${RECONCILE_PLACES[place] ?? ''}barıştı`, 'handshake')),
+      on('chemistry:kindred', ({ a, b }) => this.logPair(a, b, 'kindred', `${a.name} ile ${b.name} arasında ruh ikizi bağı filizlendi`, 'love')),
+      on('relationship:reconciled', ({ a, b, place }) => this.logPair(a, b, 'reconcile', `${a.name} ile ${b.name} ${RECONCILE_PLACES[place] ?? ''}barıştı`, 'handshake')),
+      // (42.1) küçük sosyal haber: kart olmaz, yalnızca günlük (ve akşam özeti)
+      on('want:fulfilled', ({ character, want } = {}) => want?.key === 'find_love' && character && this.log(`${character.name} gönlüne göre birini buldu`, 'love')),
       // (15. aşama) usta işi eserler
       on('masterwork:created', ({ piece, character }) => this.log(`Usta ${character.name} usta işi bir eser ortaya koydu: ${piece.name}`, piece.icon)),
       on('masterwork:exhibited', ({ piece }) => this.log(`${piece.name} Kasaba Arşivi'nin vitrininde sergilenmeye başladı`, piece.icon)),
       on('masterwork:sold', ({ piece, price, source }) => this.log(`${piece.name} ${source === 'harbor' ? 'limandan ihraç edildi' : 'gezgin tüccara satıldı'}: +${price} altın`, 'coin')),
-      on('relationship:partnered', ({ a, b }) => this.log(`${a.name} ile ${b.name} birbirine aşık oldu!`, 'love')),
+      on('relationship:partnered', ({ a, b }) => this.logPair(a, b, 'partnered', `${a.name} ile ${b.name} birbirine aşık oldu!`, 'love')),
       on('relationship:married', ({ a, b, venue, festival }) => {
         const where = festival ? 'şenlikte' : venue ? `${venue.name} başında` : 'kasabada';
         this.log(`Düğün var! ${a.name} ile ${b.name} ${where} evlendi`, 'ring');
@@ -222,7 +225,8 @@ export class JournalSystem {
       on('equipment:equipped', ({ character, item }) => this.log(`${character.name} ${EQUIPMENT[item].name} kuşandı`, EQUIPMENT[item].icon)),
       on('equipment:broken', ({ character, item }) => this.log(formatWearBroken(character.name, item), EQUIPMENT[item].icon)),
       on('worker:dismissed', ({ building, character }) => this.log(`${character.name} ${building.name} işinden çıkarıldı`, 'sulk')),
-      on('weather:changed', ({ type }) => this.log(WEATHER_TEXT[type] ?? WEATHER_TYPES[type].name, WEATHER_TYPES[type].icon)),
+      // (42.1) hava satırı yalnızca nadir hava olaylarında (gök gürültülü fırtına); mevsim değişimi satırı ayrıdır
+      on('weather:changed', ({ type }) => WEATHER_JOURNAL_TYPES.includes(type) && this.log(WEATHER_TEXT[type] ?? WEATHER_TYPES[type].name, WEATHER_TYPES[type].icon)),
       on('festival:started', ({ venue, festival, fair }) => this.log(fair ? `Şenlik saati: ${festival.name} ${venue.name} başında coşkuyla sürüyor` : festival ? `${festival.name} başladı (${venue.name})` : `Kasaba Şenliği başladı (${venue.name})`, festival?.icon ?? 'note')),
       // 26.1: mevsimlik panayır
       on('fair:prep', ({ fair }) => this.log(fair.start, fair.icon)),
@@ -246,6 +250,7 @@ export class JournalSystem {
       on('upkeep:restored', ({ text }) => this.log(text, 'coin')),
       on('immigration:blocked', ({ reason }) => this.log(`Göçmenler gelmedi: ${reason}`, 'heart')),
       on('time:seasonChanged', ({ season }) => this.log(season.arrival, season.icon)),
+      on('winter:prep', ({ text }) => this.log(text, 'cold')), // (42.1) kışa hazırlık uyarısı
       on('heating:cold', () => this.log('Odun bitti! Evler soğudu, sakinler üşüyor', 'cold')),
       on('heating:restored', () => this.log('Ocaklar yeniden yanıyor, evler ısındı', 'fire')),
       on('skill:levelUp', ({ character, skill, level }) => {
@@ -409,5 +414,23 @@ export class JournalSystem {
   log(text, icon = null) {
     const entry = this.state.addJournal(text, icon);
     this.events.emit('journal:added', entry);
+  }
+
+  /**
+   * (42.1) Aynı çiftin aynı gün içindeki art arda kayıtları tek satırda birleşir ("A ile B atıştı, sonra barıştı"): bir önceki günlük
+   * satırı aynı çiftin bugünkü kaydıysa ve aradan başka satır girmediyse yeni satır açılmaz, öncekinin sonuna eklenir.
+   */
+  logPair(a, b, kind, text, icon = null) {
+    const day = this.state.time.day;
+    const key = [a.id, b.id].sort((x, y) => x - y).join('-');
+    const last = this.lastPair;
+    const entry = this.state.journal[this.state.journal.length - 1];
+    if (last && last.key === key && last.day === day && last.entry === entry && !last.kinds.includes(kind)) {
+      last.kinds.push(kind);
+      entry.text = `${entry.text}, sonra ${JOURNAL_PAIR_VERBS[kind]}`;
+      return;
+    }
+    this.log(text, icon);
+    this.lastPair = { key, day, kinds: [kind], entry: this.state.journal[this.state.journal.length - 1] };
   }
 }

@@ -232,6 +232,7 @@ const out = await page.evaluate(async () => {
   fO.tendedToday = true;
   for (let h = 0; h < FIELD_CROPS.orchard.perennial.regrowDays * 24; h++) fieldsSys.onHour();
   const autumnRipe = fO.stage === 'ripe' && fO.yieldLeft > 0;
+  st.resources.fruit = 0; // (42.1) hasat 88: yaz meyvesi yenmeden depo (100) dolu kalırsa sonbahar hasadı sığmaz; oyunda sofra bunu eritir
   const fruitBeforeAutumn = st.resources.fruit;
   for (let i = 0; i < 30 && fO.stage !== 'growing'; i++) fieldsSys.work(orchard, 60);
   const autumnHarvestOk = st.resources.fruit > fruitBeforeAutumn && fO.stage === 'growing' && fO.mature === true && harvestedCount === 2;

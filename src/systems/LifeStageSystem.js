@@ -55,7 +55,7 @@ export class LifeStageSystem {
     const changes = [];
     for (const c of this.state.characters) {
       if (!isResident(c)) continue;
-      const change = c.ageOneDay();
+      const change = c.ageOneDay(this.state.totalMinutes);
       if (change) changes.push({ character: c, ...change });
     }
     for (const change of changes) this.onStageChanged(change);

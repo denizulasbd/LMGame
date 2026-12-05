@@ -12,16 +12,18 @@ export const HAPPY_HOME = { hours: 10, funDecay: 0.7, wakeFun: 12, eveningFrom: 
 //   çocuktan bu yana minDaysBetween gün geçti, en çok maxPerCouple. Ailenin evi doluysa evdeki bekâr bir
 //   ev arkadaşı (başka bir evde boş yatak varsa) yer açmak için oraya taşınır. Göçmenler evli çiftlerin
 //   evine yerleşmez: o yataklar çocuklara kalır.
-// Çocuk growDays gün (aralıktan rastgele) sonra adultAge yaşında yetişkin olur.
+// Çocuk growDays gün (aralıktan rastgele) sonra adultAge yaşında yetişkin olur. (42.1) Çocukluk yaklaşık bir takvim yılı (26-30 gün;
+// çocuk dört mevsimi de görür). Kartta görünen yaş birthAge'den adultAge'e düzgün artar (LifeStages.childAgeStep).
 export const CHILDREN = {
   birthHour: 7,
   maxPopulation: 30,
   chancePerDay: 0.45,
   minHappiness: 62,
-  minDaysMarried: 1,
-  minDaysBetween: 4,
+  minDaysMarried: 7, // (42.1) 1 -> 7: evlilikten ilk çocuğa en az bir mevsim
+  minDaysBetween: 14, // (42.1) 4 -> 14: iki çocuk arası en az iki mevsim
   maxPerCouple: 2,
-  growDays: [6, 8],
+  growDays: [26, 30], // (42.1) 6-8 -> 26-30
+  birthAge: 5,
   adultAge: 18,
 };
 

@@ -19,12 +19,12 @@ export const DILEMMA_SCHEDULE = {
   firstDay: 4, // ilk olayın en erken günü
   intervalDays: [2, 4], // iki olay arası gün
   timeoutSeconds: 30, // karar süresi (gerçek saniye; oyun duraklatılır)
-  repeatGapDays: 6, // aynı olay bu kadar gün içinde tekrarlanmaz
+  repeatGapDays: 28, // aynı olay bu kadar gün içinde tekrarlanmaz ((42.1) 6 -> 28: bir takvim yılı)
 };
 
 // (30.4b, ENGINES.midgame) orta oyun: tekrar kuralları ve yeni kartların ağırlığı
 export const MIDGAME = {
-  repeatGapDays: 8, // aynı olay en az bu kadar gün sonra
+  repeatGapDays: 28, // aynı olay en az bu kadar gün sonra ((42.1) 8 -> 28: bir takvim yılı)
   noRepeatLast: 2, // seçilen kart son iki karttan biri olamaz (havuzda başka uygun kart varsa)
   lateDay: 20, // bu günden sonra yeni kartların toplam ağırlığı eski kartlarınkinin en az lateRatio katı
   lateRatio: 3, // (başlangıç 2: tohum 42 / 13'te yeni kart payı %50-56 sınırdaydı)

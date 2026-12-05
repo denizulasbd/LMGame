@@ -24,6 +24,7 @@ import { ACTIVITIES } from '../data/activities.js';
 import {
   RELATIONSHIP_LEVELS,
   RELATIONSHIP_RATES,
+  RELATIONSHIP_PACE,
   MAX_FRIENDSHIP,
   MIN_FRIENDSHIP,
   ROMANCE,
@@ -35,7 +36,7 @@ import { clamp } from '../utils/math.js';
 import { buffMultiplier } from './TownStatus.js';
 import { ageGap } from './LifeStages.js';
 import { closeKin } from './Lineage.js';
-import { chemistryOf, chemistryLevel, hasTag } from './Chemistry.js';
+import { chemistryOf, chemistryLevel, hasTag, lastStepAt, markStep, clearSteps, stepOldEnough } from './Chemistry.js';
 import { EMOTION_RULES } from '../data/chemistry.js';
 
 const FESTIVAL_NEAR_PIXELS = 34; // şenlikte iki karodan yakın olanlar
@@ -216,12 +217,47 @@ export class RelationshipSystem {
     this.write(a, b, pairKey(a.id, b.id), this.get(a, b), score);
   }
 
+  /**
+   * (42.1) Tempo: bir yazımda en çok bir "kapılı" basamağa (Dost, Yakın Arkadaş) çıkılır ve çiftin son basamağından bu yana en az
+   * RELATIONSHIP_PACE.stepGapDays gün geçmediyse çıkılmaz. En çok çıkılabilecek seviye dizinini döndürür.
+   */
+  stepCap(a, b, from, to) {
+    const now = this.state.totalMinutes;
+    let level = from;
+    while (level < to) {
+      const next = level + 1;
+      const gated = RELATIONSHIP_PACE.gated.includes(RELATIONSHIP_LEVELS[next].key);
+      if (gated) {
+        const last = lastStepAt(a, b);
+        if (last !== undefined && now - last < RELATIONSHIP_PACE.stepGapDays * 1440) break;
+      }
+      level = next;
+      if (gated) break; // aynı yazımda iki kapılı basamak atlanmaz
+    }
+    return level;
+  }
+
   write(a, b, key, before, score) {
-    const after = clamp(score, MIN_FRIENDSHIP, MAX_FRIENDSHIP);
-    this.state.relationships[key] = after;
+    let after = clamp(score, MIN_FRIENDSHIP, MAX_FRIENDSHIP);
     const from = levelIndexFor(before);
-    const to = levelIndexFor(after);
+    let to = levelIndexFor(after);
+    if (to > from) {
+      const cap = this.stepCap(a, b, from, to);
+      if (cap < to) {
+        to = cap;
+        after = Math.min(after, RELATIONSHIP_LEVELS[cap + 1].min - 0.001); // eşiğin hemen altında bekler
+      }
+    }
+    this.state.relationships[key] = after;
     if (to === from) return;
+    // (42.1) basamak saatleri: çıkışta yazılır, düşüşte silinir (isteğe bağlı alan)
+    const now = this.state.totalMinutes;
+    if (to > from) {
+      for (let i = from + 1; i <= to; i++) if (RELATIONSHIP_PACE.gated.includes(RELATIONSHIP_LEVELS[i].key)) markStep(this.state, a, b, RELATIONSHIP_LEVELS[i].key, now);
+    } else {
+      const gone = RELATIONSHIP_PACE.gated.filter((k) => RELATIONSHIP_LEVELS.findIndex((l) => l.key === k) > to);
+      if (gone.length) clearSteps(a, b, gone);
+    }
     this.events.emit(to > from ? 'relationship:levelUp' : 'relationship:levelDown', {
       a,
       b,
@@ -262,6 +298,7 @@ export class RelationshipSystem {
     // (29.1) Aşk zarı kimyaya bakar: kimya 0 ya da eksiyse aşk yok; güçlü çekim daha düşük puanla ve daha hızlı aşık eder
     const chem = chemistryLevel(chemistryOf(this.state, a, b));
     if (chem.romance <= 0 || this.get(a, b) < chem.romanceScore) return;
+    if (!stepOldEnough(a, b, 'friend', ROMANCE.minFriendDays, this.state.totalMinutes)) return; // (42.1) önce bir süre Dost kalmalı
     if (this.rng.next() >= ROMANCE.chancePerMinute * chem.romance * minutes * romanceMultiplier(group) * buffMultiplier(this.state, 'romance') * renownRomanceFactor(this.state)) return;
     const now = this.state.totalMinutes;
     a.partnerId = b.id;

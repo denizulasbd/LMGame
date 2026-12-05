@@ -32,7 +32,7 @@ import {
   TAG_BUBBLES,
 } from '../data/chemistry.js';
 import { ROMANCE } from '../data/relationships.js';
-import { chemistryFor, chemistryOf, refreshChemistry, bondCraft, addTag, removeTag, hasTag, tagsOf, expireTags, pruneRelations } from './Chemistry.js';
+import { chemistryFor, chemistryOf, refreshChemistry, bondCraft, addTag, removeTag, hasTag, tagsOf, expireTags, pruneRelations, stepOldEnough } from './Chemistry.js';
 import { getFriendship, isFamily, arePartners, pairKey } from './RelationshipSystem.js';
 import { skillLevel } from './SkillSystem.js';
 import { PROFESSIONS } from '../data/apprenticeship.js';
@@ -294,7 +294,7 @@ export class ChemistrySystem {
         if (!b || !present.has(b) || !this.state.characters.includes(b)) continue; // (30.6) vefat eden / ayrılan sakin dünya tablosunda bir an daha kalabilir: ona ruh ikizi bağı kurulmaz
         const chemistry = refreshChemistry(state, a, b);
         if (chemistry >= KINDRED_MIN_CHEMISTRY) {
-          if (!hasTag(a, b.id, 'kindred') && getFriendship(state, a, b) >= EMOTION_RULES.kindredScore && this.kindredCount(a) < EMOTION_RULES.kindredLimit && this.kindredCount(b) < EMOTION_RULES.kindredLimit) this.becomeKindred(a, b);
+          if (!hasTag(a, b.id, 'kindred') && getFriendship(state, a, b) >= EMOTION_RULES.kindredScore && stepOldEnough(a, b, 'bestFriend', EMOTION_RULES.kindredBestDays, state.totalMinutes) && this.kindredCount(a) < EMOTION_RULES.kindredLimit && this.kindredCount(b) < EMOTION_RULES.kindredLimit) this.becomeKindred(a, b);
         } else if (hasTag(a, b.id, 'kindred')) {
           removeTag(a, b.id, 'kindred');
           removeTag(b, a.id, 'kindred');

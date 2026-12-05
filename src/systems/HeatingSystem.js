@@ -17,6 +17,8 @@ import { valleyHeatingMultiplier } from './Valley.js';
 import { researchHeatingMultiplier } from './ResearchSystem.js';
 import { relicHeatingMultiplier } from './Luxury.js';
 import { woodpileHeatingFactor } from './TownDecor.js';
+import { WINTER_PREP } from '../data/winterPrep.js';
+import { daysToWinter, winterStage, winterNeeds, winterPrepLine } from './WinterPrep.js';
 
 /** Evlerin kışlık odun çarpanı: Kışlık Yalıtım araştırması × Ebedi Ateş Kandili. */
 const homeHeating = (state) => researchHeatingMultiplier(state) * relicHeatingMultiplier(state);
@@ -48,6 +50,11 @@ export function heatingSources(state) {
 /** Kışın günde yakılacak toplam odun (yanma saatleri hesaba katılarak); kış değilse 0. */
 export function heatingPerDay(state) {
   if (!getSeason(state.time.day).cold) return 0;
+  return winterHeatingPerDay(state);
+}
+
+/** (42.1) Mevsimden bağımsız: şimdiki evler, kamp ateşi ve hanla kışın günde yakılacak odun (kışa hazırlık uyarısı kullanır). */
+export function winterHeatingPerDay(state) {
   const homes = new Set(state.characters.map((c) => c.homeId));
   let total = 0;
   for (const b of state.buildings) {
@@ -82,15 +89,38 @@ export class HeatingSystem {
     this.events = game.events;
     this.world = world;
     this.economy = economy;
-    this.unsubscribe = game.events.on('time:seasonChanged', ({ season }) => {
-      // Kış bitince ocak borcu ve soğuk durumu sıfırlanır
-      if (!season.cold && this.state.heating.cold) this.setCold(false);
-      if (!season.cold) this.state.heating.buffer = 0;
-    });
+    const unsubscribers = [
+      game.events.on('time:seasonChanged', ({ season }) => {
+        // Kış bitince ocak borcu ve soğuk durumu sıfırlanır
+        if (!season.cold && this.state.heating.cold) this.setCold(false);
+        if (!season.cold) this.state.heating.buffer = 0;
+      }),
+      game.events.on('time:hour', (hour) => hour === WINTER_PREP.hour && this.warnWinter()),
+    ];
+    this.unsubscribe = () => unsubscribers.forEach((off) => off());
   }
 
   destroy() {
     this.unsubscribe();
+  }
+
+  /**
+   * (42.1) Sonbaharda kışa 3-4 gün kala ve 1 gün kala (kış başına birer kez) tek satırlık uyarı: kışın uzunluğu, bugünkü nüfus ve evlerle
+   * gereken odun ve yiyecek, deponun alabildiği. 'winter:prep' olayı: sol alt kart (StoryCards) ve Kasaba Günlüğü (JournalSystem) dinler.
+   * Hangi uyarının verildiği state.heating.prepKey'de ("kışın ilk günü:aşama"); eski kayıtta yoksa ilk uyarı yeniden verilir.
+   */
+  warnWinter() {
+    const state = this.state;
+    const toWinter = daysToWinter(state);
+    const stage = winterStage(toWinter);
+    if (!stage) return false;
+    const [startDay, last] = String(state.heating.prepKey ?? '').split(':').map(Number);
+    const winterStart = state.time.day + toWinter;
+    if (startDay === winterStart && last >= stage) return false;
+    state.heating.prepKey = `${winterStart}:${stage}`;
+    const needs = winterNeeds(state, winterHeatingPerDay(state));
+    this.events.emit('winter:prep', { stage, needs, text: winterPrepLine(needs) });
+    return true;
   }
 
   update(tick) {

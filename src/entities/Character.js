@@ -28,7 +28,7 @@ import { NEED_KEYS } from '../data/characters.js';
 import { CHILDREN } from '../data/family.js';
 import { buildTraitProfile } from '../ai/TraitProfile.js';
 import { startingCoins, sanitizeInventory } from '../systems/Citizens.js';
-import { stageFor, daysForAge, ageFromDays, isLifeStage } from '../systems/LifeStages.js';
+import { stageFor, daysForAge, ageFromDays, isLifeStage, childAgeStep } from '../systems/LifeStages.js';
 import { sanitizeApprenticeship } from '../systems/Apprenticeship.js';
 import { AGING } from '../data/lifeStages.js';
 import { getCharacterSprite, characterHeight, CHARACTER_WIDTH, CHARACTER_HEIGHT, getFlowerCrownSprite } from '../art/sprites/index.js';
@@ -338,8 +338,10 @@ export class Character extends Entity {
    * (25.1) Bir gün yaşlanır (gün dönümünde LifeStageSystem çağırır). Evre değiştiyse { from, to }, değilse null.
    * Çocuğun büyümesi FamilySystem'in işidir (growsUpAt); çocukken yalnızca yaş sayacı ilerler.
    */
-  ageOneDay() {
-    this.ageInDays += 1;
+  ageOneDay(now = null) {
+    // (42.1) çocuk, büyümesine kalan güne yayılarak yaşlanır (yaş 5'ten 18'e düzgün artar); `now` verilmezse eski kural (+1)
+    const step = this.isChild && now !== null ? childAgeStep(this.ageInDays, this.growsUpAt, now) : 1;
+    this.ageInDays = Math.min(this.isChild ? Math.max(this.ageInDays, CHILDREN.adultAge * AGING.daysPerAge) : Infinity, this.ageInDays + step);
     this.agedDays += 1;
     this.age = ageFromDays(this.ageInDays);
     return this.refreshLifeStage();

@@ -16,8 +16,10 @@
 //     barley        : Arpa (gıda değil, hayvan yemi: kiler kıtken de verilir)
 //     vegetables    : Sebze (sofraya Meyve ve Sebze grubunu getirir)
 //     wheat         : Buğday (Yiyecek: bahçeden daha verimli toplu hasat)
-//     orchard       : Meyve Ağaçları (çok yıllık: 6 günde olgunlaşır, her yaz ve sonbahar 2 günde meyve bağlar, 50 meyve)
-//     vines         : Asmalar (çok yıllık: 10 günde olgunlaşır, yalnız sonbaharda 110 şaraplık üzüm; gıda değil)
+//     orchard       : Meyve Ağaçları (çok yıllık: 6 günde olgunlaşır, her yaz ve sonbahar 2 günde meyve bağlar, 88 meyve)
+//     vines         : Asmalar (çok yıllık: 10 günde olgunlaşır, yalnız sonbaharda 193 şaraplık üzüm; gıda değil)
+// (42.1) Çok yıllık hasat 7/4 oranında arttı (50 -> 88, 110 -> 193): mevsim 4 günden 7 güne çıkınca mevsim başına tek hasat
+// günlük verimi %43 düşürmüştü; matureDays / regrowDays aynı, günlük verim 41.0'daki düzeye döndü.
 export const FIELD = {
   sowSeasons: ['spring', 'summer'],
   untendedSpeed: 0.6,
@@ -95,7 +97,7 @@ export const FIELD_CROPS = {
     },
     sowWork: 10,
     harvestWork: 8,
-    yield: 50,
+    yield: 88, // (42.1) 50 x 7/4 = 87,5
     icon: 'fruit',
     description: 'Bir kez dikilir, büyüyünce her yaz ve sonbahar kendiliğinden meyve verir. Sofraya Meyve ve Sebze grubunu getirir.',
     colors: { sprout: 'V', growing: 'v', ripe: 'o', accent: 'P' },
@@ -119,7 +121,7 @@ export const FIELD_CROPS = {
     },
     sowWork: 12,
     harvestWork: 12,
-    yield: 110,
+    yield: 193, // (42.1) 110 x 7/4 = 192,5
     icon: 'grapes',
     description: 'Geç olgunlaşır; her sonbahar tek ve büyük bir şaraplık üzüm hasadı verir. Sofrada yenmez, satılır (Şaraphane yakında).',
     colors: { sprout: 'V', growing: 'v', ripe: 'i', accent: 'm' },

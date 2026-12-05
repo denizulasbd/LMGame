@@ -736,7 +736,7 @@ for (const { name, raw } of fixtures) {
     const grew = r.lifeAfter.filter((x) => before.has(x.id) && !before.get(x.id).role);
     results.push({
       name: `${tag}: bir gün sonra herkesin yaşı bir gün ilerledi, evreler geçerli, kimse silinmedi`,
-      ok: grew.every((x) => (x.days === before.get(x.id).days + 1 || (before.get(x.id).child && !x.child && x.days >= 18 * D)) && (x.child ? x.stage === 'child' : ['youth', 'adult', 'elder'].includes(x.stage))) && grew.length >= L.filter((x) => !x.role).length - 2,
+      ok: grew.every((x) => (x.days === before.get(x.id).days + 1 || (before.get(x.id).child && !x.child && x.days >= 18 * D) || (before.get(x.id).child && x.child && x.days > before.get(x.id).days && x.days <= 18 * D)) /* (42.1) çocuk kalan günlere yayılarak yaşlanır: günde 1'den çok olabilir, 18 yaşı geçmez; yetişkin hâlâ tam +1 */ && (x.child ? x.stage === 'child' : ['youth', 'adult', 'elder'].includes(x.stage))) && grew.length >= L.filter((x) => !x.role).length - 2,
       detail: `${grew.length} sakin`,
     });
   }

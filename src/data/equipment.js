@@ -86,7 +86,7 @@ export const EQUIPMENT_WEAR = {
   lifespan: {
     sturdyTool: 24,
     backpack: 22,
-    winterCoat: 12,
+    winterCoat: 14, // (42.1) 12 -> 14: bir palto bir soğuk dönemi (sonbahar + kış = 14 gün) dayanır
   },
   // Kalan ömür oranına göre aşınma evreleri (remaining / lifespan):
   //   > wornBelow     -> 'fresh'   (Sağlam)

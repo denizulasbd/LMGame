@@ -1,6 +1,7 @@
 // (25.1) Yaşam evrelerinin saf hesapları: evre, yaş / gün dönüşümü, doğum günü, çekirdek yetişkinler, emeklilik ve
 // bilgelerin refah katkısı. Durum değiştirmez, rastgelelik kullanmaz (LifeStageSystem uygular).
 import { AGING, ELDER, LIFE_STAGE_KEYS } from '../data/lifeStages.js';
+import { CHILDREN } from '../data/family.js';
 
 /** Yaş aldığı günlerin dağıldığı gün sayısı: bir yaşın ilk yarısı (5 günlük yaşta 2; eski 4 günlükte 2, 16 günlükte 8). */
 export function birthdaySpread() {
@@ -20,6 +21,19 @@ export function daysForAge(age, id) {
 /** Oyun günü -> yaş (yıl). */
 export function ageFromDays(ageInDays) {
   return Math.floor(Math.max(0, ageInDays) / AGING.daysPerAge);
+}
+
+/**
+ * (42.1) Çocuğun bugün kaç gün-yaş ilerleyeceği: büyümeye (growsUpAt) kalan güne bölünerek, çocuk yetişkinlik yaşına (adultAge)
+ * tam büyüdüğü gün varır; kartta yaş 5'ten 18'e düzgün artar. Kayıtta ek alan yok: her gün kalan gün ve kalan yaş farkından hesaplanır.
+ * Eski kayıttaki (6-8 günlük) çocuk da aynı kuralla kalan günlerine yayılır; büyüme anına (growsUpAt) dokunulmaz. Kalan yoksa 1.
+ */
+export function childAgeStep(ageInDays, growsUpAt, now) {
+  if (!Number.isFinite(growsUpAt) || !Number.isFinite(now)) return 1;
+  const daysLeft = Math.max(1, Math.ceil((growsUpAt - now) / 1440));
+  const target = CHILDREN.adultAge * AGING.daysPerAge;
+  const remaining = target - Math.floor(ageInDays);
+  return Math.max(1, Math.ceil(remaining / daysLeft));
 }
 
 /** (30.4a) Bir sonraki yaşa kalan gün (1..daysPerAge). */

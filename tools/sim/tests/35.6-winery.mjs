@@ -263,7 +263,7 @@ const out = await page.evaluate(async () => {
 
   let maxWorkers = 0;
   const seen = new Set();
-  for (let h = 0; h < 20 && vineAfterLoad.vintage; h++) {
+  for (let h = 0; h < 36 && vineAfterLoad.vintage; h++) { // (42.1) hasat 110 -> 193: aynı eller daha uzun sürer (20 x 7/4 = 35 saat)
     sim.step(225);
     maxWorkers = Math.max(maxWorkers, vineAfterLoad.workerIds.size);
     for (const id of vineAfterLoad.workerIds) seen.add(id);

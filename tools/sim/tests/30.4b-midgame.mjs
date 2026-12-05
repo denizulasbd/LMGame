@@ -41,7 +41,7 @@ const open = async (opts) => {
     for (const x of [b, k]) x.traits = []; // çelişen kişilikler ilişki kazancını yarıya indirir
 
     // ---- veri
-    c('tablo: sekiz yeni kart (üç seçenek, tek varsayılan), toplam 13 olay, tekrar aralığı 6 → 8, son iki kart kuralı; hiçbir yeni seçenek bedelsiz ve her birinde yazılı bedel / etki', NEW.length === 8 && NEW.every((id) => D.DILEMMAS[id].options.length === 3 && D.DILEMMAS[id].options.filter((o) => o.default).length === 1 && D.DILEMMAS[id].options.every((o) => M.hasVisibleCost(o) && /Bedel: [^—]/.test(M.describeOption(o, { who: 'Ali', who2: 'Veli' })))) && D.DILEMMA_KEYS.length === 13 && D.MIDGAME.repeatGapDays === 8 && D.DILEMMA_SCHEDULE.repeatGapDays === 6 && D.MIDGAME.noRepeatLast === 2 && ENGINES.midgame === true, NEW.filter((id) => D.DILEMMAS[id].options.some((o) => !M.hasVisibleCost(o))).join());
+    c('tablo: sekiz yeni kart (üç seçenek, tek varsayılan), toplam 13 olay, tekrar aralığı 6 → 8 → 28 (42.1), son iki kart kuralı; hiçbir yeni seçenek bedelsiz ve her birinde yazılı bedel / etki', NEW.length === 8 && NEW.every((id) => D.DILEMMAS[id].options.length === 3 && D.DILEMMAS[id].options.filter((o) => o.default).length === 1 && D.DILEMMAS[id].options.every((o) => M.hasVisibleCost(o) && /Bedel: [^—]/.test(M.describeOption(o, { who: 'Ali', who2: 'Veli' })))) && D.DILEMMA_KEYS.length === 13 && D.MIDGAME.repeatGapDays === 28 && D.DILEMMA_SCHEDULE.repeatGapDays === 28 && D.MIDGAME.noRepeatLast === 2 && ENGINES.midgame === true, NEW.filter((id) => D.DILEMMAS[id].options.some((o) => !M.hasVisibleCost(o))).join());
 
     // ---- kişili olaylar: zar yok, hedef yoksa uygun değil
     for (const x of st.characters) x.skills = {};
@@ -112,15 +112,15 @@ const open = async (opts) => {
     // ---- tekrar kuralları
     reset();
     st.buildings.push({ id: 9999, type: 'fountain', functional: true });
-    st.time.day = 14;
-    dl.history.travelingTheater = 14 - 7;
+    st.time.day = 60;
+    dl.history.travelingTheater = 60 - 27;
     const e7 = d.eligible('travelingTheater');
-    dl.history.travelingTheater = 14 - 8;
+    dl.history.travelingTheater = 60 - 28;
     const e8 = d.eligible('travelingTheater');
-    dl.history.refugees = 14 - 7;
+    dl.history.refugees = 60 - 27;
     const old7 = d.eligible('refugees');
     st.buildings.pop();
-    c('tekrar aralığı 8 gün: 7 gün önce görülen uygun değil, 8 gün önce görülen uygun; eski kartlara da uygulanır', !e7 && e8 && !old7, `${e7} ${e8} ${old7}`);
+    c('tekrar aralığı 28 gün (bir takvim yılı): 27 gün önce görülen uygun değil, 28 gün önce görülen uygun; eski kartlara da uygulanır', !e7 && e8 && !old7, `${e7} ${e8} ${old7}`);
     reset();
     dl.recent = ['bards', 'storm'];
     const pool = d.shapePool([['bards', 3], ['storm', 2], ['refugees', 3]]);
@@ -150,11 +150,11 @@ const open = async (opts) => {
     d.maybeStart();
     game.events.emit('ui:chooseDilemma', { optionId: dl.active.defaultId });
     const drawsOff = n1;
-    dl.history.bards = 30 - 6;
+    dl.history.bards = st.time.day - 28;
     const gap6 = d.eligible('bards');
     ENGINES.midgame = true;
     d.rng.next = origNext;
-    c('şalter kapalıyken havuz eski beş karttır, aralık 6 gün, olay başına çekiş sayısı açıkla aynı', [...seen].every((id) => !D.DILEMMAS[id].midgame) && seen.size >= 3 && gap6 && drawsOn === drawsOff && drawsOn >= 1, `${[...seen]} gap6=${gap6} çekiş ${drawsOn}/${drawsOff}`);
+    c('şalter kapalıyken havuz eski beş karttır, aralık 28 gün, olay başına çekiş sayısı açıkla aynı', [...seen].every((id) => !D.DILEMMAS[id].midgame) && seen.size >= 3 && gap6 && drawsOn === drawsOff && drawsOn >= 1, `${[...seen]} gap6=${gap6} çekiş ${drawsOn}/${drawsOff}`);
     // sızıntı
     reset();
     st.time.day = 30;

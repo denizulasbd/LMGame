@@ -21,7 +21,7 @@ const open = async (opts) => {
     const st = game.state;
     const [a, b, k, d] = st.characters.filter((x) => !x.role);
     const mk = (ev, p, ctx = {}) => S.makeCard(ev, p, { state: st, ...ctx });
-    const prio = { 'population:died': 5, 'rite:started': 5, 'relationship:married': 4, 'family:childBorn': 4, 'trait:evolved': 4, 'special:morning': 3, 'special:forgotten': 3, 'want:fulfilled': 3, 'fear:realized': 3, 'apprentice:grandmaster': 3, 'masterwork:created': 3, 'relationship:partnered': 2, 'chemistry:kindred': 2, 'loyalty:changed': 2, 'moodlet:mourning': 2, 'moodlet:consoled': 2, 'family:grownUp': 2, 'venerable:became': 2, 'relationship:quarrel': 1, 'relationship:reconciled': 1 };
+    const prio = { 'population:died': 5, 'rite:started': 5, 'relationship:married': 4, 'family:childBorn': 4, 'trait:evolved': 4, 'special:morning': 3, 'special:forgotten': 3, 'want:fulfilled': 3, 'fear:realized': 3, 'apprentice:grandmaster': 3, 'masterwork:created': 3, 'relationship:partnered': 3, 'chemistry:kindred': 3, 'loyalty:changed': 2, 'moodlet:mourning': 2, 'moodlet:consoled': 2, 'family:grownUp': 2, 'venerable:became': 2, 'relationship:quarrel': 1, 'relationship:reconciled': 1 };
     c('tablo: sürüm 8 (30.3: pantry:low; 30.6: hasar kartları; 32.1: suç kartları; 32.2: mahkeme kartları; 32.3: itibar kartları; 32.4: Darülfünun kartları; 32.5: kulüp kartları), 20 olayın önceliği şartnameyle aynı', D.STORY_TABLE_VERSION === 8 && D.STORY_PRIORITY['pantry:low'] === 4 && Object.entries(prio).every(([e, p]) => D.STORY_PRIORITY[e] === p) && D.STORY_LIMITS.visible === 2 && D.STORY_LIMITS.queue === 6 && D.STORY_LIMITS.fadeSeconds === 20 && D.STORY_FILTERS.important.min === 3 && D.STORY_DEFAULT_FILTER === 'important');
     const cases = [
       ['population:died', { character: a, age: 70, text: 'x' }, { story: 'Deniz bir gün geldi. İkinci cümle.' }, `${a.name} aramızdan ayrıldı. Deniz bir gün geldi.`],
@@ -31,7 +31,7 @@ const open = async (opts) => {
       ['trait:evolved', { character: a }, { journal: `${a.name} artık eskisi gibi değil: şu oldu.` }, `${a.name} artık eskisi gibi değil: şu oldu.`],
       ['special:morning', { character: a, kind: 'birthday' }, {}, null],
       ['special:forgotten', { character: a, kind: 'birthday' }, {}, null],
-      ['want:fulfilled', { character: a, want: { key: 'find_love' }, points: 20 }, {}, null],
+      ['want:fulfilled', { character: a, want: { key: 'have_child' }, points: 20 }, {}, null],
       ['fear:realized', { character: a, fear: { key: 'loss_of_loved' }, points: 14 }, {}, null],
     ];
     const bad = [];
@@ -55,10 +55,10 @@ const open = async (opts) => {
       ven: mk('venerable:became', { character: a })?.text.includes('Saygın Büyük'),
       quarrel: mk('relationship:quarrel', { a, b, firstToday: true })?.priority === 1 && mk('relationship:quarrel', { a, b, firstToday: false }) === null,
       rec: mk('relationship:reconciled', { a, b })?.text.endsWith('barıştı.'),
-      lowWant: mk('want:fulfilled', { character: a, want: { key: 'find_love' }, points: 17 }) === null && mk('fear:realized', { character: a, fear: { key: 'loss_of_loved' }, points: 11 }) === null,
+      lowWant: mk('want:fulfilled', { character: a, want: { key: 'have_child' }, points: 17 }) === null && mk('want:fulfilled', { character: a, want: { key: 'find_love' }, points: 20 }) === null /* (42.1) küçük dilek kart olmaz, günlüğe yazılır */ && mk('fear:realized', { character: a, fear: { key: 'loss_of_loved' }, points: 11 }) === null,
     };
     c('metinler (2): usta, aşk, sadakat, yas, teselli, büyüme, atışma; eşik altı dilek / korku kart değil', Object.values(t2).every(Boolean), Object.entries(t2).filter(([, v]) => !v).map(([k2]) => k2).join());
-    c('aynı olay aynı metni verir (saf işlev)', JSON.stringify(mk('relationship:married', { a, b })) === JSON.stringify(mk('relationship:married', { a, b })) && mk('want:fulfilled', { character: a, want: { key: 'find_love' }, points: 20 }).text === mk('want:fulfilled', { character: a, want: { key: 'find_love' }, points: 20 }).text);
+    c('aynı olay aynı metni verir (saf işlev)', JSON.stringify(mk('relationship:married', { a, b })) === JSON.stringify(mk('relationship:married', { a, b })) && mk('want:fulfilled', { character: a, want: { key: 'have_child' }, points: 20 }).text === mk('want:fulfilled', { character: a, want: { key: 'have_child' }, points: 20 }).text);
     // kuyruk sınırı ve öncelik
     let q = [];
     let dropped = [];
@@ -163,7 +163,7 @@ const open = async (opts) => {
     // gün özeti
     reset();
     st.time.hour = 21;
-    for (const [ev, p] of [['relationship:quarrel', { a, b, firstToday: true }], ['relationship:reconciled', { a, b }], ['relationship:partnered', { a: k, b: d }], ['chemistry:kindred', { a, b: d }], ['moodlet:mourning', { character: k, whoName: 'Kemal' }]]) E.emit(ev, p);
+    for (const [ev, p] of [['relationship:quarrel', { a, b, firstToday: true }], ['relationship:reconciled', { a, b }], ['family:grownUp', { character: d }], ['venerable:became', { character: a }], ['moodlet:mourning', { character: k, whoName: 'Kemal' }]]) E.emit(ev, p);
     const missed = dir.missed.length;
     st.time.hour = 22;
     E.emit('time:hour', 22);

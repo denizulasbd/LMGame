@@ -239,7 +239,7 @@ export class FamilySystem {
     const days = this.rng.int(CHILDREN.growDays[0], CHILDREN.growDays[1]);
     const child = new Character({
       name: this.pickName(),
-      age: 5,
+      age: CHILDREN.birthAge,
       traits: this.inheritTraits(a, b),
       appearance: {
         hair: this.rng.pick(CHILD_HAIR_STYLES),

@@ -421,10 +421,11 @@ const open = async (opts) => {
     c('Homurdanan / Kırgın sakin yönetimden yakınır (vergi sözü, c.speech boş; Sakin susar)', said.every((t) => D.LOYALTY_LINES.tax.includes(t)) && a.speech === null && b.speech === null && calmQuiet, said.join(' | '));
     // kart dili
     const missing = [...Object.entries(W.WANTS), ...Object.entries(W.FEARS)].filter(([, d]) => !d.told || d.told === d.name).map(([k]) => k);
-    const w = S.makeCard('want:fulfilled', { character: a, want: { key: 'find_love' }, points: 20 }, { state: st });
+    const w = S.makeCard('want:fulfilled', { character: a, want: { key: 'have_child' }, points: 20 }, { state: st });
+    const small = S.makeCard('want:fulfilled', { character: a, want: { key: 'find_love' }, points: 20 }, { state: st }); // (42.1) küçük dilek: kart yok, günlükte
     const f = S.makeCard('fear:realized', { character: a, fear: { key: 'winter_cold' }, points: 14 }, { state: st });
     const g = S.makeCard('want:fulfilled', { character: a, want: { key: 'get_married', whoName: 'Deniz' }, points: 20 }, { state: st });
-    c('kart dili: her dilek ve korkuda told var; kartlar üçüncü ağızla ("Mehmet gönlüne göre birini buldu.")', missing.length === 0 && w.text === `${a.name} gönlüne göre birini buldu.` && f.text === `${a.name} soğukta üşüdü.` && g.text === `${a.name} Deniz ile evlendi.` && W.WANTS.find_love.name === 'Gönlüme göre birini bulayım', `${missing} | ${w.text} | ${f.text}`);
+    c('kart dili: her dilek ve korkuda told var; kartlar üçüncü ağızla ("Mehmet evlat sahibi oldu.")', missing.length === 0 && w.text === `${a.name} evlat sahibi oldu.` && small === null && W.WANTS.find_love.told === 'gönlüne göre birini buldu' && f.text === `${a.name} soğukta üşüdü.` && g.text === `${a.name} Deniz ile evlendi.` && W.WANTS.find_love.name === 'Gönlüme göre birini bulayım', `${missing} | ${w.text} | ${f.text}`);
     // rozet: beş kademe (Sakin'de gizli)
     const panel = game.ui.components.find((x) => x.loyaltyBox);
     const shown = {};
