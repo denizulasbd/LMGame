@@ -192,7 +192,7 @@ const out = await page.evaluate(async () => {
   st.resources.goatCheese = 0;
   st.resources.vegetables = 0;
   st.resources.fruit = 0;
-  st.resources.food = 50;
+  st.resources.food = 0; // (43.1) Kasap varken taze et en sona kalır: başka yiyecek yokken (food=0) tahıl geçmişli sakin eti yer
   st.resources.bread = 0;
   st.pantry.credit = 0;
   const meal = sc().economy.consumeFood(3, { history: ['grain', 'grain', 'grain'] });
@@ -200,7 +200,7 @@ const out = await page.evaluate(async () => {
     'et protein grubunda; tahıl geçmişli sakin eti yer',
     Diet.foodGroupOf('meat') === 'protein' && Diet.foodGroupOf('pastirma') === 'protein' &&
     RESOURCES.meat.foodValue === 2 && RESOURCES.pastirma.foodValue === 3 &&
-    meal.ok && JSON.stringify(meal.groups) === '["protein"]' && st.resources.meat < 30 && st.resources.food === 50,
+    meal.ok && JSON.stringify(meal.groups) === '["protein"]' && st.resources.meat < 30 && st.resources.food === 0,
     JSON.stringify({ meal, meatLeft: st.resources.meat })
   );
 

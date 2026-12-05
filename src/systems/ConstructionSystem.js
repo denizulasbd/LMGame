@@ -748,7 +748,7 @@ export class ConstructionSystem {
   cancelProject(building) {
     if (!building?.project) return { ok: false, reason: 'Sürmekte olan bir iş yok' };
     // (36.1, NPC-02) Ödenen bedel varsa onu iade et; eski kayıtta (paid yok) canlı hesapla; projectFor null ise iadesiz güvenle iptal et
-    const cost = building.project.kind === 'upgrade' ? paidUpgradeCost(building) : building.project.paid ?? this.projectFor(building)?.spec?.cost ?? null; // (43.1) eski kayıtta (paid yok) 43.1 öncesi bedel
+    const cost = building.project.paid ?? (building.project.kind === 'upgrade' ? (this.projectFor(building) ? paidUpgradeCost(building) : null) : this.projectFor(building)?.spec?.cost ?? null); // (43.1) eski kayıtta (paid yok) 43.1 öncesi bedel; projectFor null ise iadesiz
     const ratio = building.project.progress === 0 ? 1 : DEMOLISH_REFUND;
     for (const job of [...this.jobs.jobs]) if (job.buildingId === building.id && job.project) this.jobs.cancel(job);
     building.project = null;

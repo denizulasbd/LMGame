@@ -479,10 +479,12 @@ for (const fname of ['save-v41.json', 'save-v42.json']) {
     const hut2 = sim.place('lumberHut', { instant: true });
     game.state.resources.wood = 40;
     game.state.resources.stone = 40;
+    game.state.resources.iron = 40; // (43.1) yükseltme demir ister
     cons.startProject(hut2);
     cons.completeProject(hut2);
     game.state.resources.wood = 40;
     game.state.resources.stone = 40;
+    game.state.resources.iron = 40;
     const previewUpg = cons.demolishRefund(hut2);
     const wBeforeUpg = game.state.resources.wood;
     const sBeforeUpg = game.state.resources.stone;
@@ -493,6 +495,7 @@ for (const fname of ['save-v41.json', 'save-v42.json']) {
     const hut3 = sim.place('lumberHut', { instant: true });
     game.state.resources.wood = 40;
     game.state.resources.stone = 40;
+    game.state.resources.iron = 40;
     const startUpg = cons.startProject(hut3);
     const upgKind = hut3.project?.kind;
     const previewUpgProj = cons.demolishRefund(hut3);

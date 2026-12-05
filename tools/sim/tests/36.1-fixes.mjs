@@ -260,7 +260,7 @@ const allErrors = [];
     // Depo kapasitesi iadeyi kırpmasın diye Kiler ekle
     sim.give({ wood: 80, stone: 80, food: 80 });
     sim.place('storage', { instant: true });
-    sim.give({ wood: 100, stone: 100 });
+    sim.give({ wood: 100, stone: 100, iron: 50 }); // (43.1) Kereste Atölyesi yükseltmesi artık demir ister
     const hut = sim.place('lumberHut', { instant: true });
     const upCost = BUILDINGS.lumberHut.upgrade.cost;
 
