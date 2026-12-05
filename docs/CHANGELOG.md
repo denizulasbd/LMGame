@@ -2,6 +2,11 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 43.0 — Bağlı Ekonomi: Bağ Haritası (salt okunur rapor ve ölçüm; oyun kodu değişmedi)
+- `docs/design/43.0-bag-haritasi.md`: 25 mal ve 40 yapının (+ peyzaj grubu) üretici, tüketici, bozulma ve kapı sınıfı (Zorunlu / Kapı açar / Yalnız refah-altın / Etkisiz) dökümü çıkarıldı.
+- `tools/sim/flow-probe.mjs` ve `tools/sim/autopilot.mjs --flow`: oyun durumunu değiştirmeden mal üretimi/tüketimi, depo tavanı, altın gelir/gider kalemleri ve kurulan yapıları sayan `(43.0) akış` ölçümü eklendi.
+- 3 tohum (42, 7, 101) × 30 gün ölçümü tamamlandı: 9 mal 30 günde hiç üretilmedi; demirin %64'ü depoda kaldı; altının %87,8'i iç vergi (%33,7), Liman (%32,6) ve fermanlardan (%21,5) geldi; 43.1 için en az kodla en çok etki sıralı bağlama listesi hazırlandı.
+
 ## Aşama 42.1 — Zamanın Ritmi: duygusal tempo (kayıt sürümü 43 kalır; isteğe bağlı `c.relationships[id].since`)
 - 42.0'dan taşınanlar: Kışlık Palto 12 → 14 gün (`equipment.js`); çok yıllık hasat x7/4 (Meyve Bahçesi 50 → 88, Bağ 110 → 193; `matureDays` / `regrowDays` aynı, günlük verim 41.0 düzeyinde); kış sayıları (ısınma, depo, Kiler) AYNI.
 - Kışa hazırlık uyarısı (`WinterPrep.js` saf hesap + `data/winterPrep.js` metin; `HeatingSystem` 08:00'de kışa 3-4 gün ve 1 gün kala): kış süresi, sakin ve ev sayısı, gereken odun / yiyecek, deponun aldığı; yetmiyorsa "bir Kiler daha kur ya da şimdiden stokla". Hikâye kartı (öncelik 4) + Kasaba Günlüğü satırı. Otopilot sonbaharda ihtiyaç depoyu aşıyorsa Kiler kurar (`--no-winter-kiler` eski davranış).
