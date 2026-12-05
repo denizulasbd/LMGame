@@ -288,6 +288,8 @@ export async function readFlow(page) {
       builtEver: [...F.builtEver].sort(),
       builtCounts: counts,
       welfareHours: F.welfareHours,
+      sherbetServed: s.stats?.sherbetServed ?? 0, // (43.1) handa içilen bardak (yalnızca okur)
+      sherbetJugs: s.stats?.sherbetJugs ?? 0,
     };
   });
 }

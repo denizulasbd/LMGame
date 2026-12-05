@@ -2464,6 +2464,7 @@ if (flow430) {
     const upLast = (uc[last] ?? flow430.gold.out.upkeep) - (uc[from] ?? 0);
     console.log(`(43.1) akış bakım payı: 30 gün ${flow430.gold.inTotal ? Math.round((flow430.gold.out.upkeep / flow430.gold.inTotal) * 1000) / 10 : 0}% · son 8 günde gelir ${inLast}, bakım ${upLast} (%${inLast ? Math.round((upLast / inLast) * 1000) / 10 : 0}, günlük ≈${Math.round((upLast / 8) * 10) / 10} altın)`);
   }
+  console.log(`(43.1) akış şerbet: handa içilen bardak ${flow430.sherbetServed ?? 0} · testiyle taşınan ${flow430.sherbetJugs ?? 0}`);
   console.log(`(43.1) akış yapı sayıları: ${['loom', 'brewery', 'butcher', 'woodpile', 'silo', 'dairy', 'winery', 'workshop', 'tradingPost', 'townHall', 'harbor'].map((k) => `${k} ${flow430.builtCounts?.[k] ?? 0}`).join(' · ')}`);
   console.log(`(43.1) kıtlık günleri: ${(progress358.famineList ?? []).join(' ') || '-'}`);
   console.log(`(43.1) akış refah saatleri: ${Object.entries(flow430.welfareHours?.tier ?? {}).map(([t, v]) => `kademe ${t}: ${v.hours} saat · ort %${(v.sum / Math.max(1, v.hours)).toFixed(1)} · %68 altı ${v.below68} saat`).join(' | ')} · Kasaba en düşük %${Math.round((flow430.welfareHours?.min ?? 0) * 10) / 10}`);
