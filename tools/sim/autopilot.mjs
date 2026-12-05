@@ -82,6 +82,7 @@ import { openGame, parseArgs, runHours, capOutput } from './lib.mjs';
 capOutput('autopilot');
 import { installMonitor, monitorReport } from './monitor.mjs';
 import { installTempo, readTempo } from './tempo-probe.mjs'; // (42.1)
+import { installFlow, readFlow } from './flow-probe.mjs'; // (43.0)
 import { buildMidState32 } from './state32.mjs';
 
 const { positional, options } = parseArgs();
@@ -98,6 +99,7 @@ const { browser, page, errors } = await openGame({ seed, life: options.life !== 
 await page.evaluate((speed) => (window.game.state.time.speed = speed), speed);
 await installMonitor(page);
 if (options.tempo) await installTempo(page); // (42.1) duygusal tempo ölçümü (yalnızca dinler)
+if (options.flow) await installFlow(page); // (43.0) bağlı ekonomi akış ölçümü (salt okunur)
 // (34.1) --cpuprofile: koşu boyunca CPU profili; sonunda en pahalı 15 işlev (kendi süresi) basılır
 const cdp = options.cpuprofile ? await page.context().newCDPSession(page) : null;
 if (cdp) {
@@ -2395,6 +2397,23 @@ if (tempo421) {
       `ikilem ${tempo421.dilemmas} (ilk G${tempo421.dilemmaFirstDay ?? '-'}, ort. aralık ${tempo421.dilemmaGapAvg ?? '-'}, tekrar ${tempo421.dilemmaRepeats}, 28 gün içinde tekrar ${tempo421.dilemmaRepeatsWithin28}) · son nüfus çocuk ${tempo421.children} / yetişkin ${tempo421.adults}`
   );
 }
+const flow430 = options.flow ? await readFlow(page) : null;
+if (flow430) {
+  const g = flow430.gold;
+  console.log(
+    `(43.0) akış altın (G${flow430.day}, kademe ${flow430.tier}, nüfus ${flow430.pop}): gelir +${g.inTotal} (vergi ${g.in.tax}, liman ${g.in.harbor}, sandık ${g.in.crate}, sözleşme ${g.in.contract}, tüccar ${g.in.trader}, ferman ${g.in.decree}, olay ${g.in.event}, diğer ${g.in.other}) · ` +
+      `gider -${g.outTotal} (Krallık Vergisi ${g.out.levy}, bakım ${g.out.upkeep}, ithalat ${g.out.import}, inşaat/usta ${g.out.buildHire}, parsel ${g.out.parcel}, ferman ${g.out.decree}, olay ${g.out.event}, diğer ${g.out.other}) · ` +
+      `hazine ${Object.entries(g.treasury).map(([k, v]) => `${k}:${v ?? '-'}`).join(' ')}`
+  );
+  for (const [r, d] of Object.entries(flow430.res)) {
+    if (r === 'gold') continue;
+    const o = d.out;
+    console.log(
+      `(43.0) akış mal ${r}: üretim ${d.produced}${d.fromTrade ? ` (+takas ${d.fromTrade})` : ''} · yenen ${o.eaten} · girdi ${o.input} · inşaat/yük ${o.build} · bakım ${o.upkeep} · ferman ${o.decree} · ihraç ${o.export} · takas ${o.trade} · bozulan ${o.spoiled}${o.heating ? ` · ısınma ${o.heating}` : ''}${o.other ? ` · diğer ${o.other}` : ''} · tavan ${d.capDays} gün · G${flow430.day} stok ${d.endStock}`
+    );
+  }
+  console.log(`(43.0) akış yapılar: kurulan ${flow430.builtEver.length} tür (${flow430.builtEver.join(', ')})`);
+}
 const stats40 = await page.evaluate(() => {
   const s = window.game.state;
   const S40 = window.__stats40 ?? {};
@@ -2512,7 +2531,7 @@ if (options.json) {
     };
   });
   const endState = await page.evaluate(() => ({ pop: window.game.state.characters.length, trust: Math.round(window.game.state.trust?.value ?? 0), trustMin: Math.round(window.game.state.trust?.min ?? 0), revolts: window.game.state.stats?.revolts ?? null })); // (32.2) ölçüm özeti
-  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
+  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, flow: flow430, stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
 }
 console.log('Sayfa hataları:', errors.length ? `\n${errors.slice(0, 20).join('\n')}` : 'yok');
 if (cdp) {
