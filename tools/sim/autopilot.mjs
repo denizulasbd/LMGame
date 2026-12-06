@@ -49,6 +49,7 @@
 //   --speed   : oyun hızı (varsayılan 4); 1x'te aynı oyun günü dört kat çok, daha küçük adımla geçer
 //   --stories : (30.2) hikâye kartı günlüğünü dosyaya yazar (gün başına kart sayımı); --story-filter all|important|off süzgeci seçer
 //   --save    : simülasyon sonunda oyunu kayıt dosyasına yazar (uyumluluk testinin fikstürü için)
+//   --spend-hint : (44) "Hazinen doldu" ipucuna uyan oyuncu: Harika'yı beklemeden yadigâr, lüks mal ve Altın Fermanı alır (aynı bakım rezerviyle); varsayılan otopilot yalnızca Harika bitince harcar
 //   --no-winter-kiler : (42.1) kışa hazırlık Kiler kuralı kapalı (42.0 otopilotu); --tempo : (42.1) duygusal tempo ölçümü (kart, bildirim, günlük, ilişki sayıları)
 //   --crisis  : (23. aşama) tehlike sıklığı (varsayılan dengeli); huzurlu + --no-safety, 22. aşamayla bire bir aynı koşuyu verir
 //   --crisis-state : (23. aşama) kayıttan hemen önce bir yangın, bir hasarlı yapı, bir yaralı ve bekleyen bir haydut baskını oluşturur
@@ -100,6 +101,7 @@ await page.evaluate((speed) => (window.game.state.time.speed = speed), speed);
 await installMonitor(page);
 if (options.tempo) await installTempo(page); // (42.1) duygusal tempo ölçümü (yalnızca dinler)
 if (options.flow) await installFlow(page); // (43.0) bağlı ekonomi akış ölçümü (salt okunur)
+if (options['spend-hint']) await page.evaluate(() => { window.__spendHint = true; }); // (44) Harika beklemeden lüks / ferman harcaması (ipucuna uyan oyuncu)
 // (34.1) --cpuprofile: koşu boyunca CPU profili; sonunda en pahalı 15 işlev (kendi süresi) basılır
 const cdp = options.cpuprofile ? await page.context().newCDPSession(page) : null;
 if (cdp) {
@@ -1507,7 +1509,8 @@ await page.evaluate((passive) => {
     // (13. aşama) Harika bitince hazine: önce yadigârlar (biraz yedek kalsın), ipek ve mermer, baharat, altın fermanları
     // (22. aşama) Kraliyet Tahsildarı yoldayken vergi parası ayrılır; (40.6) günlük bakımın ~3 katı rezerv eklenir
     const levyReserve = (s.crown.notice ? s.crown.notice.amount + 300 : 0) + upkeepReserve;
-    if (wonder?.wonderComplete && res.gold >= levyReserve) {
+    // (44) --spend-hint: "Hazinen doldu" ipucuna uyan oyuncu; Harika (Ulu Saat Kulesi) beklemeden aynı harcamaları (aynı rezervle) yapar
+    if ((wonder?.wonderComplete || window.__spendHint) && res.gold >= levyReserve) {
       const L = window.__luxury;
       const source = world.getCompleted('harbor').length ? 'harbor' : 'merchant';
       const price = L.relicPrice(s);
@@ -2471,7 +2474,7 @@ if (flow430) {
     const goods = {};
     for (const x of flow430.harbor?.voyages ?? []) for (const [r, n] of Object.entries(x.cargo)) goods[r] = (goods[r] ?? 0) + n;
     console.log(`(44.0) liman: ${v.length} sefer · sefer başı en düşük ${v.length ? Math.min(...v) : 0} / ort ${v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0} / en yüksek ${v.length ? Math.max(...v) : 0} · büyük sefer ${(flow430.harbor?.voyages ?? []).filter((x) => x.grand).length} · mallar ${Object.entries(goods).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r}:${n}`).join(' ')}`);
-    console.log(`(44.0) harcamalar: lüks mal ${flow430.counts?.luxury ?? 0} · yadigâr ${flow430.counts?.relic ?? 0} · Altın Fermanı ${flow430.counts?.goldDecree ?? 0} · Büyük Sefer ${flow430.counts?.grandVoyage ?? 0} · ithalat ${flow430.counts?.imports ?? 0} · iskele sözleşmesi ${flow430.counts?.contracts ?? 0} · kademe günleri ${JSON.stringify(flow430.tierDay ?? {})} · hazine 0'da ${flow430.zero?.days ?? 0} gün (en uzun ${flow430.zero?.maxStreak ?? 0})`);
+    console.log(`(44.0) harcamalar: lüks mal ${flow430.counts?.luxury ?? 0} · yadigâr ${flow430.counts?.relic ?? 0} · Altın Fermanı ${flow430.counts?.goldDecree ?? 0} · Büyük Sefer ${flow430.counts?.grandVoyage ?? 0} · ithalat ${flow430.counts?.imports ?? 0} · iskele sözleşmesi ${flow430.counts?.contracts ?? 0} · kademe günleri ${JSON.stringify(flow430.tierDay ?? {})} · hazine 0'da ${flow430.zero?.days ?? 0} gün (en uzun ${flow430.zero?.maxStreak ?? 0}) · büyük harcama yapılabilen gün ${flow430.afford?.ok ?? 0}/${flow430.afford?.kasabaDays ?? 0}`);
   }
   console.log(`(43.1) kıtlık günleri: ${(progress358.famineList ?? []).join(' ') || '-'}`);
   console.log(`(43.1) akış refah saatleri: ${Object.entries(flow430.welfareHours?.tier ?? {}).map(([t, v]) => `kademe ${t}: ${v.hours} saat · ort %${(v.sum / Math.max(1, v.hours)).toFixed(1)} · %68 altı ${v.below68} saat`).join(' | ')} · Kasaba en düşük %${Math.round((flow430.welfareHours?.min ?? 0) * 10) / 10}`);

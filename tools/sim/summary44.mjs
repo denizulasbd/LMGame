@@ -59,6 +59,7 @@ for (const tag of tags) {
     if (f.upkeepMisses?.length) console.log(`- bakım ödenemeyen yapılar: ${f.upkeepMisses.map((m) => `G${m.day} ${m.type} (${m.short.join(', ') || '?'})`).join(' · ')}`);
     const c = f.counts ?? {};
     console.log(`- isteğe bağlı harcama: Altın Fermanı ${c.goldDecree ?? 0} · lüks mal ${c.luxury ?? 0} · yadigâr ${c.relic ?? 0} · Büyük Sefer ${c.grandVoyage ?? 0} · ithalat paketi ${c.imports ?? 0} · iskele sözleşmesi ${c.contracts ?? 0}`);
+    if (f.afford) console.log(`- Kasaba sonrası büyük harcama (Altın Fermanı / lüks mal) yapılabilen gün: ${f.afford.ok}/${f.afford.kasabaDays} (ilk G${f.afford.first ?? '-'})`);
     const ts = tierShares(f);
     const parts = Object.entries(ts).filter(([k]) => Number(k) >= 3).map(([k, x]) => `kademe ${k}: ${x.days} gün, gelir ${x.income}, altın bakım ${pct(x.upkeep, x.income)}, bakım+Krallık Vergisi ${pct(x.upkeep + x.levy, x.income)}`);
     if (parts.length) console.log(`- kademeye göre bakım payı: ${parts.join(' | ')}`);

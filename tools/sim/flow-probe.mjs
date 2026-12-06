@@ -25,6 +25,7 @@ export async function installFlow(page) {
       counts: { luxury: 0, relic: 0, goldDecree: 0, grandVoyage: 0, imports: 0, contracts: 0 }, // (44) isteğe bağlı büyük harcama sayıları
       tierDay: {}, // (44) kademeye ilk çıkış günü
       zero: { days: 0, streak: 0, maxStreak: 0 }, // (44) hazinenin 0'da kaldığı gün sonları
+      afford: { kasabaDays: 0, ok: 0, first: null }, // (44) Kasaba'dan sonra gün sonunda Altın Fermanı / lüks mal alınabilir miydi
       pendingCrate: {},
       lastDockedCrateRatio: 0,
       sampledDays: new Set(),
@@ -119,6 +120,7 @@ export async function installFlow(page) {
     // (44) Bakım ödenemedi: hangi yapı, hangi mal / altın eksikti (yalnızca dinler; yeni ve eski bedel biçimi)
     const UP = await import('/src/systems/Upkeep.js');
     const UPD = await import('/src/data/upkeep.js');
+    const LUX = await import('/src/systems/Luxury.js');
     F.upkeepMisses = [];
     game.events.on('upkeep:missed', ({ type, day } = {}) => {
       const cost = UP.upkeepCostOf ? UP.upkeepCostOf(s, type) : UPD.UPKEEP.costs[type];
@@ -160,6 +162,12 @@ export async function installFlow(page) {
       F.gold.levyCum[d] = F.gold.out.levy;
       F.gold.tierByDay[d] = s.town?.tier ?? 1;
       F.gold.inDay[d] = { ...F.gold.in };
+      if ((s.town?.tier ?? 1) >= 3) { // (44) Kasaba'dan sonra, gün sonunda isteğe bağlı büyük harcama (Altın Fermanı / lüks mal) yapılabilir miydi
+        const src = s.buildings.some((b) => b.type === 'harbor' && b.functional) ? 'harbor' : 'merchant';
+        const can = ['spiceCrate', 'silkMarble'].some((id) => LUX.luxuryStatus(s, id, src).ok) || ['goldBonus', 'royalArchitects'].some((id) => LUX.goldDecreeStatus(s, id).ok);
+        F.afford.kasabaDays += 1;
+        if (can) { F.afford.ok += 1; F.afford.first ??= d; }
+      }
       if ((s.resources.gold ?? 0) <= 0) {
         F.zero.days += 1;
         F.zero.streak += 1;
@@ -342,6 +350,7 @@ export async function readFlow(page) {
       counts: F.counts,
       tierDay: F.tierDay,
       zero: F.zero,
+      afford: F.afford,
       sherbetServed: s.stats?.sherbetServed ?? 0, // (43.1) handa içilen bardak (yalnızca okur)
       sherbetJugs: s.stats?.sherbetJugs ?? 0,
     };
