@@ -36,7 +36,7 @@ export const UPKEEP = {
 //   maxFactor      : toplam çarpanın üst sınırı
 // Ödenemezse eskisi gibi: yıkım yok, yalnızca o gün yarı verim.
 export const UPKEEP_SCALE = {
-  tier: { 3: 1.25, 4: 2.5 },
+  tier: { 3: 1.5, 4: 3.8 },
   basePopulation: 20,
   perResident: 0.05,
   maxFactor: 10,
