@@ -30,6 +30,18 @@ export const UPKEEP = {
   },
 };
 
+// (44) Bakımın ALTIN kısmı kasabayla büyür (mal kısmı 43.1'deki gibi sabit): altın = taban altın × kademe çarpanı × (1 + ek sakin × perResident).
+//   tier           : kademe çarpanı (Kasaba = 1; Gelişmiş Şehir daha pahalı)
+//   basePopulation : bu sakin sayısına kadar ek yok (Kasaba'nın nüfus koşulu); üstündeki her sakin için perResident eklenir
+//   maxFactor      : toplam çarpanın üst sınırı
+// Ödenemezse eskisi gibi: yıkım yok, yalnızca o gün yarı verim.
+export const UPKEEP_SCALE = {
+  tier: { 3: 1, 4: 2 },
+  basePopulation: 20,
+  perResident: 0.04,
+  maxFactor: 6,
+};
+
 export const UPKEEP_TEXT = {
   missed: (ownerGen) => `${ownerGen} bakımı ödenemedi; bugün yarı verimle çalışıyor.`,
   restored: (ownerGen) => `${ownerGen} bakımı yeniden ödendi; tam verimle çalışıyor.`,

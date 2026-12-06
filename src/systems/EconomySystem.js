@@ -114,12 +114,12 @@ export class EconomySystem {
     return true;
   }
 
-  /** (30.6) Altın gelir kalemi kaydı (yalnızca son 6 gün tutulur). */
+  /** (30.6) Altın gelir kalemi kaydı (yalnızca son 8 gün tutulur; (44) 7 günlük ortalama için). */
   record(source, amount) {
     const day = this.state.time.day;
     const today = (this.ledger[day] ??= {});
     today[source] = (today[source] ?? 0) + amount;
-    for (const d of Object.keys(this.ledger)) if (Number(d) < day - 5) delete this.ledger[d];
+    for (const d of Object.keys(this.ledger)) if (Number(d) < day - 7) delete this.ledger[d];
   }
 
   /** Kaynak ekler (depo kapasitesine kadar). Gerçekten eklenen miktarı döndürür. */

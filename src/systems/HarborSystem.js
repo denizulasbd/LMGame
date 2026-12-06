@@ -22,13 +22,19 @@ import { relicExportCapacity, relicExportValue } from './Luxury.js';
 import { cycleMultiplier } from './MarketCycle.js'; // (40.2)
 import { upkeepFactor } from './Upkeep.js'; // (40.3)
 import { traceExportMultiplier, traceCapacityMultiplier } from './StoryArcs.js'; // (40.5)
+import { emptyTradePost, portSale } from './TradePost.js'; // (44) Liman ve İskele aynı pazarı kullanır
 
 const T = 16;
 
-/** Yükün altın değeri (multiplier: Denizci Pusulası; perResource: kaynak başına çarpan, ör. yıllık piyasa). */
+/** Yükün altın değeri (multiplier: Denizci Pusulası; perResource: kaynak başına çarpan (kaynak, birim), ör. yıllık piyasa). */
 export function cargoValue(cargo, multiplier = 1, perResource = null) {
   const factor = typeof perResource === 'function' ? perResource : () => 1;
-  return Math.floor(Object.entries(cargo ?? {}).reduce((sum, [r, v]) => sum + v * (EXPORT.values[r] ?? 0) * factor(r), 0) * multiplier);
+  return Math.floor(Object.entries(cargo ?? {}).reduce((sum, [r, v]) => sum + v * (EXPORT.values[r] ?? 0) * factor(r, v), 0) * multiplier);
+}
+
+/** (44) Yükün şu anki altın değeri: yıllık piyasa, hikâye ve pazar doygunluğu (İskele ile ortak pazar; yük büyüdükçe fiyat düşer) dahil. */
+export function portCargoValue(state, cargo, multiplier = 1) {
+  return cargoValue(cargo, multiplier, (r, v) => cycleMultiplier(state, r) * traceExportMultiplier(state, r) * portSale(state, r, v).average);
 }
 
 /** Teknenin taşıyabileceği en çok birim (Denizci Pusulası ile artar; Büyük İhracat Seferi'nde 2,5 katı; bakım ödenmezse yarıya iner). */
@@ -182,7 +188,7 @@ export class HarborSystem {
     b.crate = { ...(b.crate ?? {}) };
     for (const [r, v] of Object.entries(taken)) b.crate[r] = (b.crate[r] ?? 0) + v;
     this.events.emit('harbor:cratePrepared', { building: b, cargo: taken });
-    this.events.emit('toast', { text: `İhracat sandığı rıhtımda (${cargoValue(taken, 1, (r) => cycleMultiplier(this.state, r) * traceExportMultiplier(this.state, r))} altın değerinde); sıradaki tekne yükleyecek`, tone: 'info', icon: 'boat' });
+    this.events.emit('toast', { text: `İhracat sandığı rıhtımda (${portCargoValue(this.state, taken)} altın değerinde); sıradaki tekne yükleyecek`, tone: 'info', icon: 'boat' });
     return taken;
   }
 
@@ -411,11 +417,12 @@ export class HarborSystem {
     const boat = this.trade.boat;
     const cargo = boat.cargo ?? {};
     const grand = Boolean(boat.grand);
-    const gold = cargoValue(
+    const gold = portCargoValue(
+      this.state,
       cargo,
-      relicExportValue(this.state) * researchExportMultiplier(this.state) * doctrineExportMultiplier(this.state) * (grand ? EXPORT.grandVoyage.valueBonus : 1),
-      (r) => cycleMultiplier(this.state, r) * traceExportMultiplier(this.state, r)
-    ); // (28.4, 40.2, 40.5)
+      relicExportValue(this.state) * researchExportMultiplier(this.state) * doctrineExportMultiplier(this.state) * (grand ? EXPORT.grandVoyage.valueBonus : 1)
+    ); // (28.4, 40.2, 40.5, 44)
+    this.settleMarket(cargo); // (44) satılan yük pazarın fiyatını düşürür
     const trade = this.trade;
     let bonus = null;
     if (gold > 0) {
@@ -441,6 +448,17 @@ export class HarborSystem {
         tone: 'success',
         icon: 'coin',
       });
+    }
+  }
+
+  /** (44) Satılan yükün pazara etkisi: her mal için çarpan, satıştan sonraki değere iner (İskele ile ortak state.tradePost.market). */
+  settleMarket(cargo) {
+    const tp = (this.state.tradePost ??= emptyTradePost());
+    for (const [r, v] of Object.entries(cargo ?? {})) {
+      if (!(v > 0) || EXPORT.values[r] === undefined) continue;
+      const after = Math.round(portSale(this.state, r, v).after * 10000) / 10000;
+      if (after >= 1) delete tp.market[r];
+      else tp.market[r] = after;
     }
   }
 

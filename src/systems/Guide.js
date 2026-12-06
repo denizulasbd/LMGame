@@ -2,7 +2,7 @@
 // değiştirir), zar çekmez. Bağlam: { state, facts }; facts bu oturumda gözlenen eylemlerdir ({ moved, selected, speedChanged,
 // goalsOpened, upgraded, placed, petitionSelected }) ve kaydedilmez; kalıcı olan yalnızca state.guide.done'dır.
 //   state.guide = { done: [adım kimlikleri], off: bool, at?: { adım: oyun dakikası } }   (isteğe bağlı alanlar)
-import { GUIDE_EXPAND_MARGIN, GUIDE_STEPS, GUIDE_GOLD_DRY_DAYS, GUIDE_STONE_DRY_DAYS, GUIDE_STORAGE_RATIO, GUIDE_SPEED_DELAY_MINUTES, GUIDE_OLD_SAVE_POPULATION, GUIDE_WATCH_POPULATION } from '../data/guide.js';
+import { GUIDE_EXPAND_MARGIN, GUIDE_TREASURY, GUIDE_STEPS, GUIDE_GOLD_DRY_DAYS, GUIDE_STONE_DRY_DAYS, GUIDE_STORAGE_RATIO, GUIDE_SPEED_DELAY_MINUTES, GUIDE_OLD_SAVE_POPULATION, GUIDE_WATCH_POPULATION } from '../data/guide.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { RESOURCES } from '../data/resources.js';
 import { storageLimit } from './Granary.js';
@@ -15,7 +15,7 @@ import { courtOf } from './Justice.js';
 import { foodSupply } from './TownStatus.js';
 import { foodDaysLeft } from './Loyalty.js';
 import { levyAmount } from './Crown.js';
-import { easiestGoldWay, stoneSource } from './Money.js';
+import { easiestGoldWay, stoneSource, treasuryFull } from './Money.js';
 import { LEVY } from '../data/crown.js';
 import { DISCONTENT } from '../data/loyalty.js';
 import { chosenDoctrine } from './Doctrine.js';
@@ -150,7 +150,18 @@ export const CONDITIONS = {
     done: ({ state }) => (state.town?.tier ?? 1) >= 4 || ((state.town?.tier ?? 1) === 3 && Boolean(tierCheckOf(state, 4, 'regionalExport')?.ok)),
   },
   watch: { when: ({ state }) => state.characters.length >= GUIDE_WATCH_POPULATION, done: ({ state }) => (state.watched?.length ?? 0) > 0 },
+  // (44) Hazine doldu: son 7 günün ortalama günlük gelirinin ~15 katı; en çok 7 günde bir (guide.at'taki son gösterim damgası), yalnızca "Anladım" ile kapanır
+  treasuryFull: {
+    when: ({ state, facts, guide }) => treasuryFull(state.resources.gold ?? 0, facts.income7 ?? 0, GUIDE_TREASURY) && (repeatDue(guide, 'treasuryFull', state.totalMinutes, GUIDE_TREASURY.everyDays) || facts.repeatOpen === 'treasuryFull'),
+    done: () => false,
+  },
 };
+
+/** (44) Tekrarlayan adım yeniden çıkabilir mi? Son gösterim damgası (guide.at[id], oyun dakikası) yoksa ya da everyDays geçtiyse. */
+export function repeatDue(guide, id, now, everyDays) {
+  const at = guide.at?.[id];
+  return !Number.isFinite(at) || now - at >= everyDays * 1440;
+}
 
 function tierCheckOf(state, tierNum, key) {
   const next = nextTownTier(state);

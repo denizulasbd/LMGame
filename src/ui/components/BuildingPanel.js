@@ -41,7 +41,7 @@ import { getSeason } from '../../data/seasons.js';
 import { RESEARCH, RESEARCH_KEYS, SCHOOL } from '../../data/research.js';
 import { EXPORT } from '../../data/trade.js';
 import { researchStatus } from '../../systems/ResearchSystem.js';
-import { cargoValue, exportExcess, cratePreview, boatStatus, boatCapacity, grandVoyageStatus } from '../../systems/HarborSystem.js';
+import { portCargoValue, exportExcess, cratePreview, boatStatus, boatCapacity, grandVoyageStatus } from '../../systems/HarborSystem.js';
 import { relicExportValue } from '../../systems/Luxury.js';
 import { rallyStatus, isRallyActive, RALLY } from '../../systems/RallySystem.js';
 import { lacking } from '../../systems/Equipment.js';
@@ -78,8 +78,8 @@ import { cellarKey, cellarSection } from './cellarCards.js'; // (35.6)
 import { CROPS, AGRI_KEYS, SPOILAGE } from '../../data/crops.js';
 import { INN_SHERBET, GARMENT, CLOTH_WELFARE } from '../../data/refinery.js';
 import { CONTRACTS, MARKET, IMPORTS, IMPORT_KEYS } from '../../data/tradePost.js';
-import { contractStatus, importStatus, priceMultiplier, shipDocked } from '../../systems/TradePost.js';
-import { cycleMultiplier, cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
+import { contractStatus, importStatus, priceMultiplier, shipDocked, marketSummary } from '../../systems/TradePost.js'; // (44) marketSummary: piyasa satırı + pazar doydu cümlesi
+import { cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
 import { upkeepBuildingLine } from '../../systems/Upkeep.js'; // (40.3)
 import { aestheticPenaltyInfo } from '../../systems/Synergy.js'; // (40.4)
 import { clothWelfare } from '../../systems/Refinery.js';
@@ -291,6 +291,7 @@ export class BuildingPanel {
             state.resources.gold,
             state.trade.shipments,
             cycleSummary(state).key,
+            JSON.stringify(state.tradePost?.market), // (44) Liman satışı pazarı değiştirir
           ].join(':')
         : '';
     const luxuryKey =
@@ -1152,10 +1153,10 @@ export class BuildingPanel {
       b.classList.toggle('is-active', threshold === t);
       return b;
     });
-    const market = cycleSummary(state);
+    const market = marketSummary(state); // (44)
     const excess = exportExcess(state, threshold);
     const excessText = Object.keys(excess).length
-      ? `Şu an sınırı aşan: ${cargoText(excess)} (≈${cargoValue(excess, relicExportValue(state), (r) => cycleMultiplier(state, r))} altın; tekne en çok ${boatCapacity(state)} birim alır)`
+      ? `Şu an sınırı aşan: ${cargoText(excess)} (≈${portCargoValue(state, excess, relicExportValue(state))} altın; tekne en çok ${boatCapacity(state)} birim alır)`
       : threshold === null
         ? 'Kapalı: tekne yalnızca rıhtımdaki sandığı götürür'
         : `Şu an ${threshold}'ü aşan stok yok`;
@@ -1180,7 +1181,7 @@ export class BuildingPanel {
       el('div', { className: 'upgrade-row' }, [el('span', { className: 'build-costs' }, costs.length ? costs : [el('span', { className: 'person-empty', text: 'Sandık için fazla mal yok' })]), crate]),
       el('div', { className: 'upgrade-text', text: `İhracat sandığıyla en çok ${EXPORT.crate.perResource} birim gider (${keepRule}).` }),
     ];
-    if (building.crate) children.push(el('div', { className: 'upgrade-text is-active', text: `Rıhtımda bekleyen sandık: ${cargoText(building.crate)} (≈${cargoValue(building.crate, relicExportValue(state), (r) => cycleMultiplier(state, r))} altın)` }));
+    if (building.crate) children.push(el('div', { className: 'upgrade-text is-active', text: `Rıhtımda bekleyen sandık: ${cargoText(building.crate)} (≈${portCargoValue(state, building.crate, relicExportValue(state))} altın)` }));
     children.push(el('div', { className: 'upgrade-text is-active', text: boatStatus(state) }));
     // (14. aşama) Büyük İhracat Seferi fermanı
     const gv = grandVoyageStatus(state);
@@ -1258,7 +1259,7 @@ export class BuildingPanel {
     const now = state.totalMinutes;
     const ship = shipDocked(state) ? tp.ship : null;
     const who = ship?.mode === 'caravan' ? 'Kervan' : 'Ticaret Gemisi';
-    const market = cycleSummary(state);
+    const market = marketSummary(state); // (44)
     const children = [
       el('div', { className: 'building-section-title', text: ship ? `${who} burada` : 'Dış Ticaret' }),
       el('div', { className: `upgrade-text market-cycle-line${market.active ? ' is-active' : ''}`, text: market.line, title: market.tip }),

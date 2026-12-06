@@ -24,6 +24,25 @@ export function recentIncome(ledger, today, days = 3) {
   return { total: items.reduce((a, b) => a + b.amount, 0), items };
 }
 
+/**
+ * (44) Son `days` TAMAMLANMIŞ günün (bugün hariç) ortalama günlük altın geliri. Defterde kaydı olmayan gün 0 gelirli sayılır; ama defter
+ * yüklemeden sonra boştur (kaydedilmez), bu yüzden pencere defterdeki en eski günden başlar (hiç kayıt yoksa 0).
+ */
+export function avgDailyIncome(ledger, today, days = 7) {
+  const keys = Object.keys(ledger ?? {}).map(Number).filter(Number.isFinite);
+  if (!keys.length) return 0;
+  const start = Math.max(today - days, Math.min(...keys));
+  if (start >= today) return 0;
+  let sum = 0;
+  for (let d = start; d < today; d++) for (const v of Object.values(ledger[d] ?? {})) sum += v;
+  return sum / (today - start);
+}
+
+/** (44) Hazine doldu mu? gold > multiple × ortalama günlük gelir ve gold >= minGold (gelir bilinmiyorsa hayır). */
+export function treasuryFull(gold, avgIncome, { multiple, minGold }) {
+  return avgIncome > 0 && gold >= minGold && gold > multiple * avgIncome;
+}
+
 /** Yaklaşan ödemeler: [{ id, text, amount, inDays }] (Krallık Vergisi, süren ferman cezası). */
 export function upcomingPayments(state) {
   const out = [];

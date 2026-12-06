@@ -2,7 +2,7 @@
 // Sayılar ve metinler src/data/upkeep.js'te; sabah ödemesi src/systems/UpkeepSystem.js'tedir.
 import { BUILDINGS } from '../data/buildings.js';
 import { RESOURCES } from '../data/resources.js';
-import { UPKEEP, UPKEEP_TEXT } from '../data/upkeep.js';
+import { UPKEEP, UPKEEP_SCALE, UPKEEP_TEXT } from '../data/upkeep.js';
 import { genitive } from '../utils/turkish.js';
 
 /** Bakım gideri bu kasaba seviyesinde açık mı? (Kasaba = 3 ve üstü.) */
@@ -10,12 +10,32 @@ export function isUpkeepActive(state) {
   return (state?.town?.tier ?? 1) >= UPKEEP.minTier;
 }
 
+/**
+ * (44) Altın bakımının kasabayla büyüme çarpanı: kademe çarpanı × (1 + taban nüfusun üstündeki sakin × perResident), en çok maxFactor.
+ * Saf hesap (durum değiştirmez); bakım kapalıyken (Mezra / Köy) 1.
+ */
+export function upkeepGoldFactor(state) {
+  const tier = state?.town?.tier ?? 1;
+  const tierFactor = UPKEEP_SCALE.tier[tier] ?? UPKEEP_SCALE.tier[Math.max(...Object.keys(UPKEEP_SCALE.tier).map(Number))] ?? 1;
+  const pop = (state?.characters ?? []).filter((c) => !c.role).length; // Krallık Vergisi ile aynı sayım
+  const extra = Math.max(0, pop - UPKEEP_SCALE.basePopulation);
+  return Math.min(UPKEEP_SCALE.maxFactor, tierFactor * (1 + extra * UPKEEP_SCALE.perResident));
+}
+
+/** (44) Bir yapının bugünkü bakım bedeli: altın kısmı ölçeklenir (en az 1), mal kısmı data/upkeep.js'teki gibi. */
+export function upkeepCostOf(state, type) {
+  const base = UPKEEP.costs[type];
+  if (!base) return null;
+  if (!(base.gold > 0)) return { ...base };
+  return { ...base, gold: Math.max(1, Math.round(base.gold * upkeepGoldFactor(state))) };
+}
+
 /** Bakım listesine giren tamamlanmış, işleyen ve hasarsız yapılar (sabit ödeme sırasıyla). */
 export function upkeepBuildings(state) {
   if (!isUpkeepActive(state)) return [];
   const out = [];
   for (const type of UPKEEP.order) {
-    const cost = UPKEEP.costs[type];
+    const cost = upkeepCostOf(state, type);
     if (!cost) continue;
     for (const b of state.buildings ?? []) {
       if (b.type === type && b.functional && !b.damaged && !b.isBurning) {
@@ -95,7 +115,7 @@ export function upkeepTooltipLine(state) {
 export function upkeepBuildingLine(state, building) {
   if (!building || !building.functional || building.damaged || building.isBurning) return null;
   if (!isUpkeepActive(state)) return null;
-  const cost = UPKEEP.costs[building.type];
+  const cost = upkeepCostOf(state, building.type); // (44) kademe ve nüfusla büyür
   if (!cost) return null;
   const unpaid = upkeepFactor(state, building.type) < 1;
   const costText = formatUpkeepCost(cost);
