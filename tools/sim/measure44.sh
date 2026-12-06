@@ -10,9 +10,11 @@ run() { # ad tohum gün [ek bayraklar]
   local name=$1 seed=$2 days=$3; shift 3
   node "$dir/autopilot.mjs" "$seed" "$days" --flow --verbose "$@" --json "$out/$tag-$name.json" > "$out/$tag-$name.log" 2>&1
 }
-run s42x60 42 60 & run s101x60 101 60 & run s42x30 42 30 &
+run s42x60 42 60 & run s7x60 7 60 & run s101x60 101 60 &
 wait
-run s7x30 7 30 & run s101x30 101 30 & run novice42 42 30 --profile novice &
+run s42x30 42 30 & run s7x30 7 30 & run s101x30 101 30 &
+wait
+run novice42 42 30 --profile novice &
 wait
 # (44) ipucuna uyan oyuncu: Harika beklemeden lüks mal / Altın Fermanı alır (varsayılan otopilot yalnızca Harika'dan sonra harcar)
 run hint42x60 42 60 --spend-hint & run hint101x60 101 60 --spend-hint &
