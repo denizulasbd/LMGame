@@ -236,7 +236,7 @@ check('SAV kurulum: temel kayıt üretildi', baseData.seed === 61 && baseData.bu
     Storage.prototype.setItem = realSet;
 
     const after = localStorage.getItem('lmgame.save.v2');
-    const quotaToasts = toasts.filter((t) => t === 'Oyun kaydedilemedi: tarayıcı depolaması dolu olabilir');
+    const quotaToasts = toasts.filter((t) => t.startsWith('Oyun kaydedilemedi:'));
     const autoOkToasts = toasts.filter((t) => t === 'Otomatik kaydedildi');
     return { threw, preserved: before === after, quotaCount: quotaToasts.length, autoOkCount: autoOkToasts.length, toasts };
   }, STEPS_PER_HOUR);

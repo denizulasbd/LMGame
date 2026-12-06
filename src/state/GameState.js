@@ -3,6 +3,7 @@
 // Harita kaydedilmez: aynı tohumdan (seed) yeniden üretilir, yalnızca değişen karolar
 // kayda eklenir (bkz. world/TerrainSnapshot.js; kayıt dosyasını SaveManager yazar).
 import { emptyMoodletStats, restoreMoodletStats } from '../systems/Moodlets.js';
+import { pruneFriendshipsForSave } from '../systems/Friendship.js';
 import { emptyWantStats, restoreWantStats, pruneWantRefs } from '../systems/Wants.js';
 import { emptyEvolutionStats, restoreEvolutionStats } from '../systems/Evolution.js';
 import { valleyFor, sanitizeValley } from '../systems/Valley.js';
@@ -315,7 +316,9 @@ export class GameState {
       history: this.history,
       seasonFestival: this.seasonFestival,
       rally: this.rally,
-      masterworks: this.masterworks,
+      masterworks: this.masterworks
+        ? { ...this.masterworks, items: (this.masterworks.items ?? []).filter((i) => i.status !== 'sold') }
+        : this.masterworks,
       exploration: this.exploration,
       landscape: this.landscape,
       social: this.social,
@@ -350,7 +353,7 @@ export class GameState {
       regrowth: this.regrowth,
       parcels: [...this.parcels], // (34.1)
       weather: this.weather,
-      relationships: this.relationships,
+      relationships: pruneFriendshipsForSave(this.relationships, this.characters),
       equipment: this.equipment,
       journal: this.journal,
       buffs: this.buffs,

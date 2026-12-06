@@ -148,16 +148,54 @@ const storageGet = (key) => {
   }
 };
 
+function isQuotaError(err) {
+  if (!err) return false;
+  return (
+    err.name === 'QuotaExceededError' ||
+    err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    err.code === 22 ||
+    err.code === 1014 ||
+    /quota/i.test(String(err.message ?? ''))
+  );
+}
+
 export const SaveManager = {
   parseRaw,
 
-  /** @param {object} snapshot GameState.toJSON() çıktısı + terrain */
+  /**
+   * @param {object} snapshot GameState.toJSON() çıktısı + terrain
+   * (45.1) Ana kayıt kota hatasına takılırsa sırayla önce oturum kaydını ('session'), sonra önceki gün yedeğini ('prev')
+   * temizleyip yeniden dener. Ana kayda, el kayıt yuvalarına ve lmgame.save.broken.* yedeklerine ASLA dokunmaz.
+   */
   write(snapshot, slot = 'main') {
+    const key = SLOT_KEYS[slot];
+    if (!key) return false;
+    let json;
     try {
-      const payload = { ...snapshot, version: CONFIG.SAVE_VERSION, savedAt: Date.now() };
-      localStorage.setItem(SLOT_KEYS[slot], JSON.stringify(payload));
+      json = JSON.stringify({ ...snapshot, version: CONFIG.SAVE_VERSION, savedAt: Date.now() });
+    } catch (err) {
+      console.warn('Kayıt başarısız:', err);
+      return false;
+    }
+    try {
+      localStorage.setItem(key, json);
       return true;
     } catch (err) {
+      if (slot === 'main' && isQuotaError(err)) {
+        for (const expendable of ['session', 'prev']) {
+          if (storageGet(SLOT_KEYS[expendable]) === null) continue;
+          this.clear(expendable);
+          try {
+            localStorage.setItem(key, json);
+            return true;
+          } catch (retryErr) {
+            if (!isQuotaError(retryErr)) {
+              console.warn('Kayıt başarısız:', retryErr);
+              return false;
+            }
+          }
+        }
+      }
       console.warn('Kayıt başarısız:', err);
       return false;
     }

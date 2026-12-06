@@ -11,10 +11,12 @@ import { SKILLS } from '../data/skills.js';
 import { getSeason } from '../data/seasons.js';
 import { clamp } from '../utils/math.js';
 import { RECONCILE_PLACES } from '../data/family.js';
+import { SAVE_PRUNE } from '../data/save.js';
 import { engineOn } from './Engines.js';
 
 export const MEMORY = {
-  max: 40,
+  max: SAVE_PRUNE.maxMemories,
+  maxMinor: SAVE_PRUNE.maxMinorMemories,
   friends: 4, // en çok kaç "dost oldu" anısı (en iyi arkadaşlıklar her zaman yazılır)
   recallChancePerMinute: 0.004, // uygun bir yerde otururken
   wakeRecallChance: 0.15, // sabah uyanınca
@@ -29,12 +31,46 @@ export const MEMORY = {
 const PLACE_PHRASES = { gazebo: 'Çardakta ', inn: 'Handa ', fountain: 'Meydanda ', campfire: 'Ateş başında ' };
 
 // Defter dolunca önce bunlar silinir (en eskisinden): dostluklar, kasaba olayları, hayvanlar, festivaller, ad
-const MINOR_KINDS = new Set(['friend', 'town', 'pet', 'festival', 'name', 'reconcile', 'stroll', 'gossip']); // gossip: (19. aşama) kulaktan kulağa duyulan haber // stroll: (18. aşama) güzel sokak, çiçek kokusu
+const MINOR_KINDS = new Set(SAVE_PRUNE.minorMemoryKinds);
+const PROTECTED_KINDS = new Set(SAVE_PRUNE.protectedMemoryKinds);
+const PROTECTED_ICONS = new Set(SAVE_PRUNE.protectedMemoryIcons);
+
+/** Önemli anılar (doğum, düğün, vefat, yadigâr, çıraklık, kuşak...) hiçbir zaman budanmaz. */
+export function isProtectedMemory(m) {
+  if (!m) return false;
+  return PROTECTED_KINDS.has(m.kind) || PROTECTED_ICONS.has(m.icon);
+}
+
+/**
+ * (45.1) Eski ve önemsiz anıları sınırlar; ilk anı ve önemli anılar her zaman korunur.
+ * Yeni bir dizi döndürür (orijinali değiştirmez).
+ */
+export function pruneMemories(list) {
+  if (!Array.isArray(list) || list.length <= 1) return Array.isArray(list) ? [...list] : [];
+  const out = [...list];
+  // 1) Önemsiz anılar kendi sınırını (maxMinor) aşarsa en eskisinden atılır (ilk anı korunur)
+  let minorCount = 0;
+  for (let i = 1; i < out.length; i++) if (MINOR_KINDS.has(out[i]?.kind)) minorCount++;
+  while (minorCount > MEMORY.maxMinor) {
+    const idx = out.findIndex((m, i) => i > 0 && MINOR_KINDS.has(m?.kind));
+    if (idx <= 0) break;
+    out.splice(idx, 1);
+    minorCount--;
+  }
+  // 2) Toplam anı sınırını aşarsa önce önemsizler, sonra korumasız genel anılar en eskisinden atılır; korumalılar asla silinmez
+  while (out.length > MEMORY.max) {
+    let idx = out.findIndex((m, i) => i > 0 && i < out.length - 1 && MINOR_KINDS.has(m?.kind));
+    if (idx <= 0) idx = out.findIndex((m, i) => i > 0 && i < out.length - 1 && !isProtectedMemory(m));
+    if (idx <= 0) break;
+    out.splice(idx, 1);
+  }
+  return out;
+}
 
 /**
  * Sakinin anılarına yeni bir satır ekler. Aynı cümle zaten yazılıysa yinelenmez (ör. bozulup yeniden kurulan dostluk;
- * festivallerde yalnızca tarihi güncellenir). Defter MEMORY.max'ı aşınca ilk anı korunur, önce en eski küçük anı
- * (dostluk, kasaba olayı, festival...) silinir; böylece aşk, düğün, çocuk ve unvanlar kalır.
+ * festivallerde yalnızca tarihi güncellenir). Defter dolunca ilk anı ve önemli anılar korunur; önce en eski küçük anı
+ * (dostluk, kasaba olayı, festival...) silinir.
  */
 export function addMemory(state, c, text, icon = 'heart', { kind = 'life', fond = true, whoId = null } = {}) {
   const { day, hour } = state.time;
@@ -46,10 +82,7 @@ export function addMemory(state, c, text, icon = 'heart', { kind = 'life', fond 
   }
   // (29.6) whoId: anının kişisi (isteğe bağlı; eski kayıtlarda yok). Hatırlanınca o kişi aranır / kaçınılır (LoyaltySystem)
   c.memories.push(Number.isFinite(whoId) && engineOn('loyalty') ? { day, hour, text, icon, kind, fond, whoId } : { day, hour, text, icon, kind, fond });
-  while (c.memories.length > MEMORY.max) {
-    const minor = c.memories.findIndex((m, i) => i > 0 && i < c.memories.length - 1 && MINOR_KINDS.has(m.kind));
-    c.memories.splice(minor > 0 ? minor : 1, 1);
-  }
+  if (c.memories.length > MEMORY.maxMinor + 1) c.memories = pruneMemories(c.memories);
   return c.memories[c.memories.length - 1];
 }
 

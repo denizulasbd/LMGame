@@ -333,6 +333,34 @@ export function sanitizeRelations(data, selfId = null) {
   return out;
 }
 
+/**
+ * (45.1) Kayda yazarken nötr (varsayılan) ilişki girdilerini atar: zanaat bağı, birlikte çalışma sayacı, duygusal etiket
+ * ya da basamak saati yoksa kimya yüklemede tohumdan deterministik olarak yeniden hesaplanır. Kalan girdilerde varsayılan
+ * alt alanlar da (craft: false, together: 0, tags: [], until: {}) yazılmaz; sanitizeRelations bunları eksiksiz geri kurar.
+ */
+export function pruneRelationsForSave(relations) {
+  const out = {};
+  if (!relations || typeof relations !== 'object') return out;
+  for (const [key, rel] of Object.entries(relations)) {
+    if (!rel || typeof rel !== 'object') continue;
+    const hasCraft = Boolean(rel.craft);
+    const together = Math.max(0, Math.floor(Number(rel.together) || 0));
+    const hasTags = Array.isArray(rel.tags) && rel.tags.length > 0;
+    const hasSince = Boolean(rel.since && typeof rel.since === 'object' && Object.keys(rel.since).length > 0);
+    if (!hasCraft && together === 0 && !hasTags && !hasSince) continue;
+    const entry = { chemistry: clampChemistry(rel.chemistry) };
+    if (hasCraft) entry.craft = true;
+    if (together > 0) entry.together = together;
+    if (hasTags) {
+      entry.tags = rel.tags;
+      if (rel.until && Object.keys(rel.until).length > 0) entry.until = rel.until;
+    }
+    if (hasSince) entry.since = rel.since;
+    out[key] = entry;
+  }
+  return out;
+}
+
 /** Kasabada artık olmayan sakinlere işaret eden kayıtları siler (Yönetim kaydı kalır). Silinen kayıt sayısı. */
 export function pruneRelations(characters) {
   const alive = new Set(characters.map((c) => c.id));

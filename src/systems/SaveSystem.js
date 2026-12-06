@@ -9,6 +9,7 @@
 import { CONFIG } from '../config.js';
 import { SaveManager } from '../state/SaveManager.js';
 import { TOWN_TIERS } from '../data/town.js';
+import { SAVE_TEXT } from '../data/save.js';
 import { formatTownTitle } from './TownStatus.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -91,11 +92,11 @@ export class SaveSystem {
     return SaveManager.write(this.snapshot(), slot);
   }
 
-  /** (36.0, SAV-02) Otomatik kayıt ya da oturum kaydı yazılamazsa oturum başına bir kez bildirir. */
+  /** (36.0, SAV-02; 45.1) Otomatik kayıt ya da oturum kaydı yazılamazsa oturum başına bir kez sakin bir çözüm önerisiyle bildirir. */
   notifyWriteFailed() {
     if (writeWarned) return;
     writeWarned = true;
-    this.events.emit('toast', { text: 'Oyun kaydedilemedi: tarayıcı depolaması dolu olabilir', tone: 'warn', icon: 'demolish' });
+    this.events.emit('toast', { text: SAVE_TEXT.writeFailed, tone: 'warn', icon: 'demolish' });
   }
 
   /** (36.0, SAV-03) Oyun günü başına bir kez, otomatik kayıttan önce mevcut kaydı `lmgame.save.prev`'e kopyalar. */
@@ -113,7 +114,7 @@ export class SaveSystem {
     if (this.write('main')) {
       this.events.emit('toast', { text: 'Oyun kaydedildi', tone: 'success', icon: 'sparkle' });
     } else {
-      this.events.emit('toast', { text: 'Kayıt başarısız: tarayıcı depolaması kullanılamıyor', tone: 'warn', icon: 'demolish' });
+      this.events.emit('toast', { text: SAVE_TEXT.manualWriteFailed, tone: 'warn', icon: 'demolish' });
     }
     this.announce();
   }
@@ -121,9 +122,9 @@ export class SaveSystem {
   autosave() {
     // (36.0, SAV-03) Otomatik kayıttan önce günde bir kez önceki kaydı yedekle (yalnız okunabilir / geçerliyse)
     this.backupPrevForDay();
-    // (30.1) Oturum kaydı da her sabah tazelenir: sayfa kapanış olayları hiç çalışmasa (tarayıcı sonlandırıldı) en çok bir gün gider
-    this.persistSession();
     if (this.write('main')) {
+      // (30.1, 45.1) Ana kayıt güvende olduktan sonra oturum kaydı sessizce tazelenir (kota sıkışıksa ana kaydı riske atmaz)
+      this.write('session');
       // (42.1) "Otomatik kaydedildi" bildirimi yedi günde bir (mevsim başı); kayıt yine her sabah yazılır
       const day = this.state?.time?.day ?? 0;
       if (this.lastAutoToastDay === undefined || day - this.lastAutoToastDay >= CONFIG.AUTOSAVE_TOAST_GAP_DAYS) {

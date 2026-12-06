@@ -45,7 +45,8 @@ import {
 } from '../art/ui/index.js';
 import { sanitizeOrigin } from '../systems/Temperament.js';
 import { sanitizeMentees } from '../systems/Heirloom.js';
-import { sanitizeRelations } from '../systems/Chemistry.js';
+import { sanitizeRelations, pruneRelationsForSave } from '../systems/Chemistry.js';
+import { pruneMemories } from '../systems/MemorySystem.js';
 import { sanitizeMoodlets, neutralMood, recomputeMood } from '../systems/Moodlets.js';
 import { sanitizeGrowth, sanitizeGrowthToday, sanitizeGrowthCause, sanitizeDeepTraits, sanitizeEvolutions, sanitizeEvoCount } from '../systems/Evolution.js';
 import { sanitizeWants, sanitizeWantLog, clampSatisfaction, sanitizeCount, neutralDrive, recomputeDrive } from '../systems/Wants.js';
@@ -682,7 +683,7 @@ export class Character extends Entity {
       educated: this.educated,
       workplaceId: this.workplaceId,
       customName: this.customName,
-      memories: this.memories,
+      memories: pruneMemories(this.memories),
       tale: this.tale,
       quirk: this.quirk,
       lastNews: this.lastNews,
@@ -709,7 +710,7 @@ export class Character extends Entity {
       familyId: this.familyId,
       children: this.children,
       mentees: this.mentees,
-      relationships: this.relationships,
+      relationships: pruneRelationsForSave(this.relationships),
       moodlets: this.moodlets,
       wants: this.wants,
       fears: this.fears,
