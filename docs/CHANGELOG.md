@@ -2,6 +2,14 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 44 — Akan Para (kayıt sürümü 43 kalır; yeni kayıt alanı yok)
+- Tek pazar: İskele'nin doygunluğu Liman otomatik ihracatı, İhracat Sandığı ve Büyük Sefer için de geçerli; satıştan sonra pazar çarpanı düşer, her gün %6 toparlanır (`systems/TradePost.js` `portSale`, `HarborSystem.js`, `TradePostSystem.js`, `data/tradePost.js`). Mevcut `tradePost.market` alanı yeni mallara da yayıldı; Yıllık Piyasa çarpanı üstüne biner.
+- Doygunluk tek cümle: Liman paneli ve Mallar penceresindeki pazar satırında ("… pazarı doydu: fiyat %X, birkaç günde toparlanır"; `data/tradePost.js` `MARKET_TEXT`).
+- Bakımın altın kısmı kademe ve nüfusla büyür: Kasaba x1, Şehir x3,1; 20 kişiden sonra kişi başı +%7, en çok x10 (`data/upkeep.js` `UPKEEP_SCALE`, `systems/Upkeep.js`); mal kısmı aynen. Para ipucu ve yapı paneli yeni tutarı gösterir; ödenemezse yine yıkım yok, yarı verim.
+- Rehber: hazine son 7 gün ortalama gelirin 15 katını (en az 400) aşınca "Hazinen doldu: …" satırı, 7 günde bir (`data/guide.js` `treasuryFull`, `systems/Money.js`); rehber tablosu sürümü 10.
+- Ölçüm: `docs/playtest/44-olcum.md`; araçlar `tools/sim/measure44.sh`, `summary44.mjs`, otopilotta `--spend-hint`. Test: `tests/44-money.mjs`; 30.1, 30.2, 32.2, 32.6b, 34.2, 35.8 yalnızca rehber adım sayısı / sürümü için uyarlandı.
+- Açık: Liman+sandık payı %69-83 (hedef ~%25), Kasaba bakım %2-3 (hedef %5-8), s42'de Şehir gecikmesi eşiği aştı; sayılar gevşetilmedi, karar bekliyor.
+
 ## Aşama 43.1 — Bağlı Ekonomi: mevcut kapılara mal bağlama (kayıt sürümü 43 kalır; yeni kayıt alanı yok)
 - Yükseltme (ilk yükseltme hariç, aşağıya bak): Taş Ev +10 yün; Kereste Atölyesi +10 demir; Cam Sera +10 demir; Derin Maden Ocağı +12 demir (`data/buildings.js`). Düğme "4 demir eksik" der, panelde kaynak ipucu çıkar (`systems/UpgradeCost.js`, `data/links.js`). Eski kayıtta süren yükseltme yeniden ücretlenmez, iptalde eski bedel iade edilir.
 - Düzeltme: kasabanın İLK yükseltmesi eski odun / taş bedelini ister (Köy gecikmesi kalktı; `UpgradeCost.isFirstUpgrade`); iptalde ödenen iade edilir. Eski kayıtta ömrü aşan alet / çanta yüklemede ömrün 1-3 gün altına iner (yayılarak kırılır); yükseltilmiş yapı yıkımında yün / demir iade edilmez.
