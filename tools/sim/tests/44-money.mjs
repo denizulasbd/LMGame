@@ -302,6 +302,8 @@ const out = await page.evaluate(async () => {
     sc().harbor.dock(harbor);
     return cargoSum(s.trade.boat.cargo);
   };
+  const dockMany = (n, grand = false) => Array.from({ length: n }, () => dockBoat(grand));
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
   const stockUp = () => { for (const r of ['wood', 'stone', 'food', 'bread', 'iron', 'wool', 'cloth']) s.resources[r] = 3000; };
   setNow(s.totalMinutes - (s.totalMinutes % 1440) + 1440 + 600); // yeni gün 10:00
   s.trade.volume = null;
@@ -318,13 +320,11 @@ const out = await page.evaluate(async () => {
     EXPORT.capacity === cap && vol1 === cap && vol1 < limit && excessAll > 20 * cap && harborVolume(s).units === vol1,
     `yük=${vol1} kapasite=${cap} günlük sınır=${limit} stok toplamı=${excessAll} sayaç=${harborVolume(s).units}`
   );
-  const vol2 = dockBoat();
-  const vol3 = dockBoat();
-  const vol4 = dockBoat();
+  const rest = dockMany(Math.ceil(limit / cap) + 2);
   check(
-    '8b) günlük sınır tutar: günün tekneleri toplamda sınırı aşmaz, sınır dolunca tekne boş gider; 240 / 240',
-    vol1 + vol2 === limit && vol3 === 0 && vol4 === 0 && harborVolume(s).units === limit && dailyRoom(s) === 0 && limit === EXPORT.daily.limit,
-    `1.=${vol1} 2.=${vol2} 3.=${vol3} 4.=${vol4} sayaç=${harborVolume(s).units}/${limit}`
+    '8b) günlük sınır tutar: günün tekneleri toplamda sınırı aşmaz, sınır dolunca tekne boş gider (sınır / sınır)',
+    vol1 + sum(rest) === limit && rest.slice(-2).every((n) => n === 0) && harborVolume(s).units === limit && dailyRoom(s) === 0 && limit === EXPORT.daily.limit,
+    `ilk=${vol1} sonrakiler=${rest.join(',')} sayaç=${harborVolume(s).units}/${limit}`
   );
   // sandık: sınır dolduğunda sandık yüklenmez, rıhtımda bekler; kaybolmaz
   sim.give({ wine: 40, cowCheese: 40 });
@@ -355,21 +355,24 @@ const out = await page.evaluate(async () => {
   stockUp();
   const grandCap = boatCapacity(s, true);
   const grandLimit = dailyLimit(s, true);
-  const g1 = dockBoat(true);
-  const g2 = dockBoat(true);
-  const g3 = dockBoat(false);
+  const gLoads = dockMany(Math.ceil(grandLimit / grandCap) + 2, true);
+  const gNormal = dockBoat(false);
   check(
-    '8f) Büyük İhracat Seferi günlük sınırın içinde sayılır: tek sefer en çok sınırın grandMultiplier katı, ardından o gün hiçbir tekne yük almaz',
-    grandLimit === Math.round(limit * EXPORT.daily.grandMultiplier) && g1 === Math.min(grandCap, grandLimit) && g1 + g2 === grandLimit && g3 === 0 && harborVolume(s).units === grandLimit && harborVolume(s).grand,
-    `sefer=${g1} ikinci=${g2} sonraki=${g3} sayaç=${harborVolume(s).units}/${grandLimit}`
+    '8f) Büyük İhracat Seferi günlük sınırın içinde sayılır: seferler toplamda sınırın grandMultiplier katını aşmaz, sonra o gün hiçbir tekne yük almaz',
+    grandLimit === Math.round(limit * EXPORT.daily.grandMultiplier) && gLoads[0] === Math.min(grandCap, grandLimit) && sum(gLoads) === grandLimit && gNormal === 0 && harborVolume(s).units === grandLimit && harborVolume(s).grand,
+    `seferler=${gLoads.join(',')} sonraki normal=${gNormal} sayaç=${harborVolume(s).units}/${grandLimit}`
   );
   // önce normal tekneler sınırı doldurduysa Büyük Sefer yalnız kalan paya kadar alır
   setNow(s.totalMinutes + 1440);
   stockUp();
-  const n1 = dockBoat();
-  const n2 = dockBoat();
+  const nLoads = dockMany(Math.ceil(limit / cap));
   const gAfter = dockBoat(true);
-  check('8g) önce normal tekneler sınırı doldurduysa Büyük Sefer yalnız o günün kalan payını (sınırın %50 fazlası) alır', n1 + n2 === limit && gAfter === grandLimit - limit, `normal=${n1}+${n2} büyük=${gAfter} sınır=${grandLimit}`);
+  const gRest = dockMany(Math.ceil(grandLimit / grandCap) + 1, true);
+  check(
+    '8g) önce normal tekneler sınırı doldurduysa Büyük Sefer yalnız o günün kalan payını alır; gün toplamı yine büyüyen sınırı aşmaz',
+    sum(nLoads) === limit && gAfter === Math.min(grandCap, grandLimit - limit) && sum(nLoads) + gAfter + sum(gRest) === grandLimit,
+    `normal=${nLoads.join(',')} büyük=${gAfter} sonrakiler=${gRest.join(',')} sınır=${grandLimit}`
+  );
 
   // Dünya İzi (tekne kapasitesi +%10): hem tekneye hem günlük sınıra oranla uygulanır
   s.storyArcs = null;
@@ -381,13 +384,11 @@ const out = await page.evaluate(async () => {
   setNow(s.totalMinutes + 1440);
   s.trade.volume = null;
   stockUp();
-  const t1 = dockBoat();
-  const t2 = dockBoat();
-  const t3 = dockBoat();
+  const tLoads = dockMany(Math.ceil(traceLimit / traceCap) + 2);
   check(
-    '8h) Dünya İzi kapasite etkisi (+%10) tekneye ve günlük sınıra oranla uygulanır: tekne 132, sınır 264',
-    traceCap === Math.round(baseCap2 * 1.1) && traceLimit === Math.round(baseLimit2 * 1.1) && t1 === traceCap && t1 + t2 === traceLimit && t3 === 0,
-    `tekne ${baseCap2}->${traceCap}, sınır ${baseLimit2}->${traceLimit}, yükler ${t1}+${t2}+${t3}`
+    '8h) Dünya İzi kapasite etkisi (+%10) tekneye ve günlük sınıra oranla uygulanır',
+    traceCap === Math.round(baseCap2 * 1.1) && traceLimit === Math.round(baseLimit2 * 1.1) && traceCap > baseCap2 && traceLimit > baseLimit2 && tLoads[0] === traceCap && sum(tLoads) === traceLimit && tLoads.slice(-2).every((n) => n === 0),
+    `tekne ${baseCap2}->${traceCap}, sınır ${baseLimit2}->${traceLimit}, yükler ${tLoads.join(',')}`
   );
   s.storyArcs = null;
 
