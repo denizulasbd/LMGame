@@ -53,7 +53,7 @@ import { grandmasterTitle } from '../../systems/Grandmaster.js';
 import { apprenticesOf, graduationFor, acceptsApprentice, apprenticeStatus } from '../../systems/Apprenticeship.js';
 import { ORIGIN_NAMES } from '../../data/temperament.js';
 import { generationName, familyTreeOf } from '../../systems/Lineage.js';
-import { ANCESTOR_TEXT } from '../../data/lineage.js';
+import { ANCESTOR_TEXT, HEARTH_TEXT } from '../../data/lineage.js';
 import { heirloomSlot } from '../../systems/Citizens.js';
 import { MOODLETS, TIER_NAMES } from '../../data/moodlets.js';
 import { effectText, reasonText, remainingHours, soothingOf } from '../../systems/Moodlets.js';
@@ -861,12 +861,37 @@ export class CharacterPanel {
     if (parentChips.length) rows.push(row('Ebeveynleri', parentChips));
     const gpChips = [...tree.livingGrandparents.map((p) => this.personChip(p)), ...tree.ancestorGrandparents.map(ancestorChip)];
     if (gpChips.length) rows.push(row(ANCESTOR_TEXT.grandparentsLabel, gpChips));
-    // (25.4) Aile Kütüğü: kuşak, ocak ve (eski kayıtta) arşivsız ayrılmış ebeveyn
+    // (25.4, 45.1) Aile Kütüğü: kuşak, tıklanabilir / ipuçlu ocak bilgisi ve (eski kayıtta) arşivsiz ayrılmış ebeveyn
     const fam = state.lineage?.families?.[character.familyId];
+    let hearthChip = null;
+    if (fam) {
+      const livingNames = state.characters
+        .filter((c) => !c.role && c.familyId === character.familyId)
+        .map((c) => c.name);
+      const hearthSummary = HEARTH_TEXT.summary(fam, livingNames);
+      hearthChip = el('button', {
+        type: 'button',
+        className: 'person-chip hearth-chip',
+        text: fam.name,
+        title: hearthSummary,
+        onclick: () => {
+          const id = `hearth:${character.familyId}`;
+          if (this.selectedAncestorId === id && !noteEl.hidden) {
+            this.selectedAncestorId = null;
+            noteEl.hidden = true;
+            return;
+          }
+          this.selectedAncestorId = id;
+          noteEl.textContent = hearthSummary;
+          noteEl.hidden = false;
+        },
+      });
+      adoptTip(hearthChip);
+    }
     rows.push(
       el('div', { className: 'family-row lineage-row' }, [
         el('span', { className: `lineage-badge gen-${Math.min(3, character.generation ?? 1)}`, text: generationName(state, character) }),
-        ...(fam ? [el('span', { className: 'family-label', text: ` · ${fam.name}` })] : []),
+        ...(hearthChip ? [hearthChip] : []),
         ...(tree.unknownGone ? [el('span', { className: 'family-label', text: ` · ${tree.unknownGone} ebeveyni kasabadan ayrıldı` })] : []),
       ])
     );

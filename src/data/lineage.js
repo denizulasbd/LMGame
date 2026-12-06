@@ -45,3 +45,44 @@ export const ANCESTOR_TEXT = {
     return parts.join(' · ');
   },
 };
+
+// (45.1) Ocak bilgisi ipucu / satır içi özet metinleri
+export const HEARTH_TEXT = {
+  noLiving: 'Bu ocaktan yaşayan kimse kalmadı',
+  summary: (fam, livingNames = []) => {
+    const parts = [fam.name];
+    if (fam.founderName) parts.push(`Kurucu: ${fam.founderName} (Gün ${fam.since ?? 1})`);
+    else if (Number.isFinite(fam.since)) parts.push(`Kuruluş: Gün ${fam.since}`);
+    parts.push(livingNames.length ? `Yaşayanlar (${livingNames.length}): ${livingNames.join(', ')}` : HEARTH_TEXT.noLiving);
+    return parts.join(' · ');
+  },
+};
+
+// (45.1) Yaşam Öyküsü için kuşak, ocak ve yadigâr cümleleri
+export const LIFE_STORY_LINEAGE = {
+  hearth: (genLabel, famName, dead) => (dead ? `${genLabel}; ${famName} soyundan geldi` : `${genLabel}; ${famName} soyundan geliyor`),
+  genOnly: (genLabel, dead) => (dead ? `${genLabel} olarak yaşadı` : `${genLabel} olarak yaşıyor`),
+  heirloom: (itemName, dead) => (dead ? `Aile yadigârı ${itemName} emanetini taşıdı` : `Aile yadigârı ${itemName} emanetini taşıyor`),
+};
+
+// (45.1) Tarihçe Kütüğü kuşak başlıkları ve süregiden kuşak olayları
+export const CHRONICLE_GEN_TEXT = {
+  sections: {
+    1: '1. Kuşak — Kuruluş',
+    2: '2. Kuşak — Kök Salanlar',
+    3: '3. Kuşak — Yeni Filizler',
+    later: (n) => `${n}. Kuşak — Süren Soy`,
+  },
+  firstGen3BirthTitle: 'İlk 3. Kuşak Doğumu',
+  firstGen3BirthPending: 'Henüz üçüncü kuşaktan bir bebek dünyaya gelmedi',
+  firstGenWeddingTitle: (g) => `Kasabanın ${g}. Kuşak İlk Düğünü`,
+  firstGenWeddingPending: (g) => `${g}. kuşaktan henüz kimse evlenmedi`,
+  ongoingTitle: 'Kuşak Olayları',
+  log: {
+    birth: (name, gen, parents) => `${gen}. kuşaktan ${name} dünyaya geldi${parents ? ` (${parents})` : ''}`,
+    wedding: (a, b, gen) => `${gen}. kuşak düğünü: ${a} ile ${b} evlendi`,
+    newHome: (a, b) => `${a} ile ${b} yeni yuvalarını kurdu`,
+    handover: (elder, heir) => `${elder}, ocağın reisliğini ${heir} adlı yeni reise devretti`,
+    heirloomPassed: (from, to, item) => `${from}, ${item} yadigârını ${to} adlı mirasçısına teslim etti`,
+  },
+};

@@ -723,6 +723,22 @@ function restoreChronicle(data) {
   out.firstGen2Couple = named(data.firstGen2Couple, ['a', 'b']); // (25.4)
   out.firstHeirloom = named(data.firstHeirloom, ['elder', 'heir', 'item']); // (25.5)
   out.firstFair = named(data.firstFair, ['type', 'name']); // (26.1)
+  // (45.1) isteğe bağlı kuşak tarihçesi alanları (eski kayıtlarda yoktur)
+  if (data.firstGen3Birth && typeof data.firstGen3Birth.name === 'string') out.firstGen3Birth = { ...data.firstGen3Birth };
+  if (data.firstWeddingByGen && typeof data.firstWeddingByGen === 'object') {
+    const byGen = {};
+    for (const [g, v] of Object.entries(data.firstWeddingByGen)) {
+      const gn = Number(g);
+      if (Number.isInteger(gn) && gn >= 2 && v && typeof v.a === 'string' && typeof v.b === 'string') byGen[gn] = { ...v };
+    }
+    if (Object.keys(byGen).length) out.firstWeddingByGen = byGen;
+  }
+  if (Array.isArray(data.lineageLog) && data.lineageLog.length) {
+    out.lineageLog = data.lineageLog
+      .filter((e) => e && typeof e.text === 'string' && Number.isFinite(e.day))
+      .slice(-16)
+      .map((e) => ({ ...e }));
+  }
   return out;
 }
 

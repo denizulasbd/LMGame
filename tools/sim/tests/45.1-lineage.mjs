@@ -122,6 +122,33 @@ const r = await g.page.evaluate(async (S) => {
     bldErr = String(e);
   }
 
+  // Bölüm 3: Ocak çipi, Yaşam Öyküsü (kuşak + ocak + yadigâr) ve Tarihçe kuşak bölümleri
+  openBonds(s1After.id);
+  const hearthBtn = document.querySelector('.character-panel .hearth-chip');
+  hearthBtn?.click();
+  const hearthNote = document.querySelector('.character-panel .ancestor-note')?.textContent ?? '';
+
+  const { lifeStory } = await import('/src/systems/LifeStory.js');
+  const { HEIRLOOMS } = await import('/src/data/heirloom.js');
+  const hlKind = Object.keys(HEIRLOOMS)[0];
+  s1After.inventory.push({ kind: hlKind, qty: 1, name: 'Usta Çekici', heirloom: { ownerId: s1After.id, chain: [s1After.name], since: s2.time.day, story: 'Test' } });
+  const story = lifeStory(s1After, s2);
+  const famName = s2.lineage.families[s1After.familyId]?.name ?? '';
+
+  // Tarihçe kuşak olayları: 3. kuşak doğumu, 2. ve 3. kuşak ilk düğünleri, Yeni Yuva / Ocak Devri
+  const otherAdults = s2.characters.filter((c) => !c.role && !c.isChild && c.id !== s1After.id && c.id !== gkAfter.id);
+  game.events.emit('family:childBorn', { child: gkAfter, parents: [s1After, otherAdults[0]] });
+  game.events.emit('relationship:married', { a: s1After, b: otherAdults[0] });
+  game.events.emit('relationship:married', { a: gkAfter, b: otherAdults[1] });
+  game.events.emit('lineage:newHome', { a: s1After, b: otherAdults[0] });
+
+  // Tarihçe Kütüğü penceresini açıp kuşak başlıklarını doğrula
+  document.querySelector('.archive-toggle')?.click();
+  document.querySelector('.archive-tab[data-tab="chronicle"]')?.click();
+  game.render();
+  const genHeads = [...document.querySelectorAll('.chronicle-gen-head')].map((h) => h.textContent);
+  const chronText = document.querySelector('.chronicle-scroll')?.textContent ?? '';
+
   return {
     p1Name,
     p2Name,
@@ -139,6 +166,17 @@ const r = await g.page.evaluate(async (S) => {
     sibPanel,
     gkPanel,
     bldErr,
+    hearthNote,
+    famName,
+    story,
+    genHeads,
+    chronicle: {
+      hasGen3Birth: Boolean(s2.chronicle.firstGen3Birth?.name === gkAfter.name),
+      hasGen2Wed: Boolean(s2.chronicle.firstWeddingByGen?.[2]),
+      hasGen3Wed: Boolean(s2.chronicle.firstWeddingByGen?.[3]),
+      logCount: s2.chronicle.lineageLog?.length ?? 0,
+      hasGen3Text: chronText.includes(gkAfter.name) && chronText.includes('İlk 3. Kuşak Doğumu'),
+    },
   };
 }, STEPS_PER_HOUR);
 
@@ -177,6 +215,21 @@ check(
   'ölü kimlik hiçbir sistemde, karakter panelinde ya da yapı panelinde hata atmıyor',
   r.stepErr === null && r.bldErr === null,
   JSON.stringify({ stepErr: r.stepErr, bldErr: r.bldErr })
+);
+check(
+  'Bölüm 3: ocak adına tıklayınca kurucu, kuruluş günü ve yaşayanlar görünüyor',
+  r.hearthNote.includes(r.famName) && r.hearthNote.includes('Kurucu:') && r.hearthNote.includes('Yaşayanlar'),
+  r.hearthNote
+);
+check(
+  'Bölüm 3: Yaşam Öyküsü kuşak, ocak ve yadigâr cümlelerini içeriyor',
+  r.story.includes('2. Kuşak') && r.story.includes(r.famName) && r.story.includes('Usta Çekici'),
+  r.story
+);
+check(
+  'Bölüm 3: Tarihçe Kütüğü 1./2./3. kuşak başlıklarına ayrılır; ilk 3. kuşak doğumu, yeni kuşak düğünleri ve süregiden olaylar yazılır',
+  r.genHeads.length >= 3 && r.chronicle.hasGen3Birth && r.chronicle.hasGen2Wed && r.chronicle.hasGen3Wed && r.chronicle.logCount >= 3 && r.chronicle.hasGen3Text,
+  JSON.stringify({ genHeads: r.genHeads, chronicle: r.chronicle })
 );
 
 await g.browser.close();

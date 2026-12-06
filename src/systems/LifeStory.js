@@ -10,6 +10,9 @@ import { grandmasterTitle } from './Grandmaster.js';
 import { partnerOf, childrenOf } from './RelationshipSystem.js';
 import { satisfactionTier } from './Wants.js';
 import { loyaltyTier } from './Loyalty.js';
+import { generationName } from './Lineage.js';
+import { heirloomSlot } from './Citizens.js';
+import { LIFE_STORY_LINEAGE } from '../data/lineage.js';
 import { genitive } from '../utils/turkish.js';
 
 export const STORY_MAX = 400;
@@ -170,22 +173,47 @@ function closingSentence(c, dead) {
   return `${age}${tier ? `; ${tier}` : ''}`;
 }
 
+function lineageSentence(c, state, dead) {
+  const fam = state?.lineage?.families?.[c.familyId];
+  const gen = c.generation ?? 1;
+  if (!fam && gen <= 1) return null;
+  const genLabel = generationName(state, c);
+  return fam ? LIFE_STORY_LINEAGE.hearth(genLabel, fam.name, dead) : LIFE_STORY_LINEAGE.genOnly(genLabel, dead);
+}
+
+function heirloomSentence(c, dead) {
+  const slot = heirloomSlot(c);
+  if (!slot) return null;
+  const name = slot.name ?? slot.kind;
+  return name ? LIFE_STORY_LINEAGE.heirloom(name, dead) : null;
+}
+
 /**
  * Sakinin yaşam öyküsü (3-6 cümle). opts.dead: geçmiş zamanlı veda öyküsü (kitabe); opts.max: karakter sınırı (varsayılan STORY_MAX
  * kitabe içindir; kartta sınırsız bırakmak için 0 ver).
- * Sıra: geliş, meslek, aile, kişilik değişimi, dilek, sadakat, anılar, kapanış. Uzunsa en sondaki isteğe bağlı cümleler düşer.
+ * Sıra: geliş, kuşak/ocak, meslek, aile, yadigâr, kişilik değişimi, dilek, sadakat, anılar, kapanış. Uzunsa en sondaki isteğe bağlı cümleler düşer.
  */
 export function lifeStory(c, state, opts = {}) {
   if (!c || !state) return '';
   const dead = Boolean(opts.dead);
   const max = opts.max === undefined ? 0 : opts.max;
-  // görünüm sırası: meslek, aile, kişilik değişimi, dilek, sadakat, anılar; yer kısıtlıysa öncelik: anılar sadakatten önce gelir
-  const parts = [professionSentence(c, dead), familySentence(c, state, dead), evolutionSentence(c, dead), wishSentence(c, dead), loyaltySentence(c, dead), memorySentence(c, state)];
+  // görünüm sırası: kuşak/ocak, meslek, aile, yadigâr, kişilik değişimi, dilek, sadakat, anılar
+  const parts = [
+    lineageSentence(c, state, dead),
+    professionSentence(c, dead),
+    familySentence(c, state, dead),
+    heirloomSentence(c, dead),
+    evolutionSentence(c, dead),
+    wishSentence(c, dead),
+    loyaltySentence(c, dead),
+    memorySentence(c, state),
+  ];
   const head = originSentence(c, state, dead);
   const tail = closingSentence(c, dead);
   const room = MAX_SENTENCES - 2;
   const chosen = new Set();
-  for (const i of [0, 1, 2, 3, 5, 4]) if (parts[i] && chosen.size < room) chosen.add(i);
+  // Öncelik: meslek(1), aile(2), kuşak/ocak(0), yadigâr(3), kişilik değişimi(4), dilek(5), anılar(7), sadakat(6)
+  for (const i of [1, 2, 0, 3, 4, 5, 7, 6]) if (parts[i] && chosen.size < room) chosen.add(i);
   let middle = parts.filter((t, i) => chosen.has(i));
   // en az 3 cümle
   while (middle.length + 2 < MIN_SENTENCES) middle.push(dead ? 'Günlerini kasabanın sıradan ve değerli işlerinde geçirdi' : 'Günlerini kasabanın sıradan ve değerli işlerinde geçiriyor');
