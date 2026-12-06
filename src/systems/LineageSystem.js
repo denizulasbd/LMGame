@@ -17,11 +17,10 @@
 // Altın Çağ öncesinde yalnızca kütük verisi yazar (hiçbir sakinin davranışını ya da evini değiştirmez).
 // Yayınladığı olaylar: 'lineage:newHome' { a, b, home }, 'lineage:extendedFamily' { a, b, home }, 'lineage:housingPetition' { a, b },
 //   'lineage:handover' { elder, heir, home }, 'lineage:gen2Wedding' { a, b, first }.
-import { rebuildLineage, openFamily, headOf, chooseHearthHeir, hearthsOf } from './Lineage.js';
-import { NEW_HOME } from '../data/lineage.js';
+import { rebuildLineage, openFamily, headOf, chooseHearthHeir, hearthsOf, lineageUnlocked } from './Lineage.js';
+import { NEW_HOME, LINEAGE_UNLOCK } from '../data/lineage.js';
 import { petitionOf } from './Citizens.js';
 import { PETITIONS } from '../data/citizens.js';
-import { developmentOpen } from './Temperament.js';
 import { addMemory } from './MemorySystem.js';
 
 export class LineageSystem {
@@ -44,7 +43,8 @@ export class LineageSystem {
       on('population:joined', ({ character }) => this.onJoined(character)),
       on('relationship:married', ({ a, b }) => this.onMarried(a, b)),
       on('lifeStage:changed', ({ character, to }) => to === 'elder' && this.onElder(character)),
-      on('goldenAge:began', () => this.settleWaiting()), // (27.2)
+      on('town:tierUp', ({ tier }) => (tier?.level ?? 1) >= LINEAGE_UNLOCK.minTier && this.settleWaiting()), // (45.1) Kasaba (kademe 3) ile açılır
+      on('goldenAge:began', () => this.settleWaiting()), // (27.2) eski kayıtta Altın Çağ başlarken de bekleyenler yerleşir
       on('building:completed', (building) => building?.type === 'cabin' && this.housePetitioners()), // (27.2)
     ];
   }
@@ -73,7 +73,7 @@ export class LineageSystem {
     c.children ??= [];
   }
 
-  /** Düğün: 2. kuşak sayacı ve Tarihçe (her zaman, yalnızca veri); Yeni Yuva (yalnızca Altın Çağ'da). */
+  /** Düğün: 2. kuşak sayacı ve Tarihçe (her zaman, yalnızca veri); Yeni Yuva (Kasaba / kademe 3 ile açılır). */
   onMarried(a, b) {
     this.retryHandovers(a, b); // (27.2) evlenenin bilge ebeveyni ya da evinin bilge reisi devri artık yapabilir
     if ((a.generation ?? 1) < 2 && (b.generation ?? 1) < 2) return;
@@ -83,10 +83,10 @@ export class LineageSystem {
     const first = !ch.firstGen2Couple;
     if (first) ch.firstGen2Couple = { a: a.name, b: b.name, ids: [a.id, b.id], day: this.state.time.day, hour: this.state.time.hour, minute: this.state.time.minute };
     this.events.emit('lineage:gen2Wedding', { a, b, first });
-    if (developmentOpen(this.state)) this.settle(a, b);
+    if (lineageUnlocked(this.state)) this.settle(a, b);
   }
 
-  /** Altın Çağ kuşağının yeni yuvası: boş kulübe > Geniş Aile > Yeni Konut Talebi. */
+  /** Yeni Yuva (Kasaba kademesinden itibaren): boş kulübe varsa taşınır; yoksa (Geniş Aile bile olsa) Yeni Konut Talebi açılır. */
   settle(a, b) {
     if (a.isVenerable || b.isVenerable) return null; // (28.3) Saygın Büyük yatağını bıraktı: yeni yuva aranmaz
     const lineage = this.lineage;
@@ -106,36 +106,40 @@ export class LineageSystem {
       this.events.emit('lineage:newHome', { a, b, home });
       return 'newHome';
     }
-    if (a.homeId !== null && a.homeId === b.homeId) {
+    const sameHome = a.homeId !== null && a.homeId === b.homeId;
+    if (sameHome) {
       const home = this.world.getBuilding(a.homeId);
       const parentsHere = this.state.characters.some((p) => p.homeId === home?.id && (a.parents.includes(p.id) || b.parents.includes(p.id)));
       if (parentsHere) {
         lineage.extended += 1;
         this.events.emit('lineage:extendedFamily', { a, b, home });
-        return 'extended';
       }
-      return 'shared';
     }
+    // (45.1) Boş ev yoksa var olan Yeni Konut Talebi açılır (dilekçe sınırları aynı)
     const asker = a.generation >= b.generation ? a : b;
     const partner = asker === a ? b : a;
-    // (27.2) Dilekçe sınırları: sakin başına bir açık dilekçe, kasabada en çok PETITIONS.maxOpen; çiftin ikisinden birinde zaten varsa yenisi açılmaz
     const list = this.state.petitions?.list ?? [];
     const allowed = this.petitions && !petitionOf(this.state, asker) && !petitionOf(this.state, partner) && list.length < PETITIONS.maxOpen;
     const p = allowed ? this.petitions.open(asker, NEW_HOME.petitionKind) : null;
     if (p) {
       lineage.petitions += 1;
-      p.baseline = { ...(p.baseline ?? {}), partnerId: partner.id, cabins: this.world.getCompleted('cabin').length };
+      p.baseline = {
+        ...(p.baseline ?? {}),
+        partnerId: partner.id,
+        cabins: this.world.getCompleted('cabin').length,
+        ...(sameHome ? { oldHomeId: a.homeId } : {}),
+      };
     }
     this.events.emit('lineage:housingPetition', { a, b, petition: p ?? null });
-    return 'petition';
+    return p ? 'petition' : sameHome ? 'extended' : 'petition';
   }
 
   /**
-   * (27.2) Altın Çağ başladı: ondan hemen önce evlenen 2. kuşak çiftlerden ayrı evlerde ya da ebeveyn evinde kalanlar yuvalarına
-   * kavuşur (kimlik sırasıyla, her çift bir kez).
+   * (27.2, 45.1) Kasaba kademesine ulaşıldı: ondan hemen önce evlenen 2. kuşak çiftlerden ayrı evlerde ya da ebeveyn evinde kalanlar
+   * yuvalarına kavuşur (kimlik sırasıyla, her çift bir kez).
    */
   settleWaiting() {
-    if (!developmentOpen(this.state)) return;
+    if (!lineageUnlocked(this.state)) return;
     const seen = new Set();
     for (const a of [...this.state.characters].sort((x, y) => x.id - y.id)) {
       if (!a.married || a.role || seen.has(a.id)) continue;
@@ -150,14 +154,17 @@ export class LineageSystem {
     }
   }
 
-  /** (27.2) Yeni kulübe tamamlandı: Yeni Konut Talebi açık olup hâlâ ayrı yaşayan çift boş kulübeye taşınır. */
+  /** (27.2, 45.1) Yeni kulübe tamamlandı: Yeni Konut Talebi açık çift boş kulübeye taşınır. */
   housePetitioners() {
-    if (!developmentOpen(this.state)) return;
+    if (!lineageUnlocked(this.state)) return;
     for (const p of [...(this.state.petitions?.list ?? [])]) {
       if (p.kind !== NEW_HOME.petitionKind) continue;
       const a = this.world.getCharacter(p.characterId);
       const b = this.world.getCharacter(p.baseline?.partnerId);
-      if (!a || !b || (a.homeId !== null && a.homeId === b.homeId)) continue;
+      if (!a || !b) continue;
+      const oldHomeId = p.baseline?.oldHomeId;
+      const alreadySettled = a.homeId !== null && a.homeId === b.homeId && (oldHomeId === undefined || oldHomeId === null || a.homeId !== oldHomeId);
+      if (alreadySettled) continue;
       const empty = this.world.getCompleted('cabin').some((h) => h.functional && this.world.getResidents(h).length === 0);
       if (empty) this.settle(a, b);
     }

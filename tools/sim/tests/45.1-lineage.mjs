@@ -149,6 +149,55 @@ const r = await g.page.evaluate(async (S) => {
   const genHeads = [...document.querySelectorAll('.chronicle-gen-head')].map((h) => h.textContent);
   const chronText = document.querySelector('.chronicle-scroll')?.textContent ?? '';
 
+  // Bölüm 4: Kasaba (kademe 3) eşiği, boş ev yoksa Yeni Konut Talebi ve soy/yadigâr hikâye kartları
+  const { makeCard } = await import('/src/systems/StoryCards.js');
+  const { lineageUnlocked } = await import('/src/systems/Lineage.js');
+  s2.goldenAge.since = null;
+  s2.town.tier = 2;
+  const lockedBeforeKasaba = !lineageUnlocked(s2) && sc2.heirloomSystem.create(otherAdults[0]) === null;
+  s2.town.tier = 3;
+  const unlockedAtKasaba = lineageUnlocked(s2);
+  const createdSlot = sc2.heirloomSystem.create(otherAdults[0]);
+
+  // Boş ev yoksa 2. kuşak çift (aynı evde bile olsa) Yeni Konut Talebi açar
+  const homes = s2.buildings.filter((b) => b.type === 'cabin' && b.functional);
+  // Tüm kulübeleri dolu yap (her kulübeye ayrı sakin yerleştir)
+  if (homes.length) {
+    s1After.homeId = homes[0].id;
+    otherAdults[0].homeId = homes[0].id;
+    const fillers = s2.characters.filter((c) => !c.role && c !== s1After && c !== otherAdults[0]);
+    for (let i = 1; i < homes.length; i++) {
+      if (fillers[i - 1]) fillers[i - 1].homeId = homes[i].id;
+    }
+  }
+  s2.petitions.list = [];
+  const settleRes = sc2.lineageSystem.settle(s1After, otherAdults[0]);
+  const openedNewHomePet = s2.petitions.list.some((p) => p.kind === 'newHome');
+
+  // 6 soy/yadigâr olayı hikâye kartı üretir (öncelik 3)
+  const cardEvents = [
+    ['lineage:gen2Wedding', { a: s1After, b: otherAdults[0] }],
+    ['lineage:handover', { elder: otherAdults[0], heir: s1After, home: homes[0] ?? null }],
+    ['lineage:newHome', { a: s1After, b: otherAdults[0], home: homes[0] ?? null }],
+    ['lineage:housingPetition', { a: s1After, b: otherAdults[0], petition: s2.petitions.list[0] ?? { kind: 'newHome' } }],
+    ['heirloom:created', { character: otherAdults[0], kind: hlKind, slot: createdSlot }],
+    ['heirloom:passed', { from: otherAdults[0], to: s1After, kind: hlKind }],
+  ];
+  const builtCards = cardEvents.map(([ev, payload]) => makeCard(ev, payload, { state: s2, day: s2.time.day }));
+  const cardsAllValid = builtCards.every((c) => c && c.priority === 3 && typeof c.text === 'string' && c.text.length > 5);
+
+  // StoryDirector günlük öncelik-3 sınırına uyar (kart yağmuru olmaz; fazlası akşam özetine / missed'a gider)
+  const dir = sc2.storyDirector;
+  let dirCapOk = false;
+  if (dir) {
+    dir.mediumCards = { day: s2.time.day, n: 0 };
+    dir.queue = [];
+    dir.visible = [];
+    dir.missed = [];
+    for (const [ev, payload] of cardEvents) dir.onEvent(ev, payload);
+    dirCapOk = dir.mediumCards.n === 2 && dir.missed.length >= 4;
+  }
+
   return {
     p1Name,
     p2Name,
@@ -176,6 +225,15 @@ const r = await g.page.evaluate(async (S) => {
       hasGen3Wed: Boolean(s2.chronicle.firstWeddingByGen?.[3]),
       logCount: s2.chronicle.lineageLog?.length ?? 0,
       hasGen3Text: chronText.includes(gkAfter.name) && chronText.includes('İlk 3. Kuşak Doğumu'),
+    },
+    part4: {
+      lockedBeforeKasaba,
+      unlockedAtKasaba,
+      createdSlotOk: Boolean(createdSlot),
+      settleRes,
+      openedNewHomePet,
+      cardsAllValid,
+      dirCapOk,
     },
   };
 }, STEPS_PER_HOUR);
@@ -230,6 +288,16 @@ check(
   'Bölüm 3: Tarihçe Kütüğü 1./2./3. kuşak başlıklarına ayrılır; ilk 3. kuşak doğumu, yeni kuşak düğünleri ve süregiden olaylar yazılır',
   r.genHeads.length >= 3 && r.chronicle.hasGen3Birth && r.chronicle.hasGen2Wed && r.chronicle.hasGen3Wed && r.chronicle.logCount >= 3 && r.chronicle.hasGen3Text,
   JSON.stringify({ genHeads: r.genHeads, chronicle: r.chronicle })
+);
+check(
+  'Bölüm 4: Yeni Yuva ve yadigâr Kasaba (kademe 3) ile açılır; boş ev yoksa Yeni Konut Talebi açılır',
+  r.part4.lockedBeforeKasaba && r.part4.unlockedAtKasaba && r.part4.createdSlotOk && r.part4.openedNewHomePet,
+  JSON.stringify(r.part4)
+);
+check(
+  'Bölüm 4: soy ve yadigâr olayları hikâye kartı üretir ve günlük öncelik-3 sınırına uyar',
+  r.part4.cardsAllValid && r.part4.dirCapOk,
+  JSON.stringify(r.part4)
 );
 
 await g.browser.close();

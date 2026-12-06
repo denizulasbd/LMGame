@@ -62,6 +62,12 @@ export const STORY_PRIORITY = {
   'club:work': 2, // (32.5) kulübün küçük ürünü (tarh, mendil, tablo)
   'club:milestone': 3, // (32.5) ürün kilometre taşı (ilk ürün, son tarh, kış giysisi): 'club:work' kartının önceliği
   'club:exhibition': 4, // (32.5) Kasaba Sergisi (altıncı tablo, bir kez)
+  'lineage:gen2Wedding': 3, // (45.1) 2. ve sonraki kuşak düğünü (günlük öncelik-3 sınırına uyar)
+  'lineage:handover': 3, // (45.1) ocak devri
+  'lineage:newHome': 3, // (45.1) Yeni Yuva
+  'lineage:housingPetition': 3, // (45.1) Yeni Konut Talebi
+  'heirloom:created': 3, // (45.1) aile yadigârı oluşması
+  'heirloom:passed': 3, // (45.1) aile yadigârı devri
   'story:summary': 2,
 };
 

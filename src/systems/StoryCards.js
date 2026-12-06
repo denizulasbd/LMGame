@@ -21,6 +21,8 @@ import { engineOn } from './Engines.js';
 import { courtOf } from './Justice.js';
 import { COURT_TEXT } from '../data/justice.js';
 import { PARCEL_TEXT } from '../data/parcels.js'; // (34.2)
+import { LINEAGE_STORY_TEXT } from '../data/lineage.js'; // (45.1)
+import { HEIRLOOMS, HEIRLOOM_STORY_TEXT } from '../data/heirloom.js'; // (45.1)
 
 export function filterKeyOf(value) {
   return STORY_FILTERS[value] ? value : STORY_DEFAULT_FILTER;
@@ -283,6 +285,40 @@ export function makeCard(event, p = {}, ctx = {}) {
       if (!p.a || !p.b) return null;
       card = base(event, `${p.a.name} ile ${p.b.name} barıştı.`, [p.a, p.b]);
       break;
+    case 'lineage:gen2Wedding': {
+      if (!p.a || !p.b) return null;
+      const gen = Math.max(p.a.generation ?? 2, p.b.generation ?? 2);
+      card = base(event, LINEAGE_STORY_TEXT.gen2Wedding(p.a.name, p.b.name, gen), [p.a, p.b]);
+      break;
+    }
+    case 'lineage:handover':
+      if (!p.elder || !p.heir) return null;
+      card = base(event, LINEAGE_STORY_TEXT.handover(p.elder.name, p.heir.name), [p.elder, p.heir], {
+        go: p.home ? { kind: 'building', id: p.home.id } : { kind: 'character', id: p.heir.id },
+      });
+      break;
+    case 'lineage:newHome':
+      if (!p.a || !p.b) return null;
+      card = base(event, LINEAGE_STORY_TEXT.newHome(p.a.name, p.b.name), [p.a, p.b], {
+        go: p.home ? { kind: 'building', id: p.home.id } : { kind: 'character', id: p.a.id },
+      });
+      break;
+    case 'lineage:housingPetition':
+      if (!p.a || !p.b || !p.petition) return null;
+      card = base(event, LINEAGE_STORY_TEXT.housingPetition(p.a.name, p.b.name), [p.a, p.b]);
+      break;
+    case 'heirloom:created': {
+      if (!p.character) return null;
+      const item = HEIRLOOMS[p.kind]?.name ?? p.slot?.name ?? 'yadigâr';
+      card = base(event, HEIRLOOM_STORY_TEXT.created(p.character.name, item), [p.character]);
+      break;
+    }
+    case 'heirloom:passed': {
+      if (!p.from || !p.to) return null;
+      const item = HEIRLOOMS[p.kind]?.name ?? p.slot?.name ?? 'yadigâr';
+      card = base(event, HEIRLOOM_STORY_TEXT.passed(p.from.name, p.to.name, item), [p.from, p.to]);
+      break;
+    }
     default:
       return null;
   }

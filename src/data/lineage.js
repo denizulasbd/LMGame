@@ -86,3 +86,17 @@ export const CHRONICLE_GEN_TEXT = {
     heirloomPassed: (from, to, item) => `${from}, ${item} yadigârını ${to} adlı mirasçısına teslim etti`,
   },
 };
+
+// (45.1) Yeni Yuva ve aile yadigârı Altın Çağ yerine Kasaba (kademe 3) ile açılır
+export const LINEAGE_UNLOCK = {
+  minTier: 3,
+};
+
+// (45.1) Soy hikâye kartı metinleri (sol alt hikâye kartları + akşam özeti)
+export const LINEAGE_STORY_TEXT = {
+  gen2Wedding: (a, b, gen) =>
+    gen >= 3 ? `${gen}. kuşak düğünü: ${a} ile ${b} kasabanın yeni neslini büyütüyor.` : `Yeni kuşaktan ${a} ile ${b} yuva kurdu.`,
+  handover: (elder, heir) => `${elder}, ocağın reisliğini ${heir} adlı yeni reise devretti.`,
+  newHome: (a, b) => `${a} ile ${b} yeni kulübelerine taşınıp kendi yuvalarını kurdu.`,
+  housingPetition: (a, b) => `${a} ile ${b} kendi yuvaları için yeni bir kulübe istiyor.`,
+};

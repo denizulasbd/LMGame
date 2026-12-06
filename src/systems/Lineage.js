@@ -1,6 +1,11 @@
 // (25.4) Aile Kütüğü'nün saf yardımcıları: soy verisinin kurulması ve temizlenmesi, kuşak adı, birinci derece kan bağı denetimi,
 // ocak reisi ve kayıttaki sayaçlar. Durum değiştirmez (yalnızca kurulum yardımcıları sakinin soy alanlarını yazar), rastgelelik yoktur.
-import { GENERATION_NAMES, familyName } from '../data/lineage.js';
+import { GENERATION_NAMES, familyName, LINEAGE_UNLOCK } from '../data/lineage.js';
+
+/** (45.1) Yeni Yuva ve aile yadigârı Altın Çağ yerine Kasaba (kademe 3) ile açılır. */
+export function lineageUnlocked(state) {
+  return (state?.town?.tier ?? 1) >= LINEAGE_UNLOCK.minTier || Boolean(state?.goldenAge?.since);
+}
 
 /** Birinci derece kan bağı: ebeveyn-çocuk ya da en az bir ortak ebeveyni olan kardeşler (doğum kaydıyla; ebeveyn köyden ayrılsa da). */
 export function closeKin(a, b) {

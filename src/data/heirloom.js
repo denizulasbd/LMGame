@@ -31,3 +31,9 @@ export const HANDOVER_LINES = {
   elder: ['Bu {item} artık senin evlat, hakkını ver!', 'Ocağımız sana emanet...', 'Yılların emeği bu, iyi bak ona.', 'Benden sonra sen taşı, {heir}.'],
   heir: ['Söz veriyorum, layık olacağım!', 'Ocağımız bana emanet!', 'Bunu hep yanımda taşıyacağım.', 'Sağ ol, kuşaktan kuşağa!'],
 };
+
+// (45.1) Yadigâr hikâye kartı metinleri
+export const HEIRLOOM_STORY_TEXT = {
+  created: (who, item) => `${who} yılların emeğiyle bir aile yadigârı kazandı: ${item}.`,
+  passed: (from, to, item) => `${from}, ${item} yadigârını törenle ${to} adlı mirasçısına teslim etti.`,
+};
