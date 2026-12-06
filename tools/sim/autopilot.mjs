@@ -163,6 +163,7 @@ await page.evaluate((o) => {
   window.__sherbetHouse = o.sherbetHouse; // (43.1) --sherbet-house (yalnızca ölçüm): Kasaba'da Han varsa Şerbethane kur, bir bahçeye şerbetçiotu ek
   window.__noUpgradeHint = o.noUpgradeHint; // (43.1) --no-upgrade-hint: eksik yün / demir için Koyun Ağılı / Demir Madeni kurma kuralı kapalı
   window.__noLoomHint = o.noLoomHint; // (43.1) --no-loom-hint: Kasaba'da Dokuma Tezgâhı / keten kuralı kapalı
+  window.__noHarborWood = o.noHarborWood; // (44 düzeltme) --no-harbor-wood: Liman odunu için ikinci Kereste Atölyesi kurmaz (eski otopilot)
   window.__noWinterExtras = o.noWinterExtras; // (43.1) --no-winter-extras: Odun Yığını / Silo önerisini izlemez
   window.__noWinterKiler = o.noWinterKiler; // (42.1) --no-winter-kiler: kış ihtiyacı depoyu aşsa da Kiler kurmaz (42.0 otopilotu)
   window.__noAgri = o.noAgri; // (24. aşama)
@@ -177,7 +178,7 @@ await page.evaluate((o) => {
   // Şalterler her durumda açık kalır; engines-off'ta yapılar zaten kurulamaz (öteki aşamaların ölçüm tabanları değişmez).
   window.__b32 = o.b32;
   window.__allow32 = (st) => !window.__b32 || (window.__b32 === 'defer' && Boolean(st.goldenAge?.since));
-}, { judge, famine: options.famine ? Number(options.famine === true ? 5 : options.famine) : null,  noSafety: Boolean(options['no-safety']), noWinterKiler: Boolean(options['no-winter-kiler']), noWinterExtras: Boolean(options['no-winter-extras']), noLoomHint: Boolean(options['no-loom-hint']), noUpgradeHint: Boolean(options['no-upgrade-hint']), butcherEarly: Boolean(options['butcher-early']), sherbetHouse: Boolean(options['sherbet-house']), noAgri: Boolean(options['no-agri']), noApprentice: Boolean(options['no-apprentice']), crisis: options.crisis ?? null, profile: options.profile ?? null, crimeDiag: Boolean(options['crime-diag']), noClubs: Boolean(options['no-clubs']), b32: options['no-32-builds'] ? 'none' : options['build-32-early'] ? null : 'defer' }); // (32.6b) varsayılan: 32'nin yapıları Ulu Saat Kulesi'nden sonra
+}, { judge, famine: options.famine ? Number(options.famine === true ? 5 : options.famine) : null,  noSafety: Boolean(options['no-safety']), noWinterKiler: Boolean(options['no-winter-kiler']), noWinterExtras: Boolean(options['no-winter-extras']), noHarborWood: Boolean(options['no-harbor-wood']), noLoomHint: Boolean(options['no-loom-hint']), noUpgradeHint: Boolean(options['no-upgrade-hint']), butcherEarly: Boolean(options['butcher-early']), sherbetHouse: Boolean(options['sherbet-house']), noAgri: Boolean(options['no-agri']), noApprentice: Boolean(options['no-apprentice']), crisis: options.crisis ?? null, profile: options.profile ?? null, crimeDiag: Boolean(options['crime-diag']), noClubs: Boolean(options['no-clubs']), b32: options['no-32-builds'] ? 'none' : options['build-32-early'] ? null : 'defer' }); // (32.6b) varsayılan: 32'nin yapıları Ulu Saat Kulesi'nden sonra
 if (options.profile && !['tyrant', 'benevolent', 'careless', 'repent', 'repent2', 'novice'].includes(options.profile)) {
   console.log(`bilinmeyen --profile: ${options.profile} (tyrant | benevolent | careless | repent | repent2 | novice)`);
   process.exit(2);
@@ -1648,7 +1649,13 @@ await page.evaluate((passive) => {
       }
     }
     if (!next) return;
-    if (wantHarbor && next !== 'cabin' && next !== 'harbor') return;
+    // (44 düzeltme) Liman odunu: Kasaba'da Liman kurulamıyor (odun bedeline ulaşılamıyor) ve tek Kereste Atölyesi yetmiyorsa bir tane daha kurulur.
+    // Eski otopilot burada kilitleniyordu (Liman beklerken başka yapı ve yükseltme yok, odun ısınmaya gidiyor): tohum 42'de Şehir 60 günde gelmiyordu. --no-harbor-wood: eski otopilot
+    if (wantHarbor && !window.__noHarborWood && res.wood < (window.__buildings?.harbor?.cost?.wood ?? 120) + 10 && (counts.lumberHut ?? 0) < 3 && s.time.day - (window.__nov?.tiers?.[3] ?? s.time.day) >= 6 && !s.buildings.some((x) => x.type === 'lumberHut' && x.underConstruction)) {
+      next = 'lumberHut';
+      nextSpot = null;
+    }
+    if (wantHarbor && next !== 'cabin' && next !== 'harbor' && next !== 'lumberHut') return;
     if (!ESSENTIAL.includes(next) && res.wood - (WOOD[next] ?? 0) < (autumn ? 50 : 15)) return;
     const nextGold = window.__buildings?.[next]?.cost?.gold ?? 0;
     const planUpkeepRes = (window.__upkeep?.dailyUpkeep?.(s)?.gold ?? 0) * 3;
