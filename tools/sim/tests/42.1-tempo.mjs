@@ -282,21 +282,21 @@ const out = await page.evaluate(async () => {
   game.events.emit('time:seasonChanged', { season: SEAS.SEASONS[1], previous: SEAS.SEASONS[0] });
   check('hava satırı yalnızca nadir hava olayında (fırtına) ve mevsim değişiminde yazılır; bulutlandı / hava açtı / yağmur / sis yazılmaz', wMid === wBefore && s.journal.length === wBefore + 2, `${wMid - wBefore} / ${s.journal.length - wBefore}`);
 
-  // ---------------------------------------------------------------- 8) İkilem: aynı kart bir takvim yılı (28 gün) içinde tekrar etmez
-  check('ikilem tekrar aralığı 28 gün (normal ve orta oyun kartları)', DIL.DILEMMA_SCHEDULE.repeatGapDays === 28 && DIL.MIDGAME.repeatGapDays === 28);
+  // ---------------------------------------------------------------- 8) İkilem: aynı kart iki takvim yılı (56 gün) içinde tekrar etmez (45.2)
+  check('ikilem tekrar aralığı 56 gün (normal ve orta oyun kartları)', DIL.DILEMMA_SCHEDULE.repeatGapDays === 56 && DIL.MIDGAME.repeatGapDays === 56);
   const dil = scene.dilemmas;
   const id = DIL.DILEMMA_KEYS.find((k) => { delete dil.dilemma.history[k]; return dil.eligible(k); });
   if (id) {
-    const day = s.time.day + 40;
+    const day = s.time.day + 70;
     s.time.day = day;
-    dil.dilemma.history[id] = day - 27;
-    const at27 = dil.eligible(id);
-    dil.dilemma.history[id] = day - 28;
-    const at28 = dil.eligible(id);
-    s.time.day = day - 40;
+    dil.dilemma.history[id] = day - 55;
+    const at55 = dil.eligible(id);
+    dil.dilemma.history[id] = day - 56;
+    const at56 = dil.eligible(id);
+    s.time.day = day - 70;
     delete dil.dilemma.history[id];
-    check('aynı ikilem 27 gün sonra çıkmaz, 28 gün sonra çıkabilir', !at27 && at28, `${id}: ${at27} / ${at28}`);
-  } else check('aynı ikilem 28 gün içinde tekrar etmez (uygun kart bulunamadı)', false, 'uygun ikilem yok');
+    check('aynı ikilem 55 gün sonra çıkmaz, 56 gün sonra çıkabilir', !at55 && at56, `${id}: ${at55} / ${at56}`);
+  } else check('aynı ikilem 56 gün içinde tekrar etmez (uygun kart bulunamadı)', false, 'uygun ikilem yok');
 
   return out;
 });

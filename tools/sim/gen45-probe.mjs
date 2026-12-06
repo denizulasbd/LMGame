@@ -183,7 +183,7 @@ export async function installGen45(page) {
     });
     ev.on('dilemma:opened', ({ active } = {}) => {
       if (active?.kind) return;
-      G.dilemmas.push({ day: day(), id: active?.id ?? '?' });
+      G.dilemmas.push({ day: day(), id: active?.id ?? '?', history: Boolean(active?.subjectKey) });
     });
     ev.on('story:shown', ({ card } = {}) => {
       G.storyCards.total += 1;
@@ -444,6 +444,8 @@ export async function readGen45(page) {
         unique: dSeen.size,
         firstRepeatDay: dFirstRepeatDay,
         maxRepeat: dSorted[0] ?? null,
+        historyIds: [...new Set(G.dilemmas.filter((x) => x.history).map((x) => x.id))],
+        historyCount: G.dilemmas.filter((x) => x.history).length,
         counts: Object.fromEntries(dSorted),
         list: G.dilemmas,
       },

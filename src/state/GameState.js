@@ -423,7 +423,11 @@ export class GameState {
     next.stats.goods = { ...new GameState().stats.goods, ...(data.stats?.goods ?? {}) };
     // 11. aşamadan eski kayıtlarda hayvan, ferman ve olay yoktur: yaban hayatı ilk açılışta yerleştirilir
     next.civic = { ...next.civic, ...(data.civic ?? {}) };
+    const rawSeen = data.dilemma?.seenSubjects;
+    const cleanSeen = Array.isArray(rawSeen) ? [...new Set(rawSeen.filter((s) => typeof s === 'string' && s.length > 0 && s.length <= 64))].slice(-200) : [];
     next.dilemma = { ...next.dilemma, ...(data.dilemma ?? {}), history: { ...(data.dilemma?.history ?? {}) } };
+    if (cleanSeen.length) next.dilemma.seenSubjects = cleanSeen;
+    else delete next.dilemma.seenSubjects;
     next.animals = (data.animals ?? []).filter((a) => a && Number.isFinite(a.x) && Number.isFinite(a.y)).map((a) => Animal.fromJSON(a));
     next.animalMeta = { ...next.animalMeta, ...(data.animalMeta ?? {}) };
     // 12. aşamadan eski kayıtlarda araştırma, okul ve liman yoktur: boş başlar

@@ -19,15 +19,16 @@ export const DILEMMA_SCHEDULE = {
   firstDay: 4, // ilk olayın en erken günü
   intervalDays: [2, 4], // iki olay arası gün
   timeoutSeconds: 30, // karar süresi (gerçek saniye; oyun duraklatılır)
-  repeatGapDays: 28, // aynı olay bu kadar gün içinde tekrarlanmaz ((42.1) 6 -> 28: bir takvim yılı)
+  repeatGapDays: 56, // (45.2) aynı olay bu kadar gün içinde tekrarlanmaz (28 -> 56: iki takvim yılı)
 };
 
 // (30.4b, ENGINES.midgame) orta oyun: tekrar kuralları ve yeni kartların ağırlığı
 export const MIDGAME = {
-  repeatGapDays: 28, // aynı olay en az bu kadar gün sonra ((42.1) 8 -> 28: bir takvim yılı)
+  repeatGapDays: 56, // (45.2) aynı olay en az bu kadar gün sonra (28 -> 56: iki takvim yılı)
   noRepeatLast: 2, // seçilen kart son iki karttan biri olamaz (havuzda başka uygun kart varsa)
   lateDay: 20, // bu günden sonra yeni kartların toplam ağırlığı eski kartlarınkinin en az lateRatio katı
   lateRatio: 3, // (başlangıç 2: tohum 42 / 13'te yeni kart payı %50-56 sınırdaydı)
+  historyWeightMul: 2, // (45.2) geçmişe bağlı kartlar uygun olduğunda havuzda öncelik kazanır
 };
 
 // (30.6, ENGINES.novicePath) Olay bedelleri kasaya göre: orta oyun kartlarında altın ve erzak (yiyecek, ekmek) bedelleri kasaba
@@ -311,11 +312,111 @@ const MID = {
     ],
   },
 };
+export const HISTORY_DILEMMAS = {
+  exiled_return: {
+    title: 'Uzak Yollardan Dönüş',
+    icon: 'handshake',
+    text: 'Yıllar önce kasabadan ayrılan {ancestor} için {hearth} kapısına bir mektup ulaştı: yorgun düşmüş, geçmişi tatlıya bağlamak için {who} ve komşularıyla helalleşmek ister.',
+    weight: 4,
+    target: 'exiledAncestor',
+    requires: { minDay: 24, minPopulation: 6 },
+    options: [
+      { id: 'welcome', label: 'Yuva aç ve yeniden karşıla', cost: { gold: 30 }, requires: 'freeBed', effect: { recruit: true, loyalty: { target: 8 }, trust: 4 }, result: 'Eski küskünlük geride kaldı; kasabaya taze bir el daha katıldı.' },
+      { id: 'reconcile_gift', label: '{who} adına barış azığı ve selam gönder', cost: { food: 25 }, effect: { loyalty: { all: 3, target: 6 }, trust: 4 }, result: 'Yola selam ve azık gönderildi; eski bir defter sıcaklıkla kapandı.', default: true },
+      { id: 'decline', label: 'Eski karara sadık kal', effect: { reputation: 3, loyalty: { target: -4 } }, result: 'Eski karar korundu; {hearth} bunu saygıyla ama buruk karşıladı.' },
+    ],
+  },
+  master_legacy: {
+    title: 'Eski Ustanın Hatırası',
+    icon: 'hammer',
+    text: '{who}, bir zamanlar yanında yetiştiği {ancestor} Usta\'nın adını yaşatmak için atölyede onun anısına bir iz bırakmak ister.',
+    weight: 4,
+    target: 'deceasedMasterPupil',
+    requires: { minDay: 24, minPopulation: 6 },
+    options: [
+      { id: 'workshop', label: 'Tezgâhı onun adıyla onar ve süsle', cost: { wood: 35, gold: 25 }, effect: { trust: 4, loyalty: { target: 10, all: 3 } }, result: 'Yeni araçlar {ancestor} adına asıldı; {who} gururla işe koyuldu.' },
+      { id: 'gathering', label: 'Ustalar ve çıraklarla anma sofrası kur', cost: { food: 20 }, effect: { fun: 6, loyalty: { target: 6, all: 2 } }, result: 'Akşam çayında {ancestor} Usta\'nın güzel anıları anlatıldı.', default: true },
+      { id: 'quiet', label: 'Sade bir dua ile geçiştir', effect: { trust: 2, fun: -2 }, result: '{who} köşesinde eski ustanın adını sessizce andı.' },
+    ],
+  },
+  heirloom_sale: {
+    title: 'Yadigâra Gelen Teklif',
+    icon: 'treasure',
+    text: 'Gezgin bir antikacı {hearth} içindeki {ancestor} yadigârını görüp kesesini açmış. {who} bu emaneti satmakla saklamak arasında kararsız.',
+    weight: 4,
+    target: 'heirloomDescendant',
+    requires: { minDay: 24, minPopulation: 6 },
+    options: [
+      { id: 'keep', label: 'Bedelini karşıla, yadigâr {hearth} içinde kalsın', cost: { gold: 45 }, effect: { loyalty: { target: 10, all: 2 }, reputation: 3 }, result: 'Yadigâr raftaki yerinde kaldı; {who} büyüklerinin emanetini korudu.' },
+      { id: 'sell', label: 'Satışa izin ver, hazineyle paylaşsınlar', effect: { gold: 80, reputation: -2, satisfaction: { target: -2 } }, result: 'Yadigâr elden çıktı; hazine doldu ama {hearth} biraz buruk.', default: true },
+      { id: 'archive', label: 'Kasaba Arşivi şenliğinde sergi aç', cost: { food: 20 }, effect: { reputation: 4, trust: 4, fun: 3 }, result: 'Yadigâr meydanda sergilendi; eski hikâyeler yeniden canlandı.' },
+    ],
+  },
+  feud_children: {
+    title: 'Eski Küslüğün Çocukları',
+    icon: 'heart',
+    text: 'Yıllardır birbirine mesafeli duran {who} ile {who2}\'nin gençleri {kid} ve {kid2} neşeyle arkadaş olmuş. Büyüklerin buzları da erisin mi?',
+    weight: 4,
+    target: 'feudChildren',
+    requires: { minDay: 22, minPopulation: 6 },
+    options: [
+      { id: 'reconcile', label: 'İki evi akşam çayında buluştur', cost: { food: 20 }, effect: { relation: { pair: 18 }, loyalty: { both: 6 }, fun: 5 }, result: '{kid} ile {kid2} gülüşürken {who} ve {who2} de selamlaştı.' },
+      { id: 'feast', label: 'Ortak küçük bir şölen kur', cost: { gold: 25 }, effect: { relation: { pair: 24 }, loyalty: { both: 8, all: 2 }, trust: 3 }, result: 'Meydanda el sıkışıldı; eski kırgınlık geride kaldı.', default: true },
+      { id: 'stay_aside', label: 'Karışma, dostluk kendiliğinden büyüsün', effect: { relation: { pair: 8 }, energy: -5 }, result: 'Gençlerin dostluğu zamanla büyüklerin de yüzünü yumuşattı.' },
+    ],
+  },
+  wedding_anniversary: {
+    title: 'Yuvanın Yıldönümü',
+    icon: 'ring',
+    text: '{who} ile {who2} çiftinin {hearth} eşiğindeki mutlu düğünlerinin üzerinden nice mevsimler geçti. Komşular bu günü kutlamak ister.',
+    weight: 4,
+    target: 'firstWedding',
+    requires: { minDay: 20, minPopulation: 6 },
+    options: [
+      { id: 'feast', label: 'Meydanda yıldönümü sofrası aç', cost: { food: 30, gold: 25 }, effect: { fun: 10, loyalty: { both: 10, all: 3 }, relation: { pair: 12 } }, result: 'Fenerler altında türküler söylendi; {who} ile {who2} ilk günkü gibi gülümsedi.' },
+      { id: 'toast', label: 'Komşularla sıcak ikram paylaş', cost: { food: 15 }, effect: { fun: 6, loyalty: { both: 6 }, relation: { pair: 8 } }, result: 'Kapıda ikramlar dağıtıldı; nice yıllar dilendi.', default: true },
+      { id: 'quiet', label: 'Sakin bir akşam kalsınlar', effect: { satisfaction: { both: 3 }, fun: -2 }, result: '{who} ve {who2} baş başa huzurlu bir akşam geçirdi.' },
+    ],
+  },
+  founder_hearth_quiet: {
+    title: 'Sessizleşen Kurucu Ocağı',
+    icon: 'candle',
+    text: 'Kasabanın eski ocaklarından {hearth}, {ancestor} günlerinden sonra şimdi tek başına {who} ile ayakta. Komşular bu sıcak eşiği yalnız bırakmak istemez.',
+    weight: 4,
+    target: 'shrinkingFounderHearth',
+    requires: { minDay: 28, minPopulation: 6 },
+    options: [
+      { id: 'support', label: 'Evini onar ve kışlık destek götür', cost: { wood: 25, food: 20 }, effect: { loyalty: { target: 12, all: 3 }, fun: 5, trust: 3 }, result: 'Komşular el attı, baca yeniden güçlü tüttü; {who} duygulandı.' },
+      { id: 'visit', label: 'Komşu ziyaretleri ve sıcak çorba taşı', cost: { food: 15 }, effect: { loyalty: { target: 8 }, satisfaction: { target: 5 } }, result: 'Eşik şenlendi; {who} kasabanın vefasını hissetti.', default: true },
+      { id: 'respect', label: 'Sükûnetine saygı göster', effect: { trust: 2, fun: -2 }, result: '{hearth} ocağında dingin bir akşam geçti.' },
+    ],
+  },
+  three_gen_gathering: {
+    title: 'Üç Kuşak Sofrası',
+    icon: 'memory',
+    text: '{hearth} ocağında büyük {who} ile yeni nesilden {who2} aynı çatı altında buluşuyor. Bu köklü aile kasaba için küçük bir şenlik ister.',
+    weight: 4,
+    target: 'multiGenHearth',
+    requires: { minDay: 30, minPopulation: 6 },
+    options: [
+      { id: 'banquet', label: 'Tüm komşuları sofraya davet et', cost: { food: 35, gold: 20 }, effect: { fun: 9, loyalty: { both: 8, all: 3 }, reputation: 3 }, result: '{hearth} sofrası sokağa taştı; küçükler büyüklerin hikâyelerini dinledi.' },
+      { id: 'tea', label: 'Aileye ikram ve kutlama gönder', cost: { food: 20 }, effect: { fun: 5, loyalty: { both: 5 } }, result: 'Sıcak çaylar eşliğinde kuşaklar boyu süren neşe paylaşıldı.', default: true },
+      { id: 'memoir', label: 'Hatıraları sözle kütüğe ekle', effect: { trust: 3, fun: -2 }, result: '{who} ocağın tarihini {who2}\'ye özenle anlattı.' },
+    ],
+  },
+};
+
 for (const def of Object.values(MID)) {
   def.midgame = true;
   for (const o of def.options) { o.detail = ''; o.midgame = true; } // (30.6) o.midgame: bedel ölçeği bu seçeneğe uygulanır
 }
-Object.assign(DILEMMAS, MID);
+for (const def of Object.values(HISTORY_DILEMMAS)) {
+  def.midgame = true;
+  def.history = true;
+  for (const o of def.options) { o.detail = ''; o.midgame = true; }
+}
+Object.assign(DILEMMAS, MID, HISTORY_DILEMMAS);
+export const HISTORY_KEYS = Object.keys(HISTORY_DILEMMAS);
 export const DILEMMA_KEYS = Object.keys(DILEMMAS);
 
 // Fırtına / kurt saldırısı: karardan bu kadar oyun saati sonra gelir; güçlendirilmemişse hasar verir
