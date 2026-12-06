@@ -1368,9 +1368,12 @@ await page.evaluate((passive) => {
       if (!h.crate && (hasValuableCrate || (!saving && (res.wool > 300 || res.iron > 300 || res.bread > 300)))) {
         game.events.emit('ui:prepareCrate', { buildingId: h.id });
       }
-      // (14. aşama) Harika bitince stok 250'nin çok üstündeyse Büyük İhracat Seferi
-      const over = ['wood', 'stone', 'food', 'wool', 'iron', 'bread'].reduce((a, r) => a + Math.max(0, res[r] - 400), 0);
-      if (!saving && wonder?.wonderComplete && over > 900 && window.__harbor.grandVoyageStatus(s).ok) game.events.emit('ui:grandVoyage', { buildingId: h.id });
+      // (14. aşama) Harika bitince (ya da --spend-hint) Büyük İhracat Seferi; (44 son ayar) yalnızca beklenen getiri bedelin en az 1,3 katıysa (stok yetmiyorsa çağırmaz)
+      const H = window.__harbor;
+      if ((wonder?.wonderComplete || window.__spendHint) && H.grandVoyageStatus(s).ok) {
+        if (H.grandVoyageForecast(s).ratio >= 1.3) game.events.emit('ui:grandVoyage', { buildingId: h.id });
+        else window.__grandSkip = (window.__grandSkip ?? 0) + 1; // stok yetmiyor: çağrılmadı (ölçümde gösterilir)
+      }
     }
     // Ulu Saat Kulesi: açılınca kurulur, aşamalar kaynak (ve Kadim Dişli) yettikçe başlatılır
     if (towerOpen && !wonder && Object.entries(window.__wonder.cost).every(([r, v]) => res[r] >= v)) {
@@ -2483,7 +2486,7 @@ if (flow430) {
     const goods = {};
     for (const x of flow430.harbor?.voyages ?? []) for (const [r, n] of Object.entries(x.cargo)) goods[r] = (goods[r] ?? 0) + n;
     console.log(`(44.0) liman: ${v.length} sefer · sefer başı en düşük ${v.length ? Math.min(...v) : 0} / ort ${v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0} / en yüksek ${v.length ? Math.max(...v) : 0} · büyük sefer ${(flow430.harbor?.voyages ?? []).filter((x) => x.grand).length} · mallar ${Object.entries(goods).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r}:${n}`).join(' ')}`);
-    console.log(`(44.0) harcamalar: lüks mal ${flow430.counts?.luxury ?? 0} · yadigâr ${flow430.counts?.relic ?? 0} · Altın Fermanı ${flow430.counts?.goldDecree ?? 0} · Büyük Sefer ${flow430.counts?.grandVoyage ?? 0} · ithalat ${flow430.counts?.imports ?? 0} · iskele sözleşmesi ${flow430.counts?.contracts ?? 0} · kademe günleri ${JSON.stringify(flow430.tierDay ?? {})} · hazine 0'da ${flow430.zero?.days ?? 0} gün (en uzun ${flow430.zero?.maxStreak ?? 0}) · büyük harcama yapılabilen gün ${flow430.afford?.ok ?? 0}/${flow430.afford?.kasabaDays ?? 0}`);
+    console.log(`(44.0) harcamalar: lüks mal ${flow430.counts?.luxury ?? 0} · yadigâr ${flow430.counts?.relic ?? 0} · Altın Fermanı ${flow430.counts?.goldDecree ?? 0} · Büyük Sefer ${flow430.counts?.grandVoyage ?? 0} (stok yetmediği için atlanan kontrol ${await page.evaluate(() => window.__grandSkip ?? 0)}) · ithalat ${flow430.counts?.imports ?? 0} · iskele sözleşmesi ${flow430.counts?.contracts ?? 0} · kademe günleri ${JSON.stringify(flow430.tierDay ?? {})} · hazine 0'da ${flow430.zero?.days ?? 0} gün (en uzun ${flow430.zero?.maxStreak ?? 0}) · büyük harcama yapılabilen gün ${flow430.afford?.ok ?? 0}/${flow430.afford?.kasabaDays ?? 0}`);
   }
   console.log(`(43.1) kıtlık günleri: ${(progress358.famineList ?? []).join(' ') || '-'}`);
   console.log(`(43.1) akış refah saatleri: ${Object.entries(flow430.welfareHours?.tier ?? {}).map(([t, v]) => `kademe ${t}: ${v.hours} saat · ort %${(v.sum / Math.max(1, v.hours)).toFixed(1)} · %68 altı ${v.below68} saat`).join(' | ')} · Kasaba en düşük %${Math.round((flow430.welfareHours?.min ?? 0) * 10) / 10}`);

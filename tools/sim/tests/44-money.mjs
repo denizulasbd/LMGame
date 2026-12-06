@@ -15,7 +15,7 @@ const out = await page.evaluate(async () => {
   const { UPKEEP, UPKEEP_SCALE } = await import('/src/data/upkeep.js');
   const { GUIDE_TREASURY, GUIDE_STEPS } = await import('/src/data/guide.js');
   const { portSale, priceMultiplier, contractPrice, marketSummary, restoreTradePost, marketLot } = await import('/src/systems/TradePost.js');
-  const { portCargoValue, boatCapacity, dailyLimit, dailyRoom, harborVolume, cratePreview } = await import('/src/systems/HarborSystem.js');
+  const { portCargoValue, boatCapacity, dailyLimit, dailyRoom, harborVolume, cratePreview, grandVoyageForecast, grandVoyageStatus } = await import('/src/systems/HarborSystem.js');
   const { EXPORT } = await import('/src/data/trade.js');
   const { dailyUpkeep, upkeepGoldFactor, upkeepCostOf, upkeepFactor, upkeepBuildingLine } = await import('/src/systems/Upkeep.js');
   const { treasuryFull, avgDailyIncome, goldTooltip } = await import('/src/systems/Money.js');
@@ -435,6 +435,64 @@ const out = await page.evaluate(async () => {
   s.trade.boat = null;
   harbor.crate = null;
   }
+
+  // ---------------------------------------------------------------------------
+  // 9) Son ayar: Şehir bakım çarpanı ve Büyük İhracat Seferi bedel / getiri oranı
+  // ---------------------------------------------------------------------------
+  const fakeT = (tier, pop) => ({ town: { tier }, characters: Array.from({ length: pop }, () => ({})), buildings: [] });
+  check(
+    '9a) Şehir bakım çarpanı 2,5-2,7 aralığında (Kasaba 1, nüfus eki +%7, en çok x10 aynı); Şehir/taban nüfus = tier[4]',
+    UPKEEP_SCALE.tier[4] >= 2.5 && UPKEEP_SCALE.tier[4] <= 2.7 && UPKEEP_SCALE.tier[3] === 1 && UPKEEP_SCALE.perResident === 0.07 && UPKEEP_SCALE.maxFactor === 10 && near(upkeepGoldFactor(fakeT(4, UPKEEP_SCALE.basePopulation)), UPKEEP_SCALE.tier[4]),
+    `Şehir çarpanı=${UPKEEP_SCALE.tier[4]} Kasaba=${UPKEEP_SCALE.tier[3]} nüfus eki=${UPKEEP_SCALE.perResident} sınır=${UPKEEP_SCALE.maxFactor}`
+  );
+  check(
+    '9b) bakımın mal kalemleri (odun, taş, demir, kumaş, şerbet) ve Liman sayıları (günlük sınır 30, tekne 10, sefer teknesi 25, bekleme 2 gün, değer +%10) aynı',
+    JSON.stringify(Object.fromEntries(Object.entries(UPKEEP.costs).map(([k, c]) => [k, { ...c, gold: undefined }]))) === JSON.stringify({ harbor: { wood: 1, iron: 1 }, townHall: { wood: 1, iron: 1 }, courthouse: { stone: 1, cloth: 1 }, guardTower: { stone: 1, iron: 1 }, university: { wood: 1, stone: 1, cloth: 1 }, bandstand: { wood: 1, sherbet: 1 } }) && EXPORT.daily.limit === 30 && EXPORT.capacity === 10 && EXPORT.daily.grandMultiplier === 2.5 && EXPORT.grandVoyage.capacityMultiplier === 2.5 && boatCapacity(s, true) === 25 && EXPORT.grandVoyage.cooldownDays === 2 && EXPORT.grandVoyage.valueBonus === 1.1 && EXPORT.grandVoyage.threshold === 350,
+    `sınır=${EXPORT.daily.limit} tekne=${EXPORT.capacity} sefer teknesi=${boatCapacity(s, true)} bekleme=${EXPORT.grandVoyage.cooldownDays}`
+  );
+
+  // Dolu stok: rıhtımda hazır sandık (değerli mallar) + sınırı aşan fazlalık; stok yetmezse hiçbir şey yok
+  setNow(s.totalMinutes - (s.totalMinutes % 1440) + 1440 + 600);
+  s.trade.volume = null;
+  s.trade.boat = null;
+  s.trade.grandPending = false;
+  s.trade.grandDay = null;
+  s.tradePost.market = {};
+  harbor.exportThreshold = 400;
+  const keepRes = {};
+  for (const r of Object.keys(EXPORT.values)) { keepRes[r] = s.resources[r]; s.resources[r] = 0; }
+  harbor.crate = null;
+  const emptyFc = grandVoyageForecast(s);
+  s.resources.wood = 380; s.resources.stone = 380; // eşiğin (350) üstünde ama az fazlalık
+  const thinFc = grandVoyageForecast(s);
+  harbor.crate = { wine: 8, cowCheese: 6, goatCheese: 6, pastirma: 5 }; // dolu sandık: 25 birim değerli mal
+  const fullFc = grandVoyageForecast(s);
+  const price = EXPORT.grandVoyage.price;
+  const goldBefore2 = s.resources.gold;
+  s.resources.gold = Math.max(s.resources.gold, price + 500);
+  const gBefore = s.resources.gold;
+  game.events.emit('ui:grandVoyage', { buildingId: harbor.id });
+  const ordered = s.resources.gold === gBefore - price;
+  s.trade.boat = s.trade.boat ?? { stage: 'arriving', progress: 0, cargo: {}, dockUntil: 0, grand: true };
+  s.trade.boat.grand = true;
+  s.trade.boat.stage = 'arriving';
+  sc().harbor.dock(harbor);
+  const loaded = { ...s.trade.boat.cargo };
+  const g0 = s.resources.gold;
+  sc().harbor.depart(harbor);
+  const realGain = s.resources.gold - g0;
+  check(
+    '9c) Büyük Sefer dolu stokta bedelinin en az 1,3 katını getirir; tahmin gerçek getiriyle aynı; stok yetmiyorsa tahmin 1,3\'ün altında (otopilot çağırmaz)',
+    fullFc.ratio >= 1.3 && fullFc.gold === realGain && ordered && emptyFc.units === 0 && emptyFc.ratio === 0 && thinFc.ratio < 1.3 && thinFc.units > 0,
+    `bedel=${price} dolu: ${fullFc.units} birim ${fullFc.gold} altın (oran ${fullFc.ratio.toFixed(2)}), gerçek ${realGain}; az fazlalık: ${thinFc.units} birim ${thinFc.gold} altın (oran ${thinFc.ratio.toFixed(2)}); boş: ${emptyFc.units}; yük ${JSON.stringify(loaded)}`
+  );
+  for (const [r, v] of Object.entries(keepRes)) s.resources[r] = v;
+  s.resources.gold = Math.max(s.resources.gold, goldBefore2);
+  s.trade.boat = null;
+  s.trade.grandPending = false;
+  s.trade.grandDay = null;
+  s.trade.volume = null;
+  harbor.crate = null;
   s.tradePost.market = {};
   return out;
 });

@@ -134,5 +134,5 @@ export const EXPORT = {
   // 14. aşama: "Büyük İhracat Seferi" fermanı (limanın paneli): büyük bir kervan teknesi hemen yola çıkar, normal
   // teknenin capacityMultiplier katı yük alır ve sınırı threshold'a indirerek fazlalığı boşaltır. Altınla ödenir,
   // cooldownDays günde bir ilan edilir.
-  grandVoyage: { price: 250, cooldownDays: 2, capacityMultiplier: 2.5, threshold: 350, valueBonus: 1.1 },
+  grandVoyage: { price: 160, cooldownDays: 2, capacityMultiplier: 2.5, threshold: 350, valueBonus: 1.1 },
 };

@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { EXPORT } from '../../src/data/trade.js';
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out', '44');
 const tags = process.argv.slice(2);
@@ -57,6 +58,8 @@ for (const tag of tags) {
     const sorted = [...gold].sort((a, b) => a - b);
     const med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
     console.log(`- Liman: ${v.length} sefer, sefer başı en düşük ${gold.length ? Math.min(...gold) : 0} / ort ${gold.length ? Math.round(gold.reduce((a, b) => a + b, 0) / gold.length) : 0} / ortanca ${med} / en yüksek ${gold.length ? Math.max(...gold) : 0} · büyük sefer ${v.filter((x) => x.grand).length} · satılan mallar (birim) ${Object.entries(goods).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r} ${n}`).join(', ') || '-'}`);
+    const gv = v.filter((x) => x.grand).map((x) => x.gold);
+    if (gv.length) console.log(`- Büyük Sefer getirisi (bedel ${EXPORT.grandVoyage.price}): ${gv.length} sefer, ortalama ${Math.round(gv.reduce((a, b) => a + b, 0) / gv.length)} → getiri / bedel ${(gv.reduce((a, b) => a + b, 0) / gv.length / EXPORT.grandVoyage.price).toFixed(2)} (en düşük ${Math.min(...gv)}, en yüksek ${Math.max(...gv)})`);
     if (f.upkeepMisses?.length) console.log(`- bakım ödenemeyen yapılar: ${f.upkeepMisses.map((m) => `G${m.day} ${m.type} (${m.short.join(', ') || '?'})`).join(' · ')}`);
     const c = f.counts ?? {};
     console.log(`- isteğe bağlı harcama: Altın Fermanı ${c.goldDecree ?? 0} · lüks mal ${c.luxury ?? 0} · yadigâr ${c.relic ?? 0} · Büyük Sefer ${c.grandVoyage ?? 0} · ithalat paketi ${c.imports ?? 0} · iskele sözleşmesi ${c.contracts ?? 0}`);
