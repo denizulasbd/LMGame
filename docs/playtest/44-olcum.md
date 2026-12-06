@@ -111,3 +111,55 @@ Her tohum Kasaba'dan sonra en az bir isteğe bağlı büyük harcama yapabildi (
 
 Doygunluk için denenen alternatifler (43.1'in sefer kayıtlarını farklı tabanlarla yeniden oynatma; tahmin): taban 0,40 → Liman geliri eskisinin ~%43-46'sı, pay %53-71.
 Bu sayı değiştirilmedi; karar kullanıcıda.
+
+---
+
+# Aşama 44 düzeltme — Liman günlük hacmi (43.1 / 44 / 44-düzeltme)
+
+Koşular: 42 / 7 / 101 × 60 gün, aynı tohumlar × 30 gün, acemi 42 × 30, `--spend-hint` ile 42 ve 101 × 60 (`measure44.sh fix5`; `tools/sim/out/44/` git dışı).
+43.1 sütunu aynı araçla 43.1 koduna (`bagli-ekonomi-43`, 2f1c742) yeniden koşuldu; 44 sütunu yukarıdaki ilk 44 ölçümüdür (tohum 7 × 60 o zaman koşulmamıştı: "-").
+
+## Seçilen sayılar (ölçümle)
+
+Tekne 4 saatte bir (değişmedi), **tekne başına 10 birim** (864'ten), **günlük sınır 30 birim**; Büyük Sefer gününde sınır ×2,5 (75), sefer teknesi 25 birim.
+Tekne, sandık ve Büyük Sefer aynı sayacı kullanır (`state.trade.volume`). Pazar tabanı 0,55 aynı.
+
+| deneme | tekne / günlük sınır | Şehir günlük net (s7 / s101) | Liman+sandık payı | not |
+|---|---|---|---|---|
+| 43.1 / 44 (sınırsız) | 864 / yok | 2 136 / 2 770 | %79 / %85 | |
+| 120 / 240 | günde ~1 tekne | 806 / 879 | %57 / %59 | sınır neredeyse hiç bağlamadı (tekne günde bir kez geliyor) |
+| 14 / 40 | | 398 / 348 | %30 / %30 | |
+| **10 / 30 (seçilen)** | | **399 / 372** | **%25 / %25** | Liman daha da kısılınca net düşmüyor: kalanı tüccar, iç vergi, sözleşme |
+
+## Hedef tablosu
+
+| ölçüt | 43.1 s42 / s7 / s101 | 44 s42 / s101 | **44-düzeltme s42 / s7 / s101** | hedef |
+|---|---|---|---|---|
+| Şehir günlük net gelir (gelir − bakım − Krallık Vergisi) | 1 143 / 2 136 / 2 770 | Liman'sız / - | **428 / 399 / 372** (ipucu: 424 / 382) | 150-300 → **üstünde** |
+| G60 hazine (ipucusuz) | 10 953 / 24 906 / 73 690 | - / 46 806 | **8 298 / 1 286 / 1 663** | 3 000-10 000 → s42 tamam, s7 ve s101 **altında** |
+| G60 hazine (ipuculu) | - | 2 577 / 25 725 | 2 722 / - / 1 646 | |
+| Liman + sandık payı | %72 / %79 / %85 | %0 / %78 | **%21 / %25 / %25** | ≤ %50 tamam |
+| Şehir zorunlu gider payı (bakım + Krallık Vergisi / gelir) | %2,8 / %2,2 / %1,5 | - / %10 | **%31 / %40 / %39** | %15-25 → **üstünde** |
+| Köy günü | G7 / G7 / G7 | G7 / G7 | G7 / G7 / G7 | +1 tamam |
+| Kasaba günü | G15 / G14 / G13 | G15 / G13 | G15 / G14 / G13 | +2 tamam |
+| Şehir günü | G46 / G32 / G37 | yok / G38 | **G45 / G32 / G36** | +3 tamam |
+| kıtlık günü | 1 / 2 / 1 | 1 / 1 | 1 / 2 / 1 | tamam |
+| ortalama refah | %92,2 / %91,7 / %91,1 | %93,5 / %91,2 | %92,1 / %92,1 / %91,3 | tamam |
+| hazine 0'da en uzun | 2 / 2 / 2 | 2 / 2 | 2 / 2 / 2 | ≤ 3 tamam |
+| bakım ödenmeyen gün | 7 / 1 / 0 | 0 / 0 | 0 / 0 / 0 | ≤ 2 tamam |
+| ilk yöresel ihracat 150 günü | 42 / 33 / 38 | - | **36 / 33 / 37** | 43.1'e göre +3 tamam |
+| `--spend-hint`: büyük harcama (Altın Fermanı + lüks + yadigâr + Büyük Sefer) | - | 13 (42) / 20 (101) | 7 (42) / 8 (101) | ≥ 2 tamam |
+
+Kısa 30 günlük koşular (kıtlık / çökme yok): s42 Liman yok, s7 Liman+sandık %12, s101 %2,5; acemi 42: Köy G15, kıtlık 7 gün (44 ile aynı).
+
+## Tohum 42 Şehir gecikmesi: otopilot kaynaklıydı
+
+44'te s42 60 günde Şehir'e çıkamadı. Neden: Liman hiç kurulmadı (`harbor 0`), "son tutan koşul" `upgraded` (8 yükseltilmiş yapı).
+Otopilot Kasaba'da Liman'ı beklerken **başka her yapıyı ve (4'ten sonra) yükseltmeyi durduruyor**; Liman 120 odun ister, tek Kereste Atölyesi'yle odun ısınma ve bakım odununa gidiyor (G16-G54 arası 20-120) ve hiç 130'a çıkmıyor: kilitlenme. Oyun kuralı değişmedi (43.1 ile aynı yapı ve bedeller).
+Düzeltme (yalnızca otopilot, `--no-harbor-wood` ile eski davranış): Kasaba'dan 6 gün sonra Liman hâlâ yoksa ve odun bedele yetmiyorsa bir Kereste Atölyesi daha (en çok 3). Sonuç: s42 Şehir G45 (43.1: G46). Oyuna dokunulmadı.
+
+## Açık sorular (kullanıcı kararı)
+
+1. **Şehir günlük net 150-300 ve G60 hazine 3 000+ aynı anda tutmuyor:** Liman payı %25'e inince kalan gelir (tüccar %33-37, iç vergi %18, sözleşme %14) günlük ~600 altın tutuyor; bakım ~240 olunca net ~400. Liman'ı daha da kısmak net'i az düşürür (14/40 → 10/30'da yalnız ~20-30 altın) ama Liman'ı anlamsız yapar.
+2. **Şehir zorunlu gider payı %31-40** (hedef %15-25): Liman gelirinin düşmesiyle pay *arttı*; ipucuna göre "%15'in altındaysa Şehir bakım çarpanını artır" kuralı burada ters yönde: bakım ölçeği (3,1) 44'te Liman'lı gelire göre ayarlanmıştı. Çarpanı düşürmek payı hedefe indirir ama net'i ~500'e çıkarır; artırmak net'i 300'e indirir ama payı %50'ye çıkarır. İkisi birden tutmaz.
+3. s7 ve s101'de G60 hazinesi (1,3-1,7 bin) harcamadan: gelir 18-22 bin, gider 16-20 bin (bakım 5-7 bin, olay 1,3-3,6 bin, inşaat/usta 2,2 bin, parsel 1,5-2,8 bin, Büyük Sefer 1,2-2,2 bin).
