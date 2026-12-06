@@ -4833,6 +4833,9 @@ kbd {
 .lineage-badge.gen-1 { background: #c98f55; }
 .lineage-badge.gen-2 { background: #a4dd5c; }
 .lineage-badge.gen-3 { background: #9be3f2; }
+.person-chip.is-ancestor { opacity: 0.72; background: rgba(255, 255, 255, 0.08); border-style: dashed; font-style: italic; }
+.person-chip.is-ancestor:hover { opacity: 0.95; }
+.ancestor-note { margin-top: 4px; padding: 4px 7px; font-size: 11px; line-height: 1.35; color: var(--ui-ink-soft, #d7ceb9); background: rgba(0, 0, 0, 0.22); border-left: 2px solid var(--ui-line); }
 
 /* (25.5) Aile yadigârı: çantada parıldayan altın çerçeve */
 .bag-slot.is-heirloom {

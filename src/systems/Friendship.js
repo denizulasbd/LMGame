@@ -7,10 +7,12 @@ export function pairKey(idA, idB) {
   return idA < idB ? `${idA}-${idB}` : `${idB}-${idA}`;
 }
 
-/** Ebeveyn-çocuk ya da kardeş mi? (aşık olamazlar, dost başlarlar) */
+/** Ebeveyn-çocuk ya da kardeş mi? (aşık olamazlar, dost başlarlar; ölen ebeveynin çocukları da kardeş kalır) */
 export function isFamily(a, b) {
-  if (a.parentIds.includes(b.id) || b.parentIds.includes(a.id)) return true;
-  return a.parentIds.some((id) => b.parentIds.includes(id));
+  const pa = [...new Set([...(a.parentIds ?? []), ...(a.parents ?? [])])];
+  const pb = [...new Set([...(b.parentIds ?? []), ...(b.parents ?? [])])];
+  if (pa.includes(b.id) || pb.includes(a.id)) return true;
+  return pa.some((id) => pb.includes(id));
 }
 
 /** İki karakter arasındaki varsayılan başlangıç puanı (kayıtta yoksa bu değer döner). */

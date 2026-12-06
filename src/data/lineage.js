@@ -27,3 +27,21 @@ export const NEW_HOME = {
 export function familyName(founderName) {
   return `${founderName} Ocağı`;
 }
+
+// (45.1) Ata özeti ve soluk çip metinleri (güler yüzlü, kasvetsiz)
+export const ANCESTOR_TEXT = {
+  reasons: {
+    vefat: 'rahmetli',
+    sürgün: 'uzakta',
+  },
+  grandparentsLabel: 'Dede ve Nine',
+  chipLabel: (anc) => `${anc.name} (${ANCESTOR_TEXT.reasons[anc.neden] ?? 'rahmetli'})`,
+  summary: (anc, famName, parentNames = []) => {
+    const status = ANCESTOR_TEXT.reasons[anc.neden] ?? 'rahmetli';
+    const parts = [`${anc.name} · ${status}`, `${anc.generation ?? 1}. Kuşak`];
+    if (famName) parts.push(famName);
+    if (Number.isFinite(anc.day)) parts.push(anc.neden === 'sürgün' ? `Gün ${anc.day}'de ayrıldı` : `Gün ${anc.day}'de göçtü`);
+    if (parentNames.length) parts.push(`Ebeveyn: ${parentNames.join(', ')}`);
+    return parts.join(' · ');
+  },
+};

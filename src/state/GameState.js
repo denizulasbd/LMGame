@@ -863,7 +863,10 @@ function sanitizeReferences(next) {
         c.marriedAt = null;
       }
     }
-    if (c.parentIds.some((id) => id === c.id || !people.has(id))) c.parentIds = c.parentIds.filter((id) => id !== c.id && people.has(id));
+    const ancestors = next.lineage?.ancestors ?? {};
+    if (c.parentIds.some((id) => id === c.id || (!people.has(id) && !ancestors[id]))) {
+      c.parentIds = c.parentIds.filter((id) => id !== c.id && (people.has(id) || Boolean(ancestors[id])));
+    }
   }
   // (29.3) hayatta olmayan kişiye bağlı arzu / korku kayıtları atılır
   pruneWantRefs(next.characters);

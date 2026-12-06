@@ -16,6 +16,7 @@ import { lifespanFor, hearthSettled, heirloomSettled, venerableCandidate } from 
 import { heirloomSlot } from './Citizens.js';
 import { pickHeir } from './Heirloom.js';
 import { addMemory } from './MemorySystem.js';
+import { recordAncestor } from './Lineage.js';
 import { VENERABLE } from '../data/lifeStages.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
 
@@ -144,13 +145,14 @@ export class LifecycleSystem {
     const coins = c.coins ?? 0;
     if (coins > 0 && kin[0]) kin[0].coins = (kin[0].coins ?? 0) + coins;
     c.coins = 0;
-    removeResident(s, this.world, this.jobs, c);
-    // Ocak kütüğü, aile bağları ve usta / çırak referansları
+    // (45.1) Ata özeti kaydedilir; ölen ebeveyn başkalarının parents dizisinden SİLİNMEZ (soy bağı ve kardeş engeli korunur)
     const lineage = s.lineage;
+    if (lineage) recordAncestor(lineage, c, s.time.day, 'vefat');
+    removeResident(s, this.world, this.jobs, c);
+    // Ocak kütüğü ve canlı referanslar
     if (lineage?.heads) for (const [home, head] of Object.entries(lineage.heads)) if (head === c.id) delete lineage.heads[home];
     for (const o of s.characters) {
       if (o.children) o.children = o.children.filter((x) => x !== c.id);
-      if (o.parents) o.parents = o.parents.filter((x) => x !== c.id);
       if (o.mentees) o.mentees = o.mentees.filter((m) => m.id !== c.id);
       if (o.apprenticeship?.masterId === c.id) o.apprenticeship.masterId = null;
     }

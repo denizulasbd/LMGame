@@ -35,7 +35,75 @@ export function restoreLineage(data) {
   }
   for (const [home, head] of Object.entries(data.heads ?? {})) if (Number.isFinite(Number(home)) && Number.isFinite(head)) out.heads[home] = head;
   for (const key of ['newHomes', 'extended', 'petitions', 'handovers', 'gen2Weddings']) out[key] = Math.max(0, Math.floor(Number(data[key]) || 0));
+  // (45.1) isteğe bağlı ata özeti arşivi: yalnızca varsa eklenir (eski kayıtlarla uyumlu)
+  if (data.ancestors && typeof data.ancestors === 'object' && !Array.isArray(data.ancestors)) {
+    const ancestors = {};
+    for (const [key, raw] of Object.entries(data.ancestors)) {
+      const id = Number(raw?.id ?? key);
+      if (!Number.isInteger(id) || id <= 0 || typeof raw?.name !== 'string' || !raw.name) continue;
+      const neden = raw.neden === 'sürgün' || raw.reason === 'exile' ? 'sürgün' : 'vefat';
+      ancestors[id] = {
+        id,
+        name: raw.name.slice(0, 40),
+        generation: Math.max(1, Math.floor(Number(raw.generation) || 1)),
+        parents: Array.isArray(raw.parents) ? raw.parents.filter((p) => Number.isInteger(p) && p > 0 && p !== id).slice(0, 2) : [],
+        familyId: Number.isFinite(raw.familyId) ? raw.familyId : null,
+        day: Math.max(1, Math.floor(Number(raw.day) || 1)),
+        neden,
+      };
+    }
+    if (Object.keys(ancestors).length > 0) out.ancestors = ancestors;
+  }
   return out;
+}
+
+/** (45.1) Vefat ya da sürgünde kısa ata özetini state.lineage.ancestors içine kaydeder. */
+export function recordAncestor(lineage, c, day, neden = 'vefat') {
+  if (!lineage || !c || c.role || !Number.isInteger(c.id)) return null;
+  lineage.ancestors ??= {};
+  const entry = {
+    id: c.id,
+    name: String(c.name ?? '').slice(0, 40),
+    generation: Math.max(1, Math.floor(Number(c.generation) || 1)),
+    parents: [...new Set([...(c.parents ?? []), ...(c.parentIds ?? [])])].filter((p) => Number.isInteger(p) && p > 0 && p !== c.id).slice(0, 2),
+    familyId: Number.isFinite(c.familyId) ? c.familyId : null,
+    day: Math.max(1, Math.floor(Number(day) || 1)),
+    neden: neden === 'sürgün' ? 'sürgün' : 'vefat',
+  };
+  lineage.ancestors[c.id] = entry;
+  return entry;
+}
+
+/**
+ * (45.1) Sakinin yaşayan ve ata arşivindeki ebeveyn / dede-nine listesini döndürür.
+ * Ölü / sürgün ebeveyn hiçbir zaman yaşayan sayılmaz.
+ */
+export function familyTreeOf(state, c) {
+  const byId = new Map((state.characters ?? []).map((x) => [x.id, x]));
+  const ancestors = state.lineage?.ancestors ?? {};
+  const parentIds = [...new Set([...(c.parents ?? []), ...(c.parentIds ?? [])])].filter((id) => id !== c.id);
+  const livingParents = [];
+  const ancestorParents = [];
+  let unknownGone = 0;
+  for (const id of parentIds) {
+    const live = byId.get(id);
+    if (live) livingParents.push(live);
+    else if (ancestors[id]) ancestorParents.push(ancestors[id]);
+    else unknownGone++;
+  }
+  const gpIds = new Set();
+  for (const p of livingParents) for (const id of [...(p.parents ?? []), ...(p.parentIds ?? [])]) gpIds.add(id);
+  for (const a of ancestorParents) for (const id of a.parents ?? []) gpIds.add(id);
+  gpIds.delete(c.id);
+  for (const id of parentIds) gpIds.delete(id);
+  const livingGrandparents = [];
+  const ancestorGrandparents = [];
+  for (const id of gpIds) {
+    const live = byId.get(id);
+    if (live) livingGrandparents.push(live);
+    else if (ancestors[id]) ancestorGrandparents.push(ancestors[id]);
+  }
+  return { livingParents, ancestorParents, livingGrandparents, ancestorGrandparents, unknownGone };
 }
 
 /** Yeni bir ocak açar (kurucu ya da ocaksız eski sakin için). Ocak kimliği. */
@@ -54,14 +122,16 @@ export function rebuildLineage(state) {
   const lineage = state.lineage;
   const people = [...state.characters].sort((a, b) => a.id - b.id);
   const byId = new Map(people.map((c) => [c.id, c]));
+  const ancestors = lineage.ancestors ?? {};
+  const lookup = (id) => byId.get(id) ?? ancestors[id] ?? null;
   for (const c of people) {
     if (!Array.isArray(c.parents) || c.parents.length === 0) c.parents = [...(c.parentIds ?? [])];
   }
-  // Kuşak: ebeveyni kasabada olanlar ebeveyninin bir fazlası (birkaç geçişle; döngü yok)
+  // Kuşak: ebeveyni kasabada ya da ata arşivinde olanlar ebeveyninin bir fazlası (birkaç geçişle; döngü yok)
   for (let pass = 0; pass < 6; pass++) {
     let changed = false;
     for (const c of people) {
-      const ps = c.parents.map((id) => byId.get(id)).filter(Boolean);
+      const ps = c.parents.map(lookup).filter(Boolean);
       const want = ps.length ? Math.max(...ps.map((p) => p.generation ?? 1)) + 1 : Number.isInteger(c.generation) && c.generation >= 1 ? c.generation : 1;
       if (c.generation !== want) {
         c.generation = want;
@@ -73,7 +143,7 @@ export function rebuildLineage(state) {
   // Ocak: kuşak sırasıyla (önce ebeveynler)
   for (const c of [...people].sort((a, b) => a.generation - b.generation || a.id - b.id)) {
     if (c.familyId !== null && c.familyId !== undefined && lineage.families[c.familyId]) continue;
-    const first = c.parents.map((id) => byId.get(id)).find((p) => p && lineage.families[p.familyId]);
+    const first = c.parents.map(lookup).find((p) => p && lineage.families[p.familyId]);
     c.familyId = first ? first.familyId : openFamily(lineage, c, state.time?.day ?? 1);
   }
   for (const c of people) c.children = people.filter((o) => o.parents.includes(c.id)).map((o) => o.id);

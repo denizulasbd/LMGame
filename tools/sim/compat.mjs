@@ -163,7 +163,7 @@ for (const { name, raw } of fixtures) {
         if (c.homeId !== null && !bIds.has(c.homeId)) bad.push(`${c.name} evsiz`);
         if (c.partnerId !== null && s.characters.find((o) => o.id === c.partnerId)?.partnerId !== c.id) bad.push(`${c.name} eş`);
         if (c.insideBuildingId !== null && !s.buildings.find((b) => b.id === c.insideBuildingId)?.occupants.has(c.id)) bad.push(`${c.name} içeride`);
-        for (const p of c.parentIds) if (!ids.has(p)) bad.push(`${c.name} ebeveyn`);
+        for (const p of c.parentIds) if (!ids.has(p) && !s.lineage?.ancestors?.[p]) bad.push(`${c.name} ebeveyn`);
       }
       for (const b of s.buildings) for (const id of b.occupants) if (!ids.has(id)) bad.push(`${b.type} içeride kayıp`);
       return bad;
