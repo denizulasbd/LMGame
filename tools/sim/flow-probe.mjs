@@ -13,11 +13,18 @@ export async function installFlow(page) {
       res: {},
       gold: {
         in: { tax: 0, harbor: 0, crate: 0, contract: 0, trader: 0, decree: 0, event: 0, other: 0 },
-        out: { levy: 0, upkeep: 0, import: 0, buildHire: 0, parcel: 0, decree: 0, event: 0, other: 0 },
+        out: { levy: 0, upkeep: 0, import: 0, buildHire: 0, parcel: 0, decree: 0, luxury: 0, goldDecree: 0, relic: 0, voyage: 0, event: 0, other: 0 },
         byDay: {},
         inCum: {},
         upkeepCum: {},
+        levyCum: {}, // (44) Krallık Vergisi birikimli (zorunlu gider payı için)
+        tierByDay: {}, // (44) gün sonu kasaba seviyesi (kademe başına bakım payı için)
+        inDay: {}, // (44) gün sonu gelir kalemleri birikimli kopyası (günlük ve kademe payları için)
       },
+      harbor: { voyages: [] }, // (44) Liman seferleri: { day, gold, grand, units, cargo }
+      counts: { luxury: 0, relic: 0, goldDecree: 0, grandVoyage: 0, imports: 0, contracts: 0 }, // (44) isteğe bağlı büyük harcama sayıları
+      tierDay: {}, // (44) kademeye ilk çıkış günü
+      zero: { days: 0, streak: 0, maxStreak: 0 }, // (44) hazinenin 0'da kaldığı gün sonları
       pendingCrate: {},
       lastDockedCrateRatio: 0,
       sampledDays: new Set(),
@@ -47,9 +54,7 @@ export async function installFlow(page) {
       if (stack.includes('HireSystem')) return { res: 'build', gold: 'buildHire' };
       if (stack.includes('ParcelSystem')) return { res: 'build', gold: 'parcel' };
       if (stack.includes('HarborSystem')) {
-        if (stack.includes('grandVoyage') || stack.includes('launchGrandVoyage') || stack.includes('startGrandVoyage')) {
-          return { res: 'export', gold: 'decree' };
-        }
+        if (stack.includes('rderGrandVoyage')) return { res: 'export', gold: 'voyage' }; // (44) Büyük İhracat Seferi bedeli
         return { res: 'export', gold: 'decree' };
       }
       if (stack.includes('TradePostSystem')) {
@@ -61,7 +66,12 @@ export async function installFlow(page) {
         if (stack.includes('levy') || stack.includes('Levy') || stack.includes('collect')) return { res: 'decree', gold: 'levy' };
         return { res: 'decree', gold: 'decree' };
       }
-      if (stack.includes('CivicSystem') || stack.includes('LuxurySystem')) return { res: 'decree', gold: 'decree' };
+      if (stack.includes('LuxurySystem')) { // (44) lüks mal / yadigâr / Altın Fermanı ayrı sayılır
+        if (stack.includes('buyGood')) return { res: 'decree', gold: 'luxury' };
+        if (stack.includes('buyRelic')) return { res: 'decree', gold: 'relic' };
+        return { res: 'decree', gold: 'goldDecree' };
+      }
+      if (stack.includes('CivicSystem')) return { res: 'decree', gold: 'decree' };
       if (stack.includes('HeatingSystem')) return { res: 'heating', gold: 'other' };
       if (
         stack.includes('BehaviorSystem') ||
@@ -106,6 +116,22 @@ export async function installFlow(page) {
       F.pendingCrate = {};
     });
 
+    // (44) Liman seferleri ve isteğe bağlı harcama sayıları (yalnızca dinler)
+    game.events.on('harbor:shipped', ({ cargo, gold, grand } = {}) => {
+      if (!(gold > 0)) return;
+      F.harbor.voyages.push({ day: s.time.day, gold, grand: Boolean(grand), units: Object.values(cargo ?? {}).reduce((a, b) => a + b, 0), cargo: { ...(cargo ?? {}) } });
+    });
+    game.events.on('luxury:bought', () => (F.counts.luxury += 1));
+    game.events.on('relic:exhibited', () => (F.counts.relic += 1));
+    game.events.on('goldDecree:issued', () => (F.counts.goldDecree += 1));
+    game.events.on('harbor:grandVoyage', () => (F.counts.grandVoyage += 1));
+    game.events.on('trade:imported', () => (F.counts.imports += 1));
+    game.events.on('trade:contractDone', () => (F.counts.contracts += 1));
+    game.events.on('town:tierUp', ({ tier } = {}) => {
+      const t = tier?.tier ?? tier;
+      if (t && F.tierDay[t] === undefined) F.tierDay[t] = s.time.day;
+    });
+
     // Track buildings ever constructed (functional or under construction)
     const scanBuildings = () => {
       for (const b of s.buildings ?? []) {
@@ -121,6 +147,14 @@ export async function installFlow(page) {
       F.gold.byDay[d] = Math.floor(s.resources.gold ?? 0);
       F.gold.inCum[d] = Object.values(F.gold.in).reduce((x, y) => x + y, 0); // (43.1) günlük gelir / bakım payı için birikimli
       F.gold.upkeepCum[d] = F.gold.out.upkeep;
+      F.gold.levyCum[d] = F.gold.out.levy;
+      F.gold.tierByDay[d] = s.town?.tier ?? 1;
+      F.gold.inDay[d] = { ...F.gold.in };
+      if ((s.resources.gold ?? 0) <= 0) {
+        F.zero.days += 1;
+        F.zero.streak += 1;
+        F.zero.maxStreak = Math.max(F.zero.maxStreak, F.zero.streak);
+      } else F.zero.streak = 0;
       for (const r of Object.keys(s.resources ?? {})) {
         if (r === 'gold') continue;
         const lim = eco.limit(r);
@@ -266,8 +300,9 @@ export async function readFlow(page) {
       }
     }
 
-    const milestones = [5, 10, 15, 20, 25, 30];
+    const milestones = [5, 10, 15, 20, 25, 30, 40, 50, 60];
     const treasury = Object.fromEntries(milestones.map((d) => [`G${d}`, F.gold.byDay[d] ?? null]));
+    for (const k of Object.keys(treasury)) if (Number(k.slice(1)) > lastDay) delete treasury[k];
     if (lastDay > 0 && treasury[`G${lastDay}`] === null) treasury[`G${lastDay}`] = Math.floor(s.resources.gold ?? 0);
 
     return {
@@ -283,11 +318,19 @@ export async function readFlow(page) {
         treasury,
         inCum: F.gold.inCum,
         upkeepCum: F.gold.upkeepCum,
+        levyCum: F.gold.levyCum,
+        tierByDay: F.gold.tierByDay,
+        inDay: F.gold.inDay,
+        byDay: F.gold.byDay,
         endStock: Math.floor(s.resources.gold ?? 0),
       },
       builtEver: [...F.builtEver].sort(),
       builtCounts: counts,
       welfareHours: F.welfareHours,
+      harbor: F.harbor,
+      counts: F.counts,
+      tierDay: F.tierDay,
+      zero: F.zero,
       sherbetServed: s.stats?.sherbetServed ?? 0, // (43.1) handa içilen bardak (yalnızca okur)
       sherbetJugs: s.stats?.sherbetJugs ?? 0,
     };

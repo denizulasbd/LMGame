@@ -2446,7 +2446,7 @@ if (flow430) {
   const g = flow430.gold;
   console.log(
     `(43.0) akış altın (G${flow430.day}, kademe ${flow430.tier}, nüfus ${flow430.pop}): gelir +${g.inTotal} (vergi ${g.in.tax}, liman ${g.in.harbor}, sandık ${g.in.crate}, sözleşme ${g.in.contract}, tüccar ${g.in.trader}, ferman ${g.in.decree}, olay ${g.in.event}, diğer ${g.in.other}) · ` +
-      `gider -${g.outTotal} (Krallık Vergisi ${g.out.levy}, bakım ${g.out.upkeep}, ithalat ${g.out.import}, inşaat/usta ${g.out.buildHire}, parsel ${g.out.parcel}, ferman ${g.out.decree}, olay ${g.out.event}, diğer ${g.out.other}) · ` +
+      `gider -${g.outTotal} (Krallık Vergisi ${g.out.levy}, bakım ${g.out.upkeep}, ithalat ${g.out.import}, inşaat/usta ${g.out.buildHire}, parsel ${g.out.parcel}, ferman ${g.out.decree}, Altın Fermanı ${g.out.goldDecree}, lüks ${g.out.luxury}, yadigâr ${g.out.relic}, sefer ${g.out.voyage}, olay ${g.out.event}, diğer ${g.out.other}) · ` +
       `hazine ${Object.entries(g.treasury).map(([k, v]) => `${k}:${v ?? '-'}`).join(' ')}`
   );
   for (const [r, d] of Object.entries(flow430.res)) {
@@ -2466,6 +2466,13 @@ if (flow430) {
   }
   console.log(`(43.1) akış şerbet: handa içilen bardak ${flow430.sherbetServed ?? 0} · testiyle taşınan ${flow430.sherbetJugs ?? 0}`);
   console.log(`(43.1) akış yapı sayıları: ${['loom', 'brewery', 'butcher', 'woodpile', 'silo', 'dairy', 'winery', 'workshop', 'tradingPost', 'townHall', 'harbor'].map((k) => `${k} ${flow430.builtCounts?.[k] ?? 0}`).join(' · ')}`);
+  { // (44.0) Liman seferleri, isteğe bağlı harcama sayıları, kademe günleri, hazinenin 0'da kaldığı günler
+    const v = (flow430.harbor?.voyages ?? []).map((x) => x.gold);
+    const goods = {};
+    for (const x of flow430.harbor?.voyages ?? []) for (const [r, n] of Object.entries(x.cargo)) goods[r] = (goods[r] ?? 0) + n;
+    console.log(`(44.0) liman: ${v.length} sefer · sefer başı en düşük ${v.length ? Math.min(...v) : 0} / ort ${v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0} / en yüksek ${v.length ? Math.max(...v) : 0} · büyük sefer ${(flow430.harbor?.voyages ?? []).filter((x) => x.grand).length} · mallar ${Object.entries(goods).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r}:${n}`).join(' ')}`);
+    console.log(`(44.0) harcamalar: lüks mal ${flow430.counts?.luxury ?? 0} · yadigâr ${flow430.counts?.relic ?? 0} · Altın Fermanı ${flow430.counts?.goldDecree ?? 0} · Büyük Sefer ${flow430.counts?.grandVoyage ?? 0} · ithalat ${flow430.counts?.imports ?? 0} · iskele sözleşmesi ${flow430.counts?.contracts ?? 0} · kademe günleri ${JSON.stringify(flow430.tierDay ?? {})} · hazine 0'da ${flow430.zero?.days ?? 0} gün (en uzun ${flow430.zero?.maxStreak ?? 0})`);
+  }
   console.log(`(43.1) kıtlık günleri: ${(progress358.famineList ?? []).join(' ') || '-'}`);
   console.log(`(43.1) akış refah saatleri: ${Object.entries(flow430.welfareHours?.tier ?? {}).map(([t, v]) => `kademe ${t}: ${v.hours} saat · ort %${(v.sum / Math.max(1, v.hours)).toFixed(1)} · %68 altı ${v.below68} saat`).join(' | ')} · Kasaba en düşük %${Math.round((flow430.welfareHours?.min ?? 0) * 10) / 10}`);
 }
