@@ -538,7 +538,7 @@ export class GameState {
     next.storyArcs = sanitizeStoryArcs(data.storyArcs); // (40.5) yoksa null; bozuk/bilinmeyen değerler güvenle temizlenir
     if (next.dilemma.active?.kind === 'arc') {
       const a = next.dilemma.active;
-      const valid = arcChapterDef(a.arcId, a.chapter, a.traceId) && next.storyArcs?.current?.id === a.arcId && next.storyArcs?.current?.chapter === a.chapter;
+      const valid = arcChapterDef(a.arcId, a.chapter, a.traceId, a.variant ?? 0, a.vars ?? null) && next.storyArcs?.current?.id === a.arcId && next.storyArcs?.current?.chapter === a.chapter;
       if (!valid) {
         const wasPaused = Boolean(a.wasPaused);
         next.dilemma.active = null;

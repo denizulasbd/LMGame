@@ -52,7 +52,7 @@ export class DilemmaModal {
     }
     const adventure = active.kind === 'adventure';
     const arc = active.kind === 'arc';
-    const def = adventure ? ADVENTURES[active.id] : arc ? arcChapterDef(active.arcId, active.chapter, active.traceId) : DILEMMAS[active.id];
+    const def = adventure ? ADVENTURES[active.id] : arc ? arcChapterDef(active.arcId, active.chapter, active.traceId, active.variant ?? 0, active.vars ?? null) : DILEMMAS[active.id];
     if (!def) {
       this.element.hidden = true;
       return;

@@ -402,7 +402,7 @@ export class JournalSystem {
       // (40.5) Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri
       on('storyArc:chapter', ({ arc, chapter, def }) => this.log(STORY_ARC_TEXT.journalChapter(arc.title, chapter + 1, STORY_ARC_SCHEDULE.totalChapters, def.title), arc.icon)),
       on('storyArc:chosen', ({ def, option, auto }) => this.log(STORY_ARC_TEXT.journalChosen(def.modalTitle, option.label, auto), def.icon)),
-      on('storyArc:finished', ({ arc, trace }) => this.log(STORY_ARC_TEXT.journalFinished(arc.title, trace.name, trace.effectText), trace.icon)),
+      on('storyArc:finished', ({ arc, trace, repeat, result }) => this.log(repeat ? STORY_ARC_TEXT.journalRepeated(arc.title, result) : STORY_ARC_TEXT.journalFinished(arc.title, trace.name, trace.effectText), repeat ? arc.icon : trace.icon)),
     ];
     if (this.state.journal.length === 0) this.log('Kasabanın hikâyesi başladı', 'sun');
   }

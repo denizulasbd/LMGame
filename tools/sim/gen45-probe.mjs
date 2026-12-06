@@ -145,13 +145,13 @@ export async function installGen45(page) {
 
     // 3. Altın Çağ & Hikâye Zincirleri
     ev.on('goldenAge:began', () => bump('goldenAge'));
-    ev.on('storyArc:chapter', ({ arcId, chapter, traceId } = {}) => {
-      bump('storyArcChapter', { arcId, chapter });
-      G.storyArcs.chapters.push({ day: day(), arcId, chapter, traceId: traceId ?? null });
+    ev.on('storyArc:chapter', ({ arcId, chapter, traceId, variant } = {}) => {
+      bump('storyArcChapter', { arcId, chapter, variant: variant ?? 0 });
+      G.storyArcs.chapters.push({ day: day(), arcId, chapter, traceId: traceId ?? null, variant: variant ?? 0 });
     });
-    ev.on('storyArc:finished', ({ arcId, traceId } = {}) => {
-      bump('storyArcFinished', { arcId, traceId });
-      G.storyArcs.finished.push({ day: day(), arcId, traceId });
+    ev.on('storyArc:finished', ({ arcId, traceId, variant, repeat } = {}) => {
+      bump('storyArcFinished', { arcId, traceId, variant: variant ?? 0, repeat: Boolean(repeat) });
+      G.storyArcs.finished.push({ day: day(), arcId, traceId, variant: variant ?? 0, repeat: Boolean(repeat) });
     });
 
     // 4. Harcama / sink zaman çizelgesi

@@ -115,7 +115,7 @@ export class DilemmaSystem {
   /** Açık pencerenin tanımı: olay (DILEMMAS), seferdeki macera (ADVENTURES) ya da hikâye zinciri bölümü ('arc'). */
   definitionFor(active) {
     if (active?.kind === 'adventure') return ADVENTURES[active.id];
-    if (active?.kind === 'arc') return arcChapterDef(active.arcId, active.chapter, active.traceId);
+    if (active?.kind === 'arc') return arcChapterDef(active.arcId, active.chapter, active.traceId, active.variant ?? 0, active.vars ?? null);
     return DILEMMAS[active?.id];
   }
 
@@ -143,9 +143,9 @@ export class DilemmaSystem {
   }
 
   /** (40.5) Çok günlü hikâye zincirinin bir bölüm penceresini açar; normal ikilem takvimini ileri alır. */
-  openArcChapter(arcId, chapter, traceId = null) {
+  openArcChapter(arcId, chapter, traceId = null, variant = 0, vars = null) {
     const d = this.dilemma;
-    const def = arcChapterDef(arcId, chapter, traceId);
+    const def = arcChapterDef(arcId, chapter, traceId, variant, vars);
     if (this.attract || d.active || !def) return false;
     d.active = {
       id: def.id,
@@ -153,6 +153,8 @@ export class DilemmaSystem {
       arcId,
       chapter,
       traceId: def.traceId ?? traceId ?? null,
+      ...(variant >= 1 ? { variant } : {}),
+      ...(vars ? { vars } : {}),
       remaining: DILEMMA_SCHEDULE.timeoutSeconds,
       wasPaused: this.state.time.paused,
       title: def.modalTitle,
