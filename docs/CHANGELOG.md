@@ -2,6 +2,15 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 45.1 — Soy Görünür Olsun, Kayıt Güvende Kalsın (SAVE_VERSION 43 kalır; yeni alanlar isteğe bağlı)
+- Kayıt boyutu ve kota koruması (`data/save.js`, `SaveManager.js`, `SaveSystem.js`, `GameState.js`, `Chemistry.js`, `Friendship.js`, `MemorySystem.js`): ana kayıtta kota dolarsa sırayla `session` ve `prev` temizlenip yeniden denenir (el yuvaları ve `broken.*` dokunulmaz); satılan başyapıtlar, nötr ilişkiler ve eski önemsiz anılar budanır (G147 kayıt `1.015 → 679 KB`, −%33; 5 kopya `3,36 MB`).
+- Soy bağı ve ata özeti (`LifecycleSystem.js`, `CourtSystem.js`, `Lineage.js`, `GameState.js`, `CharacterPanel.js`): vefat/sürgünde `parents` artık silinmez, `lineage.ancestors` kısa özeti saklanır; kardeş evliliği engeli ölen ebeveynlerde ve kaydet-yükle sonrasında çalışır; Bağlar sekmesinde ölen/sürgün anne-baba ve büyükbabalar soluk çiple ("rahmetli" / "uzakta") görünür.
+- Ocak, Yaşam Öyküsü ve Tarihçe (`CharacterPanel.js`, `LifeStory.js`, `GoldenAgeSystem.js`, `StatsPanel.js`): ocak çipinde kurucu/gün/yaşayanlar görünür; Yaşam Öyküsü'ne kuşak, ocak ve yadigâr cümleleri eklendi; Tarihçe Kütüğü 1./2./3. kuşak başlıklarına ayrıldı ve G92 sonrası kuşak olayları yazılmaya devam eder.
+- Soy/yadigâr hikâye kartları ve Kasaba eşiği (`data/storyCards.js`, `StoryDirector.js`, `StoryCards.js`, `LineageSystem.js`, `HeirloomSystem.js`, `Petitions.js`): `lineage:*` ve `heirloom:*` sol alt kartlarda (günlük sınıra uyarak) çıkar; Yeni Yuva ve yadigâr Kasaba (kademe 3) ile açılır; boş ev yoksa Yeni Konut Talebi açılır.
+- Arzu onarımları (`data/wants.js`, `Wants.js`, `WantSystem.js`, `ConflictSystem.js`, `Exploration.js`): `chat_kindred`, `go_expedition`, `reconcile`, `be_heard`/`quiet_day`/`feast_meal`, `level_up_skill`, `craft_masterwork` ve `have_child` (yatak/kota kontrolü + zaman aşımı) düzeltildi; hiçbir arzu %10 altında kalmadı.
+- Atışma ve günlük gürültüsü (`data/family.js`, `ConflictSystem.js`, `data/journalPairs.js`, `JournalSystem.js`): atışma soğuması 10 → 24 saat, barışma sonrası 3 gün barış; rutin günlük satırları aynı gün birleşir (günlük `68,5 → 37,3/gün`, geç oyun atışma `13,6 → 9,0/gün`, aynı çift en çok `25 → 16`).
+- Ölçüm: `docs/playtest/45.1-olcum.md` (3×30 ve 101×150, 45.0 ↔ 45.1). Testler: `45.1-save.mjs`, `45.1-lineage.mjs`, `45.1-wants.mjs`.
+
 ## Aşama 45.0 — Nesil Haritası (salt okunur rapor; oyun kodu ve kayıt sürümü değişmedi)
 - 2 tohum (42, 101) × 150 gün ipucusuz otopilot ölçümü (G147 sonu, 0 hata) ve G147 kaydet/yükle testi tamamlandı (`docs/playtest/45.0-olcum.md`, `tools/sim/gen45-probe.mjs`, `measure45.sh`, `inspect45.mjs`, `summary45.mjs`).
 - Nesil zaman çizelgesi, arayüz görünürlüğü (ekran görüntüleri `docs/playtest/45.0/`), uzun vade ekonomi/arzu/gürültü/kayıt analizi ve 45.1 için 6 maddelik öneri paketi raporlandı (`docs/design/45.0-nesil-haritasi.md`).
