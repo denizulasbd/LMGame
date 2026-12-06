@@ -48,7 +48,9 @@ export async function installGen45(page) {
         grandVoyages: [],
         imports: [],
         parcels: [],
+        hearthMonuments: [],
       },
+      treasury: { zeroDays: 0, unpaidUpkeepDays: 0, minGoldAfterG30: Infinity, maxGold: 0 },
       checkpoints: {}, // 30, 60, 100, 150
       daily: [],
       _prevGold: Math.round(s.resources.gold ?? 0),
@@ -163,6 +165,10 @@ export async function installGen45(page) {
     });
     ev.on('luxury:decree', ({ id } = {}) => G.sinks.goldDecrees.push({ day: day(), id }));
     ev.on('parcel:unlocked', ({ id } = {}) => G.sinks.parcels.push({ day: day(), id }));
+    ev.on('hearthMonument:built', ({ building, hearthId, hearthName, cost } = {}) => {
+      bump('hearthMonument', { hearthId, hearthName });
+      G.sinks.hearthMonuments.push({ day: day(), hearthId, hearthName, name: building?.name, cost });
+    });
 
     // 5. Gürültü, atışma, ikilem, hikâye kartı
     ev.on('journal:added', () => {
@@ -297,6 +303,10 @@ export async function installGen45(page) {
       if (factor > G.upkeep.maxFactor) G.upkeep.maxFactor = factor;
       if (factor >= 9.99 && G.upkeep.cap10Day === null) G.upkeep.cap10Day = d;
       const upCost = dailyUpkeep(st);
+      if (gNow <= 0) G.treasury.zeroDays += 1;
+      if ((st.upkeep?.unpaid?.length ?? 0) > 0) G.treasury.unpaidUpkeepDays += 1;
+      if (d >= 30 && gNow < G.treasury.minGoldAfterG30) G.treasury.minGoldAfterG30 = gNow;
+      if (gNow > G.treasury.maxGold) G.treasury.maxGold = gNow;
       if (lateGameActive(st)) {
         G.lateGame.activeDays += 1;
         const ch = luxuryChecks(st);
@@ -458,6 +468,10 @@ export async function readGen45(page) {
         relicsTotal: (s.luxury?.relics ?? []).length,
         silkBought: Boolean(s.luxury?.silk),
         booksBought: s.goldenAge?.books ?? 0,
+      },
+      treasury: {
+        ...G.treasury,
+        minGoldAfterG30: Number.isFinite(G.treasury.minGoldAfterG30) ? G.treasury.minGoldAfterG30 : null,
       },
       chronicle: s.chronicle,
       heirloomArchive: s.heirloom?.archive ?? [],

@@ -5288,6 +5288,22 @@ kbd {
   gap: 8px;
 }
 
+.build-strip-hearth {
+  flex: none;
+  max-width: 150px;
+  height: 24px;
+  padding: 1px 6px;
+  font: inherit;
+  font-size: 12px;
+  color: #f6ead4;
+  background: rgba(34, 24, 18, 0.92);
+  border: 1px solid var(--ui-frame);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.build-strip-hearth[hidden] { display: none; }
+
 .build-strip-info {
   flex: 1 1 auto;
   min-width: 0;

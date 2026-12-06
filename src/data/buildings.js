@@ -3,6 +3,7 @@
 // değirmeni, madeni ve belediyesi: structuresFarm.js, structuresIndustry.js, structuresCivic.js)
 import { GROUND_TILES } from './tiles.js';
 import { engineOn } from '../systems/Engines.js';
+import { HEARTH_MONUMENT } from './hearthMonument.js';
 //
 //   size        : kapladığı karo sayısı (bu karolar yürünemez ve inşa edilemez)
 //   spots       : karakterlerin yapıyı kullanırken durduğu yerler
@@ -1016,6 +1017,21 @@ export const BUILDINGS = {
     townBonus: { happiness: 4 },
     funAura: { radius: 72, perMinute: 0.1 },
   },
+  // (45.2, Bölüm 5) Ocak Çeşmesi: Gelişmiş Şehir'de 3.+ kuşak ocaklar için kalıcı onur çeşmesi
+  hearthMonument: {
+    name: HEARTH_MONUMENT.name,
+    size: { w: 2, h: 2 },
+    spots: 'none',
+    buildable: true,
+    demolishable: true,
+    category: 'Süsleme',
+    description: 'Taş oymalı ocak çeşmesi. Gelişmiş Şehir\'de en az 3. kuşağa ulaşmış bir ocak adına dikilir (her ocak için bir tane). Her yeni çeşme öncekilerden pahalıdır; bakım gideri yoktur. Ocağın yaşayanlarına günlük ferahlık, yakındaki evlere kalıcı huzur katar.',
+    cost: HEARTH_MONUMENT.baseCost,
+    buildWork: 160,
+    allowedTiles: [...GROUND_TILES, 'plaza'],
+    requiresTier: HEARTH_MONUMENT.minTier,
+    funAura: { radius: 64, perMinute: 0.08 },
+  },
   // --- 23. aşama: yönetilebilir krizler (kurallar data/crisis.js, mantık systems/CrisisSystem.js) ---
   // well      : Su Kuyusu; çevresindeki 8 karoda yangın ihtimalini %80 azaltır, yangında kova zinciri için su sağlar,
   //             4 karo yakınındaki bahçelere +%10 sulama verimi verir
@@ -1578,6 +1594,7 @@ export const BUILD_MENU = [
   'marbleFountain',
   'goldenLantern',
   'royalStatue',
+  'hearthMonument',
   'well',
   'guardTower',
   // (31. aşama) Kasaba Süsleri (şalter kapalıyken menüde yok)

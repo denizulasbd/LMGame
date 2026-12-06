@@ -25,6 +25,8 @@ import { universityLedger } from './universityCards.js'; // (32.4)
 import { clubLedger } from './clubCards.js'; // (32.5)
 import { chronicleEntries } from '../../systems/StoryArcs.js'; // (40.5)
 import { CHRONICLE_GEN_TEXT } from '../../data/lineage.js'; // (45.1)
+import { HEARTH_MONUMENT_TEXT } from '../../data/hearthMonument.js'; // (45.2, Bölüm 5)
+import { monumentsInTown } from '../../systems/HearthMonument.js'; // (45.2, Bölüm 5)
 
 const CHART_W = 236;
 const CHART_H = 84;
@@ -261,7 +263,8 @@ export class StatsPanel {
     const ga = state.goldenAge ?? {};
     const tower = towerOf(state);
     const leader = towerMasterOf(state);
-    const key = JSON.stringify([ch, ga.since, ga.chimes, ga.books, tower?.wonderStage, tower?.underConstruction, leader, state.townName, state.heirloom?.archive?.length, state.rites?.held, state.rites?.names?.length, state.justice?.exiles?.length, state.storyArcs]);
+    const monuments = monumentsInTown(state, { functionalOnly: true });
+    const key = JSON.stringify([ch, ga.since, ga.chimes, ga.books, tower?.wonderStage, tower?.underConstruction, leader, state.townName, state.heirloom?.archive?.length, state.rites?.held, state.rites?.names?.length, state.justice?.exiles?.length, state.storyArcs, monuments.map((m) => `${m.id}:${m.hearthName}:${m.builtDay}`)]);
     if (key === this.lastChronicle) return;
     this.lastChronicle = key;
     const when = (v) => (v && Number.isFinite(v.day) ? `Gün ${v.day}${Number.isFinite(v.hour) ? `, ${String(v.hour).padStart(2, '0')}:00` : ''}` : '');
@@ -343,6 +346,8 @@ export class StatsPanel {
         ...((l) => (l ? [entry('heart', l.title, [l.body.join(' · ')], l.meta)] : []))(clubLedger(state)), // (32.5)
         // (40.5) Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri
         ...chronicleEntries(state).map((e) => entry(e.icon, e.title, [e.pending ? pending(e.body) : gold(e.body)], e.meta)),
+        // (45.2, Bölüm 5) Ocak Çeşmeleri kalıcı tarihçe satırı
+        ...(monuments.length ? [entry('sparkle', HEARTH_MONUMENT_TEXT.chronicleTitle, [gold(monuments.map((m) => `${m.name}${m.builtDay ? ` (Gün ${m.builtDay})` : ''}`).join(', '))], `${monuments.length} ocak çeşmesi kasabada kalıcı`)] : []),
         genHead(2),
         // (25.4) Kasabanın ilk 2. kuşak düğünü
         entry('ring', CHRONICLE_GEN_TEXT.firstGenWeddingTitle(2), gen2Wedding ? [gold(`${gen2Wedding.a} & ${gen2Wedding.b}`)] : [pending('Kasabada doğan kuşaktan henüz kimse evlenmedi')], when(gen2Wedding)),

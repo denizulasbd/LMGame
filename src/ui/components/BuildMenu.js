@@ -15,6 +15,8 @@ import { BUILD_TABS as BASE_TABS } from '../../data/landscape.js';
 import { engineOn } from '../../systems/Engines.js';
 import { royalGranted } from '../../systems/Renown.js';
 import { ROYAL_CATEGORY } from '../../data/renown.js';
+import { HEARTH_MONUMENT_TEXT } from '../../data/hearthMonument.js';
+import { monumentBlock, monumentCost } from '../../systems/HearthMonument.js';
 
 // (32.3) Kraliyet Lütfu sekmesi yalnızca şalter açıkken; bir lütuf gelene dek gizli (yapı düğmeleri de)
 const BUILD_TABS = engineOn('renown') ? [...BASE_TABS, { id: 'royal', name: ROYAL_CATEGORY, icon: 'crown' }] : BASE_TABS;
@@ -126,11 +128,16 @@ export class BuildMenu {
     // (30.1) ince yapı şeridi: seçili yapının küçük resmi, adı, bedeli, durum metni ve "Listeyi aç"
     this.stripThumb = el('img', { className: 'build-strip-thumb', alt: '' });
     this.stripName = el('span', { className: 'build-strip-name' });
+    this.stripHearth = el('select', { className: 'build-strip-hearth', hidden: true, title: 'Hangi ocak adına dikileceğini seç', tabIndex: -1 });
+    this.stripHearth.addEventListener('change', () => {
+      const id = Number(this.stripHearth.value);
+      if (Number.isInteger(id)) this.events.emit('ui:selectMonumentHearth', { hearthId: id });
+    });
     this.stripCosts = el('span', { className: 'build-costs build-strip-costs' });
     this.stripInfo = el('span', { className: 'build-strip-info' });
     this.stripOpen = this.button([el('span', { text: 'Listeyi aç' }), el('kbd', { text: 'Esc' })], 'Yapı listesini aç (Esc)', () => this.events.emit('ui:buildList', { open: true }));
     this.stripOpen.classList.add('hud-btn', 'build-strip-open');
-    this.strip = el('div', { className: 'panel build-strip ui-interactive', hidden: true }, [this.stripThumb, this.stripName, this.stripCosts, this.stripInfo, this.stripOpen]);
+    this.strip = el('div', { className: 'panel build-strip ui-interactive', hidden: true }, [this.stripThumb, this.stripName, this.stripHearth, this.stripCosts, this.stripInfo, this.stripOpen]);
     this.extras = el('div', { className: 'dock-group dock-windows' });
     this.bar = el('div', { className: 'panel dock build-bar ui-interactive' }, [
       el('div', { className: 'dock-group dock-tools tool-row' }, this.toolButtons),
@@ -147,7 +154,7 @@ export class BuildMenu {
     this.bar.addEventListener('mouseleave', () => this.showTip(null));
     this.bar.addEventListener('click', () => this.showTip(null));
 
-    game.events.on('tool:changed', ({ tool, buildType, listOpen = true, move = null }) => {
+    game.events.on('tool:changed', ({ tool, buildType, listOpen = true, move = null, monument = null }) => {
       this.tool = tool;
       this.buildType = buildType;
       for (const b of this.toolButtons) b.classList.toggle('is-active', b.dataset.tool === tool);
@@ -158,7 +165,7 @@ export class BuildMenu {
       this.itemRow.hidden = tool !== 'build' || stripped;
       this.strip.hidden = !stripped;
       this.hint.hidden = tool === 'select' || stripped;
-      if (stripped) this.fillStrip(buildType, move);
+      if (stripped) this.fillStrip(buildType, move, monument);
       this.setHint(TOOLS.find((t) => t.tool === tool).hint, null);
     });
     game.events.on('tool:preview', ({ ok, text }) => {
@@ -172,13 +179,23 @@ export class BuildMenu {
     });
   }
 
-  /** (30.1) Şeridi seçili yapıyla doldurur (ad, küçük resim, bedel). */
-  fillStrip(type, move = null) {
+  /** (30.1) Şeridi seçili yapıyla doldurur (ad, küçük resim, bedel, varsa Ocak Çeşmesi seçimi). */
+  fillStrip(type, move = null, monument = null) {
     const def = getBuildDefinition(type);
     const tileDef = TILE_BUILDS[type];
-    const cost = move ? move.cost : (tileDef ?? def).cost ?? {}; // (34.4) taşıma: yarım bedel
+    const cost = move ? move.cost : type === 'hearthMonument' && monument?.cost ? monument.cost : (tileDef ?? def).cost ?? {}; // (34.4) taşıma: yarım bedel
     this.stripThumb.src = thumbnailURL(type);
     this.stripName.textContent = move ? `${MOVE_TEXT.strip}: ${move.name}` : (tileDef ?? def).name;
+    const hearths = type === 'hearthMonument' && !move ? monument?.hearths ?? [] : [];
+    if (hearths.length > 0) {
+      this.stripHearth.replaceChildren(
+        ...hearths.map((h) => el('option', { value: String(h.id), text: `${HEARTH_MONUMENT_TEXT.stripLabel} ${h.name}` }))
+      );
+      this.stripHearth.value = String(monument.selectedId ?? hearths[0].id);
+      this.stripHearth.hidden = false;
+    } else {
+      this.stripHearth.hidden = true;
+    }
     this.stripCosts.replaceChildren(
       ...(Object.keys(cost).length
         ? Object.entries(cost).map(([r, v]) => el('span', { className: 'build-cost', dataset: { resource: r } }, [el('img', { src: getIconDataURL(RESOURCES[r].icon), alt: RESOURCES[r].name }), String(v)]))
@@ -264,12 +281,14 @@ export class BuildMenu {
     const tier = game.state.town?.tier ?? 1;
     const items = game.state.exploration?.items ?? {};
     const royal = Boolean(game.state.crown?.statueRight);
+    const monBlock = monumentBlock(game.state);
+    const monCost = monumentCost(game.state);
     this.syncGrants(game.state);
-    const key = `${tier}|${royal}|${[...this.granted].join(',')}|${Object.values(resources).join(',')}|${Object.values(items).join(',')}|${game.state.buildings.map((b) => `${b.type}${b.underConstruction ? '~' : ''}`).sort().join(',')}`;
+    const key = `${tier}|${royal}|${monBlock ?? ''}|${monCost.gold}|${[...this.granted].join(',')}|${Object.values(resources).join(',')}|${Object.values(items).join(',')}|${game.state.buildings.map((b) => `${b.type}${b.underConstruction ? '~' : ''}`).sort().join(',')}`;
     if (key === this.affordKey) return;
     this.affordKey = key;
     for (const { type, def, button } of this.items) {
-      const cost = def.cost ?? {};
+      const cost = type === 'hearthMonument' ? monCost : def.cost ?? {};
       // Önce başka bir yapı gerektiren (pazar -> kiler) kilitli görünür
       const needsOther = def.requiresBuilding && !built.has(def.requiresBuilding.type);
       const alreadyHave = def.unique && game.state.buildings.some((b) => b.type === type);
@@ -277,7 +296,8 @@ export class BuildMenu {
       const tierLocked = def.requiresTier && tier < def.requiresTier;
       const noItem = def.item && (items[def.item] ?? 0) < 1;
       const noRight = def.requiresRoyalRight && !royal; // (22. aşama) Kraliyet Beratı
-      const locked = needsOther || alreadyHave || tierLocked || noItem || noRight;
+      const noHearth = type === 'hearthMonument' && !tierLocked && Boolean(monBlock);
+      const locked = needsOther || alreadyHave || tierLocked || noItem || noRight || noHearth;
       const chip = button.querySelector('.build-item-count');
       if (chip) {
         chip.lastChild.textContent = `${items[def.item] ?? 0}`;
@@ -296,9 +316,12 @@ export class BuildMenu {
             ? `${def.name} — önce bir keşif seferinden ${EXOTIC_ITEMS[def.item].name} getirilmeli · ${def.description}`
             : noRight
               ? `${def.name} — bir Kraliyet Fermanı'nın ödülü olarak Kraliyet Beratı alınınca açılır · ${def.description}`
-              : `${def.name} — ${def.description}`;
+              : noHearth
+                ? `${def.name} — ${monBlock} · ${def.description}`
+                : `${def.name} — ${def.description}`;
       button.classList.toggle('is-unaffordable', locked || Object.entries(cost).some(([r, v]) => resources[r] < v));
       for (const node of button.querySelectorAll('.build-cost[data-resource]')) {
+        if (type === 'hearthMonument' && node.lastChild) node.lastChild.textContent = String(cost[node.dataset.resource] ?? '');
         node.classList.toggle('is-missing', resources[node.dataset.resource] < cost[node.dataset.resource]);
       }
     }

@@ -146,6 +146,8 @@ const BASELINE_INSET = {
   winery: 2, // (35.6)
   // 24.3
   tradingPost: 2,
+  // (45.2, Bölüm 5)
+  hearthMonument: 3,
 };
 // Çardağın çatısı kışın karla örtülür (arka katman çatı altında kalır, karlanmaz)
 const GAZEBO_WINTER_ROOF = { light: ['E'], main: ['X'], dark: ['w'], maxRow: 21 };
@@ -153,7 +155,7 @@ const SITE_BASELINE_INSET = 2;
 const RECENT_WORKERS_EXTRA = 2; // panelde çalışan yuvasından bu kadar fazla "son çalışan" hatırlanır
 
 // Animasyon kare hızı (kare / saniye): ateş titrer, tabela ve flama sallanır, çiçekler eğilir
-const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, winery: 2.5, dairy: 3, butcher: 2.5, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, well: 1.5 };
+const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, winery: 2.5, dairy: 3, butcher: 2.5, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, hearthMonument: 4, well: 1.5 };
 const DEFAULT_FRAME_RATE = 3;
 const MAX_OVERHANG = 70; // yapıların karolarının üstüne taşabileceği en fazla piksel (görünürlük testi; harika 64)
 // Değirmen kanatları: saniyede kaç kare (çeyrek tur = MILL_ART.sailFrames kare) döner
@@ -207,6 +209,10 @@ export class Building extends Entity {
     move = null,
     moveFor = null,
     moveCost = null,
+    hearthId = null,
+    hearthName = null,
+    paidCost = null,
+    builtDay = null,
   }) {
     super({ id, x: tileX * T, y: tileY * T });
     this.type = type;
@@ -297,6 +303,11 @@ export class Building extends Entity {
     this.starter = false; // haritayla gelen başlangıç süsü (taşınamaz; TownScene her açılışta işaretler, kayda girmez)
     this.moveFor = Number.isInteger(moveFor) ? moveFor : null;
     this.moveCost = this.moveFor !== null && moveCost && typeof moveCost === 'object' ? { ...moveCost } : null;
+    // (45.2, Bölüm 5) Ocak Çeşmesi alanları (yalnızca hearthMonument yapılarında yazılır)
+    this.hearthId = type === 'hearthMonument' && Number.isInteger(hearthId) ? hearthId : null;
+    this.hearthName = type === 'hearthMonument' && typeof hearthName === 'string' && hearthName.trim() ? hearthName.trim() : null;
+    this.paidCost = type === 'hearthMonument' && paidCost && typeof paidCost === 'object' ? { ...paidCost } : null;
+    this.builtDay = type === 'hearthMonument' && Number.isInteger(builtDay) ? builtDay : null;
   }
 
   /** (18. aşama) Süs fidanının büyüme kademesi: 0 fidan, 1 genç ağaç, 2 ulu ağaç. */
@@ -352,6 +363,7 @@ export class Building extends Entity {
 
   get name() {
     if (this.ruined) return this.definition.ruin.name;
+    if (this.type === 'hearthMonument' && this.hearthName) return `${this.hearthName} Çeşmesi`;
     if (this.label && this.type === 'signpost') return this.label;
     if (this.definition.grownName && this.functional && this.growthStage === 2) return this.definition.grownName;
     return this.upgraded ? this.definition.upgrade.name : this.definition.name;
@@ -1138,6 +1150,10 @@ export class Building extends Entity {
       // (34.4) isteğe bağlı taşıma alanları (yalnızca taşınırken / taşıma şantiyesinde yazılır; eski kayıtlarda yok)
       ...(this.move ? { move: this.move } : {}),
       ...(this.moveFor !== null ? { moveFor: this.moveFor, moveCost: this.moveCost ?? {} } : {}),
+      // (45.2, Bölüm 5) isteğe bağlı Ocak Çeşmesi alanları (eski kayıtlarda ve diğer yapılarda yazılmaz)
+      ...(this.type === 'hearthMonument' && this.hearthId !== null ? { hearthId: this.hearthId, ...(this.hearthName ? { hearthName: this.hearthName } : {}) } : {}),
+      ...(this.type === 'hearthMonument' && this.paidCost ? { paidCost: { ...this.paidCost } } : {}),
+      ...(this.type === 'hearthMonument' && this.builtDay !== null ? { builtDay: this.builtDay } : {}),
     };
   }
 }

@@ -47,6 +47,7 @@ import { HERD_TEXT } from '../data/herds.js'; // (35.7)
 import { HIRE_TEXT } from '../data/hire.js'; // (39.0)
 import { STORY_ARC_SCHEDULE, STORY_ARC_TEXT } from '../data/storyArcs.js'; // (40.5)
 import { JOURNAL_PAIR_VERBS, JOURNAL_ROUTINE } from '../data/journalPairs.js'; // (42.1, 45.1)
+import { HEARTH_MONUMENT_TEXT } from '../data/hearthMonument.js'; // (45.2, Bölüm 5)
 
 // İşlenmiş malların ilk üretimi
 const FIRST_GOODS_TEXT = {
@@ -403,6 +404,9 @@ export class JournalSystem {
       on('storyArc:chapter', ({ arc, chapter, def }) => this.log(STORY_ARC_TEXT.journalChapter(arc.title, chapter + 1, STORY_ARC_SCHEDULE.totalChapters, def.title), arc.icon)),
       on('storyArc:chosen', ({ def, option, auto }) => this.log(STORY_ARC_TEXT.journalChosen(def.modalTitle, option.label, auto), def.icon)),
       on('storyArc:finished', ({ arc, trace, repeat, result }) => this.log(repeat ? STORY_ARC_TEXT.journalRepeated(arc.title, result) : STORY_ARC_TEXT.journalFinished(arc.title, trace.name, trace.effectText), repeat ? arc.icon : trace.icon)),
+      on('hearthMonument:built', ({ building, hearthName } = {}) => {
+        if (building) this.log(HEARTH_MONUMENT_TEXT.journal(hearthName ?? 'Bir ocak', building.name), 'sparkle');
+      }),
     ];
     if (this.state.journal.length === 0) this.log('Kasabanın hikâyesi başladı', 'sun');
   }

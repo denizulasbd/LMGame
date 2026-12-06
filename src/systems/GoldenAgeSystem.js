@@ -19,6 +19,7 @@ import { isGoldenAge, towerOf, towerMasterOf, emptyGoldenAge, emptyChronicle } f
 import { MASTERPIECES } from '../data/masterpieces.js';
 import { addMemory } from './MemorySystem.js';
 import { clamp } from '../utils/math.js';
+import { HEARTH_MONUMENT_TEXT } from '../data/hearthMonument.js'; // (45.2, Bölüm 5)
 
 const stamp = (state) => ({ day: state.time.day, hour: state.time.hour, minute: state.time.minute });
 const MAX_LINEAGE_LOG = 16;
@@ -98,6 +99,10 @@ export class GoldenAgeSystem {
       on('wonder:completed', ({ building }) => this.begin(building)),
       on('time:hour', (hour) => {
         if (isGoldenAge(this.state) && GOLDEN_AGE.chimeHours.includes(hour)) this.chime(hour);
+      }),
+      on('hearthMonument:built', ({ building, hearthName, gen } = {}) => {
+        if (!building) return;
+        pushLog(Math.max(3, gen ?? 3), 'hearthMonument', HEARTH_MONUMENT_TEXT.chronicleEntry(hearthName ?? 'Bir ocak', building.name));
       }),
     ];
   }

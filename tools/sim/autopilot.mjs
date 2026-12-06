@@ -224,6 +224,7 @@ await page.evaluate(async () => {
   window.__buildingsData = await import('/src/data/buildings.js'); // (32.3) lütuf yapılarının bedeli
   window.__relMod = await import('/src/systems/RelationshipSystem.js'); // (32.5) dost sayısı (yalnızca okur)
   window.__clubsMod = await import('/src/systems/Clubs.js'); // (32.6a) etkin üye (yalnızca okur)
+  window.__hearthMonument = await import('/src/systems/HearthMonument.js'); // (45.2, Bölüm 5) Ocak Çeşmesi
   {
     // (32.3) itibar seyri (gün dönümünden sonra), kademe günleri, lütuflar, Krallık Vergisi toplamı, göçmenler
     const R = (window.__renown = { series: {}, tiers: [], grants: [], built: {}, levyGold: 0, levyPaid: 0, levyFailed: 0, joined: 0, skilled: 0, targets: {} });
@@ -1499,6 +1500,17 @@ await page.evaluate((passive) => {
     // (20. aşama) Altın Çağ: prestij peyzajı (bir Mermer Çeşme, iki Altın Çağ Feneri) ve tüccarın nadir malları
     // (40.6) Lüks/ferman/peyzaj harcamalarında hazinede günlük bakım toplamının en az ~3 katı rezerv bırakılır
     const upkeepReserve = (window.__upkeep?.dailyUpkeep?.(s)?.gold ?? 0) * 3;
+    const levyReserve = (s.crown.notice ? s.crown.notice.amount + 300 : 0) + upkeepReserve;
+    // (45.2, Bölüm 5) --spend-hint: Gelişmiş Şehir ve 3.+ kuşak ocak varken Ocak Çeşmesi diker (en çok 2; birikim sırasında isteğe bağlı altın harcamaları bekler)
+    const HM = window.__hearthMonument;
+    const eligMon = window.__spendHint && HM && s.town.tier >= 4 ? HM.eligibleHearths(s) : [];
+    const monBuilt = s.buildings.filter((b) => b.type === 'hearthMonument').length;
+    const monSite = s.buildings.some((b) => b.type === 'hearthMonument' && b.underConstruction);
+    const monCost = eligMon.length && !monSite && monBuilt < 2 ? HM.monumentCost(s) : null;
+    if (monCost && res.gold >= monCost.gold + levyReserve && (res.stone ?? 0) >= monCost.stone && (res.cloth ?? 0) >= monCost.cloth) {
+      const spot = sim.findSpotNearHomes('hearthMonument', 18) ?? sim.findSpot('hearthMonument', 24);
+      if (spot) scene.construction.placeSite('hearthMonument', spot.x, spot.y, { hearthId: eligMon[0].id });
+    }
     if (wonder?.wonderComplete && s.goldenAge?.since) {
       const count = (t) => s.buildings.filter((b) => b.type === t).length;
       if (count('marbleFountain') < 1 && res.gold >= 600 + upkeepReserve && res.stone >= 120) {
@@ -1509,16 +1521,15 @@ await page.evaluate((passive) => {
         if (spot) scene.construction.placeSite('goldenLantern', spot.x, spot.y);
       }
       const m = s.events.merchant;
-      if (scene.townEvents.canTrade()) {
+      if (!monCost && scene.townEvents.canTrade()) {
         for (const id of ['ancientBooks', 'rareSeeds']) if ((m.stock[id] ?? 0) > 0 && res.gold >= 500 + upkeepReserve) game.events.emit('ui:trade', { offerId: id });
       }
     }
 
     // (13. aşama) Harika bitince hazine: önce yadigârlar (biraz yedek kalsın), ipek ve mermer, baharat, altın fermanları
     // (22. aşama) Kraliyet Tahsildarı yoldayken vergi parası ayrılır; (40.6) günlük bakımın ~3 katı rezerv eklenir
-    const levyReserve = (s.crown.notice ? s.crown.notice.amount + 300 : 0) + upkeepReserve;
     // (44) --spend-hint: "Hazinen doldu" ipucuna uyan oyuncu; Harika (Ulu Saat Kulesi) beklemeden aynı harcamaları (aynı rezervle) yapar
-    if ((wonder?.wonderComplete || window.__spendHint) && res.gold >= levyReserve) {
+    if ((wonder?.wonderComplete || window.__spendHint) && !monCost && res.gold >= levyReserve) {
       const L = window.__luxury;
       const source = world.getCompleted('harbor').length ? 'harbor' : 'merchant';
       const price = L.relicPrice(s);

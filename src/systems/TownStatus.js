@@ -23,6 +23,7 @@ import { taxWorkMultiplier, reputationForImmigration } from './Crown.js';
 import { elderWelfare, activePopulation } from './LifeStages.js';
 import { populationLimitBreakdown } from './ParcelMarket.js'; // (34.2)
 import { traceImmigrationBonus } from './StoryArcs.js'; // (40.5)
+import { monumentWelfareBonus } from './HearthMonument.js'; // (45.2, Bölüm 5)
 
 /** Bir sakinin mutluluğu 0-100: ihtiyaçlarının ağırlıklı ortalaması. */
 export function happinessOf(character) {
@@ -113,10 +114,13 @@ export function freeBeds(state) {
 
 /** Onarılmış kadim yapıların (gözetleme kulesi) kasaba refahına kalıcı katkısı. */
 export function landmarkBonus(state) {
-  // Harika yalnızca son aşaması bitince sayılır
-  return state.buildings
-    .filter((b) => b.functional && BUILDINGS[b.type].townBonus && (!BUILDINGS[b.type].wonder || b.wonderComplete))
-    .reduce((sum, b) => sum + BUILDINGS[b.type].townBonus.happiness, 0);
+  // Harika yalnızca son aşaması bitince sayılır; Ocak Çeşmeleri yakındaki evlere küçük kalıcı refah katar
+  return (
+    state.buildings
+      .filter((b) => b.functional && BUILDINGS[b.type].townBonus && (!BUILDINGS[b.type].wonder || b.wonderComplete))
+      .reduce((sum, b) => sum + BUILDINGS[b.type].townBonus.happiness, 0) +
+    monumentWelfareBonus(state)
+  );
 }
 
 /**

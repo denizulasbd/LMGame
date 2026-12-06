@@ -31,6 +31,8 @@ import { clubKey, clubSection } from './clubCards.js'; // (32.5)
 import { moveKey, moveSection } from './moveCards.js'; // (34.4)
 import { herdLines } from './herdCards.js'; // (35.2)
 import { MOVE_TEXT } from '../../data/moving.js';
+import { HEARTH_MONUMENT, HEARTH_MONUMENT_TEXT } from '../../data/hearthMonument.js'; // (45.2, Bölüm 5)
+import { nearbyHomesOfMonument } from '../../systems/HearthMonument.js'; // (45.2, Bölüm 5)
 import { BUILDINGS, mendSpec, PROJECT_WORDS } from '../../data/buildings.js';
 import { STORM } from '../../data/dilemmas.js';
 import { RESOURCES, RESOURCE_KEYS, formatCost } from '../../data/resources.js';
@@ -1630,6 +1632,17 @@ export class BuildingPanel {
         lines.push(`Kalıcı prestij: kasaba refahı +${def.prestige.happinessBonus}, keyif %${Math.round((1 - def.prestige.funDecay) * 100)} daha yavaş düşer`);
         lines.push('Sakinler önünde gururla durup seyreder');
         break;
+      case 'hearthMonument': {
+        const living = building.hearthId !== null
+          ? state.characters.filter((c) => !c.role && c.familyId === building.hearthId).length
+          : 0;
+        const homes = nearbyHomesOfMonument(state, building).length;
+        const bonus = Math.min(HEARTH_MONUMENT.maxWelfareBonus, homes * HEARTH_MONUMENT.welfarePerHome);
+        lines.push(HEARTH_MONUMENT_TEXT.panelHearth(building.hearthName ?? 'Bir ocak', living));
+        lines.push(HEARTH_MONUMENT_TEXT.panelHomes(homes, bonus));
+        lines.push(HEARTH_MONUMENT_TEXT.panelNoUpkeep);
+        break;
+      }
       case 'watchtower':
         lines.push(`Kalıcı refah: kasaba refahı +${def.townBonus.happiness}`);
         lines.push(building.lit ? 'Fener yanıyor: çevresi geniş bir ışık halkasıyla aydınlık' : 'Feneri 18:00\'de yanar, 06:00\'da söner');

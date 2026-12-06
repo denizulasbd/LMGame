@@ -48,6 +48,8 @@ import { inventoryCapacity, petitionOf, isRioter, raidOf } from '../../systems/C
 import { petitionProgress, grantStatus, formatRemaining } from '../../systems/Petitions.js';
 import { INJURY } from '../../data/crisis.js';
 import { LIFE_STAGES, AGING } from '../../data/lifeStages.js';
+import { HEARTH_MONUMENT_TEXT } from '../../data/hearthMonument.js'; // (45.2, Bölüm 5)
+import { monumentOfHearth } from '../../systems/HearthMonument.js'; // (45.2, Bölüm 5)
 import { PROFESSIONS, PROUD_MASTER, GRANDMASTER, FORMER_MASTER_TEXT } from '../../data/apprenticeship.js';
 import { grandmasterTitle } from '../../systems/Grandmaster.js';
 import { apprenticesOf, graduationFor, acceptsApprentice, apprenticeStatus } from '../../systems/Apprenticeship.js';
@@ -799,6 +801,7 @@ export class CharacterPanel {
     const fm = character.formerMaster;
     const liveMaster = fm && fm.id !== null && fm.id !== undefined ? state.characters.find((x) => x.id === fm.id && !x.role) : null;
     const deadMaster = !liveMaster && fm && fm.id !== null && fm.id !== undefined ? state.lineage?.ancestors?.[fm.id] ?? null : null;
+    const famMonument = character.familyId ? monumentOfHearth(state, character.familyId, { functionalOnly: true }) : null;
     const key = [
       partner?.id,
       character.married,
@@ -811,6 +814,7 @@ export class CharacterPanel {
       daysLeft,
       character.generation,
       character.familyId,
+      famMonument ? `${famMonument.id}:${famMonument.name}` : '',
       trade ? `${trade.skill}:${trade.generations}` : '',
       fm ? `${fm.id}:${fm.name}:${Boolean(liveMaster)}:${Boolean(deadMaster)}` : '',
       this.selectedAncestorId ?? '',
@@ -882,11 +886,11 @@ export class CharacterPanel {
       const livingNames = state.characters
         .filter((c) => !c.role && c.familyId === character.familyId)
         .map((c) => c.name);
-      const hearthSummary = HEARTH_TEXT.summary(fam, livingNames);
+      const hearthSummary = `${HEARTH_TEXT.summary(fam, livingNames)}${famMonument ? ` · ${famMonument.name}` : ''}`;
       hearthChip = el('button', {
         type: 'button',
         className: 'person-chip hearth-chip',
-        text: fam.name,
+        text: famMonument ? `${fam.name} · ${HEARTH_MONUMENT_TEXT.chipSuffix}` : fam.name,
         title: hearthSummary,
         onclick: () => {
           const id = `hearth:${character.familyId}`;
