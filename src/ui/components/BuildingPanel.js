@@ -41,7 +41,7 @@ import { getSeason } from '../../data/seasons.js';
 import { RESEARCH, RESEARCH_KEYS, SCHOOL } from '../../data/research.js';
 import { EXPORT } from '../../data/trade.js';
 import { researchStatus } from '../../systems/ResearchSystem.js';
-import { portCargoValue, exportExcess, cratePreview, boatStatus, boatCapacity, grandVoyageStatus } from '../../systems/HarborSystem.js';
+import { portCargoValue, exportExcess, cratePreview, boatStatus, boatCapacity, grandVoyageStatus, harborVolume, shownDailyLimit } from '../../systems/HarborSystem.js';
 import { relicExportValue } from '../../systems/Luxury.js';
 import { rallyStatus, isRallyActive, RALLY } from '../../systems/RallySystem.js';
 import { lacking } from '../../systems/Equipment.js';
@@ -287,6 +287,8 @@ export class BuildingPanel {
             JSON.stringify(cratePreview(state)),
             JSON.stringify(exportExcess(state, building.exportThreshold)),
             boatStatus(state),
+            harborVolume(state).units,
+            shownDailyLimit(state),
             JSON.stringify(grandVoyageStatus(state)),
             state.resources.gold,
             state.trade.shipments,
@@ -1183,6 +1185,7 @@ export class BuildingPanel {
     ];
     if (building.crate) children.push(el('div', { className: 'upgrade-text is-active', text: `Rıhtımda bekleyen sandık: ${cargoText(building.crate)} (≈${portCargoValue(state, building.crate, relicExportValue(state))} altın)` }));
     children.push(el('div', { className: 'upgrade-text is-active', text: boatStatus(state) }));
+    children.push(el('div', { className: 'upgrade-text harbor-volume-line', text: EXPORT.text.moved(harborVolume(state).units, shownDailyLimit(state)) })); // (44 düzeltme)
     // (14. aşama) Büyük İhracat Seferi fermanı
     const gv = grandVoyageStatus(state);
     const spec = EXPORT.grandVoyage;
@@ -1192,7 +1195,7 @@ export class BuildingPanel {
     children.push(
       el('div', { className: 'decree luxury-card' }, [
         el('div', { className: 'decree-head' }, [el('img', { src: getIconDataURL('boat'), alt: '' }), 'Büyük İhracat Seferi', el('span', { className: 'decree-state', text: `${spec.cooldownDays} günde bir` })]),
-        el('div', { className: 'upgrade-text', text: `Kervan teknesi saati beklemeden yola çıkar, ${spec.capacityMultiplier} kat yük alır ve ${spec.threshold}'ü aşan bütün malları götürür; yükün değeri %${Math.round((spec.valueBonus - 1) * 100)} fazladır. Toplam ${state.trade.grandVoyages ?? 0} kervan seferi.` }),
+        el('div', { className: 'upgrade-text', text: `Kervan teknesi saati beklemeden yola çıkar, ${spec.capacityMultiplier} kat yük alır ve ${spec.threshold}'ü aşan bütün malları götürür; yükün değeri %${Math.round((spec.valueBonus - 1) * 100)} fazladır; o gün günlük sınır ${EXPORT.daily.grandMultiplier} katına çıkar. Toplam ${state.trade.grandVoyages ?? 0} kervan seferi.` }),
         el('div', { className: 'upgrade-row' }, [el('span', { className: `luxury-price${(state.resources.gold ?? 0) < spec.price ? ' is-missing' : ''}` }, [el('img', { src: getIconDataURL('coin'), alt: 'Altın' }), String(spec.price)]), grand]),
         ...(gv.ok ? [] : [el('div', { className: 'upgrade-text is-active', text: gv.reason }) ]),
       ])

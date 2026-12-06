@@ -101,6 +101,10 @@ export const MERCHANT = {
 //   crate        : "İhracat Sandığı Hazırla": her kaynaktan keep[mal] (yoksa minStock) stokta kalacak şekilde en çok perResource birim
 //   intervalHours: iki tekne arası (oyun saati); tekneler 06:00-20:00 arası gelir
 //   dockHours    : teknenin rıhtımda yükleme süresi; capacity: bir teknenin taşıyabileceği en çok birim
+//   daily        : (44 düzeltme) Liman'ın GÜNLÜK taşıma hacmi: tekneler, İhracat Sandığı ve Büyük İhracat Seferi aynı günlük sınırı paylaşır
+//                  (limit birim/gün; grandMultiplier: Büyük Sefer günü sınır bu katına çıkar). Sayaç state.trade.volume = { day, units, grand }.
+//                  Denizci Pusulası ve Dünya İzi kapasite çarpanları hem tekneye hem günlük sınıra oranla uygulanır.
+//   text         : Liman panelindeki satırlar
 //   speed        : teknenin nehirde süzülme hızı (dünya pikseli / oyun-hızlı saniye)
 //   bonusChance  : yüklü bir seferin nadir ticaret bonusu (Ticaret Bereketi) getirme olasılığı
 //   grandVoyage  : (14. aşama) Büyük İhracat Seferi fermanı: fiyat (altın), bekleme, kapasite katı, geçici sınır, değer bonusu
@@ -115,9 +119,14 @@ export const EXPORT = {
     minStock: 100,
     keep: { cowCheese: 10, goatCheese: 10, wine: 10, agedWine: 10, pastirma: 10, cloth: 10, sherbet: 10 },
   },
-  intervalHours: 4,
+  intervalHours: 6, // (44 düzeltme) 4 saatten 6'ya
   dockHours: 1.5,
-  capacity: 864, // 14. aşama: 640'tan %35 artırıldı (yadigârlarla artan üretim)
+  capacity: 120, // (44 düzeltme) 864'ten 120'ye: günde 2 tekne x 120 = günlük sınır
+  daily: { limit: 240, grandMultiplier: 1.5 },
+  text: {
+    moved: (moved, limit) => `Bugün taşınan: ${moved} / ${limit} birim`,
+    crateFull: (limit) => `Rıhtımda zaten ${limit} birimlik sandık bekliyor: tekneler yükleyince yenisini hazırlayabilirsin`,
+  },
   speed: 18,
   hours: { from: 6, to: 20 },
   bonusChance: 0.2,

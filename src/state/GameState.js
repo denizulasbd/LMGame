@@ -181,7 +181,7 @@ export class GameState {
     //   nextBoatAt: sıradaki teknenin yola çıkacağı oyun dakikası
     //   shipments, goldEarned, exported: toplam sefer, kazanılan altın ve kaynak başına ihraç edilen birim
     //   last      : son sefer { day, hour, minute, gold, cargo }
-    this.trade = { boat: null, nextBoatAt: null, shipments: 0, goldEarned: 0, exported: {}, last: null, grandDay: null, grandPending: false, grandVoyages: 0 };
+    this.trade = { boat: null, nextBoatAt: null, shipments: 0, goldEarned: 0, exported: {}, last: null, grandDay: null, grandPending: false, grandVoyages: 0, volume: null };
     // Altın ekonomisi (LuxurySystem, 13. aşama): sergilenen yadigârlar { id: { day, hour, minute } }, ipek ve mermer
     // alındı mı, altın fermanlarının son ilan günü, satın alma sayısı ve harcanan toplam altın
     this.luxury = { relics: {}, silk: false, decreeDays: {}, purchases: 0, goldSpent: 0 };
@@ -431,6 +431,9 @@ export class GameState {
     next.valley = sanitizeValley(data.valley, next.seed); // (28.4) eski kayıtlarda yok: tohumdan atanır
     next.doctrine = restoreDoctrine(data.doctrine);
     next.trade = { ...next.trade, ...(data.trade ?? {}), exported: { ...(data.trade?.exported ?? {}) } };
+    // (44 düzeltme) Liman'ın günlük taşıma sayacı isteğe bağlıdır: eski kayıtta yok (bugün 0 sayılır), bozuksa atılır
+    const vol = data.trade?.volume;
+    next.trade.volume = vol && Number.isFinite(vol.day) && Number.isFinite(vol.units) ? { day: Math.floor(vol.day), units: Math.max(0, Math.floor(vol.units)), grand: Boolean(vol.grand) } : null;
     // 13. aşamadan eski kayıtlarda altın harcaması, yadigâr ve arşiv yoktur: boş başlar
     next.luxury = {
       ...next.luxury,
