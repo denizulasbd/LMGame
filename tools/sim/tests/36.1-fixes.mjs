@@ -31,15 +31,16 @@ const allErrors = [];
 
     const preview = cratePreview(s);
     const expectedCheese = Math.min(EXPORT.crate.perResource, 30 - crateKeepOf('cowCheese'));
-    const expectedWood = Math.min(EXPORT.crate.perResource, 150 - EXPORT.crate.minStock);
+    // (44 düzeltme) sandık rıhtımda en çok bir günlük sınır (EXPORT.daily.limit) kadar bekler; pahalı mallar önce girer: peynirden (20) arta kalan yer odunun payıdır
+    const expectedWood = Math.min(EXPORT.crate.perResource, 150 - EXPORT.crate.minStock, EXPORT.daily.limit - expectedCheese);
     check(
       'ECO-06: 30 peynir + 5 pastırma → sandık 20 peynir koyar, pastırmayı koymaz',
       preview.cowCheese === expectedCheese && expectedCheese === 20 && preview.pastirma === undefined,
       `preview=${JSON.stringify(preview)} keep=${crateKeepOf('cowCheese')}/${crateKeepOf('pastirma')}`
     );
     check(
-      'ECO-06: 150 odunda sandık eskisi gibi 40 (min(perResource, 150 - minStock))',
-      preview.wood === expectedWood && expectedWood === Math.min(EXPORT.crate.perResource, 150 - EXPORT.crate.minStock),
+      'ECO-06: 150 odunda sandık min(perResource, 150 - minStock) ve günlük sınırdan kalan yer kadar (44 düzeltme: sandık toplamı en çok günlük sınır)',
+      preview.wood === expectedWood && expectedWood === Math.min(EXPORT.crate.perResource, 150 - EXPORT.crate.minStock, EXPORT.daily.limit - 20) && Object.values(preview).reduce((a, b) => a + b, 0) <= EXPORT.daily.limit,
       `wood=${preview.wood} beklenen=${expectedWood}`
     );
 
@@ -112,7 +113,8 @@ const allErrors = [];
       while (s.time.hour < 8 || s.time.hour >= 16) sim.step(S);
       s.trade.nextBoatAt = s.totalMinutes;
       let guard = 0;
-      while ((s.trade.exported.cowCheese ?? 0) === 0 && guard++ < 30) sim.step(Math.round(S * 0.5));
+      // (44 düzeltme) tekne başına yük küçük: sandığın bütün peyniri gidene dek (en çok birkaç gün) tekneler gelir
+      while ((s.trade.exported.cowCheese ?? 0) < (taken?.cowCheese ?? 0) && guard++ < 240) sim.step(Math.round(S * 0.5));
       const regAfter = regionalExport(s);
       const expectedGain = taken.cowCheese * EXPORT.values.cowCheese;
       check(
