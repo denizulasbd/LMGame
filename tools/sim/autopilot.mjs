@@ -84,6 +84,7 @@ capOutput('autopilot');
 import { installMonitor, monitorReport } from './monitor.mjs';
 import { installTempo, readTempo } from './tempo-probe.mjs'; // (42.1)
 import { installFlow, readFlow } from './flow-probe.mjs'; // (43.0)
+import { installGen45, readGen45 } from './gen45-probe.mjs'; // (45.0)
 import { buildMidState32 } from './state32.mjs';
 
 const { positional, options } = parseArgs();
@@ -101,6 +102,7 @@ await page.evaluate((speed) => (window.game.state.time.speed = speed), speed);
 await installMonitor(page);
 if (options.tempo) await installTempo(page); // (42.1) duygusal tempo ölçümü (yalnızca dinler)
 if (options.flow) await installFlow(page); // (43.0) bağlı ekonomi akış ölçümü (salt okunur)
+if (options.gen45) await installGen45(page); // (45.0) nesil haritası ölçümü (salt okunur)
 if (options['spend-hint']) await page.evaluate(() => { window.__spendHint = true; }); // (44) Harika beklemeden lüks / ferman harcaması (ipucuna uyan oyuncu)
 // (34.1) --cpuprofile: koşu boyunca CPU profili; sonunda en pahalı 15 işlev (kendi süresi) basılır
 const cdp = options.cpuprofile ? await page.context().newCDPSession(page) : null;
@@ -2457,6 +2459,7 @@ if (tempo421) {
   );
 }
 const flow430 = options.flow ? await readFlow(page) : null;
+const gen45 = options.gen45 ? await readGen45(page) : null;
 if (flow430) {
   const g = flow430.gold;
   console.log(
@@ -2608,7 +2611,7 @@ if (options.json) {
     };
   });
   const endState = await page.evaluate(() => ({ pop: window.game.state.characters.length, trust: Math.round(window.game.state.trust?.value ?? 0), trustMin: Math.round(window.game.state.trust?.min ?? 0), revolts: window.game.state.stats?.revolts ?? null })); // (32.2) ölçüm özeti
-  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, flow: flow430, stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
+  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, flow: flow430, ...(gen45 ? { gen45 } : {}), stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
 }
 console.log('Sayfa hataları:', errors.length ? `\n${errors.slice(0, 20).join('\n')}` : 'yok');
 if (cdp) {
