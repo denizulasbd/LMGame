@@ -29,7 +29,7 @@ import { CHILDREN } from '../data/family.js';
 import { buildTraitProfile } from '../ai/TraitProfile.js';
 import { startingCoins, sanitizeInventory } from '../systems/Citizens.js';
 import { stageFor, daysForAge, ageFromDays, isLifeStage, childAgeStep } from '../systems/LifeStages.js';
-import { sanitizeApprenticeship } from '../systems/Apprenticeship.js';
+import { sanitizeApprenticeship, sanitizeFormerMaster } from '../systems/Apprenticeship.js';
 import { AGING } from '../data/lifeStages.js';
 import { getCharacterSprite, characterHeight, CHARACTER_WIDTH, CHARACTER_HEIGHT, getFlowerCrownSprite } from '../art/sprites/index.js';
 
@@ -127,6 +127,7 @@ export class Character extends Entity {
     ageInDays = null,
     agedDays = 0,
     apprenticeship = null,
+    formerMaster = null,
     isGrandmaster = false,
     isVenerable = false,
     lifespan = null,
@@ -223,6 +224,7 @@ export class Character extends Entity {
     this.agedDays = Number.isFinite(agedDays) && agedDays >= 0 ? Math.min(Math.floor(agedDays), this.ageInDays) : 0;
     // 25.2: çıraklık (yalnızca Genç'te anlamlıdır; kayda girer)
     this.apprenticeship = this.lifeStage === 'youth' ? sanitizeApprenticeship(apprenticeship) : null;
+    this.formerMaster = sanitizeFormerMaster(formerMaster); // (45.2) mezuniyet sonrası eski usta (isteğe bağlı)
     this.speech = null; // usta / çırak konuşma baloncuğu (kaydedilmez)
     // 25.3: huyun kaynağı (Aile mirası / Usta etkisi / Mesleğin doğası / Özgün gelişim; kayda girer)
     this.quirkOrigin = sanitizeOrigin(quirkOrigin);
@@ -731,6 +733,7 @@ export class Character extends Entity {
       ...(this.sentence ? { sentence: this.sentence } : {}), // (32.2)
       ...(this.higherStudy ? { higherStudy: this.higherStudy } : {}), // (32.4)
       ...(this.graduate ? { graduate: this.graduate } : {}), // (32.4)
+      ...(this.formerMaster ? { formerMaster: this.formerMaster } : {}), // (45.2)
       ...(this.club ? { club: { key: this.club.key, since: this.club.since, missed: this.club.missed } } : {}), // (32.5)
       ...(this.hungryDays > 0 ? { hungryDays: this.hungryDays } : {}), // (36.2, NPC-04)
       ...(this.hungryHoursToday > 0 ? { hungryHoursToday: this.hungryHoursToday } : {}), // (36.2, NPC-04)

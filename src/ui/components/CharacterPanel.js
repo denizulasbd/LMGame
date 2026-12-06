@@ -48,12 +48,12 @@ import { inventoryCapacity, petitionOf, isRioter, raidOf } from '../../systems/C
 import { petitionProgress, grantStatus, formatRemaining } from '../../systems/Petitions.js';
 import { INJURY } from '../../data/crisis.js';
 import { LIFE_STAGES, AGING } from '../../data/lifeStages.js';
-import { PROFESSIONS, PROUD_MASTER, GRANDMASTER } from '../../data/apprenticeship.js';
+import { PROFESSIONS, PROUD_MASTER, GRANDMASTER, FORMER_MASTER_TEXT } from '../../data/apprenticeship.js';
 import { grandmasterTitle } from '../../systems/Grandmaster.js';
 import { apprenticesOf, graduationFor, acceptsApprentice, apprenticeStatus } from '../../systems/Apprenticeship.js';
 import { ORIGIN_NAMES } from '../../data/temperament.js';
-import { generationName, familyTreeOf } from '../../systems/Lineage.js';
-import { ANCESTOR_TEXT, HEARTH_TEXT } from '../../data/lineage.js';
+import { generationName, familyTreeOf, familyTradeOf } from '../../systems/Lineage.js';
+import { ANCESTOR_TEXT, HEARTH_TEXT, FAMILY_TRADE_TEXT } from '../../data/lineage.js';
 import { heirloomSlot } from '../../systems/Citizens.js';
 import { MOODLETS, TIER_NAMES } from '../../data/moodlets.js';
 import { effectText, reasonText, remainingHours, soothingOf } from '../../systems/Moodlets.js';
@@ -795,6 +795,10 @@ export class CharacterPanel {
     const children = childrenOf(state, character);
     const tree = familyTreeOf(state, character);
     const daysLeft = character.isChild ? Math.max(0, Math.ceil((character.growsUpAt - state.totalMinutes) / 1440)) : null;
+    const trade = familyTradeOf(state, character);
+    const fm = character.formerMaster;
+    const liveMaster = fm && fm.id !== null && fm.id !== undefined ? state.characters.find((x) => x.id === fm.id && !x.role) : null;
+    const deadMaster = !liveMaster && fm && fm.id !== null && fm.id !== undefined ? state.lineage?.ancestors?.[fm.id] ?? null : null;
     const key = [
       partner?.id,
       character.married,
@@ -807,6 +811,8 @@ export class CharacterPanel {
       daysLeft,
       character.generation,
       character.familyId,
+      trade ? `${trade.skill}:${trade.generations}` : '',
+      fm ? `${fm.id}:${fm.name}:${Boolean(liveMaster)}:${Boolean(deadMaster)}` : '',
       this.selectedAncestorId ?? '',
     ].join('/');
     if (key === this.lastFamily) return;
@@ -861,6 +867,14 @@ export class CharacterPanel {
     if (parentChips.length) rows.push(row('Ebeveynleri', parentChips));
     const gpChips = [...tree.livingGrandparents.map((p) => this.personChip(p)), ...tree.ancestorGrandparents.map(ancestorChip)];
     if (gpChips.length) rows.push(row(ANCESTOR_TEXT.grandparentsLabel, gpChips));
+    if (fm) {
+      const fmNode = liveMaster
+        ? this.personChip(liveMaster)
+        : deadMaster
+          ? ancestorChip(deadMaster)
+          : el('span', { className: 'family-label', text: `${fm.name} ${FORMER_MASTER_TEXT.deceasedSuffix}` });
+      rows.push(row(FORMER_MASTER_TEXT.label, [fmNode], 'hammer'));
+    }
     // (25.4, 45.1) Aile Kütüğü: kuşak, tıklanabilir / ipuçlu ocak bilgisi ve (eski kayıtta) arşivsiz ayrılmış ebeveyn
     const fam = state.lineage?.families?.[character.familyId];
     let hearthChip = null;
@@ -895,6 +909,9 @@ export class CharacterPanel {
         ...(tree.unknownGone ? [el('span', { className: 'family-label', text: ` · ${tree.unknownGone} ebeveyni kasabadan ayrıldı` })] : []),
       ])
     );
+    if (trade) {
+      rows.push(el('div', { className: 'family-row lineage-row' }, [el('span', { className: 'family-label', text: FAMILY_TRADE_TEXT.line(trade.title, trade.generations) })]));
+    }
     rows.push(noteEl);
     this.familyList.replaceChildren(...rows);
   }

@@ -100,3 +100,9 @@ export const LINEAGE_STORY_TEXT = {
   newHome: (a, b) => `${a} ile ${b} yeni kulübelerine taşınıp kendi yuvalarını kurdu.`,
   housingPetition: (a, b) => `${a} ile ${b} kendi yuvaları için yeni bir kulübe istiyor.`,
 };
+
+// (45.2) Bağlar sekmesinde 2.+ kuşak aile mesleği satırı
+export const FAMILY_TRADE_TEXT = {
+  label: 'Aile mesleği',
+  line: (title, gen) => `Aile mesleği: ${title} (${gen}. kuşak)`,
+};
