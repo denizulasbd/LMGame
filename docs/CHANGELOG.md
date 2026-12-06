@@ -4,13 +4,14 @@ Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 sat�
 
 ## Aşama 44 — Akan Para (SAVE_VERSION 43 kalır; tek isteğe bağlı alan `state.trade.volume`)
 - Tek pazar: İskele'nin doygunluğu Liman otomatik ihracatı, sandık ve Büyük Sefer için de geçerli; satıştan sonra çarpan düşer, her gün %6 toparlanır; doygunluk tek cümleyle Liman paneli ve Mallar penceresinde (`systems/TradePost.js` `portSale`, `HarborSystem.js`, `data/tradePost.js`).
-- Bakımın altın kısmı kademe ve nüfusla büyür: Kasaba x1, Şehir x3,1; 20 kişiden sonra kişi başı +%7, en çok x10 (`data/upkeep.js` `UPKEEP_SCALE`); ödenemezse yıkım yok, yarı verim. Rehber: hazine ortalama gelirin 15 katını (en az 400) aşınca "Hazinen doldu" (`data/guide.js`).
+- Bakımın altın kısmı kademe ve nüfusla büyür: Kasaba x1, Şehir x2,6 (son ayar; ilk 3,1); 20 kişiden sonra kişi başı +%7, en çok x10 (`data/upkeep.js` `UPKEEP_SCALE`); ödenemezse yıkım yok, yarı verim. Rehber: hazine ortalama gelirin 15 katını (en az 400) aşınca "Hazinen doldu" (`data/guide.js`).
 - Düzeltme, Liman günlük hacmi (`data/trade.js` `EXPORT.daily`, `HarborSystem.js`): tekne 4 saatte bir ve 10 birim (864'ten), Liman günde en çok 30 birim taşır; tekne, İhracat Sandığı ve Büyük Sefer aynı sayacı paylaşır (Büyük Sefer gününde sınır x2,5), sığmayan sandık rıhtımda bekler, pahalı mallar önce girer; Dünya İzi +%10 hem tekneye hem sınıra oranla uygulanır.
 - Panel: "Bugün taşınan: X / 30 birim" (`data/trade.js` `EXPORT.text`); sayaç `trade.volume = { day, units, grand }` isteğe bağlı: eski kayıtta yok / bozuksa bugün 0.
 - Sonuç: Liman+sandık %72-85 → %21-25; Şehir günlük net ~400, zorunlu gider %31-40; G60 hazine s42 8,3 bin, s7 / s101 1,3-1,7 bin. Şehir gün sınırları ve kıtlık / refah 43.1 ile aynı.
 - Tohum 42 Şehir gecikmesi otopilot kaynaklıydı (Liman odunu kilitlenmesi): otopilot düzeltildi (`--no-harbor-wood`), oyuna dokunulmadı.
 - Ölçüm: `docs/playtest/44-olcum.md` (43.1 / 44 / 44-düzeltme); araçlar `measure44.sh`, `summary44.mjs`, `--spend-hint`. Test: `tests/44-money.mjs`.
-- Açık: Şehir net hedefi (150-300) ile G60 hazine ve zorunlu gider payı aynı anda tutmuyor; karar kullanıcıda.
+- Son ayar (kullanıcı kararı: Şehir net ~400 kabul): Şehir bakım çarpanı 2,6; Büyük Sefer bedeli 230 (getiri / bedel ~1,6; `HarborSystem.grandVoyageForecast`, `loadPlan`); otopilot seferi yalnızca beklenen getiri ≥ 1,3 x bedel ise çağırır. `44-olcum.md`: 43.1 / 44-düzeltme / 44 son ayar.
+- Açık: Şehir net 452-398 ve G60 hazine (s7 / s101 ~1,7 bin) ile zorunlu gider payı (%27-40) aynı anda tutmuyor; çarpan 2,5-2,7 aralığında fark yaratmıyor, karar kullanıcıda.
 
 ## Aşama 43.1 — Bağlı Ekonomi: mevcut kapılara mal bağlama (kayıt sürümü 43 kalır; yeni kayıt alanı yok)
 - Yükseltme (ilk yükseltme hariç, aşağıya bak): Taş Ev +10 yün; Kereste Atölyesi +10 demir; Cam Sera +10 demir; Derin Maden Ocağı +12 demir (`data/buildings.js`). Düğme "4 demir eksik" der, panelde kaynak ipucu çıkar (`systems/UpgradeCost.js`, `data/links.js`). Eski kayıtta süren yükseltme yeniden ücretlenmez, iptalde eski bedel iade edilir.

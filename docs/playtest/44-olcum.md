@@ -163,3 +163,54 @@ Düzeltme (yalnızca otopilot, `--no-harbor-wood` ile eski davranış): Kasaba'd
 1. **Şehir günlük net 150-300 ve G60 hazine 3 000+ aynı anda tutmuyor:** Liman payı %25'e inince kalan gelir (tüccar %33-37, iç vergi %18, sözleşme %14) günlük ~600 altın tutuyor; bakım ~240 olunca net ~400. Liman'ı daha da kısmak net'i az düşürür (14/40 → 10/30'da yalnız ~20-30 altın) ama Liman'ı anlamsız yapar.
 2. **Şehir zorunlu gider payı %31-40** (hedef %15-25): Liman gelirinin düşmesiyle pay *arttı*; ipucuna göre "%15'in altındaysa Şehir bakım çarpanını artır" kuralı burada ters yönde: bakım ölçeği (3,1) 44'te Liman'lı gelire göre ayarlanmıştı. Çarpanı düşürmek payı hedefe indirir ama net'i ~500'e çıkarır; artırmak net'i 300'e indirir ama payı %50'ye çıkarır. İkisi birden tutmaz.
 3. s7 ve s101'de G60 hazinesi (1,3-1,7 bin) harcamadan: gelir 18-22 bin, gider 16-20 bin (bakım 5-7 bin, olay 1,3-3,6 bin, inşaat/usta 2,2 bin, parsel 1,5-2,8 bin, Büyük Sefer 1,2-2,2 bin).
+
+---
+
+# Aşama 44 son ayar — Şehir bakımı ve Büyük Sefer (43.1 / 44-düzeltme / 44 son ayar)
+
+Koşular: 42 / 7 / 101 × 60 gün, `--spend-hint` 42 × 60, acemi 42 × 30 (`tools/sim/measure44-final.sh`; çıktılar `tools/sim/out/44/`, git dışı).
+43.1 ve 44-düzeltme sütunları yukarıdaki ölçümlerden alındı (aynı araç, aynı tohumlar). İki koşu 59. günde bitti; "G60" yerine son kayıtlı gün (G59) yazıldı.
+
+## Seçilen sayılar
+
+- **Şehir bakım çarpanı: 3,1 → 2,6** (`data/upkeep.js` `UPKEEP_SCALE.tier[4]`). Kasaba çarpanı (1), nüfus eki (+%7) ve en çok x10 aynı; bakımdaki mal kalemleri aynı.
+- **Büyük Sefer bedeli: 250 → 230** (`data/trade.js` `EXPORT.grandVoyage.price`). Günlük sınır (75), sefer teknesi (25), `valueBonus` (1,1), bekleme (2 gün) aynı.
+  Sefer yükü kasabanın stokuna göre 255-440 altın eder (ortalama ~370); 160 bedelle getiri / bedel 2,1-2,2 çıktı (çok kârlı), 230 ile 1,5-1,6. Otopilotun 1,3 kapısı en düşük seferleri (< 299) eler.
+- Otopilot (`autopilot.mjs`): Büyük Sefer yalnızca `grandVoyageForecast(state).ratio >= 1,3` ise ilan edilir (yük planı `HarborSystem.loadPlan`, `dock` ile aynı hesabı kullanır); `--spend-hint` oyuncusu Harika'yı beklemeden sefer de çağırır; stok yetmediği için atlanan kontroller loga yazılır.
+
+## Hedef tablosu (s42 / s7 / s101)
+
+| ölçüt | 43.1 | 44-düzeltme | **44 son ayar** | hedef |
+|---|---|---|---|---|
+| Şehir günlük net (gelir − bakım − Krallık Vergisi) | 1 143 / 2 136 / 2 770 | 428 / 399 / 372 | **452 / 393 / 398** (ipucu s42: 474) | 300-450 → s42 ve ipucu 2-24 **üstünde** |
+| Şehir zorunlu gider payı (bakım + Krallık Vergisi / gelir) | %2,8 / %2,2 / %1,5 | %31 / %40 / %39 | **%27,0 / %39,7 / %33,8** | %25-33 → s42 tamam, s101 +0,8, s7 **üstünde** |
+| G60 hazine (ipucusuz; s42 ve s7 G59) | 10 953 / 24 906 / 73 690 | 8 298 / 1 286 / 1 663 | **9 093 / 1 673 / 1 776** | 2 500-10 000 → s42 tamam, s7 ve s101 **altında** |
+| G60 hazine (ipuculu, s42) | - | 2 722 | 1 664 (G59) | |
+| Büyük Sefer getiri / bedel | - (bedel 250, getiri ~250: ~1,0) | ~1,0 | **1,62 (s7, 6 sefer) / 1,75 (s101, 2 sefer) / 1,57 (ipucu s42, 11 sefer); 19 seferin ortalaması 1,60** | 1,4-1,7 → tamam (s101 yalnız 2 sefer) |
+| `--spend-hint` büyük harcama (Altın Fermanı + lüks + yadigâr + Büyük Sefer) | - | 7 (s42) | **19** (2 + 5 + 1 + 11) | ≥ 2 tamam |
+| Liman + sandık payı | %72 / %79 / %85 | %21 / %25 / %25 | **%21,1 / %23,9 / %21,8** | ≤ %50 tamam |
+| Köy / Kasaba / Şehir günü | G7 G15 G46 / G7 G14 G32 / G7 G13 G37 | G7 G15 G45 / G7 G14 G32 / G7 G13 G36 | **G7 G15 G45 / G7 G14 G32 / G7 G13 G36** | +1 / +2 / +3 tamam |
+| kıtlık günü | 1 / 2 / 1 | 1 / 2 / 1 | **1 / 2 / 1** | tamam |
+| ortalama refah | %92,2 / %91,7 / %91,1 | %92,1 / %92,1 / %91,3 | **%92,1 / %92,4 / %91,3** | s42 0,1 puan altında (gürültü), diğerleri iyi |
+| hazine 0'da en uzun | 2 / 2 / 2 | 2 / 2 / 2 | **2 / 2 / 2** | ≤ 3 tamam |
+| bakım ödenmeyen gün | 7 / 1 / 0 | 0 / 0 / 0 | **0 / 0 / 0** (ipucu 0) | ≤ 2 tamam |
+| ilk yöresel ihracat 150 günü | 42 / 33 / 38 | 36 / 33 / 37 | **36 / 33 / 37** | +3 tamam |
+| acemi 42 × 30: Köy günü / kıtlık günü | - | G15 / 7 | **G15 / 7** | aynı, tamam |
+
+Diğer Şehir sayıları (son ayar): günlük gelir 620 / 651 / 602, zorunlu gider 168 / 259 / 203; Kasaba günlük net 163 / 109 / 89.
+
+## Denenen ara değerler (aynı üç tohum, 60 gün)
+
+| çarpan / sefer bedeli | Şehir net | zorunlu pay | G60 hazine | sefer getiri / bedel |
+|---|---|---|---|---|
+| 2,6 / 160 | 452 / 397 / 409 | %27 / %39,4 / %33,2 | 9 093 / 1 395 / 1 704 | s7 2,17 · s101 2,09 · ipucu 2,10 (fazla kârlı) |
+| 2,5 / 230 | 458 / 401 / 355 | %26,2 / %38,4 / %38,7 | 9 173 / 1 456 / 1 218 | 1,61 / 1,51 / ipucu 1,57 |
+| **2,6 / 230 (seçilen)** | 452 / 393 / 398 | %27,0 / %39,7 / %33,8 | 9 093 / 1 673 / 1 776 | 1,62 / 1,75 / ipucu 1,57 |
+
+0,1'lik çarpan farkı, otopilotun yolunu kaydırmanın yaratacağı gürültünün (s101'de pay %33 ↔ %39) altında kalıyor; aralığın içinde hiçbir değer üç hedefi birden tutturmuyor.
+
+## Neden hedefler birlikte tutmuyor (durduruldu, başka sayıya dokunulmadı)
+
+- s7 ve s101'de Şehir günlük geliri ~600-650; Şehir bakımı (çarpan ×2,6, ayrıca nüfus eki: 54-56 sakinle ×2,6 × 3,4 ≈ ×8,8 / 10) tek başına ~150-215 altın, Krallık Vergisi ~45; gelirin %34-40'ı. Nüfus eki (+%7 / kişi) çarpandan çok daha büyük etki yapıyor, o ise değiştirilmeyecekti.
+- s7 / s101'de G60 hazine 1,7 bin: gelir 17-21 bin, gider 15,7-19,4 bin (bakım 4,4-6,6 bin, olay 1,6-3,8 bin, inşaat/usta 2,2-2,3 bin, parsel 1,5-3,3 bin, yadigâr 1,5 bin, Büyük Sefer 0,5-1,4 bin, lüks 0,6 bin). Harika bitince otopilot kalan hazineyi yadigâr / lüks / sefere harcıyor.
+- Tahmin (ölçülmedi): Şehir çarpanı ~2,1 olsaydı s7 payı ~%33'e ve G60 hazinesi ~2,5-3 bine inerdi; ama s42 Şehir net'i ~480'e çıkardı (şimdiden 452) ve çarpan 2,5-2,7 aralığının dışında kalırdı.

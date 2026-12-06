@@ -1578,7 +1578,7 @@ Gökyüzü de iki nadir olayla zenginleşti: sabah sisi ve yaz fırtınası.
 
 - **Tekne kapasitesi:** Yadigârlarla artan üretim stokları yükseltmişti. Ticaret teknesinin taban kapasitesi %35
   arttı: 640 → **864** birim.
-- **Büyük İhracat Seferi:** Limanın panelinde yeni bir ferman var (250 altın, 2 günde bir).
+- **Büyük İhracat Seferi:** Limanın panelinde yeni bir ferman var (44 son ayar: 230 altın, 2 günde bir; 25 birimlik kervan teknesi, bedelinin yaklaşık 1,5 katı getirir).
   - Kervan teknesi saati beklemeden, gece bile, hemen yola çıkar. Nehirde henüz yük almamış bir tekne varsa o
     kervana dönüşür.
   - Normalin **2,5 katı** yük alır ve sınırı **350**'ye indirerek fazlalığı boşaltır. Yükün altın değeri %10 fazladır.
@@ -1648,7 +1648,7 @@ Ayrıntılar *Hava durumu ve atmosfer* bölümünün tablosunda.
 
 Otopilot 4 haritada (tohum 42, 7, 3 ve kararlara dokunmayan "pasif" 2024) **40 gün** oynadı.
 - **Otopilotun ihracat düzeni:** Harika bittikten sonra limanın sınırını oyunun varsayılanı 400'de tutar. Stok
-  400'ün toplamda 900 birimden fazla üstüne çıkınca Büyük İhracat Seferi ilan eder.
+  (44 son ayar) Büyük İhracat Seferi'ni yalnızca beklenen getirisi bedelin en az 1,3 katıysa ilan eder (`grandVoyageForecast`).
 - **Hata yok:** Hiçbir koşuda sayfa hatası olmadı, girişi kopuk üretim yapısı kalmadı. Gelişmiş Şehir 15.–16.,
   harika 28.–30. günde geldi.
 - **Mevsim festivalleri:**
