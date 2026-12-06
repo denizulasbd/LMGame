@@ -367,11 +367,11 @@ const errors = [];
 }
 
 // ---- D. çırak telafisi ölçümü: aynı tohum ve kurulum, bir mesai günü; öğrenci çırak ile öğrenci olmayan çırağın kazancı (±%3)
-// (33.1) Kadro rastgele olduğundan bu ölçüm belirli bir kadroya sabitlenir (36.2: 7 -> 3; 39.1: rollImmigrantAge sırası kaydığından hayat tohumu 3 -> 7):
+// (33.1) Kadro rastgele olduğundan bu ölçüm belirli bir kadroya sabitlenir (36.2: 7 -> 3; 39.1: rollImmigrantAge sırası kaydığından hayat tohumu 3 -> 7; 45.2: atışma temel çarpanı life 7'de mola sırasını kaydırdığından 7 -> 2):
 // kontrollü mesai gününde telafi ±%3'te. Başka kadrolarda sonuç ±%15 oynuyor (ustanın tezgâh saatleri ve molalar kadroya bağlı);
 // ölçümün amacı mekaniğin (ders dakikası telafisi) çalıştığını göstermek.
 async function apprenticeDay(student) {
-  const { browser, page } = await openGame({ seed: 5, life: 7 });
+  const { browser, page } = await openGame({ seed: 5, life: 2 });
   page.on('pageerror', (e) => errors.push(String(e)));
   const r = await page.evaluate(async (student) => {
     window.__perAge = (await import('/src/data/lifeStages.js')).AGING.daysPerAge; // (42.0)

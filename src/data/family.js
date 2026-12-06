@@ -54,6 +54,7 @@ export const CONFLICT = {
   encounterChancePerMinute: 0.004,
   encounterRadius: 12,
   cooldownMinutes: 1440, // (45.1) 10 saatten 24 saate çıkarıldı
+  baseChanceMultiplier: 0.52, // (45.2) temel atışma olasılığı çarpanı — geç oyun G101-147 ~5-7/gün hedefi
   scoreLoss: 8,
   funLoss: 6,
   clashGainMultiplier: 0.5,

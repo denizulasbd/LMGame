@@ -147,6 +147,13 @@ export class WantSystem {
     let changed = false;
     for (let i = c.wants.length - 1; i >= 0; i--) {
       const w = c.wants[i];
+      if (w.key === 'reconcile' && Number.isFinite(w.whoId)) {
+        const other = this.state.characters.find((o) => o.id === w.whoId && !o.role);
+        if (other && !holds(this.state, c, 'want', w)) {
+          this.fulfil(c, w);
+          continue;
+        }
+      }
       if (w.until !== null && w.until <= now) {
         c.wants.splice(i, 1);
         this.log(c, w, 'want', 'expired');
@@ -355,7 +362,13 @@ export class WantSystem {
   }
 
   onLevelUp(a, b, level, previous) {
-    if (!a || !b || level?.key !== 'friend' || (previous?.min ?? 0) >= WANT_RULES.friendScore) return;
+    if (!a || !b) return;
+    for (const [x, other] of [[a, b], [b, a]]) {
+      if (!this.eligible(x)) continue;
+      const rw = (x.wants ?? []).find((w) => w.key === 'reconcile' && w.whoId === other.id);
+      if (rw && !holds(this.state, x, 'want', rw)) this.fulfil(x, rw);
+    }
+    if (level?.key !== 'friend' || (previous?.min ?? 0) >= WANT_RULES.friendScore) return;
     this.fulfilFirst(a, ['make_friend']);
     this.fulfilFirst(b, ['make_friend']);
   }

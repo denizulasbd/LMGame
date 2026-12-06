@@ -50,6 +50,7 @@
 //   --stories : (30.2) hikâye kartı günlüğünü dosyaya yazar (gün başına kart sayımı); --story-filter all|important|off süzgeci seçer
 //   --save    : simülasyon sonunda oyunu kayıt dosyasına yazar (uyumluluk testinin fikstürü için)
 //   --spend-hint : (44) "Hazinen doldu" ipucuna uyan oyuncu: Harika'yı beklemeden yadigâr, lüks mal ve Altın Fermanı alır (aynı bakım rezerviyle); varsayılan otopilot yalnızca Harika bitince harcar
+//   --no-petition-cabin : (45.2) açık Yeni Konut Talebi varken kulübe kurmaz (45.1 otopilotu)
 //   --no-winter-kiler : (42.1) kışa hazırlık Kiler kuralı kapalı (42.0 otopilotu); --tempo : (42.1) duygusal tempo ölçümü (kart, bildirim, günlük, ilişki sayıları)
 //   --crisis  : (23. aşama) tehlike sıklığı (varsayılan dengeli); huzurlu + --no-safety, 22. aşamayla bire bir aynı koşuyu verir
 //   --crisis-state : (23. aşama) kayıttan hemen önce bir yangın, bir hasarlı yapı, bir yaralı ve bekleyen bir haydut baskını oluşturur
@@ -168,6 +169,7 @@ await page.evaluate((o) => {
   window.__noHarborWood = o.noHarborWood; // (44 düzeltme) --no-harbor-wood: Liman odunu için ikinci Kereste Atölyesi kurmaz (eski otopilot)
   window.__noWinterExtras = o.noWinterExtras; // (43.1) --no-winter-extras: Odun Yığını / Silo önerisini izlemez
   window.__noWinterKiler = o.noWinterKiler; // (42.1) --no-winter-kiler: kış ihtiyacı depoyu aşsa da Kiler kurmaz (42.0 otopilotu)
+  window.__noPetitionCabin = o.noPetitionCabin; // (45.2) --no-petition-cabin: açık Yeni Konut Talebi varken kulübe kurmaz (45.1 otopilotu)
   window.__noAgri = o.noAgri; // (24. aşama)
   window.__noApprentice = o.noApprentice; // (25.2)
   if (o.crisis) window.game.state.crisis.difficulty = o.crisis; // doğrudan durumdan (bildirim / ses tüketmesin: huzurlu + --no-safety koşusu 22. aşamayla bire bir aynı olmalı)
@@ -180,7 +182,7 @@ await page.evaluate((o) => {
   // Şalterler her durumda açık kalır; engines-off'ta yapılar zaten kurulamaz (öteki aşamaların ölçüm tabanları değişmez).
   window.__b32 = o.b32;
   window.__allow32 = (st) => !window.__b32 || (window.__b32 === 'defer' && Boolean(st.goldenAge?.since));
-}, { judge, famine: options.famine ? Number(options.famine === true ? 5 : options.famine) : null,  noSafety: Boolean(options['no-safety']), noWinterKiler: Boolean(options['no-winter-kiler']), noWinterExtras: Boolean(options['no-winter-extras']), noHarborWood: Boolean(options['no-harbor-wood']), noLoomHint: Boolean(options['no-loom-hint']), noUpgradeHint: Boolean(options['no-upgrade-hint']), butcherEarly: Boolean(options['butcher-early']), sherbetHouse: Boolean(options['sherbet-house']), noAgri: Boolean(options['no-agri']), noApprentice: Boolean(options['no-apprentice']), crisis: options.crisis ?? null, profile: options.profile ?? null, crimeDiag: Boolean(options['crime-diag']), noClubs: Boolean(options['no-clubs']), b32: options['no-32-builds'] ? 'none' : options['build-32-early'] ? null : 'defer' }); // (32.6b) varsayılan: 32'nin yapıları Ulu Saat Kulesi'nden sonra
+}, { judge, famine: options.famine ? Number(options.famine === true ? 5 : options.famine) : null,  noSafety: Boolean(options['no-safety']), noWinterKiler: Boolean(options['no-winter-kiler']), noWinterExtras: Boolean(options['no-winter-extras']), noPetitionCabin: Boolean(options['no-petition-cabin']), noHarborWood: Boolean(options['no-harbor-wood']), noLoomHint: Boolean(options['no-loom-hint']), noUpgradeHint: Boolean(options['no-upgrade-hint']), butcherEarly: Boolean(options['butcher-early']), sherbetHouse: Boolean(options['sherbet-house']), noAgri: Boolean(options['no-agri']), noApprentice: Boolean(options['no-apprentice']), crisis: options.crisis ?? null, profile: options.profile ?? null, crimeDiag: Boolean(options['crime-diag']), noClubs: Boolean(options['no-clubs']), b32: options['no-32-builds'] ? 'none' : options['build-32-early'] ? null : 'defer' }); // (32.6b) varsayılan: 32'nin yapıları Ulu Saat Kulesi'nden sonra
 if (options.profile && !['tyrant', 'benevolent', 'careless', 'repent', 'repent2', 'novice'].includes(options.profile)) {
   console.log(`bilinmeyen --profile: ${options.profile} (tyrant | benevolent | careless | repent | repent2 | novice)`);
   process.exit(2);
@@ -1602,6 +1604,15 @@ await page.evaluate((passive) => {
       next = 'cabin';
       nextSpot = null;
     }
+    // (45.2) Açık Yeni Konut Talebi varken ve kaynak yetiyorsa bir kulübe kur (--no-petition-cabin: eski davranış)
+    if (!window.__noPetitionCabin && profile !== 'tyrant' && (s.petitions?.list ?? []).some((p) => p.kind === 'newHome')
+      && !wantHarbor && !s.buildings.some((b) => b.type === 'cabin' && (b.underConstruction || (b.functional && world.getResidents(b).length === 0)))) {
+      const cabinCost = window.__buildings?.cabin?.cost ?? { wood: 25, stone: 10 };
+      if ((res.wood ?? 0) >= (cabinCost.wood ?? 25) + (autumn ? 40 : 0) && (res.stone ?? 0) >= (cabinCost.stone ?? 10)) {
+        next = 'cabin';
+        nextSpot = null;
+      }
+    }
     // (30.6) acemi yalnızca hedeflerin istediği kadar (3) yükseltme yapar; (35.8 / 36.3) Kasaba'da Ticaret İskelesi, Belediye Konağı ve Liman kurulana dek 4 üstü yükseltme beklesin
     const upgradedNow = s.buildings.filter((b) => b.functional && b.upgraded).length;
     const holdUpgrades = (profile === 'novice' && upgradedNow >= 3) || (profile !== 'novice' && !window.__noAgri && s.town.tier >= 3 && (!counts.tradingPost || !counts.townHall || wantHarbor) && upgradedNow >= 4);
@@ -1665,7 +1676,7 @@ await page.evaluate((passive) => {
     const nextGold = window.__buildings?.[next]?.cost?.gold ?? 0;
     const planUpkeepRes = (window.__upkeep?.dailyUpkeep?.(s)?.gold ?? 0) * 3;
     if (nextGold > 0 && ['cherryTree', 'gazebo', 'marbleArch', 'flowerFence', 'flowerBed'].includes(next) && res.gold - nextGold < planUpkeepRes) return;
-    const spot = nextSpot ?? synergySpot(next) ?? safetySpot(next) ?? (SAFETY.includes(next) ? null : next === 'cabin' ? cleanHomeSpot('cabin', 30) : sim.findSpot(next, next === 'quarry' ? 45 : 30));
+    const spot = nextSpot ?? synergySpot(next) ?? safetySpot(next) ?? (SAFETY.includes(next) ? null : next === 'cabin' ? cleanHomeSpot('cabin', 30) ?? cleanHomeSpot('cabin', 45) ?? sim.findSpot('cabin', 45) : sim.findSpot(next, next === 'quarry' ? 45 : 30));
     if (profile === 'novice' && window.__nov) { const d = (window.__nov.dbg ??= []); if (d.length < 400 && (!d.length || d.at(-1).next !== next || d.at(-1).day !== s.time.day)) d.push({ day: s.time.day, next, spot: Boolean(spot), wood: res.wood, stone: res.stone }); }
     if (spot && scene.construction.placeSite(next, spot.x, spot.y)?.ok) window.__novLast = s.time.day;
   };

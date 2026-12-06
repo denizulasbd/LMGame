@@ -116,7 +116,8 @@ export class ConflictSystem {
     const temper = Math.max(a.profile.quarrelChance, b.profile.quarrelChance) * Math.max(a.mood.quarrelMul, b.mood.quarrelMul);
     // (15. aşama) küsler birbirini görmezden gelir: aynı çiftin üst üste atışması seyrekleşir
     const feud = this.relationships.get(a, b) < RECONCILE.below ? CONFLICT.feudQuarrelMultiplier : 1;
-    if (this.rng.next() >= QUARREL_RATES[kind] * temper * feud * chemistry * minutes) return;
+    const baseMul = CONFLICT.baseChanceMultiplier ?? 1;
+    if (this.rng.next() >= QUARREL_RATES[kind] * baseMul * temper * feud * chemistry * minutes) return;
     this.quarrel(a, b, clash, kind, building);
   }
 
