@@ -2,7 +2,7 @@
 // Kullanım: autopilot.mjs --flow (koşu başında installFlow, sonunda readFlow); çıktı satırları `(43.0) akış ...` ve JSON `flow` alanı.
 
 export async function installFlow(page) {
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const game = window.game;
     const scene = game.scenes?.current;
     const eco = scene?.economy;
@@ -114,6 +114,16 @@ export async function installFlow(page) {
       const crateUnits = Object.values(F.pendingCrate).reduce((a, b) => a + b, 0);
       F.lastDockedCrateRatio = totalUnits > 0 ? Math.min(1, crateUnits / totalUnits) : 0;
       F.pendingCrate = {};
+    });
+
+    // (44) Bakım ödenemedi: hangi yapı, hangi mal / altın eksikti (yalnızca dinler; yeni ve eski bedel biçimi)
+    const UP = await import('/src/systems/Upkeep.js');
+    const UPD = await import('/src/data/upkeep.js');
+    F.upkeepMisses = [];
+    game.events.on('upkeep:missed', ({ type, day } = {}) => {
+      const cost = UP.upkeepCostOf ? UP.upkeepCostOf(s, type) : UPD.UPKEEP.costs[type];
+      const short = Object.entries(cost ?? {}).filter(([r, v]) => (s.resources[r] ?? 0) < v).map(([r, v]) => `${r} ${s.resources[r] ?? 0}/${v}`);
+      F.upkeepMisses.push({ day: day ?? s.time.day, type, short });
     });
 
     // (44) Liman seferleri ve isteğe bağlı harcama sayıları (yalnızca dinler)
@@ -328,6 +338,7 @@ export async function readFlow(page) {
       builtCounts: counts,
       welfareHours: F.welfareHours,
       harbor: F.harbor,
+      upkeepMisses: F.upkeepMisses,
       counts: F.counts,
       tierDay: F.tierDay,
       zero: F.zero,
