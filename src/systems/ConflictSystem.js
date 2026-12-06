@@ -147,7 +147,7 @@ export class ConflictSystem {
     if (this.relationships.get(a, b) < RECONCILE.resetTo) this.relationships.set(a, b, RECONCILE.resetTo);
     removeTag(a, b.id, 'resentful');
     removeTag(b, a.id, 'resentful');
-    this.cooldowns.set(pairKey(a.id, b.id), this.state.totalMinutes + CONFLICT.cooldownMinutes);
+    this.cooldowns.set(pairKey(a.id, b.id), this.state.totalMinutes + RECONCILE.peaceMinutes);
     this.state.stats.reconciliations = (this.state.stats.reconciliations ?? 0) + 1;
     if (a.visible) a.showBubble('handshake', 2.8);
     if (b.visible) b.showBubble('handshake', 2.8);

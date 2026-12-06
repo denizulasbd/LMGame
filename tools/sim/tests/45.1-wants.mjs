@@ -123,7 +123,30 @@ const r = await g.page.evaluate(async (S) => {
   for (const [x, cap] of savedCaps) x.capacity = cap;
   const haveChildOk = !eligFull && !holdsAfterTimeout && slotFreed;
 
-  return { reconcileOk, chatKindredOk, goExpOk, miscOk, levelUpOk, masterworkOk, haveChildOk };
+  // Bölüm 6: Atışma soğuması (24 sa), barışma sonrası 3 gün barış, günlük rutin sadeleştirme
+  const { CONFLICT, RECONCILE } = await import('/src/data/family.js');
+  const { pairKey } = await import('/src/systems/Friendship.js');
+  const cooldownCfgOk = CONFLICT.cooldownMinutes === 1440 && RECONCILE.peaceMinutes === 3 * 1440;
+  // Barışma sonrası 3 gün soğuma yazılıyor mu?
+  sc.relationships.set(a, b, -20);
+  const tBefore = s.totalMinutes;
+  for (let i = 0; i < 60 && (sc.conflicts.cooldowns.get(pairKey(a.id, b.id)) ?? 0) < tBefore + RECONCILE.peaceMinutes; i++) {
+    sc.conflicts.tryReconcile(a, b, 'inn', 5);
+  }
+  const peaceApplied = (sc.conflicts.cooldowns.get(pairKey(a.id, b.id)) ?? 0) >= tBefore + 3 * 1440;
+
+  // Günlük rutin birleştirme: aynı gün 5 kez equipment:equipped -> 1 satır, önemli olaylar (düğün) hep ayrı satır
+  const jBefore = s.journal.length;
+  for (let i = 0; i < 5; i++) game.events.emit('equipment:equipped', { character: a, item: 'sturdyTool' });
+  const afterEquip = s.journal.length - jBefore;
+  const equipEntry = [...s.journal].reverse().find((e) => /kuşandı/.test(e.text));
+  const jBeforeWed = s.journal.length;
+  game.events.emit('relationship:married', { a, b, venue: null, festival: false });
+  game.events.emit('relationship:married', { a: c3, b, venue: null, festival: false });
+  const afterWed = s.journal.length - jBeforeWed;
+  const journalQuietOk = afterEquip <= 1 && Boolean(equipEntry?.text.includes('benzer olay')) && afterWed >= 2;
+
+  return { reconcileOk, chatKindredOk, goExpOk, miscOk, levelUpOk, masterworkOk, haveChildOk, cooldownCfgOk, peaceApplied, journalQuietOk };
 }, STEPS_PER_HOUR);
 
 pageErrors.push(...g.errors.filter((e) => !e.startsWith('[')));
@@ -135,6 +158,8 @@ check('be_heard, quiet_day ve feast_meal koşulları gerçekleşiyor', r.miscOk)
 check('level_up_skill: yalnızca ilerlemeye yakın beceride doğuyor ve gerçekleşiyor', r.levelUpOk);
 check('craft_masterwork: yalnızca iş yeri varken doğuyor ve gerçekleşiyor', r.masterworkOk);
 check('have_child: yatak/nüfus doluyken doğmuyor; aktifken dolarsa süresi dolunca sessizce düşüp yuvayı açıyor', r.haveChildOk);
+check('Bölüm 6: atışma soğuması 24 saat, barışma sonrası 3 gün atışmama uygulanıyor', r.cooldownCfgOk && r.peaceApplied);
+check('Bölüm 6: günlükte rutin tekrarlar tek satırda birleşiyor, önemli olaylar (düğün) her zaman yazılıyor', r.journalQuietOk);
 
 await g.browser.close();
 const ok = report(pageErrors);

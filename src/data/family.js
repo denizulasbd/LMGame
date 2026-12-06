@@ -53,7 +53,7 @@ export const CONFLICT = {
   chatChancePerMinute: 0.0005,
   encounterChancePerMinute: 0.004,
   encounterRadius: 12,
-  cooldownMinutes: 600,
+  cooldownMinutes: 1440, // (45.1) 10 saatten 24 saate çıkarıldı
   scoreLoss: 8,
   funLoss: 6,
   clashGainMultiplier: 0.5,
@@ -69,6 +69,7 @@ export const RECONCILE = {
   chancePerMinute: 0.05,
   venueMultiplier: 4,
   wantMultiplier: 2.5, // (45.1) taraflardan biri barışma arzusu taşıyorsa olasılık artar
+  peaceMinutes: 3 * 1440, // (45.1) barışmadan sonra o çift 3 gün atışmaz
   venues: ['inn', 'gazebo', 'campfire', 'festival'],
   resetTo: 12,
   eveningFrom: 17,
