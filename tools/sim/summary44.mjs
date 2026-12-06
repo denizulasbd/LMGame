@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out', '44');
 const tags = process.argv.slice(2);
 if (!tags.length) { console.log('kullanım: node tools/sim/summary44.mjs <etiket> [...]'); process.exit(2); }
-const RUNS = ['s42x60', 's101x60', 's42x30', 's7x30', 's101x30', 'novice42'];
+const RUNS = ['s42x60', 's101x60', 's42x30', 's7x30', 's101x30', 'novice42', 'hint42x60', 'hint101x60'];
 const pct = (a, b) => (b ? `%${(Math.round((a / b) * 1000) / 10).toString().replace('.', ',')}` : '-');
 const fmtNum = (n) => (n === null || n === undefined ? '-' : String(n));
 

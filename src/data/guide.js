@@ -36,12 +36,12 @@ export const GUIDE_STEPS = [
   // (35.8) Kasaba'nın öteki koşulları tamam ama sofra çeşidi eksik; Şehir'de yöresel ihracat eksik
   { id: 'townDiet', text: 'Kasaba olmak için sofraya ikinci bir besin grubu lazım: en kolayı bir **Tavuk Kümesi**.', target: '.build-item[data-type="chickenCoop"]:not([hidden]), .tool-btn[data-tool="build"]' },
   { id: 'cityExport', text: 'Şehir olmak için yöresel ürün satmalısın: peynir, şarap ya da pastırma; **Ticaret İskelesi** ya da **Büyük Ticaret Limanı** kur.', target: '.build-item[data-type="tradingPost"]:not([hidden]), .build-item[data-type="harbor"]:not([hidden]), .tool-btn[data-tool="build"]' },
+  // (44) Hazine son 7 günün ortalama günlük gelirinin ~15 katını geçince, en çok 7 günde bir tek satır (tekrarlayan adım: repeatDays)
+  { id: 'treasuryFull', text: 'Hazinen doldu: Belediye\'de Altın Fermanları, Liman\'dan lüks mallar kasabanı canlandırır.', target: null, repeatDays: 7 },
   // (30.2)
   { id: 'cards', text: 'Sol alttaki kartlar kasabada olup biteni anlatır. **Git** seni oraya götürür.', target: '.story-card .story-go' },
   { id: 'cardAction', text: 'Bazı kartlarda yapabileceğin bir şey vardır.', target: '.story-card .story-action' },
   { id: 'watch', text: 'Bir sakini **Yakından izle**; başına gelenleri kaçırmazsın.', target: '.resident-watch, .watch-toggle' },
-  // (44) Hazine son 7 günün ortalama günlük gelirinin ~15 katını geçince, en çok 7 günde bir tek satır (tekrarlayan adım: repeatDays)
-  { id: 'treasuryFull', text: 'Hazinen doldu: Belediye\'de Altın Fermanları, Liman\'dan lüks mallar kasabanı canlandırır.', target: null, repeatDays: 7 },
 ];
 /**
  * (44) "Hazinen doldu" satırı: hazine, son avgDays günün ortalama günlük gelirinin multiple katını geçince (ve minGold'dan fazlaysa)
