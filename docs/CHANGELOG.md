@@ -2,6 +2,11 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 45.0 — Nesil Haritası (salt okunur rapor; oyun kodu ve kayıt sürümü değişmedi)
+- 2 tohum (42, 101) × 150 gün ipucusuz otopilot ölçümü (G147 sonu, 0 hata) ve G147 kaydet/yükle testi tamamlandı (`docs/playtest/45.0-olcum.md`, `tools/sim/gen45-probe.mjs`, `measure45.sh`, `inspect45.mjs`, `summary45.mjs`).
+- Nesil zaman çizelgesi, arayüz görünürlüğü (ekran görüntüleri `docs/playtest/45.0/`), uzun vade ekonomi/arzu/gürültü/kayıt analizi ve 45.1 için 6 maddelik öneri paketi raporlandı (`docs/design/45.0-nesil-haritasi.md`).
+- Başlıca tespitler: vefatta `parents` silinme hatası, Yeni Yuva'nın 0 tetiklenmesi, 6 bozuk arzu koşulu, 12 atışma/65 günlük satırı gürültüsü ve 1,03 MB × 3 kopya `localStorage` riski.
+
 ## Aşama 44 — Akan Para (SAVE_VERSION 43 kalır; tek isteğe bağlı alan `state.trade.volume`)
 - Tek pazar: İskele'nin doygunluğu Liman otomatik ihracatı, sandık ve Büyük Sefer için de geçerli; satıştan sonra çarpan düşer, her gün %6 toparlanır; doygunluk tek cümleyle Liman paneli ve Mallar penceresinde (`systems/TradePost.js` `portSale`, `HarborSystem.js`, `data/tradePost.js`).
 - Bakımın altın kısmı kademe ve nüfusla büyür: Kasaba x1, Şehir x2,6 (son ayar; ilk 3,1); 20 kişiden sonra kişi başı +%7, en çok x10 (`data/upkeep.js` `UPKEEP_SCALE`); ödenemezse yıkım yok, yarı verim. Rehber: hazine ortalama gelirin 15 katını (en az 400) aşınca "Hazinen doldu" (`data/guide.js`).
