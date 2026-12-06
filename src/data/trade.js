@@ -121,8 +121,8 @@ export const EXPORT = {
   },
   intervalHours: 4,
   dockHours: 1.5,
-  capacity: 14, // (44 düzeltme) 864'ten 14'e: günde ~3 tekne; günlük sınır tekne + sandık + Büyük Sefer toplamını keser
-  daily: { limit: 40, grandMultiplier: 1.5 },
+  capacity: 10, // (44 düzeltme) 864'ten 10'a: günde ~3 tekne; günlük sınır tekne + sandık + Büyük Sefer toplamını keser
+  daily: { limit: 30, grandMultiplier: 2.5 }, // Büyük Sefer günü sınır, kervan kapasite katıyla (grandVoyage.capacityMultiplier) aynı oranda büyür
   text: {
     moved: (moved, limit) => `Bugün taşınan: ${moved} / ${limit} birim`,
     crateFull: (limit) => `Rıhtımda zaten ${limit} birimlik sandık bekliyor: tekneler yükleyince yenisini hazırlayabilirsin`,
