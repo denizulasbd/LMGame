@@ -87,7 +87,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Bir kediye ya da köpeğe sol tık | Hayvanı sev: sevinçle zıplar, kalpler uçuşur, miyavlar / havlar |
 | Seç aracıyla bir ağaca ya da kayaya sol tık | Öncelikli kesme / kırma emri: boştaki işçiler ilk iş olarak oraya koşar (kırmızı ünlem) |
 | Meydan havuzunun ya da Belediye Konağı'nın panelinde **Zili Çal** | Toplanma Zili: uyanık bütün sakinler bir saatliğine meydanda toplanır |
-| Liman panelinde **Büyük İhracat Seferi** | Altınla kervan teknesi çağır: 2,5 kat yük, 350'yi aşan mallar gider |
+| Liman panelinde **Büyük İhracat Seferi** | Altınla kervan teknesi çağır: 2,5 kat yük, 350'yi aşan mallar gider; o gün günlük taşıma sınırı da 2,5 katına çıkar |
 | `F` / dock'ta **Fotoğraf** | Fotoğraf modu: bütün arayüz gizlenir; kamerayı gezdirip kasabayı seyret (`F`, `Esc` ya da sağ alttaki ipucu geri getirir) |
 | Karakter panelinde eşin, çocuğun, ebeveynin ya da bir ilişkinin adı | O sakini seç |
 | Karakter kartında **Sosyal Hayat** bölümü | Sakinin huyu, eşi ve paylaştıkları ev, son duyduğu dedikodu (eşin adına tıklayınca o seçilir) |
@@ -1314,9 +1314,9 @@ görünür. Aynı anda tek araştırma yürür; bitince teknoloji kalıcıdır (
 - **Kasaba Hazinesi (Altın):** Yeni bir kaynak. Depo sınırı yoktur. HUD'un Mallar satırında altın simgesiyle görünür;
   açık görünümde toplam sefer ve kazanılan altın yazar. Altın, Harika'nın aşamalarında, Kamu yapılarının günlük bakımında (44: altın kısmı kademe ve nüfusla büyür) ve isteğe bağlı harcamalarda (Altın Fermanları, lüks mallar, ithalat) harcanır. Hazine son 7 günün ortalama günlük gelirinin 15 katını geçince rehber en çok 7 günde bir "Hazinen doldu" der.
 - **Otomatik fazlalık ihracatı:** Limanın panelinde stok sınırı seçilir: **Kapalı / 250+ / 400+ / 550+** (varsayılan 400).
-  Tekne yanaşınca sınırı aşan her kaynak (altın hariç) orantılı olarak yüklenir; teknenin kapasitesi 864 birimdir (14. aşama). (44) Satış, mal başına pazar doygunluğuyla çarpılır.
+  Tekne yanaşınca sınırı aşan her kaynak (altın hariç) orantılı olarak yüklenir; (44) bir tekne en çok 10 birim alır ve Liman günde en çok **30 birim** taşır (tekneler, İhracat Sandığı ve Büyük Sefer aynı günlük sınırı paylaşır; sınır `data/trade.js` `EXPORT.daily`). Satış, mal başına pazar doygunluğuyla çarpılır.
 - **İhracat Sandığı Hazırla:** Her kaynaktan en çok 40 birim, stokta en az 100 kalacak şekilde rıhtıma bir sandık
-  konur (panelde ne kadarının gideceği görünür). Sıradaki tekne önce sandığı yükler. Sandık rıhtımda beklerken
+  konur (panelde ne kadarının gideceği görünür); (44) rıhtımda en çok bir günlük sınır (30 birim) bekler, pahalı mallar önce girer. Sıradaki tekne önce sandığı yükler; günlük sınıra sığmayan kısım rıhtımda bekler. Sandık rıhtımda beklerken
   panelde içeriği ve altın değeri yazar.
 - **Ticaret teknesi:** 06:00–20:00 arası, bir seferi bitince 4 saat sonra nehrin üst ucundan yola çıkar.
   - **Yol:** Nehirde (su ve köprü altları) süzülür. Köprünün altından geçerken görünmez olur, ardında köpüklü iz bırakır.
@@ -1326,7 +1326,7 @@ görünür. Aynı anda tek araştırma yürür; bitince teknoloji kalıcıdır (
 - **Altın değeri:** Birim başına odun 1, taş 1, yiyecek 1, yün 3, ekmek 3, demir 4. Tekne ayrılırken yükün değeri
   hazineye girer. Bildirim gelir ("Ticaret teknesi yüklendi: … → +X altın"), sikke sesi çalar, günlüğe yazılır.
 - **Ticaret Bereketi:** Yüklü seferlerin %20'si nadir bir bonus getirir: 1 gün refah +3 ve iş hızı +%10.
-- **Panel:** Teknenin durumu (geliyor / rıhtımda yükleniyor / gidiyor / sıradaki teknenin saati), şu an sınırı aşan
+- **Panel:** Teknenin durumu (geliyor / rıhtımda yükleniyor / gidiyor / sıradaki teknenin saati), "Bugün taşınan: X / 30 birim", şu an sınırı aşan
   mallar, hazine, toplam sefer ve altın, son seferin yükü görünür.
 
 ### Kasaba Harikası: Büyük Vadi Saat Kulesi
