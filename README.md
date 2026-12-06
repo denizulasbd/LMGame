@@ -1312,9 +1312,9 @@ görünür. Aynı anda tek araştırma yürür; bitince teknoloji kalıcıdır (
 ### Nehir ihracatı ve Kasaba Hazinesi
 
 - **Kasaba Hazinesi (Altın):** Yeni bir kaynak. Depo sınırı yoktur. HUD'un Mallar satırında altın simgesiyle görünür;
-  açık görünümde toplam sefer ve kazanılan altın yazar. Altın, Harika'nın aşamalarında harcanır.
+  açık görünümde toplam sefer ve kazanılan altın yazar. Altın, Harika'nın aşamalarında, Kamu yapılarının günlük bakımında (44: altın kısmı kademe ve nüfusla büyür) ve isteğe bağlı harcamalarda (Altın Fermanları, lüks mallar, ithalat) harcanır. Hazine son 7 günün ortalama günlük gelirinin 15 katını geçince rehber en çok 7 günde bir "Hazinen doldu" der.
 - **Otomatik fazlalık ihracatı:** Limanın panelinde stok sınırı seçilir: **Kapalı / 250+ / 400+ / 550+** (varsayılan 400).
-  Tekne yanaşınca sınırı aşan her kaynak (altın hariç) orantılı olarak yüklenir; teknenin kapasitesi 640 birimdir.
+  Tekne yanaşınca sınırı aşan her kaynak (altın hariç) orantılı olarak yüklenir; teknenin kapasitesi 864 birimdir (14. aşama). (44) Satış, mal başına pazar doygunluğuyla çarpılır.
 - **İhracat Sandığı Hazırla:** Her kaynaktan en çok 40 birim, stokta en az 100 kalacak şekilde rıhtıma bir sandık
   konur (panelde ne kadarının gideceği görünür). Sıradaki tekne önce sandığı yükler. Sandık rıhtımda beklerken
   panelde içeriği ve altın değeri yazar.
@@ -2730,6 +2730,7 @@ takvim ziyaret sayısından türetilir, hiçbir üretecin sırası değişmez.
   Başka bir mal satılınca öteki malların fiyatı %5 toparlanır; her yeni ziyarette, önceki ziyarette satılmayan malların fiyatı %5 toparlanır.
   Böylece satış çeşitlendikçe fiyat eski kârlı seviyesine döner. Panel düşük çarpanları gösterir.
 - Büyük Ticaret Limanı'nın otomatik fazlalık ihracatı da artık kumaşı (birim 6 altın) ve fıçı şerbetini (7 altın) götürür.
+- **Tek pazar (44):** Büyük Ticaret Limanı'nın satışları (otomatik ihracat, İhracat Sandığı, Büyük İhracat Seferi) aynı pazar çarpanlarını kullanır: bir mal, 8-40 birimlik "parti" başına %4 (3 sözleşme = %12) ucuzlar, yük büyüdükçe fiyat kendi içinde de düşer (en düşük %55). Her yeni günde çarpanlar %6 toparlanır; panellerde ve Mallar penceresinde "Peynir pazarı doydu: fiyat %60, birkaç günde toparlanır" yazar.
 
 ### Hammadde ithalatı
 
