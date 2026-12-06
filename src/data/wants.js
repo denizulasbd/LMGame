@@ -37,6 +37,19 @@ export const WANT_RULES = {
   nearRadius: 48,
   friendScore: 40, // "dost" ilişki puanı (data/relationships.js -> Dost seviyesi)
   lovedAge: 60, // "yokluğu" korkusu: eşi / ebeveyni / ruh ikizi bu yaşta ya da yaşlıysa
+  skillProgressMin: 0.45, // (45.1) level_up_skill yalnızca en az bir beceri bir sonraki seviyeye bu oranda yakınsa doğar
+  haveChildTimeoutDays: 10, // (45.1) nüfus / yatak doluyken have_child bu kadar gün sonra sessizce düşer (uzun yuvayı kilitlemez)
+  kindredScanMinutes: 10, // (45.1) chat_kindred tarama aralığı (oyun dakikası)
+};
+
+// (45.1) Usta işi eser etkinliği -> gerekli iş yeri türü (craft_masterwork uygunluk kontrolü)
+export const MASTERPIECE_BUILDINGS = {
+  lumber: 'lumberHut',
+  quarry: 'quarry',
+  mineIron: 'ironMine',
+  bake: 'bakery',
+  herd: 'sheepPen',
+  brew: 'healerHut',
 };
 
 export const SATISFACTION = {
@@ -61,17 +74,17 @@ export const WANTS = {
   get_married: { name: '{who} ile evleneyim', told: '{who} ile evlendi', cat: 'love', days: null, points: 20, base: 1.5, icon: 'ring', traits: {}, quirks: {}, drive: { seek: true } },
   have_child: { name: 'Bir evladımız olsun', told: 'evlat sahibi oldu', cat: 'family', days: null, points: 22, base: 1, icon: 'heart', traits: {}, quirks: {}, drive: {} },
   find_love: { name: 'Gönlüme göre birini bulayım', told: 'gönlüne göre birini buldu', cat: 'love', days: 4, points: 18, base: 1, icon: 'love', traits: { socialButterfly: 1.3, introvert: 0.6 }, quirks: {}, drive: { social: true } },
-  craft_masterwork: { name: 'Usta işi bir eser çıkarayım', told: 'usta işi bir eser çıkardı', cat: 'craft', days: 4, points: 20, base: 1, icon: 'masterpiece', traits: { ambitious: 2.5, hardworking: 1.5 }, quirks: { craftsman: 1.5 }, drive: { focus: true, ownCraft: true } },
-  level_up_skill: { name: 'Mesleğimde ilerleyeyim', told: 'mesleğinde ilerledi', cat: 'craft', days: 3, points: 10, base: 1, icon: 'hammer', traits: { ambitious: 2, hardworking: 2 }, quirks: {}, drive: { focus: true, ownCraft: true } },
-  chat_kindred: { name: '{who} ile dertleşeyim', told: '{who} ile dertleşti', cat: 'social', days: 2, points: 4, base: 1, icon: 'chat', traits: { socialButterfly: 1.5 }, quirks: {}, drive: { seek: true, social: true } },
+  craft_masterwork: { name: 'Usta işi bir eser çıkarayım', told: 'usta işi bir eser çıkardı', cat: 'craft', days: 7, points: 20, base: 1, icon: 'masterpiece', traits: { ambitious: 2.5, hardworking: 1.5 }, quirks: { craftsman: 1.5 }, drive: { focus: true, ownCraft: true } },
+  level_up_skill: { name: 'Mesleğimde ilerleyeyim', told: 'mesleğinde ilerledi', cat: 'craft', days: 5, points: 10, base: 1, icon: 'hammer', traits: { ambitious: 2, hardworking: 2 }, quirks: {}, drive: { focus: true, ownCraft: true } },
+  chat_kindred: { name: '{who} ile dertleşeyim', told: '{who} ile dertleşti', cat: 'social', days: 3, points: 4, base: 1, icon: 'chat', traits: { socialButterfly: 1.5 }, quirks: {}, drive: { seek: true, social: true } },
   make_friend: { name: 'Yeni bir dost edineyim', told: 'yeni bir dost edindi', cat: 'social', days: 3, points: 12, base: 1, icon: 'handshake', traits: { socialButterfly: 2.5, introvert: 0.4 }, quirks: {}, drive: { social: true } },
-  reconcile: { name: '{who} ile barışayım', told: '{who} ile barıştı', cat: 'social', days: 3, points: 12, base: 1, icon: 'handshake', traits: { grumpy: 0.5 }, quirks: {}, drive: { seek: true, social: true } },
+  reconcile: { name: '{who} ile barışayım', told: '{who} ile barıştı', cat: 'social', days: 4, points: 12, base: 1, icon: 'handshake', traits: { grumpy: 0.5 }, quirks: {}, drive: { seek: true, social: true } },
   sherbet_with_spouse: { name: '{who} ile handa şerbet içeyim', told: '{who} ile handa şerbet içti', cat: 'love', days: 3, points: 10, base: 0.6, icon: 'sherbet', traits: { cheerful: 1.5 }, quirks: {}, drive: { inn: true, seek: true, social: true } },
   family_dinner: { name: 'Ailece sofraya oturalım', told: 'ailesiyle sofraya oturdu', cat: 'family', days: 2, points: 6, base: 1, icon: 'apple', traits: { cheerful: 1.5 }, quirks: {}, drive: {} },
   feast_meal: { name: 'Ağız tadıyla bir ziyafet', told: 'ağız tadıyla bir ziyafet yedi', cat: 'comfort', days: 2, points: 3, base: 1, icon: 'sherbet', traits: { glutton: 3 }, quirks: {}, drive: { inn: true } },
   quiet_day: { name: 'Kafamı dinleyeyim', told: 'kafasını dinledi', cat: 'comfort', days: 2, points: 3, base: 1, icon: 'book', traits: { introvert: 3, natureLover: 2, grumpy: 1.5 }, quirks: { bookworm: 1.5, philosopher: 1.5 }, drive: { leisure: true } },
   treat_self: { name: 'Kendime bir şey alayım', told: 'kendine bir şey aldı', cat: 'comfort', days: 3, points: 3, base: 1, icon: 'purse', traits: {}, quirks: { entrepreneur: 0.5 }, drive: { shop: true } },
-  go_expedition: { name: 'Sefere çıkayım', told: 'sefere çıktı', cat: 'craft', days: 4, points: 12, base: 1, icon: 'adventure', traits: { ambitious: 2 }, quirks: {}, drive: {} },
+  go_expedition: { name: 'Sefere çıkayım', told: 'sefere çıktı', cat: 'craft', days: 7, points: 12, base: 1, icon: 'adventure', traits: { ambitious: 2 }, quirks: {}, drive: {} },
   be_heard: { name: 'Dilekçem kabul görsün', told: 'dilekçesinin kabul gördüğünü duydu', cat: 'civic', days: null, points: 12, base: 1, icon: 'scroll', traits: {}, quirks: {}, drive: {} },
 };
 export const WANT_KEYS = Object.keys(WANTS);

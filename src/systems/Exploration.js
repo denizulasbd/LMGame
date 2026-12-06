@@ -39,7 +39,8 @@ export function pickParty(characters, count) {
   const score = (c) => {
     let best = 0;
     for (const skill of ADVENTURE_SKILLS) best = Math.max(best, skillLevel(c, skill).level);
-    return best * 2 + (c.equipment?.tool === 'sturdyTool' ? 1 : 0) - (c.workplaceId !== null ? 1.5 : 0);
+    const wantsExp = (c.wants ?? []).some((w) => w.key === 'go_expedition') ? 4 : 0;
+    return best * 2 + wantsExp + (c.equipment?.tool === 'sturdyTool' ? 1 : 0) - (c.workplaceId !== null ? 1.5 : 0);
   };
   return [...idleAdults(characters)].sort((a, b) => score(b) - score(a) || a.id - b.id).slice(0, count);
 }

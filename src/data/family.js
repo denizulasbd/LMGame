@@ -68,6 +68,7 @@ export const RECONCILE = {
   below: 0, // (15. aşama) atışıp eksiye düşen her çift küstür (eskiden yalnızca -10'un altı)
   chancePerMinute: 0.05,
   venueMultiplier: 4,
+  wantMultiplier: 2.5, // (45.1) taraflardan biri barışma arzusu taşıyorsa olasılık artar
   venues: ['inn', 'gazebo', 'campfire', 'festival'],
   resetTo: 12,
   eveningFrom: 17,
