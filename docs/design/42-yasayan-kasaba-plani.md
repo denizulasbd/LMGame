@@ -60,6 +60,8 @@ Ceza yok, kapı var: kimse ölmez, yapı yıkılmaz; ama büyüme ve kalite üre
 - Hazine 60 günde belli bir bantta dolaşır (bant 43 sonrası ölçümle konur).
 - Biriken para için mevcut yerler: ferman, ithalat, kasaba projeleri, düğün/ziyafet.
 
+- 44 durumu (2026-12-06): akan-para-44 (e8348c9), --full yeşil. Liman tek başına para basıyor (tekne 4 saatte bir, 864 birim; s101 G60 hazine 43.1'de 73.690, 44'te 46.806). Kararlar (kullanıcı Liman hacim sınırını istedi): Liman günlük taşıma hacmi sınırlanır (sıklık + kapasite), pazar tabanı 0,55 kalır; hedefler yüzde yerine tutar: Şehir'de günlük net ~150-300 altın, G60 hazine ~3.000-10.000; Liman payı hedefi %25 -> %50; Kasaba bakım yüzdesi hedefi kalkar, Şehir zorunlu gider %15-25; odun bakımı kalır; "Hazinen doldu" en az 400 altın kabul; 42/7/101 x 60 ölçüm, s42 Şehir gecikmesi teşhis.
+
 ### 45 Nesiller (sonsuz oyunun kalbi)
 - Mevcut Aile Kütüğü, ocak, yadigâr, çıraklık üstüne: soy ağacı görünümü, meslek geleneği, miras.
 - Kasabanın kuşakları: nesil değişince Tarihçe'ye bölüm; yeni kuşağın beklentisi bir basamak yükselir (mevcut Yükselen Beklenti üzerinden).
