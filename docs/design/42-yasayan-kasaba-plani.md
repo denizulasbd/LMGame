@@ -50,8 +50,13 @@ Ceza yok, kapı var: kimse ölmez, yapı yıkılmaz; ama büyüme ve kalite üre
 
 - 43.1 durumu (2026-12-05): kodlandı (3ea56d3), --quick yeşil; Köy +2/+5 gecikti (ilk yükseltme demir/yün istiyor), tohum 101'de kıtlık 1->4. Kararım: kasabanın İLK yükseltmesi zincir malı istemez (Köy aynı kalır), diğerleri aynen; tohum 101 kıtlığı teşhis; eski kayıtta ömrü aşmış ekipman toplu kırılmasın; ödeme kaydı olmayan eski yapı yıkımında yün/demir iadesi olmasın; Kasap-erken ve Şerbethane ölçüm koşuları; sonra --full. Bakım payı ve Liman 44'e; göçte 2 besin grubu 44'te. Karşılanamayan arzular (have_child, chat_kindred, go_expedition, be_heard, reconcile, craft_masterwork) 45'e not.
 
+- 43.1 düzeltme bitti (2f1c742), --full yeşil. Kararlarım: yıkımda yün/demir iadesi yok (yeni alan eklenmez), acemi kıtlık 6->7 gürültü, Kasaba+ göçte 2 besin grubu YAPILMAYACAK (Yükselen Beklenti ve refah zaten bağlıyor). 43 kapandı.
+
 ### 44 Akan Para
-- Bakım kasaba büyüdükçe artar (hedef gelirin ~%15-25'i, ölçerek).
+- Bakım kasaba büyüdükçe artar: Kasaba günlerinde gelirin %5-8'i, Şehir'de %8-12'si; Krallık Vergisi ile zorunlu gider Şehir'de ~%20-25.
+- Liman: İskele'nin pazar doygunluğu Liman satışlarına da uygulanır (tek pazar), gelir dalgası yumuşar.
+- İsteğe bağlı harcamalar (Altın Fermanları, lüks mallar, ithalat, Kervan Ustaları) geç oyunda görünür.
+- Ölçüm 60 gün (2 tohum) + 3x30; dal akan-para-44 (bagli-ekonomi-43'ten).
 - Hazine 60 günde belli bir bantta dolaşır (bant 43 sonrası ölçümle konur).
 - Biriken para için mevcut yerler: ferman, ithalat, kasaba projeleri, düğün/ziyafet.
 
