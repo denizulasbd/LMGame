@@ -119,10 +119,10 @@ export const EXPORT = {
     minStock: 100,
     keep: { cowCheese: 10, goatCheese: 10, wine: 10, agedWine: 10, pastirma: 10, cloth: 10, sherbet: 10 },
   },
-  intervalHours: 6, // (44 düzeltme) 4 saatten 6'ya
+  intervalHours: 4,
   dockHours: 1.5,
-  capacity: 120, // (44 düzeltme) 864'ten 120'ye: günde 2 tekne x 120 = günlük sınır
-  daily: { limit: 240, grandMultiplier: 1.5 },
+  capacity: 14, // (44 düzeltme) 864'ten 14'e: günde ~3 tekne; günlük sınır tekne + sandık + Büyük Sefer toplamını keser
+  daily: { limit: 40, grandMultiplier: 1.5 },
   text: {
     moved: (moved, limit) => `Bugün taşınan: ${moved} / ${limit} birim`,
     crateFull: (limit) => `Rıhtımda zaten ${limit} birimlik sandık bekliyor: tekneler yükleyince yenisini hazırlayabilirsin`,
