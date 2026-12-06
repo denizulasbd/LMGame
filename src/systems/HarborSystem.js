@@ -98,6 +98,11 @@ export function exportExcess(state, threshold) {
   return out;
 }
 
+/** (44 düzeltme) Mallar birim değerine göre, pahalıdan ucuza (sandık ve tekne sığdığı kadarını önce değerli mallarla doldurur; eşitlikte sıra korunur). */
+function byValue(keys) {
+  return [...keys].sort((a, b) => (EXPORT.values[b] ?? 0) - (EXPORT.values[a] ?? 0));
+}
+
 /** (36.1) Bir mal için ihracat sandığı hazırlanırken kasabada bırakılacak en az stok. */
 export function crateKeepOf(resource) {
   return EXPORT.crate.keep?.[resource] ?? EXPORT.crate.minStock;
@@ -109,7 +114,7 @@ export function cratePreview(state) {
   const waiting = Object.values(state.buildings.find((b) => b.type === 'harbor' && b.functional)?.crate ?? {}).reduce((a, b) => a + b, 0);
   let room = Math.max(0, dailyLimit(state) - waiting); // (44 düzeltme) rıhtımda en çok bir günlük sınır kadar sandık bekler
   const out = {};
-  for (const r of Object.keys(EXPORT.values)) {
+  for (const r of byValue(Object.keys(EXPORT.values))) {
     const n = Math.min(perResource, (state.resources[r] ?? 0) - crateKeepOf(r), room);
     if (n > 0) {
       out[r] = n;
@@ -430,7 +435,8 @@ export class HarborSystem {
     const cargo = {};
     // Önce rıhtımdaki sandık (sığmayan kısım rıhtımda bekler)
     const left = {};
-    for (const [r, v] of Object.entries(harbor.crate ?? {})) {
+    for (const r of byValue(Object.keys(harbor.crate ?? {}))) {
+      const v = harbor.crate[r];
       const n = Math.min(v, room);
       if (n > 0) cargo[r] = n;
       if (v - n > 0) left[r] = v - n;
@@ -444,8 +450,18 @@ export class HarborSystem {
     const total = Object.values(excess).reduce((a, b) => a + b, 0);
     if (total > 0 && room > 0) {
       const ratio = Math.min(1, room / total);
-      for (const [r, v] of Object.entries(excess)) {
-        const n = Math.floor(v * ratio);
+      const take = {};
+      for (const [r, v] of Object.entries(excess)) take[r] = Math.floor(v * ratio);
+      // (44 düzeltme) yuvarlamada kaybolan birimler pahalı mallardan başlayarak dağıtılır: sınır tam dolar
+      let spare = Math.min(room, total) - Object.values(take).reduce((a, b) => a + b, 0);
+      for (const r of byValue(Object.keys(excess))) {
+        if (spare <= 0) break;
+        if (take[r] < excess[r]) {
+          take[r] += 1;
+          spare -= 1;
+        }
+      }
+      for (const [r, n] of Object.entries(take)) {
         if (n > 0 && this.economy.spend({ [r]: n })) cargo[r] = (cargo[r] ?? 0) + n;
       }
     }

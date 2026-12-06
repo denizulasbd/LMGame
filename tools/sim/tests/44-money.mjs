@@ -15,7 +15,8 @@ const out = await page.evaluate(async () => {
   const { UPKEEP, UPKEEP_SCALE } = await import('/src/data/upkeep.js');
   const { GUIDE_TREASURY, GUIDE_STEPS } = await import('/src/data/guide.js');
   const { portSale, priceMultiplier, contractPrice, marketSummary, restoreTradePost, marketLot } = await import('/src/systems/TradePost.js');
-  const { portCargoValue } = await import('/src/systems/HarborSystem.js');
+  const { portCargoValue, boatCapacity, dailyLimit, dailyRoom, harborVolume, cratePreview } = await import('/src/systems/HarborSystem.js');
+  const { EXPORT } = await import('/src/data/trade.js');
   const { dailyUpkeep, upkeepGoldFactor, upkeepCostOf, upkeepFactor, upkeepBuildingLine } = await import('/src/systems/Upkeep.js');
   const { treasuryFull, avgDailyIncome, goldTooltip } = await import('/src/systems/Money.js');
   const { repeatDue } = await import('/src/systems/Guide.js');
@@ -290,6 +291,149 @@ const out = await page.evaluate(async () => {
     CONFIG.SAVE_VERSION === 43 && back.tradePost.market.cloth === 0.76 && back.tradePost.market.cowCheese === 0.7 && back.tradePost.market.wood === 0.9 && oldBack.tradePost.market.cloth === 0.76 && oldBack.tradePost.market.sherbet === 0.9 && Object.keys(oldBack.tradePost.market).length === 2,
     `${JSON.stringify(back.tradePost.market)} / ${JSON.stringify(oldBack.tradePost.market)} v${CONFIG.SAVE_VERSION}`
   );
+
+  {
+  // ---------------------------------------------------------------------------
+  // 8) Liman günlük taşıma hacmi (44 düzeltme): tekneler, sandık ve Büyük Sefer aynı günlük sınırı paylaşır
+  // ---------------------------------------------------------------------------
+  const cargoSum = (c) => Object.values(c ?? {}).reduce((a, b) => a + b, 0);
+  const dockBoat = (grand = false) => {
+    s.trade.boat = { stage: 'arriving', progress: 0, cargo: {}, dockUntil: 0, grand };
+    sc().harbor.dock(harbor);
+    return cargoSum(s.trade.boat.cargo);
+  };
+  const stockUp = () => { for (const r of ['wood', 'stone', 'food', 'bread', 'iron', 'wool', 'cloth']) s.resources[r] = 3000; };
+  setNow(s.totalMinutes - (s.totalMinutes % 1440) + 1440 + 600); // yeni gün 10:00
+  s.trade.volume = null;
+  s.tradePost.market = {};
+  harbor.exportThreshold = 250;
+  harbor.crate = null;
+  stockUp();
+  const cap = boatCapacity(s);
+  const limit = dailyLimit(s);
+  const excessAll = Object.values(s.resources).reduce((a, b) => a + b, 0);
+  const vol1 = dockBoat(); // ilk tekne: kasabanın bütün birikmiş stoğunu tek seferde boşaltamaz
+  check(
+    '8a) ilk tekne birikmiş stoğu tek seferde boşaltamaz: yük en çok tekne kapasitesi (günlük sınır içinde)',
+    EXPORT.capacity === cap && vol1 === cap && vol1 < limit && excessAll > 20 * cap && harborVolume(s).units === vol1,
+    `yük=${vol1} kapasite=${cap} günlük sınır=${limit} stok toplamı=${excessAll} sayaç=${harborVolume(s).units}`
+  );
+  const vol2 = dockBoat();
+  const vol3 = dockBoat();
+  const vol4 = dockBoat();
+  check(
+    '8b) günlük sınır tutar: günün tekneleri toplamda sınırı aşmaz, sınır dolunca tekne boş gider; 240 / 240',
+    vol1 + vol2 === limit && vol3 === 0 && vol4 === 0 && harborVolume(s).units === limit && dailyRoom(s) === 0 && limit === EXPORT.daily.limit,
+    `1.=${vol1} 2.=${vol2} 3.=${vol3} 4.=${vol4} sayaç=${harborVolume(s).units}/${limit}`
+  );
+  // sandık: sınır dolduğunda sandık yüklenmez, rıhtımda bekler; kaybolmaz
+  sim.give({ wine: 40, cowCheese: 40 });
+  s.resources.wine = 200; s.resources.cowCheese = 200;
+  const cratePrev = cratePreview(s);
+  game.events.emit('ui:prepareCrate', { buildingId: harbor.id });
+  const crateTotal = cargoSum(harbor.crate);
+  const empty = dockBoat();
+  check(
+    '8c) İhracat Sandığı sınırın içinde sayılır: günlük sınır doluyken sandık yüklenmez ve rıhtımda bekler (kaybolmaz)',
+    cargoSum(cratePrev) > 0 && crateTotal === cargoSum(cratePrev) && empty === 0 && cargoSum(harbor.crate) === crateTotal,
+    `sandık=${crateTotal} yüklenen=${empty} bekleyen=${cargoSum(harbor.crate)}`
+  );
+  // sandığın büyüklüğü de sınırı aşmaz (rıhtımda en çok bir günlük sınır kadar bekler)
+  for (let i = 0; i < 20; i++) { s.resources.wine = 300; s.resources.cowCheese = 300; s.resources.wood = 3000; s.resources.stone = 3000; game.events.emit('ui:prepareCrate', { buildingId: harbor.id }); }
+  check('8d) rıhtımdaki sandık en çok günlük sınır kadar mal bekletir (sınırın dışından yığılamaz)', cargoSum(harbor.crate) <= limit && cargoSum(harbor.crate) > 0, `bekleyen=${cargoSum(harbor.crate)} sınır=${limit}`);
+  // ertesi gün: sandık değerli mallardan başlayarak yüklenir, toplam yine tekne kapasitesini aşmaz
+  setNow(s.totalMinutes + 1440);
+  const nextDay = dockBoat();
+  check(
+    '8e) yeni günde sayaç sıfırlanır; sandık yüklenir (en çok tekne kapasitesi); en pahalı mallar önce',
+    nextDay === cap && harborVolume(s).units === cap && (s.trade.boat.cargo.wine ?? 0) > 0,
+    `yük=${nextDay} ${JSON.stringify(s.trade.boat.cargo)}`
+  );
+  // Büyük İhracat Seferi: sınırın dışından para basmaz; o gün sınır yalnız grandMultiplier katına çıkar
+  s.trade.volume = null;
+  harbor.crate = null;
+  stockUp();
+  const grandCap = boatCapacity(s, true);
+  const grandLimit = dailyLimit(s, true);
+  const g1 = dockBoat(true);
+  const g2 = dockBoat(true);
+  const g3 = dockBoat(false);
+  check(
+    '8f) Büyük İhracat Seferi günlük sınırın içinde sayılır: tek sefer en çok sınırın grandMultiplier katı, ardından o gün hiçbir tekne yük almaz',
+    grandLimit === Math.round(limit * EXPORT.daily.grandMultiplier) && g1 === Math.min(grandCap, grandLimit) && g1 + g2 === grandLimit && g3 === 0 && harborVolume(s).units === grandLimit && harborVolume(s).grand,
+    `sefer=${g1} ikinci=${g2} sonraki=${g3} sayaç=${harborVolume(s).units}/${grandLimit}`
+  );
+  // önce normal tekneler sınırı doldurduysa Büyük Sefer yalnız kalan paya kadar alır
+  setNow(s.totalMinutes + 1440);
+  stockUp();
+  const n1 = dockBoat();
+  const n2 = dockBoat();
+  const gAfter = dockBoat(true);
+  check('8g) önce normal tekneler sınırı doldurduysa Büyük Sefer yalnız o günün kalan payını (sınırın %50 fazlası) alır', n1 + n2 === limit && gAfter === grandLimit - limit, `normal=${n1}+${n2} büyük=${gAfter} sınır=${grandLimit}`);
+
+  // Dünya İzi (tekne kapasitesi +%10): hem tekneye hem günlük sınıra oranla uygulanır
+  s.storyArcs = null;
+  const baseCap2 = boatCapacity(s);
+  const baseLimit2 = dailyLimit(s);
+  s.storyArcs = { current: null, done: { guild: { choices: ['independent', 'fleet'], trace: 'independentPort', day: 44 } }, nextAllowedDay: 65 };
+  const traceCap = boatCapacity(s);
+  const traceLimit = dailyLimit(s);
+  setNow(s.totalMinutes + 1440);
+  s.trade.volume = null;
+  stockUp();
+  const t1 = dockBoat();
+  const t2 = dockBoat();
+  const t3 = dockBoat();
+  check(
+    '8h) Dünya İzi kapasite etkisi (+%10) tekneye ve günlük sınıra oranla uygulanır: tekne 132, sınır 264',
+    traceCap === Math.round(baseCap2 * 1.1) && traceLimit === Math.round(baseLimit2 * 1.1) && t1 === traceCap && t1 + t2 === traceLimit && t3 === 0,
+    `tekne ${baseCap2}->${traceCap}, sınır ${baseLimit2}->${traceLimit}, yükler ${t1}+${t2}+${t3}`
+  );
+  s.storyArcs = null;
+
+  // Panel satırı: "Bugün taşınan: X / Y birim"
+  setNow(s.totalMinutes + 1440);
+  s.trade.volume = { day: s.time.day, units: 180, grand: false };
+  game.events.emit('ui:selectBuilding', harbor.id);
+  game.render(0);
+  const volLine = document.querySelector('.building-harbor .harbor-volume-line')?.textContent ?? '';
+  const limitNow = dailyLimit(s);
+  const want = `Bugün taşınan: 180 / ${limitNow} birim`;
+  s.trade.volume = { day: s.time.day - 1, units: 999, grand: true }; // dünkü sayaç bugün 0 sayılır
+  const staleMoved = harborVolume(s).units;
+  game.events.emit('ui:selectBuilding', post.id);
+  game.render(0);
+  game.events.emit('ui:selectBuilding', harbor.id);
+  game.render(0);
+  const volLine2 = document.querySelector('.building-harbor .harbor-volume-line')?.textContent ?? '';
+  check(
+    '8i) Liman panelinde günlük sınır tek satırla görünür: "Bugün taşınan: 180 / sınır birim"; dünkü sayaç bugün 0',
+    volLine === want && EXPORT.text.moved(180, 240) === 'Bugün taşınan: 180 / 240 birim' && staleMoved === 0 && volLine2 === `Bugün taşınan: 0 / ${limitNow} birim`,
+    `satır="${volLine}" beklenen="${want}" dünkü→${staleMoved} satır2="${volLine2}"`
+  );
+
+  // Kayıt: sayaç isteğe bağlı; gidiş-dönüş korunur, eski kayıtta (alan yok) ya da bozuksa sıfırdan başlar, SAVE_VERSION aynı
+  s.trade.volume = { day: s.time.day, units: 77, grand: true };
+  const snapV = JSON.parse(JSON.stringify({ ...sc().saves.snapshot(), version: CONFIG.SAVE_VERSION }));
+  const backV = new game.state.constructor();
+  backV.restore(snapV);
+  const oldV = structuredClone(snapV);
+  delete oldV.trade.volume;
+  const oldBackV = new game.state.constructor();
+  oldBackV.restore(oldV);
+  const badV = structuredClone(snapV);
+  badV.trade.volume = { day: 'x', units: -5 };
+  const badBackV = new game.state.constructor();
+  badBackV.restore(badV);
+  check(
+    '8j) günlük sayaç kayda girer ve geri gelir (aynı gün); eski kayıtta yok ya da bozuksa sıfırdan başlar; SAVE_VERSION 43 aynı',
+    CONFIG.SAVE_VERSION === 43 && backV.trade.volume?.units === 77 && backV.trade.volume.grand === true && oldBackV.trade.volume === null && badBackV.trade.volume === null,
+    `${JSON.stringify(backV.trade.volume)} / ${JSON.stringify(oldBackV.trade.volume)} / ${JSON.stringify(badBackV.trade.volume)}`
+  );
+  s.trade.volume = null;
+  s.trade.boat = null;
+  harbor.crate = null;
+  }
   s.tradePost.market = {};
   return out;
 });
