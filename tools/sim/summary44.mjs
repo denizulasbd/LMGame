@@ -49,6 +49,7 @@ for (const tag of tags) {
     console.log(`- hazine ${Object.entries(g.treasury).map(([k, v]) => `${k} ${fmtNum(v)}`).join(' · ')} · hazine 0'da ${f.zero?.days ?? 0} gün (en uzun ${f.zero?.maxStreak ?? 0})`);
     const t = p.tiers ?? {};
     console.log(`- Köy G${t.village ?? '-'} · Kasaba G${t.town ?? '-'} · Şehir G${t.city ?? '-'} · kıtlık günü ${p.famineDays ?? '-'} (${(p.famineList ?? []).join(' ') || '-'}) · ort. refah %${p.avgWelfare ?? '-'} · bakım ödenmeyen gün ${j.stats40?.upkeep?.missedDays ?? 0}`);
+    console.log(`- ilk yöresel ihracat 150'ye ulaşma günü: ${p.regional150Day ?? '-'} (son değer ${p.regionalExport ?? '-'})`);
     const v = (f.harbor?.voyages ?? []);
     const gold = v.map((x) => x.gold);
     const goods = {};
@@ -61,7 +62,7 @@ for (const tag of tags) {
     console.log(`- isteğe bağlı harcama: Altın Fermanı ${c.goldDecree ?? 0} · lüks mal ${c.luxury ?? 0} · yadigâr ${c.relic ?? 0} · Büyük Sefer ${c.grandVoyage ?? 0} · ithalat paketi ${c.imports ?? 0} · iskele sözleşmesi ${c.contracts ?? 0}`);
     if (f.afford) console.log(`- Kasaba sonrası büyük harcama (Altın Fermanı / lüks mal) yapılabilen gün: ${f.afford.ok}/${f.afford.kasabaDays} (ilk G${f.afford.first ?? '-'})`);
     const ts = tierShares(f);
-    const parts = Object.entries(ts).filter(([k]) => Number(k) >= 3).map(([k, x]) => `kademe ${k}: ${x.days} gün, gelir ${x.income}, altın bakım ${pct(x.upkeep, x.income)}, bakım+Krallık Vergisi ${pct(x.upkeep + x.levy, x.income)}`);
+    const parts = Object.entries(ts).filter(([k]) => Number(k) >= 3).map(([k, x]) => `kademe ${k}: ${x.days} gün, gelir ${x.income}, altın bakım ${pct(x.upkeep, x.income)}, bakım+Krallık Vergisi ${pct(x.upkeep + x.levy, x.income)}, günlük gelir ${Math.round(x.income / Math.max(1, x.days))}, zorunlu gider ${Math.round((x.upkeep + x.levy) / Math.max(1, x.days))}, günlük net ${Math.round((x.income - x.upkeep - x.levy) / Math.max(1, x.days))}`);
     if (parts.length) console.log(`- kademeye göre bakım payı: ${parts.join(' | ')}`);
   }
 }

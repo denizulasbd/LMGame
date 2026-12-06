@@ -1709,6 +1709,7 @@ await page.evaluate(async () => {
     const tier = s.town?.tier ?? 1;
     if (s.time.day >= 2) PR.dietDays.push(m.dietGroups);
     PR.welfareDays.push(m.welfare);
+    if (PR.regional150 === undefined && m.regionalExport >= 150) PR.regional150 = s.time.day; // (44 düzeltme) ilk yöresel ihracat 150 değerine ulaşma günü
     const pop = Math.max(1, s.characters.filter((c) => !c.role).length);
     if (window.__foodSupply(s) < pop * 3) { PR.famineDays++; (PR.famineList ??= []).push(`G${s.time.day - 1}`); } // (43.1) hangi günler
     if (tier < 3) {
@@ -2406,6 +2407,7 @@ const progress358 = await page.evaluate(() => {
     lastBlock4: PR.lastBlock4,
     avgDiet: avg(PR.dietDays),
     regionalExport: m.regionalExport,
+    regional150Day: PR.regional150 ?? null,
     crates: window.__stats?.spent?.crates ?? 0,
     crateValuables: window.__stats?.spent?.crateValuables ?? {},
     famineDays: PR.famineDays,
