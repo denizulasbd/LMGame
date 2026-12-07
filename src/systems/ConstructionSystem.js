@@ -33,6 +33,9 @@ import { CLEARING_TEXT } from '../data/clearing.js';
 import { clearingInfo, clearingNote } from './Clearing.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { moveCost, moveBlock } from './Moving.js';
+import { missingText, paidUpgradeCost, upgradeSpecFor, completedUpgradeCost } from './UpgradeCost.js'; // (43.1)
+import { HEARTH_MONUMENT_TEXT } from '../data/hearthMonument.js'; // (45.2, Bölüm 5)
+import { monumentBlock, monumentCost, eligibleHearths, hearthMaxGen } from './HearthMonument.js'; // (45.2, Bölüm 5)
 
 export const DEMOLISH_REFUND = 0.5;
 const LOCKED_REASON = PARCEL_TEXT.locked; // (34.1) kilitli parsel
@@ -82,6 +85,11 @@ export class ConstructionSystem {
    * (30.1) Konumdan bağımsız kurulamama nedeni (tek olabilen yapı, kasaba seviyesi, nüfus, Altın Çağ, Kraliyet Beratı, ganimet) ya da
    * null. checkPlacement bunu ilk sırada söyler; uygun karo boyaması bu nedenlerde hiç tarama yapmaz.
    */
+  /** (45.2, Bölüm 5) Yapının kuruluş bedeli (Ocak Çeşmesi kasabadaki anıtlara göre ölçeklenir). */
+  costFor(type) {
+    return type === 'hearthMonument' ? monumentCost(this.world.state) : (BUILDINGS[type]?.cost ?? {});
+  }
+
   globalBlock(type) {
     const def = BUILDINGS[type];
     // Kasabada tek olabilen yapı (anıt) zaten varsa önce bu söylenir
@@ -97,6 +105,7 @@ export class ConstructionSystem {
     if (!reason && def.requiresTier && (this.world.state.town?.tier ?? 1) < def.requiresTier) {
       reason = `${TOWN_TIERS[def.requiresTier - 1].name} seviyesine ulaşınca açılır`;
     }
+    if (!reason && type === 'hearthMonument') reason = monumentBlock(this.world.state);
     // (20. aşama) Nüfusla açılan yapılar (Ulu Saat Kulesi: 20 sakin); Altın Çağ'la açılan prestij yapıları
     if (!reason && def.requiresPopulation && this.world.state.characters.length < def.requiresPopulation) {
       reason = `Kasaba ${def.requiresPopulation} sakine ulaşınca açılır (şu an ${this.world.state.characters.length})`;
@@ -115,7 +124,7 @@ export class ConstructionSystem {
    * Bir yapının (sol üst köşesi tileX, tileY) buraya kurulup kurulamayacağı.
    * Dönüş: { ok, reason, footprint: [{x,y}], doors: [{x,y}], orientation? }
    */
-  checkPlacement(type, tileX, tileY, { roads: removeRoads = false, moving = null } = {}) {
+  checkPlacement(type, tileX, tileY, { roads: removeRoads = false, moving = null, hearthId = null } = {}) {
     const def = BUILDINGS[type];
     const map = this.world.map;
     const allowed = def.allowedTiles ?? GROUND_TILES;
@@ -123,6 +132,9 @@ export class ConstructionSystem {
     // Kasabada tek olabilen yapı, kasaba seviyesi, nüfus, Altın Çağ, Kraliyet Beratı, ganimet: konumdan bağımsız nedenler önce söylenir
     // (34.4) Taşınan yapı zaten kasabada: bu konumdan bağımsız kurallar uygulanmaz; yapının kendi eski yeri engel sayılmaz
     let reason = moving ? moveBlock(moving) : this.globalBlock(type);
+    if (!reason && !moving && type === 'hearthMonument' && hearthId !== null) {
+      reason = monumentBlock(this.world.state, hearthId);
+    }
     if (!reason && moving && moving.tileX === tileX && moving.tileY === tileY) reason = MOVE_TEXT.same;
     const ownId = moving ? moving.id : 0;
     let orientation = 'right';
@@ -216,7 +228,7 @@ export class ConstructionSystem {
       const starved = this.wouldStarveWork(footprint, reachableAfter());
       if (starved) reason = `${starved.name} ${starved.underConstruction ? 'şantiyesinin' : 'iş yerinin'} son çalışma yerini kapatır: etrafında bir karo açık bırak`;
     }
-    const price = moving ? moveCost(type) : def.cost; // (34.4) taşıma: kuruluş maliyetinin yarısı
+    const price = moving ? moveCost(type) : this.costFor(type); // (34.4, 45.2) taşıma: yarım bedel; Ocak Çeşmesi: artan bedel
     if (!reason && !this.economy.canAfford(price)) {
       reason = this.economy.shortfall(price);
     }
@@ -321,11 +333,20 @@ export class ConstructionSystem {
   }
 
   /** Şantiye kurar. quiet: (18. aşama fırçası) bildirim çıkmaz. Dönüş: { ok, reason, building } */
-  placeSite(type, tileX, tileY, { quiet = false, roads = false } = {}) {
-    const check = this.checkPlacement(type, tileX, tileY, { roads });
+  placeSite(type, tileX, tileY, { quiet = false, roads = false, hearthId = null } = {}) {
+    let resolvedHearth = null;
+    if (type === 'hearthMonument') {
+      const eligible = eligibleHearths(this.world.state);
+      resolvedHearth = hearthId !== null && hearthId !== undefined ? eligible.find((h) => h.id === hearthId) ?? null : eligible[0] ?? null;
+    }
+    const check = this.checkPlacement(type, tileX, tileY, {
+      roads,
+      ...(type === 'hearthMonument' && hearthId !== null && hearthId !== undefined ? { hearthId } : {}),
+    });
     if (!check.ok) return check;
     const def = BUILDINGS[type];
-    this.economy.spend(def.cost);
+    const cost = this.costFor(type);
+    this.economy.spend(cost);
     const refund = this.removeRoads(check.roads);
     if (def.item) this.world.state.exploration.items[def.item] -= 1; // (16. aşama) egzotik ganimet harcanır
 
@@ -334,14 +355,25 @@ export class ConstructionSystem {
     const tone = type === 'flowerBed' ? this.world.getBuildingsOfType('flowerBed').length : cabins;
     // (18. aşama) Mahalle tabelası önerilen bir sokak adıyla dikilir (oyuncu panelden değiştirir)
     const label = type === 'signpost' ? this.suggestStreetName() : null;
-    const building = new Building({ type, tileX, tileY, tone, orientation: check.orientation, underConstruction: true, label });
+    const building = new Building({
+      type,
+      tileX,
+      tileY,
+      tone,
+      orientation: check.orientation,
+      underConstruction: true,
+      label,
+      ...(type === 'hearthMonument' && resolvedHearth
+        ? { hearthId: resolvedHearth.id, hearthName: resolvedHearth.name, paidCost: { ...cost } }
+        : {}),
+    });
     this.world.addBuilding(building);
     this.jobs.createBuildJob(building);
     // (34.3) Ayak izindeki ağaç ve kayalar için öncelikli toplama işleri açılır; temizlenince inşaat başlar
     const cleared = this.jobs.designateSite(building, check.clears.tiles);
     this.events.emit('world:blocked', { tiles: check.footprint });
     this.events.emit('building:placed', { building });
-    if (!quiet) this.events.emit('toast', { text: `Şantiye kuruldu: ${def.name} (${formatCost(def.cost)})`, tone: 'info', icon: 'hammer' });
+    if (!quiet) this.events.emit('toast', { text: `Şantiye kuruldu: ${building.name} (${formatCost(cost)})`, tone: 'info', icon: 'hammer' });
     if (!quiet && cleared > 0) this.events.emit('toast', { text: CLEARING_TEXT.toastClearing(cleared), tone: 'info', icon: 'axe' });
     if (!quiet && check.roads.length > 0) {
       const back = Object.keys(refund).length ? ` (iade: ${formatCost(refund)})` : '';
@@ -511,9 +543,9 @@ export class ConstructionSystem {
         if (n > 0) out[r] = (out[r] ?? 0) + n;
       }
     };
-    add(def.cost, building.underConstruction && building.buildProgress === 0 ? 1 : DEMOLISH_REFUND);
-    if (building.project?.kind === 'upgrade') add(building.project.paid ?? def.upgrade?.cost, DEMOLISH_REFUND);
-    else if (def.upgrade && building.upgraded) add(def.upgrade.cost, DEMOLISH_REFUND);
+    add(building.paidCost ?? def.cost, building.underConstruction && building.buildProgress === 0 ? 1 : DEMOLISH_REFUND);
+    if (building.project?.kind === 'upgrade') add(paidUpgradeCost(building), DEMOLISH_REFUND); // (43.1) eski kayıtta ödenmemiş demir / yün iade edilmez
+    else if (def.upgrade && building.upgraded) add(completedUpgradeCost(building), DEMOLISH_REFUND); // (43.1) ödeme kaydı yok: eski odun / taş bedeli
     return out;
   }
 
@@ -626,15 +658,15 @@ export class ConstructionSystem {
       if (!quiet) this.events.emit('toast', { text: MOVE_TEXT.cancelled(original?.name ?? name, Object.keys(back).length ? formatCost(back) : ''), tone: 'info', icon: 'demolish' });
       return { ok: true, ratio };
     }
-    this.economy.refund(def.cost, ratio);
+    this.economy.refund(building.paidCost ?? def.cost, ratio);
     // (16. aşama) Asma / meşale sökülünce fide / meşale sandığa geri döner
     if (def.item) this.world.state.exploration.items[def.item] = (this.world.state.exploration.items[def.item] ?? 0) + 1;
     // Yükseltilmiş ya da yükseltilmekte olan yapıda yükseltme maliyetinin de yarısı geri gelir
     if (building.project?.kind === 'upgrade') {
-      const upgradeCost = building.project.paid ?? def.upgrade?.cost;
+      const upgradeCost = paidUpgradeCost(building); // (43.1)
       if (upgradeCost) this.economy.refund(upgradeCost, DEMOLISH_REFUND);
     } else if (def.upgrade && building.upgraded) {
-      this.economy.refund(def.upgrade.cost, DEMOLISH_REFUND);
+      this.economy.refund(completedUpgradeCost(building), DEMOLISH_REFUND); // (43.1)
     }
     this.events.emit('building:removed', building);
     if (!quiet) {
@@ -658,10 +690,24 @@ export class ConstructionSystem {
       building.plantedAt = this.world.state.totalMinutes;
       building.growth = 0;
     }
+    if (building.type === 'hearthMonument') {
+      building.builtDay = this.world.state.time.day;
+    }
     // Çok aşamalı harika: şantiye ilk aşamaydı (Temel); sonraki aşamalar panelden başlatılır
     if (building.definition.wonder) building.wonderStage = 1;
     this.world.refreshStaticData();
     this.events.emit('building:completed', building);
+    if (building.type === 'hearthMonument') {
+      this.events.emit('hearthMonument:built', {
+        building,
+        hearthId: building.hearthId,
+        hearthName: building.hearthName,
+        gen: hearthMaxGen(this.world.state, building.hearthId),
+        cost: building.paidCost ?? building.definition.cost,
+      });
+      this.events.emit('toast', { text: HEARTH_MONUMENT_TEXT.toast(building.name), tone: 'success', icon: 'sparkle' });
+      return;
+    }
     if (building.definition.wonder) {
       const [first, second] = building.definition.wonder.stages;
       this.events.emit('wonder:stageCompleted', { building, stage: first, index: 1 });
@@ -689,7 +735,7 @@ export class ConstructionSystem {
       const stage = def.wonder.stages[building.wonderStage];
       return { kind: 'stage', spec: { ...stage, buildWork: stage.work } };
     }
-    if (def.upgrade && !building.upgraded) return { kind: 'upgrade', spec: def.upgrade };
+    if (def.upgrade && !building.upgraded) return { kind: 'upgrade', spec: upgradeSpecFor(building, this.world.state.buildings) }; // (43.1) ilk yükseltme zincirsiz
     return null;
   }
 
@@ -703,7 +749,7 @@ export class ConstructionSystem {
     if (building.underConstruction) reason = 'Önce inşaatı bitmeli';
     else if (building.project) reason = PROJECT_WORDS[kind].busy;
     else if (!this.hasReachableRing(building)) reason = 'Çevresine ulaşılamıyor: önce bir yol aç';
-    else if (!this.economy.canAfford(spec.cost)) reason = this.economy.shortfall(spec.cost);
+    else if (!this.economy.canAfford(spec.cost)) reason = kind === 'upgrade' ? missingText(spec.cost, this.world.state.resources) : this.economy.shortfall(spec.cost); // (43.1) "4 demir eksik"
     return { ok: !reason, reason, kind, spec };
   }
 
@@ -747,7 +793,7 @@ export class ConstructionSystem {
   cancelProject(building) {
     if (!building?.project) return { ok: false, reason: 'Sürmekte olan bir iş yok' };
     // (36.1, NPC-02) Ödenen bedel varsa onu iade et; eski kayıtta (paid yok) canlı hesapla; projectFor null ise iadesiz güvenle iptal et
-    const cost = building.project.paid ?? this.projectFor(building)?.spec?.cost ?? null;
+    const cost = building.project.paid ?? (building.project.kind === 'upgrade' ? (this.projectFor(building) ? paidUpgradeCost(building) : null) : this.projectFor(building)?.spec?.cost ?? null); // (43.1) eski kayıtta (paid yok) 43.1 öncesi bedel; projectFor null ise iadesiz
     const ratio = building.project.progress === 0 ? 1 : DEMOLISH_REFUND;
     for (const job of [...this.jobs.jobs]) if (job.buildingId === building.id && job.project) this.jobs.cancel(job);
     building.project = null;

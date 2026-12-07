@@ -101,6 +101,10 @@ export const MERCHANT = {
 //   crate        : "İhracat Sandığı Hazırla": her kaynaktan keep[mal] (yoksa minStock) stokta kalacak şekilde en çok perResource birim
 //   intervalHours: iki tekne arası (oyun saati); tekneler 06:00-20:00 arası gelir
 //   dockHours    : teknenin rıhtımda yükleme süresi; capacity: bir teknenin taşıyabileceği en çok birim
+//   daily        : (44 düzeltme) Liman'ın GÜNLÜK taşıma hacmi: tekneler, İhracat Sandığı ve Büyük İhracat Seferi aynı günlük sınırı paylaşır
+//                  (limit birim/gün; grandMultiplier: Büyük Sefer günü sınır bu katına çıkar). Sayaç state.trade.volume = { day, units, grand }.
+//                  Denizci Pusulası ve Dünya İzi kapasite çarpanları hem tekneye hem günlük sınıra oranla uygulanır.
+//   text         : Liman panelindeki satırlar
 //   speed        : teknenin nehirde süzülme hızı (dünya pikseli / oyun-hızlı saniye)
 //   bonusChance  : yüklü bir seferin nadir ticaret bonusu (Ticaret Bereketi) getirme olasılığı
 //   grandVoyage  : (14. aşama) Büyük İhracat Seferi fermanı: fiyat (altın), bekleme, kapasite katı, geçici sınır, değer bonusu
@@ -117,7 +121,12 @@ export const EXPORT = {
   },
   intervalHours: 4,
   dockHours: 1.5,
-  capacity: 864, // 14. aşama: 640'tan %35 artırıldı (yadigârlarla artan üretim)
+  capacity: 10, // (44 düzeltme) 864'ten 10'a: günde ~3 tekne; günlük sınır tekne + sandık + Büyük Sefer toplamını keser
+  daily: { limit: 30, grandMultiplier: 2.5 }, // Büyük Sefer günü sınır, kervan kapasite katıyla (grandVoyage.capacityMultiplier) aynı oranda büyür
+  text: {
+    moved: (moved, limit) => `Bugün taşınan: ${moved} / ${limit} birim`,
+    crateFull: (limit) => `Rıhtımda zaten ${limit} birimlik sandık bekliyor: tekneler yükleyince yenisini hazırlayabilirsin`,
+  },
   speed: 18,
   hours: { from: 6, to: 20 },
   bonusChance: 0.2,
@@ -125,5 +134,5 @@ export const EXPORT = {
   // 14. aşama: "Büyük İhracat Seferi" fermanı (limanın paneli): büyük bir kervan teknesi hemen yola çıkar, normal
   // teknenin capacityMultiplier katı yük alır ve sınırı threshold'a indirerek fazlalığı boşaltır. Altınla ödenir,
   // cooldownDays günde bir ilan edilir.
-  grandVoyage: { price: 250, cooldownDays: 2, capacityMultiplier: 2.5, threshold: 350, valueBonus: 1.1 },
+  grandVoyage: { price: 230, cooldownDays: 2, capacityMultiplier: 2.5, threshold: 350, valueBonus: 1.1 },
 };

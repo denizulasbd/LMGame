@@ -13,12 +13,16 @@
 //                     mevcut sakinlerden, evliliklerden ve eserlerden çıkarılır.
 // Durum: state.goldenAge, state.chronicle (kayda girer).
 import { AGE_CELEBRATION, GOLDEN_AGE, CHRONICLE } from '../data/goldenAge.js';
+import { CHRONICLE_GEN_TEXT } from '../data/lineage.js';
+import { HEIRLOOMS } from '../data/heirloom.js';
 import { isGoldenAge, towerOf, towerMasterOf, emptyGoldenAge, emptyChronicle } from './GoldenAge.js';
 import { MASTERPIECES } from '../data/masterpieces.js';
 import { addMemory } from './MemorySystem.js';
 import { clamp } from '../utils/math.js';
+import { HEARTH_MONUMENT_TEXT } from '../data/hearthMonument.js'; // (45.2, Bölüm 5)
 
 const stamp = (state) => ({ day: state.time.day, hour: state.time.hour, minute: state.time.minute });
+const MAX_LINEAGE_LOG = 16;
 
 export class GoldenAgeSystem {
   /**
@@ -41,10 +45,50 @@ export class GoldenAgeSystem {
       this.state.chronicle.goldenAge ??= { ...stamp(this.state), assessed: true };
     }
 
+    const pushLog = (gen, kind, text) => {
+      const ch = this.state.chronicle;
+      ch.lineageLog ??= [];
+      ch.lineageLog.push({ gen: Math.max(1, gen || 1), kind, text, ...stamp(this.state) });
+      if (ch.lineageLog.length > MAX_LINEAGE_LOG) ch.lineageLog.splice(0, ch.lineageLog.length - MAX_LINEAGE_LOG);
+    };
+
     const on = (name, handler) => game.events.on(name, handler);
     this.unsubscribers = [
       on('relationship:married', ({ a, b }) => {
-        if (!this.state.chronicle.firstCouple) this.state.chronicle.firstCouple = { a: a.name, b: b.name, ids: [a.id, b.id], ...stamp(this.state) };
+        const ch = this.state.chronicle;
+        if (!ch.firstCouple) ch.firstCouple = { a: a.name, b: b.name, ids: [a.id, b.id], ...stamp(this.state) };
+        const gen = Math.max(a?.generation ?? 1, b?.generation ?? 1);
+        if (gen >= 2) {
+          ch.firstWeddingByGen ??= {};
+          if (!ch.firstWeddingByGen[gen]) ch.firstWeddingByGen[gen] = { a: a.name, b: b.name, ids: [a.id, b.id], ...stamp(this.state) };
+          pushLog(gen, 'wedding', CHRONICLE_GEN_TEXT.log.wedding(a.name, b.name, gen));
+        }
+      }),
+      on('family:childBorn', ({ child, parents }) => {
+        if (!child) return;
+        const gen = child.generation ?? Math.max(...(parents ?? []).map((p) => p.generation ?? 1), 1) + 1;
+        const ch = this.state.chronicle;
+        if (gen >= 3) {
+          const pNames = (parents ?? []).map((p) => p.name).filter(Boolean);
+          if (!ch.firstGen3Birth) ch.firstGen3Birth = { id: child.id, name: child.name, parents: pNames, ...stamp(this.state) };
+          pushLog(gen, 'birth', CHRONICLE_GEN_TEXT.log.birth(child.name, gen, pNames.join(' & ')));
+        }
+      }),
+      on('lineage:newHome', ({ a, b }) => {
+        if (!a || !b) return;
+        const gen = Math.max(a.generation ?? 1, b.generation ?? 1);
+        pushLog(gen, 'newHome', CHRONICLE_GEN_TEXT.log.newHome(a.name, b.name));
+      }),
+      on('lineage:handover', ({ elder, heir }) => {
+        if (!elder || !heir) return;
+        const gen = Math.max(2, heir.generation ?? 2);
+        pushLog(gen, 'handover', CHRONICLE_GEN_TEXT.log.handover(elder.name, heir.name));
+      }),
+      on('heirloom:passed', ({ from, to, kind }) => {
+        if (!from || !to) return;
+        const gen = Math.max(2, to.generation ?? 2);
+        const item = HEIRLOOMS[kind]?.name ?? kind;
+        pushLog(gen, 'heirloom', CHRONICLE_GEN_TEXT.log.heirloomPassed(from.name, to.name, item));
       }),
       on('masterwork:created', ({ piece, character }) => {
         if (!this.state.chronicle.firstMasterwork) this.state.chronicle.firstMasterwork = { maker: character.name, makerId: character.id, piece: piece.name, ...stamp(this.state) };
@@ -55,6 +99,10 @@ export class GoldenAgeSystem {
       on('wonder:completed', ({ building }) => this.begin(building)),
       on('time:hour', (hour) => {
         if (isGoldenAge(this.state) && GOLDEN_AGE.chimeHours.includes(hour)) this.chime(hour);
+      }),
+      on('hearthMonument:built', ({ building, hearthName, gen } = {}) => {
+        if (!building) return;
+        pushLog(Math.max(3, gen ?? 3), 'hearthMonument', HEARTH_MONUMENT_TEXT.chronicleEntry(hearthName ?? 'Bir ocak', building.name));
       }),
     ];
   }

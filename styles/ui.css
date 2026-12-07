@@ -1016,6 +1016,12 @@
   font-weight: 600;
 }
 
+.upgrade-text.is-missing {
+  margin-top: 4px;
+  color: var(--ui-bad);
+  font-weight: 600;
+}
+
 .upgrade-row {
   display: flex;
   align-items: center;
@@ -4827,6 +4833,13 @@ kbd {
 .lineage-badge.gen-1 { background: #c98f55; }
 .lineage-badge.gen-2 { background: #a4dd5c; }
 .lineage-badge.gen-3 { background: #9be3f2; }
+.person-chip.is-ancestor { opacity: 0.72; background: rgba(255, 255, 255, 0.08); border-style: dashed; font-style: italic; }
+.person-chip.is-ancestor:hover { opacity: 0.95; }
+.person-chip.hearth-chip { margin-left: 4px; font-weight: 700; }
+.ancestor-note { margin-top: 4px; padding: 4px 7px; font-size: 11px; line-height: 1.35; color: var(--ui-ink-soft, #d7ceb9); background: rgba(0, 0, 0, 0.22); border-left: 2px solid var(--ui-line); }
+.chronicle-gen-head { margin: 10px 0 4px; padding: 3px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; border-left: 3px solid var(--ui-gold, #ffd23f); background: rgba(255, 210, 63, 0.08); color: var(--ui-gold, #ffd23f); }
+.chronicle-gen-head.gen-2 { border-left-color: #a4dd5c; color: #c7ee8e; background: rgba(164, 221, 92, 0.08); }
+.chronicle-gen-head.gen-3 { border-left-color: #9be3f2; color: #b6edf8; background: rgba(155, 227, 242, 0.08); }
 
 /* (25.5) Aile yadigârı: çantada parıldayan altın çerçeve */
 .bag-slot.is-heirloom {
@@ -5274,6 +5287,22 @@ kbd {
   display: inline-flex;
   gap: 8px;
 }
+
+.build-strip-hearth {
+  flex: none;
+  max-width: 150px;
+  height: 24px;
+  padding: 1px 6px;
+  font: inherit;
+  font-size: 12px;
+  color: #f6ead4;
+  background: rgba(34, 24, 18, 0.92);
+  border: 1px solid var(--ui-frame);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.build-strip-hearth[hidden] { display: none; }
 
 .build-strip-info {
   flex: 1 1 auto;

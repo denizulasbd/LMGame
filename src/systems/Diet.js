@@ -8,7 +8,7 @@
 //   dietVariety(state) / dietSummary(state) : dün yenen grup sayısı; pencere özeti
 // Bugünkü oyunda yalnız Tahıl (yiyecek, ekmek) var: plan eski "önce pay, sonra ekmek, sonra yiyecek" kuralıyla birebir aynıdır.
 import { RESOURCES } from '../data/resources.js';
-import { FOOD_GROUPS, DEFAULT_FOOD_GROUP, DIET } from '../data/diet.js';
+import { FOOD_GROUPS, DEFAULT_FOOD_GROUP, DIET, DEFERRED_FOODS } from '../data/diet.js';
 
 const EPSILON = 1e-9; // EconomySystem ile aynı
 
@@ -21,8 +21,20 @@ export function foodGroupOf(key) {
   return g && FOOD_GROUPS[g] ? g : DEFAULT_FOOD_GROUP;
 }
 
-/** Elde olan gıdaların harcama sırası (mal anahtarları). preferRaw: Tahıl grubu içinde düşük foodValue önce (handaki aşçı). */
-export function mealOrder(resources, history = [], { preferRaw = false } = {}) {
+/** (43.1) İşleyicisi (Kasap ve Tütsühane) tamamlanmış ham gıdalar: öğünde en sona kalır. Dönüş: Set<mal anahtarı>. */
+export function deferredFoods(state) {
+  const out = new Set();
+  for (const { key, building } of DEFERRED_FOODS) {
+    if ((state?.buildings ?? []).some((b) => b.type === building && b.functional)) out.add(key);
+  }
+  return out;
+}
+
+/**
+ * Elde olan gıdaların harcama sırası (mal anahtarları). preferRaw: Tahıl grubu içinde düşük foodValue önce (handaki aşçı).
+ * defer (43.1): bu gıdalar grup sırasına bakılmadan en sona alınır (stoktan başka gıda kalmayınca yine yenir).
+ */
+export function mealOrder(resources, history = [], { preferRaw = false, defer = null } = {}) {
   const keys = foodKeys();
   const index = new Map(keys.map((k, i) => [k, i]));
   const seen = {};
@@ -31,6 +43,9 @@ export function mealOrder(resources, history = [], { preferRaw = false } = {}) {
   return keys
     .filter((k) => (resources?.[k] ?? 0) > 0)
     .sort((a, b) => {
+      const da = defer?.has(a) ? 1 : 0;
+      const db = defer?.has(b) ? 1 : 0;
+      if (da !== db) return da - db;
       const ga = foodGroupOf(a);
       const gb = foodGroupOf(b);
       const [ca, oa] = groupRank(ga);
@@ -48,7 +63,7 @@ export function mealOrder(resources, history = [], { preferRaw = false } = {}) {
  * Öğünün harcama planı (hiçbir şeyi değiştirmez). Önce dilimlenmiş paydan (credit), sonra mealOrder sırasıyla her gıdadan
  * birer birim; birimin artanı pay olarak kalır. Toplam değer yetmezse { ok: false } ve hiçbir şey harcanmaz.
  */
-export function planMeal(resources, credit, units, history = [], { preferRaw = false } = {}) {
+export function planMeal(resources, credit, units, history = [], { preferRaw = false, defer = null } = {}) {
   let pay = Number.isFinite(credit) ? credit : 0;
   let need = units;
   const spend = {};
@@ -59,7 +74,7 @@ export function planMeal(resources, credit, units, history = [], { preferRaw = f
     need -= take;
   };
   takeCredit();
-  for (const key of mealOrder(resources, history, { preferRaw })) {
+  for (const key of mealOrder(resources, history, { preferRaw, defer })) {
     if (need <= EPSILON) break;
     const value = RESOURCES[key].foodValue;
     let stock = resources[key] ?? 0;

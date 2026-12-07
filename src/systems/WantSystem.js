@@ -17,7 +17,7 @@
 //
 // Olaylar: 'want:rolled' { character, kind, entry }, 'want:fulfilled' { character, want, points }, 'fear:realized' { character, fear, points },
 //          'satisfaction:tierChanged' { character, from, to }
-import { WANTS, FEARS, WANT_CAPS, WANT_RULES, WANT_LINES, FEAR_LINES, FEAR_MOODLETS, WANT_MOODLETS } from '../data/wants.js';
+import { WANTS, FEARS, WANT_CAPS, WANT_RULES, WANT_LINES, FEAR_LINES, FEAR_MOODLETS, WANT_MOODLETS, QUIET_LEISURE } from '../data/wants.js';
 import { recomputeMood } from './Moodlets.js';
 import {
   wantsEnabled,
@@ -53,6 +53,7 @@ export class WantSystem {
     this.rng = rng;
     this.moodlets = moodlets;
     this.relationships = relationships;
+    this.kindredAcc = 0; // (45.1) chat_kindred sık tarama biriktiricisi
     this.state.wants ??= emptyWantStats();
     for (const c of this.state.characters) recomputeDrive(c);
     const on = (name, fn) => game.events.on(name, fn);
@@ -75,6 +76,12 @@ export class WantSystem {
       on('social:familyDinner', ({ a, b } = {}) => { this.fulfilFirst(a, ['family_dinner']); this.fulfilFirst(b, ['family_dinner']); }),
       on('feast:served', want('feast_meal')),
       on('citizen:bought', ({ character, kind } = {}) => this.fulfilFirst(character, kind === 'pie' ? ['feast_meal', 'treat_self'] : ['treat_self'])),
+      on('task:finished', ({ character, activity } = {}) => {
+        if (!character) return;
+        if (QUIET_LEISURE.includes(activity)) this.fulfilFirst(character, ['quiet_day']);
+        else if (activity === 'innMeal') this.fulfilFirst(character, ['feast_meal']);
+      }),
+      on('expedition:departed', ({ members } = {}) => (members ?? []).forEach((c) => this.fulfilFirst(c, ['go_expedition']))),
       on('expedition:memberReturned', want('go_expedition')),
       on('petition:resolved', ({ character, outcome } = {}) => this.onPetition(character, outcome)),
       // --- korkular ---
@@ -93,6 +100,18 @@ export class WantSystem {
 
   destroy() {
     this.unsubscribers.forEach((off) => off());
+  }
+
+  /** (45.1) chat_kindred yalnızca saat başında değil, sohbet sürerken de yakalanır. */
+  update(tick) {
+    const minutes = tick?.gameMinutes ?? 0;
+    if (minutes <= 0) return;
+    this.kindredAcc += minutes;
+    if (this.kindredAcc < WANT_RULES.kindredScanMinutes) return;
+    this.kindredAcc = 0;
+    for (const c of this.state.characters) {
+      if (wantsEnabled(c) && (c.wants ?? []).some((w) => w.key === 'chat_kindred')) this.scanKindred(c);
+    }
   }
 
   get stats() {
@@ -128,6 +147,13 @@ export class WantSystem {
     let changed = false;
     for (let i = c.wants.length - 1; i >= 0; i--) {
       const w = c.wants[i];
+      if (w.key === 'reconcile' && Number.isFinite(w.whoId)) {
+        const other = this.state.characters.find((o) => o.id === w.whoId && !o.role);
+        if (other && !holds(this.state, c, 'want', w)) {
+          this.fulfil(c, w);
+          continue;
+        }
+      }
       if (w.until !== null && w.until <= now) {
         c.wants.splice(i, 1);
         this.log(c, w, 'want', 'expired');
@@ -157,13 +183,22 @@ export class WantSystem {
     if (changed) recomputeDrive(c);
   }
 
-  /** c) Ruh İkiziyle aynı sohbet grubunda: dertleşti. */
+  /** c) Ruh İkiziyle aynı sohbet / şenlik grubunda ya da aynı mekânda yan yana: dertleşti. */
   scanKindred(c) {
     const w = c.wants.find((x) => x.key === 'chat_kindred');
     if (!w) return;
     for (const group of this.relationships?.groups ?? []) {
-      if (group.kind !== 'chat' || !group.members.includes(c)) continue;
+      if (group.kind === 'work' || !group.members.includes(c)) continue;
       if (group.members.some((o) => o.id === w.whoId)) return void this.fulfil(c, w);
+    }
+    const other = this.state.characters.find((o) => o.id === w.whoId);
+    if (!other || other.away || c.away) return;
+    if (c.insideBuildingId !== null && c.insideBuildingId === other.insideBuildingId && c.task?.activity !== 'sleep' && other.task?.activity !== 'sleep') {
+      return void this.fulfil(c, w);
+    }
+    if (c.visible && other.visible && c.task?.activity !== 'sleep' && other.task?.activity !== 'sleep') {
+      const r = WANT_RULES.nearRadius;
+      if ((c.x - other.x) ** 2 + (c.y - other.y) ** 2 <= r * r) return void this.fulfil(c, w);
     }
   }
 
@@ -327,7 +362,13 @@ export class WantSystem {
   }
 
   onLevelUp(a, b, level, previous) {
-    if (!a || !b || level?.key !== 'friend' || (previous?.min ?? 0) >= WANT_RULES.friendScore) return;
+    if (!a || !b) return;
+    for (const [x, other] of [[a, b], [b, a]]) {
+      if (!this.eligible(x)) continue;
+      const rw = (x.wants ?? []).find((w) => w.key === 'reconcile' && w.whoId === other.id);
+      if (rw && !holds(this.state, x, 'want', rw)) this.fulfil(x, rw);
+    }
+    if (level?.key !== 'friend' || (previous?.min ?? 0) >= WANT_RULES.friendScore) return;
     this.fulfilFirst(a, ['make_friend']);
     this.fulfilFirst(b, ['make_friend']);
   }
@@ -335,9 +376,11 @@ export class WantSystem {
   /** Handa şerbet: ziyafet arzusu ya da eşiyle birlikte (aynı handa) içiyorsa "handa şerbet" arzusu. */
   onSherbet(c, inn) {
     if (!this.eligible(c)) return;
-    for (const w of c.wants) {
-      if (w.key === 'feast_meal') return void this.fulfil(c, w);
-      if (w.key === 'sherbet_with_spouse' && this.together(c, w.whoId, inn)) return void this.fulfil(c, w);
+    // (43.1) Erken dönüş yüzünden kaçan kontrol: ziyafet arzusu önce sıradaysa "handa şerbet" arzusu hiç denenmiyordu. fulfil() listeyi
+    // değiştirdiği için kopya üzerinde dolaşılır; ikisi de gerçekleşebilir.
+    for (const w of [...c.wants]) {
+      if (w.key === 'feast_meal') this.fulfil(c, w);
+      else if (w.key === 'sherbet_with_spouse' && this.together(c, w.whoId, inn)) this.fulfil(c, w);
     }
   }
 

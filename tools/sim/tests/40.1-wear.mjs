@@ -12,6 +12,7 @@ const out = await page.evaluate(async () => {
   const { EQUIPMENT_WEAR, WEAR_TEXT } = await import('/src/data/equipment.js');
   const { wearStage, remainingDays, isBroken, advance, countFailingEquipment } = await import('/src/systems/EquipmentWear.js');
   const { getSeason } = await import('/src/data/seasons.js');
+  const firstDayOf = (key) => { let d = 1; while (getSeason(d).key !== key) d++; return d; }; // (42.0) mevsim günleri takvimden
 
   const out = [];
   const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail });
@@ -25,7 +26,7 @@ const out = await page.evaluate(async () => {
 
   // 1) Mezra'da (tier 1) süre ilerlese de sayaç artmaz, ekipman kırılmaz
   game.state.town.tier = 1;
-  game.state.time.day = 9; // sonbahar (palto mevsimi)
+  game.state.time.day = firstDayOf('autumn'); // sonbahar (palto mevsimi)
   adult.equipment = { tool: 'sturdyTool', clothing: 'winterCoat', bag: 'backpack' };
   adult.equipmentWear = {};
   const brokenEvents = [];
@@ -71,15 +72,15 @@ const out = await page.evaluate(async () => {
   // 3) Palto yalnızca sonbahar/kışta giyildiği günlerde eskir (yaz günleri sayacı artırmaz)
   adult.equipment.clothing = 'winterCoat';
   adult.equipmentWear.clothing = 0;
-  game.state.time.day = 5; // yaz
+  game.state.time.day = firstDayOf('summer'); // yaz
   const summerKey = getSeason(game.state.time.day).key;
   tickHours(24);
   const coatSummer = adult.equipmentWear.clothing ?? 0;
-  game.state.time.day = 9; // sonbahar
+  game.state.time.day = firstDayOf('autumn'); // sonbahar
   const autumnKey = getSeason(game.state.time.day).key;
   tickHours(24);
   const coatAutumn = adult.equipmentWear.clothing ?? 0;
-  game.state.time.day = 13; // kış
+  game.state.time.day = firstDayOf('winter'); // kış
   const winterKey = getSeason(game.state.time.day).key;
   tickHours(24);
   const coatWinter = adult.equipmentWear.clothing ?? 0;
@@ -177,9 +178,9 @@ const out = await page.evaluate(async () => {
   );
 
   // 6) CharacterPanel ve BuildingPanel durum satırı çökmeden görünür
-  // adult: tool = failing (21/24), clothing = worn (7/12), bag = fresh (1/22)
+  // adult: tool = failing (12/14), clothing = worn (8/14), bag = fresh (1/14)  (43.1: alet ve çanta ömrü 14 gün)
   adult.equipment = { tool: 'sturdyTool', clothing: 'winterCoat', bag: 'backpack' };
-  adult.equipmentWear = { tool: 21, clothing: 7, bag: 1 };
+  adult.equipmentWear = { tool: 12, clothing: 8, bag: 1 };
   // Diğer sakinlerin ekipmanlarını tazele ki failing sayısı tam 1 olsun
   for (const c of game.state.characters) {
     if (c !== adult) c.equipmentWear = {};
@@ -210,11 +211,11 @@ const out = await page.evaluate(async () => {
   // Saf fonksiyon hızlı doğrulama
   const pureOk =
     wearStage(0, 'sturdyTool') === 'fresh' &&
-    wearStage(15, 'sturdyTool') === 'worn' &&
-    wearStage(20, 'sturdyTool') === 'failing' &&
-    isBroken(24, 'sturdyTool') &&
-    !isBroken(23.9, 'sturdyTool') &&
-    remainingDays(10, 'sturdyTool') === 14 &&
+    wearStage(9, 'sturdyTool') === 'worn' &&
+    wearStage(12, 'sturdyTool') === 'failing' &&
+    isBroken(14, 'sturdyTool') &&
+    !isBroken(13.9, 'sturdyTool') &&
+    remainingDays(10, 'sturdyTool') === 4 &&
     advance(2, 1, { item: 'sturdyTool', tier: 1, seasonKey: 'summer' }) === 2 &&
     advance(2, 1, { item: 'sturdyTool', tier: 2, seasonKey: 'summer' }) === 3;
 

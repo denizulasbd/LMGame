@@ -15,6 +15,9 @@ import { migrateWants } from '../systems/Wants.js';
 import { migrateEvolution } from '../systems/Evolution.js';
 import { rescaleAgeDays } from '../systems/LifeStages.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
+import { AGING } from '../data/lifeStages.js';
+import { legacyCalendarOffset } from '../data/seasons.js';
+import { engineOn } from '../systems/Engines.js';
 
 const SLOT_KEYS = {
   main: CONFIG.SAVE_KEY,
@@ -51,16 +54,25 @@ function migrate(data) {
     data.rites = { pending: [], active: null, names: [], held: 0, condolences: 0, celebrated: 0, forgotten: 0 };
     if (data.trust?.revolt && typeof data.trust.revolt === 'object') data.trust.revolt.leaderId = null;
   }
-  // (30.4a) v40 -> v41: her mevsim bir yaş. Gün cinsinden yaş 16 günlük yaştan bugünkü AGING.daysPerAge'e ölçeklenir (yaş ve yaş içindeki
-  // ilerleme korunur, aşağı yuvarlama); kuşak yaşı (ageInDays - agedDays) aynı oranla ölçeklenir. ENGINES.swiftAging kapalıyken değişmez. Zar çekmez.
-  if (data.version < 41 && Array.isArray(data.characters)) {
+  // (30.4a, 42.0) Yaş ölçeği: gün cinsinden yaş eski kaydın bir yaşından (v40 ve öncesi 16 gün, v41-v42 4 gün; AGING.legacyDaysPerAge) bugünkü
+  // AGING.daysPerAge'e (5) bir kez ölçeklenir (yaş ve yaş içindeki ilerleme korunur, aşağı yuvarlama; kimse evre değiştirmez); kuşak yaşı
+  // (ageInDays - agedDays) aynı oranla ölçeklenir. ENGINES.swiftAging kapalıyken değişmez. Zar çekmez.
+  if (data.version < 43 && engineOn('swiftAging') && Array.isArray(data.characters)) {
+    const from = data.version < 41 ? AGING.legacyDaysPerAge.v40 : AGING.legacyDaysPerAge.v42;
     for (const c of data.characters) {
       if (!c || typeof c !== 'object' || !Number.isFinite(c.ageInDays) || c.ageInDays < 0) continue;
-      const days = rescaleAgeDays(c.ageInDays);
-      const cohort = rescaleAgeDays(Math.max(0, c.ageInDays - (Number.isFinite(c.agedDays) ? Math.max(0, c.agedDays) : 0)));
+      const days = rescaleAgeDays(c.ageInDays, from);
+      const cohort = rescaleAgeDays(Math.max(0, c.ageInDays - (Number.isFinite(c.agedDays) ? Math.max(0, c.agedDays) : 0)), from);
       if (Number.isFinite(c.agedDays)) c.agedDays = Math.max(0, Math.min(days, days - cohort));
       c.ageInDays = days;
     }
+  }
+  // (42.0) v42 -> v43: mevsim 4 günden 7 güne. Gün sayacı ve gün numarası tutan hiçbir alan değişmez; yıl ve mevsim korunsun diye takvim
+  // kayması yazılır (seasons.js -> legacyCalendarOffset: mevsim içindeki gün oransal eşlenir, yıl numarası düşmez). Kayma 0 ise alan yazılmaz.
+  if (data.version < 43 && data.time && typeof data.time === 'object') {
+    const offset = legacyCalendarOffset(data.time.day);
+    if (offset > 0) data.calendar = { offset };
+    else delete data.calendar;
   }
   // (29.3) v37 -> v38: her sakine boş arzu / korku listeleri, 50 doyum, boş sonuç kaydı; duruma boş sayaçlar (zar çekmez:
   // listeler yüklemeden sonraki ilk 06:00'da dolar)
@@ -136,16 +148,54 @@ const storageGet = (key) => {
   }
 };
 
+function isQuotaError(err) {
+  if (!err) return false;
+  return (
+    err.name === 'QuotaExceededError' ||
+    err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    err.code === 22 ||
+    err.code === 1014 ||
+    /quota/i.test(String(err.message ?? ''))
+  );
+}
+
 export const SaveManager = {
   parseRaw,
 
-  /** @param {object} snapshot GameState.toJSON() çıktısı + terrain */
+  /**
+   * @param {object} snapshot GameState.toJSON() çıktısı + terrain
+   * (45.1) Ana kayıt kota hatasına takılırsa sırayla önce oturum kaydını ('session'), sonra önceki gün yedeğini ('prev')
+   * temizleyip yeniden dener. Ana kayda, el kayıt yuvalarına ve lmgame.save.broken.* yedeklerine ASLA dokunmaz.
+   */
   write(snapshot, slot = 'main') {
+    const key = SLOT_KEYS[slot];
+    if (!key) return false;
+    let json;
     try {
-      const payload = { ...snapshot, version: CONFIG.SAVE_VERSION, savedAt: Date.now() };
-      localStorage.setItem(SLOT_KEYS[slot], JSON.stringify(payload));
+      json = JSON.stringify({ ...snapshot, version: CONFIG.SAVE_VERSION, savedAt: Date.now() });
+    } catch (err) {
+      console.warn('Kayıt başarısız:', err);
+      return false;
+    }
+    try {
+      localStorage.setItem(key, json);
       return true;
     } catch (err) {
+      if (slot === 'main' && isQuotaError(err)) {
+        for (const expendable of ['session', 'prev']) {
+          if (storageGet(SLOT_KEYS[expendable]) === null) continue;
+          this.clear(expendable);
+          try {
+            localStorage.setItem(key, json);
+            return true;
+          } catch (retryErr) {
+            if (!isQuotaError(retryErr)) {
+              console.warn('Kayıt başarısız:', retryErr);
+              return false;
+            }
+          }
+        }
+      }
       console.warn('Kayıt başarısız:', err);
       return false;
     }

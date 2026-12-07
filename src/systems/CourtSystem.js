@@ -24,6 +24,7 @@ import { upkeepFactor } from './Upkeep.js'; // (40.3)
 import { addMemory } from './MemorySystem.js';
 import { getFriendship } from './RelationshipSystem.js';
 import { removeResident } from './DesertionSystem.js';
+import { recordAncestor } from './Lineage.js';
 import { loyaltyScope } from './Loyalty.js';
 import { addItem, takeItem, addCoins } from './Citizens.js';
 import { INN_SHERBET } from '../data/refinery.js';
@@ -453,13 +454,14 @@ export class CourtSystem {
     const coins = c.coins ?? 0;
     const items = (c.inventory ?? []).reduce((n, x) => n + x.qty, 0);
     const homeId = c.homeId;
-    removeResident(s, this.world, this.jobs, c);
-    // Ocak kütüğü ve aile kayıtları (vefattaki gibi): reisliği varsa düşer (evin en yaşlı yetişkini reis sayılır)
+    // (45.1) Sürgün edilen kişinin ata özeti kaydedilir; soy bağı (o.parents) korunur
     const lineage = s.lineage;
+    if (lineage) recordAncestor(lineage, c, s.time.day, 'sürgün');
+    removeResident(s, this.world, this.jobs, c);
+    // Ocak kütüğü ve canlı referanslar: reisliği varsa düşer (evin en yaşlı yetişkini reis sayılır)
     if (lineage?.heads) for (const [home, head] of Object.entries(lineage.heads)) if (head === c.id) delete lineage.heads[home];
     for (const o of s.characters) {
       if (o.children) o.children = o.children.filter((x) => x !== c.id);
-      if (o.parents) o.parents = o.parents.filter((x) => x !== c.id);
       if (o.mentees) o.mentees = o.mentees.filter((m) => m.id !== c.id);
       if (o.apprenticeship?.masterId === c.id) o.apprenticeship.masterId = null;
     }

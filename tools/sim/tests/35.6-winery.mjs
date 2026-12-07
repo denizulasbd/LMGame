@@ -170,7 +170,7 @@ const out = await page.evaluate(async () => {
     /Şimdi: şarap 14 altın · yıllanınca 32 altın/.test(cellarText),
     `${cellarText.slice(0, 180)} | boxes=${caskBoxes}/${filledBoxes} share=${activeShareBefore}->${activeShareAfter}`);
 
-  // ---- 5. Kayıt: 3 farklı günlü fıçı ve pay kaydedilip yüklenince aynı; SAVE_VERSION 42; eski fikstür açılır
+  // ---- 5. Kayıt: 3 farklı günlü fıçı ve pay kaydedilip yüklenince aynı; SAVE_VERSION 43 (42.0); eski fikstür açılır
   winery.cellar.share = 'all';
   winery.cellar.casks = [15, 17, 19];
   winery.cellar.counter = 7;
@@ -186,8 +186,8 @@ const out = await page.evaluate(async () => {
     loadedWinery.cellar.share === 'all' &&
     JSON.stringify(loadedWinery.cellar.casks) === '[15,17,19]' &&
     loadedWinery.cellar.counter === 7;
-  check('kayıt sürümü 42; 3 fıçılı mahzen ve pay kaydedilip yüklenince aynı; diğer yapılara cellar yazılmaz',
-    CONFIG.SAVE_VERSION === 42 && savedEnvelope?.version === 42 && rawWinery?.cellar && !nonWineryHasCellar && cellarRestored,
+  check('kayıt sürümü 43 (42.0); 3 fıçılı mahzen ve pay kaydedilip yüklenince aynı; diğer yapılara cellar yazılmaz',
+    CONFIG.SAVE_VERSION === 43 && savedEnvelope?.version === 43 && rawWinery?.cellar && !nonWineryHasCellar && cellarRestored,
     `v=${savedEnvelope?.version} nonWinery=${nonWineryHasCellar} restored=${JSON.stringify(loadedWinery?.cellar)}`);
 
   // ---- 6. Bağbozumu: ripe -> vintage=true, workerSlots=2+4, boştaki/farklı meslekli sakinler gelir, vintage_joy + anı, yükleme sonrası yeniden true
@@ -263,7 +263,7 @@ const out = await page.evaluate(async () => {
 
   let maxWorkers = 0;
   const seen = new Set();
-  for (let h = 0; h < 20 && vineAfterLoad.vintage; h++) {
+  for (let h = 0; h < 36 && vineAfterLoad.vintage; h++) { // (42.1) hasat 110 -> 193: aynı eller daha uzun sürer (20 x 7/4 = 35 saat)
     sim.step(225);
     maxWorkers = Math.max(maxWorkers, vineAfterLoad.workerIds.size);
     for (const id of vineAfterLoad.workerIds) seen.add(id);

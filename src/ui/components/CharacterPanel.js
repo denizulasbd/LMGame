@@ -48,11 +48,14 @@ import { inventoryCapacity, petitionOf, isRioter, raidOf } from '../../systems/C
 import { petitionProgress, grantStatus, formatRemaining } from '../../systems/Petitions.js';
 import { INJURY } from '../../data/crisis.js';
 import { LIFE_STAGES, AGING } from '../../data/lifeStages.js';
-import { PROFESSIONS, PROUD_MASTER, GRANDMASTER } from '../../data/apprenticeship.js';
+import { HEARTH_MONUMENT_TEXT } from '../../data/hearthMonument.js'; // (45.2, Bölüm 5)
+import { monumentOfHearth } from '../../systems/HearthMonument.js'; // (45.2, Bölüm 5)
+import { PROFESSIONS, PROUD_MASTER, GRANDMASTER, FORMER_MASTER_TEXT } from '../../data/apprenticeship.js';
 import { grandmasterTitle } from '../../systems/Grandmaster.js';
 import { apprenticesOf, graduationFor, acceptsApprentice, apprenticeStatus } from '../../systems/Apprenticeship.js';
 import { ORIGIN_NAMES } from '../../data/temperament.js';
-import { generationName } from '../../systems/Lineage.js';
+import { generationName, familyTreeOf, familyTradeOf } from '../../systems/Lineage.js';
+import { ANCESTOR_TEXT, HEARTH_TEXT, FAMILY_TRADE_TEXT } from '../../data/lineage.js';
 import { heirloomSlot } from '../../systems/Citizens.js';
 import { MOODLETS, TIER_NAMES } from '../../data/moodlets.js';
 import { effectText, reasonText, remainingHours, soothingOf } from '../../systems/Moodlets.js';
@@ -399,6 +402,7 @@ export class CharacterPanel {
     this.lastSkills = null;
     this.lastConditions = null;
     this.lastFamily = null;
+    this.selectedAncestorId = null;
     this.lastEquipment = null;
     this.lastMemories = null;
     this.lastSocial = null;
@@ -787,41 +791,132 @@ export class CharacterPanel {
     this.socialList.replaceChildren(...rows);
   }
 
-  /** Aile: medeni durum (eşi / sevgilisi), çocukları ve ebeveynleri; çocuksa büyümesine kalan süre. */
+  /** Aile: medeni durum (eşi / sevgilisi), çocukları, ebeveynleri ve dede/nine (yaşayan + ata çipleri). */
   renderFamily(character, state) {
     const partner = partnerOf(state, character);
     const children = childrenOf(state, character);
-    const parents = character.parentIds.map((id) => state.characters.find((c) => c.id === id)).filter(Boolean);
+    const tree = familyTreeOf(state, character);
     const daysLeft = character.isChild ? Math.max(0, Math.ceil((character.growsUpAt - state.totalMinutes) / 1440)) : null;
-    const key = [partner?.id, character.married, children.map((c) => c.id).join(','), parents.map((c) => c.id).join(','), daysLeft, character.generation, character.familyId, (character.parents ?? []).join(',')].join('/');
+    const trade = familyTradeOf(state, character);
+    const fm = character.formerMaster;
+    const liveMaster = fm && fm.id !== null && fm.id !== undefined ? state.characters.find((x) => x.id === fm.id && !x.role) : null;
+    const deadMaster = !liveMaster && fm && fm.id !== null && fm.id !== undefined ? state.lineage?.ancestors?.[fm.id] ?? null : null;
+    const famMonument = character.familyId ? monumentOfHearth(state, character.familyId, { functionalOnly: true }) : null;
+    const key = [
+      partner?.id,
+      character.married,
+      children.map((c) => c.id).join(','),
+      tree.livingParents.map((c) => c.id).join(','),
+      tree.ancestorParents.map((a) => `${a.id}:${a.neden}`).join(','),
+      tree.livingGrandparents.map((c) => c.id).join(','),
+      tree.ancestorGrandparents.map((a) => `${a.id}:${a.neden}`).join(','),
+      tree.unknownGone,
+      daysLeft,
+      character.generation,
+      character.familyId,
+      famMonument ? `${famMonument.id}:${famMonument.name}` : '',
+      trade ? `${trade.skill}:${trade.generations}` : '',
+      fm ? `${fm.id}:${fm.name}:${Boolean(liveMaster)}:${Boolean(deadMaster)}` : '',
+      this.selectedAncestorId ?? '',
+    ].join('/');
     if (key === this.lastFamily) return;
     this.lastFamily = key;
 
     const rows = [];
-    const row = (label, people, icon = null) =>
+    const noteEl = el('div', { className: 'ancestor-note', hidden: true });
+    const showAncestorNote = (anc) => {
+      if (this.selectedAncestorId === anc.id && !noteEl.hidden) {
+        this.selectedAncestorId = null;
+        noteEl.hidden = true;
+        return;
+      }
+      this.selectedAncestorId = anc.id;
+      const famName = state.lineage?.families?.[anc.familyId]?.name ?? null;
+      const byId = new Map(state.characters.map((c) => [c.id, c.name]));
+      const ancestors = state.lineage?.ancestors ?? {};
+      const pNames = (anc.parents ?? []).map((id) => byId.get(id) ?? ancestors[id]?.name).filter(Boolean);
+      noteEl.textContent = ANCESTOR_TEXT.summary(anc, famName, pNames);
+      noteEl.hidden = false;
+    };
+    const ancestorChip = (anc) => {
+      const famName = state.lineage?.families?.[anc.familyId]?.name ?? null;
+      const byId = new Map(state.characters.map((c) => [c.id, c.name]));
+      const ancestors = state.lineage?.ancestors ?? {};
+      const pNames = (anc.parents ?? []).map((id) => byId.get(id) ?? ancestors[id]?.name).filter(Boolean);
+      const summary = ANCESTOR_TEXT.summary(anc, famName, pNames);
+      const chip = el('button', {
+        type: 'button',
+        className: 'person-chip is-ancestor',
+        text: ANCESTOR_TEXT.chipLabel(anc),
+        title: summary,
+        onclick: () => showAncestorNote(anc),
+      });
+      adoptTip(chip);
+      return chip;
+    };
+    const row = (label, chips, icon = null) =>
       el('div', { className: 'family-row' }, [
         el('span', { className: 'family-label' }, [...(icon ? [el('img', { src: getAnyIconURL(icon), alt: '' })] : []), label]),
-        el('span', { className: 'person-chips' }, people.map((p) => this.personChip(p))),
+        el('span', { className: 'person-chips' }, chips),
       ]);
     if (character.isChild) {
       rows.push(el('div', { className: 'family-row' }, [el('span', { className: 'family-label' }, [`Büyümesine ${daysLeft} gün var; şimdilik oynuyor, çalışmıyor`])]));
     } else if (partner) {
-      rows.push(row(character.married ? 'Eşi' : 'Sevgilisi', [partner], character.married ? 'ring' : 'love'));
+      rows.push(row(character.married ? 'Eşi' : 'Sevgilisi', [this.personChip(partner)], character.married ? 'ring' : 'love'));
     } else {
       rows.push(el('div', { className: 'family-row' }, [el('span', { className: 'family-label' }, ['Bekâr'])]));
     }
-    if (children.length) rows.push(row('Çocukları', children));
-    if (parents.length) rows.push(row('Ebeveynleri', parents));
-    // (25.4) Aile Kütüğü: kuşak, ocak ve köyden ayrılmış doğum ebeveynleri
-    const gone = (character.parents ?? []).filter((id) => !parents.some((p) => p.id === id)).length;
+    if (children.length) rows.push(row('Çocukları', children.map((p) => this.personChip(p))));
+    const parentChips = [...tree.livingParents.map((p) => this.personChip(p)), ...tree.ancestorParents.map(ancestorChip)];
+    if (parentChips.length) rows.push(row('Ebeveynleri', parentChips));
+    const gpChips = [...tree.livingGrandparents.map((p) => this.personChip(p)), ...tree.ancestorGrandparents.map(ancestorChip)];
+    if (gpChips.length) rows.push(row(ANCESTOR_TEXT.grandparentsLabel, gpChips));
+    if (fm) {
+      const fmNode = liveMaster
+        ? this.personChip(liveMaster)
+        : deadMaster
+          ? ancestorChip(deadMaster)
+          : el('span', { className: 'family-label', text: `${fm.name} ${FORMER_MASTER_TEXT.deceasedSuffix}` });
+      rows.push(row(FORMER_MASTER_TEXT.label, [fmNode], 'hammer'));
+    }
+    // (25.4, 45.1) Aile Kütüğü: kuşak, tıklanabilir / ipuçlu ocak bilgisi ve (eski kayıtta) arşivsiz ayrılmış ebeveyn
     const fam = state.lineage?.families?.[character.familyId];
+    let hearthChip = null;
+    if (fam) {
+      const livingNames = state.characters
+        .filter((c) => !c.role && c.familyId === character.familyId)
+        .map((c) => c.name);
+      const hearthSummary = `${HEARTH_TEXT.summary(fam, livingNames)}${famMonument ? ` · ${famMonument.name}` : ''}`;
+      hearthChip = el('button', {
+        type: 'button',
+        className: 'person-chip hearth-chip',
+        text: famMonument ? `${fam.name} · ${HEARTH_MONUMENT_TEXT.chipSuffix}` : fam.name,
+        title: hearthSummary,
+        onclick: () => {
+          const id = `hearth:${character.familyId}`;
+          if (this.selectedAncestorId === id && !noteEl.hidden) {
+            this.selectedAncestorId = null;
+            noteEl.hidden = true;
+            return;
+          }
+          this.selectedAncestorId = id;
+          noteEl.textContent = hearthSummary;
+          noteEl.hidden = false;
+        },
+      });
+      adoptTip(hearthChip);
+    }
     rows.push(
       el('div', { className: 'family-row lineage-row' }, [
         el('span', { className: `lineage-badge gen-${Math.min(3, character.generation ?? 1)}`, text: generationName(state, character) }),
-        ...(fam ? [el('span', { className: 'family-label', text: ` · ${fam.name}` })] : []),
-        ...(gone ? [el('span', { className: 'family-label', text: ` · ${gone} ebeveyni kasabadan ayrıldı` })] : []),
+        ...(hearthChip ? [hearthChip] : []),
+        ...(tree.unknownGone ? [el('span', { className: 'family-label', text: ` · ${tree.unknownGone} ebeveyni kasabadan ayrıldı` })] : []),
       ])
     );
+    if (trade) {
+      rows.push(el('div', { className: 'family-row lineage-row' }, [el('span', { className: 'family-label', text: FAMILY_TRADE_TEXT.line(trade.title, trade.generations) })]));
+    }
+    rows.push(noteEl);
     this.familyList.replaceChildren(...rows);
   }
 

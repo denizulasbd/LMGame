@@ -9,7 +9,7 @@ import { el } from '../dom.js';
 import { modalHeader } from '../dockButton.js';
 import { getAnyIconURL } from '../../art/ui/index.js';
 import { goodsCatalog, goodsDetail, goodsKeys, goodsDiet } from '../../systems/Goods.js';
-import { cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
+import { marketSummary } from '../../systems/TradePost.js'; // (40.2, 44) Yıllık Piyasa + pazar doydu cümlesi
 import { GOODS_UI, GOODS_TEXT, GOODS_USE_GROUPS } from '../../data/goods.js';
 
 function readPref(key, fallback) {
@@ -131,7 +131,7 @@ export class GoodsPanel {
       this.dietInfo.textContent = diet.text;
       this.dietInfo.title = diet.tip;
     }
-    const market = cycleSummary(state);
+    const market = marketSummary(state);
     const marketKey = `${market.line}|${market.tip}`;
     if (marketKey !== this.marketKey) {
       this.marketKey = marketKey;

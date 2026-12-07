@@ -106,3 +106,18 @@ export const GRADUATION = { master: 100, journeyman: 60, masterXp: 1500, journey
 //                         (taban %4 -> %8; sabit iş yeri ve Sağlam Alet ile %16'ya kadar)
 //   saveEvery           : kendi mesleğinin işleme / zanaat yapısında her 5. üretim hiç hammadde harcamaz (deterministik sayaç; üreteç yok)
 export const GRANDMASTER = { masterworkMultiplier: 2, saveEvery: 5, title: 'Başusta' };
+
+// (45.2) Meslek geleneği önceliği (kural tabanlı; kişilik/uygunluk kuralları önde gelir, zar yok) ve eski usta metinleri
+export const FAMILY_TRADITION = {
+  fitPriority: 50000,
+  parentPriority: 10000,
+  headPriority: 5000,
+  misfitPenalty: -50000,
+  workTiles: 10,
+  headWorkTiles: 6,
+};
+
+export const FORMER_MASTER_TEXT = {
+  label: 'Eski ustası',
+  deceasedSuffix: '(vefat)',
+};

@@ -24,6 +24,9 @@ import { royalLedger } from './renownCards.js'; // (32.3)
 import { universityLedger } from './universityCards.js'; // (32.4)
 import { clubLedger } from './clubCards.js'; // (32.5)
 import { chronicleEntries } from '../../systems/StoryArcs.js'; // (40.5)
+import { CHRONICLE_GEN_TEXT } from '../../data/lineage.js'; // (45.1)
+import { HEARTH_MONUMENT_TEXT } from '../../data/hearthMonument.js'; // (45.2, Bölüm 5)
+import { monumentsInTown } from '../../systems/HearthMonument.js'; // (45.2, Bölüm 5)
 
 const CHART_W = 236;
 const CHART_H = 84;
@@ -260,7 +263,8 @@ export class StatsPanel {
     const ga = state.goldenAge ?? {};
     const tower = towerOf(state);
     const leader = towerMasterOf(state);
-    const key = JSON.stringify([ch, ga.since, ga.chimes, ga.books, tower?.wonderStage, tower?.underConstruction, leader, state.townName, state.heirloom?.archive?.length, state.rites?.held, state.rites?.names?.length, state.justice?.exiles?.length, state.storyArcs]);
+    const monuments = monumentsInTown(state, { functionalOnly: true });
+    const key = JSON.stringify([ch, ga.since, ga.chimes, ga.books, tower?.wonderStage, tower?.underConstruction, leader, state.townName, state.heirloom?.archive?.length, state.rites?.held, state.rites?.names?.length, state.justice?.exiles?.length, state.storyArcs, monuments.map((m) => `${m.id}:${m.hearthName}:${m.builtDay}`)]);
     if (key === this.lastChronicle) return;
     this.lastChronicle = key;
     const when = (v) => (v && Number.isFinite(v.day) ? `Gün ${v.day}${Number.isFinite(v.hour) ? `, ${String(v.hour).padStart(2, '0')}:00` : ''}` : '');
@@ -282,6 +286,39 @@ export class StatsPanel {
     else if (leader) towerBody = ['Kule yükseliyor; şu an en çok emek veren: ', gold(leader.name), ` (${formatNumber(leader.work)})`];
     else towerBody = [pending(tower ? 'Kule yükseliyor; henüz kimsenin emeği yazılmadı' : 'Kasaba 20 sakine ve Kasaba seviyesine ulaşınca Ulu Saat Kulesi başlatılabilir')];
 
+    const genHead = (n) =>
+      el('div', {
+        className: `chronicle-gen-head gen-${Math.min(3, n)}`,
+        text: CHRONICLE_GEN_TEXT.sections[n] ?? CHRONICLE_GEN_TEXT.sections.later(n),
+      });
+    const log = Array.isArray(ch.lineageLog) ? ch.lineageLog : [];
+    const logEntriesFor = (minGen, maxGen = minGen) => {
+      const items = log.filter((e) => e.gen >= minGen && e.gen <= maxGen);
+      if (!items.length) return [];
+      const text = items
+        .slice(-6)
+        .reverse()
+        .map((e) => `${e.text} (Gün ${e.day})`)
+        .join(' · ');
+      return [entry('book', CHRONICLE_GEN_TEXT.ongoingTitle, [text], `${items.length} kayıt`)];
+    };
+    const gen2Wedding = ch.firstWeddingByGen?.[2] ?? ch.firstGen2Couple;
+    const gen3Wedding = ch.firstWeddingByGen?.[3] ?? null;
+    const laterGens = Object.keys(ch.firstWeddingByGen ?? {})
+      .map(Number)
+      .filter((g) => g >= 4)
+      .sort((a, b) => a - b);
+    const maxLogGen = log.reduce((m, e) => Math.max(m, e.gen ?? 1), 3);
+    const extraGenSet = new Set(laterGens);
+    for (let g = 4; g <= maxLogGen; g++) extraGenSet.add(g);
+    const extraGenNodes = [];
+    for (const g of [...extraGenSet].sort((a, b) => a - b)) {
+      const wed = ch.firstWeddingByGen?.[g];
+      extraGenNodes.push(genHead(g));
+      if (wed) extraGenNodes.push(entry('ring', CHRONICLE_GEN_TEXT.firstGenWeddingTitle(g), [gold(`${wed.a} & ${wed.b}`)], when(wed)));
+      extraGenNodes.push(...logEntriesFor(g, g));
+    }
+
     this.chronicleView.replaceChildren(
       el('div', { className: 'chronicle-scroll' }, [
         el('div', { className: 'chronicle-head' }, [
@@ -289,18 +326,15 @@ export class StatsPanel {
           el('div', { className: 'chronicle-town', text: `${state.townName} Tarihçe Kütüğü` }),
           el('div', { className: 'chronicle-sub', text: isGoldenAge(state) ? `Altın Çağ · ${when(ga.since)}'den beri · kule saati ${ga.chimes ?? 0} kez çaldı` : 'Kasabanın gurur tablosu' }),
         ]),
+        genHead(1),
         entry('heart', 'Kurucu Sakinler', ch.founders?.length ? [gold(ch.founders.map((f) => f.name).join(', '))] : [pending('Henüz yazılmadı')], 'Kasabayı ilk kuran ve ilk kulübelere yerleşenler'),
         entry('ring', 'İlk Evlenen Çift', ch.firstCouple ? [gold(`${ch.firstCouple.a} ile ${ch.firstCouple.b}`)] : [pending('Henüz kimse evlenmedi')], when(ch.firstCouple)),
-        // (25.5) İlk kuşak mirası
-        entry('heart', 'İlk Kuşak Mirası Devredildi', ch.firstHeirloom ? [gold(`${ch.firstHeirloom.elder}`), ` ${ch.firstHeirloom.item} yadigârını `, gold(ch.firstHeirloom.heir), ` adlı mirasçısına teslim etti!`] : [pending('Henüz bir aile yadigârı el değiştirmedi')], when(ch.firstHeirloom)),
-        ...(state.heirloom?.archive?.length ? [entry('book', 'Kasaba Arşivindeki Yadigârlar', [state.heirloom.archive.map((a) => a.name).join(', ')])] : []),
-        // (26.1) Tamamlanan ilk mevsimlik panayır
-        entry('sparkle', 'İlk Meydan Panayırı', ch.firstFair ? [gold(ch.firstFair.name), ` meydanda coşkuyla kutlandı (${ch.firstFair.count} sakin)`] : [pending('Altın Çağ\'dan sonra bir mevsimin son gününde kutlanacak')], when(ch.firstFair)),
-        // (25.4) Kasabanın ilk 2. kuşak düğünü
-        entry('ring', 'Kasabanın 2. Kuşak İlk Düğünü', ch.firstGen2Couple ? [gold(`${ch.firstGen2Couple.a} & ${ch.firstGen2Couple.b}`)] : [pending('Kasabada doğan kuşaktan henüz kimse evlenmedi')], when(ch.firstGen2Couple)),
         entry('masterpiece', 'İlk Usta Eseri', ch.firstMasterwork ? [gold(ch.firstMasterwork.maker), ` · ${ch.firstMasterwork.piece}`] : [pending('Henüz bir usta eser vermedi')], when(ch.firstMasterwork)),
         entry('wonder', 'Ulu Saat Kulesi', towerBody),
         el('ul', { className: 'chronicle-stages' }, stageRows),
+        entry('bell', 'Altın Çağ', isGoldenAge(state) ? [gold(`${when(ch.goldenAge ?? ga.since)}`), ' · çalışma şevki +%10, refah +%10', ...(ga.books ? [` · kitaplıkta ${ga.books} antik kitap`] : [])] : [pending('Kule tamamlanınca başlar')]),
+        // (26.1) Tamamlanan ilk mevsimlik panayır
+        entry('sparkle', 'İlk Meydan Panayırı', ch.firstFair ? [gold(ch.firstFair.name), ` meydanda coşkuyla kutlandı (${ch.firstFair.count} sakin)`] : [pending('Altın Çağ\'dan sonra bir mevsimin son gününde kutlanacak')], when(ch.firstFair)),
         // (29.7) Anma törenleri ve kitabe
         ...(state.rites?.names?.length ? [entry('candle', 'Kitabe: Anılanlar', [gold(state.rites.names.slice(-12).map((n) => `${n.name} (${n.age})`).join(', ')), ...(state.rites.names.at(-1).story ? [` · ${state.rites.names.at(-1).name}: ${state.rites.names.at(-1).story}`] : [])], `${state.rites.held} anma töreni · son: ${when(state.rites.names.at(-1))}`)] : []),
         // (32.2) Adalet Sarayı'nın sürgünleri
@@ -312,7 +346,20 @@ export class StatsPanel {
         ...((l) => (l ? [entry('heart', l.title, [l.body.join(' · ')], l.meta)] : []))(clubLedger(state)), // (32.5)
         // (40.5) Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri
         ...chronicleEntries(state).map((e) => entry(e.icon, e.title, [e.pending ? pending(e.body) : gold(e.body)], e.meta)),
-        entry('bell', 'Altın Çağ', isGoldenAge(state) ? [gold(`${when(ch.goldenAge ?? ga.since)}`), ' · çalışma şevki +%10, refah +%10', ...(ga.books ? [` · kitaplıkta ${ga.books} antik kitap`] : [])] : [pending('Kule tamamlanınca başlar')]),
+        // (45.2, Bölüm 5) Ocak Çeşmeleri kalıcı tarihçe satırı
+        ...(monuments.length ? [entry('sparkle', HEARTH_MONUMENT_TEXT.chronicleTitle, [gold(monuments.map((m) => `${m.name}${m.builtDay ? ` (Gün ${m.builtDay})` : ''}`).join(', '))], `${monuments.length} ocak çeşmesi kasabada kalıcı`)] : []),
+        genHead(2),
+        // (25.4) Kasabanın ilk 2. kuşak düğünü
+        entry('ring', CHRONICLE_GEN_TEXT.firstGenWeddingTitle(2), gen2Wedding ? [gold(`${gen2Wedding.a} & ${gen2Wedding.b}`)] : [pending('Kasabada doğan kuşaktan henüz kimse evlenmedi')], when(gen2Wedding)),
+        // (25.5) İlk kuşak mirası
+        entry('heart', 'İlk Kuşak Mirası Devredildi', ch.firstHeirloom ? [gold(`${ch.firstHeirloom.elder}`), ` ${ch.firstHeirloom.item} yadigârını `, gold(ch.firstHeirloom.heir), ` adlı mirasçısına teslim etti!`] : [pending('Henüz bir aile yadigârı el değiştirmedi')], when(ch.firstHeirloom)),
+        ...(state.heirloom?.archive?.length ? [entry('book', 'Kasaba Arşivindeki Yadigârlar', [state.heirloom.archive.map((a) => a.name).join(', ')])] : []),
+        ...logEntriesFor(2, 2),
+        genHead(3),
+        entry('heart', CHRONICLE_GEN_TEXT.firstGen3BirthTitle, ch.firstGen3Birth ? [gold(ch.firstGen3Birth.name), ...(ch.firstGen3Birth.parents?.length ? [` (${ch.firstGen3Birth.parents.join(' & ')})`] : [])] : [pending(CHRONICLE_GEN_TEXT.firstGen3BirthPending)], when(ch.firstGen3Birth)),
+        entry('ring', CHRONICLE_GEN_TEXT.firstGenWeddingTitle(3), gen3Wedding ? [gold(`${gen3Wedding.a} & ${gen3Wedding.b}`)] : [pending(CHRONICLE_GEN_TEXT.firstGenWeddingPending(3))], when(gen3Wedding)),
+        ...logEntriesFor(3, 3),
+        ...extraGenNodes,
       ])
     );
   }

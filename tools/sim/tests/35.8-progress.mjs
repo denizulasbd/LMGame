@@ -290,8 +290,8 @@ const out = await page.evaluate(async () => {
 
   // 10. Rehber kartları: townDiet ve cityExport doğru koşulda çıkar ve tamamlanır
   check(
-    'rehber tablo sürümü 9, townDiet ve cityExport adımları tanımlı',
-    GD.GUIDE_TABLE_VERSION === 9 && GD.GUIDE_STEPS.some((s) => s.id === 'townDiet' && /Tavuk Kümesi/.test(s.text) && /chickenCoop/.test(s.target)) && GD.GUIDE_STEPS.some((s) => s.id === 'cityExport' && /Ticaret İskelesi/.test(s.text) && /Büyük Ticaret Limanı/.test(s.text)),
+    'rehber tablo sürümü 10 (44), townDiet ve cityExport adımları tanımlı',
+    GD.GUIDE_TABLE_VERSION === 10 && GD.GUIDE_STEPS.some((s) => s.id === 'townDiet' && /Tavuk Kümesi/.test(s.text) && /chickenCoop/.test(s.target)) && GD.GUIDE_STEPS.some((s) => s.id === 'cityExport' && /Ticaret İskelesi/.test(s.text) && /Büyük Ticaret Limanı/.test(s.text)),
     `v=${GD.GUIDE_TABLE_VERSION}`
   );
 

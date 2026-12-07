@@ -112,3 +112,7 @@ export function describeWeather(weather, hour, season = 'summer') {
   const def = WEATHER_TYPES[weather.type] ?? WEATHER_TYPES.sunny;
   return { key: weather.type, name: def.name, icon: def.icon };
 }
+
+// (42.1) Kasaba Günlüğü'ne yalnızca bu nadir hava olayları yazılır (sıradan hava değişimleri ve sabah sisi yazılmaz); mevsim değişimi
+// satırı ayrıdır (time:seasonChanged).
+export const WEATHER_JOURNAL_TYPES = ['thunderstorm'];

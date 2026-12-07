@@ -8,6 +8,9 @@ export const FOOD_GROUPS = {
   protein: { name: 'Et ve Yumurta', icon: 'food', order: 3 },
   produce: { name: 'Meyve ve Sebze', icon: 'apple', order: 4 },
 };
+// (43.1) İşleyicisi tamamlanmış ham gıda öğünde en sona kalır (kıtlıkta yine yenir, kimse yüzünden aç kalmaz):
+// Kasap ve Tütsühane (butcher) tamamlanmışken taze et pastırmaya çevrilebilsin diye diğer gıdalardan sonra yenir.
+export const DEFERRED_FOODS = [{ key: 'meat', building: 'butcher' }];
 export const DEFAULT_FOOD_GROUP = 'grain'; // foodValue'su olup foodGroup'u yazılmamış gıda bu gruba sayılır
 
 export const DIET = {

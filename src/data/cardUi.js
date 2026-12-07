@@ -40,6 +40,9 @@ export const CARD_TEXT = {
   watchOff: 'Yakından izle',
   watchTip: 'Başına gelen her şey (küçük olaylar dahil) hikâye kartı olur; en çok 3 sakin',
   needTip: (name, value) => `${name}: ${value} / 100`,
+  // (42.0) yaş satırının ipuçları: gün sayıları AGING / CALENDAR'dan gelir (CardInfo.lifeStageView)
+  stageTitle: (description, birthdayIn) => `${description} Bir sonraki doğum gününe ${birthdayIn} gün var.`,
+  ageTip: (daysPerAge, nextAgeIn) => `Sakinler ${daysPerAge} günde bir yaş alır. Bir sonraki yaşa ${nextAgeIn} gün var.`,
   titles: {
     mood: 'Şu Anki Ruh Hali',
     wants: 'Arzular ve Korkular',

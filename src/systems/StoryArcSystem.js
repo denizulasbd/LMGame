@@ -4,7 +4,7 @@
 // Saf hesaplar src/systems/StoryArcs.js, sayılar ve metinler src/data/storyArcs.js içindedir.
 import { STORY_ARCS, STORY_ARC_SCHEDULE, WORLD_TRACES, STORY_ARC_TEXT } from '../data/storyArcs.js';
 import { DILEMMA_SCHEDULE } from '../data/dilemmas.js';
-import { nextArc, chapterDue, routeTrace, arcChapterDef, emptyStoryArcs } from './StoryArcs.js';
+import { nextArc, chapterDue, routeTrace, arcChapterDef, emptyStoryArcs, pickArcVars } from './StoryArcs.js';
 
 export class StoryArcSystem {
   /**
@@ -57,7 +57,17 @@ export class StoryArcSystem {
     const arcId = nextArc(this.state);
     if (!arcId) return false;
     const store = (this.state.storyArcs ??= emptyStoryArcs());
-    store.current = { id: arcId, chapter: 0, dueDay: this.state.time.day, choices: [] };
+    const prev = store.done?.[arcId];
+    const variant = prev ? (prev.runs ?? 1) : 0;
+    const vars = variant >= 1 || arcId === 'generations' ? pickArcVars(this.state, arcId) : null;
+    store.current = {
+      id: arcId,
+      chapter: 0,
+      dueDay: this.state.time.day,
+      choices: [],
+      ...(variant >= 1 ? { variant } : {}),
+      ...(vars ? { vars } : {}),
+    };
     return this.openCurrent();
   }
 
@@ -71,10 +81,12 @@ export class StoryArcSystem {
     }
     const isFinal = cur.chapter >= STORY_ARC_SCHEDULE.totalChapters - 1;
     const traceId = isFinal ? routeTrace(cur.id, cur.choices) : null;
-    const def = arcChapterDef(cur.id, cur.chapter, traceId);
+    const variant = cur.variant ?? 0;
+    const vars = cur.vars ?? null;
+    const def = arcChapterDef(cur.id, cur.chapter, traceId, variant, vars);
     if (!def) return false;
-    if (!this.dilemmas.openArcChapter(cur.id, cur.chapter, traceId)) return false;
-    this.events.emit('storyArc:chapter', { arcId: cur.id, arc, chapter: cur.chapter, traceId, def });
+    if (!this.dilemmas.openArcChapter(cur.id, cur.chapter, traceId, variant, vars)) return false;
+    this.events.emit('storyArc:chapter', { arcId: cur.id, arc, chapter: cur.chapter, traceId, variant, def });
     return true;
   }
 
@@ -92,14 +104,23 @@ export class StoryArcSystem {
       return;
     }
 
-    const traceId = routeTrace(arcId, sa.current.choices);
+    const prev = sa.done[arcId];
+    const repeat = Boolean(prev);
+    const variant = sa.current.variant ?? 0;
+    const vars = sa.current.vars ?? null;
+    const traceId = prev?.trace ?? routeTrace(arcId, sa.current.choices);
     const trace = WORLD_TRACES[traceId];
     const day = this.state.time.day;
     const choices = [...sa.current.choices];
-    sa.done[arcId] = { choices, trace: traceId, day };
+    const runs = (prev ? (prev.runs ?? 1) : 0) + 1;
+    sa.done[arcId] = { choices, trace: traceId, day, ...(runs > 1 ? { runs } : {}) };
     sa.current = null;
     sa.nextAllowedDay = day + STORY_ARC_SCHEDULE.cooldownDays;
-    this.events.emit('storyArc:finished', { arcId, arc, choices, traceId, trace, day, auto });
-    this.events.emit('toast', { text: STORY_ARC_TEXT.finishedToast(arc.title, trace.name, trace.effectText), tone: 'success', icon: trace.icon });
+    this.events.emit('storyArc:finished', { arcId, arc, choices, traceId, trace, day, auto, repeat, variant, result: option.result });
+    this.events.emit('toast', {
+      text: repeat ? STORY_ARC_TEXT.repeatToast(arc.title, vars?.hearth ?? 'kasaba') : STORY_ARC_TEXT.finishedToast(arc.title, trace.name, trace.effectText),
+      tone: 'success',
+      icon: repeat ? arc.icon : trace.icon,
+    });
   }
 }

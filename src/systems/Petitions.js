@@ -76,7 +76,8 @@ export function petitionMet(state, p) {
     case 'newHome': {
       const a = state.characters.find((x) => x.id === p.characterId);
       const b = state.characters.find((x) => x.id === base.partnerId);
-      return Boolean(a && b && a.homeId !== null && a.homeId !== undefined && a.homeId === b.homeId);
+      if (!a || !b || a.homeId === null || a.homeId === undefined || a.homeId !== b.homeId) return false;
+      return base.oldHomeId !== undefined && base.oldHomeId !== null ? a.homeId !== base.oldHomeId : true;
     }
     default:
       return false;

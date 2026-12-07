@@ -3,6 +3,7 @@
 // Harita kaydedilmez: aynı tohumdan (seed) yeniden üretilir, yalnızca değişen karolar
 // kayda eklenir (bkz. world/TerrainSnapshot.js; kayıt dosyasını SaveManager yazar).
 import { emptyMoodletStats, restoreMoodletStats } from '../systems/Moodlets.js';
+import { pruneFriendshipsForSave } from '../systems/Friendship.js';
 import { emptyWantStats, restoreWantStats, pruneWantRefs } from '../systems/Wants.js';
 import { emptyEvolutionStats, restoreEvolutionStats } from '../systems/Evolution.js';
 import { valleyFor, sanitizeValley } from '../systems/Valley.js';
@@ -14,7 +15,7 @@ import { legacyTerrainToCoords } from '../world/TerrainSnapshot.js';
 import { STARTING_RESOURCES, BASE_STORAGE_CAPACITY } from '../data/resources.js';
 import { STARTING_WEATHER } from '../data/weather.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { getSeason } from '../data/seasons.js';
+import { seasonOf, sanitizeCalendarOffset } from '../data/seasons.js';
 import { TOWN_NAMES, TOWN_NAME_MAX_LENGTH } from '../data/town.js';
 import { EQUIPMENT_KEYS } from '../data/equipment.js';
 import { RESEARCH } from '../data/research.js';
@@ -181,7 +182,7 @@ export class GameState {
     //   nextBoatAt: sıradaki teknenin yola çıkacağı oyun dakikası
     //   shipments, goldEarned, exported: toplam sefer, kazanılan altın ve kaynak başına ihraç edilen birim
     //   last      : son sefer { day, hour, minute, gold, cargo }
-    this.trade = { boat: null, nextBoatAt: null, shipments: 0, goldEarned: 0, exported: {}, last: null, grandDay: null, grandPending: false, grandVoyages: 0 };
+    this.trade = { boat: null, nextBoatAt: null, shipments: 0, goldEarned: 0, exported: {}, last: null, grandDay: null, grandPending: false, grandVoyages: 0, volume: null };
     // Altın ekonomisi (LuxurySystem, 13. aşama): sergilenen yadigârlar { id: { day, hour, minute } }, ipek ve mermer
     // alındı mı, altın fermanlarının son ilan günü, satın alma sayısı ve harcanan toplam altın
     this.luxury = { relics: {}, silk: false, decreeDays: {}, purchases: 0, goldSpent: 0 };
@@ -238,6 +239,7 @@ export class GameState {
     this.university = null; // (32.4) Darülfünun sayaçları (isteğe bağlı; ilk kabulde kurulur): { admitted, graduated, dropped, left, studentDays, lectureMinutes, fields, apprentices, grandmasters }
     this.clubs = null; // (32.5) Hobi evleri (isteğe bağlı; ilk buluşma / üyelikte kurulur): { [kulüp]: { sessions, lastSession, attendance: [[kimlik]] (son 4), recent: [0/1], works, products, paintings?, live?, out?, ... } }
     this.marketCycle = null; // (40.2) Yıllık Piyasa Dalgalanması (isteğe bağlı): { announcedYear }
+    this.calendar = null; // (42.0) takvim kayması (isteğe bağlı; yalnızca v42 ve öncesinden göç eden kayıtta): { offset } — yeni oyunda null, kayda yazılmaz
     this.upkeep = null; // (40.3) Kamu yapıları günlük bakımı (isteğe bağlı): { day, unpaid, missedStreak? }
     this.storyArcs = null; // (40.5) Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri (isteğe bağlı)
     this.pulse = null; // (30.3) Halkın Nabzı (isteğe bağlı): { daily: [son 3 günün ortalaması], reasons: [{ day, totals }] (son 2 gün), eaten?: [günlük tüketim] }
@@ -314,7 +316,9 @@ export class GameState {
       history: this.history,
       seasonFestival: this.seasonFestival,
       rally: this.rally,
-      masterworks: this.masterworks,
+      masterworks: this.masterworks
+        ? { ...this.masterworks, items: (this.masterworks.items ?? []).filter((i) => i.status !== 'sold') }
+        : this.masterworks,
       exploration: this.exploration,
       landscape: this.landscape,
       social: this.social,
@@ -349,7 +353,7 @@ export class GameState {
       regrowth: this.regrowth,
       parcels: [...this.parcels], // (34.1)
       weather: this.weather,
-      relationships: this.relationships,
+      relationships: pruneFriendshipsForSave(this.relationships, this.characters),
       equipment: this.equipment,
       journal: this.journal,
       buffs: this.buffs,
@@ -357,7 +361,7 @@ export class GameState {
       heating: this.heating,
       milestones: this.milestones,
       stats: this.stats,
-      season: getSeason(this.time.day).key, // bilgi amaçlı: mevsim yüklenirken günden yeniden hesaplanır
+      season: seasonOf(this).key, // bilgi amaçlı: mevsim yüklenirken günden yeniden hesaplanır
       characters: this.characters.map((c) => c.toJSON()),
       buildings: this.buildings.map((b) => b.toJSON()),
       // (30.1) isteğe bağlı alanlar: anahtar sırası hep sonda; boş tercih yazılmaz
@@ -370,6 +374,7 @@ export class GameState {
       ...(this.university ? { university: this.university } : {}), // (32.4)
       ...(this.clubs ? { clubs: this.clubs } : {}), // (32.5)
       ...(this.marketCycle ? { marketCycle: this.marketCycle } : {}), // (40.2)
+      ...(this.calendar?.offset > 0 ? { calendar: { offset: this.calendar.offset } } : {}), // (42.0)
       ...(this.upkeep ? { upkeep: this.upkeep } : {}), // (40.3)
       ...(this.storyArcs ? { storyArcs: this.storyArcs } : {}), // (40.5)
     };
@@ -394,6 +399,9 @@ export class GameState {
       ? { width: data.map.width, height: data.map.height, generator: data.map.generator }
       : { width: CONFIG.LEGACY_MAP_SIZE, height: CONFIG.LEGACY_MAP_SIZE, generator: 1 };
     next.time = { ...next.time, ...data.time };
+    // (42.0) takvim kayması: bozuk ya da eksik değer sessizce 0'a (alan yok) düşer
+    const calendarShift = sanitizeCalendarOffset(data.calendar?.offset);
+    next.calendar = calendarShift > 0 ? { offset: calendarShift } : null;
     next.resources = { ...next.resources, ...data.resources };
     // 10. aşamadan eski kayıtlarda yün, demir ve ekmek yoktur: 0 başlar
     for (const key of Object.keys(next.resources)) next.resources[key] = Math.max(0, Math.floor(Number(next.resources[key]) || 0));
@@ -415,7 +423,11 @@ export class GameState {
     next.stats.goods = { ...new GameState().stats.goods, ...(data.stats?.goods ?? {}) };
     // 11. aşamadan eski kayıtlarda hayvan, ferman ve olay yoktur: yaban hayatı ilk açılışta yerleştirilir
     next.civic = { ...next.civic, ...(data.civic ?? {}) };
+    const rawSeen = data.dilemma?.seenSubjects;
+    const cleanSeen = Array.isArray(rawSeen) ? [...new Set(rawSeen.filter((s) => typeof s === 'string' && s.length > 0 && s.length <= 64))].slice(-200) : [];
     next.dilemma = { ...next.dilemma, ...(data.dilemma ?? {}), history: { ...(data.dilemma?.history ?? {}) } };
+    if (cleanSeen.length) next.dilemma.seenSubjects = cleanSeen;
+    else delete next.dilemma.seenSubjects;
     next.animals = (data.animals ?? []).filter((a) => a && Number.isFinite(a.x) && Number.isFinite(a.y)).map((a) => Animal.fromJSON(a));
     next.animalMeta = { ...next.animalMeta, ...(data.animalMeta ?? {}) };
     // 12. aşamadan eski kayıtlarda araştırma, okul ve liman yoktur: boş başlar
@@ -426,6 +438,9 @@ export class GameState {
     next.valley = sanitizeValley(data.valley, next.seed); // (28.4) eski kayıtlarda yok: tohumdan atanır
     next.doctrine = restoreDoctrine(data.doctrine);
     next.trade = { ...next.trade, ...(data.trade ?? {}), exported: { ...(data.trade?.exported ?? {}) } };
+    // (44 düzeltme) Liman'ın günlük taşıma sayacı isteğe bağlıdır: eski kayıtta yok (bugün 0 sayılır), bozuksa atılır
+    const vol = data.trade?.volume;
+    next.trade.volume = vol && Number.isFinite(vol.day) && Number.isFinite(vol.units) ? { day: Math.floor(vol.day), units: Math.max(0, Math.floor(vol.units)), grand: Boolean(vol.grand) } : null;
     // 13. aşamadan eski kayıtlarda altın harcaması, yadigâr ve arşiv yoktur: boş başlar
     next.luxury = {
       ...next.luxury,
@@ -522,12 +537,12 @@ export class GameState {
     next.renown = restoreRenown(data.renown); // (32.3) yoksa null
     next.university = restoreUniversity(data.university); // (32.4) yoksa null
     next.clubs = restoreClubs(data.clubs, new Set(next.characters.map((c) => c.id))); // (32.5) yoksa null
-    next.marketCycle = sanitizeMarketCycle(data.marketCycle, getSeason(next.time.day).year); // (40.2) yoksa açılışta yeniden duyurmaz
+    next.marketCycle = sanitizeMarketCycle(data.marketCycle, seasonOf(next).year); // (40.2) yoksa açılışta yeniden duyurmaz
     next.upkeep = sanitizeUpkeep(data.upkeep); // (40.3) yoksa null (o gün hepsi ödendi sayılır)
     next.storyArcs = sanitizeStoryArcs(data.storyArcs); // (40.5) yoksa null; bozuk/bilinmeyen değerler güvenle temizlenir
     if (next.dilemma.active?.kind === 'arc') {
       const a = next.dilemma.active;
-      const valid = arcChapterDef(a.arcId, a.chapter, a.traceId) && next.storyArcs?.current?.id === a.arcId && next.storyArcs?.current?.chapter === a.chapter;
+      const valid = arcChapterDef(a.arcId, a.chapter, a.traceId, a.variant ?? 0, a.vars ?? null) && next.storyArcs?.current?.id === a.arcId && next.storyArcs?.current?.chapter === a.chapter;
       if (!valid) {
         const wasPaused = Boolean(a.wasPaused);
         next.dilemma.active = null;
@@ -712,6 +727,22 @@ function restoreChronicle(data) {
   out.firstGen2Couple = named(data.firstGen2Couple, ['a', 'b']); // (25.4)
   out.firstHeirloom = named(data.firstHeirloom, ['elder', 'heir', 'item']); // (25.5)
   out.firstFair = named(data.firstFair, ['type', 'name']); // (26.1)
+  // (45.1) isteğe bağlı kuşak tarihçesi alanları (eski kayıtlarda yoktur)
+  if (data.firstGen3Birth && typeof data.firstGen3Birth.name === 'string') out.firstGen3Birth = { ...data.firstGen3Birth };
+  if (data.firstWeddingByGen && typeof data.firstWeddingByGen === 'object') {
+    const byGen = {};
+    for (const [g, v] of Object.entries(data.firstWeddingByGen)) {
+      const gn = Number(g);
+      if (Number.isInteger(gn) && gn >= 2 && v && typeof v.a === 'string' && typeof v.b === 'string') byGen[gn] = { ...v };
+    }
+    if (Object.keys(byGen).length) out.firstWeddingByGen = byGen;
+  }
+  if (Array.isArray(data.lineageLog) && data.lineageLog.length) {
+    out.lineageLog = data.lineageLog
+      .filter((e) => e && typeof e.text === 'string' && Number.isFinite(e.day))
+      .slice(-16)
+      .map((e) => ({ ...e }));
+  }
   return out;
 }
 
@@ -852,7 +883,10 @@ function sanitizeReferences(next) {
         c.marriedAt = null;
       }
     }
-    if (c.parentIds.some((id) => id === c.id || !people.has(id))) c.parentIds = c.parentIds.filter((id) => id !== c.id && people.has(id));
+    const ancestors = next.lineage?.ancestors ?? {};
+    if (c.parentIds.some((id) => id === c.id || (!people.has(id) && !ancestors[id]))) {
+      c.parentIds = c.parentIds.filter((id) => id !== c.id && (people.has(id) || Boolean(ancestors[id])));
+    }
   }
   // (29.3) hayatta olmayan kişiye bağlı arzu / korku kayıtları atılır
   pruneWantRefs(next.characters);

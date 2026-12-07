@@ -10,16 +10,22 @@
 //   satisfactionTier(value)                : doyum kademesi (etkileri Moodlets.recomputeMood c.mood'a katar)
 //   sanitize* / restoreWantStats / migrateWants : kayıt
 import { Random } from '../utils/random.js';
-import { WANTS, FEARS, WANT_CAPS, WANT_RULES, SATISFACTION, WANT_STAGE, WANT_MOOD, WANT_GRIEF, QUIET_LEISURE, WARM_LEISURE, WANT_SEED_OFFSET } from '../data/wants.js';
-import { MASTERPIECES } from '../data/masterpieces.js';
+import { WANTS, FEARS, WANT_CAPS, WANT_RULES, SATISFACTION, WANT_STAGE, WANT_MOOD, WANT_GRIEF, QUIET_LEISURE, WARM_LEISURE, WANT_SEED_OFFSET, MASTERPIECE_BUILDINGS } from '../data/wants.js';
+import { MASTERPIECES, MASTERWORK } from '../data/masterpieces.js';
+import { SKILL_KEYS } from '../data/skills.js';
+import { EXPLORATION } from '../data/exploration.js';
+import { TOWN_TIERS, IMMIGRATION } from '../data/town.js';
 import { SHOP } from '../data/citizens.js';
 import { CHILDREN } from '../data/family.js';
 import { RELATIONSHIP_LEVELS } from '../data/relationships.js';
 import { getSeason } from '../data/seasons.js';
 import { getFriendship } from './Friendship.js'; // (32.6a) döngüsüz modül
 import { hasTag } from './Chemistry.js';
-import { skillLevel, primarySkill } from './SkillSystem.js';
+import { skillLevel, primarySkill, progressToNext } from './SkillSystem.js';
 import { heirloomSlot, petitionOf } from './Citizens.js';
+import { storedMasterworks } from './Masterworks.js';
+import { activePopulation } from './LifeStages.js';
+import { populationLimitBreakdown } from './ParcelMarket.js';
 
 export const OUTCOMES = ['fulfilled', 'expired', 'realized', 'passed', 'void'];
 const RIVAL_BELOW = RELATIONSHIP_LEVELS.find((l) => l.key === 'dislike').min; // bu puanın altı "Rakip"
@@ -125,6 +131,12 @@ function hasStructure(state, types) {
   return state.buildings.some((b) => types.includes(b.type) && b.functional && !b.damaged && !b.underConstruction);
 }
 
+/** (43.1) Şerbet içilebilir mi: bir handa fıçı şerbet var ya da Şerbethane çalışıyor ve kilerde şerbet stoğu var. */
+function sherbetAvailable(state) {
+  if (state.buildings.some((b) => b.type === 'inn' && b.functional && (b.sherbet ?? 0) >= 1)) return true;
+  return hasStructure(state, ['brewery']) && (state.resources?.sherbet ?? 0) >= 1;
+}
+
 function lovedOnes(state, c) {
   const ids = new Set([...c.parentIds, ...(c.parents ?? [])]);
   const p = partner(state, c);
@@ -155,6 +167,17 @@ function bestPupil(state, c) {
 const NO = { ok: false, who: null };
 const yes = (who = null) => ({ ok: true, who });
 
+/** (45.1) Doğum için kasabada nüfus sınırı ve boş yatak uygun mu? */
+function canConceiveRoom(state) {
+  const tier = TOWN_TIERS[(state.town?.tier ?? 1) - 1] ?? TOWN_TIERS[0];
+  const popCap = Math.max(CHILDREN.maxPopulation, populationLimitBreakdown(state, tier.maxPopulation ?? IMMIGRATION.maxPopulation).total);
+  const pop = activePopulation(state);
+  if (pop >= popCap) return false;
+  let beds = 0;
+  for (const b of state.buildings ?? []) if (b.functional && !b.damaged && !b.underConstruction && b.capacity > 0) beds += b.capacity;
+  return beds > pop;
+}
+
 const WANT_TESTS = {
   see_pupil_master(state, c, fixed) {
     if (fixed) return fixed.apprenticeship?.masterId === c.id ? yes(fixed) : NO;
@@ -173,16 +196,43 @@ const WANT_TESTS = {
     if (!p || c.married || (fixed && p !== fixed)) return NO;
     return yes(p);
   },
-  have_child(state, c) {
-    if (!c.married || c.isElder || !partner(state, c)) return NO;
-    return (c.children ?? []).length < CHILDREN.maxPerCouple ? yes() : NO;
+  have_child(state, c, fixed, entry) {
+    const p = partner(state, c);
+    if (!c.married || c.isElder || !p || p.isElder) return NO;
+    if ((c.children ?? []).length >= CHILDREN.maxPerCouple) return NO;
+    const hasRoom = canConceiveRoom(state);
+    // (45.1) Nüfus ya da yatak sınırı doluyken doğmaz; doğduysa ve koşul imkânsızlaştıysa süresi dolunca sessizce düşer
+    if (!entry) return hasRoom ? yes() : NO;
+    if (!hasRoom && state.totalMinutes - (entry.since ?? 0) >= WANT_RULES.haveChildTimeoutDays * 1440) return NO;
+    return yes();
   },
   find_love: (state, c) => (c.partnerId === null && !c.mood?.grief ? yes() : NO),
-  craft_masterwork(state, c) {
+  craft_masterwork(state, c, fixed, entry) {
     if (!canWork(c)) return NO;
-    return Object.values(MASTERPIECES).some((p) => skillLevel(c, p.skill).level >= 3) ? yes() : NO;
+    const match = Object.values(MASTERPIECES).some((p) => {
+      if (skillLevel(c, p.skill).level < 3) return false;
+      const bType = MASTERPIECE_BUILDINGS[p.activity];
+      return !bType || hasStructure(state, [bType]);
+    });
+    if (!match) return NO;
+    if (!entry) {
+      const last = state.masterworks?.lastByMaker?.[c.id];
+      if (last !== undefined && state.time.day - last < MASTERWORK.makerCooldownDays) return NO;
+      if (storedMasterworks(state).length >= MASTERWORK.maxStored) return NO;
+    }
+    return yes();
   },
-  level_up_skill: (state, c) => (canWork(c) ? yes() : NO),
+  level_up_skill(state, c, fixed, entry) {
+    if (!canWork(c)) return NO;
+    const canGrow = SKILL_KEYS.some((k) => skillLevel(c, k).level < 3);
+    if (!canGrow) return NO;
+    // (45.1) Yalnızca en az bir beceri bir sonraki seviyeye yaklaşmışsa doğar (Lv.3 ustalarda ya da %0'da doğmaz)
+    if (!entry) {
+      const near = SKILL_KEYS.some((k) => skillLevel(c, k).level < 3 && progressToNext(c.skills?.[k] ?? 0) >= WANT_RULES.skillProgressMin);
+      if (!near) return NO;
+    }
+    return yes();
+  },
   chat_kindred(state, c, fixed) {
     if (fixed) return hasTag(c, fixed.id, 'kindred') ? yes(fixed) : NO;
     const k = kindredOf(state, c)[0];
@@ -198,19 +248,33 @@ const WANT_TESTS = {
     const p = partner(state, c);
     if (!p || (fixed && p !== fixed)) return NO;
     // (uyarlama) han yalnızca akşam 17:00-01:00 yanar, dolum 06:00'dadır: "ışığı yanan han" = akşam yanacak sağlam bir han
-    return hasStructure(state, ['inn']) ? yes(p) : NO;
+    if (!hasStructure(state, ['inn'])) return NO;
+    // (43.1) Arzu yalnızca şerbet gerçekten içilebilirken doğar: handa fıçı var ya da Şerbethane çalışıp kilerde şerbet var.
+    // Doğmuş arzu (fixed) han durdukça sürer; stok bir an sıfırlansa da arzu düşmez.
+    return fixed || sherbetAvailable(state) ? yes(p) : NO;
   },
   // (uyarlama) social:familyDinner yalnızca aynı evde yaşayan eşlerin akşam yemeğinde yayınlanır: "aileden biri" = evdeki eş
   family_dinner(state, c) {
     const p = partner(state, c);
     return c.married && p && c.homeId !== null && p.homeId === c.homeId ? yes() : NO;
   },
-  feast_meal: () => yes(),
+  feast_meal(state, c, fixed, entry) {
+    if (entry) return yes();
+    return state.currentFeast || hasStructure(state, ['inn', 'bakery', 'market']) ? yes() : NO;
+  },
   quiet_day: () => yes(),
   treat_self: (state, c) => ((c.coins ?? 0) >= CHEAPEST_GOOD && hasStructure(state, ['market']) ? yes() : NO),
-  go_expedition(state, c) {
+  go_expedition(state, c, fixed, entry) {
     if (c.isElder || c.isInjured || c.illness || !canWork(c)) return NO;
-    return hasStructure(state, ['harbor', 'townHall']) ? yes() : NO;
+    if (!hasStructure(state, ['harbor', 'townHall'])) return NO;
+    if (!entry) {
+      if (state.dilemma?.expedition) return NO;
+      const lastLaunch = state.exploration?.lastLaunchDay ?? -99;
+      if (state.time.day - lastLaunch < EXPLORATION.cooldownDays - 1) return NO;
+      const activeSeekers = state.characters.filter((o) => (o.wants ?? []).some((w) => w.key === 'go_expedition')).length;
+      if (activeSeekers >= EXPLORATION.partySize) return NO;
+    }
+    return yes();
   },
   be_heard: (state, c) => (petitionOf(state, c) ? yes() : NO),
 };
@@ -250,7 +314,7 @@ export function holds(state, c, kind, entry) {
     fixed = living(state, entry.whoId);
     if (!fixed) return false;
   }
-  return test(state, c, fixed).ok;
+  return test(state, c, fixed, entry).ok;
 }
 
 /** Ağırlık: temel x özellik x huy x evre x moodlet bağlamı x yas. */

@@ -12,6 +12,7 @@ export const WOODPILE_ART = { width: 16, height: 20 };
 export const SCARECROW_ART = { width: 16, height: 28 };
 export const BANDSTAND_ART = { width: 48, height: 54, lights: [{ x: 12, y: 24 }, { x: 36, y: 24 }, { x: 24, y: 30 }] };
 export const HERO_STATUE_ART = { width: 32, height: 46 };
+export const HEARTH_MONUMENT_ART = { width: 32, height: 36 };
 
 function buildNoticeBoardRows(notes = 3, royal = true) {
   const g = new CharGrid(16, 26);
@@ -229,4 +230,44 @@ export function getBandstandSprite(lit = false) {
 
 export function getHeroStatueSprite(pose = null) {
   return getSprite(`building:heroStatue:${pose ?? 'veiled'}`, () => buildHeroStatueRows(pose));
+}
+
+function buildHearthMonumentRows(frame = 0) {
+  const g = new CharGrid(HEARTH_MONUMENT_ART.width, HEARTH_MONUMENT_ART.height);
+  const f = ((frame % 4) + 4) % 4;
+  // Gölge
+  g.ellipse(16, 33.5, 14, 2.2, 'k');
+  // Sıcak taş / pişmiş toprak kemerli sekizgen havuz duvarı
+  g.rect(3, 21, 26, 12, 'K');
+  g.rect(2, 23, 28, 8, 'K');
+  g.rect(4, 22, 24, 10, 'R');
+  g.rect(3, 24, 26, 6, 'R');
+  g.hline(4, 27, 22, 'E');
+  g.hline(3, 28, 26, 'w').hline(4, 27, 27, 'X'); // sıcak ocak taşı kuşağı
+  g.hline(4, 27, 31, 'Q').hline(3, 28, 30, 'Q');
+  for (let x = 6; x <= 26; x += 5) g.set(x, 25, 'Q').set(x, 29, 'Q');
+  // Su yüzeyi (berrak havuz ve hareketli parıltılar)
+  g.rect(5, 19, 22, 4, 'K');
+  g.rect(6, 19, 20, 3, 'b');
+  g.hline(6, 25, 19, 'c');
+  g.set(8 + f * 4, 20, 'a').set(23 - f * 3, 21, 'W').set(13 + ((f + 2) % 4) * 2, 20, 'a');
+  // Orta taş sütun, ocak nişi ve pirinç/bakır lüle
+  g.rect(12, 11, 8, 9, 'K').rect(13, 11, 6, 8, 'R').vline(18, 12, 18, 'Q');
+  g.rect(14, 13, 4, 4, 'x').set(15, 14, 'P').set(16, 14, 'Y').set(15, 15, 'o').set(16, 15, 'P'); // sıcak ocak amblemi
+  g.rect(10, 9, 12, 3, 'K').hline(11, 20, 10, 'w').hline(11, 20, 9, 'E');
+  g.rect(14, 4, 4, 5, 'K').rect(15, 4, 2, 5, 'R');
+  g.hline(13, 18, 3, 'K').hline(14, 17, 2, 'P').set(15, 1, 'P').set(16, 1, 'Y');
+  // Sütundan dökülen su arkları
+  const lift = [0, 1, 1, 0][f];
+  for (const side of [-1, 1]) {
+    g.set(16 + side * 3, 6 - lift, 'c').set(16 + side * 4, 8, 'a').set(16 + side * 5, 11 + lift, 'c').set(16 + side * 6, 15, 'a').set(16 + side * 7, 18, 'c');
+  }
+  g.set(15, 0, f % 2 ? 'a' : '.').set(16, 0, f % 2 ? '.' : 'W');
+  // Kaide dibinde küçük çiçekli yeşillik
+  g.set(5, 32, 'v').set(6, 32, 'p').set(25, 32, 'v').set(26, 32, 'P');
+  return g.toRows();
+}
+
+export function getHearthMonumentSprite(frame = 0) {
+  return getSprite(`building:hearthMonument:${((frame % 4) + 4) % 4}`, () => buildHearthMonumentRows(frame));
 }

@@ -147,6 +147,7 @@ export const MOOD_REASONS = {
   // (31. aşama) Kasaba Süsleri: yeni moodlet yok, var olanlara yeni nedenler
   concert: 'Müzik Köşkü\'ndeki akşam konserinde komşularıyla eğlendi',
   ancestor_pride: 'Yakını {who} için dikilen heykelin önünden geçerken gururlandı',
+  hearthMonument: '{who} başında ocağının bereketiyle ferahladı', // (45.2) Ocak Çeşmesi
   child_graduate: "Evladı {who} Darülfünun'u bitirdi; göğsü kabardı", // (32.4)
   club: '{who} buluşmasında dostlarıyla el emeğine daldı', // (32.5) kulüp buluşması (Tatlı Sohbet)
   proud_trait: 'Çalışkan doğası gereği üretimden gurur duydu',

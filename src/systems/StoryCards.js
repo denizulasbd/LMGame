@@ -9,7 +9,7 @@ import { UNIVERSITY_TEXT } from '../data/university.js'; // (32.4)
 import { fieldName } from './University.js'; // (32.4)
 import { CLUB_TEXT } from '../data/clubs.js'; // (32.5)
 import { clubName } from './Clubs.js'; // (32.5)
-import { STORY_PRIORITY, STORY_LIMITS as L, STORY_FILTERS, STORY_DEFAULT_FILTER, STORY_ACTIONS, STORY_TEXT } from '../data/storyCards.js';
+import { STORY_PRIORITY, STORY_LIMITS as L, STORY_FILTERS, STORY_DEFAULT_FILTER, STORY_ACTIONS, STORY_TEXT, STORY_SMALL_WANTS, STORY_TALLY_ORDER, STORY_TALLY_TEXT, STORY_TALLIED_EVENTS } from '../data/storyCards.js';
 import { SPECIAL_KIND_NAMES } from '../data/rites.js';
 import { wantName } from './Wants.js';
 import { WANTS, FEARS } from '../data/wants.js';
@@ -21,6 +21,8 @@ import { engineOn } from './Engines.js';
 import { courtOf } from './Justice.js';
 import { COURT_TEXT } from '../data/justice.js';
 import { PARCEL_TEXT } from '../data/parcels.js'; // (34.2)
+import { LINEAGE_STORY_TEXT } from '../data/lineage.js'; // (45.1)
+import { HEIRLOOMS, HEIRLOOM_STORY_TEXT } from '../data/heirloom.js'; // (45.1)
 
 export function filterKeyOf(value) {
   return STORY_FILTERS[value] ? value : STORY_DEFAULT_FILTER;
@@ -119,6 +121,7 @@ export function makeCard(event, p = {}, ctx = {}) {
     }
     case 'want:fulfilled': {
       if (!p.character || !(p.points >= L.wantMin)) return null;
+      if (STORY_SMALL_WANTS.includes(p.want?.key)) return null; // (42.1) küçük sosyal haber: yalnızca günlük + akşam özeti
       // (30.3) kartta üçüncü ağız: "Mehmet gönlüne göre birini buldu." (WANTS[].told)
       card = base(event, toldText('want', p.character, p.want), [p.character]);
       break;
@@ -136,6 +139,11 @@ export function makeCard(event, p = {}, ctx = {}) {
     case 'pantry:low':
       // (30.3) kiler bir günden az yeter ("Git" kileri seçer)
       card = base(event, 'Kiler boşalıyor: yiyecek bir günden az yeter.', [], { go: Number.isFinite(p.buildingId) ? { kind: 'building', id: p.buildingId } : null, key: `pantry:${day}` });
+      break;
+    case 'winter:prep':
+      // (42.1) kışa hazırlık: tek satır (portre yok; "Git" yok). Kışa 3-4 gün ve 1 gün kala, kış başına birer kez
+      if (!p.text) return null;
+      card = base(event, p.text, [], { go: null, key: `winter:${p.stage}:${day}` });
       break;
     case 'storm:struck':
     case 'crisis:raidResolved': {
@@ -277,6 +285,40 @@ export function makeCard(event, p = {}, ctx = {}) {
       if (!p.a || !p.b) return null;
       card = base(event, `${p.a.name} ile ${p.b.name} barıştı.`, [p.a, p.b]);
       break;
+    case 'lineage:gen2Wedding': {
+      if (!p.a || !p.b) return null;
+      const gen = Math.max(p.a.generation ?? 2, p.b.generation ?? 2);
+      card = base(event, LINEAGE_STORY_TEXT.gen2Wedding(p.a.name, p.b.name, gen), [p.a, p.b]);
+      break;
+    }
+    case 'lineage:handover':
+      if (!p.elder || !p.heir) return null;
+      card = base(event, LINEAGE_STORY_TEXT.handover(p.elder.name, p.heir.name), [p.elder, p.heir], {
+        go: p.home ? { kind: 'building', id: p.home.id } : { kind: 'character', id: p.heir.id },
+      });
+      break;
+    case 'lineage:newHome':
+      if (!p.a || !p.b) return null;
+      card = base(event, LINEAGE_STORY_TEXT.newHome(p.a.name, p.b.name), [p.a, p.b], {
+        go: p.home ? { kind: 'building', id: p.home.id } : { kind: 'character', id: p.a.id },
+      });
+      break;
+    case 'lineage:housingPetition':
+      if (!p.a || !p.b || !p.petition) return null;
+      card = base(event, LINEAGE_STORY_TEXT.housingPetition(p.a.name, p.b.name), [p.a, p.b]);
+      break;
+    case 'heirloom:created': {
+      if (!p.character) return null;
+      const item = HEIRLOOMS[p.kind]?.name ?? p.slot?.name ?? 'yadigâr';
+      card = base(event, HEIRLOOM_STORY_TEXT.created(p.character.name, item), [p.character]);
+      break;
+    }
+    case 'heirloom:passed': {
+      if (!p.from || !p.to) return null;
+      const item = HEIRLOOMS[p.kind]?.name ?? p.slot?.name ?? 'yadigâr';
+      card = base(event, HEIRLOOM_STORY_TEXT.passed(p.from.name, p.to.name, item), [p.from, p.to]);
+      break;
+    }
     default:
       return null;
   }
@@ -324,11 +366,24 @@ export function nextIndex(queue) {
   return best;
 }
 
-/** Gün özeti kartı: kart olamayan olaylardan en önemli üçü ("Bugün kasabada: …"). Olay yoksa null. */
-export function daySummary(missed, day) {
-  if (!missed.length) return null;
-  const ranked = missed.map((c, i) => ({ c, i })).sort((a, b) => b.c.priority - a.c.priority || a.i - b.i).slice(0, L.summaryItems).map((x) => x.c);
-  const text = `${STORY_TEXT.summaryLead} ${ranked.map((c) => c.text.replace(/\.$/, '')).join('; ')}.`;
+/** (42.1) Günün küçük sosyal haberlerinin sayımı -> "3 yeni dostluk, 1 atışma, 2 barışma" (hiçbiri yoksa boş metin). */
+export function tallyText(tally) {
+  return STORY_TALLY_ORDER.filter((k) => (tally?.[k] ?? 0) > 0).map((k) => STORY_TALLY_TEXT[k](tally[k])).join(', ');
+}
+
+/**
+ * Gün özeti kartı: günün sosyal haber sayımı ("Bugün kasabada: 3 yeni dostluk, 1 atışma, 2 barışma") ve (varsa) kart olamayan öteki
+ * olaylardan en önemlileri (toplam en çok L.summaryItems parça). Sayılan olaylar (atışma, barışma, gönül bulma) bir daha ayrıca yazılmaz.
+ * Hiçbiri yoksa null.
+ */
+export function daySummary(missed, day, tally = null) {
+  const counted = tallyText(tally);
+  const others = missed.filter((c) => !STORY_TALLIED_EVENTS.includes(c.event));
+  if (!counted && !others.length) return null;
+  const room = Math.max(0, L.summaryItems - (counted ? 1 : 0));
+  const ranked = others.map((c, i) => ({ c, i })).sort((a, b) => b.c.priority - a.c.priority || a.i - b.i).slice(0, room).map((x) => x.c);
+  const parts = [...(counted ? [counted] : []), ...ranked.map((c) => c.text.replace(/\.$/, ''))];
+  const text = `${STORY_TEXT.summaryLead} ${parts.join('; ')}.`;
   const chars = [];
   for (const c of ranked) for (const pt of c.portraits) if (!chars.some((x) => x.id === pt.id) && chars.length < 2) chars.push(pt);
   return {

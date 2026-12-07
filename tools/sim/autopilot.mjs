@@ -49,6 +49,9 @@
 //   --speed   : oyun hızı (varsayılan 4); 1x'te aynı oyun günü dört kat çok, daha küçük adımla geçer
 //   --stories : (30.2) hikâye kartı günlüğünü dosyaya yazar (gün başına kart sayımı); --story-filter all|important|off süzgeci seçer
 //   --save    : simülasyon sonunda oyunu kayıt dosyasına yazar (uyumluluk testinin fikstürü için)
+//   --spend-hint : (44) "Hazinen doldu" ipucuna uyan oyuncu: Harika'yı beklemeden yadigâr, lüks mal ve Altın Fermanı alır (aynı bakım rezerviyle); varsayılan otopilot yalnızca Harika bitince harcar
+//   --no-petition-cabin : (45.2) açık Yeni Konut Talebi varken kulübe kurmaz (45.1 otopilotu)
+//   --no-winter-kiler : (42.1) kışa hazırlık Kiler kuralı kapalı (42.0 otopilotu); --tempo : (42.1) duygusal tempo ölçümü (kart, bildirim, günlük, ilişki sayıları)
 //   --crisis  : (23. aşama) tehlike sıklığı (varsayılan dengeli); huzurlu + --no-safety, 22. aşamayla bire bir aynı koşuyu verir
 //   --crisis-state : (23. aşama) kayıttan hemen önce bir yangın, bir hasarlı yapı, bir yaralı ve bekleyen bir haydut baskını oluşturur
 //               (save-v20.json fikstürü bu bayrakla üretilir: kriz alanlarının hepsi kayda girer)
@@ -80,6 +83,9 @@ import { openGame, parseArgs, runHours, capOutput } from './lib.mjs';
 
 capOutput('autopilot');
 import { installMonitor, monitorReport } from './monitor.mjs';
+import { installTempo, readTempo } from './tempo-probe.mjs'; // (42.1)
+import { installFlow, readFlow } from './flow-probe.mjs'; // (43.0)
+import { installGen45, readGen45 } from './gen45-probe.mjs'; // (45.0)
 import { buildMidState32 } from './state32.mjs';
 
 const { positional, options } = parseArgs();
@@ -95,6 +101,10 @@ const speed = Number(options.speed ?? 4);
 const { browser, page, errors } = await openGame({ seed, life: options.life !== undefined && options.life !== true ? Number(options.life) : seed, enginesOff: typeof options['engines-off'] === 'string' ? options['engines-off'] : null }); // (30.4a) açılıştan önce
 await page.evaluate((speed) => (window.game.state.time.speed = speed), speed);
 await installMonitor(page);
+if (options.tempo) await installTempo(page); // (42.1) duygusal tempo ölçümü (yalnızca dinler)
+if (options.flow) await installFlow(page); // (43.0) bağlı ekonomi akış ölçümü (salt okunur)
+if (options.gen45) await installGen45(page); // (45.0) nesil haritası ölçümü (salt okunur)
+if (options['spend-hint']) await page.evaluate(() => { window.__spendHint = true; }); // (44) Harika beklemeden lüks / ferman harcaması (ipucuna uyan oyuncu)
 // (34.1) --cpuprofile: koşu boyunca CPU profili; sonunda en pahalı 15 işlev (kendi süresi) basılır
 const cdp = options.cpuprofile ? await page.context().newCDPSession(page) : null;
 if (cdp) {
@@ -152,6 +162,14 @@ if (options.evo) {
 }
 await page.evaluate((o) => {
   window.__noSafety = o.noSafety;
+  window.__butcherEarly = o.butcherEarly; // (43.1) --butcher-early (yalnızca ölçüm: Kasap -> pastırma zinciri 30 günde görülsün)
+  window.__sherbetHouse = o.sherbetHouse; // (43.1) --sherbet-house (yalnızca ölçüm): Kasaba'da Han varsa Şerbethane kur, bir bahçeye şerbetçiotu ek
+  window.__noUpgradeHint = o.noUpgradeHint; // (43.1) --no-upgrade-hint: eksik yün / demir için Koyun Ağılı / Demir Madeni kurma kuralı kapalı
+  window.__noLoomHint = o.noLoomHint; // (43.1) --no-loom-hint: Kasaba'da Dokuma Tezgâhı / keten kuralı kapalı
+  window.__noHarborWood = o.noHarborWood; // (44 düzeltme) --no-harbor-wood: Liman odunu için ikinci Kereste Atölyesi kurmaz (eski otopilot)
+  window.__noWinterExtras = o.noWinterExtras; // (43.1) --no-winter-extras: Odun Yığını / Silo önerisini izlemez
+  window.__noWinterKiler = o.noWinterKiler; // (42.1) --no-winter-kiler: kış ihtiyacı depoyu aşsa da Kiler kurmaz (42.0 otopilotu)
+  window.__noPetitionCabin = o.noPetitionCabin; // (45.2) --no-petition-cabin: açık Yeni Konut Talebi varken kulübe kurmaz (45.1 otopilotu)
   window.__noAgri = o.noAgri; // (24. aşama)
   window.__noApprentice = o.noApprentice; // (25.2)
   if (o.crisis) window.game.state.crisis.difficulty = o.crisis; // doğrudan durumdan (bildirim / ses tüketmesin: huzurlu + --no-safety koşusu 22. aşamayla bire bir aynı olmalı)
@@ -164,7 +182,7 @@ await page.evaluate((o) => {
   // Şalterler her durumda açık kalır; engines-off'ta yapılar zaten kurulamaz (öteki aşamaların ölçüm tabanları değişmez).
   window.__b32 = o.b32;
   window.__allow32 = (st) => !window.__b32 || (window.__b32 === 'defer' && Boolean(st.goldenAge?.since));
-}, { judge, famine: options.famine ? Number(options.famine === true ? 5 : options.famine) : null,  noSafety: Boolean(options['no-safety']), noAgri: Boolean(options['no-agri']), noApprentice: Boolean(options['no-apprentice']), crisis: options.crisis ?? null, profile: options.profile ?? null, crimeDiag: Boolean(options['crime-diag']), noClubs: Boolean(options['no-clubs']), b32: options['no-32-builds'] ? 'none' : options['build-32-early'] ? null : 'defer' }); // (32.6b) varsayılan: 32'nin yapıları Ulu Saat Kulesi'nden sonra
+}, { judge, famine: options.famine ? Number(options.famine === true ? 5 : options.famine) : null,  noSafety: Boolean(options['no-safety']), noWinterKiler: Boolean(options['no-winter-kiler']), noWinterExtras: Boolean(options['no-winter-extras']), noPetitionCabin: Boolean(options['no-petition-cabin']), noHarborWood: Boolean(options['no-harbor-wood']), noLoomHint: Boolean(options['no-loom-hint']), noUpgradeHint: Boolean(options['no-upgrade-hint']), butcherEarly: Boolean(options['butcher-early']), sherbetHouse: Boolean(options['sherbet-house']), noAgri: Boolean(options['no-agri']), noApprentice: Boolean(options['no-apprentice']), crisis: options.crisis ?? null, profile: options.profile ?? null, crimeDiag: Boolean(options['crime-diag']), noClubs: Boolean(options['no-clubs']), b32: options['no-32-builds'] ? 'none' : options['build-32-early'] ? null : 'defer' }); // (32.6b) varsayılan: 32'nin yapıları Ulu Saat Kulesi'nden sonra
 if (options.profile && !['tyrant', 'benevolent', 'careless', 'repent', 'repent2', 'novice'].includes(options.profile)) {
   console.log(`bilinmeyen --profile: ${options.profile} (tyrant | benevolent | careless | repent | repent2 | novice)`);
   process.exit(2);
@@ -206,6 +224,7 @@ await page.evaluate(async () => {
   window.__buildingsData = await import('/src/data/buildings.js'); // (32.3) lütuf yapılarının bedeli
   window.__relMod = await import('/src/systems/RelationshipSystem.js'); // (32.5) dost sayısı (yalnızca okur)
   window.__clubsMod = await import('/src/systems/Clubs.js'); // (32.6a) etkin üye (yalnızca okur)
+  window.__hearthMonument = await import('/src/systems/HearthMonument.js'); // (45.2, Bölüm 5) Ocak Çeşmesi
   {
     // (32.3) itibar seyri (gün dönümünden sonra), kademe günleri, lütuflar, Krallık Vergisi toplamı, göçmenler
     const R = (window.__renown = { series: {}, tiers: [], grants: [], built: {}, levyGold: 0, levyPaid: 0, levyFailed: 0, joined: 0, skilled: 0, targets: {} });
@@ -486,7 +505,7 @@ await page.evaluate((passive) => {
   });
   game.events.on('harbor:shipped', ({ cargo, gold } = {}) => {
     const s = game.state;
-    const y = window.__marketCycle?.yearOf?.(s) ?? Math.floor(((s.time?.day ?? 1) - 1) / 16) + 1;
+    const y = window.__marketCycle?.yearOf?.(s) ?? window.__seasons.getSeason(s.time?.day ?? 1).year;
     const base = window.__harbor?.cargoValue?.(cargo, 1) ?? gold;
     const cycled = window.__harbor?.cargoValue?.(cargo, 1, (r) => window.__marketCycle?.cycleMultiplier?.(s, r) ?? 1) ?? gold;
     const rec = (S40.market.harborByYear[y] ??= { shipments: 0, actual: 0, base: 0, cycleDiff: 0 });
@@ -549,8 +568,8 @@ await page.evaluate((passive) => {
   // (32.2) Adalet Sarayı: Kasaba seviyesinden sonra, Kasaba Anıtı'nın ardından; isteğe bağlı (kurulamazsa sıra beklemez)
   PLAN.splice(PLAN.indexOf('monument') + 1, 0, 'courthouse'); // ilk deneme: Belediye / Gözcü Kulesi'nin ardı (hazine −%14: limanı ve madeni geciktiriyordu)
   const UPGRADES = ['cabin', 'cabin', 'lumberHut', 'garden', 'cabin', 'quarry', 'cabin', 'garden', 'cabin', 'cabin', 'lumberHut', 'cabin'];
-  const WOOD = { storage: 30, lumberHut: 20, garden: 15, cabin: 25, quarry: 35, inn: 45, workshop: 25, sheepFarm: 30, chickenCoop: 20, field: 35, goatPen: 30, dairy: 40, cowBarn: 60, butcher: 40, orchard: 40, vineyard: 50, winery: 50, tradingPost: 70, market: 40, ironMine: 40, mill: 40, fishingPier: 30, townHall: 60, monument: 40, healerHut: 30, flowerBed: 8, academy: 70, harbor: 120, well: 15, guardTower: 50, silo: 40, courthouse: 60 };
-  const ESSENTIAL = ['storage', 'lumberHut', 'garden', 'cabin'];
+  const WOOD = { woodpile: 8, storage: 30, lumberHut: 20, garden: 15, cabin: 25, quarry: 35, inn: 45, workshop: 25, sheepFarm: 30, chickenCoop: 20, field: 35, goatPen: 30, dairy: 40, cowBarn: 60, butcher: 40, orchard: 40, vineyard: 50, winery: 50, tradingPost: 70, market: 40, ironMine: 40, mill: 40, fishingPier: 30, townHall: 60, monument: 40, healerHut: 30, flowerBed: 8, academy: 70, harbor: 120, well: 15, guardTower: 50, silo: 40, courthouse: 60 };
+  const ESSENTIAL = ['storage', 'lumberHut', 'garden', 'cabin', 'woodpile']; // (43.1) Odun Yığını (8 odun) kış uyarısının önerisidir
   // (23. aşama) Su Kuyusu ateşli yapıların (fırın, atölye) yanına, Gözcü Kulesi meydandan uzağa (kenar mahalleye) dikilir: meydana
   // yakın boş yerleri (Ulu Saat Kulesi gibi büyük yapılara lazım) kapatmasın
   const SAFETY = ['well', 'guardTower'];
@@ -1194,10 +1213,12 @@ await page.evaluate((passive) => {
           for (const b of gardens) setCrop(b, 'grain');
         } else {
           const silo = s.buildings.some((b) => b.type === 'silo' && b.functional);
-          const ample = silo && supply > pop * 10;
+          const loom = !window.__noLoomHint && s.buildings.some((b) => b.type === 'loom' && b.functional); // (43.1) tezgâh varsa silo beklemeden keten
+          const ample = (silo || loom) && supply > pop * 10;
           const want = new Map();
-          if (ample && gardens.length >= 3) want.set(gardens[gardens.length - 1], 'flax');
+          if (ample && gardens.length >= (loom ? 2 : 3)) want.set(gardens[gardens.length - 1], 'flax');
           if (ample && gardens.length >= 4) want.set(gardens[gardens.length - 2], 'hops');
+          if (window.__sherbetHouse && s.buildings.some((b) => b.type === 'brewery' && b.functional) && gardens.length >= 2 && !want.has(gardens[0])) want.set(gardens[0], 'hops'); // (43.1) --sherbet-house
           for (const b of gardens) {
             const crop = want.get(b);
             const room = crop && res[crop] < GR.storageLimit(s, crop) * 0.9;
@@ -1285,8 +1306,9 @@ await page.evaluate((passive) => {
         }
       }
     };
-    const yearDay = s.time.day % 16;
-    const autumn = yearDay >= 8 && yearDay < 13;
+    // (42.0) sonbahar (ve yazın son günü): kış odunu biriktirme; eski "gün % 16" yerine takvimden
+    const season = window.__seasons.getSeason(s.time.day);
+    const autumn = season.key === 'autumn' || (season.key === 'summer' && season.dayOfSeason === season.daysInSeason);
     const wantHarbor = profile !== 'novice' && s.town.tier >= 3 && s.buildings.some((b) => b.type === 'townHall') && !s.buildings.some((b) => b.type === 'harbor') && !window.__noHarborSpot;
     if (res.wood < (wantHarbor ? 140 : autumn ? 90 : 45) && pending('chop') < 4) designateNear(['oak', 'pine'], 4);
     if (res.stone < (wantHarbor ? 90 : 35) && pending('mine') < 3) designateNear(['rock'], 2);
@@ -1351,9 +1373,12 @@ await page.evaluate((passive) => {
       if (!h.crate && (hasValuableCrate || (!saving && (res.wool > 300 || res.iron > 300 || res.bread > 300)))) {
         game.events.emit('ui:prepareCrate', { buildingId: h.id });
       }
-      // (14. aşama) Harika bitince stok 250'nin çok üstündeyse Büyük İhracat Seferi
-      const over = ['wood', 'stone', 'food', 'wool', 'iron', 'bread'].reduce((a, r) => a + Math.max(0, res[r] - 400), 0);
-      if (!saving && wonder?.wonderComplete && over > 900 && window.__harbor.grandVoyageStatus(s).ok) game.events.emit('ui:grandVoyage', { buildingId: h.id });
+      // (14. aşama) Harika bitince (ya da --spend-hint) Büyük İhracat Seferi; (44 son ayar) yalnızca beklenen getiri bedelin en az 1,3 katıysa (stok yetmiyorsa çağırmaz)
+      const H = window.__harbor;
+      if ((wonder?.wonderComplete || window.__spendHint) && H.grandVoyageStatus(s).ok) {
+        if (H.grandVoyageForecast(s).ratio >= 1.3) game.events.emit('ui:grandVoyage', { buildingId: h.id });
+        else window.__grandSkip = (window.__grandSkip ?? 0) + 1; // stok yetmiyor: çağrılmadı (ölçümde gösterilir)
+      }
     }
     // Ulu Saat Kulesi: açılınca kurulur, aşamalar kaynak (ve Kadim Dişli) yettikçe başlatılır
     if (towerOpen && !wonder && Object.entries(window.__wonder.cost).every(([r, v]) => res[r] >= v)) {
@@ -1403,6 +1428,7 @@ await page.evaluate((passive) => {
           if (!has('field')) order.push('field');
           if (!has('goatPen')) order.push('goatPen');
           if (!has('dairy') && has('goatPen')) order.push('dairy');
+          if (window.__butcherEarly && !has('butcher') && has('sheepFarm')) order.push('butcher'); // (43.1) --butcher-early: Kasap sonbahar etinden önce (Köy'de) kurulur
         }
         // Kasaba (seviye 3+): önce Ticaret İskelesi (yöresel gemi takvimi başlasın); ardından Belediye Konağı ile birlikte İnek Ahırı, Mandıra, Kasap, Meyve Bahçesi, Bağ + Şaraphane
         if (s.town.tier >= 3) {
@@ -1451,6 +1477,19 @@ await page.evaluate((passive) => {
         }
       }
     }
+    // (43.1) Kasaba'da Refah kartı "sakinler giysi bekliyor" diyorsa Dokuma Tezgâhı (Kule ve silo beklemeden); --no-loom-hint: 43.0 otopilotu
+    if (!window.__noAgri && !window.__noLoomHint && s.town.tier >= 3 && window.__lateGame?.townExpectation && !s.buildings.some((b) => b.type === 'loom')
+      && window.__lateGame.townExpectation(s).hints?.length && !window.__lateGame.luxuryChecks(s).cloth
+      && res.wood >= 90 && res.stone >= 60 && res.iron >= 20 && window.__foodSupply(s) >= s.characters.length * 8) {
+      const spot = safetySpot('loom') ?? sim.findSpot('loom', 30);
+      if (spot && scene.construction.placeSite('loom', spot.x, spot.y)?.ok) window.__loomHintDay ??= s.time.day;
+    }
+    // (43.1) --sherbet-house (yalnızca ölçüm, varsayılan kapalı): Kasaba'da Han varsa Şerbethane kur
+    if (window.__sherbetHouse && s.town.tier >= 3 && s.buildings.some((b) => b.type === 'inn' && b.functional) && !s.buildings.some((b) => b.type === 'brewery')
+      && res.wood >= 80 && res.stone >= 60 && window.__foodSupply(s) >= s.characters.length * 8) {
+      const spot = safetySpot('brewery') ?? sim.findSpot('brewery', 30);
+      if (spot && scene.construction.placeSite('brewery', spot.x, spot.y)?.ok) window.__brewDay ??= s.time.day;
+    }
     // (25.2) Usta-Çırak: Ulu Saat Kulesi tamamlandıktan sonra (kule günleri değişmesin) her zanaat yapısının Çırak Kapısı'nı açar;
     // boştaki gençler ertesi sabah 07:00'de oraya çırak yazılır (gıda ve çekirdek iş gücü güvende değilse çıraklar işe koşar)
     if (!window.__noApprentice && wonder?.wonderComplete && s.apprenticeship) {
@@ -1461,6 +1500,17 @@ await page.evaluate((passive) => {
     // (20. aşama) Altın Çağ: prestij peyzajı (bir Mermer Çeşme, iki Altın Çağ Feneri) ve tüccarın nadir malları
     // (40.6) Lüks/ferman/peyzaj harcamalarında hazinede günlük bakım toplamının en az ~3 katı rezerv bırakılır
     const upkeepReserve = (window.__upkeep?.dailyUpkeep?.(s)?.gold ?? 0) * 3;
+    const levyReserve = (s.crown.notice ? s.crown.notice.amount + 300 : 0) + upkeepReserve;
+    // (45.2, Bölüm 5) --spend-hint: Gelişmiş Şehir ve 3.+ kuşak ocak varken Ocak Çeşmesi diker (en çok 2; birikim sırasında isteğe bağlı altın harcamaları bekler)
+    const HM = window.__hearthMonument;
+    const eligMon = window.__spendHint && HM && s.town.tier >= 4 ? HM.eligibleHearths(s) : [];
+    const monBuilt = s.buildings.filter((b) => b.type === 'hearthMonument').length;
+    const monSite = s.buildings.some((b) => b.type === 'hearthMonument' && b.underConstruction);
+    const monCost = eligMon.length && !monSite && monBuilt < 2 ? HM.monumentCost(s) : null;
+    if (monCost && res.gold >= monCost.gold + levyReserve && (res.stone ?? 0) >= monCost.stone && (res.cloth ?? 0) >= monCost.cloth) {
+      const spot = sim.findSpotNearHomes('hearthMonument', 18) ?? sim.findSpot('hearthMonument', 24);
+      if (spot) scene.construction.placeSite('hearthMonument', spot.x, spot.y, { hearthId: eligMon[0].id });
+    }
     if (wonder?.wonderComplete && s.goldenAge?.since) {
       const count = (t) => s.buildings.filter((b) => b.type === t).length;
       if (count('marbleFountain') < 1 && res.gold >= 600 + upkeepReserve && res.stone >= 120) {
@@ -1471,15 +1521,15 @@ await page.evaluate((passive) => {
         if (spot) scene.construction.placeSite('goldenLantern', spot.x, spot.y);
       }
       const m = s.events.merchant;
-      if (scene.townEvents.canTrade()) {
+      if (!monCost && scene.townEvents.canTrade()) {
         for (const id of ['ancientBooks', 'rareSeeds']) if ((m.stock[id] ?? 0) > 0 && res.gold >= 500 + upkeepReserve) game.events.emit('ui:trade', { offerId: id });
       }
     }
 
     // (13. aşama) Harika bitince hazine: önce yadigârlar (biraz yedek kalsın), ipek ve mermer, baharat, altın fermanları
     // (22. aşama) Kraliyet Tahsildarı yoldayken vergi parası ayrılır; (40.6) günlük bakımın ~3 katı rezerv eklenir
-    const levyReserve = (s.crown.notice ? s.crown.notice.amount + 300 : 0) + upkeepReserve;
-    if (wonder?.wonderComplete && res.gold >= levyReserve) {
+    // (44) --spend-hint: "Hazinen doldu" ipucuna uyan oyuncu; Harika (Ulu Saat Kulesi) beklemeden aynı harcamaları (aynı rezervle) yapar
+    if ((wonder?.wonderComplete || window.__spendHint) && !monCost && res.gold >= levyReserve) {
       const L = window.__luxury;
       const source = world.getCompleted('harbor').length ? 'harbor' : 'merchant';
       const price = L.relicPrice(s);
@@ -1565,13 +1615,33 @@ await page.evaluate((passive) => {
       next = 'cabin';
       nextSpot = null;
     }
+    // (45.2) Açık Yeni Konut Talebi varken ve kaynak yetiyorsa bir kulübe kur (--no-petition-cabin: eski davranış)
+    if (!window.__noPetitionCabin && profile !== 'tyrant' && (s.petitions?.list ?? []).some((p) => p.kind === 'newHome')
+      && !wantHarbor && !s.buildings.some((b) => b.type === 'cabin' && (b.underConstruction || (b.functional && world.getResidents(b).length === 0)))) {
+      const cabinCost = window.__buildings?.cabin?.cost ?? { wood: 25, stone: 10 };
+      if ((res.wood ?? 0) >= (cabinCost.wood ?? 25) + (autumn ? 40 : 0) && (res.stone ?? 0) >= (cabinCost.stone ?? 10)) {
+        next = 'cabin';
+        nextSpot = null;
+      }
+    }
     // (30.6) acemi yalnızca hedeflerin istediği kadar (3) yükseltme yapar; (35.8 / 36.3) Kasaba'da Ticaret İskelesi, Belediye Konağı ve Liman kurulana dek 4 üstü yükseltme beklesin
     const upgradedNow = s.buildings.filter((b) => b.functional && b.upgraded).length;
     const holdUpgrades = (profile === 'novice' && upgradedNow >= 3) || (profile !== 'novice' && !window.__noAgri && s.town.tier >= 3 && (!counts.tradingPost || !counts.townHall || wantHarbor) && upgradedNow >= 4);
     if (res.wood > 70 && res.stone > 55 && !holdUpgrades) {
+      let hintRes = null;
       for (const type of UPGRADES) {
         const b = s.buildings.find((x) => x.type === type && x.functional && !x.upgraded && !x.project && !x.damaged);
         if (b && scene.construction.startProject(b).ok) { window.__novLast = s.time.day; return; }
+        // (43.1) Yükselt düğmesi "N yün / demir eksik · Koyun Ağılı / Demir Madeni" der: oyuncu gibi üreticisini kurar (--no-upgrade-hint: 43.0 gibi bekler)
+        if (b && !hintRes && window.__upgradeCost) {
+          const part = window.__upgradeCost.missingParts(window.__upgradeCost.upgradeCostFor(b, s.buildings), s.resources).find((p) => p.resource === 'iron' || p.resource === 'wool');
+          if (part) hintRes = part.resource;
+        }
+      }
+      const producer = hintRes === 'iron' ? 'ironMine' : hintRes === 'wool' ? 'sheepFarm' : null;
+      if (producer && !window.__noUpgradeHint && !(counts[producer] ?? 0)) {
+        next = producer; nextSpot = null;
+        (window.__upgradeHints ??= {})[producer] ??= s.time.day;
       }
     }
     // (30.6) acemi, Rehber'in yiyecek kartını izler: "Yiyecek ≈ N gün yeter" 5 günün altındaysa ve kişi başına bahçe azsa sıradaki yapı bahçe olur
@@ -1586,13 +1656,38 @@ await page.evaluate((passive) => {
       // (35.8) ... ve Rehber'in sofra kartını: Köy'de ikinci besin grubu için Tavuk Kümesi kurulur
       if (s.town.tier >= 2 && !(counts.chickenCoop ?? 0) && next !== 'garden' && next !== 'quarry' && next !== 'inn') { next = 'chickenCoop'; nextSpot = null; }
     }
+    // (42.1) Kışa hazırlık: kış ihtiyacı (odun ya da yiyecek) depoyu aşıyorsa ve sonbahardaysak (kışa en çok 7 gün) sıradaki yapı Kiler olur
+    // (inşaatı süren Kiler varsa bir daha eklenmez; kasabada en çok 8 Kiler). --no-winter-kiler: eski otopilot (42.0 ile karşılaştırma)
+    if (window.__winterPrep && window.__heatingMod && !window.__noWinterKiler && profile !== 'novice') {
+      const toW = window.__winterPrep.daysToWinter(s);
+      if (toW > 0 && toW <= 7 && (counts.storage ?? 0) < 8 && !s.buildings.some((b) => b.type === 'storage' && b.underConstruction)) {
+        const needs = window.__winterPrep.winterNeeds(s, window.__heatingMod.winterHeatingPerDay(s));
+        if (needs.short) {
+          // (43.1) Uyarının önerisine uyar (--no-winter-extras: yalnızca Kiler, 43.0 otopilotu): odun için Odun Yığını (en çok 2), yiyecek için Ürün Silosu (1)
+          const sug = window.__noWinterExtras ? [] : needs.suggest ?? [];
+          const building = (t) => s.buildings.some((b) => b.type === t && b.underConstruction);
+          if (sug.includes('woodpile') && (counts.woodpile ?? 0) < 2 && !building('woodpile')) next = 'woodpile';
+          else if (sug.includes('silo') && !(counts.silo ?? 0) && !building('silo')) next = 'silo';
+          else next = 'storage';
+          nextSpot = null;
+          (window.__winterKiler ??= []).includes(s.time.day) || window.__winterKiler.push(s.time.day);
+          (window.__winterPicks ??= {})[next] = (window.__winterPicks[next] ?? 0) + 1;
+        }
+      }
+    }
     if (!next) return;
-    if (wantHarbor && next !== 'cabin' && next !== 'harbor') return;
+    // (44 düzeltme) Liman odunu: Kasaba'da Liman kurulamıyor (odun bedeline ulaşılamıyor) ve tek Kereste Atölyesi yetmiyorsa bir tane daha kurulur.
+    // Eski otopilot burada kilitleniyordu (Liman beklerken başka yapı ve yükseltme yok, odun ısınmaya gidiyor): tohum 42'de Şehir 60 günde gelmiyordu. --no-harbor-wood: eski otopilot
+    if (wantHarbor && !window.__noHarborWood && res.wood < (window.__buildings?.harbor?.cost?.wood ?? 120) + 10 && (counts.lumberHut ?? 0) < 3 && s.time.day - (window.__nov?.tiers?.[3] ?? s.time.day) >= 6 && !s.buildings.some((x) => x.type === 'lumberHut' && x.underConstruction)) {
+      next = 'lumberHut';
+      nextSpot = null;
+    }
+    if (wantHarbor && next !== 'cabin' && next !== 'harbor' && next !== 'lumberHut') return;
     if (!ESSENTIAL.includes(next) && res.wood - (WOOD[next] ?? 0) < (autumn ? 50 : 15)) return;
     const nextGold = window.__buildings?.[next]?.cost?.gold ?? 0;
     const planUpkeepRes = (window.__upkeep?.dailyUpkeep?.(s)?.gold ?? 0) * 3;
     if (nextGold > 0 && ['cherryTree', 'gazebo', 'marbleArch', 'flowerFence', 'flowerBed'].includes(next) && res.gold - nextGold < planUpkeepRes) return;
-    const spot = nextSpot ?? synergySpot(next) ?? safetySpot(next) ?? (SAFETY.includes(next) ? null : next === 'cabin' ? cleanHomeSpot('cabin', 30) : sim.findSpot(next, next === 'quarry' ? 45 : 30));
+    const spot = nextSpot ?? synergySpot(next) ?? safetySpot(next) ?? (SAFETY.includes(next) ? null : next === 'cabin' ? cleanHomeSpot('cabin', 30) ?? cleanHomeSpot('cabin', 45) ?? sim.findSpot('cabin', 45) : sim.findSpot(next, next === 'quarry' ? 45 : 30));
     if (profile === 'novice' && window.__nov) { const d = (window.__nov.dbg ??= []); if (d.length < 400 && (!d.length || d.at(-1).next !== next || d.at(-1).day !== s.time.day)) d.push({ day: s.time.day, next, spot: Boolean(spot), wood: res.wood, stone: res.stone }); }
     if (spot && scene.construction.placeSite(next, spot.x, spot.y)?.ok) window.__novLast = s.time.day;
   };
@@ -1621,9 +1716,13 @@ await page.evaluate(async () => {
   window.__crown = await import('/src/systems/Crown.js');
   window.__crisis = await import('/src/systems/Crisis.js');
   window.__upkeep = await import('/src/systems/Upkeep.js').catch(() => null); // (40.6)
+  window.__upgradeCost = await import('/src/systems/UpgradeCost.js').catch(() => null); // (43.1)
   window.__synergy = await import('/src/systems/Synergy.js').catch(() => null);
   window.__synergyData = await import('/src/data/synergy.js').catch(() => null);
   window.__marketCycle = await import('/src/systems/MarketCycle.js').catch(() => null);
+  window.__seasons = await import('/src/data/seasons.js'); // (42.0) takvim: mevsim ve yıl getSeason'dan (sabit 16 / 4 gün yok)
+  window.__winterPrep = await import('/src/systems/WinterPrep.js').catch(() => null); // (42.1) kış ihtiyacı (42.0 sunucusunda yoksa Kiler kuralı kapalı)
+  window.__heatingMod = await import('/src/systems/HeatingSystem.js').catch(() => null);
   window.__storyArcs = await import('/src/systems/StoryArcs.js').catch(() => null);
   window.__lateGame = await import('/src/systems/LateGame.js').catch(() => null);
   window.__wearMod = await import('/src/systems/EquipmentWear.js').catch(() => null);
@@ -1644,8 +1743,9 @@ await page.evaluate(async () => {
     const tier = s.town?.tier ?? 1;
     if (s.time.day >= 2) PR.dietDays.push(m.dietGroups);
     PR.welfareDays.push(m.welfare);
+    if (PR.regional150 === undefined && m.regionalExport >= 150) PR.regional150 = s.time.day; // (44 düzeltme) ilk yöresel ihracat 150 değerine ulaşma günü
     const pop = Math.max(1, s.characters.filter((c) => !c.role).length);
-    if (window.__foodSupply(s) < pop * 3) PR.famineDays++;
+    if (window.__foodSupply(s) < pop * 3) { PR.famineDays++; (PR.famineList ??= []).push(`G${s.time.day - 1}`); } // (43.1) hangi günler
     if (tier < 3) {
       const miss = window.__town.tierChecks(s, window.__townTiers[2], m).filter((c) => !c.ok).map((c) => c.key);
       if (miss.length) PR.lastBlock3 = miss;
@@ -1654,6 +1754,26 @@ await page.evaluate(async () => {
       const miss = window.__town.tierChecks(s, window.__townTiers[3], m).filter((c) => !c.ok).map((c) => c.key);
       if (miss.length) PR.lastBlock4 = miss;
     }
+  });
+  // (42.0) Takvim ölçümü (yalnızca okur): kış saatleri, odunun bittiği (ocaklar sönük) saatler, kışta kıtlık günleri, kış başında
+  // stok / depo sınırı ve en düşük stoklar, gün sonu hazine ve nüfus
+  const CAL = (window.__cal420 = { winterHours: 0, coldHours: [], winterFamine: 0, winterStart: null, minWood: null, minFood: null, gold: [], pop: [] });
+  window.game.events.on('time:hour', () => {
+    const s = window.game.state;
+    if (!window.__seasons.getSeason(s.time.day).cold) return;
+    CAL.winterHours++;
+    if (s.heating?.cold) CAL.coldHours.push(`G${s.time.day} ${s.time.hour}`);
+    const eco = window.game.scenes.current?.economy;
+    if (!CAL.winterStart && eco) CAL.winterStart = { day: s.time.day, wood: s.resources.wood, woodLimit: eco.limit('wood'), food: window.__foodSupply(s), foodLimit: eco.limit('food') };
+    CAL.minWood = Math.min(CAL.minWood ?? Infinity, s.resources.wood);
+    CAL.minFood = Math.min(CAL.minFood ?? Infinity, window.__foodSupply(s));
+  });
+  window.game.events.on('time:newDay', () => {
+    const s = window.game.state;
+    const pop = Math.max(1, s.characters.filter((c) => !c.role).length);
+    if (window.__seasons.getSeason(Math.max(1, s.time.day - 1)).cold && window.__foodSupply(s) < pop * 3) CAL.winterFamine++;
+    CAL.gold.push(s.resources.gold);
+    CAL.pop.push(s.characters.filter((c) => !c.role && !c.isVenerable).length);
   });
 });
 
@@ -2321,9 +2441,11 @@ const progress358 = await page.evaluate(() => {
     lastBlock4: PR.lastBlock4,
     avgDiet: avg(PR.dietDays),
     regionalExport: m.regionalExport,
+    regional150Day: PR.regional150 ?? null,
     crates: window.__stats?.spent?.crates ?? 0,
     crateValuables: window.__stats?.spent?.crateValuables ?? {},
     famineDays: PR.famineDays,
+    famineList: PR.famineList ?? [],
     emigrants: s.crown?.emigrants ?? 0,
     avgWelfare: Math.round(avg(PR.welfareDays) * 10) / 10,
     endMetrics: m,
@@ -2334,6 +2456,66 @@ console.log(
   `(35.8) seviye: Köy G${progress358.tiers.village ?? '-'} · Kasaba G${progress358.tiers.town ?? '-'} (son tutan: ${(progress358.lastBlock3 ?? []).join(',') || '-'}) · Şehir G${progress358.tiers.city ?? '-'} (son tutan: ${(progress358.lastBlock4 ?? []).join(',') || '-'}) · ` +
     `ort. sofra ${progress358.avgDiet} · yöresel ihracat ${progress358.regionalExport} altın · sandık ${progress358.crates} (değerli ${sum(progress358.crateValuables)} birim: ${fmt(progress358.crateValuables)}) · kıtlık günü ${progress358.famineDays} · terk eden ${progress358.emigrants} (açlıktan ${mon.food.starvationLeft ?? 0}) · ort. refah %${progress358.avgWelfare} · zincir ${JSON.stringify(progress358.chainBuilt)}`
 );
+{
+  // (42.0) takvim ölçümü satırı
+  const C = await page.evaluate(() => {
+    const s = window.game.state;
+    const C = window.__cal420 ?? {};
+    return { ...C, births: s.stats?.births ?? 0, deaths: s.lifeStages?.deaths ?? 0, year: window.__seasons.getSeason(s.time.day).year, season: window.__seasons.getSeason(s.time.day).name };
+  });
+  const avg = (a) => (a?.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
+  console.log(
+    `(42.0) takvim: ${C.year}. yıl ${C.season} · kış ${C.winterHours} saat · odun bitti ${C.coldHours?.length ?? 0} saat (${(C.coldHours ?? []).slice(0, 6).join(', ') || '-'}) · kışta kıtlık günü ${C.winterFamine} · ` +
+      `kış başı odun ${C.winterStart?.wood ?? '-'}/${C.winterStart?.woodLimit ?? '-'} besin ${C.winterStart?.food ?? '-'}/${C.winterStart?.foodLimit ?? '-'} (G${C.winterStart?.day ?? '-'}) · kışta en az odun ${C.minWood ?? '-'} besin ${C.minFood ?? '-'} · ` +
+      `doğum ${C.births} · vefat ${C.deaths} · ort. nüfus ${avg(C.pop)} · son nüfus ${C.pop?.at(-1) ?? '-'} · gün sonu hazine ${(C.gold ?? []).filter((_, i) => i % 5 === 4).join('/')} (son ${C.gold?.at(-1) ?? '-'})`
+  );
+}
+const tempo421 = options.tempo ? await readTempo(page) : null;
+if (tempo421) {
+  const c = tempo421.counts;
+  const f = tempo421.firstDay;
+  console.log(
+    `(42.1) tempo: dostluk ${c.friend ?? 0} · yakın arkadaş ${c.bestFriend ?? 0} · aşk ${c.romance ?? 0} (ilk G${f.romance ?? '-'}) · evlilik ${c.wedding ?? 0} (ilk G${f.wedding ?? '-'}) · ruh ikizi ${c.kindred ?? 0} · doğum ${c.birth ?? 0} · vefat ${c.death ?? 0} · atışma ${c.quarrel ?? 0} · barışma ${c.reconcile ?? 0} · ` +
+      `kart/gün ${tempo421.cardsPerDay} (${tempo421.cardsShown}) · bildirim/gün ${tempo421.toastsPerDay} (${tempo421.toasts}) · günlük/gün ${tempo421.journalPerDay} (hava ${tempo421.weatherLines}) · ` +
+      `ikilem ${tempo421.dilemmas} (ilk G${tempo421.dilemmaFirstDay ?? '-'}, ort. aralık ${tempo421.dilemmaGapAvg ?? '-'}, tekrar ${tempo421.dilemmaRepeats}, 28 gün içinde tekrar ${tempo421.dilemmaRepeatsWithin28}) · son nüfus çocuk ${tempo421.children} / yetişkin ${tempo421.adults}`
+  );
+}
+const flow430 = options.flow ? await readFlow(page) : null;
+const gen45 = options.gen45 ? await readGen45(page) : null;
+if (flow430) {
+  const g = flow430.gold;
+  console.log(
+    `(43.0) akış altın (G${flow430.day}, kademe ${flow430.tier}, nüfus ${flow430.pop}): gelir +${g.inTotal} (vergi ${g.in.tax}, liman ${g.in.harbor}, sandık ${g.in.crate}, sözleşme ${g.in.contract}, tüccar ${g.in.trader}, ferman ${g.in.decree}, olay ${g.in.event}, diğer ${g.in.other}) · ` +
+      `gider -${g.outTotal} (Krallık Vergisi ${g.out.levy}, bakım ${g.out.upkeep}, ithalat ${g.out.import}, inşaat/usta ${g.out.buildHire}, parsel ${g.out.parcel}, ferman ${g.out.decree}, Altın Fermanı ${g.out.goldDecree}, lüks ${g.out.luxury}, yadigâr ${g.out.relic}, sefer ${g.out.voyage}, olay ${g.out.event}, diğer ${g.out.other}) · ` +
+      `hazine ${Object.entries(g.treasury).map(([k, v]) => `${k}:${v ?? '-'}`).join(' ')}`
+  );
+  for (const [r, d] of Object.entries(flow430.res)) {
+    if (r === 'gold') continue;
+    const o = d.out;
+    console.log(
+      `(43.0) akış mal ${r}: üretim ${d.produced}${d.fromTrade ? ` (+takas ${d.fromTrade})` : ''} · yenen ${o.eaten} · girdi ${o.input} · inşaat/yük ${o.build} · bakım ${o.upkeep} · ferman ${o.decree} · ihraç ${o.export} · takas ${o.trade} · bozulan ${o.spoiled}${o.heating ? ` · ısınma ${o.heating}` : ''}${o.other ? ` · diğer ${o.other}` : ''} · tavan ${d.capDays} gün · G${flow430.day} stok ${d.endStock}`
+    );
+  }
+  console.log(`(43.0) akış yapılar: kurulan ${flow430.builtEver.length} tür (${flow430.builtEver.join(', ')})`);
+  { // (43.1) son 8 günde gelir ve altın bakımı (bakım yapıları geç kurulduğu için 30 günlük oran yanıltır)
+    const ic = flow430.gold.inCum ?? {}; const uc = flow430.gold.upkeepCum ?? {};
+    const last = flow430.day; const from = Math.max(1, last - 8);
+    const inLast = (ic[last] ?? flow430.gold.inTotal) - (ic[from] ?? 0);
+    const upLast = (uc[last] ?? flow430.gold.out.upkeep) - (uc[from] ?? 0);
+    console.log(`(43.1) akış bakım payı: 30 gün ${flow430.gold.inTotal ? Math.round((flow430.gold.out.upkeep / flow430.gold.inTotal) * 1000) / 10 : 0}% · son 8 günde gelir ${inLast}, bakım ${upLast} (%${inLast ? Math.round((upLast / inLast) * 1000) / 10 : 0}, günlük ≈${Math.round((upLast / 8) * 10) / 10} altın)`);
+  }
+  console.log(`(43.1) akış şerbet: handa içilen bardak ${flow430.sherbetServed ?? 0} · testiyle taşınan ${flow430.sherbetJugs ?? 0}`);
+  console.log(`(43.1) akış yapı sayıları: ${['loom', 'brewery', 'butcher', 'woodpile', 'silo', 'dairy', 'winery', 'workshop', 'tradingPost', 'townHall', 'harbor'].map((k) => `${k} ${flow430.builtCounts?.[k] ?? 0}`).join(' · ')}`);
+  { // (44.0) Liman seferleri, isteğe bağlı harcama sayıları, kademe günleri, hazinenin 0'da kaldığı günler
+    const v = (flow430.harbor?.voyages ?? []).map((x) => x.gold);
+    const goods = {};
+    for (const x of flow430.harbor?.voyages ?? []) for (const [r, n] of Object.entries(x.cargo)) goods[r] = (goods[r] ?? 0) + n;
+    console.log(`(44.0) liman: ${v.length} sefer · sefer başı en düşük ${v.length ? Math.min(...v) : 0} / ort ${v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0} / en yüksek ${v.length ? Math.max(...v) : 0} · büyük sefer ${(flow430.harbor?.voyages ?? []).filter((x) => x.grand).length} · mallar ${Object.entries(goods).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r}:${n}`).join(' ')}`);
+    console.log(`(44.0) harcamalar: lüks mal ${flow430.counts?.luxury ?? 0} · yadigâr ${flow430.counts?.relic ?? 0} · Altın Fermanı ${flow430.counts?.goldDecree ?? 0} · Büyük Sefer ${flow430.counts?.grandVoyage ?? 0} (stok yetmediği için atlanan kontrol ${await page.evaluate(() => window.__grandSkip ?? 0)}) · ithalat ${flow430.counts?.imports ?? 0} · iskele sözleşmesi ${flow430.counts?.contracts ?? 0} · kademe günleri ${JSON.stringify(flow430.tierDay ?? {})} · hazine 0'da ${flow430.zero?.days ?? 0} gün (en uzun ${flow430.zero?.maxStreak ?? 0}) · büyük harcama yapılabilen gün ${flow430.afford?.ok ?? 0}/${flow430.afford?.kasabaDays ?? 0}`);
+  }
+  console.log(`(43.1) kıtlık günleri: ${(progress358.famineList ?? []).join(' ') || '-'}`);
+  console.log(`(43.1) akış refah saatleri: ${Object.entries(flow430.welfareHours?.tier ?? {}).map(([t, v]) => `kademe ${t}: ${v.hours} saat · ort %${(v.sum / Math.max(1, v.hours)).toFixed(1)} · %68 altı ${v.below68} saat`).join(' | ')} · Kasaba en düşük %${Math.round((flow430.welfareHours?.min ?? 0) * 10) / 10}`);
+}
 const stats40 = await page.evaluate(() => {
   const s = window.game.state;
   const S40 = window.__stats40 ?? {};
@@ -2451,7 +2633,7 @@ if (options.json) {
     };
   });
   const endState = await page.evaluate(() => ({ pop: window.game.state.characters.length, trust: Math.round(window.game.state.trust?.value ?? 0), trustMin: Math.round(window.game.state.trust?.min ?? 0), revolts: window.game.state.stats?.revolts ?? null })); // (32.2) ölçüm özeti
-  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
+  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, flow: flow430, ...(gen45 ? { gen45 } : {}), stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
 }
 console.log('Sayfa hataları:', errors.length ? `\n${errors.slice(0, 20).join('\n')}` : 'yok');
 if (cdp) {

@@ -1,5 +1,5 @@
-// Mevsimler: 4 mevsim, her biri CONFIG.DAYS_PER_SEASON gün (varsayılan 4; yıl = 16 gün).
-// Oyun 1. gün ilkbaharda başlar. Mevsim kaydedilmez, oyun gününden hesaplanır.
+// Mevsimler: 4 mevsim, her biri CONFIG.DAYS_PER_SEASON gün (42.0'dan beri 7; yıl = 28 gün).
+// Oyun 1. gün ilkbaharda başlar. Mevsim kaydedilmez, oyun gününden (ve varsa takvim kaymasından, state.calendar) hesaplanır.
 //
 //   farm        : sebze bahçesi üretim çarpanı (kışın 0 = tarla donar)
 //   fishing     : balıkçı iskelesi üretim çarpanı (kışın buzlu suda %75)
@@ -22,6 +22,58 @@ import { CONFIG } from '../config.js';
 // (30.4a) Takvim: mevsimler, festivaller, evlilik yıl dönümü ve doğum günü kutlaması bu yıla bağlıdır (yılda bir). Sakinlerin yaşlanma
 // hızı ayrıdır (data/lifeStages.js -> AGING.daysPerAge).
 export const CALENDAR = { daysPerSeason: CONFIG.DAYS_PER_SEASON, daysPerYear: CONFIG.DAYS_PER_SEASON * 4 };
+
+// (42.0) Eski takvim (kayıt sürümü 42 ve öncesi): 4 günlük mevsim, 16 günlük yıl. Yalnızca kayıt göçü (SaveManager) kullanır.
+export const LEGACY_CALENDAR = { daysPerSeason: 4 };
+
+// (42.0) Takvim kayması: eski (v42 ve öncesi) kayıt açılınca gün sayacı ve gün numarası tutan hiçbir alan değişmez; oyuncunun yılı ve
+// mevsimi korunsun diye takvim, gün sayacının önüne `offset` gün kaydırılır (state.calendar = { offset }). Yeni oyunda kayma 0'dır ve
+// kayda yazılmaz. getSeason kaymayı kendisi uygular: oyunun canlı durumu bindCalendar ile bağlanır (Game kurulurken), ötekiler 0 görür.
+let calendarSource = null;
+
+/** (42.0) Canlı oyun durumunu takvime bağlar (getSeason kaymayı buradan okur). */
+export function bindCalendar(state) {
+  calendarSource = state ?? null;
+}
+
+/** (42.0) Kayıttan gelen takvim kayması: pozitif tam sayı değilse (bozuk, eksik) 0. */
+export function sanitizeCalendarOffset(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 && n <= 1e6 ? n : 0;
+}
+
+/** (42.0) Bağlı oyunun takvim kayması (gün). */
+export function calendarOffset() {
+  const o = calendarSource?.calendar?.offset;
+  return Number.isInteger(o) && o > 0 ? o : 0;
+}
+
+/** (42.0) Bir durumun kendi takvim kayması (bağlı olmayan durumlar için: kayıt yükleme, geçici durum). */
+export function calendarOffsetOf(state) {
+  const o = state?.calendar?.offset;
+  return Number.isInteger(o) && o > 0 ? o : 0;
+}
+
+/** (42.0) Takvimdeki sıra (0..): 1. gün ve kayma 0 iken 0. Mevsim ve yıl bu sıradan hesaplanır. */
+export function calendarIndex(day, offset = calendarOffset()) {
+  return Math.max(0, day - 1) + offset;
+}
+
+/**
+ * (42.0) Eski takvimden (LEGACY_CALENDAR, 4 günlük mevsim) yeni takvime kayma: o günün yılı ve mevsimi aynı kalır, mevsim içindeki gün
+ * oransal eşlenir (günün ortası: eski 4 günlük mevsimin 1., 2., 3., 4. günü -> 7 günlük mevsimin 1., 3., 5., 7. günü). Kayma hiçbir
+ * zaman eksi olmaz (yıl numarası düşmez).
+ */
+export function legacyCalendarOffset(day) {
+  const oldPer = LEGACY_CALENDAR.daysPerSeason;
+  const per = CALENDAR.daysPerSeason;
+  const idx = Math.max(0, Math.floor(Number(day) || 1) - 1);
+  const year = Math.floor(idx / (oldPer * SEASONS.length));
+  const season = Math.floor(idx / oldPer) % SEASONS.length;
+  const dayIn = idx % oldPer;
+  const mapped = Math.min(per - 1, Math.floor(((dayIn + 0.5) * per) / oldPer));
+  return Math.max(0, year * per * SEASONS.length + season * per + mapped - idx);
+}
 
 export const SEASONS = [
   {
@@ -111,10 +163,10 @@ export const SEASONS = [
   },
 ];
 
-/** Oyun gününün mevsimi: { ...mevsim, index, dayOfSeason (1..), year (1..) } */
-export function getSeason(day) {
+/** Oyun gününün mevsimi: { ...mevsim, index, dayOfSeason (1..), year (1..) }. (42.0) offset verilmezse bağlı oyunun takvim kayması. */
+export function getSeason(day, offset = calendarOffset()) {
   const perSeason = CONFIG.DAYS_PER_SEASON;
-  const dayIndex = Math.max(0, day - 1);
+  const dayIndex = calendarIndex(day, offset);
   const seasonIndex = Math.floor(dayIndex / perSeason) % SEASONS.length;
   return {
     ...SEASONS[seasonIndex],
@@ -123,6 +175,11 @@ export function getSeason(day) {
     daysInSeason: perSeason,
     year: Math.floor(dayIndex / (perSeason * SEASONS.length)) + 1,
   };
+}
+
+/** (42.0) Bir durumun bugünkü mevsimi (o durumun kendi takvim kaymasıyla). */
+export function seasonOf(state) {
+  return getSeason(state?.time?.day ?? 1, calendarOffsetOf(state));
 }
 
 // Kış ısınması: dakika yerine gün başına odun; her kaynak yandığı sürece yakar

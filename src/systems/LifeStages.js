@@ -1,11 +1,11 @@
 // (25.1) Yaşam evrelerinin saf hesapları: evre, yaş / gün dönüşümü, doğum günü, çekirdek yetişkinler, emeklilik ve
 // bilgelerin refah katkısı. Durum değiştirmez, rastgelelik kullanmaz (LifeStageSystem uygular).
 import { AGING, ELDER, LIFE_STAGE_KEYS } from '../data/lifeStages.js';
-import { CALENDAR } from '../data/seasons.js';
+import { CHILDREN } from '../data/family.js';
 
-/** Doğum günlerinin dağıldığı gün sayısı: bir yaşın ilk yarısı (16 günlük yaşta 8, 4 günlükte 2). */
+/** Yaş aldığı günlerin dağıldığı gün sayısı: bir yaşın ilk yarısı (5 günlük yaşta 2; eski 4 günlükte 2, 16 günlükte 8). */
 export function birthdaySpread() {
-  return Math.max(1, Math.round((AGING.birthdaySpread * AGING.daysPerAge) / CALENDAR.daysPerYear));
+  return Math.max(1, Math.floor(AGING.birthdaySpread * AGING.daysPerAge));
 }
 
 /** Kimliğe göre doğum gününün bir yaş içindeki sırası (0..birthdaySpread()-1). */
@@ -23,6 +23,19 @@ export function ageFromDays(ageInDays) {
   return Math.floor(Math.max(0, ageInDays) / AGING.daysPerAge);
 }
 
+/**
+ * (42.1) Çocuğun bugün kaç gün-yaş ilerleyeceği: büyümeye (growsUpAt) kalan güne bölünerek, çocuk yetişkinlik yaşına (adultAge)
+ * tam büyüdüğü gün varır; kartta yaş 5'ten 18'e düzgün artar. Kayıtta ek alan yok: her gün kalan gün ve kalan yaş farkından hesaplanır.
+ * Eski kayıttaki (6-8 günlük) çocuk da aynı kuralla kalan günlerine yayılır; büyüme anına (growsUpAt) dokunulmaz. Kalan yoksa 1.
+ */
+export function childAgeStep(ageInDays, growsUpAt, now) {
+  if (!Number.isFinite(growsUpAt) || !Number.isFinite(now)) return 1;
+  const daysLeft = Math.max(1, Math.ceil((growsUpAt - now) / 1440));
+  const target = CHILDREN.adultAge * AGING.daysPerAge;
+  const remaining = target - Math.floor(ageInDays);
+  return Math.max(1, Math.ceil(remaining / daysLeft));
+}
+
 /** (30.4a) Bir sonraki yaşa kalan gün (1..daysPerAge). */
 export function daysToNextAge(ageInDays) {
   const d = AGING.daysPerAge;
@@ -30,17 +43,17 @@ export function daysToNextAge(ageInDays) {
 }
 
 /**
- * (30.4a) Kayıt göçü (v40 -> v41): 16 günlük yaştan bugünkü daysPerAge'e. Yaş ve yaş içindeki ilerleme oranı korunur (aşağı yuvarlama):
- * floor(gün x daysPerAge / 16). Şalter kapalıyken değişmez. Zar çekmez.
+ * (30.4a, 42.0) Kayıt göçü: eski kaydın `from` günlük yaşından bugünkü daysPerAge'e (v40 ve öncesi 16, v41-v42 4 gün; bkz.
+ * AGING.legacyDaysPerAge). Yaş ve yaş içindeki ilerleme oranı korunur (aşağı yuvarlama): floor(gün x daysPerAge / from). Zar çekmez.
  */
-export function rescaleAgeDays(ageInDays, from = CALENDAR.daysPerYear) {
+export function rescaleAgeDays(ageInDays, from = AGING.legacyDaysPerAge.v42) {
   if (!Number.isFinite(ageInDays) || ageInDays < 0) return ageInDays;
   return Math.floor((Math.floor(ageInDays) * AGING.daysPerAge) / from);
 }
 
 /**
  * İki sakinin kuşak yaşı farkı (yıl): kasabaya katıldıkları / büyüdükleri andaki yaşlarının farkı. Herkes her gün birlikte
- * yaşlandığı için zamanla değişmez; doğum günleri bir yaşın ilk yarısına dağıldığından (fark en çok 7/16 ya da 1/4 gün-yaş, < 0,5) yuvarlama tam yıl farkını verir.
+ * yaşlandığı için zamanla değişmez; yaş aldıkları günler bir yaşın ilk yarısına dağıldığından (fark < 0,5 yaş) yuvarlama tam yıl farkını verir.
  */
 export function ageGap(a, b) {
   const cohort = (c) => (Number.isFinite(c.ageInDays) ? c.ageInDays - (c.agedDays ?? 0) : (c.age ?? 0) * AGING.daysPerAge);

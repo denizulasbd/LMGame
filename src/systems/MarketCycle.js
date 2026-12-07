@@ -1,11 +1,11 @@
 // (40.2) Yıllık Piyasa Dalgalanması için saf hesaplar (durum değiştirmez).
 // Sayılar ve metinler src/data/marketCycle.js'te; yıl başı duyurusu src/systems/MarketCycleSystem.js'tedir.
 import { MARKET_CYCLE, MARKET_CYCLES, MARKET_CYCLE_TEXT } from '../data/marketCycle.js';
-import { getSeason } from '../data/seasons.js';
+import { seasonOf } from '../data/seasons.js';
 
 /** Oyun durumundaki güncel oyun yılı (1..). */
 export function yearOf(state) {
-  return getSeason(state?.time?.day ?? 1).year;
+  return seasonOf(state).year;
 }
 
 /**

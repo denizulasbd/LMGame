@@ -28,8 +28,8 @@ import { NEED_KEYS } from '../data/characters.js';
 import { CHILDREN } from '../data/family.js';
 import { buildTraitProfile } from '../ai/TraitProfile.js';
 import { startingCoins, sanitizeInventory } from '../systems/Citizens.js';
-import { stageFor, daysForAge, ageFromDays, isLifeStage } from '../systems/LifeStages.js';
-import { sanitizeApprenticeship } from '../systems/Apprenticeship.js';
+import { stageFor, daysForAge, ageFromDays, isLifeStage, childAgeStep } from '../systems/LifeStages.js';
+import { sanitizeApprenticeship, sanitizeFormerMaster } from '../systems/Apprenticeship.js';
 import { AGING } from '../data/lifeStages.js';
 import { getCharacterSprite, characterHeight, CHARACTER_WIDTH, CHARACTER_HEIGHT, getFlowerCrownSprite } from '../art/sprites/index.js';
 
@@ -45,7 +45,8 @@ import {
 } from '../art/ui/index.js';
 import { sanitizeOrigin } from '../systems/Temperament.js';
 import { sanitizeMentees } from '../systems/Heirloom.js';
-import { sanitizeRelations } from '../systems/Chemistry.js';
+import { sanitizeRelations, pruneRelationsForSave } from '../systems/Chemistry.js';
+import { pruneMemories } from '../systems/MemorySystem.js';
 import { sanitizeMoodlets, neutralMood, recomputeMood } from '../systems/Moodlets.js';
 import { sanitizeGrowth, sanitizeGrowthToday, sanitizeGrowthCause, sanitizeDeepTraits, sanitizeEvolutions, sanitizeEvoCount } from '../systems/Evolution.js';
 import { sanitizeWants, sanitizeWantLog, clampSatisfaction, sanitizeCount, neutralDrive, recomputeDrive } from '../systems/Wants.js';
@@ -54,7 +55,7 @@ import { sanitizeLoyalty } from '../systems/Loyalty.js';
 import { sanitizeHigherStudy, sanitizeGraduate } from '../systems/University.js'; // (32.4)
 import { sanitizeClub } from '../systems/Clubs.js'; // (32.5)
 import { sanitizeHungryCount } from '../systems/Starvation.js'; // (36.2, NPC-04)
-import { sanitizeEquipmentWear } from '../systems/EquipmentWear.js'; // (40.1)
+import { sanitizeEquipmentWear, settleWearOnLoad } from '../systems/EquipmentWear.js'; // (40.1)
 import { getEaselSprite } from '../art/sprites/structuresClubs.js'; // (32.5)
 
 const HALF_WIDTH = CHARACTER_WIDTH / 2;
@@ -126,6 +127,7 @@ export class Character extends Entity {
     ageInDays = null,
     agedDays = 0,
     apprenticeship = null,
+    formerMaster = null,
     isGrandmaster = false,
     isVenerable = false,
     lifespan = null,
@@ -180,7 +182,7 @@ export class Character extends Entity {
     this.lastChildAt = lastChildAt; // ailesine son çocuğun katıldığı oyun dakikası
     this.relocating = relocating; // evlenince eşiyle paylaşacağı yeni eve taşınacak
     this.equipment = { ...EMPTY_EQUIPMENT, ...(equipment ?? {}) };
-    this.equipmentWear = sanitizeEquipmentWear(equipmentWear, this.equipment); // (40.1) isteğe bağlı aşınma sayacı (giyilen gün)
+    this.equipmentWear = settleWearOnLoad(sanitizeEquipmentWear(equipmentWear, this.equipment), this.equipment, id); // (40.1) isteğe bağlı aşınma sayacı (giyilen gün); (43.1) ömrü aşan sayaç yüklemede ömrün 1-3 gün altına
     // 11. aşama: sağlık ve keşif seferi
     this.illness = illness ? { ...illness } : null; // üşütme: { since, remaining (oyun dakikası) }
     this.exposure = exposure; // hastalığa yakınlık 0-100 (soğuk, yağmur, açlık, bitkinlik; data/health.js)
@@ -222,6 +224,7 @@ export class Character extends Entity {
     this.agedDays = Number.isFinite(agedDays) && agedDays >= 0 ? Math.min(Math.floor(agedDays), this.ageInDays) : 0;
     // 25.2: çıraklık (yalnızca Genç'te anlamlıdır; kayda girer)
     this.apprenticeship = this.lifeStage === 'youth' ? sanitizeApprenticeship(apprenticeship) : null;
+    this.formerMaster = sanitizeFormerMaster(formerMaster); // (45.2) mezuniyet sonrası eski usta (isteğe bağlı)
     this.speech = null; // usta / çırak konuşma baloncuğu (kaydedilmez)
     // 25.3: huyun kaynağı (Aile mirası / Usta etkisi / Mesleğin doğası / Özgün gelişim; kayda girer)
     this.quirkOrigin = sanitizeOrigin(quirkOrigin);
@@ -338,8 +341,10 @@ export class Character extends Entity {
    * (25.1) Bir gün yaşlanır (gün dönümünde LifeStageSystem çağırır). Evre değiştiyse { from, to }, değilse null.
    * Çocuğun büyümesi FamilySystem'in işidir (growsUpAt); çocukken yalnızca yaş sayacı ilerler.
    */
-  ageOneDay() {
-    this.ageInDays += 1;
+  ageOneDay(now = null) {
+    // (42.1) çocuk, büyümesine kalan güne yayılarak yaşlanır (yaş 5'ten 18'e düzgün artar); `now` verilmezse eski kural (+1)
+    const step = this.isChild && now !== null ? childAgeStep(this.ageInDays, this.growsUpAt, now) : 1;
+    this.ageInDays = Math.min(this.isChild ? Math.max(this.ageInDays, CHILDREN.adultAge * AGING.daysPerAge) : Infinity, this.ageInDays + step);
     this.agedDays += 1;
     this.age = ageFromDays(this.ageInDays);
     return this.refreshLifeStage();
@@ -680,7 +685,7 @@ export class Character extends Entity {
       educated: this.educated,
       workplaceId: this.workplaceId,
       customName: this.customName,
-      memories: this.memories,
+      memories: pruneMemories(this.memories),
       tale: this.tale,
       quirk: this.quirk,
       lastNews: this.lastNews,
@@ -707,7 +712,7 @@ export class Character extends Entity {
       familyId: this.familyId,
       children: this.children,
       mentees: this.mentees,
-      relationships: this.relationships,
+      relationships: pruneRelationsForSave(this.relationships),
       moodlets: this.moodlets,
       wants: this.wants,
       fears: this.fears,
@@ -728,6 +733,7 @@ export class Character extends Entity {
       ...(this.sentence ? { sentence: this.sentence } : {}), // (32.2)
       ...(this.higherStudy ? { higherStudy: this.higherStudy } : {}), // (32.4)
       ...(this.graduate ? { graduate: this.graduate } : {}), // (32.4)
+      ...(this.formerMaster ? { formerMaster: this.formerMaster } : {}), // (45.2)
       ...(this.club ? { club: { key: this.club.key, since: this.club.since, missed: this.club.missed } } : {}), // (32.5)
       ...(this.hungryDays > 0 ? { hungryDays: this.hungryDays } : {}), // (36.2, NPC-04)
       ...(this.hungryHoursToday > 0 ? { hungryHoursToday: this.hungryHoursToday } : {}), // (36.2, NPC-04)

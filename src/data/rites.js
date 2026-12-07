@@ -22,7 +22,7 @@ export const RITE_RULES = {
 };
 
 export const SPECIAL_RULES = {
-  yearDays: CALENDAR.daysPerYear, // evlilik yıl dönümü: 16 günde bir (bir takvim yılı; 30.4a: yaşlanmadan bağımsız)
+  yearDays: CALENDAR.daysPerYear, // evlilik yıl dönümü: takvim yılında bir (42.0: 28 günde bir; yaşlanmadan bağımsız)
   startHour: 6, // o gün 06:00'da başlar
   deadlineHour: 22, // 22:00'ye dek kutlanmazsa "Unutuldu"
   closest: 2, // doğum gününde birbirini arayan en yakın kişi sayısı (eş, ebeveyn, sonra ilişki puanı)

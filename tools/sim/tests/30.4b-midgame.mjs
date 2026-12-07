@@ -41,7 +41,8 @@ const open = async (opts) => {
     for (const x of [b, k]) x.traits = []; // çelişen kişilikler ilişki kazancını yarıya indirir
 
     // ---- veri
-    c('tablo: sekiz yeni kart (üç seçenek, tek varsayılan), toplam 13 olay, tekrar aralığı 6 → 8, son iki kart kuralı; hiçbir yeni seçenek bedelsiz ve her birinde yazılı bedel / etki', NEW.length === 8 && NEW.every((id) => D.DILEMMAS[id].options.length === 3 && D.DILEMMAS[id].options.filter((o) => o.default).length === 1 && D.DILEMMAS[id].options.every((o) => M.hasVisibleCost(o) && /Bedel: [^—]/.test(M.describeOption(o, { who: 'Ali', who2: 'Veli' })))) && D.DILEMMA_KEYS.length === 13 && D.MIDGAME.repeatGapDays === 8 && D.DILEMMA_SCHEDULE.repeatGapDays === 6 && D.MIDGAME.noRepeatLast === 2 && ENGINES.midgame === true, NEW.filter((id) => D.DILEMMAS[id].options.some((o) => !M.hasVisibleCost(o))).join());
+    const HISTORY = D.DILEMMA_KEYS.filter((k) => D.DILEMMAS[k].history);
+    c('tablo: sekiz orta oyun + yedi geçmiş kartı (üç seçenek, tek varsayılan), toplam 20 olay, tekrar aralığı 6 → 8 → 28 → 56 (45.2), son iki kart kuralı; hiçbir yeni seçenek bedelsiz ve her birinde yazılı bedel / etki', NEW.length === 15 && HISTORY.length === 7 && NEW.every((id) => D.DILEMMAS[id].options.length === 3 && D.DILEMMAS[id].options.filter((o) => o.default).length === 1 && D.DILEMMAS[id].options.every((o) => M.hasVisibleCost(o) && /Bedel: [^—]/.test(M.describeOption(o, { who: 'Ali', who2: 'Veli' })))) && D.DILEMMA_KEYS.length === 20 && D.MIDGAME.repeatGapDays === 56 && D.DILEMMA_SCHEDULE.repeatGapDays === 56 && D.MIDGAME.noRepeatLast === 2 && ENGINES.midgame === true, NEW.filter((id) => D.DILEMMAS[id].options.some((o) => !M.hasVisibleCost(o))).join());
 
     // ---- kişili olaylar: zar yok, hedef yoksa uygun değil
     for (const x of st.characters) x.skills = {};
@@ -112,15 +113,15 @@ const open = async (opts) => {
     // ---- tekrar kuralları
     reset();
     st.buildings.push({ id: 9999, type: 'fountain', functional: true });
-    st.time.day = 14;
-    dl.history.travelingTheater = 14 - 7;
+    st.time.day = 80;
+    dl.history.travelingTheater = 80 - 55;
     const e7 = d.eligible('travelingTheater');
-    dl.history.travelingTheater = 14 - 8;
+    dl.history.travelingTheater = 80 - 56;
     const e8 = d.eligible('travelingTheater');
-    dl.history.refugees = 14 - 7;
+    dl.history.refugees = 80 - 55;
     const old7 = d.eligible('refugees');
     st.buildings.pop();
-    c('tekrar aralığı 8 gün: 7 gün önce görülen uygun değil, 8 gün önce görülen uygun; eski kartlara da uygulanır', !e7 && e8 && !old7, `${e7} ${e8} ${old7}`);
+    c('tekrar aralığı 56 gün (iki takvim yılı): 55 gün önce görülen uygun değil, 56 gün önce görülen uygun; eski kartlara da uygulanır', !e7 && e8 && !old7, `${e7} ${e8} ${old7}`);
     reset();
     dl.recent = ['bards', 'storm'];
     const pool = d.shapePool([['bards', 3], ['storm', 2], ['refugees', 3]]);
@@ -135,7 +136,7 @@ const open = async (opts) => {
     c('20. günden sonra yeni kartların toplam ağırlığı eski kartlarınkinin en az iki katı; 20. günden önce ağırlıklar olduğu gibi', sum(true) >= 2 * sum(false) - 1e-9 && early[1][1] === 3, `${sum(true)} / ${sum(false)}`);
     // şalter kapalı: havuz, aralık, çekiş sayısı
     reset();
-    st.time.day = 30;
+    st.time.day = 80;
     let n1 = 0;
     const origNext = d.rng.next.bind(d.rng);
     d.rng.next = () => { n1++; return origNext(); };
@@ -150,11 +151,11 @@ const open = async (opts) => {
     d.maybeStart();
     game.events.emit('ui:chooseDilemma', { optionId: dl.active.defaultId });
     const drawsOff = n1;
-    dl.history.bards = 30 - 6;
+    dl.history.bards = st.time.day - 56;
     const gap6 = d.eligible('bards');
     ENGINES.midgame = true;
     d.rng.next = origNext;
-    c('şalter kapalıyken havuz eski beş karttır, aralık 6 gün, olay başına çekiş sayısı açıkla aynı', [...seen].every((id) => !D.DILEMMAS[id].midgame) && seen.size >= 3 && gap6 && drawsOn === drawsOff && drawsOn >= 1, `${[...seen]} gap6=${gap6} çekiş ${drawsOn}/${drawsOff}`);
+    c('şalter kapalıyken havuz eski beş karttır, aralık 56 gün, olay başına çekiş sayısı açıkla aynı', [...seen].every((id) => !D.DILEMMAS[id].midgame) && seen.size >= 3 && gap6 && drawsOn === drawsOff && drawsOn >= 1, `${[...seen]} gap6=${gap6} çekiş ${drawsOn}/${drawsOff}`);
     // sızıntı
     reset();
     st.time.day = 30;
@@ -178,6 +179,12 @@ const open = async (opts) => {
     const { pairKey } = await import('/src/systems/RelationshipSystem.js');
     const { hasTag } = await import('/src/systems/Chemistry.js');
     const { SKILL_LEVELS } = await import('/src/data/skills.js');
+    const { getSeason } = await import('/src/data/seasons.js');
+    // (42.0) mevsime bağlı kartlar için gün takvimden: verilen günden sonraki ilk o mevsim günü (sabit 4 / 16 günlük takvim yok)
+    const dayIn = (key, from) => { let x = from; while (getSeason(x).key !== key) x++; return x; };
+    const SUMMER = dayIn('summer', 16); // gün ≥ 16 olan ilk yaz günü
+    const SPRING = dayIn('spring', 16);
+    const AUTUMN = dayIn('autumn', 16);
     const { sim } = window;
     const st = game.state;
     const sc = game.scenes.current;
@@ -233,15 +240,15 @@ const open = async (opts) => {
     // drought
     {
       const off = stub({ garden: 1 });
-      reset(); st.time.day = 22; const one = d.eligible('drought'); off();
+      reset(); st.time.day = SUMMER; const one = d.eligible('drought'); off();
       const on = stub({ garden: 2 });
-      const p = play('drought', 'muster', 22);
+      const p = play('drought', 'muster', SUMMER);
       const en = b.needs.energy;
-      const q = play('drought', 'buy', 22, () => { st.resources.food = 20; });
+      const q = play('drought', 'buy', SUMMER, () => { st.resources.food = 20; });
       st.resources.food = 100;
-      const r = play('drought', 'wait', 22);
+      const r = play('drought', 'wait', SUMMER);
       const loy = b.loyalty;
-      st.time.day = 14; const spring = d.eligible('drought');
+      st.time.day = SPRING; const spring = d.eligible('drought');
       on();
       c('drought: yaz, gün ≥ 16, en az 2 bahçe; seferberlik (enerji −20) · erzak al (altın −80, yiyecek +60) · bekle (yiyecek −35, sadakat −2)', !one && !spring && p.act && en === 80 && q.dGold === -80 && q.dFood === 60 && r.dFood === -35 && loy === -2, `${one} ${spring} ${en} ${q.dGold}/${q.dFood} ${r.dFood} ${loy}`);
     }
@@ -305,23 +312,23 @@ const open = async (opts) => {
     }
     // bumperHarvest
     {
-      reset(); st.time.day = 26;
+      reset(); st.time.day = AUTUMN;
       const lim = d.economy.limit('food');
       st.resources.food = Math.floor(lim * 0.5); const low = d.eligible('bumperHarvest');
       st.resources.food = lim;
-      st.time.day = 22; const summer = d.eligible('bumperHarvest');
-      const p = play('bumperHarvest', 'feast', 26);
+      st.time.day = SUMMER; const summer = d.eligible('bumperHarvest');
+      const p = play('bumperHarvest', 'feast', AUTUMN);
       const L1 = [b.loyalty, b.needs.fun];
       st.resources.food = lim;
-      const q = play('bumperHarvest', 'sell', 26);
+      const q = play('bumperHarvest', 'sell', AUTUMN);
       st.resources.food = lim;
-      const r = play('bumperHarvest', 'give', 26);
+      const r = play('bumperHarvest', 'give', AUTUMN);
       const gave = adults().filter((x) => x.loyalty === 10).length;
       c('bumperHarvest: sonbahar ve yiyecek ≥ depo %70; hasat şöleni (yiyecek −40, keyif +10, sadakat +4) · kervana sat (yiyecek −40, altın +70) · yoksula dağıt (yiyecek −25, en düşük 5 sakin +10)', !low && !summer && p.dFood === -40 && L1.join() === '4,60' && q.dFood === -40 && q.dGold === 70 && r.dFood === -25 && gave === Math.min(5, adults().length), `${low} ${summer} ${p.dFood} ${L1} ${q.dGold} ${r.dFood} ${gave}`);
     }
     // karar sonrası hikâye kartı ve "Halk:" satırı
     {
-      reset(); st.time.day = 26;
+      reset(); st.time.day = AUTUMN;
       sc.storyDirector.queue = []; sc.storyDirector.visible = []; sc.storyDirector.missed = [];
       const fb = [];
       game.events.on('pulse:feedback', (x) => fb.push(x));
@@ -396,7 +403,7 @@ const open = async (opts) => {
     const json = JSON.parse(JSON.stringify({ ...st.toJSON(), version: CONFIG.SAVE_VERSION, terrain: [] }));
     const back = new GameState();
     back.restore(json);
-    c('kayıt: sayaçlar (pleasedStreak, condolences) ve tamamlanan hedefler gidiş-dönüşte korunur; sürüm 42 (34.1)', done && back.stats.pleasedStreak === 2 && back.stats.condolences === 1 && Boolean(back.milestones.legacy) && CONFIG.SAVE_VERSION === 42, `${done} ${back.stats.pleasedStreak} ${back.stats.condolences}`);
+    c('kayıt: sayaçlar (pleasedStreak, condolences) ve tamamlanan hedefler gidiş-dönüşte korunur; sürüm 43 (42.0)', done && back.stats.pleasedStreak === 2 && back.stats.condolences === 1 && Boolean(back.milestones.legacy) && CONFIG.SAVE_VERSION === 43, `${done} ${back.stats.pleasedStreak} ${back.stats.condolences}`);
     for (const id of Object.keys(st.milestones)) delete st.milestones[id];
     st.milestones.firstHome = { day: 1, hour: 8, minute: 0 };
     st.milestones.warmTable = { day: 1, hour: 9, minute: 0 };

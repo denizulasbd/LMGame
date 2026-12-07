@@ -7,7 +7,8 @@
 //                { index }: mallar depodan düşer, karşılığı (taban altın × pazar çarpanı) Kasaba Hazinesi'ne girer.
 //   Doygunluk  : aynı mal 3 kez peş peşe ihraç edilince o malın çarpanı %12 düşer (her ek satışta yeniden; en düşük %55).
 //                Başka bir mal satılınca öteki malların çarpanı %5 toparlanır; her yeni ziyarette önceki ziyarette satılmayan
-//                malların çarpanı %5 toparlanır (en çok 1).
+//                malların çarpanı %5 toparlanır (en çok 1). (44) Tek pazar: Büyük Ticaret Limanı'nın satışları (otomatik ihracat,
+//                sandık, Büyük Sefer) da aynı çarpanları düşürür; her yeni günde bütün çarpanlar %6 toparlanır.
 //   İthalat    : 'ui:importPackage' { kind }: gemi / kervan buradayken altınla Odun / Taş / Demir paketi alınır; mallar anında
 //                ambara iner (depoda yer olmalı). Her paketten ziyaret başına 3 tane.
 // Durum: state.tradePost (kayda girer). Rastgelelik yoktur.
@@ -35,6 +36,7 @@ export class TradePostSystem {
       game.events.on('ui:importPackage', ({ kind }) => this.buy(kind)),
       game.events.on('building:completed', (b) => b?.type === 'tradingPost' && this.ensureSchedule()),
       game.events.on('time:hour', () => this.hourly()),
+      game.events.on('time:newDay', () => this.recoverDaily()), // (44) tek pazar: Liman ve İskele satışları günler içinde toparlanır
     ];
   }
 
@@ -113,6 +115,13 @@ export class TradePostSystem {
     tp.ship = null;
     tp.nextShipAt = nextArrival(this.state.totalMinutes, intervalFor(tp.visits - 1));
     this.events.emit('trade:shipLeft', { done });
+  }
+
+  /** (44) Her yeni günde bütün düşük pazar çarpanları MARKET.recoverPerDay kadar toparlanır. */
+  recoverDaily() {
+    const market = this.state.tradePost?.market;
+    if (!market) return;
+    for (const r of Object.keys(market)) this.recover(r, MARKET.recoverPerDay);
   }
 
   recover(resource, amount) {

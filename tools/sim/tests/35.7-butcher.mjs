@@ -176,7 +176,7 @@ const out = await page.evaluate(async () => {
     `toast=${autumnToasts.length}, günlük=${autumnJournal.length}`
   );
   // Ertesi yılın sonbaharında bir kez daha gelir
-  st.time.day = dayOf('autumn', st.time.day + 4);
+  st.time.day = dayOf('autumn', st.time.day + getSeason(1).daysInSeason); // (42.0) bir mevsim sonrasından ara (sabit 4 gün değil)
   sim.step(5);
   runWorkHours(barn, 4);
   const autumnToastsYear2 = toasts.filter((t) => t.text === HERD_TEXT.autumnMeatFirst);
@@ -192,7 +192,7 @@ const out = await page.evaluate(async () => {
   st.resources.goatCheese = 0;
   st.resources.vegetables = 0;
   st.resources.fruit = 0;
-  st.resources.food = 50;
+  st.resources.food = 0; // (43.1) Kasap varken taze et en sona kalır: başka yiyecek yokken (food=0) tahıl geçmişli sakin eti yer
   st.resources.bread = 0;
   st.pantry.credit = 0;
   const meal = sc().economy.consumeFood(3, { history: ['grain', 'grain', 'grain'] });
@@ -200,7 +200,7 @@ const out = await page.evaluate(async () => {
     'et protein grubunda; tahıl geçmişli sakin eti yer',
     Diet.foodGroupOf('meat') === 'protein' && Diet.foodGroupOf('pastirma') === 'protein' &&
     RESOURCES.meat.foodValue === 2 && RESOURCES.pastirma.foodValue === 3 &&
-    meal.ok && JSON.stringify(meal.groups) === '["protein"]' && st.resources.meat < 30 && st.resources.food === 50,
+    meal.ok && JSON.stringify(meal.groups) === '["protein"]' && st.resources.meat < 30 && st.resources.food === 0,
     JSON.stringify({ meal, meatLeft: st.resources.meat })
   );
 
@@ -308,15 +308,15 @@ const out = await page.evaluate(async () => {
   const noEuphemism = !allTexts.some((t) => /doğal ömür|huzurla|uyutul|veda/i.test(t));
   check('bildirim, panel ve ipucu metinlerinde "kesil" kökü var ve düz anlatım korunuyor', hasKesil && noEuphemism, barnMeatLine);
 
-  // ---- 9. Kayıt: SAVE_VERSION 42, kaydet/yükle aynı, eski fikstür açılır
+  // ---- 9. Kayıt: SAVE_VERSION 43 (42.0), kaydet/yükle aynı, eski fikstür açılır
   st.resources.meat = 17;
   st.resources.pastirma = 11;
   const snap = sc().saves.snapshot();
   const snapButcher = snap.buildings.find((b) => b.type === 'butcher');
   const snapBarn = snap.buildings.find((b) => b.type === 'cowBarn');
   check(
-    'SAVE_VERSION 42 kalır; kayda extraTodayBy veya gereksiz recipe alanı girmez',
-    CONFIG.SAVE_VERSION === 42 && Boolean(snapButcher) && !('recipe' in snapButcher) && !('extraTodayBy' in snapBarn),
+    'SAVE_VERSION 43 (42.0); kayda extraTodayBy veya gereksiz recipe alanı girmez',
+    CONFIG.SAVE_VERSION === 43 && Boolean(snapButcher) && !('recipe' in snapButcher) && !('extraTodayBy' in snapBarn),
     `v=${CONFIG.SAVE_VERSION}`
   );
   sc().saves.write('main');

@@ -128,7 +128,7 @@ const out = await page.evaluate(async (fixture) => {
   const dday = S2().time.day;
   const [w1, w2] = people().filter((c) => !c.married && c.partnerId === null).slice(-2);
   game.events.emit('relationship:married', { a: w1, b: w2, venue: null, festival: false });
-  check('doğum günü (o gün yaş alan), yıl dönümü (16 günde bir, eşi yanında); evlenince c.weddingDay yazılır', RI.isBirthday(bd) && !RI.isBirthday({ ageInDays: 30 * AGING.daysPerYear + 1, agedDays: 3 }) && RI.isAnniversary({ weddingDay: dday - 16, married: true }, dday) && !RI.isAnniversary({ weddingDay: dday - 8, married: true }, dday) && !RI.isAnniversary({ weddingDay: null, married: true }, dday) && w1.weddingDay === dday && w2.weddingDay === dday);
+  check('doğum günü (takvim yılında bir), yıl dönümü (42.0: 28 günde bir, takvim yılı; eşi yanında); evlenince c.weddingDay yazılır', RI.isBirthday(bd) && !RI.isBirthday({ ageInDays: 30 * AGING.daysPerYear + 1, agedDays: 3 }) && RI.isAnniversary({ weddingDay: dday - AGING.daysPerYear, married: true }, dday) && !RI.isAnniversary({ weddingDay: dday - AGING.daysPerYear / 2, married: true }, dday) && !RI.isAnniversary({ weddingDay: null, married: true }, dday) && w1.weddingDay === dday && w2.weddingDay === dday);
   // doğum günü sahibi ile yakınları birbirini arar
   const hb = S2().time.hour; S2().time.hour = 6;
   for (const c of S2().characters) if (c !== bd) { c.agedDays = c.agedDays || 1; if (c.ageInDays % AGING.daysPerYear === 0) c.ageInDays += 1; }

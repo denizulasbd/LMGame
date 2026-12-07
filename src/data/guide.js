@@ -2,7 +2,7 @@
 // söyler; görünme ve tamamlanma koşulları systems/Guide.js'te (saf işlevler, oyun durumundan okunur).
 // Her kart en çok iki kısa cümle; **kalın** sözcükler arayüzdeki düğme adlarıdır. target: karta eşlik eden düğmenin
 // CSS seçicisi (GuideCard yanıp söndürür; seçici hiçbir öğeye uymuyorsa kart yine görünür).
-export const GUIDE_TABLE_VERSION = 9; // (35.8) Kasaba sofra çeşidi (townDiet) ve Şehir yöresel ihracat (cityExport) kartları; (34.2) Parsel satın alma kartı (sıkışan kasaba); (32.6b) Kasaba ve Gelişmiş Şehir kartları; (32.2) Adalet Sarayı'nın ilk davası; (30.6) yiyecek, tahsildar, altın ve taş kartları (ENGINES.novicePath); // (30.2) hikâye kartı ve Yakından izle adımları eklendi; (30.4a) ilk doğal vefat kartı; (30.4b) Kasaba Doktrini kartı
+export const GUIDE_TABLE_VERSION = 10; // (44) Hazine doldu satırı (en çok 7 günde bir); (35.8) Kasaba sofra çeşidi (townDiet) ve Şehir yöresel ihracat (cityExport) kartları; (34.2) Parsel satın alma kartı (sıkışan kasaba); (32.6b) Kasaba ve Gelişmiş Şehir kartları; (32.2) Adalet Sarayı'nın ilk davası; (30.6) yiyecek, tahsildar, altın ve taş kartları (ENGINES.novicePath); // (30.2) hikâye kartı ve Yakından izle adımları eklendi; (30.4a) ilk doğal vefat kartı; (30.4b) Kasaba Doktrini kartı
 
 import { PARCEL_TEXT } from './parcels.js';
 export const GUIDE_STEPS = [
@@ -36,11 +36,18 @@ export const GUIDE_STEPS = [
   // (35.8) Kasaba'nın öteki koşulları tamam ama sofra çeşidi eksik; Şehir'de yöresel ihracat eksik
   { id: 'townDiet', text: 'Kasaba olmak için sofraya ikinci bir besin grubu lazım: en kolayı bir **Tavuk Kümesi**.', target: '.build-item[data-type="chickenCoop"]:not([hidden]), .tool-btn[data-tool="build"]' },
   { id: 'cityExport', text: 'Şehir olmak için yöresel ürün satmalısın: peynir, şarap ya da pastırma; **Ticaret İskelesi** ya da **Büyük Ticaret Limanı** kur.', target: '.build-item[data-type="tradingPost"]:not([hidden]), .build-item[data-type="harbor"]:not([hidden]), .tool-btn[data-tool="build"]' },
+  // (44) Hazine son 7 günün ortalama günlük gelirinin ~15 katını geçince, en çok 7 günde bir tek satır (tekrarlayan adım: repeatDays)
+  { id: 'treasuryFull', text: 'Hazinen doldu: Belediye\'de Altın Fermanları, Liman\'dan lüks mallar kasabanı canlandırır.', target: null, repeatDays: 7 },
   // (30.2)
   { id: 'cards', text: 'Sol alttaki kartlar kasabada olup biteni anlatır. **Git** seni oraya götürür.', target: '.story-card .story-go' },
   { id: 'cardAction', text: 'Bazı kartlarda yapabileceğin bir şey vardır.', target: '.story-card .story-action' },
   { id: 'watch', text: 'Bir sakini **Yakından izle**; başına gelenleri kaçırmazsın.', target: '.resident-watch, .watch-toggle' },
 ];
+/**
+ * (44) "Hazinen doldu" satırı: hazine, son avgDays günün ortalama günlük gelirinin multiple katını geçince (ve minGold'dan fazlaysa)
+ * çıkar; çıktıktan sonra en az everyDays gün geçmeden yeniden çıkmaz. minGold: gelir çok düşükken küçük hazine için satır çıkmasın.
+ */
+export const GUIDE_TREASURY = { multiple: 15, avgDays: 7, everyDays: 7, minGold: 400 };
 /** Nüfus bu sayıya ulaşınca "Yakından izle" adımı çıkar. */
 export const GUIDE_WATCH_POPULATION = 8;
 /** (30.6) Hazine bu kadar gün üst üste 0'da kalınca "Altın için" kartı; taş bu kadar gün 0'da kalınca "taşın kalıcı kaynağı". */

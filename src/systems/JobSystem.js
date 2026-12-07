@@ -25,6 +25,9 @@ import { engineOn } from './Engines.js';
 import { educationLevel } from './University.js'; // (32.4)
 import { apprenticesOf } from './Apprenticeship.js'; // (32.4)
 import { UNIVERSITY } from '../data/university.js'; // (32.4)
+import { FAMILY_TRADITION } from '../data/apprenticeship.js'; // (45.2)
+import { MOOD_RULES } from '../data/moodlets.js'; // (45.2)
+import { familySkillsOf } from './Lineage.js'; // (45.2)
 
 const PRODUCTION_PRIORITY = 2; // üretim binalarında çalışmak, emirli işlerden sonra gelir
 const PATH_CHECKS = 5; // en yakın birkaç aday için gerçek yol aranır
@@ -319,10 +322,16 @@ export class JobSystem {
     // Deneyimli olduğu iş daha yakınmış gibi görünür: ustalar kendi işini seçer (Hırslı taş işini sever)
     // (29.3) mesleğinde ilerlemek / eser çıkarmak isteyen kendi uzmanlık işini biraz daha yakın görür (öncelik sırası değişmez)
     const ownSkill = ownCraftSkill(c);
+    const famSkills = (c.generation ?? 1) >= 2 ? familySkillsOf(this.state, c) : null;
+    const isMisfit = (activity) => (c.traits ?? []).some((t) => MOOD_RULES.misfit[t]?.includes(activity));
     const preference = (activity) => {
       const skill = ACTIVITY_SKILLS[activity];
       if (!skill) return 0;
-      return (skillLevel(c, skill).level - 1) * SKILL_PREFERENCE_TILES + (c.profile.skillPreference[skill] ?? 0) + (ownSkill !== null && skill === ownSkill ? WANT_RULES.workTiles : 0);
+      const misfit = isMisfit(activity);
+      const trad = !misfit && famSkills
+        ? (famSkills.parentSkills.has(skill) ? FAMILY_TRADITION.workTiles : famSkills.headSkill === skill ? FAMILY_TRADITION.headWorkTiles : 0)
+        : 0;
+      return (skillLevel(c, skill).level - 1) * SKILL_PREFERENCE_TILES + (c.profile.skillPreference[skill] ?? 0) + (ownSkill !== null && skill === ownSkill ? WANT_RULES.workTiles : 0) + trad;
     };
 
     const bonds = engineOn('bonds');

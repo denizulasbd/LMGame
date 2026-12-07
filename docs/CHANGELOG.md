@@ -2,6 +2,72 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 45.2 — Geçmişi Hatırlayan Kasaba (SAVE_VERSION 43 kalır; yeni alanlar isteğe bağlı)
+- Küçük ayarlar (`data/family.js`, `ConflictSystem.js`, `WantSystem.js`, `tools/sim/autopilot.mjs`): atışma temel çarpanı `0.52`, barışmada `reconcile` gerçekleşmiş sayılır, otopilot açık Yeni Konut Talebinde kulübe kurar (`--no-petition-cabin`).
+- Hikâye zincirleri (`data/storyArcs.js`, `StoryArcs.js`, `StoryArcSystem.js`, `DilemmaSystem.js`): 4 adımlı `generations` zinciri ve `repeatAfterDays: 56` sonrası sakin/ocak adlarıyla kişiselleşen tekrarlar eklendi.
+- Geçmişe bağlı ikilemler (`data/dilemmas.js`, `Midgame.js`, `DilemmaSystem.js`, `GameState.js`): kayıttaki gerçek geçmişe bağlı 7 yeni kart ve 56 gün tekrar aralığı eklendi.
+- Meslek geleneği (`data/apprenticeship.js`, `data/lineage.js`, `Apprenticeship.js`, `JobSystem.js`, `CharacterPanel.js`): kural öncelikli ebeveyn mesleği, Bağlar'da aile mesleği satırı ve eski usta adı gösterilir.
+- Ocak Çeşmesi (`data/hearthMonument.js`, `HearthMonument.js`, `ConstructionSystem.js`, `BuildMenu.js`, `MoodletSystem.js`, `TownStatus.js`, `JournalSystem.js`): Gelişmiş Şehir ve 3.+ kuşak ocakla açılan, ocak başına 1, artan bedelli, bakımsız anıt eklendi.
+- Doğrulama ve ölçüm: `45.2-part1.mjs`, `45.2-arcs.mjs`, `45.2-dilemmas.mjs`, `45.2-tradition.mjs`, `45.2-monument.mjs` ve `docs/playtest/45.2-olcum.md`.
+
+## Aşama 45.1 — Soy Görünür Olsun, Kayıt Güvende Kalsın (SAVE_VERSION 43 kalır; yeni alanlar isteğe bağlı)
+- Kayıt boyutu ve kota koruması (`data/save.js`, `SaveManager.js`, `SaveSystem.js`, `GameState.js`, `Chemistry.js`, `Friendship.js`, `MemorySystem.js`): ana kayıtta kota dolarsa sırayla `session` ve `prev` temizlenip yeniden denenir (el yuvaları ve `broken.*` dokunulmaz); satılan başyapıtlar, nötr ilişkiler ve eski önemsiz anılar budanır (G147 kayıt `1.015 → 679 KB`, −%33; 5 kopya `3,36 MB`).
+- Soy bağı ve ata özeti (`LifecycleSystem.js`, `CourtSystem.js`, `Lineage.js`, `GameState.js`, `CharacterPanel.js`): vefat/sürgünde `parents` artık silinmez, `lineage.ancestors` kısa özeti saklanır; kardeş evliliği engeli ölen ebeveynlerde ve kaydet-yükle sonrasında çalışır; Bağlar sekmesinde ölen/sürgün anne-baba ve büyükbabalar soluk çiple ("rahmetli" / "uzakta") görünür.
+- Ocak, Yaşam Öyküsü ve Tarihçe (`CharacterPanel.js`, `LifeStory.js`, `GoldenAgeSystem.js`, `StatsPanel.js`): ocak çipinde kurucu/gün/yaşayanlar görünür; Yaşam Öyküsü'ne kuşak, ocak ve yadigâr cümleleri eklendi; Tarihçe Kütüğü 1./2./3. kuşak başlıklarına ayrıldı ve G92 sonrası kuşak olayları yazılmaya devam eder.
+- Soy/yadigâr hikâye kartları ve Kasaba eşiği (`data/storyCards.js`, `StoryDirector.js`, `StoryCards.js`, `LineageSystem.js`, `HeirloomSystem.js`, `Petitions.js`): `lineage:*` ve `heirloom:*` sol alt kartlarda (günlük sınıra uyarak) çıkar; Yeni Yuva ve yadigâr Kasaba (kademe 3) ile açılır; boş ev yoksa Yeni Konut Talebi açılır.
+- Arzu onarımları (`data/wants.js`, `Wants.js`, `WantSystem.js`, `ConflictSystem.js`, `Exploration.js`): `chat_kindred`, `go_expedition`, `reconcile`, `be_heard`/`quiet_day`/`feast_meal`, `level_up_skill`, `craft_masterwork` ve `have_child` (yatak/kota kontrolü + zaman aşımı) düzeltildi; hiçbir arzu %10 altında kalmadı.
+- Atışma ve günlük gürültüsü (`data/family.js`, `ConflictSystem.js`, `data/journalPairs.js`, `JournalSystem.js`): atışma soğuması 10 → 24 saat, barışma sonrası 3 gün barış; rutin günlük satırları aynı gün birleşir (günlük `68,5 → 37,3/gün`, geç oyun atışma `13,6 → 9,0/gün`, aynı çift en çok `25 → 16`).
+- Ölçüm: `docs/playtest/45.1-olcum.md` (3×30 ve 101×150, 45.0 ↔ 45.1). Testler: `45.1-save.mjs`, `45.1-lineage.mjs`, `45.1-wants.mjs`.
+
+## Aşama 45.0 — Nesil Haritası (salt okunur rapor; oyun kodu ve kayıt sürümü değişmedi)
+- 2 tohum (42, 101) × 150 gün ipucusuz otopilot ölçümü (G147 sonu, 0 hata) ve G147 kaydet/yükle testi tamamlandı (`docs/playtest/45.0-olcum.md`, `tools/sim/gen45-probe.mjs`, `measure45.sh`, `inspect45.mjs`, `summary45.mjs`).
+- Nesil zaman çizelgesi, arayüz görünürlüğü (ekran görüntüleri `docs/playtest/45.0/`), uzun vade ekonomi/arzu/gürültü/kayıt analizi ve 45.1 için 6 maddelik öneri paketi raporlandı (`docs/design/45.0-nesil-haritasi.md`).
+- Başlıca tespitler: vefatta `parents` silinme hatası, Yeni Yuva'nın 0 tetiklenmesi, 6 bozuk arzu koşulu, 12 atışma/65 günlük satırı gürültüsü ve 1,03 MB × 3 kopya `localStorage` riski.
+
+## Aşama 44 — Akan Para (SAVE_VERSION 43 kalır; tek isteğe bağlı alan `state.trade.volume`)
+- Tek pazar: İskele'nin doygunluğu Liman otomatik ihracatı, sandık ve Büyük Sefer için de geçerli; satıştan sonra çarpan düşer, her gün %6 toparlanır; doygunluk tek cümleyle Liman paneli ve Mallar penceresinde (`systems/TradePost.js` `portSale`, `HarborSystem.js`, `data/tradePost.js`).
+- Bakımın altın kısmı kademe ve nüfusla büyür: Kasaba x1, Şehir x2,6 (son ayar; ilk 3,1); 20 kişiden sonra kişi başı +%7, en çok x10 (`data/upkeep.js` `UPKEEP_SCALE`); ödenemezse yıkım yok, yarı verim. Rehber: hazine ortalama gelirin 15 katını (en az 400) aşınca "Hazinen doldu" (`data/guide.js`).
+- Düzeltme, Liman günlük hacmi (`data/trade.js` `EXPORT.daily`, `HarborSystem.js`): tekne 4 saatte bir ve 10 birim (864'ten), Liman günde en çok 30 birim taşır; tekne, İhracat Sandığı ve Büyük Sefer aynı sayacı paylaşır (Büyük Sefer gününde sınır x2,5), sığmayan sandık rıhtımda bekler, pahalı mallar önce girer; Dünya İzi +%10 hem tekneye hem sınıra oranla uygulanır.
+- Panel: "Bugün taşınan: X / 30 birim" (`data/trade.js` `EXPORT.text`); sayaç `trade.volume = { day, units, grand }` isteğe bağlı: eski kayıtta yok / bozuksa bugün 0.
+- Sonuç: Liman+sandık %72-85 → %21-25; Şehir günlük net ~400, zorunlu gider %31-40; G60 hazine s42 8,3 bin, s7 / s101 1,3-1,7 bin. Şehir gün sınırları ve kıtlık / refah 43.1 ile aynı.
+- Tohum 42 Şehir gecikmesi otopilot kaynaklıydı (Liman odunu kilitlenmesi): otopilot düzeltildi (`--no-harbor-wood`), oyuna dokunulmadı.
+- Ölçüm: `docs/playtest/44-olcum.md` (43.1 / 44 / 44-düzeltme); araçlar `measure44.sh`, `summary44.mjs`, `--spend-hint`. Test: `tests/44-money.mjs`.
+- Son ayar (kullanıcı kararı: Şehir net ~400 kabul): Şehir bakım çarpanı 2,6; Büyük Sefer bedeli 230 (getiri / bedel ~1,6; `HarborSystem.grandVoyageForecast`, `loadPlan`); otopilot seferi yalnızca beklenen getiri ≥ 1,3 x bedel ise çağırır. `44-olcum.md`: 43.1 / 44-düzeltme / 44 son ayar.
+- Açık: Şehir net 452-398 ve G60 hazine (s7 / s101 ~1,7 bin) ile zorunlu gider payı (%27-40) aynı anda tutmuyor; çarpan 2,5-2,7 aralığında fark yaratmıyor, karar kullanıcıda.
+
+## Aşama 43.1 — Bağlı Ekonomi: mevcut kapılara mal bağlama (kayıt sürümü 43 kalır; yeni kayıt alanı yok)
+- Yükseltme (ilk yükseltme hariç, aşağıya bak): Taş Ev +10 yün; Kereste Atölyesi +10 demir; Cam Sera +10 demir; Derin Maden Ocağı +12 demir (`data/buildings.js`). Düğme "4 demir eksik" der, panelde kaynak ipucu çıkar (`systems/UpgradeCost.js`, `data/links.js`). Eski kayıtta süren yükseltme yeniden ücretlenmez, iptalde eski bedel iade edilir.
+- Düzeltme: kasabanın İLK yükseltmesi eski odun / taş bedelini ister (Köy gecikmesi kalktı; `UpgradeCost.isFirstUpgrade`); iptalde ödenen iade edilir. Eski kayıtta ömrü aşan alet / çanta yüklemede ömrün 1-3 gün altına iner (yayılarak kırılır); yükseltilmiş yapı yıkımında yün / demir iade edilmez.
+- Ekipman ömrü: Sağlam Alet 24 → 14, Sırt Çantası 22 → 14 gün (`data/equipment.js`).
+- Kasaba (kademe 3) hafif "Yükselen Beklenti": giysi (Dokuma Tezgâhı) ve sıcak yemek (Han) yoksa kalıcı refah çarpanı en çok %10 kırpılır (taban 0,8; Şehir kademesi aynı). Refah kartında tek cümle ipucu.
+- Bakım: Liman 8 altın+odun+demir, Belediye 6+odun+demir, Gözcü Kulesi 4+taş+demir, Adalet Sarayı 4+taş+kumaş, Darülfünun 8+odun+taş+kumaş, Müzik Köşkü 4+odun+şerbet. Ödenmezse yine yarı etki.
+- Fermanlar: peynir, kumaş, fıçı şerbeti, pastırma, şarap (hepsi `requires` kapılı, eski anahtar ve ödüller aynı); Kasaba+'ta ham mal fermanları yalnızca %35 şansla kalır (`data/crown.js`).
+- Taze et Kasap varken en sona kalır (kıtlıkta yine yenir); şerbet arzusu yalnızca şerbet varken doğar, `onSherbet` erken dönüşü düzeltildi; kış tavsiyesi odun kısıtında Odun Yığını, yiyecek kısıtında Ürün Silosu önerir (`systems/WinterPrep.js`); otopilot ikisini de kurar.
+- Ölçüm (42/7/101 × 30 gün, 43.0 ↔ 43.1): `docs/playtest/43.1-olcum.md`. Test: `tests/43.1-links.mjs`; 36.0, 36.1, 35.7, 40.1, 40.3 yalnızca yeni bedeller / yeni et sırası için uyarlandı.
+
+## Aşama 43.0 — Bağlı Ekonomi: Bağ Haritası (salt okunur rapor ve ölçüm; oyun kodu değişmedi)
+- `docs/design/43.0-bag-haritasi.md`: 25 mal ve 40 yapının (+ peyzaj grubu) üretici, tüketici, bozulma ve kapı sınıfı (Zorunlu / Kapı açar / Yalnız refah-altın / Etkisiz) dökümü çıkarıldı.
+- `tools/sim/flow-probe.mjs` ve `tools/sim/autopilot.mjs --flow`: oyun durumunu değiştirmeden mal üretimi/tüketimi, depo tavanı, altın gelir/gider kalemleri ve kurulan yapıları sayan `(43.0) akış` ölçümü eklendi.
+- 3 tohum (42, 7, 101) × 30 gün ölçümü tamamlandı: 9 mal 30 günde hiç üretilmedi; demirin %64'ü depoda kaldı; altının %87,8'i iç vergi (%33,7), Liman (%32,6) ve fermanlardan (%21,5) geldi; 43.1 için en az kodla en çok etki sıralı bağlama listesi hazırlandı.
+
+## Aşama 42.1 — Zamanın Ritmi: duygusal tempo (kayıt sürümü 43 kalır; isteğe bağlı `c.relationships[id].since`)
+- 42.0'dan taşınanlar: Kışlık Palto 12 → 14 gün (`equipment.js`); çok yıllık hasat x7/4 (Meyve Bahçesi 50 → 88, Bağ 110 → 193; `matureDays` / `regrowDays` aynı, günlük verim 41.0 düzeyinde); kış sayıları (ısınma, depo, Kiler) AYNI.
+- Kışa hazırlık uyarısı (`WinterPrep.js` saf hesap + `data/winterPrep.js` metin; `HeatingSystem` 08:00'de kışa 3-4 gün ve 1 gün kala): kış süresi, sakin ve ev sayısı, gereken odun / yiyecek, deponun aldığı; yetmiyorsa "bir Kiler daha kur ya da şimdiden stokla". Hikâye kartı (öncelik 4) + Kasaba Günlüğü satırı. Otopilot sonbaharda ihtiyaç depoyu aşıyorsa Kiler kurar (`--no-winter-kiler` eski davranış).
+- Çocukluk 6-8 → 26-30 gün (`CHILDREN.growDays`), doğumda 5 yaş; kartta yaş 5 → 18 düzgün artar (`LifeStages.childAgeStep`; eski kayıttaki çocuğun `growsUpAt` değişmez, kalan günlere yayılır). Evlilikten ilk çocuğa 7, çocuklar arası 14 gün.
+- İlişki temposu (`RELATIONSHIP_PACE`, `ROMANCE.minFriendDays` 5, `MARRIAGE.minPartnerDays` 7 / `fallbackDays` 10): Dost ve Yakın Arkadaş aynı yazımda / 3 günden kısa arayla art arda olmaz; aşk için en az 5 gündür Dost; nişan 7 gün. Ruh ikizi: en az 7 gündür En İyi Arkadaş + kasabada iki bağ arası 7 gün (30 günde ≈ 3). Basamak saatleri isteğe bağlı `since` alanında (eski kayıtta yoksa beklemez).
+- Bildirimler: dost oldu / yakın arkadaş / atıştı / barıştı / gönlüne göre birini buldu kart değil, günlüğe yazılır (aynı çiftin aynı gün satırları tek satırda birleşir, `journalPairs.js`) ve 22:00'de tek özet kartında sayılır; günlükte hava satırı yalnızca mevsim değişiminde ve fırtınada; aşk ve ruh ikizi öncelik 4, doğum günü / dilek / korku / usta işi eser öncelik 2, öncelik-3 kart günde en çok 2 (`mediumPerDay`); otomatik kayıt bildirimi 7 günde bir, bozulma uyarısı 3 günde bir; ikilem tekrar aralığı 6-8 → 28 gün.
+- Test: yeni `42.1-tempo.mjs` (41); 30.2, 30.3, 30.4b, 30.6, 35.5, 35.6 ve compat'ın çocuk yaşı kontrolü yeni sayılara / önceliklere uyarlandı (kontrol silinmedi). Ölçüm: `docs/playtest/42.1-olcum.md`.
+
+## Aşama 42.0 — Zamanın Ritmi: takvim (kayıt sürümü 43)
+- Mevsim 4 → 7 gün, yıl 16 → 28 gün (`config.js` `DAYS_PER_SEASON`; gerekçe: oyun çok hızlı akıyordu). Yaşlanma 4 → 5 günde bir yaş (`AGING.swiftDaysPerAge`; kullanıcı kararı: "ne 4 kadar hızlı ne 7 kadar uzun"). Gençlik 12 → 15 gün.
+- Doğum günü takvim yılında tam bir kez (`Rites.isBirthday`: `ageInDays % 28 === 0`; eski 4/16 sayılarıyla aynı sonuç), yıl dönümü 28 günde bir. Yaş alınan günlerin yayılımı `AGING.birthdaySpread` 8 (16 günlük yaşa göre gün) → 0,5 (bir yaşın payı; 4 ve 5 günlük yaşta 2 gün, sonuç aynı).
+- Eski kayıt (v42 ve öncesi): gün sayacı ve gün numarası tutan hiçbir alan değişmez; isteğe bağlı `state.calendar = { offset }` takvimi kaydırır, yıl ve mevsim aynı kalır, mevsim içindeki gün oransal (3/4 → 5/7). `getSeason` kaymayı kendisi uygular (Game canlı durumu `bindCalendar` ile bağlar). Yeni oyunda alan yazılmaz; bozuk değer 0.
+- Yaş göçü: `ageInDays` / `agedDays` eski birimden (v40-: 16, v41-42: 4 gün) 5 günlüğe bir kez ölçeklenir (`rescaleAgeDays`); yaş, evre ve yaş içi ilerleme korunur.
+- Metinler: kart yaş ipucu `data/cardUi.js` (sayı `AGING`'den), README takvim satırları. Kulüp mevsim sırası takvim kaymasıyla (`ClubSystem.seasonIndexOf`); piyasa yılı ve zincir yılı durumun kendi kaymasıyla (`seasonOf`).
+- Gözden geçirilip DEĞİŞMEYEN gün sayıları (`src/data/`): lütuf arası 24, Alet 24 / Çanta 22 / Palto 12, zincir bölümleri 5-7 ve ara 4, çok yıllık `matureDays` 6/10 `regrowDays` 2/0, ikilem gün eşikleri; gerekçeler ve kullanıcıya sorulanlar `docs/playtest/42.0-olcum.md`.
+- Test: yeni `42.0-calendar.mjs` (14), fikstür `save-v42-takvim.json` (2. yıl yazının ortası; çocuk, genç, yetişkin, bilge) ve compat kontrolleri; eski takvime bağlı 30.4a, 29.7, 30.4b, 32.4, 35.4, 35.5, 35.7, 40.1 testleri ve "kayıt sürümü 42" kontrolleri `CALENDAR` / `AGING` / 43 ile uyarlandı. Otopilotun sonbahar odunu takvimden; yeni `(42.0) takvim` ölçüm satırı.
+- Ölçüm (main / dal, 42-7-101 × 30 gün): Köy G7-7-8 / 8-6-7, Kasaba G15-13-9 / 14-13-14, Şehir -/28/25 / -/-/30; kış saatlerinde odun bitti 9/0/1 / 40/0/5 saat; dalda tohum 42 kışta 3 kıtlık günü. 7 günlük kış büyük kasabada depo sınırını aşıyor (ayrıntı ölçüm notunda; sayıya dokunulmadı).
+
 ## Aşama 41.0 — Grafik efektleri (kayıt sürümü değişmez, simülasyon değişmedi)
 - Oyun kareyi eskisi gibi 2D çizer; WebGL son işlem kanalı (`rendering/PostFX.js`) üstüne ışık, su, parıltı, renk ve kenar kararması ekler. Kanal: `rendering/GraphicsPipeline.js`; sayılar `data/graphics.js`.
 - Gerçek ışık: saate göre renkli ortam ışığı (çarpan) + fenerlerin ışık haritası; üst üste binen ışıklar beyaza patlamaz. Kapalıyken eski `DayNightOverlay` çizilir.

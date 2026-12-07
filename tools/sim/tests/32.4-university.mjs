@@ -13,6 +13,7 @@ const errors = [];
   const { browser, page } = await openGame({ seed: 5, enginesOff: ['university'] });
   page.on('pageerror', (e) => errors.push(String(e)));
   results.push(...(await page.evaluate(async () => {
+    window.__perAge = (await import('/src/data/lifeStages.js')).AGING.daysPerAge; // (42.0) bir yaş kaç gün (4 -> AGING.daysPerAge)
     const out = [];
     const c = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail });
     const B = await import('/src/data/buildings.js');
@@ -40,6 +41,7 @@ const errors = [];
   const { browser, page } = await openGame({ seed: 5 });
   page.on('pageerror', (e) => errors.push(String(e)));
   results.push(...(await page.evaluate(async () => {
+    window.__perAge = (await import('/src/data/lifeStages.js')).AGING.daysPerAge; // (42.0) bir yaş kaç gün (4 -> AGING.daysPerAge)
     const out = [];
     const c = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail });
     const U = await import('/src/systems/University.js');
@@ -66,10 +68,10 @@ const errors = [];
     const rngStates = () => Object.entries(sc).filter(([, v]) => v && typeof v === 'object' && (v.rng instanceof Random || v.dice instanceof Random)).map(([k, v]) => `${k}:${(v.rng ?? v.dice).state}`).join(',');
 
     // ---- 1. veri
-    c('veri: şalter açık, kapasite 6, ders 14-16 / 90 dk, eşik 540, Gelişmiş Şehir (4) ve tek, kart tablosu 7, kayıt 42, moodlet 36 (39.0)',
+    c('veri: şalter açık, kapasite 6, ders 14-16 / 90 dk, eşik 540, Gelişmiş Şehir (4) ve tek, kart tablosu 7, kayıt 43, moodlet 36 (39.0)',
       ENGINES.university && ENGINES.educationMerit && UD.UNIVERSITY.capacity === 6 && UD.UNIVERSITY.hours.from === 14 && UD.UNIVERSITY.hours.to === 16 && UD.UNIVERSITY.minutesPerDay === 90 && UD.UNIVERSITY.graduateMinutes === 540 &&
       B.BUILDINGS.university.requiresTier === 4 && B.BUILDINGS.university.unique && B.BUILDINGS.university.category === 'Bilgi' && !B.BUILDINGS.university.cost.gold && B.BUILD_MENU.includes('university') &&
-      SD.STORY_TABLE_VERSION === 8 && CONFIG.SAVE_VERSION === 42 && Object.keys(MD.MOODLETS).length === 36);
+      SD.STORY_TABLE_VERSION === 8 && CONFIG.SAVE_VERSION === 43 && Object.keys(MD.MOODLETS).length === 36);
 
     // ---- 2. kilit
     st.town.tier = 3;
@@ -86,7 +88,7 @@ const errors = [];
     const youths = pool.slice(0, 8);
     youths.forEach((y, i) => {
       y.lifeStage = 'youth';
-      y.age = 19; y.ageInDays = 19 * 4 + 1; // (33.0) gençliğin başı: kabul için en az 6 gün kalmalı
+      y.age = 19; y.ageInDays = 19 * window.__perAge + 1; // (33.0) gençliğin başı: kabul için en az 6 gün kalmalı (42.0: 4 -> AGING.daysPerAge)
       y.educated = i !== 7; // sonuncusu Bilgelik Evi'ni bitirmedi
       y.schooling = 400 + (i === 2 ? 0 : 10 * i); // 2 numara en düşük: sırada kalır
       y.higherStudy = null;
@@ -105,11 +107,11 @@ const errors = [];
       // (33.0) gençliğinin bitmesine 6 günden az kalan genç kabul edilmez; panelde nedeni yazılır
       const y = youths[2];
       const keep = y.ageInDays;
-      y.ageInDays = 21 * 4 - 5;
+      y.ageInDays = 21 * window.__perAge - 5;
       const late5 = !U.canEnroll(y) && U.tooLate(y) && U.lateOnes(st).includes(y) && U.youthDaysLeft(y) === 5;
-      y.ageInDays = 21 * 4 - 6;
+      y.ageInDays = 21 * window.__perAge - 6;
       const ok6 = U.canEnroll(y) && !U.tooLate(y);
-      y.ageInDays = 21 * 4 - 5;
+      y.ageInDays = 21 * window.__perAge - 5;
       const cards = await import('/src/ui/components/universityCards.js');
       const shown = cards.universitySection(uni, st).map((n) => n.textContent).join(' | ');
       y.ageInDays = keep;
@@ -274,7 +276,7 @@ const errors = [];
     // ---- 11. kayıt temizliği
     for (const y of adultsLeft.slice(4, 7)) {
       y.lifeStage = 'youth';
-      y.age = 19; y.ageInDays = 19 * 4 + 1; // (33.0) gençliğin başı: kabul için en az 6 gün kalmalı
+      y.age = 19; y.ageInDays = 19 * window.__perAge + 1; // (33.0) gençliğin başı: kabul için en az 6 gün kalmalı (42.0: 4 -> AGING.daysPerAge)
       y.educated = true;
       y.illness = null;
     }
@@ -322,7 +324,7 @@ const errors = [];
     st = game.state;
     sc = game.scenes.current;
     const sKey2 = JSON.stringify(st.characters.filter((x) => x.higherStudy || x.graduate).map((x) => [x.id, x.higherStudy, x.graduate]));
-    c('kaydet → yükle: öğrencilik, mezuniyet ve sayaçlar aynı; sürüm 42 (34.1); boş alan yazılmaz', raw.version === 42 && sKey === sKey2 && JSON.stringify(st.university) === uKey && raw.characters.some((x) => x.higherStudy) && raw.characters.some((x) => !('higherStudy' in x) && !('graduate' in x)), `${sKey.slice(0, 120)} | ${sKey2.slice(0, 120)}`);
+    c('kaydet → yükle: öğrencilik, mezuniyet ve sayaçlar aynı; sürüm 43 (42.0); boş alan yazılmaz', raw.version === 43 && sKey === sKey2 && JSON.stringify(st.university) === uKey && raw.characters.some((x) => x.higherStudy) && raw.characters.some((x) => !('higherStudy' in x) && !('graduate' in x)), `${sKey.slice(0, 120)} | ${sKey2.slice(0, 120)}`);
     c('yüklemeden sonra tek sistem dinler (çift kabul yok)', sc.university.unsubscribers.length === 5 && U.studentsOf(st).length <= 6);
     return out;
   })));
@@ -334,6 +336,7 @@ const errors = [];
   const { browser, page } = await openGame({ seed: 5 });
   page.on('pageerror', (e) => errors.push(String(e)));
   results.push(...(await page.evaluate(async () => {
+    window.__perAge = (await import('/src/data/lifeStages.js')).AGING.daysPerAge; // (42.0) bir yaş kaç gün (4 -> AGING.daysPerAge)
     const out = [];
     const c = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail });
     const U = await import('/src/systems/University.js');
@@ -345,7 +348,7 @@ const errors = [];
     const ys = st.characters.filter((x) => !x.isChild && !x.role).sort((a, b) => a.id - b.id).slice(0, 3);
     for (const y of ys) {
       y.lifeStage = 'youth';
-      y.age = 19; y.ageInDays = 19 * 4 + 1; // (33.0) gençliğin başı: kabul için en az 6 gün kalmalı
+      y.age = 19; y.ageInDays = 19 * window.__perAge + 1; // (33.0) gençliğin başı: kabul için en az 6 gün kalmalı (42.0: 4 -> AGING.daysPerAge)
       y.educated = true;
     }
     sc.university.newDay();
@@ -364,13 +367,14 @@ const errors = [];
 }
 
 // ---- D. çırak telafisi ölçümü: aynı tohum ve kurulum, bir mesai günü; öğrenci çırak ile öğrenci olmayan çırağın kazancı (±%3)
-// (33.1) Kadro rastgele olduğundan bu ölçüm belirli bir kadroya sabitlenir (36.2: 7 -> 3; 39.1: rollImmigrantAge sırası kaydığından hayat tohumu 3 -> 7):
+// (33.1) Kadro rastgele olduğundan bu ölçüm belirli bir kadroya sabitlenir (36.2: 7 -> 3; 39.1: rollImmigrantAge sırası kaydığından hayat tohumu 3 -> 7; 45.2: atışma temel çarpanı life 7'de mola sırasını kaydırdığından 7 -> 2):
 // kontrollü mesai gününde telafi ±%3'te. Başka kadrolarda sonuç ±%15 oynuyor (ustanın tezgâh saatleri ve molalar kadroya bağlı);
 // ölçümün amacı mekaniğin (ders dakikası telafisi) çalıştığını göstermek.
 async function apprenticeDay(student) {
-  const { browser, page } = await openGame({ seed: 5, life: 7 });
+  const { browser, page } = await openGame({ seed: 5, life: 2 });
   page.on('pageerror', (e) => errors.push(String(e)));
   const r = await page.evaluate(async (student) => {
+    window.__perAge = (await import('/src/data/lifeStages.js')).AGING.daysPerAge; // (42.0)
     const st = game.state;
     const sc = game.scenes.current;
     sim.give({ wood: 999, stone: 999, food: 900, gold: 3000, iron: 300, wool: 300 });
@@ -385,7 +389,7 @@ async function apprenticeDay(student) {
     m.workplaceId = hut.id;
     m.skills.herbalism = 2000;
     y.lifeStage = 'youth';
-    y.age = 19; y.ageInDays = 19 * 4 + 1; // (33.0) gençliğin başı: kabul için en az 6 gün kalmalı
+    y.age = 19; y.ageInDays = 19 * window.__perAge + 1; // (33.0) gençliğin başı: kabul için en az 6 gün kalmalı (42.0: 4 -> AGING.daysPerAge)
     y.educated = true;
     y.apprenticeship = { masterId: m.id, profession: 'healerHut', buildingId: hut.id, progress: 0, since: 0, crafted: 0 };
     if (student) sc.university.newDay();

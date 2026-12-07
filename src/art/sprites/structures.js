@@ -37,7 +37,7 @@ import { getWonderSprite } from './structuresWonder.js';
 import { getCherryTreeSprite, getGazeboLayer, getMarbleArchSprite, getFlowerFenceSprite } from './structuresGarden.js';
 import { getGrapeVineSprite, getAncientTorchSprite } from './structuresExplore.js';
 import { getMarbleFountainSprite, getGoldenLanternSprite, getRoyalStatueSprite } from './structuresGoldenAge.js';
-import { getNoticeBoardSprite, getWoodpileSprite, getScarecrowSprite, getBandstandSprite, getHeroStatueSprite } from './structuresDecor.js';
+import { getNoticeBoardSprite, getWoodpileSprite, getScarecrowSprite, getBandstandSprite, getHeroStatueSprite, getHearthMonumentSprite } from './structuresDecor.js';
 import { getWellSprite, getGuardTowerSprite } from './structuresSafety.js';
 import { getCourthouseSprite } from './structuresJustice.js';
 import { getPeaceFountainSprite, getRoseGardenSprite, getRoyalArchiveSprite } from './structuresRoyal.js';
@@ -826,6 +826,8 @@ function getBaseStructureSprite(type, state) {
       return getHeroStatueSprite(state.look ? state.look.pose : 'hammer');
     case 'royalStatue':
       return getRoyalStatueSprite();
+    case 'hearthMonument': // (45.2, Bölüm 5)
+      return getHearthMonumentSprite(state.frame ?? 0);
     // (32.2) Adalet Sarayı: mevsim saksıları ve açık davada kapıda parşömen (state.look.cases; menü önizlemesinde yok)
     case 'courthouse':
       return getCourthouseSprite(state.season ?? 'summer', Boolean(state.look?.cases));

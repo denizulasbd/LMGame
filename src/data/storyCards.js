@@ -15,6 +15,7 @@ export const STORY_LIMITS = {
   specialStartHour: 6, // özel gün sabahı kartı (RiteSystem 06:00'da işaretler)
   storyChars: 220, // "Öyküsünü oku" ile açılan metnin üst sınırı
   crimePerDay: 1, // (32.1) "Yalnızca önemli" süzgecinde günde en çok bu kadar suç kartı (fazlası gün özetine; izlenen sakinin kartı sayılmaz)
+  mediumPerDay: 2, // (42.1) "Yalnızca önemli" süzgecinde günde en çok bu kadar öncelik-3 kart (usta işi eser, suç, kulüp kilometre taşı...); fazlası gün özetine. Öncelik 4-5 (aşk, düğün, doğum, vefat, ruh ikizi, ikilem sonucu, kriz) sınırsız
   clubPerDay: 1, // (32.5) "Yalnızca önemli" süzgecinde günde en çok bu kadar kulüp kartı
 };
 
@@ -25,14 +26,14 @@ export const STORY_PRIORITY = {
   'relationship:married': 4,
   'family:childBorn': 4,
   'trait:evolved': 4,
-  'special:morning': 3,
-  'special:forgotten': 3,
-  'want:fulfilled': 3,
-  'fear:realized': 3,
+  'special:morning': 2, // (42.1) 3 -> 2: doğum günü / yıl dönümü akşam özetine kalır (5 günlük yaşta her gün biri vardır)
+  'special:forgotten': 2, // (42.1) 3 -> 2
+  'want:fulfilled': 2, // (42.1) 3 -> 2: dilek sakin panelinde ve günlükte; büyük dilekler (evlilik, evlat) zaten kendi kartını alır
+  'fear:realized': 2, // (42.1) 3 -> 2
   'apprentice:grandmaster': 3,
-  'masterwork:created': 3,
-  'relationship:partnered': 2,
-  'chemistry:kindred': 2,
+  'masterwork:created': 2, // (42.1) 3 -> 2: usta işi eser günlükte ve akşam özetinde
+  'relationship:partnered': 4, // (42.1) aşk büyük haberdir (2 -> 4: kart olur, günlük sınıra takılmaz)
+  'chemistry:kindred': 4, // (42.1) ruh ikizi büyük haberdir (2 -> 4)
   'loyalty:changed': 2,
   'moodlet:mourning': 2,
   'moodlet:consoled': 2,
@@ -42,6 +43,7 @@ export const STORY_PRIORITY = {
   'relationship:reconciled': 1,
   'parcel:bought': 4, // (34.2) kasaba genişledi (önemli kart)
   'pantry:low': 4, // (30.3) kiler bir günden az yeter
+  'winter:prep': 4, // (42.1) kışa hazırlık uyarısı (kışa 3-4 gün ve 1 gün kala)
   'storm:struck': 4, // (30.6) fırtına / kurt sonrası hasar kartı
   'crisis:raidResolved': 4, // (30.6) baskın sonrası hasar kartı (yalnızca yapı hasar gördüyse)
   'dilemma:resolved': 4, // (30.4b) orta oyun kararının sonucu (yalnızca yeni kartlar)
@@ -60,6 +62,12 @@ export const STORY_PRIORITY = {
   'club:work': 2, // (32.5) kulübün küçük ürünü (tarh, mendil, tablo)
   'club:milestone': 3, // (32.5) ürün kilometre taşı (ilk ürün, son tarh, kış giysisi): 'club:work' kartının önceliği
   'club:exhibition': 4, // (32.5) Kasaba Sergisi (altıncı tablo, bir kez)
+  'lineage:gen2Wedding': 3, // (45.1) 2. ve sonraki kuşak düğünü (günlük öncelik-3 sınırına uyar)
+  'lineage:handover': 3, // (45.1) ocak devri
+  'lineage:newHome': 3, // (45.1) Yeni Yuva
+  'lineage:housingPetition': 3, // (45.1) Yeni Konut Talebi
+  'heirloom:created': 3, // (45.1) aile yadigârı oluşması
+  'heirloom:passed': 3, // (45.1) aile yadigârı devri
   'story:summary': 2,
 };
 
@@ -84,3 +92,17 @@ export const STORY_TEXT = {
   summaryLead: 'Bugün kasabada:',
   watchedTip: 'Yakından izlenen sakin',
 };
+
+// (42.1) Küçük sosyal haberler kart olmaz: Kasaba Günlüğü'ne yazılır ve akşam bir özet kartında sayılır ("Bugün kasabada: 3 yeni
+// dostluk, 1 atışma, 2 barışma"). Kart olmayan dilekler (gönlüne göre birini buldu) ve özet satırlarının adları:
+export const STORY_SMALL_WANTS = ['find_love', 'make_friend', 'reconcile', 'chat_kindred'];
+export const STORY_TALLY_ORDER = ['friend', 'bestFriend', 'wantLove', 'quarrel', 'reconcile'];
+export const STORY_TALLY_TEXT = {
+  friend: (n) => `${n} yeni dostluk`,
+  bestFriend: (n) => `${n} yakın arkadaşlık`,
+  wantLove: (n) => `${n} gönül bulma`,
+  quarrel: (n) => `${n} atışma`,
+  reconcile: (n) => `${n} barışma`,
+};
+// Özet satırında ayrıca sayılan olaylar (kart olmayan ötekiler özetin sonuna kendi cümleleriyle eklenir)
+export const STORY_TALLIED_EVENTS = ['relationship:quarrel', 'relationship:reconciled', 'want:fulfilled'];

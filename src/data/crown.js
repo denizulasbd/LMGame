@@ -99,6 +99,7 @@ export const DECREES = {
     text: 'Kraliyet şöleni hazırlanıyor: sofralar için bol balık, yiyecek ve taze ekmek bekliyoruz.',
     need: (k) => ({ food: 25 * k, bread: 5 * k }),
     requires: ['mill'],
+    raw: true, // (43.1) ham mal fermanı: Kasaba ve üstünde işlenmiş mal fermanı varken daha seyrek gelir
     reward: { goldPerTier: 60, item: 'rareSeed', amount: 1 },
   },
   shipyard: {
@@ -107,10 +108,55 @@ export const DECREES = {
     text: 'Kraliyet tersanesi yeni gemiler kuruyor: kereste ve kesme taş gönderin; sadakatiniz bir beratla ödüllendirilecek.',
     need: (k) => ({ wood: 30 * k, stone: 20 * k }),
     requires: [],
+    raw: true, // (43.1)
     reward: { goldPerTier: 60, item: 'statueRight', amount: 1 },
+  },
+  // (43.1) İşlenmiş mal fermanları: yalnızca ilgili yapı kasabada tamamlanmışsa (requires) gelir. Ödüllerin goldPerTier'i
+  // eski fermanların (60-90) altında tutuldu; özel ödül (item) yok. Anahtarlar yeni; eski kayıttaki açık fermanlara dokunulmaz.
+  cheese: {
+    name: 'Saray Mutfağı İçin Peynir',
+    icon: 'cowCheese',
+    text: 'Saray mutfağı kasabanızın peynirini merak ediyor: Mandıra\'nızdan hem inek hem keçi peyniri gönderin.',
+    need: (k) => ({ cowCheese: k + 1, goatCheese: k }),
+    requires: ['dairy', 'cowBarn', 'goatPen'],
+    reward: { goldPerTier: 50 },
+  },
+  tailors: {
+    name: 'Saray Terzileri İçin Kumaş',
+    icon: 'cloth',
+    text: 'Saray terzileri dokuma kumaşınızı beğendi: tezgâhınızdan birkaç top kumaş istiyoruz.',
+    need: (k) => ({ cloth: 2 * k + 1 }),
+    requires: ['loom'],
+    reward: { goldPerTier: 55 },
+  },
+  cellarFeast: {
+    name: 'Saray Şöleni İçin Fıçı Şerbeti',
+    icon: 'sherbet',
+    text: 'Saray şöleninde kadehler sizin şerbetinizle kalkacak: Şerbethane\'nizden fıçı gönderin.',
+    need: (k) => ({ sherbet: k + 2 }),
+    requires: ['brewery'],
+    reward: { goldPerTier: 55 },
+  },
+  larder: {
+    name: 'Sınır Kalesi İçin Pastırma',
+    icon: 'pastirma',
+    text: 'Sınır kalesinin kileri boş: bozulmayan, tütsülenmiş pastırmanızdan istiyoruz.',
+    need: (k) => ({ pastirma: 2 * k + 2 }),
+    requires: ['butcher'],
+    reward: { goldPerTier: 45 },
+  },
+  vintage: {
+    name: 'Saray Mahzeni İçin Şarap',
+    icon: 'wine',
+    text: 'Saray mahzeni kasabanızın şarabını denemek istiyor: Şaraphane\'nizden şişe gönderin.',
+    need: (k) => ({ wine: k }),
+    requires: ['winery'],
+    reward: { goldPerTier: 55 },
   },
 };
 export const DECREE_KEYS = Object.keys(DECREES);
+// (43.1) "İşlenmiş mal" sayılan ferman girdileri (peynir, kumaş, şerbet, pastırma, şarap)
+export const PROCESSED_DECREE_GOODS = new Set(['cowCheese', 'goatCheese', 'cloth', 'sherbet', 'pastirma', 'wine']);
 
 export const DECREE = {
   firstDay: 5,
@@ -120,6 +166,9 @@ export const DECREE = {
   delivered: { reputation: 10, trust: 4 },
   failed: { goldPerTier: 40, foodPerTier: 15, reputation: -12, trust: -4 }, // süre doldu ya da reddedildi
   logSize: 10,
+  // (43.1) Kasaba (minTier) ve üstünde, en az bir işlenmiş mal fermanı gelebiliyorken ham mal fermanları (raw: true) bu olasılıkla elenmeden kalır
+  rawKeepChance: 0.35,
+  rawMinTier: 3,
   bookFallbackGold: 100, // kitaplık doluysa antik kitap yerine
   rightFallbackGold: 100, // berat zaten varsa
 };

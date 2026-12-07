@@ -21,12 +21,14 @@ export const LIFE_STAGES = {
   elder: { name: 'Kıdemli Bilge', icon: 'book', description: 'Emekli usta: ağır işlerden muaftır; çardakta, bankta ve Bilgelik Evi\'nde vakit geçirir, gençlere Bilge Nasihati verir.' },
 };
 
-// Yaşlanma: (30.4a, ENGINES.swiftAging) sakinler her mevsim bir yaş alır: bir yaş = daysPerAge oyun günü (şalter kapalıyken bir takvim
-// yılı, 16 gün). Takvim yılı (CALENDAR.daysPerYear, 16 gün) ayrıdır: doğum günü kutlaması, yıl dönümü ve festivaller yılda birdir.
+// Yaşlanma: (30.4a, ENGINES.swiftAging; 42.0) sakinler 5 günde bir yaş alır: bir yaş = daysPerAge oyun günü (şalter kapalıyken bir takvim
+// yılı, CALENDAR.daysPerYear). Takvim yılı (CALENDAR.daysPerYear, 28 gün) ayrıdır: doğum günü kutlaması, yıl dönümü ve festivaller yılda birdir.
 // Gençlik youthUntil yaşına kadar sürer; elderAt yaşında sakin Kıdemli Bilge olur (evre eşikleri ve ömür yaş olarak değişmedi).
-// (29.2b) Havuzun en yaşlısı (66) oyunun ilk günlerinde bilgeleşir, ikincisi (30.4a: 61) 4 yaş (16 gün) sonra (çocuklar 18 yaşında Genç olur).
+// (29.2b) Havuzun en yaşlısı (66) oyunun ilk günlerinde bilgeleşir, ikincisi (30.4a: 61) 4 yaş sonra (çocuklar 18 yaşında Genç olur).
 export const AGING = {
-  swiftDaysPerAge: 4, // (30.4a) her mevsim bir yaş (eski: 16)
+  swiftDaysPerAge: 5, // (42.0) 5 günde bir yaş (30.4a-41: 4, her mevsim bir yaş; daha önce 16)
+  // (42.0) Kayıt göçünde eski kayıtların bir yaşı kaç gündü: v40 ve öncesi 16 (yılda bir yaş), v41-v42 4 (her mevsim bir yaş)
+  legacyDaysPerAge: { v40: 16, v42: 4 },
   get daysPerAge() {
     return engineOn('swiftAging') ? this.swiftDaysPerAge : CALENDAR.daysPerYear;
   },
@@ -36,9 +38,9 @@ export const AGING = {
   },
   youthUntil: 21,
   elderAt: 65,
-  // Doğum günleri (yaş aldığı gün) kimliğe göre bir yaşın ilk yarısına dağılır: 16 günlük yaşta ilk 8 gün, 4 günlükte ilk 2 gün
-  // (herkes aynı gün yaşlanmasın; rastgelelik yok). birthdaySpread 16 günlük yaşa göredir; LifeStages.birthdayOffset ölçekler.
-  birthdaySpread: 8,
+  // Doğum günleri (yaş aldığı gün) kimliğe göre bir yaşın ilk yarısına dağılır (herkes aynı gün yaşlanmasın; rastgelelik yok):
+  // birthdaySpread, bir yaşın gün sayısının payıdır (5 günlük yaşta ilk 2 gün; LifeStages.birthdaySpread).
+  birthdaySpread: 0.5,
   // (30.4a) kartta "Yakında bilgeleşecek" (elderAt'a bu kadar yaş kala) ve "Ömrünün son demlerinde" (ömre bu kadar yaş kala)
   noteYears: 2,
 };

@@ -53,6 +53,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | İlan Tahtası panelinde bir işe tıkla | (31) Dilekçe sahibini ya da Belediye Konağı'nı seç; liste kasabanın bütün açık işlerini (ferman, tahsildar, ceza, baskın, vergi günü) en acil önce gösterir |
 | Müzik Köşkü panelinde **Akşam Konseri** | (31) 40 altın, 17:00-21:59 arası, 2 günde bir: sakinler iki saat köşkte toplanır, keyif ve sosyallik dolar, bitince Yönetim Güveni artar |
 | Kahraman Heykeli panelinde bir sakinin adı | (31) Heykeli o sakine ada: adı künyeye kazınır, aleti ustalığına göre dökülür (seçim kalıcı) |
+| İnşa Et → **Ocak Çeşmesi** (Gelişmiş Şehir + 3. kuşak ocak) | (45.2) Yerleştirme şeridindeki seçiciden ocak belirlenir (ocak başına 1 tane); altın + taş + kumaş bedeli her yeni çeşmede 1,5 katına çıkar, bakım gideri yoktur. Ocağın yaşayan fertlerine günlük ferahlık, yakındaki evlere kalıcı refah, Tarihçe ve Bağlar ocak çipinde anıt adı verir |
 | Adalet Sarayı panelinde bir davaya tıkla | (32.2) Dava dosyasını aç; panel açık davaları (en acil önce), son kararları ve halkın tepkisini, adil / sert / hafif sayaçlarını ve cezasızlığı gösterir |
 | Dava dosyasında bir ceza + **Kararı ver** | (32.2) Her ceza her suça verilebilir (Af, Uyarı, Para Cezası, Kamu Hizmeti, Uzaklaştırma, Sürgün); "Çalınanı sahibine iade ettir" bir iadedir. Oyun durmaz; halkın tepkisi karardan sonra yazılır |
 | Üst çubuğun altındaki **Dava · {suçlu}** çipi | (32.2) O davanın dosyasını aç (2 gün içinde karar verilmezse dava sürüncemede kalır: Yönetim Güveni −2) |
@@ -87,7 +88,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Bir kediye ya da köpeğe sol tık | Hayvanı sev: sevinçle zıplar, kalpler uçuşur, miyavlar / havlar |
 | Seç aracıyla bir ağaca ya da kayaya sol tık | Öncelikli kesme / kırma emri: boştaki işçiler ilk iş olarak oraya koşar (kırmızı ünlem) |
 | Meydan havuzunun ya da Belediye Konağı'nın panelinde **Zili Çal** | Toplanma Zili: uyanık bütün sakinler bir saatliğine meydanda toplanır |
-| Liman panelinde **Büyük İhracat Seferi** | Altınla kervan teknesi çağır: 2,5 kat yük, 350'yi aşan mallar gider |
+| Liman panelinde **Büyük İhracat Seferi** | Altınla kervan teknesi çağır: 2,5 kat yük, 350'yi aşan mallar gider; o gün günlük taşıma sınırı da 2,5 katına çıkar |
 | `F` / dock'ta **Fotoğraf** | Fotoğraf modu: bütün arayüz gizlenir; kamerayı gezdirip kasabayı seyret (`F`, `Esc` ya da sağ alttaki ipucu geri getirir) |
 | Karakter panelinde eşin, çocuğun, ebeveynin ya da bir ilişkinin adı | O sakini seç |
 | Karakter kartında **Sosyal Hayat** bölümü | Sakinin huyu, eşi ve paylaştıkları ev, son duyduğu dedikodu (eşin adına tıklayınca o seçilir) |
@@ -115,7 +116,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Gezgin tüccara ya da tüccar varken Pazar Yeri'ne tık | Takas penceresini aç |
 | Üst çubukta hoparlör düğmesi (ya da Ayarlar > Ses) | Sesi kapat / aç (tercih hatırlanır; ses ilk tıklamayla başlar) |
 | Üst çubukta **6/8** nüfus çipinin üzerine gel | Yarın sabahki göç koşulları (yatak, yiyecek, refah) |
-| Üst çubukta mevsim çipi ("Sonbahar 2/4") | Hangi mevsimde ve kaçıncı gününde olduğun; üzerine gelince yıl |
+| Üst çubukta mevsim çipi ("Sonbahar 2/7") | Hangi mevsimde ve kaçıncı gününde olduğun; üzerine gelince yıl |
 | Ayarlar: **Kaydet** / **Yükle** / **Yeni Harita** | Oyunu kaydet, son kayda dön, rastgele yeni haritayla baştan başla (onay ister) |
 | WASD / ok tuşları | Kamerayı kaydır (takibi bırakır) |
 | `Home` (34.4) | Kasabaya dön: kamera meydana gelir (takip bırakılır); kamera bozulursa kendiliğinden de meydana döner |
@@ -669,9 +670,9 @@ açılır. Sessiz tercihi `localStorage`'da (`config.js` → `AUDIO_MUTE_KEY`) s
 
 ## Mevsimler, kış ve ustalık (6. aşama)
 
-Yıl dört mevsimdir, her biri 4 gün sürer (`config.js` → `DAYS_PER_SEASON`; yıl = 16 gün). Oyun 1. gün
-ilkbaharda başlar. Mevsim oyun gününden hesaplanır, bu yüzden kayıtla birlikte doğru mevsim geri gelir.
-HUD'da gün ve saatin altında mevsim simgesi ve "Sonbahar · Gün 2/4" görünür. Mevsim değişince
+Yıl dört mevsimdir, her biri 7 gün sürer (42.0; `config.js` → `DAYS_PER_SEASON`; yıl = 28 gün). Oyun 1. gün
+ilkbaharda başlar. Mevsim oyun gününden (eski kayıtta takvim kaymasıyla, `state.calendar`) hesaplanır, bu yüzden kayıtla birlikte doğru mevsim geri gelir.
+HUD'da gün ve saatin altında mevsim simgesi ve "Sonbahar 2/7" görünür. Mevsim değişince
 günlüğe kayıt düşer ve yumuşak bir akor çalar.
 
 | Mevsim | Görünüm | Etki |
@@ -810,10 +811,12 @@ sütunda açılır.
 
 | Seviye 1 | Seviye 2 | Maliyet | Ne değişir? |
 |---|---|---|---|
-| Ahşap Kulübe | **Taş Ev** | Odun 20, Taş 25 | İki katlı, panjurlu, kiremit çatılı taş ev. Kapasite **2 → 4**. Yalıtımlı: kışın **%30 daha az odun** yakar. İçinde uyuyanların keyfi uykuda dolar, sabah keyifle uyanırlar. |
-| Oduncu Kulübesi | **Kereste Atölyesi** | Odun 20, Taş 20 | Kiremit çatılı atölye, tezgâhta dönen hızar ve kalas yığını. **2 çalışan**, odun üretimi **+%40**. Karda verim %45 yerine en az **%70**. |
-| Sebze Bahçesi | **Cam Sera** | Odun 25, Taş 30 | Beyaz çerçeveli cam duvarlar ve çatı, içinde domatesler. **Kışın donmaz**, kışın da **%60** verimle taze yiyecek üretir. Bereketli toprakta +%25 de eklenir. |
-| Taş Ocağı | **Derin Maden Ocağı** | Odun 30, Taş 20 | Ahşap destekli maden girişi, raylar, taş dolu vagon, demir kuşaklı vinç. Taş üretimi **+%50**. |
+| Ahşap Kulübe | **Taş Ev** | Odun 20, Taş 25, Yün 10 | İki katlı, panjurlu, kiremit çatılı taş ev. Kapasite **2 → 4**. Yalıtımlı: kışın **%30 daha az odun** yakar. İçinde uyuyanların keyfi uykuda dolar, sabah keyifle uyanırlar. |
+| Oduncu Kulübesi | **Kereste Atölyesi** | Odun 20, Taş 20, Demir 10 | Kiremit çatılı atölye, tezgâhta dönen hızar ve kalas yığını. **2 çalışan**, odun üretimi **+%40**. Karda verim %45 yerine en az **%70**. |
+| Sebze Bahçesi | **Cam Sera** | Odun 25, Taş 30, Demir 10 | Beyaz çerçeveli cam duvarlar ve çatı, içinde domatesler. **Kışın donmaz**, kışın da **%60** verimle taze yiyecek üretir. Bereketli toprakta +%25 de eklenir. |
+| Taş Ocağı | **Derin Maden Ocağı** | Odun 30, Taş 20, Demir 12 | Ahşap destekli maden girişi, raylar, taş dolu vagon, demir kuşaklı vinç. Taş üretimi **+%50**. |
+
+Kasabanın **ilk yükseltmesi** (hangi yapı olursa olsun) yalnızca eski odun ve taş bedelini ister (Taş Ev: Odun 20, Taş 25; Kereste Atölyesi: Odun 20, Taş 20; Cam Sera: Odun 25, Taş 30; Derin Maden Ocağı: Odun 30, Taş 20); sonraki yükseltmeler tablodaki yün / demiri de ister.
 
 **Denge ve test (simülasyon, 5 harita):**
 - **Onarım:** Üç harabe de her haritada ulaşılabilir çıktı. Onarım iki inşaatçıyla yaklaşık yarım iş gününde bitiyor; erzak hazinesi stoğa giriyor.
@@ -872,7 +875,7 @@ bir evde boş yatak varsa) yer açmak için oraya taşınır. Göçmenler evli �
 - **Gün:** Çalışmaz, ekipman kuşanmaz, 07:30–20:30 arası uyanıktır. Meydanda, hanın önünde, havuz, kamp
   ateşi ve anıt çevresinde koşturup oynar, çiçek koklar.
 - **Neşe:** Oynayan bir çocuğun 44 piksel yakınındaki yetişkinlerin keyfi dakikada +0,05 artar.
-- **Büyüme:** 6–8 gün sonra 18 yaşında yetişkin olur. Günlüğe yazılır, çalışmaya başlar, o da evlenebilir.
+- **Büyüme:** 26–30 gün (bir takvim yılı) sonra 18 yaşında yetişkin olur; kartta yaşı 5'ten 18'e düzgün artar. Günlüğe yazılır, çalışmaya başlar, o da evlenebilir.
 
 ### Zıt kişilikler, atışma ve barışma
 
@@ -1017,8 +1020,8 @@ dosyalarındadır; mantık `EconomySystem`, `BehaviorSystem`, `CraftingSystem`, 
 | Keçi Ağılı (35.2) | 3x3 | Odun 30, Taş 15 | **Köy**'de açılır; yalnız kayalık yere (6 karo içinde en az 2 kaya / çakıl). 1 çoban; saatte **+2,5 keçi sütü** ve **sonbaharda +0,4 et** (35.7), yem istemez. Kış %80. |
 | İnek Ahırı (35.3) | 4x3 | Odun 60, Taş 30, Yiyecek 20 | **Köy**'de açılır; 2 işçi, kişi başı saatte **+3 inek sütü** ve **sonbaharda +0,6 et** (35.7). Çevresinde boş otlak (çimen / çayır) ister (azaldıkça verim %40'a kadar düşer). Süt başına **0,25 arpa / yiyecek** (önce arpa) yem yer (**kışın iki kat**). İlkbahar %110, kış %70; Bereketli Toprak'ta **+%25**. |
 | Büyük Tarla (35.4) | 4x4 | Odun 35, Taş 10 | **Köy**'de açılır; 2 işçi. **Döngülü tarım**: ilkbahar/yaz ekimi → büyüme (günlük kısa bakım; büyürken işçiler başka işe gider; yağmur +%25) → **toplu hasat**. Panelden **Arpa / Sebze / Buğday** seçilir; kış gelmeden biçilmeyen olgun ekin yarıya iner, olgunlaşmamış ekin yatar. |
-| Meyve Bahçesi (35.5) | 4x4 | Odun 40, Taş 10, Yiyecek 15 | **Köy**'de açılır; 2 işçi. **Çok yıllık**: fidanlar bir kez dikilir (10 sa), 6 günde olgunlaşır; sonra her yaz ve sonbahar 2 günde kendiliğinden **50 meyve** bağlar (nadasa dönmez). Kışın ağaçlar ölmez, dalda kalan meyve donar. |
-| Bağ (35.5, 35.6) | 4x3 | Odun 50, Taş 25 | **Kasaba**'da açılır; güneşli yamaç (çayır ya da kayalık yakını) ister; 2 işçi. **Çok yıllık**: asmalar 10 günde olgunlaşır; her sonbahar **Bağbozumu** başlar (+4 geçici ek el, katılanlara Bağbozumu Neşesi ve anı) ve tek büyük **110 üzüm** hasadı verir (Şaraphane şarap yapar). Kışın asmalar ölmez. |
+| Meyve Bahçesi (35.5) | 4x4 | Odun 40, Taş 10, Yiyecek 15 | **Köy**'de açılır; 2 işçi. **Çok yıllık**: fidanlar bir kez dikilir (10 sa), 6 günde olgunlaşır; sonra her yaz ve sonbahar 2 günde kendiliğinden **88 meyve** bağlar (nadasa dönmez). Kışın ağaçlar ölmez, dalda kalan meyve donar. |
+| Bağ (35.5, 35.6) | 4x3 | Odun 50, Taş 25 | **Kasaba**'da açılır; güneşli yamaç (çayır ya da kayalık yakını) ister; 2 işçi. **Çok yıllık**: asmalar 10 günde olgunlaşır; her sonbahar **Bağbozumu** başlar (+4 geçici ek el, katılanlara Bağbozumu Neşesi ve anı) ve tek büyük **193 üzüm** hasadı verir (Şaraphane şarap yapar). Kışın asmalar ölmez. |
 | Yel Değirmeni ve Fırın | 3x3 | Odun 40, Taş 35 | **Köy** seviyesinde açılır; önce bir Sebze Bahçesi gerekir. 1 **fırıncı** fırının ağzında çalışır: saatte **4 yiyecek → 4 ekmek** (10 yiyecek değeri). Kışın da çalışır. Kilerde yiyecek yoksa ya da ekmek deposu doluysa boşta kalır, panel nedenini yazar. |
 | Mandıra (35.3) | 3x2 | Odun 40, Taş 30 | **Köy**'de açılır; 1 **peynirci** saatte 2 kez **3 süt → 1 peynir** yapar. Panelden **Otomatik / İnek Peyniri / Keçi Peyniri** tarifi seçilir (otomatikte elde hangi süt çoksa). Peynir bozulmaz. |
 | Kasap ve Tütsühane (35.7) | 3x2 | Odun 40, Taş 25 | **Köy**'de açılır; 1 **kasap** saatte 2 kez **3 et + 1 odun → 2 pastırma** yapar. Taze eti tuzlayıp tütsüleyerek bozulmayan kışlık gıdaya ve ihraç malına çevirir; kilerde et yokken boşta bekler. |
@@ -1310,11 +1313,11 @@ görünür. Aynı anda tek araştırma yürür; bitince teknoloji kalıcıdır (
 ### Nehir ihracatı ve Kasaba Hazinesi
 
 - **Kasaba Hazinesi (Altın):** Yeni bir kaynak. Depo sınırı yoktur. HUD'un Mallar satırında altın simgesiyle görünür;
-  açık görünümde toplam sefer ve kazanılan altın yazar. Altın, Harika'nın aşamalarında harcanır.
+  açık görünümde toplam sefer ve kazanılan altın yazar. Altın, Harika'nın aşamalarında, Kamu yapılarının günlük bakımında (44: altın kısmı kademe ve nüfusla büyür) ve isteğe bağlı harcamalarda (Altın Fermanları, lüks mallar, ithalat) harcanır. Hazine son 7 günün ortalama günlük gelirinin 15 katını geçince rehber en çok 7 günde bir "Hazinen doldu" der.
 - **Otomatik fazlalık ihracatı:** Limanın panelinde stok sınırı seçilir: **Kapalı / 250+ / 400+ / 550+** (varsayılan 400).
-  Tekne yanaşınca sınırı aşan her kaynak (altın hariç) orantılı olarak yüklenir; teknenin kapasitesi 640 birimdir.
+  Tekne yanaşınca sınırı aşan her kaynak (altın hariç) orantılı olarak yüklenir; (44) bir tekne en çok 10 birim alır ve Liman günde en çok **30 birim** taşır (tekneler, İhracat Sandığı ve Büyük Sefer aynı günlük sınırı paylaşır; sınır `data/trade.js` `EXPORT.daily`). Satış, mal başına pazar doygunluğuyla çarpılır.
 - **İhracat Sandığı Hazırla:** Her kaynaktan en çok 40 birim, stokta en az 100 kalacak şekilde rıhtıma bir sandık
-  konur (panelde ne kadarının gideceği görünür). Sıradaki tekne önce sandığı yükler. Sandık rıhtımda beklerken
+  konur (panelde ne kadarının gideceği görünür); (44) rıhtımda en çok bir günlük sınır (30 birim) bekler, pahalı mallar önce girer. Sıradaki tekne önce sandığı yükler; günlük sınıra sığmayan kısım rıhtımda bekler. Sandık rıhtımda beklerken
   panelde içeriği ve altın değeri yazar.
 - **Ticaret teknesi:** 06:00–20:00 arası, bir seferi bitince 4 saat sonra nehrin üst ucundan yola çıkar.
   - **Yol:** Nehirde (su ve köprü altları) süzülür. Köprünün altından geçerken görünmez olur, ardında köpüklü iz bırakır.
@@ -1324,7 +1327,7 @@ görünür. Aynı anda tek araştırma yürür; bitince teknoloji kalıcıdır (
 - **Altın değeri:** Birim başına odun 1, taş 1, yiyecek 1, yün 3, ekmek 3, demir 4. Tekne ayrılırken yükün değeri
   hazineye girer. Bildirim gelir ("Ticaret teknesi yüklendi: … → +X altın"), sikke sesi çalar, günlüğe yazılır.
 - **Ticaret Bereketi:** Yüklü seferlerin %20'si nadir bir bonus getirir: 1 gün refah +3 ve iş hızı +%10.
-- **Panel:** Teknenin durumu (geliyor / rıhtımda yükleniyor / gidiyor / sıradaki teknenin saati), şu an sınırı aşan
+- **Panel:** Teknenin durumu (geliyor / rıhtımda yükleniyor / gidiyor / sıradaki teknenin saati), "Bugün taşınan: X / 30 birim", şu an sınırı aşan
   mallar, hazine, toplam sefer ve altın, son seferin yükü görünür.
 
 ### Kasaba Harikası: Büyük Vadi Saat Kulesi
@@ -1576,7 +1579,7 @@ Gökyüzü de iki nadir olayla zenginleşti: sabah sisi ve yaz fırtınası.
 
 - **Tekne kapasitesi:** Yadigârlarla artan üretim stokları yükseltmişti. Ticaret teknesinin taban kapasitesi %35
   arttı: 640 → **864** birim.
-- **Büyük İhracat Seferi:** Limanın panelinde yeni bir ferman var (250 altın, 2 günde bir).
+- **Büyük İhracat Seferi:** Limanın panelinde yeni bir ferman var (44 son ayar: 230 altın, 2 günde bir; 25 birimlik kervan teknesi, bedelinin yaklaşık 1,5 katı getirir).
   - Kervan teknesi saati beklemeden, gece bile, hemen yola çıkar. Nehirde henüz yük almamış bir tekne varsa o
     kervana dönüşür.
   - Normalin **2,5 katı** yük alır ve sınırı **350**'ye indirerek fazlalığı boşaltır. Yükün altın değeri %10 fazladır.
@@ -1607,7 +1610,7 @@ unvanlar kalır.
 
 ### Dört mevsimin büyük festivalleri
 
-Her mevsimin son günü (4., 8., 12., 16. gün döngüsü) kutlanır:
+Her mevsimin son günü (42.0: 7., 14., 21., 28. gün döngüsü) kutlanır:
 - **Akış:** Sabah 08:00'de duyurulur (bildirim, günlük, HUD'da yanıp sönen festival etiketi). 15:00'te başlar ve
   gece yarısına kadar sürer. Sakinler festival yerinde toplanıp dans eder; festival boyunca temaya özgü ezgi çalar.
 - **Varış:** Sakin festivale ilk vardığında bir kez ziyafet, elma şırası ya da keyif alır.
@@ -1646,7 +1649,7 @@ Ayrıntılar *Hava durumu ve atmosfer* bölümünün tablosunda.
 
 Otopilot 4 haritada (tohum 42, 7, 3 ve kararlara dokunmayan "pasif" 2024) **40 gün** oynadı.
 - **Otopilotun ihracat düzeni:** Harika bittikten sonra limanın sınırını oyunun varsayılanı 400'de tutar. Stok
-  400'ün toplamda 900 birimden fazla üstüne çıkınca Büyük İhracat Seferi ilan eder.
+  (44 son ayar) Büyük İhracat Seferi'ni yalnızca beklenen getirisi bedelin en az 1,3 katıysa ilan eder (`grandVoyageForecast`).
 - **Hata yok:** Hiçbir koşuda sayfa hatası olmadı, girişi kopuk üretim yapısı kalmadı. Gelişmiş Şehir 15.–16.,
   harika 28.–30. günde geldi.
 - **Mevsim festivalleri:**
@@ -2728,6 +2731,7 @@ takvim ziyaret sayısından türetilir, hiçbir üretecin sırası değişmez.
   Başka bir mal satılınca öteki malların fiyatı %5 toparlanır; her yeni ziyarette, önceki ziyarette satılmayan malların fiyatı %5 toparlanır.
   Böylece satış çeşitlendikçe fiyat eski kârlı seviyesine döner. Panel düşük çarpanları gösterir.
 - Büyük Ticaret Limanı'nın otomatik fazlalık ihracatı da artık kumaşı (birim 6 altın) ve fıçı şerbetini (7 altın) götürür.
+- **Tek pazar (44):** Büyük Ticaret Limanı'nın satışları (otomatik ihracat, İhracat Sandığı, Büyük İhracat Seferi) aynı pazar çarpanlarını kullanır: bir mal, 8-40 birimlik "parti" başına %4 (3 sözleşme = %12) ucuzlar, yük büyüdükçe fiyat kendi içinde de düşer (en düşük %55). Her yeni günde çarpanlar %6 toparlanır; panellerde ve Mallar penceresinde "Peynir pazarı doydu: fiyat %60, birkaç günde toparlanır" yazar.
 
 ### Hammadde ithalatı
 
@@ -2785,9 +2789,9 @@ kasabaya bilgelik katar. Sayılar `data/lifeStages.js`'te, saf hesaplar `systems
 
 ### Yaş döngüsü
 
-- Her sakinin `lifeStage` evresi ve gün cinsinden yaşı (`ageInDays`) vardır; `age` (yıl) bundan türetilir. **Bir yaş = bir oyun yılı**
-  (4 mevsim x 4 gün = 16 gün). Yaş yalnızca **gün dönümünde (00:00)** ilerler; gezgin tüccar gibi ziyaretçiler yaşlanmaz.
-- Doğum günleri kimlikten türetilir ve yılın ilk 8 gününe dağılır (herkes aynı gün yaşlanmaz); **rastgelelik yoktur**.
+- Her sakinin `lifeStage` evresi ve gün cinsinden yaşı (`ageInDays`) vardır; `age` (yıl) bundan türetilir. **Bir yaş = 5 oyun günü**
+  (42.0; `AGING.daysPerAge`; 25.1'de bir oyun yılıydı). Yaş yalnızca **gün dönümünde (00:00)** ilerler; gezgin tüccar gibi ziyaretçiler yaşlanmaz.
+- Yaş alınan günler kimlikten türetilir ve bir yaşın ilk yarısına dağılır (herkes aynı gün yaşlanmaz); doğum günü kutlaması takvim yılında (28 gün) birdir; **rastgelelik yoktur**.
 - Büyüyen çocuk 18 yaşında **Genç** başlar; 21. doğum gününde **Yetişkin**, 70. doğum gününde **Kıdemli Bilge** olur. Evreler geri
   dönmez (kazanılmış yetişkinlik ve bilgelik korunur). Kuruluş sakinlerinin en yaşlısı (66) ilk kez yaklaşık 57-64. günlerde bilgeleşir;
   otopilotlu 64 günlük koşuda (tohum 42) Deniz 63. gün 00:00'da kasabanın ilk Kıdemli Bilgesi oldu.

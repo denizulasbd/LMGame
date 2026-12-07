@@ -83,6 +83,26 @@ export function sanitizeEquipmentWear(raw, equipment) {
   return out;
 }
 
+/**
+ * (43.1) Yükleme sırasında: ömrünü (yeni, kısaltılmış ömür) doldurmuş ya da aşmış ekipmanın sayacı, ömrün 1-3 gün altına
+ * indirilir; böylece eski kayıt yüklenince hepsi aynı saatte kırılmaz. Gün sakin kimliğinden sabit türetilir. Ömrü dolmamış sayaçlara dokunulmaz.
+ * Yalnızca yüklemede çağrılır (yeni alan yok; yalnız yüklenen değer sınırlanır).
+ */
+export function settleWearOnLoad(wear, equipment, id) {
+  const out = { ...wear };
+  const text = String(id ?? '');
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  const { min, spread } = EQUIPMENT_WEAR.loadGap;
+  for (const slot of SLOT_KEYS) {
+    const item = equipment?.[slot];
+    if (!item || out[slot] === undefined) continue;
+    const max = lifespanOf(item);
+    if (max > 0 && out[slot] + EPS >= max) out[slot] = roundWear(Math.max(0, max - (min + ((hash + SLOT_KEYS.indexOf(slot)) % spread))));
+  }
+  return out;
+}
+
 /** Kasabadaki yetişkinlerin kuşanılmış ekipmanlarından 'failing' evresinde olanların sayısı. */
 export function countFailingEquipment(characters) {
   let n = 0;

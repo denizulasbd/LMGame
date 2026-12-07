@@ -16,7 +16,7 @@ import { HEIRLOOMS, HEIRLOOM, HANDOVER_LINES } from '../data/heirloom.js';
 import { ITEMS } from '../data/citizens.js';
 import { heirloomKindFor, heirloomStory, pickHeir, sanitizeMentees, MAX_MENTEES } from './Heirloom.js';
 import { heirloomSlot, sanitizeHeirloomMeta, inventoryCapacity } from './Citizens.js';
-import { developmentOpen } from './Temperament.js';
+import { lineageUnlocked } from './Lineage.js';
 import { rallyStatus } from './RallySystem.js';
 import { addMemory } from './MemorySystem.js';
 
@@ -59,9 +59,9 @@ export class HeirloomSystem {
     if (master.mentees.length > MAX_MENTEES) master.mentees = sanitizeMentees(master.mentees);
   }
 
-  /** Yaşlı sakinin çantasında yadigâr belirir (Altın Çağ'da; zaten bir yadigâr taşımıyorsa). */
+  /** Yaşlı sakinin çantasında yadigâr belirir (Kasaba / kademe 3 ile açılır; zaten bir yadigâr taşımıyorsa). */
   create(c) {
-    if (!c || c.role || !developmentOpen(this.state) || heirloomSlot(c)) return null;
+    if (!c || c.role || !lineageUnlocked(this.state) || heirloomSlot(c)) return null;
     const kind = heirloomKindFor(this.state, c);
     const slot = {
       kind,
@@ -91,7 +91,7 @@ export class HeirloomSystem {
 
   /** Akşam töreni: yadigârını en az bir gündür taşıyan Kıdemli Bilgeler mirasçısına devreder. */
   ceremonies() {
-    if (!developmentOpen(this.state)) return;
+    if (!lineageUnlocked(this.state)) return;
     const today = this.state.time.day;
     for (const c of [...this.state.characters].sort((a, b) => a.id - b.id)) {
       if (c.lifeStage !== 'elder' || c.away) continue;

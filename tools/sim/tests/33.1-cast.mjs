@@ -249,7 +249,7 @@ const namesKey = (cast) => cast.map((c) => c.name).sort().join(',');
     const diffBefore = JSON.stringify(scene.saves.snapshot().terrain);
     game.events.emit('ui:save');
     const saved = JSON.parse(localStorage.getItem('lmgame.save.v2'));
-    check('yeni kayıt: lifeSeed yazılır, sürüm artmaz', saved.lifeSeed === life && saved.seed === 31 && saved.version === 42, `lifeSeed ${saved.lifeSeed} sürüm ${saved.version}`);
+    check('yeni kayıt: lifeSeed yazılır, sürüm artmaz', saved.lifeSeed === life && saved.seed === 31 && saved.version === 43, `lifeSeed ${saved.lifeSeed} sürüm ${saved.version}`);
     game.events.emit('ui:newGame'); // başka bir oyuna geç
     game.events.emit('ui:load');
     s = game.state;

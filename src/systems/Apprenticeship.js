@@ -2,7 +2,29 @@
 // mezuniyet deneyimi ve kayıttaki sayaçlar. Durum değiştirmez, rastgelelik kullanmaz (ApprenticeshipSystem uygular).
 import { PROFESSIONS, APPRENTICE, GRADUATION } from '../data/apprenticeship.js';
 import { BUILDINGS } from '../data/buildings.js';
+import { MOOD_RULES } from '../data/moodlets.js';
 import { foodSupply } from './TownStatus.js';
+
+/** (45.2) Sakinin kişiliği bu işle çelişiyor mu (MOOD_RULES.misfit)? */
+export function isMisfitFor(c, activity) {
+  if (!c || !activity) return false;
+  for (const t of c.traits ?? []) {
+    if (MOOD_RULES.misfit[t]?.includes(activity)) return true;
+  }
+  return false;
+}
+
+/** (45.2) Mezuniyet sonrası eski usta kaydı: { id, name, profession, day } ya da null. */
+export function sanitizeFormerMaster(raw) {
+  if (!raw || typeof raw !== 'object' || typeof raw.name !== 'string' || !raw.name.trim()) return null;
+  if (!PROFESSIONS[raw.profession]) return null;
+  return {
+    id: Number.isInteger(raw.id) ? raw.id : null,
+    name: raw.name.trim().slice(0, 40),
+    profession: raw.profession,
+    day: Number.isFinite(raw.day) && raw.day >= 1 ? Math.floor(raw.day) : 1,
+  };
+}
 
 /** Yapının çıraklık mesleği (zanaat yapısı değilse null). */
 export function professionFor(type) {

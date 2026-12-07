@@ -31,6 +31,8 @@ import { clubKey, clubSection } from './clubCards.js'; // (32.5)
 import { moveKey, moveSection } from './moveCards.js'; // (34.4)
 import { herdLines } from './herdCards.js'; // (35.2)
 import { MOVE_TEXT } from '../../data/moving.js';
+import { HEARTH_MONUMENT, HEARTH_MONUMENT_TEXT } from '../../data/hearthMonument.js'; // (45.2, Bölüm 5)
+import { nearbyHomesOfMonument } from '../../systems/HearthMonument.js'; // (45.2, Bölüm 5)
 import { BUILDINGS, mendSpec, PROJECT_WORDS } from '../../data/buildings.js';
 import { STORM } from '../../data/dilemmas.js';
 import { RESOURCES, RESOURCE_KEYS, formatCost } from '../../data/resources.js';
@@ -41,7 +43,7 @@ import { getSeason } from '../../data/seasons.js';
 import { RESEARCH, RESEARCH_KEYS, SCHOOL } from '../../data/research.js';
 import { EXPORT } from '../../data/trade.js';
 import { researchStatus } from '../../systems/ResearchSystem.js';
-import { cargoValue, exportExcess, cratePreview, boatStatus, boatCapacity, grandVoyageStatus } from '../../systems/HarborSystem.js';
+import { portCargoValue, exportExcess, cratePreview, boatStatus, boatCapacity, grandVoyageStatus, harborVolume, shownDailyLimit } from '../../systems/HarborSystem.js';
 import { relicExportValue } from '../../systems/Luxury.js';
 import { rallyStatus, isRallyActive, RALLY } from '../../systems/RallySystem.js';
 import { lacking } from '../../systems/Equipment.js';
@@ -78,8 +80,8 @@ import { cellarKey, cellarSection } from './cellarCards.js'; // (35.6)
 import { CROPS, AGRI_KEYS, SPOILAGE } from '../../data/crops.js';
 import { INN_SHERBET, GARMENT, CLOTH_WELFARE } from '../../data/refinery.js';
 import { CONTRACTS, MARKET, IMPORTS, IMPORT_KEYS } from '../../data/tradePost.js';
-import { contractStatus, importStatus, priceMultiplier, shipDocked } from '../../systems/TradePost.js';
-import { cycleMultiplier, cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
+import { contractStatus, importStatus, priceMultiplier, shipDocked, marketSummary } from '../../systems/TradePost.js'; // (44) marketSummary: piyasa satırı + pazar doydu cümlesi
+import { cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
 import { upkeepBuildingLine } from '../../systems/Upkeep.js'; // (40.3)
 import { aestheticPenaltyInfo } from '../../systems/Synergy.js'; // (40.4)
 import { clothWelfare } from '../../systems/Refinery.js';
@@ -95,6 +97,8 @@ import { condolenceStatus, riteWindow } from '../../systems/Rites.js';
 import { foodSupply } from '../../systems/TownStatus.js';
 import { RITE_RULES } from '../../data/rites.js';
 import { engineOn } from '../../systems/Engines.js';
+import { missingText, missingHintText, upgradeSpecFor, hasFirstUpgradeDiscount } from '../../systems/UpgradeCost.js'; // (43.1)
+import { LINK_TEXT } from '../../data/links.js'; // (43.1)
 
 const thumbnailCache = new Map();
 
@@ -285,10 +289,13 @@ export class BuildingPanel {
             JSON.stringify(cratePreview(state)),
             JSON.stringify(exportExcess(state, building.exportThreshold)),
             boatStatus(state),
+            harborVolume(state).units,
+            shownDailyLimit(state),
             JSON.stringify(grandVoyageStatus(state)),
             state.resources.gold,
             state.trade.shipments,
             cycleSummary(state).key,
+            JSON.stringify(state.tradePost?.market), // (44) Liman satışı pazarı değiştirir
           ].join(':')
         : '';
     const luxuryKey =
@@ -1150,10 +1157,10 @@ export class BuildingPanel {
       b.classList.toggle('is-active', threshold === t);
       return b;
     });
-    const market = cycleSummary(state);
+    const market = marketSummary(state); // (44)
     const excess = exportExcess(state, threshold);
     const excessText = Object.keys(excess).length
-      ? `Şu an sınırı aşan: ${cargoText(excess)} (≈${cargoValue(excess, relicExportValue(state), (r) => cycleMultiplier(state, r))} altın; tekne en çok ${boatCapacity(state)} birim alır)`
+      ? `Şu an sınırı aşan: ${cargoText(excess)} (≈${portCargoValue(state, excess, relicExportValue(state))} altın; tekne en çok ${boatCapacity(state)} birim alır)`
       : threshold === null
         ? 'Kapalı: tekne yalnızca rıhtımdaki sandığı götürür'
         : `Şu an ${threshold}'ü aşan stok yok`;
@@ -1178,8 +1185,9 @@ export class BuildingPanel {
       el('div', { className: 'upgrade-row' }, [el('span', { className: 'build-costs' }, costs.length ? costs : [el('span', { className: 'person-empty', text: 'Sandık için fazla mal yok' })]), crate]),
       el('div', { className: 'upgrade-text', text: `İhracat sandığıyla en çok ${EXPORT.crate.perResource} birim gider (${keepRule}).` }),
     ];
-    if (building.crate) children.push(el('div', { className: 'upgrade-text is-active', text: `Rıhtımda bekleyen sandık: ${cargoText(building.crate)} (≈${cargoValue(building.crate, relicExportValue(state), (r) => cycleMultiplier(state, r))} altın)` }));
+    if (building.crate) children.push(el('div', { className: 'upgrade-text is-active', text: `Rıhtımda bekleyen sandık: ${cargoText(building.crate)} (≈${portCargoValue(state, building.crate, relicExportValue(state))} altın)` }));
     children.push(el('div', { className: 'upgrade-text is-active', text: boatStatus(state) }));
+    children.push(el('div', { className: 'upgrade-text harbor-volume-line', text: EXPORT.text.moved(harborVolume(state).units, shownDailyLimit(state)) })); // (44 düzeltme)
     // (14. aşama) Büyük İhracat Seferi fermanı
     const gv = grandVoyageStatus(state);
     const spec = EXPORT.grandVoyage;
@@ -1189,7 +1197,7 @@ export class BuildingPanel {
     children.push(
       el('div', { className: 'decree luxury-card' }, [
         el('div', { className: 'decree-head' }, [el('img', { src: getIconDataURL('boat'), alt: '' }), 'Büyük İhracat Seferi', el('span', { className: 'decree-state', text: `${spec.cooldownDays} günde bir` })]),
-        el('div', { className: 'upgrade-text', text: `Kervan teknesi saati beklemeden yola çıkar, ${spec.capacityMultiplier} kat yük alır ve ${spec.threshold}'ü aşan bütün malları götürür; yükün değeri %${Math.round((spec.valueBonus - 1) * 100)} fazladır. Toplam ${state.trade.grandVoyages ?? 0} kervan seferi.` }),
+        el('div', { className: 'upgrade-text', text: `Kervan teknesi saati beklemeden yola çıkar, ${spec.capacityMultiplier} kat yük alır ve ${spec.threshold}'ü aşan bütün malları götürür; yükün değeri %${Math.round((spec.valueBonus - 1) * 100)} fazladır; o gün günlük sınır ${EXPORT.daily.grandMultiplier} katına çıkar. Toplam ${state.trade.grandVoyages ?? 0} kervan seferi.` }),
         el('div', { className: 'upgrade-row' }, [el('span', { className: `luxury-price${(state.resources.gold ?? 0) < spec.price ? ' is-missing' : ''}` }, [el('img', { src: getIconDataURL('coin'), alt: 'Altın' }), String(spec.price)]), grand]),
         ...(gv.ok ? [] : [el('div', { className: 'upgrade-text is-active', text: gv.reason }) ]),
       ])
@@ -1256,7 +1264,7 @@ export class BuildingPanel {
     const now = state.totalMinutes;
     const ship = shipDocked(state) ? tp.ship : null;
     const who = ship?.mode === 'caravan' ? 'Kervan' : 'Ticaret Gemisi';
-    const market = cycleSummary(state);
+    const market = marketSummary(state); // (44)
     const children = [
       el('div', { className: 'building-section-title', text: ship ? `${who} burada` : 'Dış Ticaret' }),
       el('div', { className: `upgrade-text market-cycle-line${market.active ? ' is-active' : ''}`, text: market.line, title: market.tip }),
@@ -1321,7 +1329,7 @@ export class BuildingPanel {
       const stage = def.wonder.stages[building.wonderStage];
       return { kind: 'stage', spec: { ...stage, buildWork: stage.work }, index: building.wonderStage };
     }
-    if (def.upgrade && !building.upgraded) return { kind: 'upgrade', spec: def.upgrade };
+    if (def.upgrade && !building.upgraded) return { kind: 'upgrade', spec: upgradeSpecFor(building, this.lastState?.buildings ?? []) }; // (43.1) ilk yükseltme zincirsiz
     return null;
   }
 
@@ -1358,13 +1366,16 @@ export class BuildingPanel {
         ])
       );
       const missing = Object.entries(spec.cost).filter(([r, v]) => state.resources[r] < v).map(([r]) => RESOURCES[r].name);
+      const missingWhy = kind === 'upgrade' ? missingText(spec.cost, state.resources) : null; // (43.1) "4 demir eksik"
       const label = PROJECT_WORDS[kind].start;
-      const go = this.button(label, missing.length ? `Yetersiz kaynak: ${missing.join(', ')}` : 'İnşaatçılar gelip çalışmaya başlar', () =>
+      const go = this.button(label, missing.length ? missingWhy ?? `Yetersiz kaynak: ${missing.join(', ')}` : 'İnşaatçılar gelip çalışmaya başlar', () =>
         this.events.emit('ui:startProject', building.id)
       );
       go.classList.add('upgrade-button');
       go.disabled = missing.length > 0;
       children.push(el('div', { className: 'upgrade-row' }, [el('span', { className: 'build-costs' }, costs), go]));
+      if (kind === 'upgrade' && hasFirstUpgradeDiscount(building, state.buildings)) children.push(el('div', { className: 'upgrade-text', text: LINK_TEXT.firstUpgrade })); // (43.1) ilk yükseltme
+      if (missingWhy) children.push(el('div', { className: 'upgrade-text is-missing', text: missingHintText(spec.cost, state.resources) }));
     }
     this.upgrade.replaceChildren(...children);
   }
@@ -1621,6 +1632,17 @@ export class BuildingPanel {
         lines.push(`Kalıcı prestij: kasaba refahı +${def.prestige.happinessBonus}, keyif %${Math.round((1 - def.prestige.funDecay) * 100)} daha yavaş düşer`);
         lines.push('Sakinler önünde gururla durup seyreder');
         break;
+      case 'hearthMonument': {
+        const living = building.hearthId !== null
+          ? state.characters.filter((c) => !c.role && c.familyId === building.hearthId).length
+          : 0;
+        const homes = nearbyHomesOfMonument(state, building).length;
+        const bonus = Math.min(HEARTH_MONUMENT.maxWelfareBonus, homes * HEARTH_MONUMENT.welfarePerHome);
+        lines.push(HEARTH_MONUMENT_TEXT.panelHearth(building.hearthName ?? 'Bir ocak', living));
+        lines.push(HEARTH_MONUMENT_TEXT.panelHomes(homes, bonus));
+        lines.push(HEARTH_MONUMENT_TEXT.panelNoUpkeep);
+        break;
+      }
       case 'watchtower':
         lines.push(`Kalıcı refah: kasaba refahı +${def.townBonus.happiness}`);
         lines.push(building.lit ? 'Fener yanıyor: çevresi geniş bir ışık halkasıyla aydınlık' : 'Feneri 18:00\'de yanar, 06:00\'da söner');

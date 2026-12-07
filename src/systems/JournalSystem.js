@@ -25,7 +25,7 @@ import { fieldName } from './University.js'; // (32.4)
 import { clubName } from './Clubs.js'; // (32.5)
 import { CLUB_TEXT, CLUBS } from '../data/clubs.js'; // (32.5)
 import { TIERS } from '../data/feast.js';
-import { WEATHER_TYPES } from '../data/weather.js';
+import { WEATHER_TYPES, WEATHER_JOURNAL_TYPES } from '../data/weather.js';
 import { RESOURCES } from '../data/resources.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import { formatWearBroken } from './EquipmentWear.js'; // (40.1)
@@ -46,6 +46,8 @@ import { WINE_TEXT } from '../data/wine.js'; // (35.6)
 import { HERD_TEXT } from '../data/herds.js'; // (35.7)
 import { HIRE_TEXT } from '../data/hire.js'; // (39.0)
 import { STORY_ARC_SCHEDULE, STORY_ARC_TEXT } from '../data/storyArcs.js'; // (40.5)
+import { JOURNAL_PAIR_VERBS, JOURNAL_ROUTINE } from '../data/journalPairs.js'; // (42.1, 45.1)
+import { HEARTH_MONUMENT_TEXT } from '../data/hearthMonument.js'; // (45.2, Bölüm 5)
 
 // İşlenmiş malların ilk üretimi
 const FIRST_GOODS_TEXT = {
@@ -116,30 +118,32 @@ export class JournalSystem {
         if (!building.underConstruction && !building.definition.brush) this.log(`${building.name} yıkıldı`, 'demolish');
       }),
       on('relationship:levelUp', ({ a, b, level }) => {
-        if (level.key === 'friend') this.log(`${a.name} ve ${b.name} dost oldu`, 'heart');
-        if (level.key === 'bestFriend') this.log(`${a.name} ve ${b.name} yakın arkadaş oldu`, 'heart');
+        if (level.key === 'friend') this.logPair(a, b, 'friend', `${a.name} ve ${b.name} dost oldu`, 'heart');
+        if (level.key === 'bestFriend') this.logPair(a, b, 'bestFriend', `${a.name} ve ${b.name} yakın arkadaş oldu`, 'heart');
       }),
       on('relationship:levelDown', ({ a, b, level }) => {
-        if (level.key === 'dislike') this.log(`${a.name} ile ${b.name} artık birbirinden hoşlanmıyor`, 'sulk');
-        if (level.key === 'rival') this.log(`${a.name} ile ${b.name} rakip oldu!`, 'angry');
+        if (level.key === 'dislike') this.logRoutine('levelDown', `${a.name} ile ${b.name} artık birbirinden hoşlanmıyor`, 'sulk');
+        if (level.key === 'rival') this.logRoutine('levelDown', `${a.name} ile ${b.name} rakip oldu!`, 'angry');
       }),
       on('relationship:quarrel', ({ a, b, traits, kind, place, firstToday }) => {
         // Yolda karşılaşınca çıkan atışmalar yalnızca balonla görünür; günlüğe iş yeri ve sohbet atışmaları
         if (!firstToday || kind === 'encounter') return;
         // (29.1) zıt özelliği olmayan ama kimyası tutmayan çiftin atışması
         const why = traits ? `${TRAITS[traits[0]].name} ${a.name}, ${TRAITS[traits[1]].name.toLocaleLowerCase('tr')} ${b.name} ile` : `Kimyası tutmayan ${a.name}, ${b.name} ile`;
-        this.log(`${why} atıştı${place ? ` (${place})` : ''}`, 'angry');
+        this.logPair(a, b, 'quarrel', `${why} atıştı${place ? ` (${place})` : ''}`, 'angry');
       }),
       // (29.2) yas ve teselli
       on('moodlet:mourning', ({ character, whoName }) => this.log(`${character.name}, ${genitive(whoName)} yasını tutuyor`, 'candle')),
-      on('moodlet:consoled', ({ by, character, trauma }) => this.log(`${by.name}, ${trauma.key === 'mourning' ? 'yaslı' : trauma.key === 'shaken' ? 'sarsılmış' : 'kalbi kırık'} ${character.name} adlı dostunu teselli etti`, 'handshake')),
-      on('chemistry:kindred', ({ a, b }) => this.log(`${a.name} ile ${b.name} arasında ruh ikizi bağı filizlendi`, 'love')),
-      on('relationship:reconciled', ({ a, b, place }) => this.log(`${a.name} ile ${b.name} ${RECONCILE_PLACES[place] ?? ''}barıştı`, 'handshake')),
+      on('moodlet:consoled', ({ by, character, trauma }) => this.logRoutine('consoled', `${by.name}, ${trauma.key === 'mourning' ? 'yaslı' : trauma.key === 'shaken' ? 'sarsılmış' : 'kalbi kırık'} ${character.name} adlı dostunu teselli etti`, 'handshake')),
+      on('chemistry:kindred', ({ a, b }) => this.logPair(a, b, 'kindred', `${a.name} ile ${b.name} arasında ruh ikizi bağı filizlendi`, 'love')),
+      on('relationship:reconciled', ({ a, b, place }) => this.logPair(a, b, 'reconcile', `${a.name} ile ${b.name} ${RECONCILE_PLACES[place] ?? ''}barıştı`, 'handshake')),
+      // (42.1) küçük sosyal haber: kart olmaz, yalnızca günlük (ve akşam özeti)
+      on('want:fulfilled', ({ character, want } = {}) => want?.key === 'find_love' && character && this.logRoutine('findLove', `${character.name} gönlüne göre birini buldu`, 'love')),
       // (15. aşama) usta işi eserler
       on('masterwork:created', ({ piece, character }) => this.log(`Usta ${character.name} usta işi bir eser ortaya koydu: ${piece.name}`, piece.icon)),
       on('masterwork:exhibited', ({ piece }) => this.log(`${piece.name} Kasaba Arşivi'nin vitrininde sergilenmeye başladı`, piece.icon)),
       on('masterwork:sold', ({ piece, price, source }) => this.log(`${piece.name} ${source === 'harbor' ? 'limandan ihraç edildi' : 'gezgin tüccara satıldı'}: +${price} altın`, 'coin')),
-      on('relationship:partnered', ({ a, b }) => this.log(`${a.name} ile ${b.name} birbirine aşık oldu!`, 'love')),
+      on('relationship:partnered', ({ a, b }) => this.logPair(a, b, 'partnered', `${a.name} ile ${b.name} birbirine aşık oldu!`, 'love')),
       on('relationship:married', ({ a, b, venue, festival }) => {
         const where = festival ? 'şenlikte' : venue ? `${venue.name} başında` : 'kasabada';
         this.log(`Düğün var! ${a.name} ile ${b.name} ${where} evlendi`, 'ring');
@@ -152,8 +156,8 @@ export class JournalSystem {
       on('social:partyStarted', ({ party, guests }) =>
         this.log(`Meydanda düğün kutlaması: ${party.names} için konfetiler havada uçuşuyor${guests.length ? ` (${guests.length} dostu el çırpıyor)` : ''}`, 'ring')
       ),
-      on('social:homeFreed', ({ home, a, b }) => this.log(`${a.name} ile ${b.name} ortak evlerine taşındı; ${home.name} boşaldı ve yeni göçmenlere açık`, 'heart')),
-      on('gossip:spread', ({ news }) => this.log(`Kasabada dilden dile dolaşıyor: ${news.text}`, 'whisper')),
+      on('social:homeFreed', ({ home, a, b }) => this.logRoutine('madeRoom', `${a.name} ile ${b.name} ortak evlerine taşındı; ${home.name} boşaldı ve yeni göçmenlere açık`, 'heart')),
+      on('gossip:spread', ({ news }) => this.logRoutine('gossip', `Kasabada dilden dile dolaşıyor: ${news.text}`, 'whisper')),
       // (20. aşama) Altın Çağ
       on('goldenAge:began', ({ master }) =>
         this.log(`Çağ Dönüm Noktası! Ulu Saat Kulesi tamamlandı, kasaba Altın Çağ'a girdi${master ? `; baş usta ${master.name} Tarihçe Kütüğü'ne yazıldı` : ''}`, 'wonder')
@@ -161,7 +165,7 @@ export class JournalSystem {
       on('goldenAge:celebrationEnded', ({ attended }) => this.log(`Meydandaki Çağ Kutlaması sona erdi: ${attended} sakin ilk çanı birlikte dinledi`, 'bell')),
       on('goldenAge:gearCast', ({ gears }) => gears === 1 && this.log("Zanaat Atölyesi ilk Kadim Dişli'yi döktü: kulenin mekanizması yolda", 'gears')),
       on('goldenAge:book', ({ books }) => this.log(`Bilgelik Evi'nin kitaplığına antik bir kitap girdi (${books} kitap: araştırmalar +%${books * 5})`, 'book')),
-      on('family:madeRoom', ({ character, to }) => this.log(`${character.name}, ailenin büyümesi için başka bir eve (${to.name}) taşındı`, 'heart')),
+      on('family:madeRoom', ({ character, to }) => this.logRoutine('madeRoom', `${character.name}, ailenin büyümesi için başka bir eve (${to.name}) taşındı`, 'heart')),
       on('family:childBorn', ({ child, parents }) => this.log(`${parents[0].name} ve ${parents[1].name} ailesine küçük ${child.name} katıldı`, 'love')),
       on('family:grownUp', ({ character }) => this.log(`${character.name} büyüdü ve kasabanın genç bir sakini oldu`, 'star')),
       // (25.1) Yaşam evreleri
@@ -219,10 +223,11 @@ export class JournalSystem {
           'book'
         )
       ),
-      on('equipment:equipped', ({ character, item }) => this.log(`${character.name} ${EQUIPMENT[item].name} kuşandı`, EQUIPMENT[item].icon)),
-      on('equipment:broken', ({ character, item }) => this.log(formatWearBroken(character.name, item), EQUIPMENT[item].icon)),
+      on('equipment:equipped', ({ character, item }) => this.logRoutine('equip', `${character.name} ${EQUIPMENT[item].name} kuşandı`, EQUIPMENT[item].icon)),
+      on('equipment:broken', ({ character, item }) => this.logRoutine('equipBroken', formatWearBroken(character.name, item), EQUIPMENT[item].icon)),
       on('worker:dismissed', ({ building, character }) => this.log(`${character.name} ${building.name} işinden çıkarıldı`, 'sulk')),
-      on('weather:changed', ({ type }) => this.log(WEATHER_TEXT[type] ?? WEATHER_TYPES[type].name, WEATHER_TYPES[type].icon)),
+      // (42.1) hava satırı yalnızca nadir hava olaylarında (gök gürültülü fırtına); mevsim değişimi satırı ayrıdır
+      on('weather:changed', ({ type }) => WEATHER_JOURNAL_TYPES.includes(type) && this.log(WEATHER_TEXT[type] ?? WEATHER_TYPES[type].name, WEATHER_TYPES[type].icon)),
       on('festival:started', ({ venue, festival, fair }) => this.log(fair ? `Şenlik saati: ${festival.name} ${venue.name} başında coşkuyla sürüyor` : festival ? `${festival.name} başladı (${venue.name})` : `Kasaba Şenliği başladı (${venue.name})`, festival?.icon ?? 'note')),
       // 26.1: mevsimlik panayır
       on('fair:prep', ({ fair }) => this.log(fair.start, fair.icon)),
@@ -244,8 +249,9 @@ export class JournalSystem {
       on('market:cycleChanged', ({ cycle, text }) => this.log(text, cycle.icon)),
       on('upkeep:missed', ({ text }) => this.log(text, 'coin')),
       on('upkeep:restored', ({ text }) => this.log(text, 'coin')),
-      on('immigration:blocked', ({ reason }) => this.log(`Göçmenler gelmedi: ${reason}`, 'heart')),
+      on('immigration:blocked', ({ reason }) => this.logRoutine('immBlocked', `Göçmenler gelmedi: ${reason}`, 'heart')),
       on('time:seasonChanged', ({ season }) => this.log(season.arrival, season.icon)),
+      on('winter:prep', ({ text }) => this.log(text, 'cold')), // (42.1) kışa hazırlık uyarısı
       on('heating:cold', () => this.log('Odun bitti! Evler soğudu, sakinler üşüyor', 'cold')),
       on('heating:restored', () => this.log('Ocaklar yeniden yanıyor, evler ısındı', 'fire')),
       on('skill:levelUp', ({ character, skill, level }) => {
@@ -270,10 +276,10 @@ export class JournalSystem {
       ),
       on('town:tierAssessed', ({ tier, townName }) => this.log(`Kasaba seviyesi belirlendi: ${formatTownTitle(townName, tier)}`, tier.icon)),
       on('pet:arrived', ({ animal }) => this.log(`Kasabaya ${animal.name} adında bir ${animal.kind === 'cat' ? 'kedi' : 'köpek'} yerleşti`, 'paw')),
-      on('health:fellIll', ({ character }) => this.log(`${character.name} üşüttü; halsiz ve yavaş`, 'sneeze')),
-      on('health:recovered', ({ character }) => this.log(`${character.name} iyileşti`, 'heart')),
+      on('health:fellIll', ({ character }) => this.logRoutine('health', `${character.name} üşüttü; halsiz ve yavaş`, 'sneeze')),
+      on('health:recovered', ({ character }) => this.logRoutine('health', `${character.name} iyileşti`, 'heart')),
       on('health:cured', ({ character, wasIll }) =>
-        this.log(wasIll ? `${character.name} şifacının iksiriyle iyileşti ve dinçleşti` : `${character.name} şifacıdan dinç çıktı`, 'herb')
+        this.logRoutine('health', wasIll ? `${character.name} şifacının iksiriyle iyileşti ve dinçleşti` : `${character.name} şifacıdan dinç çıktı`, 'herb')
       ),
       on('dilemma:resolved', ({ title, option, auto, label }) => this.log(`${title}: ${label ?? option.label}${auto ? ' (süre doldu)' : ''}`, 'map')),
       on('dilemma:recruited', ({ character, skill }) => this.log(`Kafilenin en becerikli üyesi ${character.name}, usta bir ${SKILLS[skill].title}, kasabaya katıldı`, 'heart')),
@@ -293,7 +299,7 @@ export class JournalSystem {
       on('exotic:found', ({ def, source }) => this.log(`${source === 'merchant' ? 'Gezgin tüccardan' : 'Seferden'} ${def.name} geldi`, def.icon)),
       on('inscription:found', ({ inscription, source }) => this.log(`${source === 'ruin' ? 'Onarılan harabenin içinden' : 'Seferden'} kadim bir yazıt çıktı: ${inscription.name}`, 'inscription')),
       on('inscription:decoded', ({ inscription }) => this.log(`Bilge kadim yazıtı çözdü: ${inscription.name} (${inscription.description})`, 'scheme')),
-      on('expedition:taleTold', ({ teller, listeners, route }) => this.log(`${teller.name} ${route} Seferi'ni anlattı; ${listeners.length} kişi soluksuz dinledi`, 'adventure')),
+      on('expedition:taleTold', ({ teller, listeners, route }) => this.logRoutine('taleTold', `${teller.name} ${route} Seferi'ni anlattı; ${listeners.length} kişi soluksuz dinledi`, 'adventure')),
       // 21. aşama: vatandaş dilekçeleri, isyan ve yağma, yatıştırma
       on('petition:opened', ({ petition }) => this.log(`Dilekçe · ${petition.name}: "${petition.text}"`, 'scroll')),
       on('petition:resolved', ({ petition, outcome }) => {
@@ -349,14 +355,14 @@ export class JournalSystem {
       on('club:joined', ({ character, key, reason }) => this.log((reason === 'invited' ? CLUB_TEXT.invited : CLUB_TEXT.joined).replace('{name}', character.name).replace('{club}', clubName(key)), CLUBS[key]?.icon ?? 'heart')),
       on('club:left', ({ character, key, reason, silent }) => !silent && this.log((reason === 'kicked' ? CLUB_TEXT.kicked : CLUB_TEXT.left).replace('{name}', character.name).replace('{club}', clubName(key)), CLUBS[key]?.icon ?? 'heart')),
       on('club:founded', ({ key }) => this.log(`${clubName(key)} kuruldu: ilk üç üyesi buluşmaya hazır`, CLUBS[key]?.icon ?? 'heart')),
-      on('club:work', ({ text, key }) => this.log(text, CLUBS[key]?.icon ?? 'heart')),
+      on('club:work', ({ text, key }) => this.logRoutine('clubWork', text, CLUBS[key]?.icon ?? 'heart')),
       on('club:exhibition', ({ text }) => this.log(text, 'star')),
-      on('club:fruit', ({ text }) => this.log(text, 'apple')),
+      on('club:fruit', ({ text }) => this.logRoutine('clubWork', text, 'apple')),
       on('university:dropped', ({ character, field, ratio }) => this.log(`${character.name} Darülfünun'u yarım bıraktı (${fieldName(field)}, %${Math.floor((ratio ?? 0) * 100)})`, 'book')),
       on('school:graduated', ({ character, skill }) =>
         this.log(`${character.name} okulda öğrendikleriyle doğrudan Kalfa ${SKILLS[skill].title} olarak başladı`, 'book')
       ),
-      on('harbor:cratePrepared', ({ cargo }) => this.log(`Rıhtıma ihracat sandığı hazırlandı (${cargoValue(cargo)} altın değerinde)`, 'boat')),
+      on('harbor:cratePrepared', ({ cargo }) => this.logRoutine('harborCrate', `Rıhtıma ihracat sandığı hazırlandı (${cargoValue(cargo)} altın değerinde)`, 'boat')),
       on('harbor:grandVoyage', ({ price }) => this.log(`Büyük İhracat Seferi ilan edildi (${price} altın): kervan teknesi yolda`, 'boat')),
       on('harbor:shipped', ({ cargo, gold, bonus, grand }) => {
         if (gold <= 0) return;
@@ -388,7 +394,7 @@ export class JournalSystem {
       on('crisis:injured', ({ character, cause }) => this.log(`${character.name} ${cause === 'raid' ? 'haydutlarla çarpışırken' : 'yangını söndürürken'} hafif yaralandı`, 'bandage')),
       on('crisis:healed', ({ character, how }) => this.log(how === 'healer' ? `${character.name}'in yaraları Şifacı Kulübesi'nde sarıldı` : `${character.name}'in yarası kendiliğinden iyileşti`, 'herb')),
       on('townHall:balanced', ({ building, from, to, amount }) =>
-        this.log(`${building.name} erzak dengesini sağladı: ${amount} ${RESOURCES[from].name.toLocaleLowerCase('tr')} ambarlardan ${RESOURCES[to].name.toLocaleLowerCase('tr')} ambarına geçti`, RESOURCES[to].icon)
+        this.logRoutine('townBalance', `${building.name} erzak dengesini sağladı: ${amount} ${RESOURCES[from].name.toLocaleLowerCase('tr')} ambarlardan ${RESOURCES[to].name.toLocaleLowerCase('tr')} ambarına geçti`, RESOURCES[to].icon)
       ),
       // (39.0) Fazla Mesai ve Kervan Ustaları
       on('hire:overtimeCalled', ({ names, heavy }) => this.log(HIRE_TEXT.journalOvertime(names, heavy), 'sweat')),
@@ -397,7 +403,10 @@ export class JournalSystem {
       // (40.5) Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri
       on('storyArc:chapter', ({ arc, chapter, def }) => this.log(STORY_ARC_TEXT.journalChapter(arc.title, chapter + 1, STORY_ARC_SCHEDULE.totalChapters, def.title), arc.icon)),
       on('storyArc:chosen', ({ def, option, auto }) => this.log(STORY_ARC_TEXT.journalChosen(def.modalTitle, option.label, auto), def.icon)),
-      on('storyArc:finished', ({ arc, trace }) => this.log(STORY_ARC_TEXT.journalFinished(arc.title, trace.name, trace.effectText), trace.icon)),
+      on('storyArc:finished', ({ arc, trace, repeat, result }) => this.log(repeat ? STORY_ARC_TEXT.journalRepeated(arc.title, result) : STORY_ARC_TEXT.journalFinished(arc.title, trace.name, trace.effectText), repeat ? arc.icon : trace.icon)),
+      on('hearthMonument:built', ({ building, hearthName } = {}) => {
+        if (building) this.log(HEARTH_MONUMENT_TEXT.journal(hearthName ?? 'Bir ocak', building.name), 'sparkle');
+      }),
     ];
     if (this.state.journal.length === 0) this.log('Kasabanın hikâyesi başladı', 'sun');
   }
@@ -409,5 +418,48 @@ export class JournalSystem {
   log(text, icon = null) {
     const entry = this.state.addJournal(text, icon);
     this.events.emit('journal:added', entry);
+    return entry;
+  }
+
+  /**
+   * (45.1) Rutin tekrar eden küçük satırları gün başına sınırlar; fazlası aynı günün son satırında birleşir
+   * (yeni günlük satırı eklemez, önemli olayları asla etkilemez).
+   */
+  logRoutine(kind, text, icon = null) {
+    const limit = JOURNAL_ROUTINE.maxPerDay[kind];
+    if (!limit) return this.log(text, icon);
+    const day = this.state.time.day;
+    if (!this.routineToday || this.routineToday.day !== day) this.routineToday = { day, buckets: {} };
+    const bucket = (this.routineToday.buckets[kind] ??= { count: 0, extra: 0, entry: null, baseText: '' });
+    if (bucket.count < limit) {
+      const entry = this.log(text, icon);
+      bucket.count += 1;
+      bucket.entry = entry;
+      bucket.baseText = entry.text;
+      return entry;
+    }
+    bucket.extra += 1;
+    if (bucket.entry) bucket.entry.text = `${bucket.baseText}${JOURNAL_ROUTINE.moreSuffix(bucket.extra)}`;
+    return bucket.entry;
+  }
+
+  /**
+   * (42.1, 45.1) Aynı çiftin aynı gün içindeki art arda kayıtları tek satırda birleşir ("A ile B atıştı, sonra barıştı");
+   * rutin türler (dostluk, atışma, barışma) gün başına sınırlandığında yeni satır açmadan birleşir.
+   */
+  logPair(a, b, kind, text, icon = null) {
+    const day = this.state.time.day;
+    const key = [a.id, b.id].sort((x, y) => x - y).join('-');
+    const last = this.lastPair;
+    const entry = this.state.journal[this.state.journal.length - 1];
+    if (last && last.key === key && last.day === day && last.entry === entry && !last.kinds.includes(kind)) {
+      last.kinds.push(kind);
+      entry.text = `${entry.text}, sonra ${JOURNAL_PAIR_VERBS[kind]}`;
+      return;
+    }
+    const added = JOURNAL_ROUTINE.maxPerDay[kind] ? this.logRoutine(kind, text, icon) : this.log(text, icon);
+    if (added === this.state.journal[this.state.journal.length - 1]) {
+      this.lastPair = { key, day, kinds: [kind], entry: added };
+    }
   }
 }

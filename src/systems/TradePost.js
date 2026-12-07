@@ -5,15 +5,18 @@
 //                               verilirse ve kasaba yöresel bir mal ürettiyse sona sırayla bir "Yöresel Talep"
 //   regionalKeys(state)       : (35.1) kasabanın en az bir kez ürettiği yöresel (regional: true) mallar, CONTRACTS sırasıyla
 //   priceMultiplier(state, r) : malın pazar çarpanı (doygunluk; 1 = tam fiyat)
+//   (44) portSale(state, r, birim): Liman satışı şimdi yapılsa { average, after } (birim birim akan doygunluk); saturatedGoods /
+//   marketSummary: "pazar doydu" cümlesi (cycleSummary'nin üstüne)
 //   contractPrice(state, c)   : sözleşmenin şu anki altın karşılığı
 //   contractStatus(state, i)  : i. sözleşme tamamlanabilir mi { ok, reason, gold }
 //   importStatus(state, kind) : ithalat paketi alınabilir mi { ok, reason }
 //   shipDocked(state)         : gemi / kervan şu an kasabada mı
 import { RESOURCES } from '../data/resources.js';
 import { doctrineContractMultiplier } from './Doctrine.js';
-import { cycleMultiplier } from './MarketCycle.js'; // (40.2)
+import { cycleMultiplier, cycleSummary } from './MarketCycle.js'; // (40.2)
 import { traceContractMultiplier } from './StoryArcs.js'; // (40.5)
-import { VISIT, CONTRACTS, FIXED_CONTRACTS, ROTATING_CONTRACTS, REGIONAL_CONTRACT, MARKET, IMPORTS } from '../data/tradePost.js';
+import { VISIT, CONTRACTS, FIXED_CONTRACTS, ROTATING_CONTRACTS, REGIONAL_CONTRACT, MARKET, MARKET_TEXT, IMPORTS } from '../data/tradePost.js';
+import { EXPORT } from '../data/trade.js'; // (44) Liman da aynı pazarı kullanır
 import { storageLimit } from './Granary.js';
 
 export function emptyTradePost() {
@@ -22,12 +25,15 @@ export function emptyTradePost() {
 
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 
+/** (44) Pazar çarpanı tutulan mallar: sözleşme malları ve Liman'ın sattığı bütün mallar. */
+const MARKET_KEYS = new Set([...Object.keys(CONTRACTS), ...Object.keys(EXPORT.values)]);
+
 export function restoreTradePost(data) {
   const out = emptyTradePost();
   if (!data || typeof data !== 'object') return out;
   out.nextShipAt = Number.isFinite(data.nextShipAt) ? data.nextShipAt : null;
   out.visits = Math.max(0, Math.floor(num(data.visits)));
-  for (const r of Object.keys(CONTRACTS)) {
+  for (const r of MARKET_KEYS) {
     const m = num(data.market?.[r], 1);
     if (m < 1) out.market[r] = Math.max(MARKET.floor, Math.min(1, m));
   }
@@ -83,6 +89,53 @@ export function contractsFor(visit, state = null) {
 
 export function priceMultiplier(state, resource) {
   return state.tradePost?.market?.[resource] ?? 1;
+}
+
+/** (44) Bir malın partisi: o kadar birim satılınca fiyat MARKET.drop / MARKET.streak düşer. */
+export function marketLot(resource) {
+  return MARKET.lot?.[resource] ?? CONTRACTS[resource]?.qty ?? MARKET.defaultLot;
+}
+
+/**
+ * (44) Liman satışı: `units` birim `resource` şimdi satılsa ortalama pazar çarpanı ve satıştan sonraki çarpan.
+ * Fiyat birim birim doğrusal düşer (parti başına drop / streak), en çok MARKET.floor'a kadar; ortalama yükün tamamı için hesaplanır.
+ * Böylece sandığın ya da Büyük Seferin tek seferde büyük yük satması fiyatı kendi içinde de düşürür (uç değerler yumuşar).
+ */
+export function portSale(state, resource, units) {
+  const m0 = Math.max(MARKET.floor, Math.min(1, priceMultiplier(state, resource)));
+  const n = Math.max(0, num(units));
+  if (n <= 0) return { average: m0, after: m0 };
+  const step = MARKET.drop / MARKET.streak / marketLot(resource); // birim başına düşüş
+  const reach = (m0 - MARKET.floor) / step; // tabana inene dek kaç birim
+  if (n <= reach) return { average: m0 - (step * n) / 2, after: m0 - step * n };
+  return { average: (((m0 + MARKET.floor) / 2) * reach + (n - reach) * MARKET.floor) / n, after: MARKET.floor };
+}
+
+/** (44) Fiyatı düşmüş (MARKET.noteBelow altı) mallar, en düşükten: [{ resource, multiplier }]. */
+export function saturatedGoods(state) {
+  return Object.entries(state.tradePost?.market ?? {})
+    .filter(([r, m]) => RESOURCES[r] && m <= MARKET.noteBelow)
+    .map(([resource, multiplier]) => ({ resource, multiplier }))
+    .sort((a, b) => a.multiplier - b.multiplier);
+}
+
+/**
+ * (44) Piyasa satırı: Yıllık Piyasa (cycleSummary) + varsa en doygun malın tek cümlesi. Liman paneli, İskele paneli ve Mallar
+ * penceresi aynı satırı gösterir; ipucunda bütün doygun mallar sıralanır.
+ */
+export function marketSummary(state) {
+  const base = cycleSummary(state);
+  const sat = saturatedGoods(state);
+  if (!sat.length) return base;
+  const name = (r) => RESOURCES[r.resource].name;
+  const pct = (r) => Math.round(r.multiplier * 100);
+  return {
+    ...base,
+    active: true,
+    line: `${base.line} · ${MARKET_TEXT.saturated(name(sat[0]), pct(sat[0]))}`,
+    tip: [base.tip, '', MARKET_TEXT.tipHead, ...sat.map((r) => MARKET_TEXT.tipRow(name(r), pct(r)))].join('\n'),
+    saturated: sat,
+  };
 }
 
 export function contractPrice(state, contract) {

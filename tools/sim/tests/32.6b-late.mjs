@@ -114,7 +114,7 @@ results.push(...(await page.evaluate(async () => {
   game.events.emit('ui:toggleGoals');
 
   // ---- B2 rehber
-  c('B2: rehber tablo sürümü 9 (35.8), 24 adım; iki yeni adım tabloda', GD.GUIDE_TABLE_VERSION === 9 && GD.GUIDE_STEPS.length === 24 && ['townGrown', 'cityGrown'].every((id) => GD.GUIDE_STEPS.some((s) => s.id === id)), '');
+  c('B2: rehber tablo sürümü 10 (44), 25 adım; iki yeni adım tabloda', GD.GUIDE_TABLE_VERSION === 10 && GD.GUIDE_STEPS.length === 25 && ['townGrown', 'cityGrown'].every((id) => GD.GUIDE_STEPS.some((s) => s.id === id)), '');
   const tg = GD.GUIDE_STEPS.find((s) => s.id === 'townGrown');
   const cg = GD.GUIDE_STEPS.find((s) => s.id === 'cityGrown');
   c('B2: Kasaba kartının metni tam ("Kasaban büyüdü: Adalet Sarayı ve hobi evleri artık kurulabilir."), tek cümleye yakın', tg.text.replace(/\*\*/g, '') === 'Kasaban büyüdü: Adalet Sarayı ve hobi evleri artık kurulabilir.' && /Darülfünun/.test(cg.text), tg.text);
@@ -163,7 +163,7 @@ results.push(...(await page.evaluate(async () => {
   const json = JSON.parse(JSON.stringify({ ...st.toJSON(), version: CONFIG.SAVE_VERSION, terrain: [] }));
   const back = new GameState();
   back.restore(json);
-  c('Kayıt: tamamlanan geç oyun hedefi gidiş-dönüşte korunur; sürüm 42 (34.1)', back.milestones.justiceServed?.day === 12 && CONFIG.SAVE_VERSION === 42, '');
+  c('Kayıt: tamamlanan geç oyun hedefi gidiş-dönüşte korunur; sürüm 43 (42.0)', back.milestones.justiceServed?.day === 12 && CONFIG.SAVE_VERSION === 43, '');
   return out;
 })));
 const ok = report(errors);

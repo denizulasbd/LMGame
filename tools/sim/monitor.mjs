@@ -175,7 +175,8 @@ export async function installMonitor(page) {
           for (const c of s.characters) {
             if (!c.isChild) continue;
             if (c.homeId === null || !s.buildings.some((b) => b.id === c.homeId)) broke(`sürgün ${character?.name}: çocuk ${c.name} evsiz`);
-            if (c.parentIds.some((id) => !ids.has(id)) || (c.parents ?? []).some((id) => !ids.has(id))) broke(`sürgün ${character?.name}: çocuk ${c.name} kopuk ebeveyn`);
+            const anc = s.lineage?.ancestors ?? {};
+            if (c.parentIds.some((id) => !ids.has(id) && !anc[id]) || (c.parents ?? []).some((id) => !ids.has(id) && !anc[id])) broke(`sürgün ${character?.name}: çocuk ${c.name} kopuk ebeveyn`);
           }
         }
         exo.left = s.exodus?.left ?? 0;

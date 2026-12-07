@@ -20,7 +20,8 @@
 // Bu sistem KENDİ tohumlanmış üretecini kullanır (TownScene -> seed + 28). Hiçbir çırak yokken hiçbir şeyi değiştirmez.
 // Yayınladığı olaylar: 'apprentice:enrolled' { character, master, building }, 'apprentice:released' { character, reason },
 //   'apprentice:graduated' { character, profession, title }, 'apprentice:crafted' { character, item }, 'apprentice:proud' { master, apprentice }.
-import { PROFESSIONS, APPRENTICE, PROUD_MASTER, APPRENTICE_CRAFT, GRADUATION } from '../data/apprenticeship.js';
+import { PROFESSIONS, APPRENTICE, PROUD_MASTER, APPRENTICE_CRAFT, GRADUATION, FAMILY_TRADITION } from '../data/apprenticeship.js';
+import { BUILDINGS } from '../data/buildings.js';
 import { grandmasterTitle } from './Grandmaster.js';
 import { ITEMS } from '../data/citizens.js';
 import { WORK_SESSION } from '../data/jobs.js';
@@ -35,7 +36,9 @@ import {
   townCanSpare,
   graduationFor,
   apprenticesOf,
+  isMisfitFor,
 } from './Apprenticeship.js';
+import { familySkillsOf } from './Lineage.js';
 import { addItem, roomFor, takeItem, addCoins } from './Citizens.js';
 import { addMemory } from './MemorySystem.js';
 import { levelFor } from './SkillSystem.js';
@@ -77,10 +80,10 @@ export class ApprenticeshipSystem {
   // Yazılma, ayrılma, kapı
   // ---------------------------------------------------------------------------
 
-  /** Oyuncu ya da sabah kapısı: Genç'i yapıya çırak yazar (yapı verilmezse en deneyimli ustanın yapısı). Başarılıysa true. */
+  /** Oyuncu ya da sabah kapısı: Genç'i yapıya çırak yazar (yapı verilmezse en uygun ustanın yapısı). Başarılıysa true. */
   enroll(c, building = null, { byPlayer = false } = {}) {
     if (!canApprentice(c)) return false;
-    const target = building ?? this.bestBuilding();
+    const target = building ?? this.bestBuilding(false, c);
     if (!target || !acceptsApprentice(this.state, target)) return false;
     const master = pickMaster(this.state, target);
     const prof = professionFor(target.type);
@@ -92,13 +95,25 @@ export class ApprenticeshipSystem {
     return true;
   }
 
-  /** En iyi kontenjanı boş zanaat yapısı: açık kapılılar önce, sonra ustasının deneyimi en yüksek olan (eşitlikte küçük kimlik). */
-  bestBuilding(onlyOpen = false) {
+  /**
+   * En iyi kontenjanı boş zanaat yapısı: açık kapılılar önce, sonra kişilik/uygunluk kuralları,
+   * ardından aile/ocak geleneği, sonra ustanın deneyimi (eşitlikte küçük kimlik; zar çekmez).
+   */
+  bestBuilding(onlyOpen = false, youth = null) {
     const options = this.world.buildings.filter((b) => acceptsApprentice(this.state, b) && (!onlyOpen || doorOpen(this.state, b)));
+    const fam = youth ? familySkillsOf(this.state, youth) : null;
     let best = null;
     for (const b of options) {
       const master = pickMaster(this.state, b);
-      const score = (doorOpen(this.state, b) ? 1e6 : 0) + (master ? master.skills?.[PROFESSIONS[b.type].skill] ?? 0 : -1);
+      const prof = PROFESSIONS[b.type];
+      const activity = BUILDINGS[b.type]?.workActivity;
+      const misfit = youth ? isMisfitFor(youth, activity) : false;
+      const fit = youth && !misfit && (youth.profile?.skillPreference?.[prof.skill] ?? 0) > 0 ? FAMILY_TRADITION.fitPriority : 0;
+      const trad = !misfit && fam
+        ? (fam.parentSkills.has(prof.skill) ? FAMILY_TRADITION.parentPriority : fam.headSkill === prof.skill ? FAMILY_TRADITION.headPriority : 0)
+        : 0;
+      const penalty = misfit ? FAMILY_TRADITION.misfitPenalty : 0;
+      const score = (doorOpen(this.state, b) ? 1e6 : 0) + fit + penalty + trad + (master ? master.skills?.[prof.skill] ?? 0 : -1);
       if (!best || score > best.score || (score === best.score && b.id < best.b.id)) best = { b, score };
     }
     return best?.b ?? null;
@@ -147,7 +162,7 @@ export class ApprenticeshipSystem {
     }
     if (hour === APPRENTICE.enrollHour && this.state.apprenticeship.open.length) {
       for (const c of this.state.characters.filter((x) => canApprentice(x) && (x.workplaceId === null || x.workplaceId === undefined)).sort((x, y) => x.id - y.id)) {
-        const b = this.bestBuilding(true);
+        const b = this.bestBuilding(true, c);
         if (!b) break;
         this.enroll(c, b);
       }
@@ -334,6 +349,12 @@ export class ApprenticeshipSystem {
     const before = levelFor(c.skills[prof.skill] ?? 0);
     c.skills[prof.skill] = Math.max(c.skills[prof.skill] ?? 0, xp);
     const after = levelFor(c.skills[prof.skill]);
+    const master = a.masterId !== null && a.masterId !== undefined
+      ? (this.world.getCharacter(a.masterId) ?? this.state.lineage?.ancestors?.[a.masterId] ?? null)
+      : null;
+    if (master?.name) {
+      c.formerMaster = { id: a.masterId, name: master.name, profession: a.profession, day: this.state.time.day };
+    }
     c.apprenticeship = null;
     if (title) this.state.apprenticeship.graduated += 1;
     // (28.2) Başusta: yalnızca çıraklığı %100 ile bitirenler (Yetkin Usta); kalıcıdır, başka yoldan verilmez

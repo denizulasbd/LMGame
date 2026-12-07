@@ -232,6 +232,7 @@ const out = await page.evaluate(async () => {
   fO.tendedToday = true;
   for (let h = 0; h < FIELD_CROPS.orchard.perennial.regrowDays * 24; h++) fieldsSys.onHour();
   const autumnRipe = fO.stage === 'ripe' && fO.yieldLeft > 0;
+  st.resources.fruit = 0; // (42.1) hasat 88: yaz meyvesi yenmeden depo (100) dolu kalırsa sonbahar hasadı sığmaz; oyunda sofra bunu eritir
   const fruitBeforeAutumn = st.resources.fruit;
   for (let i = 0; i < 30 && fO.stage !== 'growing'; i++) fieldsSys.work(orchard, 60);
   const autumnHarvestOk = st.resources.fruit > fruitBeforeAutumn && fO.stage === 'growing' && fO.mature === true && harvestedCount === 2;
@@ -296,7 +297,7 @@ const out = await page.evaluate(async () => {
   // ---- 6. Kış: ilk gün dalda kalan meyve yarıya iner, sonraki kış gününde kalanı donar, ağaç kalır
   const toasts = [];
   const offToast = game.events.on('toast', (t) => toasts.push(t));
-  const aut4 = dayOf('autumn', 4);
+  const aut4 = dayOf('autumn', getSeason(1).daysInSeason); // (42.0) sonbaharın son günü takvimden
   st.time.day = aut4;
   fO.stage = 'ripe';
   fO.crop = 'orchard';
@@ -393,7 +394,7 @@ const out = await page.evaluate(async () => {
     `ripe=${annualRipe} temiz=${annualClean} arpa=${st.resources.barley}`);
 
   // ---- 9. Panel: başlık "Bahçe Durumu", yaş satırı, kış uyarısı, ekin seçimi düğmesi yok
-  st.time.day = dayOf('autumn', 3, 1 + CALENDAR.daysPerYear * 2); // 3. yılında
+  st.time.day = dayOf('autumn', CALENDAR.daysPerSeason - 1, 1 + CALENDAR.daysPerYear * 2); // 3. yılında, kışa 2 gün (42.0: takvimden)
   fO.stage = 'ripe';
   fO.crop = 'orchard';
   fO.mature = true;
@@ -478,7 +479,7 @@ const out = await page.evaluate(async () => {
   const r2 = byId(orchard2.id);
   const r3 = byId(orchard3.id);
   check('kayıt/yükleme: genç (%40), olgun-bekleyen ve hasat edilen bahçeler korunur; tek yıllık tarlada çok yıllık alan yok',
-    CONFIG.SAVE_VERSION === 42 &&
+    CONFIG.SAVE_VERSION === 43 &&
     !('mature' in (snapAnnual?.field ?? {})) &&
     r1?.stage === 'growing' && r1.mature === false && r1.plantedDay === 2 && Math.abs(r1.progress - 0.4) < 0.05 &&
     r2?.stage === 'growing' && r2.mature === true && r2.plantedDay === 1 && r2.harvestsThisSeason === 1 &&

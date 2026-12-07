@@ -268,7 +268,7 @@ const out = await page.evaluate(async () => {
   const raw = JSON.parse(localStorage.getItem('lmgame.save.v2'));
   const rawCabin = raw.buildings.find((b) => b.id === c4id);
   const rawSite = raw.buildings.find((b) => b.id === s4id);
-  check('kayıt: taşıma alanları isteğe bağlı, sürüm 42 kalır', raw.version === 42 && rawCabin.move.siteId === s4id && rawSite.moveFor === c4id && raw.buildings.filter((b) => b.move || b.moveFor !== undefined).length === 2 + (raw.buildings.filter((b) => b.moveFor !== undefined && b.id !== s4id).length), `v${raw.version}`);
+  check('kayıt: taşıma alanları isteğe bağlı, sürüm 43 (42.0)', raw.version === 43 && rawCabin.move.siteId === s4id && rawSite.moveFor === c4id && raw.buildings.filter((b) => b.move || b.moveFor !== undefined).length === 2 + (raw.buildings.filter((b) => b.moveFor !== undefined && b.id !== s4id).length), `v${raw.version}`);
   check('kayıt: taşınmayan yapıda taşıma anahtarı yok', raw.buildings.filter((b) => b.id !== c4id && b.id !== s4id).every((b) => !('move' in b) && !('moveFor' in b)));
   game.events.emit('ui:load');
   const c4b = game.state.buildings.find((b) => b.id === c4id);

@@ -12,16 +12,18 @@ export const HAPPY_HOME = { hours: 10, funDecay: 0.7, wakeFun: 12, eveningFrom: 
 //   çocuktan bu yana minDaysBetween gün geçti, en çok maxPerCouple. Ailenin evi doluysa evdeki bekâr bir
 //   ev arkadaşı (başka bir evde boş yatak varsa) yer açmak için oraya taşınır. Göçmenler evli çiftlerin
 //   evine yerleşmez: o yataklar çocuklara kalır.
-// Çocuk growDays gün (aralıktan rastgele) sonra adultAge yaşında yetişkin olur.
+// Çocuk growDays gün (aralıktan rastgele) sonra adultAge yaşında yetişkin olur. (42.1) Çocukluk yaklaşık bir takvim yılı (26-30 gün;
+// çocuk dört mevsimi de görür). Kartta görünen yaş birthAge'den adultAge'e düzgün artar (LifeStages.childAgeStep).
 export const CHILDREN = {
   birthHour: 7,
   maxPopulation: 30,
   chancePerDay: 0.45,
   minHappiness: 62,
-  minDaysMarried: 1,
-  minDaysBetween: 4,
+  minDaysMarried: 7, // (42.1) 1 -> 7: evlilikten ilk çocuğa en az bir mevsim
+  minDaysBetween: 14, // (42.1) 4 -> 14: iki çocuk arası en az iki mevsim
   maxPerCouple: 2,
-  growDays: [6, 8],
+  growDays: [26, 30], // (42.1) 6-8 -> 26-30
+  birthAge: 5,
   adultAge: 18,
 };
 
@@ -51,7 +53,8 @@ export const CONFLICT = {
   chatChancePerMinute: 0.0005,
   encounterChancePerMinute: 0.004,
   encounterRadius: 12,
-  cooldownMinutes: 600,
+  cooldownMinutes: 1440, // (45.1) 10 saatten 24 saate çıkarıldı
+  baseChanceMultiplier: 0.52, // (45.2) temel atışma olasılığı çarpanı — geç oyun G101-147 ~5-7/gün hedefi
   scoreLoss: 8,
   funLoss: 6,
   clashGainMultiplier: 0.5,
@@ -66,6 +69,8 @@ export const RECONCILE = {
   below: 0, // (15. aşama) atışıp eksiye düşen her çift küstür (eskiden yalnızca -10'un altı)
   chancePerMinute: 0.05,
   venueMultiplier: 4,
+  wantMultiplier: 2.5, // (45.1) taraflardan biri barışma arzusu taşıyorsa olasılık artar
+  peaceMinutes: 3 * 1440, // (45.1) barışmadan sonra o çift 3 gün atışmaz
   venues: ['inn', 'gazebo', 'campfire', 'festival'],
   resetTo: 12,
   eveningFrom: 17,

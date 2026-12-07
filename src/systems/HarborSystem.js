@@ -22,18 +22,52 @@ import { relicExportCapacity, relicExportValue } from './Luxury.js';
 import { cycleMultiplier } from './MarketCycle.js'; // (40.2)
 import { upkeepFactor } from './Upkeep.js'; // (40.3)
 import { traceExportMultiplier, traceCapacityMultiplier } from './StoryArcs.js'; // (40.5)
+import { emptyTradePost, portSale } from './TradePost.js'; // (44) Liman ve İskele aynı pazarı kullanır
 
 const T = 16;
 
-/** Yükün altın değeri (multiplier: Denizci Pusulası; perResource: kaynak başına çarpan, ör. yıllık piyasa). */
+/** Yükün altın değeri (multiplier: Denizci Pusulası; perResource: kaynak başına çarpan (kaynak, birim), ör. yıllık piyasa). */
 export function cargoValue(cargo, multiplier = 1, perResource = null) {
   const factor = typeof perResource === 'function' ? perResource : () => 1;
-  return Math.floor(Object.entries(cargo ?? {}).reduce((sum, [r, v]) => sum + v * (EXPORT.values[r] ?? 0) * factor(r), 0) * multiplier);
+  return Math.floor(Object.entries(cargo ?? {}).reduce((sum, [r, v]) => sum + v * (EXPORT.values[r] ?? 0) * factor(r, v), 0) * multiplier);
+}
+
+/** (44) Yükün şu anki altın değeri: yıllık piyasa, hikâye ve pazar doygunluğu (İskele ile ortak pazar; yük büyüdükçe fiyat düşer) dahil. */
+export function portCargoValue(state, cargo, multiplier = 1) {
+  return cargoValue(cargo, multiplier, (r, v) => cycleMultiplier(state, r) * traceExportMultiplier(state, r) * portSale(state, r, v).average);
+}
+
+/** (44 düzeltme) Kapasite çarpanı: Denizci Pusulası, Dünya İzi (+%10) ve bakım (ödenmezse yarıya iner); tekneye de günlük sınıra da oranla uygulanır. */
+function capacityFactor(state) {
+  return relicExportCapacity(state) * traceCapacityMultiplier(state) * upkeepFactor(state, 'harbor');
 }
 
 /** Teknenin taşıyabileceği en çok birim (Denizci Pusulası ile artar; Büyük İhracat Seferi'nde 2,5 katı; bakım ödenmezse yarıya iner). */
 export function boatCapacity(state, grand = false) {
-  return Math.round(EXPORT.capacity * relicExportCapacity(state) * traceCapacityMultiplier(state) * (grand ? EXPORT.grandVoyage.capacityMultiplier : 1) * upkeepFactor(state, 'harbor'));
+  return Math.round(EXPORT.capacity * capacityFactor(state) * (grand ? EXPORT.grandVoyage.capacityMultiplier : 1));
+}
+
+/** (44 düzeltme) Bugünün taşıma sayacı { day, units, grand }; başka güne ait ya da yoksa bugün için sıfır. Durum değiştirmez. */
+export function harborVolume(state) {
+  const v = state.trade?.volume;
+  return v && v.day === state.time.day ? { day: v.day, units: Math.max(0, Math.floor(Number(v.units) || 0)), grand: Boolean(v.grand) } : { day: state.time.day, units: 0, grand: false };
+}
+
+/** (44 düzeltme) Liman'ın günlük taşıma sınırı (birim). grand: Büyük İhracat Seferi günü (ya da bu gün bir sefer yapıldıysa) sınır büyür. */
+export function dailyLimit(state, grand = false) {
+  const base = EXPORT.daily.limit * capacityFactor(state);
+  return Math.round(base * (grand ? EXPORT.daily.grandMultiplier : 1));
+}
+
+/** (44 düzeltme) Panelde gösterilen sınır: bugün Büyük Sefer yapıldıysa büyümüş sınır. */
+export function shownDailyLimit(state) {
+  return dailyLimit(state, harborVolume(state).grand);
+}
+
+/** (44 düzeltme) Bugün hâlâ taşınabilecek birim (tekne ya da Büyük Sefer için). */
+export function dailyRoom(state, grand = false) {
+  const v = harborVolume(state);
+  return Math.max(0, dailyLimit(state, grand || v.grand) - v.units);
 }
 
 /** Büyük İhracat Seferi ilan edilebilir mi? { ok, reason, price, waitDays } (arayüz de aynı sonucu gösterir). */
@@ -64,6 +98,65 @@ export function exportExcess(state, threshold) {
   return out;
 }
 
+/** (44 düzeltme) Mallar birim değerine göre, pahalıdan ucuza (sandık ve tekne sığdığı kadarını önce değerli mallarla doldurur; eşitlikte sıra korunur). */
+function byValue(keys) {
+  return [...keys].sort((a, b) => (EXPORT.values[b] ?? 0) - (EXPORT.values[a] ?? 0));
+}
+
+/**
+ * (44) Yanaşan teknenin yükleyeceği malların SAF planı (durum değiştirmez): önce rıhtımdaki sandık, sonra sınırı aşan fazlalık.
+ * Yük hem teknenin kapasitesiyle hem Liman'ın günlük hacmiyle (tekneler + sandık + Büyük Sefer) sınırlıdır.
+ * Dönen: { cargo (tekneye giden), crateLeft (rıhtımda kalan sandık ya da null), fromStock (stoktan düşülecek fazlalık) }.
+ */
+export function loadPlan(state, harbor, grand = false) {
+  let room = Math.min(boatCapacity(state, grand), dailyRoom(state, grand));
+  const cargo = {};
+  const left = {};
+  for (const r of byValue(Object.keys(harbor.crate ?? {}))) {
+    const v = harbor.crate[r];
+    const n = Math.min(v, room);
+    if (n > 0) cargo[r] = n;
+    if (v - n > 0) left[r] = v - n;
+    room -= n;
+  }
+  const fromStock = {};
+  // Büyük İhracat Seferi'nde sınır geçici olarak düşer (ihracat kapalıysa bile)
+  const threshold = grand ? Math.min(harbor.exportThreshold ?? Infinity, EXPORT.grandVoyage.threshold) : harbor.exportThreshold;
+  const excess = exportExcess(state, threshold);
+  const total = Object.values(excess).reduce((a, b) => a + b, 0);
+  if (total > 0 && room > 0) {
+    const ratio = Math.min(1, room / total);
+    const take = {};
+    for (const [r, v] of Object.entries(excess)) take[r] = Math.floor(v * ratio);
+    // yuvarlamada kaybolan birimler pahalı mallardan başlayarak dağıtılır: sınır tam dolar
+    let spare = Math.min(room, total) - Object.values(take).reduce((a, b) => a + b, 0);
+    for (const r of byValue(Object.keys(excess))) {
+      if (spare <= 0) break;
+      if (take[r] < excess[r]) {
+        take[r] += 1;
+        spare -= 1;
+      }
+    }
+    for (const [r, n] of Object.entries(take)) {
+      if (n > 0 && (state.resources[r] ?? 0) >= n) {
+        cargo[r] = (cargo[r] ?? 0) + n;
+        fromStock[r] = n;
+      }
+    }
+  }
+  return { cargo, crateLeft: Object.keys(left).length ? left : null, fromStock };
+}
+
+/** (44 son ayar) Büyük İhracat Seferi bugün ilan edilirse beklenen yük ve getiri (altın, bakım/ pazar/ yadigâr çarpanları dahil). Durum değiştirmez. */
+export function grandVoyageForecast(state) {
+  const harbor = state.buildings.find((b) => b.type === 'harbor' && b.functional && !b.damaged);
+  if (!harbor) return { cargo: {}, units: 0, gold: 0, ratio: 0 };
+  const { cargo } = loadPlan(state, harbor, true);
+  const units = Object.values(cargo).reduce((a, b) => a + b, 0);
+  const gold = portCargoValue(state, cargo, relicExportValue(state) * researchExportMultiplier(state) * doctrineExportMultiplier(state) * EXPORT.grandVoyage.valueBonus);
+  return { cargo, units, gold, ratio: gold / EXPORT.grandVoyage.price };
+}
+
 /** (36.1) Bir mal için ihracat sandığı hazırlanırken kasabada bırakılacak en az stok. */
 export function crateKeepOf(resource) {
   return EXPORT.crate.keep?.[resource] ?? EXPORT.crate.minStock;
@@ -72,10 +165,15 @@ export function crateKeepOf(resource) {
 /** İhracat sandığına konacaklar: her kaynaktan stokta bırakılacak miktarın üstünde kalanından en çok perResource birim. */
 export function cratePreview(state) {
   const { perResource } = EXPORT.crate;
+  const waiting = Object.values(state.buildings.find((b) => b.type === 'harbor' && b.functional)?.crate ?? {}).reduce((a, b) => a + b, 0);
+  let room = Math.max(0, dailyLimit(state) - waiting); // (44 düzeltme) rıhtımda en çok bir günlük sınır kadar sandık bekler
   const out = {};
-  for (const r of Object.keys(EXPORT.values)) {
-    const n = Math.min(perResource, (state.resources[r] ?? 0) - crateKeepOf(r));
-    if (n > 0) out[r] = n;
+  for (const r of byValue(Object.keys(EXPORT.values))) {
+    const n = Math.min(perResource, (state.resources[r] ?? 0) - crateKeepOf(r), room);
+    if (n > 0) {
+      out[r] = n;
+      room -= n;
+    }
   }
   return out;
 }
@@ -172,6 +270,11 @@ export class HarborSystem {
       if (this.economy.spend({ [r]: n })) taken[r] = n;
     }
     if (Object.keys(taken).length === 0) {
+      const waiting = Object.values(b.crate ?? {}).reduce((a, c) => a + c, 0);
+      if (waiting >= dailyLimit(this.state)) {
+        this.events.emit('toast', { text: EXPORT.text.crateFull(dailyLimit(this.state)), tone: 'warn', icon: 'boat' });
+        return null;
+      }
       const luxuryVals = Object.values(keep ?? {});
       const note = luxuryVals.length
         ? `temel mallardan en az ${minStock}, değerli mallardan ${Math.min(...luxuryVals)} stokta kalır`
@@ -182,7 +285,7 @@ export class HarborSystem {
     b.crate = { ...(b.crate ?? {}) };
     for (const [r, v] of Object.entries(taken)) b.crate[r] = (b.crate[r] ?? 0) + v;
     this.events.emit('harbor:cratePrepared', { building: b, cargo: taken });
-    this.events.emit('toast', { text: `İhracat sandığı rıhtımda (${cargoValue(taken, 1, (r) => cycleMultiplier(this.state, r) * traceExportMultiplier(this.state, r))} altın değerinde); sıradaki tekne yükleyecek`, tone: 'info', icon: 'boat' });
+    this.events.emit('toast', { text: `İhracat sandığı rıhtımda (${portCargoValue(this.state, taken)} altın değerinde); sıradaki tekne yükleyecek`, tone: 'info', icon: 'boat' });
     return taken;
   }
 
@@ -375,34 +478,23 @@ export class HarborSystem {
     return { ok: true };
   }
 
-  /** Yanaştı: sandığı ve sınırı aşan fazlalığı yükler (tekne kapasitesine kadar, orantılı). */
+  /** Yanaştı: sandığı ve sınırı aşan fazlalığı yükler (tekne kapasitesine ve günlük sınıra kadar, orantılı). */
   dock(harbor) {
     const boat = this.trade.boat;
     boat.stage = 'docked';
     boat.dockUntil = this.state.totalMinutes + EXPORT.dockHours * 60;
     const grand = Boolean(boat.grand);
-    let room = boatCapacity(this.state, grand);
-    const cargo = {};
-    // Önce rıhtımdaki sandık
-    for (const [r, v] of Object.entries(harbor.crate ?? {})) {
-      const n = Math.min(v, room);
-      if (n > 0) cargo[r] = n;
-      room -= n;
-    }
-    harbor.crate = null;
-    // Sonra fazlalık (her kaynaktan orantılı)
-    // Büyük İhracat Seferi'nde sınır geçici olarak düşer (ihracat kapalıysa bile)
-    const threshold = grand ? Math.min(harbor.exportThreshold ?? Infinity, EXPORT.grandVoyage.threshold) : harbor.exportThreshold;
-    const excess = exportExcess(this.state, threshold);
-    const total = Object.values(excess).reduce((a, b) => a + b, 0);
-    if (total > 0 && room > 0) {
-      const ratio = Math.min(1, room / total);
-      for (const [r, v] of Object.entries(excess)) {
-        const n = Math.floor(v * ratio);
-        if (n > 0 && this.economy.spend({ [r]: n })) cargo[r] = (cargo[r] ?? 0) + n;
-      }
+    const plan = loadPlan(this.state, harbor, grand);
+    harbor.crate = plan.crateLeft;
+    const cargo = { ...plan.cargo };
+    for (const [r, n] of Object.entries(plan.fromStock)) {
+      if (this.economy.spend({ [r]: n })) continue; // sandıktaki mal sandık hazırlanırken zaten stoktan düşülmüştü; yalnızca fazlalık düşülür
+      cargo[r] -= n;
+      if (cargo[r] <= 0) delete cargo[r];
     }
     boat.cargo = cargo;
+    const v = harborVolume(this.state);
+    this.trade.volume = { day: v.day, units: v.units + Object.values(cargo).reduce((a, b) => a + b, 0), grand: v.grand || grand };
     this.events.emit('harbor:boatDocked', { building: harbor, cargo });
   }
 
@@ -411,11 +503,12 @@ export class HarborSystem {
     const boat = this.trade.boat;
     const cargo = boat.cargo ?? {};
     const grand = Boolean(boat.grand);
-    const gold = cargoValue(
+    const gold = portCargoValue(
+      this.state,
       cargo,
-      relicExportValue(this.state) * researchExportMultiplier(this.state) * doctrineExportMultiplier(this.state) * (grand ? EXPORT.grandVoyage.valueBonus : 1),
-      (r) => cycleMultiplier(this.state, r) * traceExportMultiplier(this.state, r)
-    ); // (28.4, 40.2, 40.5)
+      relicExportValue(this.state) * researchExportMultiplier(this.state) * doctrineExportMultiplier(this.state) * (grand ? EXPORT.grandVoyage.valueBonus : 1)
+    ); // (28.4, 40.2, 40.5, 44)
+    this.settleMarket(cargo); // (44) satılan yük pazarın fiyatını düşürür
     const trade = this.trade;
     let bonus = null;
     if (gold > 0) {
@@ -441,6 +534,17 @@ export class HarborSystem {
         tone: 'success',
         icon: 'coin',
       });
+    }
+  }
+
+  /** (44) Satılan yükün pazara etkisi: her mal için çarpan, satıştan sonraki değere iner (İskele ile ortak state.tradePost.market). */
+  settleMarket(cargo) {
+    const tp = (this.state.tradePost ??= emptyTradePost());
+    for (const [r, v] of Object.entries(cargo ?? {})) {
+      if (!(v > 0) || EXPORT.values[r] === undefined) continue;
+      const after = Math.round(portSale(this.state, r, v).after * 10000) / 10000;
+      if (after >= 1) delete tp.market[r];
+      else tp.market[r] = after;
     }
   }
 

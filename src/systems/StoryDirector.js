@@ -23,6 +23,9 @@ const EVENTS = [
   'university:admitted', 'university:graduated', 'university:dropped', // (32.4)
   'club:founded', 'club:work', 'club:exhibition', // (32.5)
   'parcel:bought', // (34.2)
+  'winter:prep', // (42.1)
+  'lineage:gen2Wedding', 'lineage:handover', 'lineage:newHome', 'lineage:housingPetition', // (45.1)
+  'heirloom:created', 'heirloom:passed', // (45.1)
 ];
 
 export class StoryDirector {
@@ -44,14 +47,21 @@ export class StoryDirector {
     this.pendingHour = null;
     this.summaryDay = -1;
     this.seenSpecial = new Set();
+    this.tally = {}; // (42.1) günün küçük sosyal haberleri: { friend, bestFriend, wantLove, quarrel, reconcile } (22:00 özetinde sayılır, sıfırlanır)
     this.crimeCards = { day: -1, n: 0 }; // (32.1) "Yalnızca önemli" süzgecinde bugünkü suç kartı sayısı
     this.clubCards = { day: -1, n: 0 }; // (32.5) "Yalnızca önemli" süzgecinde bugünkü kulüp kartı sayısı
+    this.mediumCards = { day: -1, n: 0 }; // (42.1) "Yalnızca önemli" süzgecinde bugünkü öncelik-3 kart sayısı
     this.paused = false;
     this.hovered = false;
     this.unsubscribers = [];
     if (attract) return;
     const on = (name, fn) => this.unsubscribers.push(game.events.on(name, fn));
     on('journal:added', (entry) => (this.lastJournal = entry?.text ?? ''));
+    // (42.1) küçük sosyal haberler kart olmaz; akşam özetinde sayılır (Kasaba Günlüğü'ne JournalSystem yazar)
+    on('relationship:levelUp', ({ level } = {}) => (level?.key === 'friend' || level?.key === 'bestFriend') && this.count(level.key));
+    on('relationship:quarrel', ({ firstToday, kind } = {}) => firstToday && kind !== 'encounter' && this.count('quarrel'));
+    on('relationship:reconciled', () => this.count('reconcile'));
+    on('want:fulfilled', ({ want } = {}) => want?.key === 'find_love' && this.count('wantLove'));
     on('population:dying', ({ character } = {}) => {
       if (!character) return;
       try {
@@ -122,6 +132,11 @@ export class StoryDirector {
 
   // ---------------------------------------------------------------------------------------------------------------- kart üretimi
 
+  /** (42.1) Günün sosyal haber sayımına bir ekler. */
+  count(key) {
+    this.tally[key] = (this.tally[key] ?? 0) + 1;
+  }
+
   onEvent(name, p) {
     const ctx = { state: this.state, day: this.state.time.day };
     if (name === 'population:died') ctx.story = this.stories.get(p.character?.id) ?? '';
@@ -163,6 +178,16 @@ export class StoryDirector {
       }
       this.clubCards.n += 1;
     }
+    // (42.1) "Yalnızca önemli" süzgecinde günde en çok mediumPerDay öncelik-3 kart; fazlası gün özetine (izlenen sakinin kartı sayılmaz)
+    if (card.priority === 3 && !card.once && filter === 'important' && !isWatchedCard(card, this.watched)) {
+      if (this.mediumCards.day !== card.day) this.mediumCards = { day: card.day, n: 0 };
+      if (this.mediumCards.n >= L.mediumPerDay) {
+        this.missed.push(card);
+        this.record(card, false);
+        return false;
+      }
+      this.mediumCards.n += 1;
+    }
     const res = enqueue(this.queue, card);
     this.queue = res.queue;
     if (res.dropped) {
@@ -189,8 +214,9 @@ export class StoryDirector {
       this.pendingHour = null;
       if (hour >= L.summaryHour && this.summaryDay !== t.day) {
         this.summaryDay = t.day;
-        const card = daySummary(this.missed, t.day);
+        const card = daySummary(this.missed, t.day, this.tally);
         this.missed = [];
+        this.tally = {};
         if (card && this.filter !== 'off') {
           const res = enqueue(this.queue, card);
           this.queue = res.queue;

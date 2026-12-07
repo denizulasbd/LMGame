@@ -35,6 +35,8 @@ import { richTable } from './Diet.js';
 import { addMemory } from './MemorySystem.js';
 import { genitive } from '../utils/turkish.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
+import { HEARTH_MONUMENT } from '../data/hearthMonument.js'; // (45.2, Bölüm 5)
+import { monumentsInTown } from './HearthMonument.js'; // (45.2, Bölüm 5)
 
 const peekChemistry = (state, a, b) => a.relationships?.[b.id]?.chemistry ?? chemistryFor(lifeSeedOf(state), a, b);
 
@@ -119,7 +121,22 @@ export class MoodletSystem {
       on('apprentice:grandmaster', ({ character } = {}) => this.apply(character, 'euphoric', { reason: 'euphoric_master', tier: 'major' })),
       on('masterwork:created', ({ character } = {}) => this.apply(character, 'inspired', { reason: 'inspired_work', tier: 'major' })),
       on('social:date', ({ a, b } = {}) => this.onDate(a, b)),
+      on('hearthMonument:built', ({ building } = {}) => this.onHearthMonument(building)),
     ];
+  }
+
+  /** (45.2, Bölüm 5) Ocak Çeşmesi tamamlanınca ve her sabah 08:00'de ocağın yaşayan fertlerine hafif ferahlık verir. */
+  onHearthMonument(building) {
+    if (!building || building.type !== 'hearthMonument' || !building.functional || building.hearthId === null) return;
+    for (const c of this.state.characters) {
+      if (c.role || c.away || c.emigrating || c.familyId !== building.hearthId) continue;
+      this.apply(c, 'celebrated', {
+        tier: 'minor',
+        reason: 'hearthMonument',
+        whoName: building.name,
+        hours: HEARTH_MONUMENT.moodHours,
+      });
+    }
   }
 
   destroy() {
@@ -379,6 +396,9 @@ export class MoodletSystem {
     const raining = isRainActive(state.weather);
     const field = this.world.aesthetics;
     const map = this.world.map;
+    if (state.time.hour === HEARTH_MONUMENT.morningHour) {
+      for (const m of monumentsInTown(state, { functionalOnly: true })) this.onHearthMonument(m);
+    }
     for (const c of this.world.characters) {
       if (c.role) continue;
       expireMoodlets(c, now);

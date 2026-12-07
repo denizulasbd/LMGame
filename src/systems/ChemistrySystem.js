@@ -32,7 +32,7 @@ import {
   TAG_BUBBLES,
 } from '../data/chemistry.js';
 import { ROMANCE } from '../data/relationships.js';
-import { chemistryFor, chemistryOf, refreshChemistry, bondCraft, addTag, removeTag, hasTag, tagsOf, expireTags, pruneRelations } from './Chemistry.js';
+import { chemistryFor, chemistryOf, refreshChemistry, bondCraft, addTag, removeTag, hasTag, tagsOf, expireTags, pruneRelations, stepOldEnough, markStep, clearSteps, townLastStepAt } from './Chemistry.js';
 import { getFriendship, isFamily, arePartners, pairKey } from './RelationshipSystem.js';
 import { skillLevel } from './SkillSystem.js';
 import { PROFESSIONS } from '../data/apprenticeship.js';
@@ -284,6 +284,7 @@ export class ChemistrySystem {
     }
 
     // Kayıtlı çiftlerin kimyası ve Ruh İkizi bağı
+    let lastKindred = townLastStepAt(characters, 'kindred'); // (42.1) kasaba çapında ara
     for (const a of characters) {
       const all = a.relationships;
       if (!all) continue;
@@ -294,10 +295,14 @@ export class ChemistrySystem {
         if (!b || !present.has(b) || !this.state.characters.includes(b)) continue; // (30.6) vefat eden / ayrılan sakin dünya tablosunda bir an daha kalabilir: ona ruh ikizi bağı kurulmaz
         const chemistry = refreshChemistry(state, a, b);
         if (chemistry >= KINDRED_MIN_CHEMISTRY) {
-          if (!hasTag(a, b.id, 'kindred') && getFriendship(state, a, b) >= EMOTION_RULES.kindredScore && this.kindredCount(a) < EMOTION_RULES.kindredLimit && this.kindredCount(b) < EMOTION_RULES.kindredLimit) this.becomeKindred(a, b);
+          if (!hasTag(a, b.id, 'kindred') && getFriendship(state, a, b) >= EMOTION_RULES.kindredScore && stepOldEnough(a, b, 'bestFriend', EMOTION_RULES.kindredBestDays, state.totalMinutes) && (lastKindred === undefined || now - lastKindred >= EMOTION_RULES.kindredGapDays * 1440) && this.kindredCount(a) < EMOTION_RULES.kindredLimit && this.kindredCount(b) < EMOTION_RULES.kindredLimit) {
+            this.becomeKindred(a, b);
+            lastKindred = now;
+          }
         } else if (hasTag(a, b.id, 'kindred')) {
           removeTag(a, b.id, 'kindred');
           removeTag(b, a.id, 'kindred');
+          clearSteps(a, b, ['kindred']);
         }
       }
     }
@@ -335,6 +340,7 @@ export class ChemistrySystem {
     const now = this.state.totalMinutes;
     addTag(a, b.id, 'kindred', now);
     addTag(b, a.id, 'kindred', now);
+    markStep(this.state, a, b, 'kindred', now);
     this.state.stats.kindredBonds = (this.state.stats.kindredBonds ?? 0) + 1;
     addMemory(this.state, a, `${b.name} ile ruh ikizi olduklarını anladı`, 'love', { kind: 'life', fond: true });
     addMemory(this.state, b, `${a.name} ile ruh ikizi olduklarını anladı`, 'love', { kind: 'life', fond: true });

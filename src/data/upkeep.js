@@ -11,12 +11,14 @@ export const UPKEEP = {
   // Ödeme sırası sabit: gelir kaynağı Liman ilk sırada, borç sarmalını önler.
   order: ['harbor', 'townHall', 'courthouse', 'guardTower', 'university', 'bandstand'],
   costs: {
-    harbor: { gold: 5, wood: 1 },
-    townHall: { gold: 4, wood: 1 },
-    courthouse: { gold: 3, stone: 1 },
-    guardTower: { gold: 2, stone: 1 },
-    university: { gold: 6, wood: 1, stone: 1 },
-    bandstand: { gold: 3, wood: 1 },
+    // (43.1) Kasaba yapılarına biraz daha altın ve demir; geç yapılara işlenmiş mal (kumaş, fıçı şerbeti).
+    // Ödenmezse eskisi gibi yalnızca o gün yarı verim; yıkım ve ceza yok.
+    harbor: { gold: 8, wood: 1, iron: 1 },
+    townHall: { gold: 6, wood: 1, iron: 1 },
+    courthouse: { gold: 4, stone: 1, cloth: 1 },
+    guardTower: { gold: 4, stone: 1, iron: 1 },
+    university: { gold: 8, wood: 1, stone: 1, cloth: 1 },
+    bandstand: { gold: 4, wood: 1, sherbet: 1 },
   },
   effects: {
     harbor: 'Tekne yükleme kapasitesi',
@@ -26,6 +28,18 @@ export const UPKEEP = {
     university: 'Ders ve öğrenme hızı',
     bandstand: 'Akşam Konseri keyif ve sosyallik katkısı',
   },
+};
+
+// (44) Bakımın ALTIN kısmı kasabayla büyür (mal kısmı 43.1'deki gibi sabit): altın = taban altın × kademe çarpanı × (1 + ek sakin × perResident).
+//   tier           : kademe çarpanı (Kasaba = 1; Gelişmiş Şehir daha pahalı)
+//   basePopulation : bu sakin sayısına kadar ek yok (Kasaba'nın nüfus koşulu); üstündeki her sakin için perResident eklenir
+//   maxFactor      : toplam çarpanın üst sınırı
+// Ödenemezse eskisi gibi: yıkım yok, yalnızca o gün yarı verim.
+export const UPKEEP_SCALE = {
+  tier: { 3: 1, 4: 2.6 },
+  basePopulation: 20,
+  perResident: 0.07,
+  maxFactor: 10,
 };
 
 export const UPKEEP_TEXT = {

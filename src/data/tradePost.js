@@ -17,6 +17,12 @@
 //     floor         : çarpan bundan aşağı inmez
 //     recoverOnOther: başka bir mal satıldığında, satılmayan her malın düşük çarpanı bu kadar toparlanır
 //     recoverPerVisit: her yeni ziyarette, önceki ziyarette satılmayan malların çarpanı bu kadar toparlanır (en çok 1)
+//                     (44, tek pazar) Liman da aynı çarpanları kullanır (state.tradePost.market): Büyük Ticaret Limanı'nın otomatik
+//                     ihracatı, İhracat Sandığı ve Büyük İhracat Seferi satışları da malın fiyatını düşürür.
+//     recoverPerDay : (44) her yeni günde bütün düşük çarpanlar bu kadar toparlanır ("birkaç günde toparlanır")
+//     defaultLot    : (44) bir "parti": o maldan bu kadar birim satılınca fiyat drop / streak (= %4) düşer. Sözleşmesi olan malların
+//                     partisi sözleşme miktarıdır (CONTRACTS[mal].qty); `lot` bunun üzerine yazar. Düşüş birim birim, doğrusal akar
+//     noteBelow     : (44) çarpan bunun altına inince panellerde "pazar doydu" cümlesi gösterilir
 //   IMPORTS         : tüccardan ithal edilen hammadde paketleri (yalnızca gemi / kervan buradayken; ziyaret başına stock kez)
 export const VISIT = {
   firstHours: 12,
@@ -54,6 +60,17 @@ export const MARKET = {
   floor: 0.55,
   recoverOnOther: 0.05,
   recoverPerVisit: 0.05,
+  recoverPerDay: 0.06, // (44)
+  defaultLot: 40, // (44)
+  lot: {}, // (44) mal başına parti büyüklüğü (boşsa sözleşme miktarı ya da defaultLot)
+  noteBelow: 0.9, // (44)
+};
+
+// (44) Pazar doygunluğu cümleleri (Liman paneli, İskele paneli, Mallar penceresi: var olan piyasa satırı)
+export const MARKET_TEXT = {
+  saturated: (name, pct) => `${name} pazarı doydu: fiyat %${pct}, birkaç günde toparlanır`,
+  tipHead: 'Doygun pazarlar (Liman ve İskele aynı pazarı kullanır):',
+  tipRow: (name, pct) => `${name}: fiyat %${pct}`,
 };
 
 // (36.1, ECO-05) Her ithalat paketi fiyatı içeriğinin liman değerine (EXPORT.values) eşit ya da üstündedir.

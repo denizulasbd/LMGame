@@ -15,7 +15,7 @@ import { CONFLICT, RECONCILE } from '../data/family.js';
 import { clashingTraits } from '../ai/TraitProfile.js';
 import { pairKey, arePartners } from './RelationshipSystem.js';
 import { clamp } from '../utils/math.js';
-import { chemistryLevel, chemistryFor } from './Chemistry.js';
+import { chemistryLevel, chemistryFor, hasTag, removeTag } from './Chemistry.js';
 import { CHEMISTRY_QUARREL_SHARE } from '../data/chemistry.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
 
@@ -43,6 +43,12 @@ export class ConflictSystem {
     this.grouped = new Set(); // bu adımda bir gruba dahil olanlar (her adımda yeniden kullanılır)
   }
 
+  /** (45.1) İki sakin barışabilir mi: puanı eksiye düşmüş ya da biri ötekine kırgın ('resentful'). */
+  canReconcile(a, b) {
+    if (a.isChild || b.isChild) return false;
+    return this.relationships.get(a, b) < RECONCILE.below || hasTag(a, b.id, 'resentful') || hasTag(b, a.id, 'resentful');
+  }
+
   update(tick) {
     const minutes = tick.gameMinutes;
     if (minutes <= 0) return;
@@ -56,8 +62,8 @@ export class ConflictSystem {
       const building = group.buildingId ? this.world.getBuilding(group.buildingId) : null;
       const place = reconcilePlace(group);
       this.forPairs(group.members, (a, b) => {
-        // Küs iki sakin aynı sohbette denk gelince önce barışmayı dener
-        if (place && this.relationships.get(a, b) < RECONCILE.below) {
+        // Küs ya da kırgın iki sakin aynı sohbette denk gelince önce barışmayı dener
+        if (place && this.canReconcile(a, b)) {
           this.tryReconcile(a, b, place, minutes);
           return;
         }
@@ -110,7 +116,8 @@ export class ConflictSystem {
     const temper = Math.max(a.profile.quarrelChance, b.profile.quarrelChance) * Math.max(a.mood.quarrelMul, b.mood.quarrelMul);
     // (15. aşama) küsler birbirini görmezden gelir: aynı çiftin üst üste atışması seyrekleşir
     const feud = this.relationships.get(a, b) < RECONCILE.below ? CONFLICT.feudQuarrelMultiplier : 1;
-    if (this.rng.next() >= QUARREL_RATES[kind] * temper * feud * chemistry * minutes) return;
+    const baseMul = CONFLICT.baseChanceMultiplier ?? 1;
+    if (this.rng.next() >= QUARREL_RATES[kind] * baseMul * temper * feud * chemistry * minutes) return;
     this.quarrel(a, b, clash, kind, building);
   }
 
@@ -132,11 +139,16 @@ export class ConflictSystem {
   }
 
   tryReconcile(a, b, place, minutes) {
-    if (a.isChild || b.isChild || this.relationships.get(a, b) >= RECONCILE.below) return;
-    const chance = RECONCILE.chancePerMinute * (VENUES.has(place) ? RECONCILE.venueMultiplier : 1);
+    if (!this.canReconcile(a, b)) return;
+    const wantsIt =
+      (a.wants ?? []).some((w) => w.key === 'reconcile' && w.whoId === b.id) ||
+      (b.wants ?? []).some((w) => w.key === 'reconcile' && w.whoId === a.id);
+    const chance = RECONCILE.chancePerMinute * (VENUES.has(place) ? RECONCILE.venueMultiplier : 1) * (wantsIt ? RECONCILE.wantMultiplier : 1);
     if (this.rng.next() >= chance * minutes) return;
-    this.relationships.set(a, b, RECONCILE.resetTo);
-    this.cooldowns.set(pairKey(a.id, b.id), this.state.totalMinutes + CONFLICT.cooldownMinutes);
+    if (this.relationships.get(a, b) < RECONCILE.resetTo) this.relationships.set(a, b, RECONCILE.resetTo);
+    removeTag(a, b.id, 'resentful');
+    removeTag(b, a.id, 'resentful');
+    this.cooldowns.set(pairKey(a.id, b.id), this.state.totalMinutes + RECONCILE.peaceMinutes);
     this.state.stats.reconciliations = (this.state.stats.reconciliations ?? 0) + 1;
     if (a.visible) a.showBubble('handshake', 2.8);
     if (b.visible) b.showBubble('handshake', 2.8);

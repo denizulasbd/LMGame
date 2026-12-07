@@ -6,6 +6,8 @@
 //   'ui:guideRestart'         -> Ayarlar: baştan başlat (tamamlananlar silinir, rehber açılır)
 import { currentStep, newlyDone, guideVars } from './Guide.js';
 import { engineOn } from './Engines.js';
+import { avgDailyIncome } from './Money.js'; // (44)
+import { GUIDE_TREASURY, GUIDE_STEPS } from '../data/guide.js'; // (44)
 
 export class GuideSystem {
   constructor(game, { attract = false } = {}) {
@@ -59,6 +61,7 @@ export class GuideSystem {
     const f = this.facts;
     f.goldDry = (r.gold ?? 0) <= 0 ? (f.goldDry ?? 0) + 1 : 0;
     f.stoneDry = (r.stone ?? 0) <= 0 ? (f.stoneDry ?? 0) + 1 : 0;
+    f.income7 = avgDailyIncome(this.game.scenes?.current?.economy?.ledger, this.state.time.day, GUIDE_TREASURY.avgDays); // (44) yalnızca oturum gerçeği
     if (f.rocksGone !== true && this.state.time.day > 3) {
       const world = this.game.scenes?.current?.world;
       const map = world?.map;
@@ -72,6 +75,12 @@ export class GuideSystem {
 
   complete(id) {
     const guide = this.guide;
+    if (GUIDE_STEPS.find((s) => s.id === id)?.repeatDays) { // (44) tekrarlayan adım: "Anladım" kartı kapatır, tamamlananlara girmez; damga gösterimde vurulmuştur
+      this.facts.repeatOpen = null;
+      (guide.at ??= {})[id] = this.state.totalMinutes;
+      this.events.emit('guide:changed', { id });
+      return;
+    }
     if (guide.done.includes(id)) return;
     guide.done.push(id);
     if (id === 'build') (guide.at ??= {}).build = this.state.totalMinutes;
@@ -95,6 +104,11 @@ export class GuideSystem {
     const guide = this.guide;
     for (const id of newlyDone(this.state, guide, this.facts)) this.complete(id);
     const step = currentStep(this.state, guide, this.facts);
+    // (44) Tekrarlayan adım ilk göründüğünde damga vurulur (aynı satır en çok her repeatDays günde bir); kart açıkken kalır
+    if (step?.repeatDays && this.facts.repeatOpen !== step.id) {
+      this.facts.repeatOpen = step.id;
+      (guide.at ??= {})[step.id] = this.state.totalMinutes;
+    } else if (this.facts.repeatOpen && step?.id !== this.facts.repeatOpen) this.facts.repeatOpen = null;
     // (30.6) işlev metinler (sayılar o anki durumdan) çözülür; çizim yalnızca düz metni okur
     this.current = step && typeof step.text === 'function' ? { ...step, text: step.text(guideVars(this.state)) } : step;
     return this.current;

@@ -1,7 +1,7 @@
 // (25. aşama, 25.1) Yaşam evreleri ve yaş döngüsü: Çocuk -> Genç -> Yetişkin -> Kıdemli Bilge.
 //
-//   Yaşlanma    : her gün dönümünde (00:00, 'time:newDay') kasabalı her sakinin yaşı bir gün ilerler (ageInDays); bir oyun yılı
-//                 (16 gün) dolunca bir yaş büyür. Genç (18-20) 21 yaşında Yetişkin, Yetişkin 65 yaşında Kıdemli Bilge olur.
+//   Yaşlanma    : her gün dönümünde (00:00, 'time:newDay') kasabalı her sakinin yaşı bir gün ilerler (ageInDays); (42.0) her
+//                 AGING.daysPerAge (5) günde bir yaş büyür. Genç (18-20) 21 yaşında Yetişkin, Yetişkin 65 yaşında Kıdemli Bilge olur.
 //                 Çocuğun büyümesi FamilySystem'in işidir: büyüyen çocuk Genç evresinden başlar.
 //   Emeklilik   : Kıdemli Bilge ağır işlere (inşaat, toplama, üretim, itfaiye, baskın savunması, keşif seferi) gitmez; ÖLMEZ ve
 //                 oyundan silinmez. Kasabada çalışabilir en az 3 çekirdek sakin (genç / yetişkin) güvencesi korunur: daha azsa
@@ -55,7 +55,7 @@ export class LifeStageSystem {
     const changes = [];
     for (const c of this.state.characters) {
       if (!isResident(c)) continue;
-      const change = c.ageOneDay();
+      const change = c.ageOneDay(this.state.totalMinutes);
       if (change) changes.push({ character: c, ...change });
     }
     for (const change of changes) this.onStageChanged(change);

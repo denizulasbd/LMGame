@@ -343,7 +343,7 @@ const allErrors = [];
     const { CRISIS } = await import('/src/data/crisis.js');
     const { SaveManager } = await import('/src/state/SaveManager.js');
 
-    check('SAVE_VERSION 42 olarak kaldı', CONFIG.SAVE_VERSION === 42, `v=${CONFIG.SAVE_VERSION}`);
+    check('SAVE_VERSION 43 (42.0)', CONFIG.SAVE_VERSION === 43, `v=${CONFIG.SAVE_VERSION}`);
 
     // 1. SAV-04: kriz bekleme süresi (graceUntil) yeni oyunda kurulur, kayıt -> aç'ta korunur (sıfırlanmaz), eski kayıtta eski davranış
     {

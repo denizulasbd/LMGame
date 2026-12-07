@@ -5,11 +5,12 @@
 export const STORY_ARC_SCHEDULE = {
   startYear: 2, // zincirler en erken 2. oyun yılında açılır
   cooldownDays: 4, // bir zincir bitince sonraki zincir en erken bu kadar gün sonra başlar
+  repeatAfterDays: 56, // (45.2) bitmiş zincir en az iki takvim yılı (56 gün) sonra yeni varyantla dönebilir
   totalChapters: 3, // her zincir 3 bölümden oluşur (son bölüm finaldir)
 };
 
 // Koşulu tutan ilk tamamlanmamış zincir bu sırayla başlar (aynı anda en çok bir zincir).
-export const STORY_ARC_ORDER = ['famine', 'guild', 'decree'];
+export const STORY_ARC_ORDER = ['famine', 'guild', 'decree', 'generations'];
 
 // Kalıcı Dünya İzleri: hafif, dengeli ve tek yerden okunan etkiler.
 export const WORLD_TRACES = {
@@ -135,6 +136,47 @@ export const WORLD_TRACES = {
     finalEffect: { loyalty: { all: 5 }, fun: 6 },
     finalResult: 'Kasaba "Özgür Yerleşim Beratı" Dünya İzi kazandı: göç sınırı kalıcı +2.',
   },
+
+  // --- 4) Kuşaklar ---
+  hearthChronicle: {
+    id: 'hearthChronicle',
+    arcId: 'generations',
+    name: 'Ocak Kütüğü',
+    icon: 'memory',
+    effect: { contractMultiplier: 1.05 },
+    effectText: 'İskele sözleşmeleri kalıcı +%5',
+    chronicleSummary: 'Köklerini ve büyüklerinin sözünü kütüğe işleyen kasaba, köklü ve güvenilir bir belde olarak tanındı.',
+    finalTitle: 'Nesilden Nesile Kalan Söz',
+    finalText: '{hearth} başta olmak üzere eski ocakların hatıraları Tarihçe Kütüğü\'ne geçirildi. Diyar tüccarları, sözünü nesiller boyu tutan {town} halkıyla anlaşma yapmaktan memnun.',
+    finalEffect: { reputation: 4, trust: 4 },
+    finalResult: 'Kasaba "Ocak Kütüğü" Dünya İzi kazandı: iskele sözleşmeleri kalıcı +%5.',
+  },
+  craftHeritage: {
+    id: 'craftHeritage',
+    arcId: 'generations',
+    name: 'El Emeği Mirası',
+    icon: 'hammer',
+    effect: { exportMultiplier: 1.05, exportResources: ['cloth', 'bread', 'agedWine'] },
+    effectText: 'Kumaş, ekmek ve yıllanmış şarap ihracatı kalıcı +%5',
+    chronicleSummary: 'Ustaların hünerini genç ellere emanet eden kasaba, nesiller boyu süren ince işçiliğiyle ünlendi.',
+    finalTitle: 'Tezgâhtan Tezgâha Geçen Hüner',
+    finalText: '{youth} ve yeni yetişen ustalar, {ancestor} ile başlayan emeği bir adım öteye taşıdı. {town} ekmeği, kumaşı ve yıllanmış şarabı artık köklü ocakların imzasını taşıyor.',
+    finalEffect: { gold: 30, fun: 6 },
+    finalResult: 'Kasaba "El Emeği Mirası" Dünya İzi kazandı: kumaş, ekmek ve yıllanmış şarap ihracatı kalıcı +%5.',
+  },
+  openRoots: {
+    id: 'openRoots',
+    arcId: 'generations',
+    name: 'Köklü Yuvalar',
+    icon: 'heart',
+    effect: { immigrationBonus: 1 },
+    effectText: 'Göç sınırı kalıcı +1',
+    chronicleSummary: 'Yeni kuşakları ve komşu aileleri aynı sıcak sofrada buluşturan kasaba, bereketli yuvalarıyla anılır oldu.',
+    finalTitle: 'Genişleyen Aile Sofraları',
+    finalText: '{elder} ile {youth} yan yana meydanda oturdu; {hearth} ocağının ışığı tüm sokağa vurdu. Çevre diyarlardan genç aileler, bu köklü ama sıcak kasabaya yerleşmek için yol soruyor.',
+    finalEffect: { loyalty: { all: 4 }, fun: 6 },
+    finalResult: 'Kasaba "Köklü Yuvalar" Dünya İzi kazandı: göç sınırı kalıcı +1.',
+  },
 };
 
 export const STORY_ARCS = {
@@ -217,6 +259,58 @@ export const STORY_ARCS = {
       guard: { shelter: 'refugeeHaven', work: 'prudentSteward', sendOn: 'prudentSteward' },
     },
     fallbackTrace: 'granaryKeeper',
+    variants: [
+      {
+        chapters: [
+          {
+            title: 'Yeniden Kıtlık Mevsimi · {hearth}',
+            text: 'Aradan yıllar geçti; uzak ovada mahsul yeniden seyrelince eski günleri hatırlayan haberci bu kez doğrudan {resident} ile {hearth} kapısını çaldı. "Eski kiler sözünüz hâlâ dillerde; komşu {town} yoluna bir destek kervanı çıkar mı?"',
+            options: {
+              share: { label: '{hearth} kilerinden cömertçe paylaş', result: '{resident} öncülüğünde arabalar hazırlandı; eski iyilik bir kez daha tazelendi.' },
+              barter: { label: 'Adil takasla erzak gönder', result: '{town} ambarından dengeli bir takas kervanı kuzeye uğurlandı.' },
+              guard: { label: 'Bu yıl ambarı sıkı tutalım', result: '{resident} komşulara sıcak bir mektup yolladı; {town} kendi stoğunu korudu.' },
+            },
+          },
+          {
+            title: 'Ocağa Misafir Gelen Torunlar',
+            text: 'Yıllar önce yola düşen komşu ailelerin çocukları büyüyüp bu kez çoluk çocuk {town} meydanına geldi. {elder} kapıda karşılayıp gülümsedi: "Eski sofranın hatırına bir tas sıcak aşa misafir olur musunuz?"',
+            options: {
+              shelter: { label: 'Eski dostlar için büyük sofra kur', result: '{hearth} önünde kazanlar kaynadı; {elder} ile konuklar gece boyu eski günleri yâd etti.' },
+              work: { label: 'Bahçede ve handa el birliği teklif et', result: 'Konuklar birkaç gün {town} işlerine yardım etti; herkesin yüzü güldü.' },
+              sendOn: { label: 'Azıklarını verip selamla uğurla', result: 'Yolculara sıcak ekmek ve yol azığı verildi; hayır duayla uğurlandılar.' },
+            },
+          },
+        ],
+        finalTitle: 'Yenilenen Bereket Hatırası',
+        finalText: '{resident} ve {hearth} halkının gösterdiği özenle kıtlık mevsimi yine gönül rahatlığıyla atlatıldı. Eski şöhret {town} adında bir kez daha pekişti.',
+        finalResult: '{town} eski dayanışmasını {hearth} ile yeniledi.',
+      },
+      {
+        chapters: [
+          {
+            title: 'Kış Rüzgârı ve Yardım Çağrısı',
+            text: 'Dağ köylerinde erken don vurunca ulak {youth} adını sorup meydana indi: "{ancestor} zamanında bizi aç bırakmadığınızı unutmadık; bu kış da {town} kilerine güvenebilir miyiz?"',
+            options: {
+              share: { label: 'Kışlık erzakın bir kısmını paylaş', result: '{youth} ve komşular denkleri sardı; arabalara sıcak ekmek de kondu.' },
+              barter: { label: 'Ölçülü değiş tokuşla destek ol', result: 'İki taraf da ölçülü ve adil bir alışverişte uzlaştı.' },
+              guard: { label: 'Kendi kış payımızı hesapta tutalım', result: '{town} halkı önce kendi kışlık erzağını güvenceye aldı.' },
+            },
+          },
+          {
+            title: 'Eski Ocağın Paylaşılan Ekmeği',
+            text: 'Soğuk sabahın ardından birkaç yolcu aile fırın önünde ısındı. {resident} sıcak ekmekleri bölüşüp sordu: "Bu kışı atlatana kadar {hearth} yanında kalacak bir yer açalım mı?"',
+            options: {
+              shelter: { label: 'Misafir evini aç ve ateş yak', result: 'Akşamları ortak sofrada {ancestor} hikâyeleri anlatıldı; yuva sımsıcak oldu.' },
+              work: { label: 'Odun ve tamir işlerinde yer göster', result: 'Yolcular kasabanın kış hazırlığına omuz verdi; gönül rahatlığıyla anlaşıldı.' },
+              sendOn: { label: 'Yol harçlığı verip vadiye uğurla', result: 'Vadi hanına sıcak bir selamla yolcu edildiler.' },
+            },
+          },
+        ],
+        finalTitle: 'Bir Kış Daha Sağ Salim',
+        finalText: '{hearth} sofrasından yükselen sıcaklık bu yılı da iz bırakarak geride bıraktı. {town} meydanında emeği geçen {youth} ve büyükler yan yana tebrik edildi.',
+        finalResult: 'Eski dayanışma geleneği {town} sokaklarında yeniden yaşatıldı.',
+      },
+    ],
   },
 
   guild: {
@@ -297,6 +391,58 @@ export const STORY_ARCS = {
       independent: { quality: 'independentPort', fleet: 'independentPort', pact: 'independentPort' },
     },
     fallbackTrace: 'independentPort',
+    variants: [
+      {
+        chapters: [
+          {
+            title: 'Lonca Filosunun Dönüşü · {town}',
+            text: 'Aradan yıllar geçtikten sonra komşu loncanın yeni başkanı iskeleye demir attı. Rıhtımda {resident} ile sohbet ederken gülümsedi: "{hearth} adıyla anılan bu limanda işler hâlâ tıkırında. Yeni sezon için nasıl bir yol çizelim?"',
+            options: {
+              partner: { label: 'Yeni sözleşme masasını kur', result: '{resident} lonca heyetiyle uzun sürecek dostça bir ticaret planı hazırladı.' },
+              regulate: { label: 'Gümrük düzenini yeniden teyit et', result: '{town} iskelesinde eşit kurallar bir kez daha kayda geçti.' },
+              independent: { label: 'Özgür iskele geleneğini sürdür', result: 'Kaptanlar alkışladı; {town} rıhtımı bağımsızlığını neşeyle korudu.' },
+            },
+          },
+          {
+            title: 'İskelede Usta Rekabeti',
+            text: 'Komşu tezgâhlar yeni kumaş ve şerbetlerle meydana indi. {youth} ile deneyimli kaptanlar sandıkları gösterip sordu: "{town} adını pazarda nasıl öne çıkaralım?"',
+            options: {
+              quality: { label: '{hearth} mühürlü özel seri çıkar', result: 'Ustaların elinden çıkan seçkin sandıklar rıhtımda yok sattı.' },
+              fleet: { label: 'Nehir teknelerini ve depoyu güçlendir', result: 'İskele çalışanları rıhtımı yeniledi; kaptanlar daha büyük yükle döndü.' },
+              pact: { label: 'Mevsimlik ortak tarife imzala', result: '{resident} ve lonca elçisi el sıkıştı; pazara bereketli sükûnet geldi.' },
+            },
+          },
+        ],
+        finalTitle: 'Rıhtımın Kuşaklardır Süren Adı',
+        finalText: '{resident} ve {youth} önderliğindeki iskele esnafı, {town} rıhtımının ününü bir kez daha sağlamlaştırdı. Lonca kaptanları bile limana hürmetle selam veriyor.',
+        finalResult: '{town} liman geleneği {hearth} adıyla tazelendi.',
+      },
+      {
+        chapters: [
+          {
+            title: 'Yeni Nesil Tüccar Heyeti',
+            text: 'Eski loncanın genç vekili, zamanında {ancestor} ile yapılan sohbetleri hatırlayarak {town} rıhtımına uğradı. {elder} karşısında saygıyla eğildi: "Yeni kuşaklarla nasıl el sıkışalım?"',
+            options: {
+              partner: { label: 'Karşılıklı kervan kapılarını aç', result: 'İki kasaba arasında yeni sezon için ortak seferler planlandı.' },
+              regulate: { label: 'Adil tartı ve açık defter iste', result: 'Pazar tartısı meydanda kuruldu; herkes hesaptan memnun kaldı.' },
+              independent: { label: 'Kendi ustalarımızın yolundan gidelim', result: '{elder} rıhtımın özgür bayrağını gösterdi; gençler gururla başını salladı.' },
+            },
+          },
+          {
+            title: 'Pazarın Parlayan Tezgâhı',
+            text: 'Güneş batarken iskele fenerleri yandı. {resident} sandıkların başında son kararını bekliyor: "Bu sezon {hearth} tezgâhlarından çıkan hangi izi öne koyalım?"',
+            options: {
+              quality: { label: 'İnce zanaat damgasıyla seçkin kal', result: 'Zanaatkârların özeni müşteri kalabalığını iskeleye çekti.' },
+              fleet: { label: 'İskele halatlarını ve rıhtımı büyüt', result: 'Genişleyen rıhtıma iki yeni tekne aynı anda yanaşabildi.' },
+              pact: { label: 'Uzlaşmayla istikrarı seç', result: 'Pazar fiyatlarındaki huzur tüm tüccarların yüzünü güldürdü.' },
+            },
+          },
+        ],
+        finalTitle: 'Güvenilir İskelenin Şanı',
+        finalText: '{town} iskelesi, {elder} ile {youth} arasında kurulan güven köprüsüyle bir dönemi daha başarıyla tamamladı.',
+        finalResult: '{town} rıhtımının ticaret ünü yeni kuşakla pekişti.',
+      },
+    ],
   },
 
   decree: {
@@ -377,6 +523,191 @@ export const STORY_ARCS = {
       autonomy: { royalCellar: 'royalPurveyor', tradePatent: 'royalPatent', openGates: 'freeCharter' },
     },
     fallbackTrace: 'royalPatent',
+    variants: [
+      {
+        chapters: [
+          {
+            title: 'Sarayın Yeni Yazmanı · {town}',
+            text: 'Aradan yıllar geçti; başkentten bu kez yaşlı {ancestor} zamanındaki eski defterleri elinde tutan genç bir saray yazmanı geldi. Meydanda {resident} ile buluşup gülümsedi: "Saray {town} ile yeni dönem bağını tazelemek ister."',
+            options: {
+              tribute: { label: '{hearth} adına seçkin armağan sandığı hazırla', result: '{resident} süslü armağanları mühürledi; başkente sıcak selam yollandı.' },
+              ceremony: { label: 'Meydanda şenlikli bir selamlama kur', result: 'Fenerler altında şarkılar söylendi; saray heyeti {town} neşesini hayranlıkla izledi.' },
+              autonomy: { label: 'Eski haklarımızı nazikçe kayda düş', result: '{resident} ağırbaşlı bir mektup yazdı; kasaba kendi düzenini gururla savundu.' },
+            },
+          },
+          {
+            title: 'Eski Beratın Yenilenmesi',
+            text: 'Saray heyeti {hearth} önünden geçerken {youth} ve ustalarla konuştu. "Eski mührünüzün üstüne yeni kuşak adına ne ekleyelim?"',
+            options: {
+              royalCellar: { label: 'Mahzen ve mandıranın yeni mahsulünü sun', result: '{youth} taze şarap ve peynir sundu; başkatip defterine övgüyle yazdı.' },
+              tradePatent: { label: 'Ticaret kolaylığı beratını güncelle', result: '{town} iskelesi için geçerli yeni berat imzalandı.' },
+              openGates: { label: 'Yeni yerleşen ailelere kolaylık tanı', result: 'Saray elçisi yerleşim kolaylığının süreceğini müjdeledi.' },
+            },
+          },
+        ],
+        finalTitle: 'Başkentte Yenilenen Güven',
+        finalText: '{town} adı ve {hearth} mirası başkentte yeni kuşak elçilerce bir kez daha saygıyla mühürlendi.',
+        finalResult: 'Sarayla kurulan bağ {resident} eliyle tazelendi.',
+      },
+      {
+        chapters: [
+          {
+            title: 'Gümüş Mühürlü Ferman',
+            text: 'Başkentteki kutlamalar vesilesiyle kralın ulakları dört bir yana çıktı. {elder}, fermanı {hearth} duvarına bakarak açtı: "Gençlerimiz adına saraya nasıl bir yanıt verelim?"',
+            options: {
+              tribute: { label: 'Zanaatkârlarımızdan zarif bir hediye yolla', result: 'Ustaların seçtiği hediyeler saraya ulaştı.' },
+              ceremony: { label: 'Bütün sokakları kapsayan sofra ve tören düzenle', result: '{elder} önderliğinde tüm {town} meydanda buluştu.' },
+              autonomy: { label: 'Kendi kurallarımıza bağlılık mektubu yolla', result: 'Sakin ve vakur mektup saray yazmanına teslim edildi.' },
+            },
+          },
+          {
+            title: 'Yılların Onayı',
+            text: 'Elçi dönüş yoluna çıkmadan önce son kez {resident} ve {youth} ile görüştü: "Bu dönemin nişanesini hangi alanda mühürleyelim?"',
+            options: {
+              royalCellar: { label: 'Sofralık mahsulümüzle öne çıkalım', result: 'Mahzen ve mandıra örnekleri saray heyetini mest etti.' },
+              tradePatent: { label: 'Yol ve iskele beratını koruyalım', result: 'Yeni ticaret mührü deftere işlendi.' },
+              openGates: { label: 'Kapılarımız yeni ocaklara açık kalsın', result: 'Yerleşim kolaylığı bir kez daha onaylandı.' },
+            },
+          },
+        ],
+        finalTitle: 'Nesiller Boyu Süren Berat',
+        finalText: '{town} kasabası, {elder} ile {youth} omuz omuza verirken saray nezdindeki itibarını yeniden tazeledi.',
+        finalResult: '{town} ve {hearth} sarayla köklü bağını sürdürdü.',
+      },
+    ],
+  },
+
+  generations: {
+    id: 'generations',
+    title: 'Kuşaklar',
+    icon: 'heart',
+    summary: 'Kasabanın yeni kuşakları yetişir; kurucuların hatırası yeni ellerle yarına taşınır.',
+    requirementText: '2. yıl · 2. kuşak yetişkin veya ocak devri',
+    requires: { minYear: 2, minTier: 2, generationEvent: true },
+    chapterGaps: [5, 6], // 1. -> 2. bölüm 5 gün, 2. -> 3. bölüm 6 gün (toplam 11 gün)
+    chapters: [
+      {
+        title: 'Yeni Neslin İlk Sözü',
+        icon: 'handshake',
+        text: 'Meydan çınarının altında akşamüstü tanıdık bir hareketlilik var: bu kasabada büyümüş {youth}, artık {hearth} işlerine omuz verecek yaşa gelmiş. Büyükler gülümseyerek soruyor: "{town} geleneğini bu yeni kuşakla nasıl karşılayalım?"',
+        options: [
+          {
+            id: 'gather',
+            label: '{hearth} öncülüğünde sıcak bir mahalle buluşması kur',
+            detail: 'Keyif +6, herkes sadakat +4',
+            cost: { food: 30 },
+            effect: { fun: 6, loyalty: { all: 4 } },
+            result: '{hearth} sofrası meydanda açıldı; yeni yetişen gençler büyüklerin duasıyla selamlandı.',
+          },
+          {
+            id: 'apprentice',
+            label: 'Gençlere tezgâh ve alet emanet et',
+            detail: 'Güven +4, herkes doyum +3',
+            cost: { wood: 20 },
+            effect: { trust: 4, satisfaction: { all: 3 } },
+            result: '{youth} ve akranları yeni aletlerini teslim aldı; işliklerden neşeli sesler yükseldi.',
+            default: true,
+          },
+          {
+            id: 'chronicle',
+            label: 'İlk ocağın hikâyesini meydanda anlat',
+            detail: 'Bedelsiz · krallık itibarı +3, herkes sadakat +2',
+            effect: { reputation: 3, loyalty: { all: 2 } },
+            result: 'Akşam ateşinin başında eski günler anlatıldı; gençler köklerini gururla dinledi.',
+          },
+        ],
+      },
+      {
+        title: 'Büyüklerin Emaneti',
+        icon: 'memory',
+        text: 'Aradan günler geçerken {elder} ve komşular, zamanında {ancestor} tarafından kurulan ocağın hatıra sandığını açtı. Eski defterler, yadigâr çizimleri ve usta notları masada duruyor. "Bu mirası kasabada nasıl yaşatalım?"',
+        options: [
+          {
+            id: 'heirloom',
+            label: 'Eski hatıraları meydanda anıp kütüğe yaz',
+            detail: 'Krallık itibarı +5, keyif +5',
+            cost: { gold: 40 },
+            effect: { reputation: 5, fun: 5 },
+            result: '{ancestor} ve eski ocakların adları özenle yazıldı; kasabada tatlı bir gurur esintisi dolaştı.',
+          },
+          {
+            id: 'craft',
+            label: 'Gençlere usta tezgâhını devret',
+            detail: '+30 altın, güven +4',
+            cost: { wood: 25 },
+            effect: { gold: 30, trust: 4 },
+            result: 'Genç eller eski tezgâhta ilk ürünlerini verdi; ustalar gülümseyerek onayladı.',
+            default: true,
+          },
+          {
+            id: 'hearth',
+            label: '{hearth} kapısını komşu ocaklara aç',
+            detail: 'Herkes sadakat +5, keyif +4',
+            cost: { food: 25 },
+            effect: { loyalty: { all: 5 }, fun: 4 },
+            result: 'Komşu aileler aynı sofrada buluştu; eski kırgınlıklar bile o akşam unutuldu.',
+          },
+        ],
+      },
+    ],
+    routes: {
+      gather: { heirloom: 'openRoots', craft: 'openRoots', hearth: 'openRoots' },
+      apprentice: { heirloom: 'hearthChronicle', craft: 'craftHeritage', hearth: 'openRoots' },
+      chronicle: { heirloom: 'hearthChronicle', craft: 'craftHeritage', hearth: 'hearthChronicle' },
+    },
+    fallbackTrace: 'hearthChronicle',
+    variants: [
+      {
+        chapters: [
+          {
+            title: 'Üçüncü Dalganın Ayak Sesleri · {hearth}',
+            text: 'Zaman su gibi aktı; şimdi {hearth} çocukları avluda koşarken {youth} büyüklerinin yanına oturuyor. {elder} sakince gülümsedi: "{town} büyüdü, yeni nesle hangi geleneği miras bırakalım?"',
+            options: {
+              gather: { label: 'Bütün ocakları kapsayan şenlik kur', result: 'Meydan akşamı şarkılarla şenlendi; çocuklar eski hikâyelerle büyüdü.' },
+              apprentice: { label: 'Genç ustalara atölye payı ayır', result: '{youth} kendi tezgâhında sorumluluk aldı.' },
+              chronicle: { label: 'Ata adlarını yeni kütüğe ekle', result: '{ancestor} adı gençlerin arasında yeniden saygıyla anıldı.' },
+            },
+          },
+          {
+            title: 'Eski Sandıktan Çıkan Mektup',
+            text: '{hearth} evinin rafında {ancestor} döneminden kalma sararmış bir defter bulundu. {resident} sayfaları okurken sordu: "Bu eski notları nasıl değerlendirelim?"',
+            options: {
+              heirloom: { label: 'Meydan taşının yanına hatıra defteri koy', result: 'Herkes gelip eski satırları okudu; geçmişle bugün birbirine bağlandı.' },
+              craft: { label: 'Defterdeki zanaat tariflerini uygulamaya koy', result: 'Eski tarifler yeniden hayat buldu; tezgâhlar verimlendi.' },
+              hearth: { label: 'Tüm ocakları büyük akşam yemeğinde topla', result: '{town} halkı aynı uzun masada gülüşerek buluştu.' },
+            },
+          },
+        ],
+        finalTitle: 'Kök Salan Aileler',
+        finalText: '{elder} ile {youth} arasında kurulan sıcak köprü {hearth} adını kasabanın kalbine yazdı. {town} artık geleceğe güvenle bakıyor.',
+        finalResult: '{town} nesiller arası bağını {hearth} ile pekiştirdi.',
+      },
+      {
+        chapters: [
+          {
+            title: 'Yuva Kuran Gençler',
+            text: '{town} sokaklarında yeni yuvalar kurulurken {resident} ve {youth} meydanda büyüklerle bir araya geldi. "Yeni kurulan aileler için nasıl bir gelenek başlatalım?"',
+            options: {
+              gather: { label: 'Her yeni yuvaya komşu sofrası götür', result: 'Yeni evin eşiğinde sıcak ekmek ve tuz paylaşıldı.' },
+              apprentice: { label: 'Genç ustalara çalışma araçları hediye et', result: 'Yeni ustalar işlerine hevesle sarıldı.' },
+              chronicle: { label: 'Aile kütüklerini büyüklerle gözden geçir', result: '{elder} her ocağın hikâyesini sabırla aktardı.' },
+            },
+          },
+          {
+            title: 'Akşam Çayında Eski Günler',
+            text: 'Hanın önünde akşam rüzgârı eserken {ancestor} hatıraları yeniden açıldı. {elder} fincanını kaldırıp sordu: "Yarınki torunlara bugünden ne bırakalım?"',
+            options: {
+              heirloom: { label: 'Birlikte hatıra günü düzenle', result: 'Kasaba geçmişini tebessüm ve umutla yâd etti.' },
+              craft: { label: 'Atölyelerde çıraklık kapılarını açık tut', result: 'Ustalar yeni neslin yolunu aydınlattı.' },
+              hearth: { label: '{hearth} bahçesinde fidan ve sofra kur', result: 'Bahçeye dikilen fidanın etrafında tüm komşular el sıkıştı.' },
+            },
+          },
+        ],
+        finalTitle: 'Geleceğe Uzanan Kök',
+        finalText: '{ancestor} ile başlayan yol bugün {youth} ellerinde devam ediyor. {town} artık bir hatıralar ve ocaklar yurdu.',
+        finalResult: 'Kuşakların emeği {town} topraklarında yaşamaya devam ediyor.',
+      },
+    ],
   },
 };
 
@@ -386,9 +717,11 @@ export const STORY_ARC_TEXT = {
   pendingYear: '2. yıldan sonra gelir',
   pendingSoon: 'Yolda',
   runningBody: (n, total) => `Bölüm ${n}/${total} sürüyor`,
-  doneMeta: (day) => `Gün ${day} · Kalıcı Dünya İzi`,
+  doneMeta: (day, runs = 1) => (runs > 1 ? `Gün ${day} · Kalıcı Dünya İzi (${runs}. kez)` : `Gün ${day} · Kalıcı Dünya İzi`),
   finishedToast: (arcTitle, traceName, effectText) => `${arcTitle} tamamlandı · Dünya İzi: ${traceName} (${effectText})`,
+  repeatToast: (arcTitle, hearth) => `${arcTitle} ${hearth} ile yeniden hatırlandı`,
   journalChapter: (arcTitle, n, total, chTitle) => `Hikâye · ${arcTitle} (Bölüm ${n}/${total}): ${chTitle}`,
   journalChosen: (modalTitle, label, auto) => `${modalTitle}: ${label}${auto ? ' (süre doldu)' : ''}`,
   journalFinished: (arcTitle, traceName, effectText) => `Dünya İzi kazanıldı · ${traceName} (${arcTitle}: ${effectText})`,
+  journalRepeated: (arcTitle, result) => `${arcTitle} yenilendi · ${result}`,
 };

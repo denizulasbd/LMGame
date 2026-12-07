@@ -22,5 +22,21 @@ export const LATE_GAME = {
     dietLabel: 'Sofra',
     flowLabel: 'Han/Giysi',
   },
+  // (43.1) Kasaba'da (kademe 3) hafif Yükselen Beklenti: yalnızca Han/Giysi akışı aranır (sofra Kasaba koşulunda zaten var)
+  // ve yalnızca kalıcı refah bonuslarının çarpanı kısılır; -6'lık eksik lüks puanı Şehir'de kalır.
+  // Şehir'den yumuşak (0,9 > 0,75) ve alt sınırı yüksek (0,8 > 0,5).
+  townExpectation: {
+    tier: 3,
+    flowFactor: 0.9,
+    minMultiplier: 0.8,
+  },
+};
+
+// (43.1) Kasaba'da eksik olanın tek cümlelik söylenişi: Refah kartı (Halk ve Krallık) "Han/Giysi akışı aksıyor" satırının altında görünür
+export const LATE_GAME_TEXT = {
+  townHint: {
+    cloth: 'Kasaban büyüdü, sakinler artık giysi bekliyor: Dokuma Tezgâhı kur.',
+    hotMeal: 'Kasaban büyüdü, sakinler handa sıcak yemek bekliyor: Kasaba Hanı\'nda yiyecek ve aşçı bulunsun.',
+  },
 };
 export const LATE_GAME_KEYS = Object.keys(LATE_GAME.luxuries);

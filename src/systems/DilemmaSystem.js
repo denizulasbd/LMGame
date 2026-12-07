@@ -115,7 +115,7 @@ export class DilemmaSystem {
   /** Açık pencerenin tanımı: olay (DILEMMAS), seferdeki macera (ADVENTURES) ya da hikâye zinciri bölümü ('arc'). */
   definitionFor(active) {
     if (active?.kind === 'adventure') return ADVENTURES[active.id];
-    if (active?.kind === 'arc') return arcChapterDef(active.arcId, active.chapter, active.traceId);
+    if (active?.kind === 'arc') return arcChapterDef(active.arcId, active.chapter, active.traceId, active.variant ?? 0, active.vars ?? null);
     return DILEMMAS[active?.id];
   }
 
@@ -143,9 +143,9 @@ export class DilemmaSystem {
   }
 
   /** (40.5) Çok günlü hikâye zincirinin bir bölüm penceresini açar; normal ikilem takvimini ileri alır. */
-  openArcChapter(arcId, chapter, traceId = null) {
+  openArcChapter(arcId, chapter, traceId = null, variant = 0, vars = null) {
     const d = this.dilemma;
-    const def = arcChapterDef(arcId, chapter, traceId);
+    const def = arcChapterDef(arcId, chapter, traceId, variant, vars);
     if (this.attract || d.active || !def) return false;
     d.active = {
       id: def.id,
@@ -153,6 +153,8 @@ export class DilemmaSystem {
       arcId,
       chapter,
       traceId: def.traceId ?? traceId ?? null,
+      ...(variant >= 1 ? { variant } : {}),
+      ...(vars ? { vars } : {}),
       remaining: DILEMMA_SCHEDULE.timeoutSeconds,
       wasPaused: this.state.time.paused,
       title: def.modalTitle,
@@ -197,21 +199,26 @@ export class DilemmaSystem {
     if (req.plaza && !riteVenue(state)) return false;
     if (req.child && !state.characters.some((c) => c.isChild)) return false;
     if (req.foodRatio && (state.resources.food ?? 0) < this.economy.limit('food') * req.foodRatio) return false;
-    if (def.target && !pickTargets(state, def.target)) return false;
+    if (def.target && !pickTargets(state, def.target, this.dilemma.seenSubjects?.length ? new Set(this.dilemma.seenSubjects) : null)) return false;
     // (30.6) en az iki seçeneği karşılanamayan kart o gün çıkmaz
     if (def.midgame && engineOn('novicePath') && def.options.filter((o) => this.optionStatus(o).ok).length < COST_SCALE.minAffordable) return false;
     return true;
   }
 
-  /** Olayın bugünkü konu kişileri { who, who2 } (kuralsız olay: boş). Zar çekmez. */
+  /** Olayın bugünkü konu kişileri { who, who2, subjectKey?, names? } (kuralsız olay: boş). Zar çekmez. */
   targetsFor(def) {
-    return def.target ? pickTargets(this.state, def.target) ?? {} : {};
+    const seen = this.dilemma.seenSubjects?.length ? new Set(this.dilemma.seenSubjects) : null;
+    return def.target ? pickTargets(this.state, def.target, seen) ?? {} : {};
   }
 
-  /** Açık pencerenin kişi adları ({who} / {who2}). */
+  /** Açık pencerenin kişi adları ({who} / {who2} / {hearth} / {ancestor} / {kid} / {kid2}). */
   namesOf(active) {
     const find = (id) => this.state.characters.find((c) => c.id === id);
-    return { who: find(active?.who)?.name, who2: find(active?.who2)?.name };
+    return {
+      ...(active?.names ?? {}),
+      who: find(active?.who)?.name ?? active?.names?.who,
+      who2: find(active?.who2)?.name ?? active?.names?.who2,
+    };
   }
 
   damageable() {
@@ -236,6 +243,8 @@ export class DilemmaSystem {
       const t = this.targetsFor(DILEMMAS[id]);
       if (t.who) d.active.who = t.who.id;
       if (t.who2) d.active.who2 = t.who2.id;
+      if (t.subjectKey) d.active.subjectKey = t.subjectKey;
+      if (t.names) d.active.names = t.names;
     }
     this.publishOptions();
     this.events.emit('time:setPaused', true);
@@ -263,6 +272,8 @@ export class DilemmaSystem {
         const k = (MIDGAME.lateRatio * oldSum) / newSum;
         out = out.map(([id, w]) => [id, DILEMMAS[id].midgame ? w * k : w]);
       }
+      const hMul = MIDGAME.historyWeightMul ?? 1;
+      if (hMul > 1) out = out.map(([id, w]) => [id, DILEMMAS[id].history ? w * hMul : w]);
     }
     return out;
   }
@@ -387,6 +398,7 @@ export class DilemmaSystem {
     }
     const wasPaused = d.active.wasPaused;
     const id = d.active.id;
+    const subjectKey = d.active.subjectKey;
     const names = def.midgame ? this.namesOf(d.active) : {};
     const ctx = def.midgame ? { who: this.state.characters.find((c) => c.id === d.active.who) ?? null, who2: this.state.characters.find((c) => c.id === d.active.who2) ?? null } : {};
     d.active = null;
@@ -394,6 +406,10 @@ export class DilemmaSystem {
     this.economy.spend(priced.cost ?? {});
     this.apply(id, priced.effect ?? {}, ctx);
     d.history[id] = this.state.time.day;
+    if (subjectKey) {
+      const seen = d.seenSubjects ?? [];
+      if (!seen.includes(subjectKey)) d.seenSubjects = [...seen, subjectKey].slice(-200);
+    }
     if (engineOn('midgame')) d.recent = [...(d.recent ?? []), id].slice(-MIDGAME.noRepeatLast);
     this.state.stats.dilemmas = (this.state.stats.dilemmas ?? 0) + 1;
     this.scheduleNext();

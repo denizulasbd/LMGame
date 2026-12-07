@@ -1,7 +1,6 @@
 // (29.7) Anma Töreni ve özel günlerin saf hesapları: boş / kayıttan durum, tören yeri ve saati, katılım ölçütü, en yakın kişiler,
 // doğum günü / evlilik yıl dönümü tespiti, "aynı toplulukta" denetimi. Durum değiştirmez, rastgelelik kullanmaz.
 import { RITE_RULES as R, SPECIAL_RULES as S, RITE_VENUES } from '../data/rites.js';
-import { AGING } from '../data/lifeStages.js';
 import { CALENDAR } from '../data/seasons.js';
 import { ACTIVITIES } from '../data/activities.js';
 import { getFriendship, arePartners } from './RelationshipSystem.js';
@@ -132,25 +131,22 @@ export function friendsOfDead(state, dead) {
 // Özel günler
 
 /**
- * Bugün doğum günü mü? Gün dönümünde yaş aldı ve bu, takvim yılı penceresindeki (CALENDAR.daysPerYear gün) ilk yaş alışı: kutlama
- * yılda birdir. (30.4a) Her mevsim bir yaş alınır (4 günde bir); eskiden bir yaş = bir takvim yılıydı, kural aynı sonucu verir.
+ * Bugün doğum günü mü? (42.0) Doğum günü yaşın gün sayacına göre takvim yılında (CALENDAR.daysPerYear, 28 gün) tam bir kez gelir:
+ * ageInDays bir takvim yılının katına ulaştığı gün (eski 4 günlük yaş + 16 günlük yılda "yılın ilk yaş alışı" kuralıyla aynı sonuç).
+ * Sakin bu sürede daysPerYear / AGING.daysPerAge (28 / 5 = 5,6) yaş alır.
  */
 export function isBirthday(c) {
   if (!Number.isFinite(c?.ageInDays) || !((c.agedDays ?? 0) > 0) || !(c.ageInDays > 0)) return false;
-  return c.ageInDays % AGING.daysPerAge === 0 && c.ageInDays % CALENDAR.daysPerYear < AGING.daysPerAge;
+  return Math.floor(c.ageInDays) % CALENDAR.daysPerYear === 0;
 }
 
-/** (30.4a) Bir sonraki doğum günü kutlamasına kalan gün (1..). */
+/** (30.4a) Bir sonraki doğum günü kutlamasına kalan gün (1..CALENDAR.daysPerYear). */
 export function daysToBirthday(c) {
   const start = Math.max(0, Math.floor(c?.ageInDays ?? 0));
-  for (let k = 1; k <= 2 * CALENDAR.daysPerYear + AGING.daysPerAge; k++) {
-    const d = start + k;
-    if (d % AGING.daysPerAge === 0 && d % CALENDAR.daysPerYear < AGING.daysPerAge) return k;
-  }
-  return CALENDAR.daysPerYear;
+  return CALENDAR.daysPerYear - (start % CALENDAR.daysPerYear);
 }
 
-/** Bugün evlilik yıl dönümü mü (16 günde bir; eşi hâlâ yanında)? */
+/** Bugün evlilik yıl dönümü mü (takvim yılında bir, CALENDAR.daysPerYear günde bir; eşi hâlâ yanında)? */
 export function isAnniversary(c, day) {
   return Number.isFinite(c?.weddingDay) && Boolean(c.married) && day > c.weddingDay && (day - c.weddingDay) % S.yearDays === 0;
 }

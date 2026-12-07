@@ -9,7 +9,7 @@
 //               18:00'de 'rite:started' { rite, ids }: çağrılılar yarıda kesilebilen işini bırakır; 19:00'da 'rite:ended' { ids } ile
 //               anma görevleri biter (BehaviorSystem.interrupt).
 //   Taziye    : tören günü 06:00'dan bitimine dek 20 yiyecek + 10 altınla bir kez ('ui:condolence'): katılanlara sadakat +3, moodlet major.
-//   Özel gün  : 06:00'da doğum günü (o gün yaş alan, çocuk dahil) ya da evlilik yıl dönümü (16 günde bir) olan sakine "Bugün Onun Günü";
+//   Özel gün  : 06:00'da doğum günü (takvim yılında bir, çocuk dahil) ya da evlilik yıl dönümü (takvim yılında bir) olan sakine "Bugün Onun Günü";
 //               yakınlarıyla (doğum gününde en yakın 2 kişi, yıl dönümünde eşi) birbirini arar (c.specialSeek, kaydedilmez). 22:00'ye dek
 //               onlardan biriyle aynı toplulukta bulunursa "Hatırlandı" (doyum +6, ilişki +5), yoksa "Unutuldu" (doyum -4, evrim spirit -3 /
 //               company -2; çocukta yalnızca moodlet). Yastaki sakinin günü atlanır. Armağan ('ui:giftSpecialDay' { id }, 5 altın, günde

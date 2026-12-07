@@ -14,7 +14,7 @@
 //   'club:exhibition' { key, building, ids, text }, 'club:works' (estetik yeniden hesaplanır), 'toast'.
 import { CLUB, CLUB_KEYS, CLUBS, CLUB_TEXT as TX } from '../data/clubs.js';
 import { RELATIONSHIP_RATES } from '../data/relationships.js';
-import { getSeason } from '../data/seasons.js';
+import { getSeason, calendarIndex, CALENDAR } from '../data/seasons.js';
 import { ITEMS } from '../data/citizens.js';
 import { engineOn } from './Engines.js';
 import {
@@ -30,7 +30,7 @@ import { clamp } from '../utils/math.js';
 
 const fill = (t, vars) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 const SESSION_ACTS = new Set(['clubSession', 'clubSessionIn']);
-const seasonIndexOf = (day) => Math.floor(Math.max(0, day - 1) / getSeason(day).daysInSeason);
+const seasonIndexOf = (day) => Math.floor(calendarIndex(day) / CALENDAR.daysPerSeason); // (42.0) takvim kaymasıyla: eski kayıttaki mevsim sırası aynı kalır
 
 export class ClubSystem {
   /**

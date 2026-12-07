@@ -137,7 +137,7 @@ const out = await page.evaluate(async () => {
   }
   check(
     '3) Tüm zincirlerin (bölüm 1 x bölüm 2) rota tablosu eksiksiz Dünya İzi üretir',
-    routeTotal === 27 && routeMissing === 0,
+    routeTotal === 36 && routeMissing === 0,
     `toplam=${routeTotal}, eksik=${routeMissing}`
   );
 
@@ -224,13 +224,15 @@ const out = await page.evaluate(async () => {
   if (ui) ui.setOpen(false);
   check(
     '6) Tarihçe Kütüğü bekleyen, süren ve bitmiş zincirleri çökmeden gösterir',
-    entries.length === 3 &&
+    entries.length === 4 &&
       entries[0].pending === false &&
       entries[1].pending === true &&
       entries[2].pending === true &&
+      entries[3].pending === true &&
       domText.includes('Sığınmacı Sığınağı') &&
       domText.includes('Bölüm 2/3 sürüyor') &&
-      domText.includes('Yeni Kralın Fermanı'),
+      domText.includes('Yeni Kralın Fermanı') &&
+      domText.includes('Kuşaklar'),
     `satır=${entries.length}, domOk=${domText.includes('Sığınmacı Sığınağı')}`
   );
 

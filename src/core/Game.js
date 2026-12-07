@@ -8,6 +8,7 @@ import { AssetLoader } from './AssetLoader.js';
 import { SoundEngine } from './SoundEngine.js';
 import { Renderer } from '../rendering/Renderer.js';
 import { GameState } from '../state/GameState.js';
+import { bindCalendar } from '../data/seasons.js';
 import { UIManager } from '../ui/UIManager.js';
 import { safely, reportLoopError, setLoopErrorNotifier } from './Safety.js';
 
@@ -20,6 +21,7 @@ export class Game {
     this.renderer = new Renderer(canvas);
     this.scenes = new SceneManager();
     this.state = new GameState();
+    bindCalendar(this.state); // (42.0) getSeason takvim kaymasını canlı durumdan okur (yükleme durumu yerinde değiştirir)
     this.ui = new UIManager(uiRoot, this);
     // (36.0, PERF-03) Oturumdaki ilk döngü / olay hatası oyuncuya bir kez sakin bir bildirimle gösterilir
     setLoopErrorNotifier(() => {

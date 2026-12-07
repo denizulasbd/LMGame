@@ -175,6 +175,67 @@ export function bondCraft(state, a, b, hours = 1) {
   return true;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// (42.1) Basamak saatleri: çiftin Dost / Yakın Arkadaş seviyesine ne zaman çıktığı (oyun dakikası). İlişki kaydındaki isteğe
+// bağlı `since: { friend, bestFriend }` alanı; iki yönde aynıdır, seviyeden düşünce silinir. Eski kayıtta yoktur: o zaman bekleme yok.
+
+const GATE_KEYS = ['friend', 'bestFriend']; // Dost ve Yakın Arkadaş basamak aralığı bunlara bakar
+const STEP_KEYS = [...GATE_KEYS, 'kindred']; // (42.1) 'kindred': ruh ikizi bağının kurulduğu an (kasaba çapında ara için)
+
+/** Çiftin bu basamağa çıktığı dakika (kayıt yoksa undefined). */
+export function stepAt(a, b, key) {
+  return a?.relationships?.[b?.id]?.since?.[key];
+}
+
+/** Çiftin son basamağa çıkış dakikası (hiç yoksa undefined). */
+export function lastStepAt(a, b) {
+  const since = a?.relationships?.[b?.id]?.since;
+  if (!since) return undefined;
+  let last;
+  for (const key of GATE_KEYS) if (Number.isFinite(since[key]) && (last === undefined || since[key] > last)) last = since[key];
+  return last;
+}
+
+/** Basamağa çıkışı iki yöne yazar (ilişki kaydı yoksa önce kimya hesaplanıp kayıt açılır). */
+export function markStep(state, a, b, key, now) {
+  if (!STEP_KEYS.includes(key)) return;
+  if (!a.relationships?.[b.id] || !b.relationships?.[a.id]) refreshChemistry(state, a, b);
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const rel = ensure(x, y.id);
+    rel.since = { ...(rel.since ?? {}), [key]: Math.round(Number(now) || 0) };
+  }
+}
+
+/** Seviye düşünce verilen basamakları siler (bitişik kayıt yoksa bir şey yapmaz). */
+export function clearSteps(a, b, keys) {
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const rel = x?.relationships?.[y?.id];
+    if (!rel?.since) continue;
+    for (const key of keys) delete rel.since[key];
+    if (Object.keys(rel.since).length === 0) delete rel.since;
+  }
+}
+
+/** Kasabadaki en son `key` basamağı (örn. 'kindred'); hiç yoksa undefined. */
+export function townLastStepAt(characters, key) {
+  let last;
+  for (const c of characters) {
+    const rel = c.relationships;
+    if (!rel) continue;
+    for (const id in rel) {
+      const at = rel[id]?.since?.[key];
+      if (Number.isFinite(at) && (last === undefined || at > last)) last = at;
+    }
+  }
+  return last;
+}
+
+/** Çift bu basamakta en az `days` gündür mü? Basamak saati yoksa (eski kayıt) sağlanmış sayılır. */
+export function stepOldEnough(a, b, key, days, now) {
+  const at = stepAt(a, b, key);
+  return at === undefined || now - at >= days * 1440;
+}
+
 export function hasTag(c, otherId, tag) {
   const tags = c?.relationships?.[otherId]?.tags;
   return Boolean(tags) && tags.includes(tag);
@@ -262,6 +323,40 @@ export function sanitizeRelations(data, selfId = null) {
       until[tag] = Number.isFinite(raw.until?.[tag]) ? Math.round(raw.until[tag]) : 0;
     }
     out[id] = { chemistry: clampChemistry(raw.chemistry), craft: Boolean(raw.craft), together: Math.max(0, Math.floor(Number(raw.together) || 0)), tags, until };
+    // (42.1) isteğe bağlı basamak saatleri (yalnızca geçerli sayılar; yoksa alan hiç yazılmaz: eski kayıtla aynı şekil)
+    if (raw.since && typeof raw.since === 'object') {
+      const since = {};
+      for (const key of STEP_KEYS) if (Number.isFinite(raw.since[key]) && raw.since[key] >= 0) since[key] = Math.round(raw.since[key]);
+      if (Object.keys(since).length) out[id].since = since;
+    }
+  }
+  return out;
+}
+
+/**
+ * (45.1) Kayda yazarken nötr (varsayılan) ilişki girdilerini atar: zanaat bağı, birlikte çalışma sayacı, duygusal etiket
+ * ya da basamak saati yoksa kimya yüklemede tohumdan deterministik olarak yeniden hesaplanır. Kalan girdilerde varsayılan
+ * alt alanlar da (craft: false, together: 0, tags: [], until: {}) yazılmaz; sanitizeRelations bunları eksiksiz geri kurar.
+ */
+export function pruneRelationsForSave(relations) {
+  const out = {};
+  if (!relations || typeof relations !== 'object') return out;
+  for (const [key, rel] of Object.entries(relations)) {
+    if (!rel || typeof rel !== 'object') continue;
+    const hasCraft = Boolean(rel.craft);
+    const together = Math.max(0, Math.floor(Number(rel.together) || 0));
+    const hasTags = Array.isArray(rel.tags) && rel.tags.length > 0;
+    const hasSince = Boolean(rel.since && typeof rel.since === 'object' && Object.keys(rel.since).length > 0);
+    if (!hasCraft && together === 0 && !hasTags && !hasSince) continue;
+    const entry = { chemistry: clampChemistry(rel.chemistry) };
+    if (hasCraft) entry.craft = true;
+    if (together > 0) entry.together = together;
+    if (hasTags) {
+      entry.tags = rel.tags;
+      if (rel.until && Object.keys(rel.until).length > 0) entry.until = rel.until;
+    }
+    if (hasSince) entry.since = rel.since;
+    out[key] = entry;
   }
   return out;
 }
