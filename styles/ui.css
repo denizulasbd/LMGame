@@ -4677,23 +4677,27 @@ kbd {
   margin: 3px 0;
 }
 
-.tax-rate-button {
+.tax-rate-button,
+.civic-tax-btn {
   font-size: 11px;
   padding: 2px 3px;
 }
 
-.tax-rate-button.is-active {
+.tax-rate-button.is-active,
+.civic-tax-btn.is-active {
   background: var(--ui-highlight);
   color: var(--ui-ink-dark);
   font-weight: 700;
 }
 
-.tax-rate-button.is-heavy.is-active {
+.tax-rate-button.is-heavy.is-active,
+.civic-tax-btn.is-heavy.is-active {
   background: var(--ui-bad);
   color: #fff;
 }
 
-.tax-rate-button.is-exempt.is-active {
+.tax-rate-button.is-exempt.is-active,
+.civic-tax-btn.is-exempt.is-active {
   background: var(--ui-ok);
 }
 
@@ -4994,14 +4998,24 @@ kbd {
 }
 
 
-/* ---------- (29.9) Karakter kartı sekmeleri ---------- */
-.card-tabs {
+/* ---------- (29.9) Karakter kartı ve (46.1) Belediye Konağı sekmeleri ---------- */
+.card-tabs,
+.hall-tabs {
   display: flex;
   gap: 4px;
   margin: 0 28px 8px 0;
 }
 
-.card-tab {
+.hall-tabs {
+  margin: 6px 0 4px;
+}
+
+.hall-tabs[hidden] {
+  display: none;
+}
+
+.card-tab,
+.hall-tab {
   flex: 1 1 auto;
   min-width: 0;
   display: inline-flex;
@@ -5018,17 +5032,20 @@ kbd {
   cursor: pointer;
 }
 
-.card-tab img {
+.card-tab img,
+.hall-tab img {
   width: 12px;
   height: 12px;
   image-rendering: pixelated;
 }
 
-.card-tab:hover {
+.card-tab:hover,
+.hall-tab:hover {
   color: var(--ui-ink);
 }
 
-.card-tab.is-active {
+.card-tab.is-active,
+.hall-tab.is-active {
   color: var(--ui-ink-dark);
   background: var(--ui-highlight);
   border-color: var(--ui-line);
@@ -5182,8 +5199,10 @@ kbd {
 }
 
 @media (max-width: 620px) {
-  .card-tab .card-tab-label { display: none; }
-  .card-tab img { width: 18px; height: 18px; }
+  .card-tab .card-tab-label,
+  .hall-tab .hall-tab-label { display: none; }
+  .card-tab img,
+  .hall-tab img { width: 18px; height: 18px; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -5883,8 +5902,10 @@ kbd {
 .goods-toggle:has(.resource-days:not([hidden])) { position: relative; }
 .goods-deltas { position: absolute; right: 100%; top: 0; display: flex; flex-direction: column; align-items: flex-end; margin-right: 6px; pointer-events: none; white-space: nowrap; }
 .goods-deltas .resource-delta { position: static; }
-.hud-zone-res .resource.is-pinned { cursor: pointer; }
-.hud-zone-res .resource.is-pinned:hover { filter: brightness(1.12); }
+.hud-zone-res .resource.is-pinned,
+.hud-zone-res .resource.is-treasury { cursor: pointer; }
+.hud-zone-res .resource.is-pinned:hover,
+.hud-zone-res .resource.is-treasury:hover { filter: brightness(1.12); }
 
 .modal-window.goods-window { display: flex; flex-direction: column; width: min(920px, 94vw); height: min(620px, 100%); overflow: hidden; padding-bottom: 10px; }
 .goods-window .modal-header { flex: none; position: static; }
@@ -5943,12 +5964,12 @@ kbd {
   .goods-detail { margin-top: 8px; }
 }
 
-/* (37.0 / 37.1) Halk ve Krallık penceresi */
-.modal-window.civic-window { display: flex; flex-direction: column; width: min(760px, 94vw); height: auto; max-height: 100%; overflow-y: auto; padding-bottom: 12px; }
+/* (37.0 / 37.1 / 46.1) Halk ve Krallık penceresi */
+.modal-window.civic-window { display: flex; flex-direction: column; width: min(820px, 94vw); height: auto; max-height: 100%; overflow-y: auto; padding-bottom: 12px; }
 .civic-window .modal-header { flex: none; position: static; }
 .civic-layout { display: flex; flex-direction: column; gap: 10px; }
-.civic-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.civic-list:has(.civic-card[data-section="renown"][hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.civic-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.civic-list:has(.civic-card[data-section="renown"][hidden]) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .civic-detail { padding: 10px 12px; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: inset 0 0 0 1px var(--ui-frame); }
 .civic-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; font-family: var(--ui-font); font-size: 13px; color: var(--ui-ink); text-align: left; cursor: pointer; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-frame); }
 .civic-card[hidden] { display: none; }
@@ -5987,6 +6008,11 @@ kbd {
 .civic-bar-label.is-bad, .civic-bar-label.is-danger { color: var(--ui-bad); }
 .civic-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 14px; align-items: start; }
 .civic-section { min-width: 0; }
+.civic-section-wide { grid-column: 1 / -1; }
+.civic-hall-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 14px; align-items: start; }
+.civic-hall-col { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.civic-hall-build-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.civic-hall-bell .upgrade-row { align-items: center; }
 .civic-section-title { margin-bottom: 3px; font-size: 13px; font-weight: 600; color: var(--ui-highlight); }
 .civic-sub-title { margin: 4px 0 2px; font-size: 13px; font-weight: 600; color: var(--ui-ink-soft); }
 .civic-row { padding: 2px 0; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; }
@@ -6006,8 +6032,9 @@ kbd {
 .civic-relief-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .civic-relief-meta { font-size: 13px; color: var(--ui-ink-soft); font-variant-numeric: tabular-nums; }
 .civic-relief-reason { flex-basis: 100%; font-size: 13px; color: var(--ui-bad); font-variant-numeric: tabular-nums; }
-.civic-actions { margin-top: 6px; }
-.civic-hall-btn { font-size: 13px; padding: 3px 10px; }
+.civic-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.civic-hall-btn,
+.civic-tax-jump-btn { font-size: 13px; padding: 3px 10px; }
 .civic-summary-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .civic-details-btn { flex: none; font-size: 12px; padding: 1px 8px; }
 

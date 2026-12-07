@@ -9,12 +9,19 @@ export const CIVIC_UI = {
   trustWarnBelow: 50,
   criticalNeedBelow: 25,
   reorderIntervalMs: 2000,
-  sections: ['welfare', 'pulse', 'trust', 'renown', 'residents'],
+  sections: ['welfare', 'pulse', 'trust', 'renown', 'residents', 'hall'],
   defaultSection: 'welfare',
   residentFilters: ['all', 'attention', 'watched'],
   defaultResidentFilter: 'all',
   windowIcon: 'people',
   welfareIcon: 'heart',
+  hallIcon: 'tierTown',
+  hallTabs: [
+    { id: 'manage', label: 'Yönetim', icon: 'coin', title: 'İç vergi, Krallık, yönetim güveni ve acil işler' },
+    { id: 'decrees', label: 'Fermanlar', icon: 'decree', title: 'Kasaba doktrini, belediye fermanları, yadigârlar ve altın fermanları' },
+    { id: 'square', label: 'Meydan', icon: 'bell', title: 'Toplanma zili, keşif seferleri ve konak özeti' },
+  ],
+  defaultHallTab: 'manage',
   checkIcons: { ok: 'tickOk', no: 'crossNo', okAlt: 'tamam', noAlt: 'eksik' },
 };
 
@@ -57,6 +64,7 @@ export const CIVIC_TEXT = {
     populationLabel: 'Sakinler',
     residentsTip: 'Sakin listesini aç / kapat için tıkla',
     clickDetail: 'Ayrıntı için tıkla',
+    goldClickTip: 'Tıkla: iç vergi ve Belediye yönetimi',
   },
   cards: {
     welfare: {
@@ -78,6 +86,10 @@ export const CIVIC_TEXT = {
     renown: {
       name: 'Krallık İtibarı',
       definition: 'Krallığın seni nasıl gördüğü. Krallık Vergisi ve ferman ödüllerini etkiler.',
+    },
+    hall: {
+      name: 'Belediye',
+      definition: 'İç vergi, Krallık vergisi, fermanlar ve kasaba yönetimi.',
     },
   },
   metaLine: (valueText, statusText) => (statusText ? `${valueText} · ${statusText}` : valueText),
@@ -129,8 +141,27 @@ export const CIVIC_TEXT = {
     decreeLine: (name, left) => `Süren ferman: ${name} · ${left}`,
     panelSummary: (pct, name) => `Krallık İtibarı %${pct} · ${name}`,
   },
+  hall: {
+    taxTitle: 'İç Vergi ve Öşür',
+    crownTitle: 'Krallık ve Meydan',
+    townHallTitle: 'Belediye Konağı',
+    decreesTitle: 'Belediye Fermanları',
+    luxuryTitle: 'Yadigârlar ve Altın Fermanları',
+    expeditionTitle: 'Keşif Seferleri',
+    buildingNote: (pct) => `Belediye Konağı inşa ediliyor (%${pct}). Tamamlanınca fermanlar, yadigârlar ve keşif seferleri burada açılır.`,
+    lockedNote: (tierName) => `Belediye Konağı ${tierName} seviyesinde açılır. O zamana dek iç vergiyi ve meydan işlerini buradan yönetebilirsin.`,
+    readyNote: (costText) => `Belediye Konağı artık kurulabilir (${costText}). Kurulunca fermanlar, yadigârlar ve keşif seferleri burada da açılır.`,
+    buildBtn: 'İnşa et',
+    buildTip: 'İnşa aracını Belediye Konağı seçili aç',
+    bellLabel: 'Toplanma Zili',
+    bellBtn: 'Zili Çal',
+    bellActive: 'Toplanıyorlar',
+    goToHallBtn: 'Vergiyi ayarla ▸',
+    goToHallTip: 'Belediye sekmesinde iç vergiyi ayarla',
+  },
   buttons: {
     openHall: "Belediye Konağı'nı aç",
+    openFountain: "Meydan Havuzu'nu aç",
     openHallTip: 'Belediye Konağı (yoksa meydan havuzu) panelini aç',
     details: 'Ayrıntılar',
     trustDetailsTip: 'Halk ve Krallık penceresinde Yönetim Güveni ayrıntılarını aç',

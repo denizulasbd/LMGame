@@ -296,7 +296,7 @@ export class Hud {
         const text = mourners > 0 ? `🕯️ ${mourners} sakin yasta${shaken ? ` · ${shaken} acılı` : ''}` : `${shaken} sakin acılı`;
         add(2, 'candle', text, { what: 'Yas tutan, sarsılmış ya da kalbi kırık sakinler var.', why: 'Bir sevdiklerini kaybettiler ya da ağır bir şey yaşadılar.', left: 'Birkaç gün; dostların tesellisi ve anma töreni kısaltır.', effect: 'Daha yavaş çalışırlar, keyifleri çabuk kaçar. Tıkla: sakine odaklan.' }, ' hud-grief-chip', selectChar(griefId));
       }
-      if (state.tax?.rate === 'heavy') add(2, 'torch', 'Ağır Vergi · verim -%15', { what: 'İç vergi Ağır.', why: 'Belediyede Ağır Vergi seçili.', left: 'Sen değiştirene kadar sürer.', effect: TAX_RATES.heavy.description }, ' is-freezing', openHall);
+      if (state.tax?.rate === 'heavy') add(2, 'torch', 'Ağır Vergi · verim -%15', { what: 'İç vergi Ağır.', why: 'Belediyede Ağır Vergi seçili.', left: 'Sen değiştirene kadar sürer.', effect: TAX_RATES.heavy.description }, ' is-freezing', openCrown);
       const trustNow = Math.round(trustValue(state));
       if (!revoltNow && trustNow < 50) add(2, 'trust', `Güven %${trustNow}`, { what: `Yönetim Güveni düşük (${trustLevel(trustNow).name}).`, why: 'Reddedilen dilekçeler, açlık, soğuk ve düşük refah güveni eritir.', left: `%${REVOLT.critical} altında ${REVOLT.graceHours} saat kalırsa isyan çıkar.`, effect: 'Dilekleri karşıla, erzak / altın dağıt. Tıkla: Belediye.' }, ' is-freezing', openHall);
       {
@@ -449,9 +449,10 @@ export class Hud {
       const trade = state.trade;
       const text = trade.shipments ? `${trade.shipments} sefer · +${trade.goldEarned}` : 'liman teknesi bekleniyor';
       if (slot.detail.textContent !== text) slot.detail.textContent = text;
-      slot.box.title = `${RESOURCES[key].longName}: ${state.resources[key]} (sınırsız)\n${RESOURCES[key].hint}\n${trade.shipments ? `${trade.shipments} ihracat seferinden toplam ${trade.goldEarned} altın` : 'Henüz ihracat yapılmadı'}`;
-      // (30.6) altın sayacının ipucu: son 3 günün gelir kalemleri, yaklaşan ödemeler ve altın kazanma yolları (açık / kilitli)
-      if (engineOn('novicePath')) slot.box.title = goldTooltip(state, this.game.scenes?.current?.economy?.ledger).join('\n');
+      const tip = engineOn('novicePath')
+        ? goldTooltip(state, this.game.scenes?.current?.economy?.ledger).join('\n')
+        : `${RESOURCES[key].longName}: ${state.resources[key]} (sınırsız)\n${RESOURCES[key].hint}\n${trade.shipments ? `${trade.shipments} ihracat seferinden toplam ${trade.goldEarned} altın` : 'Henüz ihracat yapılmadı'}`;
+      slot.box.title = `${tip}\n${CIVIC_TEXT.chips.goldClickTip}`;
     }
   }
 
@@ -601,6 +602,11 @@ export class Hud {
         // sabitlenen mala tıklamak Mallar penceresini o mal seçili açar
         box.addEventListener('mousedown', (e) => e.preventDefault());
         box.addEventListener('click', () => game.events.emit('ui:openGoods', { resource: key }));
+      } else if (RESOURCES[key].treasury) {
+        // hazine kutusuna tıklamak Halk ve Krallık penceresini Belediye (vergi) sekmesinde açar
+        box.classList.add('is-treasury');
+        box.addEventListener('mousedown', (e) => e.preventDefault());
+        box.addEventListener('click', () => game.events.emit('ui:openCivic', { section: 'hall' }));
       }
       return box;
     };

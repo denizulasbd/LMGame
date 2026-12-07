@@ -2,7 +2,8 @@
 // ekranın ortasında pencere açar (ModalHost; ✕ / Esc / dışına tıklamak kapatır, oyun durmaz).
 // Üstte dört eşit özet kartı (700 px altında 2×2), altta seçili kartın ayrıntısı.
 // Yalnızca GameState'i okur; tek yazdığı şeyler mevcut UI olaylarıdır ('ui:relief', 'ui:selectBuilding',
-// 'ui:scrollToCrown', 'ui:selectCharacter', 'ui:toggleGoals'). Tercih yalnızca localStorage'da.
+// 'ui:scrollToCrown', 'ui:selectCharacter', 'ui:toggleGoals', 'ui:setTaxRate', 'ui:deliverDecree', 'ui:rejectDecree',
+// 'ui:civicProject', 'ui:goldDecree', 'ui:launchExpedition', 'ui:rallyBell', 'ui:setTool'). Tercih yalnızca localStorage'da.
 import { el } from '../dom.js';
 import { modalHeader } from '../dockButton.js';
 import { getAnyIconURL } from '../../art/ui/index.js';
@@ -10,7 +11,7 @@ import { PARCEL_TEXT } from '../../data/parcels.js';
 import { REVOLT, RELIEF, PETITION_KINDS } from '../../data/citizens.js';
 import { DECREES } from '../../data/crown.js';
 import { CIVIC_UI, CIVIC_TEXT, DIRECTION_ICONS, PULSE_LEVELS, PULSE_ARROW_TEXT } from '../../data/civic.js';
-import { civicSummary, welfareReasons, hallOf } from '../../systems/Civic.js';
+import { civicSummary, welfareReasons, hallOf, townHallOf } from '../../systems/Civic.js';
 import { townHappiness, immigrationStatus, immigrationBreakdown } from '../../systems/TownStatus.js';
 import { trustValue } from '../../systems/Citizens.js';
 import { reliefStatus } from '../../systems/TrustSystem.js';
@@ -22,6 +23,7 @@ import { engineOn } from '../../systems/Engines.js';
 import { renownSummary, renownLines, grantStatusText } from './renownCards.js';
 import { educationRenownLine } from './universityCards.js';
 import { clubRenownLine } from './clubCards.js';
+import { buildCivicHallDetail } from './hallCards.js';
 import { ResidentList } from './ResidentList.js';
 
 function readPref(key, fallback) {
@@ -63,6 +65,7 @@ export class CivicPanel {
     this.refreshAt = -Infinity;
     this.detailKey = '';
     this.detailHeadKey = '';
+    this.taxArm = { armed: false, timer: 0 };
     this.cards = new Map();
     this.residents = new ResidentList(game); // (Sakinler bölümü) liste kendi satırlarını yönetir; burada yalnızca takılır
 
@@ -232,13 +235,53 @@ export class CivicPanel {
       ]);
     };
 
-    const hallBtn = (scrollToCrown = false) => {
-      const b = noFocus(el('button', { className: 'hud-btn civic-hall-btn', type: 'button', text: CIVIC_TEXT.buttons.openHall, title: CIVIC_TEXT.buttons.openHallTip }));
+    const hallBtn = (scrollToCrown = true, extras = []) => {
+      const hasTownHall = Boolean(townHallOf(state));
+      const b = noFocus(el('button', {
+        className: 'hud-btn civic-hall-btn',
+        type: 'button',
+        text: hasTownHall ? CIVIC_TEXT.buttons.openHall : CIVIC_TEXT.buttons.openFountain,
+        title: CIVIC_TEXT.buttons.openHallTip,
+      }));
       b.addEventListener('click', () => this.openHall(scrollToCrown));
-      return el('div', { className: 'civic-actions' }, [b]);
+      return el('div', { className: 'civic-actions' }, [b, ...extras]);
+    };
+
+    const taxJumpBtn = () => {
+      const b = noFocus(el('button', {
+        className: 'hud-btn civic-tax-jump-btn',
+        type: 'button',
+        text: CIVIC_TEXT.hall.goToHallBtn,
+        title: CIVIC_TEXT.hall.goToHallTip,
+      }));
+      b.addEventListener('click', () => this.select('hall'));
+      return b;
     };
 
     if (card.key === 'residents') return { key: 'residents', nodes: [this.residents.element] };
+
+    if (card.key === 'hall') {
+      const emit = (n, p) => {
+        this.events.emit(n, p);
+        if (this.open) {
+          this.detailKey = '';
+          this.refresh();
+        }
+      };
+      return buildCivicHallDetail(state, {
+        emit,
+        armState: this.taxArm,
+        onRefresh: () => {
+          this.detailKey = '';
+          if (this.open) this.refresh();
+        },
+        openHall: () => this.openHall(true),
+        openBuildTownHall: () => {
+          this.setOpen(false);
+          this.events.emit('ui:setTool', { tool: 'build', buildType: 'townHall' });
+        },
+      });
+    }
 
     if (card.key === 'welfare') {
       const hap = Math.round(townHappiness(state));
@@ -283,7 +326,7 @@ export class CivicPanel {
         return {
           key: 'off',
           nodes: [
-            section(CIVIC_TEXT.pulse.offTitle, [row(CIVIC_TEXT.pulse.offDetail, 'civic-row-note'), hallBtn(false)]),
+            section(CIVIC_TEXT.pulse.offTitle, [row(CIVIC_TEXT.pulse.offDetail, 'civic-row-note'), hallBtn(true, [taxJumpBtn()])]),
           ].filter(Boolean),
         };
       }
@@ -305,7 +348,7 @@ export class CivicPanel {
         : [row(CIVIC_TEXT.pulse.noReason, 'civic-row-note')];
       const actionRows = [
         row(CIVIC_TEXT.pulse.advice, 'civic-row-note'),
-        hallBtn(false),
+        hallBtn(true, [taxJumpBtn()]),
       ];
       return {
         key,
@@ -381,7 +424,7 @@ export class CivicPanel {
       const reliefRows = [
         reliefBlock('food', foodSt),
         reliefBlock('gold', goldSt),
-        hallBtn(false),
+        hallBtn(true),
       ];
 
       return {

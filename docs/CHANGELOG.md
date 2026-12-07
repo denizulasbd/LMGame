@@ -2,6 +2,12 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 46.1 — Belediye ve Vergi Arayüzü (SAVE_VERSION 43 kalır; yeni kayıt alanı yok)
+- Belediye Konağı paneline 3 sekmeli düzen (`Yönetim`, `Fermanlar`, `Meydan`), `Yönetim` varsayılan sekmesinde `İç Vergi ve Öşür`'ün en üste alınması ve Süs Havuzu'nda vergi/taç bloklarının öne taşınması (`BuildingPanel.js`, `hallCards.js`, `styles/ui.css`).
+- `Halk ve Krallık` penceresine 6. `Belediye` sekmesinin eklenmesi (doğrudan vergi ayarı, Krallık fermanı, Toplanma Çanı ve Belediye Konağı özeti/inşa kısayolu) ile `Halkın Nabzı` sekmesine `Vergiyi ayarla ▸` düğmesi (`CivicPanel.js`, `systems/Civic.js`, `data/civic.js`).
+- Üst HUD'daki Altın hazine kutusunun tıklanabilir olup `Belediye` sekmesini açması, Ağır Vergi rozetinin doğrudan vergi bölümüne yönlenmesi ve rehberin `levy` adımı ile `README.md` kontrol tablosunun güncellenmesi (`Hud.js`, `data/guide.js`, `README.md`).
+- Doğrulama: `tools/sim/tests/46.1-civic-tax.mjs` (yeni), `tools/sim/tests/37.0-civic.mjs` (güncel) ve 4 ardışık `--only` grubunda `gate.mjs --quick` kapsamının tamamı yeşil (69/69 iş · toplam 780 sn: `cycles` 1/1 0 sn, 66/66 aşama testi 1474/1474 kontrol, `compat --sample` 675/675 133 sn, `duman autopilot 42 × 15 gün` 1/1 143 sn).
+
 ## Aşama 46.0 — Yeni Dekoratif Yapılar (SAVE_VERSION 43 kalır; yeni alanlar yok)
 - On üç yeni dekoratif yapı (`data/decorations.js`, `data/buildings.js`, `data/landscape.js`, `data/activities.js`, `systems/Decorations.js`): Kütük Bank, Kuş Evi ve Yemlik, Çiçekli El Arabası, Budanmış Süs Çalısı, Bahçe Piknik Masası, Arı Kovanları, Bahçe Salıncağı, Sarmaşıklı Pergola, Mermer Çifte Bank, Nilüferli Koi Göleti, Meydan Saat Direği, Usturlap ve Teleskop Terası, Şemsiyeli Çay Bahçesi.
 - Pixel art ve animasyon (`art/sprites/structuresDecorExtra.js`, `structures.js`, `entities/Building.js`): 4 mevsim ve gece ışık çizimleri; `vinePergola` altından yürünür, `townClockPost`/`observatoryTerrace`/`teaGarden` gece çevreyi aydınlatır.

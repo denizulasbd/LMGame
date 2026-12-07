@@ -25,19 +25,20 @@ import { CLOCK_GEAR } from '../../data/goldenAge.js';
 import { decorKey, decorSection } from './decorCards.js';
 import { justiceKey, justiceSection } from './justiceCards.js'; // (32.2)
 import { royalKey, royalSection } from './renownCards.js'; // (32.3)
-import { CIVIC_TEXT } from '../../data/civic.js'; // (37.0)
+import { CIVIC_UI, CIVIC_TEXT } from '../../data/civic.js'; // (37.0, 46.1)
 import { universityKey, universitySection, academyUniversityLine } from './universityCards.js'; // (32.4)
 import { clubKey, clubSection } from './clubCards.js'; // (32.5)
 import { moveKey, moveSection } from './moveCards.js'; // (34.4)
 import { herdLines } from './herdCards.js'; // (35.2)
+import { buildTaxCard, buildRoyalDecreeCard, buildDoctrineSummary, buildCivicDecreeCards, buildExpeditionNodes, taxLoyaltyText } from './hallCards.js'; // (46.1)
 import { MOVE_TEXT } from '../../data/moving.js';
 import { HEARTH_MONUMENT, HEARTH_MONUMENT_TEXT } from '../../data/hearthMonument.js'; // (45.2, Bölüm 5)
 import { nearbyHomesOfMonument } from '../../systems/HearthMonument.js'; // (45.2, Bölüm 5)
 import { BUILDINGS, mendSpec, PROJECT_WORDS } from '../../data/buildings.js';
 import { STORM } from '../../data/dilemmas.js';
 import { RESOURCES, RESOURCE_KEYS, formatCost } from '../../data/resources.js';
-import { TOWN_HALL, CIVIC_PROJECTS, CIVIC_PROJECT_KEYS, TOWN_BUFFS } from '../../data/town.js';
-import { civicStatus, CivicSystem } from '../../systems/CivicSystem.js';
+import { TOWN_HALL, CIVIC_PROJECT_KEYS, TOWN_BUFFS } from '../../data/town.js';
+import { civicStatus } from '../../systems/CivicSystem.js';
 import { EQUIPMENT, EQUIPMENT_KEYS, CRAFT_MODES, WEAR_TEXT } from '../../data/equipment.js';
 import { getSeason } from '../../data/seasons.js';
 import { RESEARCH, RESEARCH_KEYS, SCHOOL } from '../../data/research.js';
@@ -52,22 +53,19 @@ import { arePartners } from '../../systems/RelationshipSystem.js';
 import { getStructureSprite } from '../../art/sprites/index.js';
 import { getIconDataURL, getAnyIconURL } from '../../art/ui/index.js';
 import { el } from '../dom.js';
-import { adoptTip } from './HoverTip.js';
-import { LOYALTY_SOURCES } from '../../data/loyalty.js';
 import { luxuryCards, relicShelf, goldDecreeCards } from './luxuryCards.js';
 import { ACTIVITY_SKILLS, SKILL_LEVELS } from '../../data/skills.js';
 import { skillLevel } from '../../systems/SkillSystem.js';
 import { storedMasterworks, exhibitedMasterworks, masterworkHappiness, masterworkPrice } from '../../systems/Masterworks.js';
 import { MASTERPIECE_BY_ACTIVITY, MASTERPIECES, MASTERWORK } from '../../data/masterpieces.js';
-import { EXPLORATION, EXOTIC_ITEMS, INSCRIPTIONS, INSCRIPTION_KEYS, VINE } from '../../data/exploration.js';
-import { expeditionLaunchStatus, pickParty, decodeStatus } from '../../systems/Exploration.js';
+import { INSCRIPTIONS, INSCRIPTION_KEYS, VINE } from '../../data/exploration.js';
+import { expeditionLaunchStatus, decodeStatus } from '../../systems/Exploration.js';
 import { AESTHETIC, ORNAMENTAL_TREES, DARKNESS } from '../../data/landscape.js';
 import { aestheticLevel } from '../../systems/Landscape.js';
 import { RELIEF, REVOLT, PETITION_KINDS } from '../../data/citizens.js';
 import { trustValue, trustLevel } from '../../systems/Citizens.js';
 import { reliefStatus, trustWelfare } from '../../systems/TrustSystem.js';
 import { formatRemaining } from '../../systems/Petitions.js';
-import { TAX_RATES, TAX_RATE_KEYS, TAX, LEVY, DECREES, DECREE_ITEMS } from '../../data/crown.js';
 import { estimateTax, levyAmount, levyPlan, decreeStatus, reputationLevel, taxLockLeft } from '../../systems/Crown.js';
 import { mendSpecFor, instantRepairCost, wellNear, defenseStatus } from '../../systems/Crisis.js';
 import { FIRE, WELL, GUARD, REPAIR } from '../../data/crisis.js';
@@ -87,7 +85,7 @@ import { aestheticPenaltyInfo } from '../../systems/Synergy.js'; // (40.4)
 import { decorEffectLines } from '../../systems/Decorations.js'; // (46.0)
 import { DECOR_TEXT } from '../../data/decorations.js'; // (46.0)
 import { clothWelfare } from '../../systems/Refinery.js';
-import { DOCTRINES, DOCTRINE_KEYS } from '../../data/doctrines.js';
+import { DOCTRINES } from '../../data/doctrines.js';
 import { GRANDMASTER, PROFESSIONS } from '../../data/apprenticeship.js';
 import { grandmasterAt, grandmasterMasterworkMultiplier } from '../../systems/Grandmaster.js';
 import { doorOpen, apprenticesAt, pickMaster, acceptsApprentice, canApprentice, apprenticeSlots } from '../../systems/Apprenticeship.js';
@@ -118,22 +116,17 @@ const cargoText = (cargo) =>
 
 const percent = (value) => `%${Math.round(value * 100)}`;
 
-const signed = (v) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v)}`;
-
-/** (30.3) Vergi kademesinin sadakat etkisi (düğme ipucu). */
-export function taxLoyaltyText(rate, current) {
-  const daily = LOYALTY_SOURCES.taxDaily[rate] ?? 0;
-  const collected = LOYALTY_SOURCES.taxCollected[rate] ?? 0;
-  const raise = rate === 'heavy' && current !== 'heavy' ? ` · geçişte ${signed(LOYALTY_SOURCES.taxRaisedToHeavy)}` : '';
-  return `Günlük: herkes ${signed(daily)} sadakat · tahsilatta ${signed(collected)}${raise}`;
-}
+export { taxLoyaltyText };
 
 export class BuildingPanel {
   constructor(game) {
     this.slot = 'cards'; // (17. aşama) sağ alt köşedeki bağımsız bilgi kartı
+    this.game = game;
     this.events = game.events;
     this.buildingId = null;
     this.lastKey = '';
+    this.taxArm = { armed: false, timer: 0 };
+    this.hallTab = CIVIC_UI.defaultHallTab;
 
     this.thumb = el('img', { className: 'building-thumb', alt: '' });
     this.name = el('h2', { className: 'character-name' });
@@ -193,6 +186,21 @@ export class BuildingPanel {
     const close = this.button('✕', 'Kapat (Esc)', () => this.events.emit('ui:selectBuilding', null));
     close.classList.add('character-close');
 
+    // (46.1) Belediye Konağı panelinde 3 sekme: Yönetim (varsayılan, vergi en üstte) / Fermanlar / Meydan
+    this.hallTabButtons = {};
+    this.hallTabBar = el('div', { className: 'hall-tabs', role: 'tablist', hidden: true }, CIVIC_UI.hallTabs.map((t) => {
+      const b = el('button', { className: 'hall-tab', type: 'button', tabIndex: -1, title: t.title, dataset: { hallTab: t.id } }, [
+        el('img', { src: getAnyIconURL(t.icon), alt: '' }),
+        el('span', { className: 'hall-tab-label', text: t.label }),
+      ]);
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-label', t.label);
+      b.addEventListener('mousedown', (e) => e.preventDefault());
+      b.addEventListener('click', () => this.setHallTab(t.id));
+      this.hallTabButtons[t.id] = b;
+      return b;
+    }));
+
     this.element = el('div', { className: 'panel character-panel building-panel ui-interactive', hidden: true }, [
       close,
       el('div', { className: 'character-header' }, [
@@ -202,6 +210,12 @@ export class BuildingPanel {
       this.description,
       this.progress,
       this.moveBox, // (34.4) Taşı: panelin üstünde, uzun panellerde kaydırmadan görünsün
+      this.hallTabBar, // (46.1) Belediye Konağı sekmeleri
+      this.crownBox,
+      this.trustBox,
+      this.crisisBox,
+      this.riteBox,
+      this.feastBox,
       this.people,
       this.cropBox,
       this.fieldBox, // (35.4)
@@ -214,11 +228,6 @@ export class BuildingPanel {
       this.tradeBox,
       this.apprenticeBox,
       this.luxury,
-      this.feastBox,
-      this.crownBox,
-      this.trustBox,
-      this.riteBox,
-      this.crisisBox,
       this.decorBox,
       this.justiceBox,
       this.royalBox,
@@ -237,13 +246,57 @@ export class BuildingPanel {
     game.events.on('building:selected', (id) => {
       this.buildingId = id;
       this.element.hidden = id === null;
+      this.hallTab = CIVIC_UI.defaultHallTab;
       this.lastKey = '';
     });
-    // (33.0) Ferman / tahsildar çipi: paneli Krallık bölümüne kaydır (bölüm çizilince)
+    // (33.0) Ferman / tahsildar çipi: paneli Yönetim / Krallık bölümüne getir ve kaydır
     game.events.on('ui:scrollToCrown', () => {
+      this.hallTab = CIVIC_UI.defaultHallTab;
       this.crownScroll = true;
       this.lastKey = '';
     });
+  }
+
+  setHallTab(id) {
+    if (!CIVIC_UI.hallTabs.some((t) => t.id === id) || id === this.hallTab) return;
+    this.hallTab = id;
+    this.lastKey = '';
+    if (this.buildingId !== null && this.game) this.render(this.game);
+  }
+
+  applyHallTabs(building) {
+    const tabbed = Boolean(building.definition.civic) && building.functional;
+    this.hallTabBar.hidden = !tabbed;
+    if (!tabbed) return;
+    for (const t of CIVIC_UI.hallTabs) {
+      const btn = this.hallTabButtons[t.id];
+      btn.classList.toggle('is-active', t.id === this.hallTab);
+      btn.setAttribute('aria-selected', String(t.id === this.hallTab));
+    }
+    if (this.hallTab === 'manage') {
+      this.decrees.hidden = true;
+      this.luxury.hidden = true;
+      this.bell.hidden = true;
+      this.expedition.hidden = true;
+      this.lines.hidden = true;
+    } else if (this.hallTab === 'decrees') {
+      this.crownBox.hidden = true;
+      this.trustBox.hidden = true;
+      this.crisisBox.hidden = true;
+      this.riteBox.hidden = true;
+      this.feastBox.hidden = true;
+      this.bell.hidden = true;
+      this.expedition.hidden = true;
+      this.lines.hidden = true;
+    } else if (this.hallTab === 'square') {
+      this.crownBox.hidden = true;
+      this.trustBox.hidden = true;
+      this.crisisBox.hidden = true;
+      this.riteBox.hidden = true;
+      this.feastBox.hidden = true;
+      this.decrees.hidden = true;
+      this.luxury.hidden = true;
+    }
   }
 
   button(label, title, onClick) {
@@ -305,7 +358,7 @@ export class BuildingPanel {
         ? [JSON.stringify(state.luxury), state.resources.gold, Math.floor((state.buffs.spices ?? 0) / 60), Math.floor((state.buffs.goldBonus ?? 0) / 60), Math.floor((state.buffs.royalArchitects ?? 0) / 60), state.time.day, state.buildings.length].join(':')
         : '';
     const pickerKey = this.pickerFor === building.id ? this.workerCandidates(building, state).map((o) => `${o.character.id}:${o.character.name}:${o.level}:${o.pinnedTo}`).join(',') : '';
-    const crownKey = building.type === 'fountain' || building.definition.civic ? JSON.stringify([state.tax?.rate, state.tax?.lockedUntil, Math.floor(taxLockLeft(state) / 60), state.tax?.last, Math.floor(((state.tax?.nextAt ?? 0) - state.totalMinutes) / 60), state.crown, Math.floor((state.crown?.nextLevyAt - state.totalMinutes) / 60), levyAmount(state), state.crown?.decree ? decreeStatus(state, state.crown.decree) : null, estimateTax(state), state.resources, this.heavyArmed === true, state.renown ?? null, engineOn('renown') ? state.time.hour : 0]) : '';
+    const crownKey = building.type === 'fountain' || building.definition.civic ? JSON.stringify([state.tax?.rate, state.tax?.lockedUntil, Math.floor(taxLockLeft(state) / 60), state.tax?.last, Math.floor(((state.tax?.nextAt ?? 0) - state.totalMinutes) / 60), state.crown, Math.floor((state.crown?.nextLevyAt - state.totalMinutes) / 60), levyAmount(state), state.crown?.decree ? decreeStatus(state, state.crown.decree) : null, estimateTax(state), state.resources, this.taxArm.armed === true, state.renown ?? null, engineOn('renown') ? state.time.hour : 0]) : '';
     const bellKey = (building.type === 'fountain' || building.definition.civic ? crownKey : '') + (building.type === 'fountain' || building.definition.civic ? `${JSON.stringify(rallyStatus(state))}:${isRallyActive(state)}:${Math.round(trustValue(state))}:${JSON.stringify(state.trust?.revolt?.rioters ?? null)}:${state.trust?.revolt?.raids?.length ?? 0}:${JSON.stringify(reliefStatus(state, 'food'))}:${JSON.stringify(reliefStatus(state, 'gold'))}:${(state.petitions?.list ?? []).map((p) => `${p.id}${p.status}${Math.floor((p.deadline - state.totalMinutes) / 60)}`).join(',')}` : '');
     // (16. aşama) keşif seferi (liman, belediye) ve kadim yazıtlar (Bilgelik Evi)
     const exploreKey =
@@ -327,6 +380,7 @@ export class BuildingPanel {
     // (29.7) anma töreni ve kitabe (anıt, meydan havuzu, Belediye Konağı)
     const riteKey = ['monument', 'fountain', 'townHall'].includes(building.type) || building.definition.civic ? JSON.stringify([state.rites?.active, state.rites?.names?.length, state.rites?.held, Math.floor(state.totalMinutes / 60), state.resources.gold, state.resources.food, [...(this.openStories ?? [])].join('|')]) : '';
     const key = [
+      this.hallTab,
       riteKey,
       feastKey,
       tradeKey,
@@ -397,7 +451,6 @@ export class BuildingPanel {
     this.renderApprentices(building, state);
     this.renderLuxury(building, state);
     this.renderCrown(building, state);
-    if (this.crownScroll && !this.crownBox.hidden) { this.crownScroll = false; this.crownBox.scrollIntoView({ block: 'start' }); }
     this.renderTrust(building, state);
     this.renderRite(building, state);
     this.renderCrisis(building, state);
@@ -422,6 +475,8 @@ export class BuildingPanel {
     this.demolishButton.hidden = !def.demolishable && !building.underConstruction;
     this.tradeButton.hidden = !(building.type === 'market' && building.open);
     this.demolishButton.textContent = building.moveFor !== null ? MOVE_TEXT.cancelButton : building.underConstruction ? 'Şantiyeyi İptal Et' : 'Yık';
+    this.applyHallTabs(building);
+    if (this.crownScroll && !this.crownBox.hidden) { this.crownScroll = false; this.crownBox.scrollIntoView({ block: 'start' }); }
   }
 
   badgeText(building) {
@@ -627,32 +682,12 @@ export class BuildingPanel {
     const show = Boolean(building.definition.civic) && building.functional;
     this.decrees.hidden = !show;
     if (!show) return;
-    const cards = CIVIC_PROJECT_KEYS.map((id) => {
-      const project = CIVIC_PROJECTS[id];
-      const st = civicStatus(state, id, true);
-      const done = st.maxed;
-      const levelText = project.levels ? `Kademe ${Math.min(st.level, project.levels.length)}/${project.levels.length}` : done ? 'İlan edildi' : project.cooldownDays ? 'Tekrarlanabilir' : 'Bir kez';
-      const costs = Object.entries(st.cost).map(([r, v]) =>
-        el('span', { className: `build-cost${state.resources[r] < v ? ' is-missing' : ''}` }, [el('img', { src: getIconDataURL(RESOURCES[r].icon), alt: RESOURCES[r].name }), String(v)])
-      );
-      if (st.provisions) {
-        const stores = state.resources.bread + state.resources.food;
-        costs.push(el('span', { className: `build-cost${stores < st.provisions ? ' is-missing' : ''}`, title: 'Erzak: önce ekmek, yetmezse yiyecek' }, [el('img', { src: getIconDataURL('bread'), alt: 'Erzak' }), `${st.provisions} erzak`]));
-      }
-      const go = this.button(done ? 'Tamamlandı' : 'Fermanı İlan Et', st.ok ? `${project.name}: ${CivicSystem.describeCost(st)}` : st.reason, () =>
-        this.events.emit('ui:civicProject', { id })
-      );
-      go.classList.add('upgrade-button');
-      go.disabled = !st.ok;
-      return el('div', { className: `decree${done ? ' is-done' : ''}` }, [
-        el('div', { className: 'decree-head' }, [el('img', { src: getIconDataURL(project.icon), alt: '' }), project.name, el('span', { className: 'decree-state', text: levelText })]),
-        el('div', { className: 'upgrade-text', text: project.description }),
-        ...(project.doctrine ? [el('div', { className: `upgrade-text doctrine-tag${!st.ok && st.reason?.startsWith('Doktrin kilitli') ? '' : ' is-active'}`, text: `Doktrin: ${DOCTRINES[project.doctrine].name}${st.reason?.startsWith('Doktrin kilitli') ? ' (kilitli)' : ''}` })] : []),
-        ...(done ? [] : [el('div', { className: 'upgrade-row' }, [el('span', { className: 'build-costs' }, costs), go])]),
-        ...(!st.ok && !done ? [el('div', { className: 'upgrade-text is-active', text: st.reason })] : []),
-      ]);
-    });
-    this.decrees.replaceChildren(el('div', { className: 'building-section-title', text: 'Belediye Fermanları' }), this.doctrineSummary(state), ...cards);
+    const emit = (n, p) => this.events.emit(n, p);
+    this.decrees.replaceChildren(
+      el('div', { className: 'building-section-title', text: 'Belediye Fermanları' }),
+      buildDoctrineSummary(state),
+      ...buildCivicDecreeCards(state, { emit })
+    );
   }
 
   /** İşçi Ata listesi: bu yapıya sabitli olmayan yetişkinler, bu işteki ustalığa göre (en usta önce). */
@@ -676,39 +711,11 @@ export class BuildingPanel {
     const show = (building.type === 'fountain' || Boolean(building.definition.civic)) && building.functional;
     this.crownBox.hidden = !show;
     if (!show) return;
-    const tax = state.tax;
-    const rate = TAX_RATES[tax.rate];
-    const est = estimateTax(state);
-    const lockLeft = taxLockLeft(state);
-    const buttons = TAX_RATE_KEYS.map((key) => {
-      const def = TAX_RATES[key];
-      const locked = lockLeft > 0 && key !== tax.rate;
-      // (30.3) ipucunda beklenen sadakat etkisi: "Günlük: herkes −3 sadakat · tahsilatta −7"
-      const effect = engineOn('discontent') ? `\n${taxLoyaltyText(key, tax.rate)}` : '';
-      // (30.6) tıklamadan ÖNCE "3 gün değiştirilemez"; Ağır Vergi ilk tıklamada onay ister (ikinci tıklama uygular)
-      const novice = engineOn('novicePath');
-      const lockNote = novice && key !== tax.rate && !locked ? `\nSeçersen ${TAX.lockDays} gün değiştirilemez` : '';
-      const armed = novice && key === 'heavy' && key !== tax.rate && this.heavyArmed === true;
-      const label = armed ? 'Emin misin?' : def.short;
-      const tip = armed ? `Ağır Vergi: çalışma hızı −%15, güven ve sadakat düşer, ${TAX.lockDays} gün değiştirilemez. Onaylamak için yeniden tıkla.` : locked ? `Ferman kilitli: ${formatRemaining(lockLeft)}${effect}` : `${def.name}: ${def.description}${effect}${lockNote}`;
-      const b = adoptTip(this.button(label, tip, () => {
-        if (novice && key === 'heavy' && tax.rate !== 'heavy' && this.heavyArmed !== true) {
-          this.heavyArmed = true;
-          clearTimeout(this.heavyTimer);
-          this.heavyTimer = setTimeout(() => { this.heavyArmed = false; this.lastKey = ''; }, 6000);
-          this.lastKey = '';
-          return;
-        }
-        this.heavyArmed = false;
-        this.events.emit('ui:setTaxRate', { rate: key });
-      }));
-      b.disabled = locked;
-      b.classList.add('tax-rate-button', `is-${key}`);
-      b.classList.toggle('is-active', key === tax.rate);
-      b.dataset.rate = key;
-      return b;
-    });
-    const last = tax.last ? `Son tahsilat (Gün ${tax.last.day}, ${TAX_RATES[tax.last.rate]?.short}): +${tax.last.gold} altın${Object.keys(tax.last.goods ?? {}).length ? `, öşür ${Object.values(tax.last.goods).reduce((a, b) => a + b, 0)} birim` : ''}` : 'Henüz tahsilat yapılmadı';
+    const emit = (n, p) => this.events.emit(n, p);
+    const onRefresh = () => {
+      this.lastKey = '';
+      if (this.buildingId !== null && this.game) this.render(this.game);
+    };
     const cr = state.crown;
     const rep = reputationLevel(cr.reputation);
     const amount = cr.notice?.amount ?? levyAmount(state);
@@ -717,39 +724,10 @@ export class BuildingPanel {
     const levyText = cr.notice
       ? `Kraliyet Tahsildarı yolda! ${levyLeft} sonra ${amount} altın ${plan.ok ? (Object.keys(plan.goods).length ? '(altın yetmiyor: bir kısmı malla ödenecek)' : '(hazine hazır)') : `— ${plan.short} altın eksik: ödenemezse hazineye el konur!`}`
       : `Sıradaki Krallık Vergisi ${levyLeft} sonra: yaklaşık ${amount} altın (seviye, nüfus ve Altın Çağ'la artar)`;
-    const decree = cr.decree;
-    const decreeNodes = [];
-    if (decree) {
-      const def = DECREES[decree.kind];
-      const st = decreeStatus(state, decree);
-      const needText = Object.entries(decree.need ?? {}).map(([r, v]) => `${RESOURCES[r].name} ${Math.min(state.resources[r] ?? 0, v)}/${v}`).join(' · ') || (def.kind === 'research' ? 'Süre içinde bir araştırma tamamla' : 'Depodaki bir usta işi eseri gönder');
-      const reward = decree.reward ? `Ödül: ${decree.reward.gold} altın${decree.reward.item ? ` + ${DECREE_ITEMS[decree.reward.item].name}` : ''}` : '';
-      const deliver = this.button('Teslim Et', st.ok ? 'Fermanı teslim et ve ödülü al' : st.reason, () => this.events.emit('ui:deliverDecree'));
-      deliver.classList.add('upgrade-button');
-      deliver.disabled = !st.ok;
-      const reject = this.button('Reddet', 'Fermanı reddet: Krallık para / erzak cezası keser, itibar düşer', () => this.events.emit('ui:rejectDecree'));
-      reject.classList.add('decree-reject');
-      decreeNodes.push(
-        el('div', { className: 'decree luxury-card royal-decree' }, [
-          el('div', { className: 'decree-head' }, [el('img', { src: getAnyIconURL('decree'), alt: '' }), def.name, el('span', { className: 'decree-state', text: formatRemaining(decree.deadline - state.totalMinutes) })]),
-          el('div', { className: 'upgrade-text', text: `"${def.text}"` }),
-          el('div', { className: 'upgrade-text', text: needText }),
-          el('div', { className: 'upgrade-text', text: reward }),
-          el('div', { className: 'upgrade-row' }, [reject, deliver]),
-        ])
-      );
-    }
+    const decreeCard = buildRoyalDecreeCard(state, { emit });
     this.crownBox.replaceChildren(
       el('div', { className: 'building-section-title', text: 'İç Vergi ve Öşür' }),
-      el('div', { className: `decree luxury-card tax-card is-${tax.rate}` }, [
-        el('div', { className: 'decree-head' }, [el('img', { src: getAnyIconURL(rate.icon), alt: '' }), rate.name, el('span', { className: 'decree-state', text: `%${rate.percent}` })]),
-        ...(engineOn('novicePath') ? [el('div', { className: `upgrade-text tax-lock-note${lockLeft > 0 ? ' is-active' : ''}`, text: lockLeft > 0 ? `Kilitli: ${formatRemaining(lockLeft)} sonra değiştirilebilir` : `Seçtiğin kademe ${TAX.lockDays} gün değiştirilemez` })] : []),
-        el('div', { className: 'tax-rates' }, buttons),
-        el('div', { className: 'upgrade-text', text: rate.description }),
-        el('div', { className: `upgrade-text${lockLeft > 0 ? ' is-active' : ''}`, text: lockLeft > 0 ? `Ferman kilitli: ${formatRemaining(lockLeft)} (kademe ${TAX.lockDays} oyun günü boyunca değiştirilemez)` : `Kademeyi değiştirirsen ferman ${TAX.lockDays} gün kilitlenir (bir tam tahsilat döngüsü).` }),
-        el('div', { className: 'upgrade-text', text: `Sıradaki tahsilat ${formatRemaining(tax.nextAt - state.totalMinutes)} sonra (${TAX.everyDays} günde bir, ${TAX.hour}:00): tahminen +${est.gold} altın${est.goods ? `, ${est.goods} birim öşür` : ''} (${est.payers} vergi veren)` }),
-        el('div', { className: 'upgrade-text', text: last }),
-      ]),
+      buildTaxCard(state, { emit, scope: 'panel', armState: this.taxArm, onRefresh }),
       el('div', { className: 'building-section-title', text: 'Krallık' }),
       el('div', { className: `decree luxury-card crown-card${cr.notice && !plan.ok ? ' is-revolt' : ''}` }, [
         el('div', { className: 'decree-head' }, [el('img', { src: getAnyIconURL('crown'), alt: '' }), `Krallık İtibarı %${Math.round(cr.reputation)}`, el('span', { className: 'decree-state', text: rep.name })]),
@@ -762,7 +740,7 @@ export class BuildingPanel {
         el('div', { className: `upgrade-text${cr.notice ? ' is-active' : ''}`, text: levyText }),
         el('div', { className: 'upgrade-text', text: `Ödenen vergi ${cr.paid}/${cr.levies} · teslim edilen ferman ${cr.delivered}${cr.statueRight ? " · Kraliyet Beratı: Aslanlı Heykel dikilebilir (İnşa Et → Peyzaj)" : ''}` }),
       ]),
-      ...decreeNodes
+      ...(decreeCard ? [decreeCard] : [])
     );
   }
 
@@ -1022,22 +1000,9 @@ export class BuildingPanel {
     return building.functional && !building.damaged;
   }
 
-  /** (28.4) Kasaba Doktrini özeti: seçilmişse etkileri, değilse üç yol ve "ilk araştırma / ferman seçer" uyarısı. */
+  /** (28.4) Kasaba Doktrini özeti. */
   doctrineSummary(state) {
-    const chosen = state.doctrine?.chosen;
-    if (chosen) {
-      const d = DOCTRINES[chosen];
-      return el('div', { className: 'decree doctrine-card is-done' }, [
-        el('div', { className: 'decree-head' }, [el('img', { src: getIconDataURL(d.icon), alt: '' }), `Kasaba Doktrini: ${d.name}`, el('span', { className: 'decree-state', text: `Gün ${state.doctrine.day}` })]),
-        el('div', { className: 'upgrade-text', text: d.description }),
-        el('div', { className: 'upgrade-text', text: 'Öteki iki doktrinin araştırma ve fermanları kilitlidir.' }),
-      ]);
-    }
-    return el('div', { className: 'decree doctrine-card' }, [
-      el('div', { className: 'decree-head' }, [el('img', { src: getAnyIconURL('book'), alt: '' }), 'Kasaba Doktrini: henüz seçilmedi']),
-      el('div', { className: 'upgrade-text is-active', text: 'Bir doktrine bağlı ilk araştırmayı ya da fermanı başlattığında o doktrin SEÇİLİR; ötekilerin yolları kalıcı olarak kilitlenir.' }),
-      ...DOCTRINE_KEYS.map((k) => el('div', { className: 'upgrade-text', text: `${DOCTRINES[k].name}: ${DOCTRINES[k].short}` })),
-    ]);
+    return buildDoctrineSummary(state);
   }
 
   /** Bilgelik Evi: dört araştırmanın kartları (durum, maliyet, Araştır düğmesi) ve süren araştırmanın ilerlemesi. */
@@ -1070,7 +1035,7 @@ export class BuildingPanel {
       }
       return el('div', { className: `decree${st.done ? ' is-done' : ''}` }, children);
     });
-    this.research.replaceChildren(el('div', { className: 'building-section-title', text: 'Kasaba Araştırmaları' }), this.doctrineSummary(state), ...cards);
+    this.research.replaceChildren(el('div', { className: 'building-section-title', text: 'Kasaba Araştırmaları' }), buildDoctrineSummary(state), ...cards);
   }
 
   /**
@@ -1081,38 +1046,10 @@ export class BuildingPanel {
     const show = (building.type === 'harbor' || building.type === 'townHall') && building.functional;
     this.expedition.hidden = !show;
     if (!show) return;
-    const exp = state.dilemma.expedition;
-    const ex = state.exploration;
-    const children = [el('div', { className: 'building-section-title', text: 'Keşif Seferleri' })];
-    if (exp) {
-      const names = exp.members.map((id) => state.characters.find((c) => c.id === id)?.name).filter(Boolean);
-      const left = Math.max(0, Math.ceil((exp.until - state.totalMinutes) / 60));
-      children.push(el('div', { className: 'upgrade-text is-active', text: `Yolda: ${names.join(', ')} · dönüşe ≈${left} saat` }));
-      for (const l of exp.log ?? []) children.push(el('div', { className: 'upgrade-text', text: `• ${l.text}` }));
-      if ((exp.adventures?.length ?? 0) > (exp.next ?? 0)) children.push(el('div', { className: 'upgrade-text', text: 'Kafile yolda yeni bir maceraya doğru ilerliyor; kararını soracaklar' }));
-    } else {
-      const st = expeditionLaunchStatus(state, building.type);
-      const cost = Object.entries(EXPLORATION.cost).map(([r, v]) =>
-        el('span', { className: `build-cost${state.resources[r] < v ? ' is-missing' : ''}` }, [el('img', { src: getIconDataURL(RESOURCES[r].icon), alt: RESOURCES[r].name }), String(v)])
-      );
-      const party = pickParty(state.characters, EXPLORATION.partySize).map((c) => c.name);
-      const go = this.button('Sefere Çıkar', st.ok ? `${EXPLORATION.partySize} kişilik kafile bir gün sürecek bir sefere çıkar; yolda iki kez kararını isteyecekler` : st.reason, () =>
-        this.events.emit('ui:launchExpedition', { source: building.type })
-      );
-      go.classList.add('upgrade-button');
-      go.disabled = !st.ok;
-      children.push(el('div', { className: 'upgrade-text', text: `Kafile: ${party.join(', ') || '-'} (ustalar ve Sağlam Aletliler maceralarda riski azaltır)` }));
-      children.push(el('div', { className: 'upgrade-row' }, [el('span', { className: 'build-costs' }, cost), go]));
-      if (!st.ok) children.push(el('div', { className: 'upgrade-text is-active', text: st.reason }));
-    }
-    const last = ex.log[ex.log.length - 1];
-    if (last) children.push(el('div', { className: 'upgrade-text', text: `Son sefer (Gün ${last.day}): ${last.route} Seferi · ${last.members.join(', ')}${last.finds.length ? ` · ${last.finds.length} ganimet` : ''}` }));
-    const inv = [
-      ...['vineSeed', 'ancientTorch', 'relicShard'].filter((k) => ex.items[k] > 0).map((k) => `${EXOTIC_ITEMS[k].name} ×${ex.items[k]}${k === 'relicShard' ? `/${EXPLORATION.shardsPerRelic}` : ''}`),
-      ...(ex.cityMap ? [`${EXOTIC_ITEMS.cityMap.name} (tüccar iki kat sık gelir)`] : []),
-    ];
-    children.push(el('div', { className: 'upgrade-text', text: inv.length ? `Ganimet sandığı: ${inv.join(' · ')}` : `${ex.expeditions} sefer düzenlendi · ganimet sandığı boş` }));
-    this.expedition.replaceChildren(...children);
+    this.expedition.replaceChildren(
+      el('div', { className: 'building-section-title', text: 'Keşif Seferleri' }),
+      ...buildExpeditionNodes(state, { source: building.type, emit: (n, p) => this.events.emit(n, p) })
+    );
   }
 
   /** (16. aşama) Bilgelik Evi: bulunan kadim yazıtlar, Çöz düğmesi, çözülmekte olanın ilerlemesi ve çözülen şemalar. */
