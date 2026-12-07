@@ -56,6 +56,21 @@ import {
   getPlanterSprite,
   getOrnamentalTreeSprite,
 } from './structuresLandscape.js';
+import {
+  getLogBenchSprite,
+  getPicnicTableSprite,
+  getGardenSwingSprite,
+  getMarbleDoubleBenchSprite,
+  getBirdhouseSprite,
+  getFlowerCartSprite,
+  getTopiaryBushSprite,
+  getBeeHivesSprite,
+  getVinePergolaSprite,
+  getKoiPondSprite,
+  getTownClockPostSprite,
+  getObservatoryTerraceSprite,
+  getTeaGardenSprite,
+} from './structuresDecorExtra.js';
 import { seasonalFoliageRows, winterize } from '../seasons.js';
 
 // ---------------------------------------------------------------------------
@@ -660,7 +675,7 @@ export function getConstructionSiteSprite(w, h, stage, type = null, orientation 
 // Kışın her yapı karla örtülür (çatılar beyazlar, tepelere kar yığılır); çalı ve bahçe kendi kış
 // çizimlerini kullanır (bahçenin Seviye 2'si Cam Sera ise kışın da yeşildir, yalnızca çatısı karlanır).
 // ---------------------------------------------------------------------------
-const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'field', 'orchard', 'vineyard', 'sheepFarm', 'chickenCoop', 'goatPen', 'cowBarn', 'dairy', 'butcher', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden']);
+const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'field', 'orchard', 'vineyard', 'sheepFarm', 'chickenCoop', 'goatPen', 'cowBarn', 'dairy', 'butcher', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden', 'logBench', 'picnicTable', 'gardenSwing', 'marbleDoubleBench', 'birdhouse', 'flowerCart', 'topiaryBush', 'beeHives', 'vinePergola', 'koiPond', 'townClockPost', 'observatoryTerrace', 'teaGarden']);
 
 // Kışın karla örtülen çatı renkleri (açık / ana / koyu ton) ve çatının bittiği satır.
 // Kulübenin üç çatı tonu (kiremit, arduvaz, yosun) hepsi listede; ahırın yalnızca saçakları.
@@ -857,6 +872,32 @@ function getBaseStructureSprite(type, state) {
       return getSignpostSprite();
     case 'parkBench':
       return getParkBenchSprite();
+    case 'logBench':
+      return getLogBenchSprite(state.season ?? 'summer');
+    case 'picnicTable':
+      return getPicnicTableSprite(state.season ?? 'summer');
+    case 'gardenSwing':
+      return getGardenSwingSprite(state.season ?? 'summer', state.frame ?? 0);
+    case 'marbleDoubleBench':
+      return getMarbleDoubleBenchSprite(state.season ?? 'summer');
+    case 'birdhouse':
+      return getBirdhouseSprite(state.season ?? 'summer', state.frame ?? 0);
+    case 'flowerCart':
+      return getFlowerCartSprite(state.season ?? 'summer', state.frame ?? 0);
+    case 'topiaryBush':
+      return getTopiaryBushSprite(state.season ?? 'summer');
+    case 'beeHives':
+      return getBeeHivesSprite(state.season ?? 'summer', state.frame ?? 0);
+    case 'vinePergola':
+      return getVinePergolaSprite(state.season ?? 'summer', state.frame ?? 0);
+    case 'koiPond':
+      return getKoiPondSprite(state.season ?? 'summer', state.frame ?? 0);
+    case 'townClockPost':
+      return getTownClockPostSprite(Boolean(state.lit ?? state.windowsLit), state.season ?? 'summer');
+    case 'observatoryTerrace':
+      return getObservatoryTerraceSprite(Boolean(state.lit ?? state.windowsLit), state.season ?? 'summer', state.frame ?? 0);
+    case 'teaGarden':
+      return getTeaGardenSprite(Boolean(state.lit ?? state.windowsLit), state.season ?? 'summer');
     case 'planter':
       return getPlanterSprite(state.tone ?? 0, state.frame ?? 0);
     case 'birchTree':

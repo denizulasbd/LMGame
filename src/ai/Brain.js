@@ -72,6 +72,7 @@ import { COURT, SHAME, JUSTICE, CRIMES } from '../data/justice.js';
 import { DISCONTENT } from '../data/loyalty.js';
 import { chooseGazeboInvite, chooseMusicVenue, chooseViewpoint, dateCooldownMinutes, shouldPlanDate, chooseDateVenue } from '../systems/LeisureChoice.js'; // (36.2, NPC-08)
 import { selectNearestReachable } from '../systems/FoodSearch.js'; // (36.3, PERF-01)
+import { addExtraDecorLeisure } from '../systems/Decorations.js'; // (46.0) yeni dekoratif etkinlikler
 
 const COLD_SEASONS = ['autumn', 'winter']; // (29.3) "Soğukta üşümek" korkusunun sıcak mekân arayışı
 
@@ -94,8 +95,8 @@ const LANDMARK_LEISURE = new Map([
   ['campRest', 'supplyCamp'],
 ]);
 
-const GATHERING_ACTIVITIES = ['campfire', 'fountain', 'inn', 'gazebo'];
-const ALWAYS_OPEN_GATHERINGS = ['fountain', 'gazebo']; // ateş yanarken, han akşamları açıkken; bunlar hep açık
+const GATHERING_ACTIVITIES = ['campfire', 'fountain', 'inn', 'gazebo', 'picnicTable', 'marbleDoubleBench', 'teaGarden'];
+const ALWAYS_OPEN_GATHERINGS = ['fountain', 'gazebo', 'picnicTable', 'marbleDoubleBench', 'teaGarden']; // ateş yanarken, han akşamları açıkken; bunlar hep açık
 const INN_MEAL_PREFERENCE = 0.5; // handaki sıcak yemek, yol maliyeti yarıymış gibi tercih edilir
 const EVENING_START = 17;
 const EVENING_END = 2;
@@ -1027,8 +1028,8 @@ export class Brain {
       buildingId: building.id,
       spot,
       reserve: true,
-      // Çardakta önündeki karodan içeri, bankına oturur
-      ...(spot.seat ? { finalPoint: spot.seat, facing: 'down' } : {}),
+      // Çardakta ve yeni çok kişilik oturma yapılarında önündeki karodan içeri, bankına oturur
+      ...(spot.seat ? { finalPoint: spot.seat, facing: spot.seat.facing ?? 'down' } : {}),
       // Liman ve iskele gibi toplanma etkinliği olmayan festival yerlerinde süreyi çağıran belirler
       // (29.7) fixedDuration: süre çağırandan gelir, zar çekilmez (anma töreni)
       duration: fixedDuration ?? (ACTIVITIES[building.type] ? this.durationFor(building.type) : 60),
@@ -1106,6 +1107,8 @@ export class Brain {
     }
     // (13. aşama) Çardak: meydandaki havuz kadar sevilir; sevgilisi / eşi olan için iki kat
     if (this.availableGatherings().some((b) => b.type === 'gazebo')) weights.gazebo = (weights.fountain ?? 1) * (c.partnerId !== null && c.partnerId !== undefined ? 1.8 : 0.9);
+    // (46.0) Yeni dekoratif oturma, gölet ve teras etkinlikleri (yalnızca haritada varken)
+    addExtraDecorLeisure(weights, c, hour, this.world, this.availableGatherings());
     for (const building of this.availableGatherings()) {
       if (banned && COURT.banVenues.includes(building.type)) continue;
       const people = this.participants(building, c);
@@ -1228,10 +1231,22 @@ export class Brain {
         const building = this.availableGatherings().find((b) => b.type === activity);
         return building ? this.planGathering(c, building) : null;
       }
-      case 'gazebo': {
-        const gazebos = this.availableGatherings().filter((b) => b.type === 'gazebo' && this.world.freeGatherSpots(b, c.id).length > 0);
-        if (gazebos.length === 0) return null;
-        return this.planGathering(c, this.nearest(gazebos.map((b) => ({ x: b.tileX, y: b.tileY, b })), c).b);
+      case 'gazebo':
+      case 'picnicTable':
+      case 'marbleDoubleBench':
+      case 'teaGarden': {
+        const places = this.availableGatherings().filter((b) => b.type === activity && this.world.freeGatherSpots(b, c.id).length > 0);
+        if (places.length === 0) return null;
+        return this.planGathering(c, this.nearest(places.map((b) => ({ x: b.tileX, y: b.tileY, b })), c).b);
+      }
+      case 'koiPond':
+      case 'observatoryTerrace': {
+        const places = this.world.getCompleted(activity).map((b) => ({ x: b.tileX, y: b.tileY, building: b }));
+        if (places.length === 0) return null;
+        const place = this.nearest(places, c).building;
+        const spots = this.world.freeGatherSpots(place, c.id);
+        if (spots.length === 0) return null;
+        return { activity, buildingId: place.id, spot: this.nearest(spots, c), reserve: true, duration };
       }
       case 'shade': {
         // (18. aşama) Ulu süs ağacının yanındaki boş bir karoya oturup gölgede dinlenir (yüzü ağaca dönük)
@@ -1354,7 +1369,7 @@ export class Brain {
 
   /** Fenere yakın boş banklar (Kitap Kurdu'nun okuma yeri). */
   lanternBenches(c) {
-    const lanterns = this.world.buildings.filter((b) => b.functional && (b.type === 'lantern' || b.type === 'ironLantern'));
+    const lanterns = this.world.buildings.filter((b) => b.functional && (b.type === 'lantern' || b.type === 'ironLantern' || b.type === 'townClockPost'));
     if (lanterns.length === 0) return [];
     const r = QUIRK_RULES.lanternBenchTiles;
     return this.freeBenches(c).filter((b) => lanterns.some((l) => Math.abs(l.tileX - b.tileX) <= r && Math.abs(l.tileY - b.tileY) <= r));

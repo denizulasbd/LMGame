@@ -57,7 +57,7 @@ const out = await page.evaluate(async () => {
   c('A1: plan ortasında hata fırlasa da hiçbir sakinin c.club alanı değişmez', threw && snap() === before && st.characters.every((x) => x.club === null || x.club === undefined), `${threw} ${reads}`);
 
   // ---- A3. kulüp zili ACTIVITIES'ten türer
-  const OLD = ['wait', 'petAnimal', 'readBench', 'readLibrary', 'music', 'viewpoint', 'shade', 'bench', 'river', 'flowers', 'monument', 'ancientSpring', 'campRest', 'stroll', 'campfire', 'fountain', 'gazebo', 'inn', 'clubHobby'].sort();
+  const OLD = ['wait', 'petAnimal', 'readBench', 'readLibrary', 'music', 'viewpoint', 'shade', 'bench', 'river', 'flowers', 'monument', 'ancientSpring', 'campRest', 'stroll', 'campfire', 'fountain', 'gazebo', 'inn', 'clubHobby', 'picnicTable', 'marbleDoubleBench', 'teaGarden', 'koiPond', 'observatoryTerrace'].sort(); // (46.0) yeni boş zaman / sohbet etkinlikleri
   const derived = Object.keys(ACTIVITIES).filter((k) => C.clubBellInterrupts(k)).sort();
   const fake = { ...ACTIVITIES, kite: { kind: 'leisure', label: 'Uçurtma uçuruyor' }, nap2: { kind: 'idle', label: '' }, kite2: { kind: 'work', label: '' } };
   c('A3: türetilen liste eski elle yazılmış listeyle aynı; dışlama listesi açık (randevu, teselli, anma, konser, kamu hizmeti...)',

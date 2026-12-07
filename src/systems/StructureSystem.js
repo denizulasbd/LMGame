@@ -26,6 +26,7 @@ import { luxuryHungry } from './Refinery.js';
 import { PASTURE } from '../data/herds.js';
 import { processingOf } from './Recipes.js';
 import { synergyOf } from './Synergy.js'; // (40.4) komşuluk sinerjisi
+import { beeGardenMultiplier } from './Decorations.js'; // (46.0) arı kovanı tozlaşması
 
 const MIN_TREE_EFFICIENCY = 0.25; // oduncunun çevresinde hiç ağaç yokken bile biraz üretir
 
@@ -89,6 +90,8 @@ export function productionFactors(building, world, raining, season) {
   // (40.4) Komşuluk sinerjisi: canlı hesap (kayda girmez)
   const syn = synergyOf(world.buildings, building);
   const synergy = syn.factor;
+  // (46.0) Arı Kovanları tozlaşması: yakındaki bahçeye +%5 (yığılmaz)
+  const bees = building.type === 'garden' ? beeGardenMultiplier(world.state, building) : 1;
   return {
     seasonal,
     seasonalRaw,
@@ -106,7 +109,8 @@ export function productionFactors(building, world, raining, season) {
     scarecrow,
     synergy,
     synergyText: syn.text,
-    total: seasonal * trees * pasture * rain * biome * upgrade * scheme * vines * well * scarecrow * synergy,
+    bees,
+    total: seasonal * trees * pasture * rain * biome * upgrade * scheme * vines * well * scarecrow * synergy * bees,
   };
 }
 

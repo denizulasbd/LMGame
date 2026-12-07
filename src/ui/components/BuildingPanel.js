@@ -84,6 +84,8 @@ import { contractStatus, importStatus, priceMultiplier, shipDocked, marketSummar
 import { cycleSummary } from '../../systems/MarketCycle.js'; // (40.2)
 import { upkeepBuildingLine } from '../../systems/Upkeep.js'; // (40.3)
 import { aestheticPenaltyInfo } from '../../systems/Synergy.js'; // (40.4)
+import { decorEffectLines } from '../../systems/Decorations.js'; // (46.0)
+import { DECOR_TEXT } from '../../data/decorations.js'; // (46.0)
 import { clothWelfare } from '../../systems/Refinery.js';
 import { DOCTRINES, DOCTRINE_KEYS } from '../../data/doctrines.js';
 import { GRANDMASTER, PROFESSIONS } from '../../data/apprenticeship.js';
@@ -1671,6 +1673,7 @@ export class BuildingPanel {
       default:
         break;
     }
+    lines.push(...decorEffectLines(building, state));
     // (40.4) Taş Ocağı / Demir Madeni dibindeki ev ve hobi evleri için estetik düşüş satırı
     const penalty = aestheticPenaltyInfo(state.buildings, building);
     if (penalty.text) lines.push(penalty.text);
@@ -1724,6 +1727,7 @@ export class BuildingPanel {
     if (f.scheme > 1) lines.push(`Antik Su Kemeri Şeması: +${percent(f.scheme - 1)}`);
     if (f.vines > 1) lines.push(`Üzüm asmaları (${f.vineCount}): +${percent(f.vines - 1)}`);
     if (f.scarecrow > 1) lines.push(`Korkuluk: +${percent(f.scarecrow - 1)}`); // (31. aşama)
+    if (f.bees > 1) lines.push(DECOR_TEXT.gardenPollinated(Math.round((f.bees - 1) * 100))); // (46.0)
     if (f.synergy > 1 && f.synergyText) lines.push(f.synergyText); // (40.4)
     return lines;
   }

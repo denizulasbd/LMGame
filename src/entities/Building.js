@@ -62,7 +62,11 @@ import {
   getGazeboLayer,
   HERD_ART,
   getHerdLayer,
+  TOWN_CLOCK_POST_ART,
+  OBSERVATORY_TERRACE_ART,
+  TEA_GARDEN_ART,
 } from '../art/sprites/index.js';
+import { decorDescribe } from '../systems/Decorations.js'; // (46.0)
 import { HERD_SPECIES, HERD_TEXT } from '../data/herds.js';
 import { RESOURCES } from '../data/resources.js';
 import { getBubbleSprite, BUBBLE_WIDTH, BUBBLE_HEIGHT, getIconSprite } from '../art/ui/index.js';
@@ -148,6 +152,20 @@ const BASELINE_INSET = {
   tradingPost: 2,
   // (45.2, Bölüm 5)
   hearthMonument: 3,
+  // (46.0) Yeni dekoratif yapılar
+  logBench: 3,
+  picnicTable: 3,
+  gardenSwing: 3,
+  marbleDoubleBench: 3,
+  birdhouse: 3,
+  flowerCart: 3,
+  topiaryBush: 3,
+  beeHives: 3,
+  vinePergola: 2,
+  koiPond: 3,
+  townClockPost: 3,
+  observatoryTerrace: 3,
+  teaGarden: 10,
 };
 // Çardağın çatısı kışın karla örtülür (arka katman çatı altında kalır, karlanmaz)
 const GAZEBO_WINTER_ROOF = { light: ['E'], main: ['X'], dark: ['w'], maxRow: 21 };
@@ -155,7 +173,7 @@ const SITE_BASELINE_INSET = 2;
 const RECENT_WORKERS_EXTRA = 2; // panelde çalışan yuvasından bu kadar fazla "son çalışan" hatırlanır
 
 // Animasyon kare hızı (kare / saniye): ateş titrer, tabela ve flama sallanır, çiçekler eğilir
-const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, winery: 2.5, dairy: 3, butcher: 2.5, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, hearthMonument: 4, well: 1.5 };
+const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, winery: 2.5, dairy: 3, butcher: 2.5, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, hearthMonument: 4, well: 1.5, gardenSwing: 1.6, birdhouse: 1.4, flowerCart: 1.3, beeHives: 3.5, vinePergola: 1.2, koiPond: 1.8, observatoryTerrace: 1.0 };
 const DEFAULT_FRAME_RATE = 3;
 const MAX_OVERHANG = 70; // yapıların karolarının üstüne taşabileceği en fazla piksel (görünürlük testi; harika 64)
 // Değirmen kanatları: saniyede kaç kare (çeyrek tur = MILL_ART.sailFrames kare) döner
@@ -561,6 +579,8 @@ export class Building extends Entity {
     if (this.type === 'healerHut') {
       return { name: this.name, detail: `İksir ${this.remedies}/${this.definition.apothecary.maxRemedies} · şifalı ot ${Math.floor(this.herbs)}` };
     }
+    const extraDecor = decorDescribe(this, world.state);
+    if (extraDecor) return extraDecor;
     if (this.workerSlots) {
       const workers = [...this.workerIds].map((id) => world.getCharacter(id)?.name).filter(Boolean);
       return { name: this.name, detail: workers.length ? `Çalışan: ${workers.join(', ')}` : 'Çalışan yok' };
@@ -984,6 +1004,27 @@ export class Building extends Entity {
       const artTop = this.y + this.height - TORCH_ART.height;
       const flicker = Math.sin(env.time * 9 + this.id) * 3;
       out.push({ x: this.x + TORCH_ART.light.x, y: artTop + TORCH_ART.light.y, radius: 58 + flicker, color: [90, 170, 255], intensity: 0.9, glow: 0.42 });
+    } else if (this.type === 'townClockPost' && this.lit) {
+      // (46.0) Meydan Saat Direği: aydınlık saat kadranı, sıcak sarı ışık
+      const artTop = this.y + this.height - TOWN_CLOCK_POST_ART.height;
+      const sparkle = env.festivalTheme === 'winter' ? 1.25 : 1;
+      out.push({ x: this.x + TOWN_CLOCK_POST_ART.light.x, y: artTop + TOWN_CLOCK_POST_ART.light.y, radius: 62 * sparkle, color: [255, 220, 130], intensity: 0.85, glow: 0.34 });
+    } else if (this.type === 'observatoryTerrace' && this.lit) {
+      // (46.0) Usturlap Terası: ışıklı yıldız küresi + iki sıcak köşe feneri
+      const artTop = this.y + this.height - OBSERVATORY_TERRACE_ART.height;
+      out.push({ x: this.x + OBSERVATORY_TERRACE_ART.light.x, y: artTop + OBSERVATORY_TERRACE_ART.light.y, radius: 52, color: [220, 215, 255], intensity: 0.78, glow: 0.34 });
+      for (const l of OBSERVATORY_TERRACE_ART.lamps) {
+        out.push({ x: this.x + l.x, y: artTop + l.y, radius: 26, color: [255, 210, 120], intensity: 0.75, glow: 0.3 });
+      }
+    } else if (this.type === 'teaGarden' && this.lit) {
+      // (46.0) Şemsiyeli Çay Bahçesi: köşe direk fenerleri ve şemsiye altı akşam ışıkları
+      const artTop = this.y + this.height - TEA_GARDEN_ART.height;
+      for (const l of TEA_GARDEN_ART.lamps) {
+        out.push({ x: this.x + l.x, y: artTop + l.y, radius: 44, color: [255, 205, 115], intensity: 0.85, glow: 0.34 });
+      }
+      for (const c of TEA_GARDEN_ART.canopies) {
+        out.push({ x: this.x + c.x, y: artTop + c.y, radius: 28, color: [255, 215, 130], intensity: 0.65, glow: 0.28 });
+      }
     } else if (this.type === 'bandstand' && (this.lit || this.look?.concert)) {
       // (31. aşama) Müzik Köşkü: sütunlar arasındaki ışık dizisi; konser gecesi daha parlak
       const artTop = this.y + this.height - BANDSTAND_ART.height;

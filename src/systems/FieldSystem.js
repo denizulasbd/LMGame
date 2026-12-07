@@ -12,6 +12,7 @@ import { getSeason } from '../data/seasons.js';
 import { isRainActive } from '../data/weather.js';
 import { clamp } from '../utils/math.js';
 import { isPerennial, canSow, growthSpeed, harvestYield, fieldWorkLabel } from './Fields.js';
+import { beeOrchardMultiplier } from './Decorations.js';
 
 export class FieldSystem {
   /**
@@ -191,7 +192,8 @@ export class FieldSystem {
     }
     f.stage = 'ripe';
     f.progress = 1;
-    f.yieldLeft = harvestYield(f);
+    const beeMul = building.type === 'orchard' ? beeOrchardMultiplier(this.state, building) : 1;
+    f.yieldLeft = harvestYield(f, beeMul);
     building.fieldTend = 0;
     building.fieldHarvestBuf = 0;
     this.syncBuilding(building);

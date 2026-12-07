@@ -83,8 +83,8 @@ export class World {
       }
     }
 
-    // Kurulmuş çiçek tarhlarının ve (18. aşama) çiçek saksılarının çevresi de çiçek koklama noktasıdır (yüz tarhına dönük)
-    for (const bed of this.buildings.filter((b) => b.functional && (b.type === 'flowerBed' || b.type === 'planter'))) {
+    // Kurulmuş çiçek tarhlarının, (18. aşama) çiçek saksılarının ve (46.0) çiçekli el arabalarının çevresi de çiçek koklama noktasıdır
+    for (const bed of this.buildings.filter((b) => b.functional && (b.type === 'flowerBed' || b.type === 'planter' || b.type === 'flowerCart'))) {
       const { w, h } = BUILDINGS[bed.type].size;
       for (let y = bed.tileY - 1; y <= bed.tileY + h; y++) {
         for (let x = bed.tileX - 1; x <= bed.tileX + w; x++) {
@@ -508,6 +508,34 @@ export class World {
         const x = tileX + Math.min(i, w - 1);
         const y = tileY + h;
         if (usable(x, y)) spots.push({ x, y, seat: { x: building.x + seat.x, y: building.y + seat.y } });
+      });
+    } else if (def.seats) {
+      // (46.0) Çok kişilik oturma yapıları: her oturak için benzersiz bir giriş karosu eşlenir
+      spots = [];
+      const used = new Set();
+      let ring = null;
+      const perimeter = () => {
+        const out = [];
+        for (let y = tileY + h; y >= tileY - 1; y--) {
+          for (let x = tileX - 1; x <= tileX + w; x++) {
+            const inside = x >= tileX && x < tileX + w && y >= tileY && y < tileY + h;
+            if (!inside && usable(x, y)) out.push({ x, y });
+          }
+        }
+        return out;
+      };
+      def.seats.forEach((seat, i) => {
+        const px = tileX + (seat.dx ?? Math.min(i, w - 1));
+        const py = tileY + (seat.dy ?? h);
+        const key = `${px},${py}`;
+        let entry = usable(px, py) && !used.has(key) ? { x: px, y: py } : null;
+        if (!entry) {
+          ring ??= perimeter();
+          entry = ring.find((r) => !used.has(`${r.x},${r.y}`)) ?? null;
+        }
+        if (!entry) return;
+        used.add(`${entry.x},${entry.y}`);
+        spots.push({ x: entry.x, y: entry.y, seat: { x: building.x + seat.x, y: building.y + seat.y, facing: seat.facing } });
       });
     } else if (def.gatherSpots === 'terrace') {
       spots = [];
