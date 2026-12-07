@@ -14,12 +14,18 @@ import { trustValue, trustLevel, isRioter } from './Citizens.js';
 import { engineOn } from './Engines.js';
 import { renownLevelOf } from './Renown.js';
 import { pulseStats, pulseFace, pulseDirection } from './Loyalty.js';
+import { taxRateOf } from './Crown.js';
 
 /** İşlev gören Belediye Konağı; yoksa meydan havuzu; ikisi de yoksa null. */
 export function hallOf(state) {
   return state.buildings.find((x) => x.functional && BUILDINGS[x.type].civic)
     ?? state.buildings.find((x) => x.functional && x.type === 'fountain')
     ?? null;
+}
+
+/** İşlev gören Belediye Konağı; yoksa null. */
+export function townHallOf(state) {
+  return state.buildings.find((x) => x.functional && BUILDINGS[x.type]?.civic) ?? null;
 }
 
 /** Refahın "Neyden oluşuyor?" dökümü (saf veri). */
@@ -178,7 +184,27 @@ export function civicSummary(state, discontent = null) {
     hidden: false,
   };
 
-  return [welfareCard, pulseCard, trustCard, renownCard, residentsCard];
+  // 6. Belediye (iç vergi, Krallık fermanı ve Belediye Konağı; çubuğu yoktur)
+  const taxRate = taxRateOf(state);
+  const taxStatus = state.tax?.rate === 'heavy' ? 'bad' : state.tax?.rate === 'exempt' ? 'good' : 'ok';
+  const crownUrgent = state.crown?.notice ? 'Tahsildar' : state.crown?.decree ? 'Ferman' : '';
+  const hallCard = {
+    key: 'hall',
+    name: CIVIC_TEXT.cards.hall.name,
+    icon: CIVIC_UI.hallIcon,
+    value: taxRate.percent,
+    valueText: `${taxRate.short} · %${taxRate.percent}`,
+    statusText: crownUrgent,
+    status: crownUrgent && taxStatus === 'ok' ? 'warn' : taxStatus,
+    arrow: '',
+    arrowDir: 'flat',
+    barPct: 0,
+    noBar: true,
+    off: false,
+    hidden: false,
+  };
+
+  return [welfareCard, pulseCard, trustCard, renownCard, residentsCard, hallCard];
 }
 
 /**

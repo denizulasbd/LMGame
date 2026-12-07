@@ -309,7 +309,7 @@ results.push({
   detail: `${openByN} ${closeByN} ${openAgain} ${closeByEsc}`,
 });
 
-// ---- D. Pencere düzeni (37.1): 4 kart tek satır, 700 px altı 2×2 ve sabit 620 px değil
+// ---- D. Pencere düzeni (37.1 / 46.1): 6 kart tek satır, 700 px altı 2 sütun (3×2) ve sabit 620 px değil
 await page.setViewportSize({ width: 1280, height: 800 });
 await page.evaluate(() => {
   game.events.emit('ui:openCivic', { section: 'pulse' });
@@ -321,7 +321,7 @@ const wideLayout = await page.evaluate(() => {
   const tops = cards.map((e) => Math.round(e.getBoundingClientRect().top));
   const h = Math.round(win.getBoundingClientRect().height);
   return {
-    singleRow: cards.length === 5 && Math.max(...tops) - Math.min(...tops) <= 2,
+    singleRow: cards.length === 6 && Math.max(...tops) - Math.min(...tops) <= 2,
     notFixed620: h > 0 && h !== 620,
     tops,
     height: h,
@@ -333,13 +333,13 @@ const narrowLayout = await page.evaluate(() => {
   const cards = [...document.querySelectorAll('.civic-card')].filter((e) => !e.hidden);
   const tops = cards.map((e) => Math.round(e.getBoundingClientRect().top));
   return {
-    grid2x2: cards.length === 5 && Math.abs(tops[0] - tops[1]) <= 2 && Math.abs(tops[2] - tops[3]) <= 2 && tops[2] > tops[0] + 10,
+    grid2x2: cards.length === 6 && Math.abs(tops[0] - tops[1]) <= 2 && Math.abs(tops[2] - tops[3]) <= 2 && Math.abs(tops[4] - tops[5]) <= 2 && tops[2] > tops[0] + 10 && tops[4] > tops[2] + 10,
     tops,
   };
 });
 await page.setViewportSize({ width: 1280, height: 800 });
 results.push({
-  name: 'pencere düzeni: 4 kart tek satır, 700 px altında 2×2, yükseklik içeriğe göre (620 px sabit değil)',
+  name: 'pencere düzeni: 6 kart tek satır, 700 px altında 2 sütun (3×2), yükseklik içeriğe göre (620 px sabit değil)',
   ok: wideLayout.singleRow && wideLayout.notFixed620 && narrowLayout.grid2x2,
   detail: `${JSON.stringify(wideLayout)} | ${JSON.stringify(narrowLayout)}`,
 });

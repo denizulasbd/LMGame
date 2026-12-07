@@ -46,10 +46,10 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Şaraphane panelinde **Hepsi satışa / Yarısı mahzene / Hepsi mahzene** | (35.6) 4 üzüm → 1 şarap; seçilen pay mahzende 12 fıçıya girer, 8 günde Yıllanmış Şarap olur; panel fıçı yaşlarını ve satış fiyatlarını gösterir |
 | Sebze Bahçesi panelinde **Ekim Tercihi: Buğday / Keten / Şerbetçiotu** | (24. aşama) Bahçeye ne ekileceğini seç: Buğday / Sebze yiyecek, Keten ve Meyve / Şerbetçiotu yeni hammadde üretir |
 | `E` / üst çubukta **Mallar** (ya da **Yiyecek** kutusu) | (35.0) Mallar penceresi: bütün mallar kategoriler altında (miktar, depo); mala tıklayınca nereden geldiği, nerede kullanıldığı, satış fiyatları ve **İnşa et** düğmesi |
-| `N` / üst çubukta **Refah**, **Nabız**, **İtibar** | (37.0) Halk ve Krallık penceresi: refah, halkın nabzı, yönetim güveni (dilekçeler, acil yardım) ve krallık itibarı ayrıntıları |
+| `N` / üst çubukta **Altın**, **Refah**, **Nabız**, **İtibar** | (37.0, 46.1) Halk ve Krallık penceresi: refah, halkın nabzı, yönetim güveni (dilekçeler, acil yardım), krallık itibarı ve **Belediye** (iç vergi, fermanlar, toplanma zili, seferler); Altın kutusu doğrudan **Belediye**'yi açar |
 | Üst çubukta kasaba adının yanındaki dört pip | Kasaba seviyesi; üzerine gelince sonraki seviyenin koşulları ve ödülleri |
 | Karar penceresindeki seçenekler | Sürpriz olayda kararını ver (oyun durur; 30 sn içinde seçmezsen varsayılan güvenli seçenek) |
-| Belediye Konağı panelinde **Fermanı İlan Et** | Büyük Ziyafet, Depo Genişletmesi ya da Zanaat Loncası fermanını ilan et |
+| Belediye Konağı panelinde **Fermanı İlan Et** | Büyük Ziyafet, Depo Genişletmesi ya da Zanaat Loncası fermanını ilan et (**Fermanlar** sekmesinde ve **Halk ve Krallık → Belediye** içinde) |
 | İlan Tahtası panelinde bir işe tıkla | (31) Dilekçe sahibini ya da Belediye Konağı'nı seç; liste kasabanın bütün açık işlerini (ferman, tahsildar, ceza, baskın, vergi günü) en acil önce gösterir |
 | Müzik Köşkü panelinde **Akşam Konseri** | (31) 40 altın, 17:00-21:59 arası, 2 günde bir: sakinler iki saat köşkte toplanır, keyif ve sosyallik dolar, bitince Yönetim Güveni artar |
 | Kahraman Heykeli panelinde bir sakinin adı | (31) Heykeli o sakine ada: adı künyeye kazınır, aleti ustalığına göre dökülür (seçim kalıcı) |
@@ -58,7 +58,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Dava dosyasında bir ceza + **Kararı ver** | (32.2) Her ceza her suça verilebilir (Af, Uyarı, Para Cezası, Kamu Hizmeti, Uzaklaştırma, Sürgün); "Çalınanı sahibine iade ettir" bir iadedir. Oyun durmaz; halkın tepkisi karardan sonra yazılır |
 | Üst çubuğun altındaki **Dava · {suçlu}** çipi | (32.2) O davanın dosyasını aç (2 gün içinde karar verilmezse dava sürüncemede kalır: Yönetim Güveni −2) |
 | İlan Tahtası / sakin kartında **Dava dosyası** | (32.2) Saraydaki açık davalar İlan Tahtası'nda da durur; suçlunun kartındaki küçük bağlantı dosyasını açar |
-| Üst çubukta Nabız'ın yanındaki **taç rozeti** (%, kademe, ok) | (32.3) Krallık İtibarı: üzerine gelince hedef, bu gecenin kayması ve en büyük üç neden (suç, adalet, güven, refah, Nabız); tıklayınca Belediye Konağı. İtibar her gece hedefe kayar; vergi, ferman ve karar olayları onu anında iter |
+| Üst çubukta Nabız'ın yanındaki **taç rozeti** (%, kademe, ok) | (32.3) Krallık İtibarı: üzerine gelince hedef, bu gecenin kayması ve en büyük üç neden (suç, adalet, güven, refah, Nabız); tıklayınca Halk ve Krallık > İtibar açılır. İtibar her gece hedefe kayar; vergi, ferman ve karar olayları onu anında iter |
 | Hikâye kartında **Lütufnameyi oku** / İnşa Et → **Kraliyet Lütfu** | (32.3) İtibar uzun süre Kraliyet Gözdesi (%90+) kalırsa saray nadiren bir gizli yapıya izin verir (Barış Çeşmesi, Kraliyet Gül Bahçesi, Kraliyet Arşivi); kilitliyken menüde görünmez, lütuf kalıcıdır |
 | İnşa Et → **Darülfünun** (Gelişmiş Şehir) ve panelindeki öğrenci çubukları | (32.4) Bilgelik Evi mezunu gençler (18-20) gün dönümünde kabul edilir (en çok 6, bölüm kimlikten / çıraklıktan / kişilikten); ders 14:00-16:00, Müderris içerideyken ×2. Genç Yetişkin olurken eşiği geçen mezun olur: bölümünde en az Kalfa, o meslekte ömür boyu %15 hızlı ustalaşır. Kraliyet Arşivi varken ders ×1,2 daha hızlı (Müderris ×2 ile çarpılır); kamu hizmeti cezası alan öğrenci derse gider, hizmeti boş zamanında verir (çakışmaz). Gençlik 12 gün sürdüğü için geç kabul edilen öğrenci yetişemeyebilir: "yarım bıraktı" kartı |
 | Sakin kartındaki **Darülfünun öğrencisi · Bölüm · %N** / **Darülfünun mezunu** rozeti | (32.4) Öğrencinin ilerlemesi ve mezunun bölümü; eğitimli halk suça daha az meyleder, Belediye'deki itibar dökümünde "Eğitim" satırı görünür |
@@ -66,7 +66,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Sakin kartındaki **Bahçecilik Kulübü üyesi** rozeti | (32.5) Kulübe düzenli gelen üye suça daha az meyleder; etkin kulüpler Belediye'deki itibar dökümünde "Kulüpler" satırına yazılır |
 | Hedefler penceresinin sonundaki dört geç oyun hedefi | (32.6b) **Adaleti Tesis Et** (saray + 3 adil karar), **Kasabanın İlk Kulübü** (hobi evi + ilk buluşma), **İlk Darülfünun Mezunu**, **Kraliyet Gözdesi** (itibar %90). Ödülsüzdür; ilerleme satırı neyin eksik olduğunu yazar, ilgili şalter kapalıysa hedef listede yoktur |
 | Rehber kartı **Kasaban büyüdü** / **Gelişmiş Şehir oldun** | (32.6b) Kasaba'da Adalet Sarayı ve hobi evleri, Gelişmiş Şehir'de Darülfünun kurulabilir; yapı kurulunca ya da **Anladım** ile kalkar. Hedefler penceresindeki "Sonraki seviye → Ödüller" satırında da yazar |
-| Meydan havuzunun (Süs Havuzu) ya da Belediye Konağı'nın panelindeki **Krallık** bölümü | (32.3, 32.6b) İtibar dökümü, Kraliyet Lütfu sayacı, sıradaki Krallık Vergisi ve süren ferman (**Teslim Et** panelin en altında; ferman çipi Belediye'yi açar) |
+| Meydan havuzunun (Süs Havuzu), Belediye Konağı'nın (**Yönetim** sekmesi) ya da **Halk ve Krallık > Belediye** panelindeki **Krallık** bölümü | (32.3, 32.6b, 46.1) İtibar dökümü, Kraliyet Lütfu sayacı, sıradaki Krallık Vergisi ve süren ferman (ferman çipi doğrudan **Yönetim** sekmesini açar) |
 | Hasarlı yapının panelinde **Onarımı Başlat** | Fırtınada / kurt saldırısında hasar gören yapıyı onar |
 | Hasarlı yapının panelinde **Tamir Et** | (23. aşama; **28.1'de pahalandı**) Anında onarım artık acil durum lüksüdür: inşa maliyetinin **%50'si (odun + taş) + 25 altın**. Acelen yoksa boştaki ustalar yangın / baskın / fırtına hasarını maliyetin yalnızca **%20'siyle** onarır (yangın / baskında 2 saat sonra kendiliğinden başlar) |
 | Yanan yapının panelinde **Acil Seferberlik** | (28.1; eski bedava "Acil Söndür"ün yerine) **30 altın**: yangın sönmez ama o yangına 4 yerine **8 kişi** koşar ve kova **2 kat hızlı** taşınır; kova atan herkes yangın bitince **Enerji -40, Keyif -20** kaybeder |
@@ -78,7 +78,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Liman panelinde **Kapalı / 250+ / 400+ / 550+** ve **İhracat Sandığı Hazırla** | Otomatik fazlalık ihracatının stok sınırını seç; rıhtıma bir ihracat sandığı koy |
 | Harikanın panelinde **Aşamayı Başlat** | Büyük Vadi Saat Kulesi'nin sıradaki aşamasını (Gövde, Görkemli Kule) başlat |
 | Takas penceresinin **Lüks Mallar (Altın)** sekmesi / limanın paneli | Altınla baharat sandığı, ipek ve mermer ya da kasaba yadigârı satın al |
-| Belediye Konağı panelinde **Altın Fermanları** | Ustalara Altın İkramiye ya da Kraliyet Mimarları fermanını ilan et |
+| Belediye Konağı panelinde **Altın Fermanları** | Ustalara Altın İkramiye ya da Kraliyet Mimarları fermanını ilan et (**Fermanlar** sekmesi ve **Halk ve Krallık → Belediye**) |
 | Karakter panelinde sakinin **adına** tık | Sakinin adını değiştir (Enter kaydeder, Esc vazgeçer) |
 | Yapı panelinde **İşçi Ata** / **Sabitle** / **Sabitlemeyi Kaldır** | Bir sakini o iş yerine sabit çalışan yap (yalnızca orada çalışır) ya da serbest bırak |
 | `I` / dock'ta **Arşiv** | Kasaba Arşivi'ni aç / kapat: son 32 günün grafikleri ve kasabanın tarihi |
@@ -96,7 +96,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Karakter kartındaki parşömen kutusu: **Kabul Et** / **Fidanı Dik · Bank Koy · Aleti Ver · Zili Çal** / **Reddet** | Sakinin dilekçesini kabul et (yarım gün ek süre), bedelini ödeyip hemen karşıla ya da reddet |
 | Üst çubuğun altındaki **Dilekçe · Ad** çipi / kırmızı **İsyan!** çipi | Dilekçe sahibini seç / meydan havuzunun (ya da Belediye Konağı'nın) panelini aç |
 | Meydan havuzunun ya da Belediye Konağı'nın panelinde **Erzak Dağıt** / **Altın Dağıt** | Halka acil erzak ya da altın dağıt: Yönetim Güveni artar, isyan yatışır (12 saatte bir) |
-| Belediye Konağı'nın (ya da meydan havuzunun) panelinde **Muaf / Düşük / Standart / Ağır** | İç vergi kademesini seç (her 3 günde bir öğlen tahsil edilir) |
+| Üst çubukta **Altın** → **Belediye** / Belediye Konağı (**Yönetim**) veya meydan havuzu panelinde **Muaf / Düşük / Standart / Ağır** | (46.1) İç vergi kademesini seç (her 3 günde bir öğlen tahsil edilir; 3 gün kilitli kalır) |
 | Belediye panelindeki ferman kartında **Teslim Et** / **Reddet** | Kraliyet Fermanı'nı teslim edip ödülü al ya da reddet (ceza kesilir) |
 | Üst çubuğun altındaki **Tahsildar yolda** / **Ferman** / **Terk ediş!** çipleri | Belediye Konağı'nın panelini aç |
 | `B` / dock'ta **İnşa Et** | İnşa et aracı (dock'un üstünde açılan listeden yapı seç, haritada tıkla; yolu sürükleyerek döşe; düğmeye yeniden basmak aracı bırakır) |

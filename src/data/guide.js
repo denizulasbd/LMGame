@@ -11,7 +11,7 @@ export const GUIDE_STEPS = [
   // (32.2, ENGINES.court) Adalet Sarayı varken ilk açık davada bir kez ("Anladım" ile biter)
   { id: 'court', text: 'Dava dosyası açıldı. Her ceza her suça verilebilir; halk orantıya bakar.', target: '.buff-chip.is-case' },
   // (30.6) Kraliyet Tahsildarı ilk kez duyurulunca; hazine 3 gün 0'da kalınca; taş kalıcı kaynağı
-  { id: 'levy', text: ({ amount, daysLeft, inKind }) => `Kraliyet Tahsildarı ${daysLeft} gün sonra ${amount} altın istiyor.${inKind ? ' Altın yetmezse tutarın yarısına dek malla (yiyecek, odun, taş) ödenir.' : ''} Altın vergiden gelir: sakinler çalıştıkça kesesi dolar.`, target: '.hud-chip.is-levy, .buff-chip.is-levy' },
+  { id: 'levy', text: ({ amount, daysLeft, inKind }) => `Kraliyet Tahsildarı ${daysLeft} gün sonra ${amount} altın istiyor.${inKind ? ' Altın yetmezse tutarın yarısına dek malla (yiyecek, odun, taş) ödenir.' : ''} Altın vergiden gelir: oranı üstteki **Altın**'a ya da meydan havuzuna tıklayıp ayarlayabilirsin.`, target: '.hud-chip.is-levy, .buff-chip.is-levy, .resource[data-resource="gold"]' },
   { id: 'gold', text: ({ way }) => `Altın için: ${way}`, target: null },
   { id: 'stone', text: ({ source }) => source, target: '.build-item[data-type="quarry"]:not([hidden]), .tool-btn[data-tool="build"]' },
   { id: 'move', text: 'Haritayı WASD ya da sağ tıkla sürükleyerek gez. Tekerlek yakınlaştırır.', target: null },
