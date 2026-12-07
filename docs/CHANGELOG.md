@@ -2,6 +2,14 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 45.2 — Geçmişi Hatırlayan Kasaba (SAVE_VERSION 43 kalır; yeni alanlar isteğe bağlı)
+- Küçük ayarlar (`data/family.js`, `ConflictSystem.js`, `WantSystem.js`, `tools/sim/autopilot.mjs`): atışma temel çarpanı `0.52`, barışmada `reconcile` gerçekleşmiş sayılır, otopilot açık Yeni Konut Talebinde kulübe kurar (`--no-petition-cabin`).
+- Hikâye zincirleri (`data/storyArcs.js`, `StoryArcs.js`, `StoryArcSystem.js`, `DilemmaSystem.js`): 4 adımlı `generations` zinciri ve `repeatAfterDays: 56` sonrası sakin/ocak adlarıyla kişiselleşen tekrarlar eklendi.
+- Geçmişe bağlı ikilemler (`data/dilemmas.js`, `Midgame.js`, `DilemmaSystem.js`, `GameState.js`): kayıttaki gerçek geçmişe bağlı 7 yeni kart ve 56 gün tekrar aralığı eklendi.
+- Meslek geleneği (`data/apprenticeship.js`, `data/lineage.js`, `Apprenticeship.js`, `JobSystem.js`, `CharacterPanel.js`): kural öncelikli ebeveyn mesleği, Bağlar'da aile mesleği satırı ve eski usta adı gösterilir.
+- Ocak Çeşmesi (`data/hearthMonument.js`, `HearthMonument.js`, `ConstructionSystem.js`, `BuildMenu.js`, `MoodletSystem.js`, `TownStatus.js`, `JournalSystem.js`): Gelişmiş Şehir ve 3.+ kuşak ocakla açılan, ocak başına 1, artan bedelli, bakımsız anıt eklendi.
+- Doğrulama ve ölçüm: `45.2-part1.mjs`, `45.2-arcs.mjs`, `45.2-dilemmas.mjs`, `45.2-tradition.mjs`, `45.2-monument.mjs` ve `docs/playtest/45.2-olcum.md`.
+
 ## Aşama 45.1 — Soy Görünür Olsun, Kayıt Güvende Kalsın (SAVE_VERSION 43 kalır; yeni alanlar isteğe bağlı)
 - Kayıt boyutu ve kota koruması (`data/save.js`, `SaveManager.js`, `SaveSystem.js`, `GameState.js`, `Chemistry.js`, `Friendship.js`, `MemorySystem.js`): ana kayıtta kota dolarsa sırayla `session` ve `prev` temizlenip yeniden denenir (el yuvaları ve `broken.*` dokunulmaz); satılan başyapıtlar, nötr ilişkiler ve eski önemsiz anılar budanır (G147 kayıt `1.015 → 679 KB`, −%33; 5 kopya `3,36 MB`).
 - Soy bağı ve ata özeti (`LifecycleSystem.js`, `CourtSystem.js`, `Lineage.js`, `GameState.js`, `CharacterPanel.js`): vefat/sürgünde `parents` artık silinmez, `lineage.ancestors` kısa özeti saklanır; kardeş evliliği engeli ölen ebeveynlerde ve kaydet-yükle sonrasında çalışır; Bağlar sekmesinde ölen/sürgün anne-baba ve büyükbabalar soluk çiple ("rahmetli" / "uzakta") görünür.

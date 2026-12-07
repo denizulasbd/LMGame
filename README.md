@@ -53,6 +53,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | İlan Tahtası panelinde bir işe tıkla | (31) Dilekçe sahibini ya da Belediye Konağı'nı seç; liste kasabanın bütün açık işlerini (ferman, tahsildar, ceza, baskın, vergi günü) en acil önce gösterir |
 | Müzik Köşkü panelinde **Akşam Konseri** | (31) 40 altın, 17:00-21:59 arası, 2 günde bir: sakinler iki saat köşkte toplanır, keyif ve sosyallik dolar, bitince Yönetim Güveni artar |
 | Kahraman Heykeli panelinde bir sakinin adı | (31) Heykeli o sakine ada: adı künyeye kazınır, aleti ustalığına göre dökülür (seçim kalıcı) |
+| İnşa Et → **Ocak Çeşmesi** (Gelişmiş Şehir + 3. kuşak ocak) | (45.2) Yerleştirme şeridindeki seçiciden ocak belirlenir (ocak başına 1 tane); altın + taş + kumaş bedeli her yeni çeşmede 1,5 katına çıkar, bakım gideri yoktur. Ocağın yaşayan fertlerine günlük ferahlık, yakındaki evlere kalıcı refah, Tarihçe ve Bağlar ocak çipinde anıt adı verir |
 | Adalet Sarayı panelinde bir davaya tıkla | (32.2) Dava dosyasını aç; panel açık davaları (en acil önce), son kararları ve halkın tepkisini, adil / sert / hafif sayaçlarını ve cezasızlığı gösterir |
 | Dava dosyasında bir ceza + **Kararı ver** | (32.2) Her ceza her suça verilebilir (Af, Uyarı, Para Cezası, Kamu Hizmeti, Uzaklaştırma, Sürgün); "Çalınanı sahibine iade ettir" bir iadedir. Oyun durmaz; halkın tepkisi karardan sonra yazılır |
 | Üst çubuğun altındaki **Dava · {suçlu}** çipi | (32.2) O davanın dosyasını aç (2 gün içinde karar verilmezse dava sürüncemede kalır: Yönetim Güveni −2) |
