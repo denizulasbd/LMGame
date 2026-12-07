@@ -149,11 +149,11 @@ export function careRatio(field) {
   return FIELD.minCare + (1 - FIELD.minCare) * Math.min(1, tended / Math.max(1, grown));
 }
 
-/** Tarladaki / bahçedeki ekili ekinin tam hasat miktarı (yield × careRatio, yuvarlı). */
-export function harvestYield(field) {
+/** Tarladaki / bahçedeki ekili ekinin tam hasat miktarı (yield × careRatio × ek çarpan, yuvarlı). */
+export function harvestYield(field, multiplier = 1) {
   const crop = FIELD_CROPS[field?.crop];
   if (!crop) return 0;
-  return Math.max(1, Math.round(crop.yield * careRatio(field)));
+  return Math.max(1, Math.round(crop.yield * careRatio(field) * multiplier));
 }
 
 /** Kışın ilk gününe kaç gün kaldı (kışın 0). */

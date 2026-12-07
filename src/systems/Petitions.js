@@ -11,7 +11,7 @@ import { isRallyActive, rallyStatus } from './RallySystem.js';
 // Dilekçe türüne göre "evin yakınında" aranan yapılar
 export const PETITION_TYPES = {
   sapling: ['oakTree', 'birchTree', 'pineTree', 'cherryTree'],
-  street: ['lantern', 'ironLantern', 'goldenLantern', 'bench', 'parkBench'],
+  street: ['lantern', 'ironLantern', 'goldenLantern', 'bench', 'parkBench', 'logBench', 'gardenSwing', 'marbleDoubleBench', 'townClockPost'],
 };
 
 /** Yapının evden (ayak izinin kenarından) karo cinsinden uzaklığı. */

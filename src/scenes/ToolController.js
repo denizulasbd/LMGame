@@ -40,6 +40,7 @@ import { drawHintLabel, wrapText, DANGER_COLOR } from '../rendering/MapLabels.js
 import { MOVE_TEXT } from '../data/moving.js';
 import { moveCost, moveCostText } from '../systems/Moving.js';
 import { previewHint } from '../systems/Synergy.js'; // (40.4) komşuluk sinerjisi önizleme ipucu
+import { beePreviewHint } from '../systems/Decorations.js'; // (46.0) arı kovanı tozlaşma önizlemesi
 import { eligibleHearths, monumentCost } from '../systems/HearthMonument.js'; // (45.2, Bölüm 5)
 
 const GHOST_ALPHA = 0.6;
@@ -594,8 +595,12 @@ export class ToolController {
       const here = this.world.aesthetics?.[this.world.map.index(anchor.x, anchor.y)] ?? 0;
       const level = aestheticLevel(here);
       const beauty = value ? ` · Çevre estetiği +${value}${level ? ` (burası: ${level})` : ''}` : '';
-      // (40.4) Komşuluk sinerjisi / maden estetik uyarısı (yalnızca previewKey yenilenirken hesaplanır)
-      const synergy = previewHint(this.world.buildings, this.buildType, anchor.x, anchor.y, { ignoreId: this.moving?.id });
+      // (40.4) Komşuluk sinerjisi / maden estetik uyarısı ve (46.0) arı kovanı tozlaşma önizlemesi
+      const synergyParts = [
+        previewHint(this.world.buildings, this.buildType, anchor.x, anchor.y, { ignoreId: this.moving?.id }),
+        beePreviewHint(this.world.buildings, this.buildType, anchor.x, anchor.y, { ignoreId: this.moving?.id }),
+      ].filter(Boolean);
+      const synergy = synergyParts.length ? synergyParts.join(' · ') : null;
       const synPart = synergy ? ` · ${synergy}` : '';
       const how = this.isBrushBuild() ? 'tıkla ya da sürükleyerek diz' : 'tıkla ve kur';
       // (34.3) Ağaç ve kaya olan yere kurulabilir: işaretli karolar ve "Önce 3 ağaç ve 1 kaya temizlenecek (+24 odun, +9 taş)" notu

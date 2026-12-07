@@ -50,6 +50,20 @@ export const AESTHETIC = {
     university: 3, // (32.4) Darülfünun
     gardenClub: 1.5, sewingClub: 1, paintingClub: 1, // (32.5) hobi evleri (ürünleri Clubs.clubAesthetic ile tavanlı artar)
     hearthMonument: 3, // (45.2) Ocak Çeşmesi: sıcak mahalle meydanı estetiği
+    // (46.0) Yeni dekoratif yapılar
+    logBench: 0.7,
+    birdhouse: 1.3,
+    beeHives: 1.8,
+    picnicTable: 2,
+    flowerCart: 2,
+    topiaryBush: 2.2,
+    gardenSwing: 2.6,
+    vinePergola: 3.2,
+    marbleDoubleBench: 3.5,
+    koiPond: 4.2,
+    townClockPost: 4.2,
+    observatoryTerrace: 5.5,
+    teaGarden: 6.8,
   },
   // Döşemeli zemin karoları: komşuluğuna küçük estetik katkı (taş plaka meydanı en şık zemindir)
   tileValues: { plaza: 0.35, cobble: 0.2 },
@@ -61,8 +75,8 @@ export const AESTHETIC = {
   maxFactor: 2,
   memoryChancePerMinute: 0.004, // güzel sokakta yürürken / bankta otururken hafif güzel anı olasılığı
   memoryCooldownDays: 2, // aynı sakinin iki estetik anısı arası en az
-  flowerRadius: 1.6, // karo: çiçek kokusu (saksı, çiçek tarhı, çiçekli çit, kiraz)
-  flowerTypes: ['planter', 'flowerBed', 'flowerFence', 'cherryTree'],
+  flowerRadius: 1.6, // karo: çiçek kokusu (saksı, çiçek tarhı, çiçekli çit, kiraz, çiçekli el arabası)
+  flowerTypes: ['planter', 'flowerBed', 'flowerFence', 'cherryTree', 'flowerCart'],
   // Kasabanın toplam estetiği -> refah çarpanı: ilk eşikte +%1, her adımda +%1, en çok +%5
   townScoreSteps: [12, 30, 55, 85, 120],
   tileScoreWeight: 0.05, // döşemeli her karonun toplam puana katkısı (taş plaka 0,05 x 2)
@@ -73,7 +87,7 @@ export const DARKNESS = {
   toHour: 5,
   funPerMinute: 0.015, // karanlık sokakta yürüyen sakinin keyfi dakikada bu kadar fazla kaçar (keyif azalmasının ~%25'i)
   // Gecenin karanlığını yaran ışık kaynakları ve ışık yarıçapları (piksel)
-  lights: { lantern: 52, ironLantern: 68, ancientTorch: 58, campfire: 70, watchtower: 84, guardTower: 90, inn: 34, fishingPier: 46, harbor: 56, wonder: 230, goldenLantern: 96 },
+  lights: { lantern: 52, ironLantern: 68, ancientTorch: 58, campfire: 70, watchtower: 84, guardTower: 90, inn: 34, fishingPier: 46, harbor: 56, wonder: 230, goldenLantern: 96, townClockPost: 62, observatoryTerrace: 52, teaGarden: 64 },
 };
 
 export const MUD = {

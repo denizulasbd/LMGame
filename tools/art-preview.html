@@ -63,6 +63,29 @@
     const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
     const NAMES = { spring: 'ilkbahar', summer: 'yaz', autumn: 'sonbahar', winter: 'kış' };
 
+    // --- 46.0: Yeni 13 dekoratif yapı (dört mevsim, gece ışıkları ve animasyon kareleri) ---
+    {
+      show('46.0 · Yeni Oturma & Peyzaj Yapıları', [
+        ['kütük bank', getStructureSprite('logBench', { season: 'summer' })],
+        ['kütük (kış)', getStructureSprite('logBench', { season: 'winter' })],
+        ['piknik masası', getStructureSprite('picnicTable', { season: 'summer' })],
+        ['salıncak (k0)', getStructureSprite('gardenSwing', { season: 'summer', frame: 0 })],
+        ['salıncak (k1)', getStructureSprite('gardenSwing', { season: 'summer', frame: 1 })],
+        ['mermer çifte bank', getStructureSprite('marbleDoubleBench', { season: 'summer' })],
+        ['kuş evi', getStructureSprite('birdhouse', { season: 'summer', frame: 0 })],
+        ['çiçek arabası', getStructureSprite('flowerCart', { season: 'summer', frame: 0 })],
+        ['süs çalısı', getStructureSprite('topiaryBush', { season: 'summer' })],
+        ['süs çalısı (sonb)', getStructureSprite('topiaryBush', { season: 'autumn' })],
+        ['arı kovanları', getStructureSprite('beeHives', { season: 'summer', frame: 0 })],
+        ['pergola (yaz)', getStructureSprite('vinePergola', { season: 'summer', frame: 0 })],
+        ['pergola (kış)', getStructureSprite('vinePergola', { season: 'winter', frame: 0 })],
+        ['koi göleti', getStructureSprite('koiPond', { season: 'summer', frame: 1 })],
+        ['saat direği (gece)', getStructureSprite('townClockPost', { season: 'summer', lit: true })],
+        ['usturlap (gece)', getStructureSprite('observatoryTerrace', { season: 'summer', lit: true, frame: 1 })],
+        ['çay bahçesi (gece)', getStructureSprite('teaGarden', { season: 'summer', lit: true })],
+      ], 4);
+    }
+
     // --- 32.5: Hobi evleri — Bahçecilik Kulübü (tarhlar, sera; ürünlerle saksılar), Dikiş-Nakış Evi (gergef, kumaş topları),
     // Resim Atölyesi (kuzey penceresi, tablo duvarı); dört mevsim, buluşma (aydınlık pencere / kışın sera), şövale, şantiye ---
     {

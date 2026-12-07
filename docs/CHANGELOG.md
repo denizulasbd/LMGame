@@ -2,6 +2,12 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 46.0 — Yeni Dekoratif Yapılar (SAVE_VERSION 43 kalır; yeni alanlar yok)
+- On üç yeni dekoratif yapı (`data/decorations.js`, `data/buildings.js`, `data/landscape.js`, `data/activities.js`, `systems/Decorations.js`): Kütük Bank, Kuş Evi ve Yemlik, Çiçekli El Arabası, Budanmış Süs Çalısı, Bahçe Piknik Masası, Arı Kovanları, Bahçe Salıncağı, Sarmaşıklı Pergola, Mermer Çifte Bank, Nilüferli Koi Göleti, Meydan Saat Direği, Usturlap ve Teleskop Terası, Şemsiyeli Çay Bahçesi.
+- Pixel art ve animasyon (`art/sprites/structuresDecorExtra.js`, `structures.js`, `entities/Building.js`): 4 mevsim ve gece ışık çizimleri; `vinePergola` altından yürünür, `townClockPost`/`observatoryTerrace`/`teaGarden` gece çevreyi aydınlatır.
+- Etkileşim ve işlev (`World.js`, `StructureSystem.js`, `FieldSystem.js`, `Brain.js`, `BuildingPanel.js`, `ToolController.js`): `Arı Kovanları` 3 karodaki Sebze ve Meyve Bahçesi verimini +%5 artırır (yığılmaz); `picnicTable`/`marbleDoubleBench`/`teaGarden` çoklu oturma köşesidir.
+- Doğrulama: `tools/sim/tests/46.0-decorations.mjs` ve `gate.mjs --quick` ile tam yeşil.
+
 ## Aşama 45.2 — Geçmişi Hatırlayan Kasaba (SAVE_VERSION 43 kalır; yeni alanlar isteğe bağlı)
 - Küçük ayarlar (`data/family.js`, `ConflictSystem.js`, `WantSystem.js`, `tools/sim/autopilot.mjs`): atışma temel çarpanı `0.52`, barışmada `reconcile` gerçekleşmiş sayılır, otopilot açık Yeni Konut Talebinde kulübe kurar (`--no-petition-cabin`).
 - Hikâye zincirleri (`data/storyArcs.js`, `StoryArcs.js`, `StoryArcSystem.js`, `DilemmaSystem.js`): 4 adımlı `generations` zinciri ve `repeatAfterDays: 56` sonrası sakin/ocak adlarıyla kişiselleşen tekrarlar eklendi.

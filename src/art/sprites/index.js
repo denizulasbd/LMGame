@@ -30,6 +30,24 @@ export { WONDER_ART, wonderSpriteHeight } from './structuresWonder.js';
 export { CHERRY_ART, GAZEBO_ART, ARCH_ART, FENCE_ART, getGazeboLayer } from './structuresGarden.js';
 export { VINE_ART, TORCH_ART, getGrapeVineSprite, getAncientTorchSprite } from './structuresExplore.js';
 export { IRON_LANTERN_ART, SIGNPOST_ART, getOrnamentalTreeSprite } from './structuresLandscape.js';
+export {
+  TOWN_CLOCK_POST_ART,
+  OBSERVATORY_TERRACE_ART,
+  TEA_GARDEN_ART,
+  getLogBenchSprite,
+  getPicnicTableSprite,
+  getGardenSwingSprite,
+  getMarbleDoubleBenchSprite,
+  getBirdhouseSprite,
+  getFlowerCartSprite,
+  getTopiaryBushSprite,
+  getBeeHivesSprite,
+  getVinePergolaSprite,
+  getKoiPondSprite,
+  getTownClockPostSprite,
+  getObservatoryTerraceSprite,
+  getTeaGardenSprite,
+} from './structuresDecorExtra.js';
 export { NOTICE_BOARD_ART, WOODPILE_ART, SCARECROW_ART, BANDSTAND_ART, HERO_STATUE_ART, HEARTH_MONUMENT_ART, getNoticeBoardSprite, getWoodpileSprite, getScarecrowSprite, getBandstandSprite, getHeroStatueSprite, getHearthMonumentSprite } from './structuresDecor.js';
 export { MARBLE_FOUNTAIN_ART, GOLDEN_LANTERN_ART, ROYAL_STATUE_ART, getMarbleFountainSprite, getGoldenLanternSprite, getRoyalStatueSprite } from './structuresGoldenAge.js';
 export { WELL_ART, GUARD_TOWER_ART, getWellSprite, getGuardTowerSprite } from './structuresSafety.js';

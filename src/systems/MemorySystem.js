@@ -25,10 +25,10 @@ export const MEMORY = {
   fun: 8,
   social: 3,
   // Hatırlamanın geldiği sakin anlar (etkinlik anahtarları)
-  calmActivities: ['gazebo', 'bench', 'river', 'flowers', 'campfire', 'monument', 'ancientSpring', 'shade', 'readBench', 'viewpoint'],
+  calmActivities: ['gazebo', 'bench', 'river', 'flowers', 'campfire', 'monument', 'ancientSpring', 'shade', 'readBench', 'viewpoint', 'picnicTable', 'marbleDoubleBench', 'teaGarden', 'koiPond', 'observatoryTerrace'],
 };
 
-const PLACE_PHRASES = { gazebo: 'Çardakta ', inn: 'Handa ', fountain: 'Meydanda ', campfire: 'Ateş başında ' };
+const PLACE_PHRASES = { gazebo: 'Çardakta ', inn: 'Handa ', fountain: 'Meydanda ', campfire: 'Ateş başında ', picnicTable: 'Piknik masasında ', marbleDoubleBench: 'Mermer bankta ', teaGarden: 'Çay bahçesinde ', koiPond: 'Gölet kıyısında ', observatoryTerrace: 'Terasta ' };
 
 // Defter dolunca önce bunlar silinir (en eskisinden): dostluklar, kasaba olayları, hayvanlar, festivaller, ad
 const MINOR_KINDS = new Set(SAVE_PRUNE.minorMemoryKinds);
