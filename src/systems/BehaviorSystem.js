@@ -29,6 +29,8 @@
 // ('tendWound'); 'crisis:bucketFilled' / 'crisis:bucketThrown' / 'crisis:treated' etkinlik olaylarını CrisisSystem uygular. Yangın
 // başlayınca yanan yapıdaki çalışanlar ve koşacak sakinler elindekini bırakır; yangın bitince kova taşıyanların görevi biter.
 // Gözcü Kulesi'nde nöbet ('patrol', work) üretim yapmaz.
+import { meetupGuestPlan } from './Meetups.js'; // (47.4)
+import { MEETUP } from '../data/meetups.js';
 import { towerMasteryMultiplier, recordTowerWork, towerStageIndex } from './GoldenAge.js';
 import { skillLevel } from './SkillSystem.js';
 import { engineOn } from './Engines.js';
@@ -406,7 +408,9 @@ export class BehaviorSystem {
       ? this.world.freeSpots(benchMate, partner.id).length > 0
         ? this.brain.benchPlan(benchMate, c.task.activity, c.task.duration)
         : null
-      : this.brain.planGathering(partner, building, c.task.spot);
+      : c.task.meetup
+        ? meetupGuestPlan(this.world, c.task) // (47.4)
+        : this.brain.planGathering(partner, building, c.task.spot);
     if (!partnerPlan) return;
 
     this.endTask(partner);
@@ -446,7 +450,7 @@ export class BehaviorSystem {
 
   performLabel(c, task, activity) {
     const building = task.buildingId ? this.world.getBuilding(task.buildingId) : null;
-    let label = activity.label;
+    let label = task.soloLabel ?? activity.label; // (47.4) buluşma yeri ve şenlik köşesi
     if (task.activity === 'sleep' && task.nap) label = activity.napLabel;
     if (task.activity === 'sleep' && c.isVenerable) label = building ? `${building.name}'nde sabahlıyor (Saygın Büyük)` : 'Sabahlıyor'; // (28.3)
     if (task.activity === 'meal' && building?.type === 'storage') label = task.bread ? activity.breadStorageLabel : activity.storageLabel;
@@ -650,6 +654,7 @@ export class BehaviorSystem {
   performSocial(c, task, activity, minutes) {
     const building = this.world.getBuilding(task.buildingId);
     const partner = this.nearestPartner(c, task);
+    if (task.meetup && !partner && task.duration - task.elapsed > MEETUP.waitMinutes && !this.world.characters.some((o) => o !== c && o.task?.meetup?.key === task.meetup.key)) task.duration = task.elapsed + MEETUP.waitMinutes; // (47.4) boşuna beklemez
     let gain = (partner ? activity.socialGain : activity.aloneSocialGain) * c.profile.gain.social;
     if (partner) {
       // Yakın arkadaşla sohbet sosyalliği daha hızlı doldurur ve keyif de verir
@@ -665,14 +670,14 @@ export class BehaviorSystem {
       else c.faceToward(partner.x, partner.y);
       // (19. aşama) randevudaki çift: handa aynı masayı paylaşır, çardakta baş başa oturur
       const dating = task.dateWithId === partner.id && activity.dateLabel;
-      const label = (dating ? activity.dateLabel : activity.partnerLabel).replace('{partner}', this.partnerName(c, partner));
+      const label = (dating ? activity.dateLabel : task.pairLabel ?? activity.partnerLabel).replace('{partner}', this.partnerName(c, partner));
       c.activityLabel = label.charAt(0).toLocaleUpperCase('tr') + label.slice(1);
       // Sevgilisiyle / eşiyle sohbette çift kalp, anlaşamadığıyla somurtma
       if (arePartners(c, partner)) return LOVE_BUBBLES;
       if (this.relationships.get(c, partner) < RECONCILE.below) return RIVAL_BUBBLES;
       return activity.partnerBubbles;
     }
-    c.faceToward(building.center.x, building.center.y);
+    if (building) c.faceToward(building.center.x, building.center.y); // (47.4) buluşmanın yapısı yoktur
     c.activityLabel = this.performLabel(c, task, activity);
     return activity.bubbles;
   }
@@ -955,7 +960,7 @@ export class BehaviorSystem {
   nearestPartner(c, task) {
     let best = null;
     for (const other of this.world.characters) {
-      if (other === c || other.task?.buildingId !== task.buildingId) continue;
+      if (other === c || other.task?.buildingId !== task.buildingId || other.task?.meetup?.key !== task.meetup?.key) continue;
       if (other.task.activity !== task.activity || other.task.phase !== 'perform') continue;
       // (29.1) kırgın olduğu kişiye ancak başka kimse yoksa döner; minnettar olduğuna öncelik verir
       const feeling = hasTag(c, other.id, 'resentful') ? 500 : hasTag(c, other.id, 'grateful') ? -40 : 0;

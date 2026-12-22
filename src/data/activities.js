@@ -108,6 +108,21 @@ export const ACTIVITIES = {
     bubbles: ['note', 'sparkle'],
     partnerBubbles: ['heart', 'chat', 'laugh', 'note'],
   },
+  // (47.4) Dost buluşması: nehir kıyısı, ağaç gölgesi, kapı önü... (yer ve metinler data/meetups.js; yapıya bağlı değildir)
+  meetup: {
+    kind: 'social',
+    travelLabel: '{place} gidiyor',
+    label: 'Dostunu bekliyor',
+    partnerLabel: '{partner} ile sohbet ediyor',
+    duration: [40, 75],
+    effects: { fun: 0.5 },
+    socialGain: 1.3,
+    aloneSocialGain: 0.1,
+    friendshipMultiplier: 1.2,
+    romanceMultiplier: 1.3,
+    bubbles: ['sparkle', 'note'],
+    partnerBubbles: ['chat', 'laugh', 'heart', 'note'],
+  },
   // (46.0) Yeni dekoratif oturma ve seyir etkinlikleri
   picnicTable: {
     kind: 'social',

@@ -127,7 +127,7 @@ function groupKey(c) {
     const multiplier = activity.friendshipMultiplier ?? 1;
     const festival = activity.kind === 'festival';
     return {
-      id: `chat:${task.activity}:${task.buildingId}`,
+      id: task.meetup ? `chat:meetup:${task.meetup.key}` : `chat:${task.activity}:${task.buildingId}`, // (47.4)
       kind: festival ? 'festival' : 'chat',
       activity: task.activity,
       buildingId: task.buildingId,
