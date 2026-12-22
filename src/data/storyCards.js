@@ -45,7 +45,8 @@ export const STORY_PRIORITY = {
   'pantry:low': 4, // (30.3) kiler bir günden az yeter
   'winter:prep': 4, // (42.1) kışa hazırlık uyarısı (kışa 3-4 gün ve 1 gün kala)
   'storm:struck': 4, // (30.6) fırtına / kurt sonrası hasar kartı
-  'crisis:raidResolved': 4, // (30.6) baskın sonrası hasar kartı (yalnızca yapı hasar gördüyse)
+  'crisis:raidResolved': 4, // (30.6) baskının sonucu ((47.2) hasar olmasa da)
+  'crisis:raidWarning': 5, // (47.2) ormanda haydut izi: karar bekliyor
   'dilemma:resolved': 4, // (30.4b) orta oyun kararının sonucu (yalnızca yeni kartlar)
   'crime:caught': 3, // (32.1) suçüstü yakalanan küçük suç ("Yalnızca önemli" süzgecinde günde en çok bir suç kartı: crimePerDay)
   'crime:unsolved': 3, // (32.1) kimsenin görmediği kayıp
@@ -86,6 +87,8 @@ export const STORY_ACTIONS = {
   gift: 'Armağan Gönder',
   case: 'Dava dosyası', // (32.2)
   letter: 'Lütufnameyi oku', // (32.3)
+  raid: 'Karar ver', // (47.2)
+  security: 'Ayrıntı', // (47.2)
 };
 
 export const STORY_TEXT = {

@@ -88,7 +88,8 @@ function noticeSection(state, emit) {
   const hall = hallOf(state);
   const rows = items.map((item) => {
     const go = () => {
-      if (item.target?.case !== undefined) emit('ui:openCase', { id: item.target.case }); // (32.2) dava dosyası
+      if (item.target?.raid) emit('ui:openRaid'); // (47.2) karar penceresi
+      else if (item.target?.case !== undefined) emit('ui:openCase', { id: item.target.case }); // (32.2) dava dosyası
       else if (item.target?.character !== undefined) emit('ui:selectCharacter', item.target.character);
       else if (hall) emit('ui:selectBuilding', hall.id);
     };

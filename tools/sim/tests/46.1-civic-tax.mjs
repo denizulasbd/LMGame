@@ -29,8 +29,8 @@ const out = await page.evaluate(async () => {
   const civicOpen = () => !q('.civic-window')?.hidden;
   const activeSec = () => q('.civic-card.is-selected')?.dataset.section ?? null;
   const hallCard = q('.civic-card[data-section="hall"]');
-  const hallCardOk = civicOpen() && activeSec() === 'hall' && qa('.civic-card').filter((c) => !c.hidden).length === 6 && /Standart · %20/.test(hallCard?.textContent ?? '');
-  check('üst çubuk Altın kutusu: ipucu yazar ve tıklayınca Halk ve Krallık > Belediye sekmesini açar (6 kart, Standart · %20)', goldTipOk && hallCardOk, `tip=${goldTipOk} open=${civicOpen()} sec=${activeSec()} meta=${hallCard?.textContent}`);
+  const hallCardOk = civicOpen() && activeSec() === 'hall' && qa('.civic-card').filter((c) => !c.hidden).length === 7 && /Standart · %20/.test(hallCard?.textContent ?? '');
+  check('üst çubuk Altın kutusu: ipucu yazar ve tıklayınca Halk ve Krallık > Belediye sekmesini açar (7 kart, Standart · %20)', goldTipOk && hallCardOk, `tip=${goldTipOk} open=${civicOpen()} sec=${activeSec()} meta=${hallCard?.textContent}`);
 
   // 2. Belediye sekmesinde vergi değiştirme (.civic-tax-btn), Ağır Vergi çift tık onayı ve kilit
   const beforeRate = st.tax.rate;

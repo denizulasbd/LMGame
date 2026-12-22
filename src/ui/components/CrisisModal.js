@@ -1,9 +1,10 @@
 // (23. aşama) Haydut Baskını penceresi: üst çubuktaki "Haydut izleri" çipine (ya da Gözcü Kulesi paneline) tıklayınca ortada
 // açılır ve üç çözüm yolunu sunar (bekçilerle püskürt, haraç öde, hazırlıksız yakalan). Oyun durmaz; karar verilince ya da
-// baskın çözülünce kapanır. Pencere yalnızca durumu okur; kararı 'ui:raidChoice' olarak yayınlar.
+// baskın çözülünce (47.2) aynı pencere ne olduğunu anlatan rapora döner. Pencere yalnızca durumu okur; kararı 'ui:raidChoice' olarak yayınlar.
 import { el } from '../dom.js';
 import { modalHeader } from '../dockButton.js';
 import { raidCard } from './crisisCards.js';
+import { raidReportCard } from './securityCards.js';
 
 export class CrisisModal {
   constructor(game) {
@@ -12,16 +13,22 @@ export class CrisisModal {
     this.open = false;
     this.modalHost = null; // UIManager bağlar
     this.lastKey = '';
+    this.result = null; // (47.2) biten baskının raporu (kaydedilmez)
     this.body = el('div', { className: 'crisis-body' });
     this.window = el('div', { className: 'panel crisis-panel ui-interactive', hidden: true }, [modalHeader('Haydut Baskını', () => this.setOpen(false), { icon: 'bandit' }), this.body]);
     this.modal = { id: 'crisis', element: this.window };
     game.events.on('ui:openRaid', () => this.setOpen(true));
-    game.events.on('crisis:raidResolved', () => this.setOpen(false));
+    game.events.on('crisis:raidResolved', (result) => {
+      if (!this.open) return; // pencere kapalıysa hikâye kartı anlatır
+      this.result = result;
+      this.lastKey = '';
+    });
   }
 
   setOpen(open) {
     const raid = this.game.state.crisis?.raid;
     if (open && !raid) return;
+    this.result = null;
     this.open = open;
     this.window.hidden = !open;
     this.lastKey = '';
@@ -32,6 +39,12 @@ export class CrisisModal {
   render(game) {
     if (!this.open) return;
     const state = game.state;
+    if (this.result) {
+      if (this.lastKey === 'report') return;
+      this.lastKey = 'report';
+      this.body.replaceChildren(raidReportCard(state, this.result, { emit: (name, payload) => game.events.emit(name, payload), close: () => this.setOpen(false) }));
+      return;
+    }
     if (!state.crisis?.raid) {
       this.setOpen(false);
       return;

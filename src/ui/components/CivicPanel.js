@@ -25,6 +25,7 @@ import { educationRenownLine } from './universityCards.js';
 import { clubRenownLine } from './clubCards.js';
 import { buildCivicHallDetail } from './hallCards.js';
 import { ResidentList } from './ResidentList.js';
+import { buildSecurityDetail } from './securityCards.js';
 
 function readPref(key, fallback) {
   try {
@@ -259,6 +260,8 @@ export class CivicPanel {
     };
 
     if (card.key === 'residents') return { key: 'residents', nodes: [this.residents.element] };
+
+    if (card.key === 'security') return buildSecurityDetail(state, { emit: (n, x) => this.events.emit(n, x), close: () => this.setOpen(false) }); // (47.2)
 
     if (card.key === 'hall') {
       const emit = (n, p) => {

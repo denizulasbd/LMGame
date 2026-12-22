@@ -1,6 +1,6 @@
 // Aşama 30.1 testleri: rehber kartları, yapı yerleştirme, süresiz karar, yıkım onayı, hata düzeltmeleri, okunurluk.
 // Tıklama akışları gerçek fare olaylarıyla (page.mouse) sınanır. Kullanım: node tools/sim/tests/30.1-first-hour.mjs [--verbose]
-import { openGame, createChecks } from '../lib.mjs';
+import { openGame, createChecks, BASE_URL } from '../lib.mjs';
 
 const { results, report } = createChecks();
 const errors = [];
@@ -435,9 +435,9 @@ for (const [w, h] of [[1024, 640], [1280, 800]]) {
   await page.evaluate(() => { game.state.resources.gold = 555; });
   await page.reload(); await page.waitForFunction(() => window.game?.scenes?.current?.world);
   const b = await page.evaluate(() => game.state.resources.gold);
-  await page.goto('http://localhost:8080/?seed=42'); await page.waitForFunction(() => window.game?.scenes?.current?.world);
+  await page.goto(`${BASE_URL}/?seed=42`); await page.waitForFunction(() => window.game?.scenes?.current?.world);
   const c = await page.evaluate(() => game.state.resources.gold);
-  await page.goto('http://localhost:8080/?seed=7'); await page.waitForFunction(() => window.game?.scenes?.current?.world);
+  await page.goto(`${BASE_URL}/?seed=7`); await page.waitForFunction(() => window.game?.scenes?.current?.world);
   const d = await page.evaluate(() => ({ g: game.state.resources.gold, seed: game.state.seed }));
   check('yenileme: ?seed ile başlayan oyun ilk yenilemede ve aynı tohumlu adres yeniden açılınca kayıttan sürer; başka tohum yeni oyun', a === 777 && b === 555 && c === 555 && d.seed === 7 && d.g !== 555, `${a} ${b} ${c} ${JSON.stringify(d)}`);
   await g.browser.close();

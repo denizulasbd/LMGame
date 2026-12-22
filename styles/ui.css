@@ -5965,11 +5965,15 @@ kbd {
 }
 
 /* (37.0 / 37.1 / 46.1) Halk ve Krallık penceresi */
-.modal-window.civic-window { display: flex; flex-direction: column; width: min(820px, 94vw); height: auto; max-height: 100%; overflow-y: auto; padding-bottom: 12px; }
+.modal-window.civic-window { display: flex; flex-direction: column; width: min(1000px, 94vw); height: auto; max-height: 100%; overflow-y: auto; padding-bottom: 12px; }
 .civic-window .modal-header { flex: none; position: static; }
 .civic-layout { display: flex; flex-direction: column; gap: 10px; }
-.civic-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.civic-list:has(.civic-card[data-section="renown"][hidden]) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.civic-list { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.civic-list:has(.civic-card[data-section="renown"][hidden]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.civic-section.is-wide { grid-column: 1 / -1; }
+.security-event { display: flex; align-items: center; gap: 8px; }
+.security-event img { width: 18px; height: 18px; flex: none; image-rendering: pixelated; object-fit: contain; }
+.raid-report .civic-actions { margin-top: 10px; }
 .civic-detail { padding: 10px 12px; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: inset 0 0 0 1px var(--ui-frame); }
 .civic-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; font-family: var(--ui-font); font-size: 13px; color: var(--ui-ink); text-align: left; cursor: pointer; background: var(--ui-card); border: 2px solid var(--ui-line); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-frame); }
 .civic-card[hidden] { display: none; }
@@ -5980,8 +5984,8 @@ kbd {
 @media (prefers-reduced-motion: reduce) { .civic-card.is-danger { animation: none; } }
 .civic-card.is-off { opacity: 0.55; }
 .civic-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
-.civic-card-icon { width: 28px; height: 28px; flex: none; image-rendering: pixelated; }
-.civic-card-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--ui-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.civic-card-icon { width: 24px; height: 24px; flex: none; image-rendering: pixelated; }
+.civic-card-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--ui-ink); line-height: 1.15; text-wrap: balance; }
 .civic-card-meta { font-size: 13px; font-weight: 600; color: var(--ui-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .civic-card.is-good .civic-card-meta { color: var(--ui-ok); }
 .civic-card.is-warn .civic-card-meta { color: var(--ui-warn); }
