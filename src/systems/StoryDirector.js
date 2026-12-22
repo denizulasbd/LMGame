@@ -17,7 +17,7 @@ const EVENTS = [
   'want:fulfilled', 'fear:realized', 'apprentice:grandmaster', 'masterwork:created', 'relationship:partnered', 'chemistry:kindred',
   'loyalty:changed', 'moodlet:mourning', 'moodlet:consoled', 'family:grownUp', 'venerable:became', 'relationship:quarrel',
   'relationship:reconciled', 'pantry:low', 'dilemma:resolved', 'storm:struck', 'crisis:raidResolved',
-  'crime:caught', 'crime:unsolved', // (32.1)
+  'crime:caught', 'crime:unsolved', 'crime:unease', // (32.1, 47.0)
   'court:verdict', 'court:exiled', 'court:revealed', 'court:stale', // (32.2)
   'renown:tier', 'renown:grant', // (32.3)
   'university:admitted', 'university:graduated', 'university:dropped', // (32.4)

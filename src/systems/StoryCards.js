@@ -176,6 +176,10 @@ export function makeCard(event, p = {}, ctx = {}) {
       card = base(event, court ? `${p.text} ${COURT_TEXT.opened}` : p.text, chars, { key: `crime:${k.id}`, crime: true, ...(caught ? {} : { go }), ...(court ? { action: { type: 'case', id: k.id, label: STORY_ACTIONS.case } } : {}) });
       break;
     }
+    case 'crime:unease':
+      if (!p.text) return null;
+      card = base(event, p.text, [], { go: null, key: `unease:${day}` });
+      break;
     case 'court:verdict': {
       // (32.2) karar: sert / zalim önemli (öncelik 4), adil / hafif / gevşek kısa kart
       if (!p.kase || !p.text) return null;

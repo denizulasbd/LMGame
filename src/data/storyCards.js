@@ -49,6 +49,7 @@ export const STORY_PRIORITY = {
   'dilemma:resolved': 4, // (30.4b) orta oyun kararının sonucu (yalnızca yeni kartlar)
   'crime:caught': 3, // (32.1) suçüstü yakalanan küçük suç ("Yalnızca önemli" süzgecinde günde en çok bir suç kartı: crimePerDay)
   'crime:unsolved': 3, // (32.1) kimsenin görmediği kayıp
+  'crime:unease': 4, // (47.0) faili meçhul hırsızlık kasabayı tedirgin etti (birkaç günde en çok bir kez)
   'court:verdict': 2, // (32.2) Adalet Sarayı kararı: adil / hafif kısa kart (2); sert ve zalim karar önemli (kartın kendi önceliği 4)
   'court:exiled': 4, // (32.2) sürgün
   'court:revealed': 3, // (32.2) susan tanık konuştu, dava açıldı

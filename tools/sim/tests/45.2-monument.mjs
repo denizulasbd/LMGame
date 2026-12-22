@@ -216,7 +216,7 @@ const out = await page.evaluate(async () => {
       restored?.name === monA?.name &&
       spriteOk &&
       CONFIG.SAVE_VERSION === 43 &&
-      MOODLET_KEYS.length === 36 &&
+      MOODLET_KEYS.length === 38 &&
       DECOR_TYPES.length === 5,
     `refund=${st.resources.gold - demolishedGold0}/${Math.floor(c2.gold * 0.5)}, saved=${JSON.stringify(savedMon?.paidCost)}`
   );
