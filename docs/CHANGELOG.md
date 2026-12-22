@@ -2,6 +2,14 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 47 — Test Eden Dostların Eleştirileri (SAVE_VERSION 43 kalır; yeni alanlar isteğe bağlı)
+- 47.0 Suçun Yankısı (`data/crimeEcho.js`, `CrimeEcho.js`, `CrimeEchoSystem.js`): hırsızlık Adalet Sarayı olmadan da dedikodu, tedirginlik, güven ve iş hızı kaybı doğurur; `robbed` / `uneasy` moodlet'leri.
+- 47.1 Atışma Hafızası (`data/grudge.js`, `Grudge.js`; ilişki kaydında `feud`): öfke soğumadan barışılmaz, sık atışan çift dost olamaz, araları sakin geçtikçe düzelir.
+- 47.2 Güvenlik (`data/security.js`, `Security.js`, `securityCards.js`): Halk ve Krallık'ta 7. sekme, haydut uyarısı hikâye kartında ve ilan panosunda, baskından sonra sonuç raporu.
+- 47.3 Zanaat Sergisi (`data/craftExhibit.js`, `CraftExhibit.js`, `CraftExhibitSystem.js`, `exhibitCards.js`): sergilenen usta işi eserler raflarda görünür, sakinler seyreder, ustası gurur duyar.
+- 47.4 Buluşmalar (`data/meetups.js`, `Meetups.js`, `FestivalCorners.js`): dostlar kişiliklerine göre 11 tür köşede buluşur (nehir, gölge, kapı önü...), kalabalık içe kapanığı kaçırır, küsler ayrı durur; şenlik meydana yayılır (dans, kenar, çocuklar, sofra).
+- Doğrulama: `tools/sim/tests/47.0-…47.4-*.mjs` (yeni), `autopilot.mjs --social47` öncesi/sonrası; kapı sonuçları son raporda.
+
 ## Aşama 46.1 — Belediye ve Vergi Arayüzü (SAVE_VERSION 43 kalır; yeni kayıt alanı yok)
 - Belediye Konağı paneline 3 sekmeli düzen (`Yönetim`, `Fermanlar`, `Meydan`), `Yönetim` varsayılan sekmesinde `İç Vergi ve Öşür`'ün en üste alınması ve Süs Havuzu'nda vergi/taç bloklarının öne taşınması (`BuildingPanel.js`, `hallCards.js`, `styles/ui.css`).
 - `Halk ve Krallık` penceresine 6. `Belediye` sekmesinin eklenmesi (doğrudan vergi ayarı, Krallık fermanı, Toplanma Çanı ve Belediye Konağı özeti/inşa kısayolu) ile `Halkın Nabzı` sekmesine `Vergiyi ayarla ▸` düğmesi (`CivicPanel.js`, `systems/Civic.js`, `data/civic.js`).

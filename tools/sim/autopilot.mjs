@@ -46,6 +46,7 @@
 //                                         [--crisis huzurlu|dengeli|cetin] [--no-safety] [--crisis-state]
 //   --life N : (33.1) hayat tohumu (sakinler, hava, hayvanlar...); verilmezse tohumla aynı (harita tohumu kalır, böylece eski ölçümler değişmez)
 //   --passive : karar pencerelerine dokunmaz (30 sn sonra varsayılan seçenek uygulanır)
+//   --social47: (47) atışma / barışma, buluşma yerleri, şenlik sıkışıklığı ve suç sayılarını raporlar (yalnızca okur)
 //   --speed   : oyun hızı (varsayılan 4); 1x'te aynı oyun günü dört kat çok, daha küçük adımla geçer
 //   --stories : (30.2) hikâye kartı günlüğünü dosyaya yazar (gün başına kart sayımı); --story-filter all|important|off süzgeci seçer
 //   --save    : simülasyon sonunda oyunu kayıt dosyasına yazar (uyumluluk testinin fikstürü için)
