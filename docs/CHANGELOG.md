@@ -8,7 +8,7 @@ Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 sat�
 - 47.2 Güvenlik (`data/security.js`, `Security.js`, `securityCards.js`): Halk ve Krallık'ta 7. sekme, haydut uyarısı hikâye kartında ve ilan panosunda, baskından sonra sonuç raporu.
 - 47.3 Zanaat Sergisi (`data/craftExhibit.js`, `CraftExhibit.js`, `CraftExhibitSystem.js`, `exhibitCards.js`): sergilenen usta işi eserler raflarda görünür, sakinler seyreder, ustası gurur duyar.
 - 47.4 Buluşmalar (`data/meetups.js`, `Meetups.js`, `FestivalCorners.js`): dostlar kişiliklerine göre 11 tür köşede buluşur (nehir, gölge, kapı önü...), kalabalık içe kapanığı kaçırır, küsler ayrı durur; şenlik meydana yayılır (dans, kenar, çocuklar, sofra).
-- Doğrulama: `tools/sim/tests/47.0-…47.4-*.mjs` (yeni), `autopilot.mjs --social47` öncesi/sonrası; kapı sonuçları son raporda.
+- Doğrulama: `tools/sim/tests/47.0…47.4` (yeni) ve `gate.mjs --full` yeşil (693 sn: 71/71 test dosyası, `compat --all` 2091/2091, 3 tohum × 30 gün). Ölçüm (`autopilot.mjs --social47`, tohum 42 / 7): şenlikte 3×3 karodaki kişi 5,4 / 5,3 → 2,1 / 1,7; havuzun payı %35 / %37 → %24 / %19.
 
 ## Aşama 46.1 — Belediye ve Vergi Arayüzü (SAVE_VERSION 43 kalır; yeni kayıt alanı yok)
 - Belediye Konağı paneline 3 sekmeli düzen (`Yönetim`, `Fermanlar`, `Meydan`), `Yönetim` varsayılan sekmesinde `İç Vergi ve Öşür`'ün en üste alınması ve Süs Havuzu'nda vergi/taç bloklarının öne taşınması (`BuildingPanel.js`, `hallCards.js`, `styles/ui.css`).
