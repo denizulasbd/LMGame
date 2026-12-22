@@ -20,6 +20,7 @@
 //         lifeStage:retired (çekirdek sakin kuralıyla gönüllü çalışmaya dönen / yeniden emekli olan bilge)
 //   25.2: apprentice:enrolled / proud / crafted (ilk çırak işi) / graduated (Yetkin Usta / Kıdemli Kalfa)
 // Yazılan her kayıt için 'journal:added' yayınlanır (arayüz okunmamış sayacını günceller).
+import { CRAFT_EXHIBIT_TEXT } from '../data/craftExhibit.js'; // (47.3)
 import { GRUDGE_TEXT } from '../data/grudge.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { fieldName } from './University.js'; // (32.4)
@@ -142,7 +143,7 @@ export class JournalSystem {
       on('want:fulfilled', ({ character, want } = {}) => want?.key === 'find_love' && character && this.logRoutine('findLove', `${character.name} gönlüne göre birini buldu`, 'love')),
       // (15. aşama) usta işi eserler
       on('masterwork:created', ({ piece, character }) => this.log(`Usta ${character.name} usta işi bir eser ortaya koydu: ${piece.name}`, piece.icon)),
-      on('masterwork:exhibited', ({ piece }) => this.log(`${piece.name} Kasaba Arşivi'nin vitrininde sergilenmeye başladı`, piece.icon)),
+      on('masterwork:exhibited', ({ piece, onStand }) => this.log(onStand ? CRAFT_EXHIBIT_TEXT.journalStand(piece.name) : `${piece.name} Kasaba Arşivi'nin vitrininde sergilenmeye başladı`, piece.icon)),
       on('masterwork:sold', ({ piece, price, source }) => this.log(`${piece.name} ${source === 'harbor' ? 'limandan ihraç edildi' : 'gezgin tüccara satıldı'}: +${price} altın`, 'coin')),
       on('relationship:partnered', ({ a, b }) => this.logPair(a, b, 'partnered', `${a.name} ile ${b.name} birbirine aşık oldu!`, 'love')),
       on('relationship:married', ({ a, b, venue, festival }) => {

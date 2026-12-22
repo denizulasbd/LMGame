@@ -1240,6 +1240,7 @@ export class Brain {
         return this.planGathering(c, this.nearest(places.map((b) => ({ x: b.tileX, y: b.tileY, b })), c).b);
       }
       case 'koiPond':
+      case 'craftExhibit': // (47.3)
       case 'observatoryTerrace': {
         const places = this.world.getCompleted(activity).map((b) => ({ x: b.tileX, y: b.tileY, building: b }));
         if (places.length === 0) return null;

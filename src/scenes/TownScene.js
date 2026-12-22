@@ -66,6 +66,7 @@ import { StoryDirector } from '../systems/StoryDirector.js'; // (30.2) hikâye k
 import { EventSystem } from '../systems/EventSystem.js';
 import { HeatingSystem } from '../systems/HeatingSystem.js';
 import { TownDecorSystem } from '../systems/TownDecorSystem.js';
+import { CraftExhibitSystem } from '../systems/CraftExhibitSystem.js'; // (47.3)
 import { MilestoneSystem } from '../systems/MilestoneSystem.js';
 import { TownLevelSystem } from '../systems/TownLevelSystem.js';
 import { HealthSystem } from '../systems/HealthSystem.js';
@@ -358,6 +359,7 @@ export class TownScene extends Scene {
     // (32.1) Suç Motoru: yalnızca olay dinler (08:00 planı, eylem bitişi, saatlik kapanış); izole üreteç seed + 42, ana üreteçlere dokunmaz
     this.crime = new CrimeSystem(this.game, this.world, { economy: this.economy, relationships: this.relationships }, new Random(life + JUSTICE_SEED_OFFSET));
     // (47.0) Suçun Yankısı: dedikodu, tedirginlik, güven (zar çekmez)
+    this.craftExhibit = new CraftExhibitSystem(this.game, this.world, { relationships: this.relationships, moodlets: this.moodlets }); // (47.3)
     this.crimeEcho = new CrimeEchoSystem(this.game, this.world, { social: this.social, moodlets: this.moodlets, trust: this.trust, relationships: this.relationships });
     // (32.2) Adalet Sarayı ve Dava: yalnızca olay dinler (karar, saatlik süre / tanık / yasak, hizmet ve sürgün bitişi); izole üreteç seed + 43
     this.court = new CourtSystem(this.game, this.world, { crime: this.crime, economy: this.economy, trust: this.trust, loyalty: this.loyalty, chemistry: this.chemistry, moodlets: this.moodlets, relationships: this.relationships, jobs: this.jobs }, new Random(life + COURT_SEED_OFFSET));
@@ -423,6 +425,7 @@ export class TownScene extends Scene {
       this.guestSystem,
       this.hire, // (39.0)
       this.townDecor,
+      this.craftExhibit, // (47.3)
     ];
 
     this.tools = new ToolController(this.game, this.world, { construction: this.construction, jobs: this.jobs });
@@ -449,6 +452,7 @@ export class TownScene extends Scene {
       this.structures,
       this.heating,
       this.townDecor,
+      this.craftExhibit, // (47.3)
       this.crime,
       this.crimeEcho,
       this.court,

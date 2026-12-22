@@ -141,6 +141,7 @@ const BASELINE_INSET = {
   scarecrow: 3,
   bandstand: 3,
   heroStatue: 2,
+  craftExhibit: 3, // 47.3
   courthouse: 3, // 32.2
   // 24. aşama
   silo: 2,

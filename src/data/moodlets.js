@@ -149,6 +149,7 @@ export const MOOD_REASONS = {
   heart_exile: 'Eşi {who} kasabadan sürüldü',
   // (31. aşama) Kasaba Süsleri: yeni moodlet yok, var olanlara yeni nedenler
   concert: 'Müzik Köşkü\'ndeki akşam konserinde komşularıyla eğlendi',
+  craft_exhibit: '{who} sergideki eserine hayran kalmış', // (47.3)
   ancestor_pride: 'Yakını {who} için dikilen heykelin önünden geçerken gururlandı',
   hearthMonument: '{who} başında ocağının bereketiyle ferahladı', // (45.2) Ocak Çeşmesi
   child_graduate: "Evladı {who} Darülfünun'u bitirdi; göğsü kabardı", // (32.4)

@@ -168,6 +168,17 @@ export const ACTIVITIES = {
     faceBuilding: true,
     bubbles: ['sparkle', 'note'],
   },
+  // (47.3) Zanaat Sergisi: raflardaki usta işi eserlere bakmak
+  craftExhibit: {
+    kind: 'leisure',
+    target: 'craftExhibit',
+    travelLabel: 'Zanaat Sergisi\'ne yürüyor',
+    label: 'Sergideki eserleri inceliyor',
+    duration: [25, 50],
+    effects: { fun: 0.55, energy: 0.03 },
+    faceBuilding: true,
+    bubbles: ['sparkle', 'masterpiece'],
+  },
   observatoryTerrace: {
     kind: 'leisure',
     target: 'observatoryTerrace',

@@ -1,6 +1,7 @@
 // Kasaba yapıları: kulübe, süs havuzu, bank, kamp ateşi ve böğürtlen çalısı.
 // Büyük yapılar CharGrid ile şekillerden çizilir; küçükler doğrudan metin ızgarasıdır.
 // Her görsel, yapının kapladığı karoların ALT kenarına hizalanarak çizilir.
+import { getCraftExhibitSprite } from './craftExhibit.js'; // (47.3)
 import { getSprite, CharGrid, composeRows, recolorRows, flipRowsHorizontal } from '../PixelSprite.js';
 import {
   getQuarrySprite,
@@ -837,6 +838,8 @@ function getBaseStructureSprite(type, state) {
       return getScarecrowSprite(Boolean(state.look?.crow), Boolean(state.look?.dressed));
     case 'bandstand':
       return getBandstandSprite(Boolean(state.lit) || Boolean(state.look?.concert));
+    case 'craftExhibit': // (47.3) menü önizlemesinde birkaç örnek eser
+      return getCraftExhibitSprite(state.look === undefined ? ['ironStatue', 'lifeElixir', 'carvedChest', 'townRug'] : state.look?.works ?? []);
     case 'heroStatue':
       return getHeroStatueSprite(state.look ? state.look.pose : 'hammer');
     case 'royalStatue':
