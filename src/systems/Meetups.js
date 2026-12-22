@@ -101,7 +101,7 @@ function poolFor(world, kind, a, b, step, shade) {
     const place = a.workplaceId && a.workplaceId === b.workplaceId ? world.getBuilding(a.workplaceId) : null;
     return { spots: place?.functional ? frontOf(world, place) : [], place };
   }
-  return { spots: world.getCompleted().filter((x) => pool.includes(x.type)).flatMap((x) => frontOf(world, x)) };
+  return { spots: world.getCompleted().filter((x) => pool.includes(x.type)).flatMap((x) => frontOf(world, x).map((s) => ({ ...s, placeId: x.id }))) };
 }
 
 const cheb = (p, q) => Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y));
@@ -126,7 +126,7 @@ function quietCorner(world, spots, a, b, busy) {
     .sort((p, q) => p.d - q.d);
   for (const { s } of near.slice(0, 12)) {
     const spot2 = besideSpot(world, s);
-    if (spot2) return { spot: { x: s.x, y: s.y }, spot2 };
+    if (spot2) return { spot: { x: s.x, y: s.y }, spot2, placeId: s.placeId };
   }
   return null;
 }
@@ -163,7 +163,7 @@ export function meetupPlan(world, c, other, { step = 0, shade = () => [], durati
     const corner = quietCorner(world, spots, c, other, busy);
     if (corner) {
       const key = `${c.id}:${Math.floor(state.totalMinutes)}`;
-      return { activity: 'meetup', spot: corner.spot, reserve: true, duration, inviteId: other.id, meetup: { key, kind, spot2: corner.spot2 }, ...labels(kind, host, place, lovers(c, other)) };
+      return { activity: 'meetup', spot: corner.spot, reserve: true, duration, inviteId: other.id, meetup: { key, kind, spot2: corner.spot2, ...(corner.placeId ? { placeId: corner.placeId } : {}) }, ...labels(kind, host, place, lovers(c, other)) };
     }
     weights = weights.filter(([k]) => k !== kind);
   }

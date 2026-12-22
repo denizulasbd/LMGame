@@ -61,6 +61,7 @@ const out = await page.evaluate(async () => {
   const before = sc.relationships.get(fan, maker);
   fan.task = { activity: 'craftExhibit', phase: 'perform', buildingId: stand.id, minutesLeft: 30 };
   sc.craftExhibit.lastMinute = -1;
+  sc.craftExhibit.seen.clear(); // bugün kendiliğinden gezmiş olabilir
   sc.craftExhibit.update();
   const gained = sc.relationships.get(fan, maker) - before;
   fan.task = null;

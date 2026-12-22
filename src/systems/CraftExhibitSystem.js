@@ -30,9 +30,11 @@ export class CraftExhibitSystem {
       if (b) b.look = { works: works.map((w) => w.type) };
     }
     for (const c of s.characters) {
-      if (c.task?.activity !== X.type || c.task.phase !== 'perform' || this.seen.get(c.id) === s.time.day) continue;
+      if (c.task?.phase !== 'perform' || this.seen.get(c.id) === s.time.day) continue;
+      const id = c.task.activity === X.type ? c.task.buildingId : c.task.meetup?.kind === X.meetupKind ? c.task.meetup.placeId : null; // (47.4) sergide buluşan dostlar da bakar
+      if (!layout.has(id)) continue;
       this.seen.set(c.id, s.time.day);
-      this.visit(c, favouriteWork(s, c, layout.get(c.task.buildingId) ?? []));
+      this.visit(c, favouriteWork(s, c, layout.get(id)));
     }
   }
 

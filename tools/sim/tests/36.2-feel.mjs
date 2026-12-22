@@ -428,7 +428,8 @@ const allErrors = [];
       // Birkaç saat ilerle: aç olan yemek yiyip doysun, yorgun olan uyusun
       for (let i = 0; i < 6; i++) {
         sim.step(Math.round(S * 0.5));
-        if (hungryGoer.needs.hunger > 50) leftAndAte = true;
+        // festivalden ayrılıp yedi: bir öğün (evde ekmek ~45, handa daha çok) açlığı belirgin doyurur
+        if (hungryGoer.needs.hunger >= 40) leftAndAte = true;
         if (sleepyGoer.task?.activity === 'sleep' || sleepyGoer.needs.energy > 30) leftAndSlept = true;
       }
     }

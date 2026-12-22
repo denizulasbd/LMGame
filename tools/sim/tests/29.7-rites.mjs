@@ -139,6 +139,8 @@ const out = await page.evaluate(async (fixture) => {
   // kutlandı
   const cmp = S2().characters.find((c) => c.id === comps[0]);
   const fountain = S2().buildings.find((x) => x.type === 'fountain');
+  sc.relationships.set(bd, cmp, 50); // basamak eşiğinde (42.1) ya da atışmalı (47.1) başlayan çift puan kazanamaz: orta puandan başlasın
+  for (const [p, q] of [[bd, cmp], [cmp, bd]]) if (p.relationships[q.id]) delete p.relationships[q.id].feud;
   const sat0 = bd.satisfaction; const rel0 = S2().relationships[pairKey(bd.id, cmp.id)] ?? 0;
   for (const c of [bd, cmp]) c.task = { activity: 'fountain', buildingId: fountain.id, phase: 'perform' };
   S2().time.hour = 12;

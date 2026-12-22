@@ -3,7 +3,8 @@
 export const CRAFT_EXHIBIT = {
   type: 'craftExhibit',
   slots: 6, // bir sergide en çok bu kadar eser durur (ötekiler Kasaba Arşivi'nin vitrininde)
-  leisure: { base: 1.1, ownWork: 1.6, friendWork: 1.3, winterMul: 0.6 }, // boş zaman ağırlığı (boş sergiye kimse gitmez)
+  meetupKind: 'exhibit', // data/meetups.js'teki buluşma türü
+  leisure: { base: 2, ownWork: 1.6, friendWork: 1.3, winterMul: 0.6 }, // boş zaman ağırlığı (boş sergiye kimse gitmez)
   friendScore: 30, // ustasıyla arası bu puanın üstündeyse onun eserini görmeye daha isteklidir
   bond: 1.5, // eseri inceleyen ile ustası arasında ilişki puanı (ikili başına günde bir)
 };
