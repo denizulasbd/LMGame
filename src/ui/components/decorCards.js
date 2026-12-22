@@ -2,6 +2,7 @@
 // Müzik Köşkü'nün Akşam Konseri, Kahraman Heykeli'nin onurlandırma seçimi). Paneli yalnızca okur; istekleri olay olarak yayınlar:
 // ui:selectCharacter, ui:selectBuilding, ui:startConcert { buildingId }, ui:honorStatue { buildingId, characterId }.
 import { el } from '../dom.js';
+import { exhibitKey, exhibitSection } from './exhibitCards.js'; // (47.3)
 import { getAnyIconURL } from '../../art/ui/index.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { NOTICE_BOARD, WOODPILE, SCARECROW, BANDSTAND, HERO_STATUE } from '../../data/townDecor.js';
@@ -42,6 +43,8 @@ function hallOf(state) {
 export function decorKey(building, state) {
   if (!engineOn('townDecor') || !building.functional) return '';
   switch (building.type) {
+    case 'craftExhibit':
+      return exhibitKey(building, state);
     case 'noticeBoard':
       return noticeItems(state).map((i) => `${i.key}:${i.left}:${i.urgent}`).join(',');
     case 'woodpile':
@@ -68,6 +71,8 @@ export function decorKey(building, state) {
 export function decorSection(building, state, { button, emit }) {
   if (!engineOn('townDecor') || !building.functional) return [];
   switch (building.type) {
+    case 'craftExhibit':
+      return exhibitSection(building, state, emit);
     case 'noticeBoard':
       return noticeSection(state, emit);
     case 'woodpile':
@@ -88,7 +93,8 @@ function noticeSection(state, emit) {
   const hall = hallOf(state);
   const rows = items.map((item) => {
     const go = () => {
-      if (item.target?.case !== undefined) emit('ui:openCase', { id: item.target.case }); // (32.2) dava dosyası
+      if (item.target?.raid) emit('ui:openRaid'); // (47.2) karar penceresi
+      else if (item.target?.case !== undefined) emit('ui:openCase', { id: item.target.case }); // (32.2) dava dosyası
       else if (item.target?.character !== undefined) emit('ui:selectCharacter', item.target.character);
       else if (hall) emit('ui:selectBuilding', hall.id);
     };

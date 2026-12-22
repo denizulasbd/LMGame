@@ -8,6 +8,9 @@
 // (20. aşama) Pencerenin üstünde iki sekme: "Kasaba Arşivi" (grafikler, tarih, eserler) ve "Tarihçe Kütüğü": kasabanın
 // gurur tablosu (berat): kurucu sakinler, ilk evlenen çift, ilk usta işi eser, Ulu Saat Kulesi'nin aşamaları ve baş
 // ustası (altın harflerle), Altın Çağ. Veriyi GoldenAgeSystem (state.chronicle, state.goldenAge) yazar.
+import { standHint } from './exhibitCards.js'; // (47.3)
+import { CRAFT_EXHIBIT_TEXT } from '../../data/craftExhibit.js';
+import { exhibitStands, isOnStand } from '../../systems/CraftExhibit.js';
 import { towerOf, towerMasterOf, isGoldenAge } from '../../systems/GoldenAge.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { CONFIG } from '../../config.js';
@@ -222,7 +225,8 @@ export class StatsPanel {
   renderVitrine(state) {
     const mw = state.masterworks;
     const buyer = bestMasterworkBuyer(state);
-    const key = JSON.stringify([mw.items.map((i) => `${i.id}${i.status}`), buyer]);
+    const stands = exhibitStands(state).length;
+    const key = JSON.stringify([mw.items.map((i) => `${i.id}${i.status}`), buyer, stands, state.buildings.length]);
     if (key === this.lastVitrine) return;
     this.lastVitrine = key;
     const shown = mw.items.filter((i) => i.status !== 'sold');
@@ -243,7 +247,7 @@ export class StatsPanel {
         sell.disabled = !sale.ok;
         actions.push(sell);
       } else {
-        actions.push(el('span', { className: 'masterwork-state', text: 'Sergileniyor' }));
+        actions.push(el('span', { className: 'masterwork-state', text: isOnStand(state, item.id) ? CRAFT_EXHIBIT_TEXT.onStand : CRAFT_EXHIBIT_TEXT.inArchive })); // (47.3)
       }
       return el('div', { className: `masterwork-row is-${item.status}`, title: piece.description }, [
         el('img', { src: getAnyIconURL(piece.icon), alt: '' }),
@@ -254,7 +258,8 @@ export class StatsPanel {
         el('div', { className: 'masterwork-actions' }, actions),
       ]);
     };
-    this.vitrine.replaceChildren(...shown.sort((a, b) => (a.status === b.status ? b.id - a.id : a.status === 'stored' ? -1 : 1)).map(row));
+    const hint = standHint(state, () => { this.setOpen(false); this.events.emit('ui:setTool', { tool: 'build', buildType: 'craftExhibit' }); }); // (47.3)
+    this.vitrine.replaceChildren(...(hint ? [hint] : []), ...shown.sort((a, b) => (a.status === b.status ? b.id - a.id : a.status === 'stored' ? -1 : 1)).map(row));
   }
 
   /** (20. aşama) Tarihçe Kütüğü: kasabanın gurur tablosu, altın harflerle. */

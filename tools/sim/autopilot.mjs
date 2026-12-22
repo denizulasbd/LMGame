@@ -46,6 +46,7 @@
 //                                         [--crisis huzurlu|dengeli|cetin] [--no-safety] [--crisis-state]
 //   --life N : (33.1) hayat tohumu (sakinler, hava, hayvanlar...); verilmezse tohumla aynı (harita tohumu kalır, böylece eski ölçümler değişmez)
 //   --passive : karar pencerelerine dokunmaz (30 sn sonra varsayılan seçenek uygulanır)
+//   --social47: (47) atışma / barışma, buluşma yerleri, şenlik sıkışıklığı ve suç sayılarını raporlar (yalnızca okur)
 //   --speed   : oyun hızı (varsayılan 4); 1x'te aynı oyun günü dört kat çok, daha küçük adımla geçer
 //   --stories : (30.2) hikâye kartı günlüğünü dosyaya yazar (gün başına kart sayımı); --story-filter all|important|off süzgeci seçer
 //   --save    : simülasyon sonunda oyunu kayıt dosyasına yazar (uyumluluk testinin fikstürü için)
@@ -84,6 +85,7 @@ import { openGame, parseArgs, runHours, capOutput } from './lib.mjs';
 capOutput('autopilot');
 import { installMonitor, monitorReport } from './monitor.mjs';
 import { installTempo, readTempo } from './tempo-probe.mjs'; // (42.1)
+import { installSocial47, readSocial47 } from './social47-probe.mjs'; // (47)
 import { installFlow, readFlow } from './flow-probe.mjs'; // (43.0)
 import { installGen45, readGen45 } from './gen45-probe.mjs'; // (45.0)
 import { buildMidState32 } from './state32.mjs';
@@ -102,6 +104,7 @@ const { browser, page, errors } = await openGame({ seed, life: options.life !== 
 await page.evaluate((speed) => (window.game.state.time.speed = speed), speed);
 await installMonitor(page);
 if (options.tempo) await installTempo(page); // (42.1) duygusal tempo ölçümü (yalnızca dinler)
+if (options.social47) await installSocial47(page); // (47) atışma / buluşma / şenlik ölçümü (yalnızca okur)
 if (options.flow) await installFlow(page); // (43.0) bağlı ekonomi akış ölçümü (salt okunur)
 if (options.gen45) await installGen45(page); // (45.0) nesil haritası ölçümü (salt okunur)
 if (options['spend-hint']) await page.evaluate(() => { window.__spendHint = true; }); // (44) Harika beklemeden lüks / ferman harcaması (ipucuna uyan oyuncu)
@@ -2470,6 +2473,7 @@ console.log(
       `doğum ${C.births} · vefat ${C.deaths} · ort. nüfus ${avg(C.pop)} · son nüfus ${C.pop?.at(-1) ?? '-'} · gün sonu hazine ${(C.gold ?? []).filter((_, i) => i % 5 === 4).join('/')} (son ${C.gold?.at(-1) ?? '-'})`
   );
 }
+if (options.social47) console.log(`(47) sosyal: ${JSON.stringify(await readSocial47(page))}`);
 const tempo421 = options.tempo ? await readTempo(page) : null;
 if (tempo421) {
   const c = tempo421.counts;

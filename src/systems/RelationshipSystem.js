@@ -38,6 +38,7 @@ import { ageGap } from './LifeStages.js';
 import { closeKin } from './Lineage.js';
 import { chemistryOf, chemistryLevel, hasTag, lastStepAt, markStep, clearSteps, stepOldEnough } from './Chemistry.js';
 import { EMOTION_RULES } from '../data/chemistry.js';
+import { feudCount, gainFactor, canStepUp } from './Grudge.js';
 
 const FESTIVAL_NEAR_PIXELS = 34; // şenlikte iki karodan yakın olanlar
 
@@ -126,7 +127,7 @@ function groupKey(c) {
     const multiplier = activity.friendshipMultiplier ?? 1;
     const festival = activity.kind === 'festival';
     return {
-      id: `chat:${task.activity}:${task.buildingId}`,
+      id: task.meetup ? `chat:meetup:${task.meetup.key}` : `chat:${task.activity}:${task.buildingId}`, // (47.4)
       kind: festival ? 'festival' : 'chat',
       activity: task.activity,
       buildingId: task.buildingId,
@@ -202,9 +203,10 @@ export class RelationshipSystem {
     return m;
   }
 
-  /** Çifte puan ekler (eksi olabilir); zıt kişilikliler yarı puan kazanır. Seviye değişirse olayı yayınlar. */
+  /** Çifte puan ekler (eksi olabilir); zıt kişilikliler yarı puan kazanır, yakın zamanda atışanlar yavaş yakınlaşır (47.1). Seviye değişirse olayı yayınlar. */
   add(a, b, amount) {
-    const gain = amount > 0 && clashingTraits(a.traits, b.traits) ? amount * CONFLICT.clashGainMultiplier : amount;
+    let gain = amount > 0 && clashingTraits(a.traits, b.traits) ? amount * CONFLICT.clashGainMultiplier : amount;
+    if (amount > 0 && a.relationships?.[b.id]?.feud) gain *= gainFactor(feudCount(a, b, this.state.totalMinutes));
     // Her adımda her çift için çağrılır: anahtar bir kez kurulur, önceki puan bir kez okunur
     const key = pairKey(a.id, b.id);
     const stored = this.state.relationships[key];
@@ -230,6 +232,8 @@ export class RelationshipSystem {
       if (gated) {
         const last = lastStepAt(a, b);
         if (last !== undefined && now - last < RELATIONSHIP_PACE.stepGapDays * 1440) break;
+        // (47.1) sık atışan ya da kimyası hiç tutmayan çift dost olmaz (eş ve aile dışında)
+        if (!arePartners(a, b) && !isFamily(a, b) && !canStepUp(a, b, RELATIONSHIP_LEVELS[next].key, chemistryOf(this.state, a, b), now)) break;
       }
       level = next;
       if (gated) break; // aynı yazımda iki kapılı basamak atlanmaz

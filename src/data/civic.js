@@ -9,7 +9,7 @@ export const CIVIC_UI = {
   trustWarnBelow: 50,
   criticalNeedBelow: 25,
   reorderIntervalMs: 2000,
-  sections: ['welfare', 'pulse', 'trust', 'renown', 'residents', 'hall'],
+  sections: ['welfare', 'pulse', 'trust', 'renown', 'residents', 'hall', 'security'], // (47.2) security
   defaultSection: 'welfare',
   residentFilters: ['all', 'attention', 'watched'],
   defaultResidentFilter: 'all',
@@ -90,6 +90,10 @@ export const CIVIC_TEXT = {
     hall: {
       name: 'Belediye',
       definition: 'İç vergi, Krallık vergisi, fermanlar ve kasaba yönetimi.',
+    },
+    security: {
+      name: 'Güvenlik',
+      definition: 'Haydutlar, yangınlar ve kayıp mallar: ne oldu, ne olabilir, ne yapabilirsin.',
     },
   },
   metaLine: (valueText, statusText) => (statusText ? `${valueText} · ${statusText}` : valueText),

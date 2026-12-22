@@ -45,6 +45,7 @@ export const AESTHETIC = {
     woodpile: 0.4,
     bandstand: 6,
     heroStatue: 6,
+    craftExhibit: 2.5, // (47.3)
     courthouse: 3, // (32.2) Adalet Sarayı
     peaceFountain: 5, royalRoseGarden: 9, royalArchive: 3, // (32.3) Kraliyet Lütfu
     university: 3, // (32.4) Darülfünun

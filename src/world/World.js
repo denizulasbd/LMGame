@@ -1,6 +1,7 @@
 // Oyun dünyasına tek kapıdan erişim: harita, yapılar ve sakinler hakkında sorular
 // burada yanıtlanır (ör. "bu karoda ne var?", "en yakın boş bank nerede?", "şuradan
 // şuraya yol?"). Sistemler ve yapay zekâ doğrudan dizilerle değil bu sınıfla çalışır.
+import { gatherRing } from '../systems/FestivalCorners.js'; // (47.4)
 import { CONFIG } from '../config.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { PASTURE } from '../data/herds.js';
@@ -486,7 +487,8 @@ export class World {
    *   diğerleri            -> getSpots (havuz ve ateşin çevresi)
    */
   getGatherSpots(building, mode = 'gather') {
-    const key = `${building.id}:${mode}`;
+    const ring = mode === 'festival' ? gatherRing(building.type, this.characters.length) : 0; // (47.4) kalabalıkla genişler
+    const key = `${building.id}:${mode}${ring}`;
     if (this.spotCache.has(key)) return this.spotCache.get(key);
     const def = BUILDINGS[building.type];
     const { w, h } = def.size;
@@ -495,8 +497,8 @@ export class World {
     let spots;
     if (mode === 'festival') {
       spots = [];
-      for (let y = tileY - 2; y <= tileY + h + 1; y++) {
-        for (let x = tileX - 2; x <= tileX + w + 1; x++) {
+      for (let y = tileY - ring; y < tileY + h + ring; y++) {
+        for (let x = tileX - ring; x < tileX + w + ring; x++) {
           const inside = x >= tileX && x < tileX + w && y >= tileY && y < tileY + h;
           if (!inside && usable(x, y)) spots.push({ x, y });
         }

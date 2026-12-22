@@ -1,5 +1,6 @@
 // (46.0) Yeni dekoratif yapıların saf hesapları (durum değiştirmez, döngüsel içe aktarma yok).
 // Arı kovanlarının tozlaşma bonusu, boş zaman ağırlıkları ve panel / özet satırları burada.
+import { exhibitLeisureWeight, describeExhibit } from './CraftExhibit.js'; // (47.3)
 import { BUILDINGS } from '../data/buildings.js';
 import { DARKNESS } from '../data/landscape.js';
 import { getSeason } from '../data/seasons.js';
@@ -134,6 +135,7 @@ export function addExtraDecorLeisure(weights, c, hour, world, availableGathering
     const nature = c.quirk === 'natureEnthusiast';
     weights.koiPond = cfg.base * (nature ? cfg.natureBoost : 1) * (winter ? cfg.winterMul : 1);
   }
+  if (hasDone('craftExhibit')) weights.craftExhibit = exhibitLeisureWeight(world.state, c, winter); // (47.3)
   if (hasDone('observatoryTerrace')) {
     const cfg = DECOR_LEISURE.observatoryTerrace;
     const night = hour >= cfg.nightFrom || hour < cfg.nightTo;
@@ -144,6 +146,7 @@ export function addExtraDecorLeisure(weights, c, hour, world, availableGathering
 
 /** Building.describeBase için kısa tek satırlık özet (diğer türlerde null). */
 export function decorDescribe(building, state) {
+  if (building?.type === 'craftExhibit') return { name: building.name, detail: describeExhibit(state, building) }; // (47.3)
   const fn = DECOR_TEXT.describe[building?.type];
   if (!fn) return null;
   const ctx =

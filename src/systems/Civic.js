@@ -15,6 +15,7 @@ import { engineOn } from './Engines.js';
 import { renownLevelOf } from './Renown.js';
 import { pulseStats, pulseFace, pulseDirection } from './Loyalty.js';
 import { taxRateOf } from './Crown.js';
+import { securityCard } from './Security.js';
 
 /** İşlev gören Belediye Konağı; yoksa meydan havuzu; ikisi de yoksa null. */
 export function hallOf(state) {
@@ -204,7 +205,7 @@ export function civicSummary(state, discontent = null) {
     hidden: false,
   };
 
-  return [welfareCard, pulseCard, trustCard, renownCard, residentsCard, hallCard];
+  return [welfareCard, pulseCard, trustCard, renownCard, residentsCard, hallCard, securityCard(state, CIVIC_TEXT.cards.security.name)]; // (47.2)
 }
 
 /**

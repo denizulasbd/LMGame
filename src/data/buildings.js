@@ -1409,6 +1409,22 @@ export const BUILDINGS = {
     litHours: { from: 18, to: 23 },
     funAura: { radius: 56, perMinute: 0.06 },
   },
+  // (47.3) Sergilenen usta işi eserler bu yapının raflarında gerçekten durur (data/craftExhibit.js)
+  craftExhibit: {
+    name: 'Zanaat Sergisi',
+    size: { w: 3, h: 2 },
+    spots: 'front',
+    buildable: true,
+    demolishable: true,
+    category: 'Sosyal',
+    description:
+      'Çizgili tenteli ahşap vitrin. Sergilediğin usta işi eserler (en çok 6) raflarında gerçekten durur; sakinler boş zamanda gelip bakar, eseri beğenilen usta sevinir ve hayranlarıyla arası ısınır.',
+    cost: { wood: 25, stone: 10 },
+    buildWork: 90,
+    allowedTiles: [...GROUND_TILES, 'plaza'],
+    requiresTier: 2,
+    funAura: { radius: 32, perMinute: 0.05 },
+  },
   heroStatue: {
     name: 'Kahraman Heykeli',
     size: { w: 2, h: 2 },
@@ -1811,6 +1827,7 @@ export const BUILD_MENU = [
   'guardTower',
   // (31. aşama) Kasaba Süsleri (şalter kapalıyken menüde yok)
   ...(engineOn('townDecor') ? ['noticeBoard', 'woodpile', 'scarecrow', 'heroStatue', 'bandstand'] : []),
+  'craftExhibit', // (47.3)
   // (32.2) Adalet Sarayı (şalter kapalıyken menüde yok)
   ...(engineOn('court') ? ['courthouse'] : []),
   // (32.3) Kraliyet Lütfu (şalter kapalıyken menüde yok; açıkken lütuf gelene dek düğmesi gizli)

@@ -139,6 +139,8 @@ const out = await page.evaluate(async (fixture) => {
   // kutlandı
   const cmp = S2().characters.find((c) => c.id === comps[0]);
   const fountain = S2().buildings.find((x) => x.type === 'fountain');
+  // basamağa yeni çıkmış (42.1 tempo) ya da yeni atışmış (47.1) çift puan kazanamaz: aralarındaki o iz silinip bakılır
+  for (const [p, q] of [[bd, cmp], [cmp, bd]]) if (p.relationships[q.id]) { p.relationships[q.id].since = {}; delete p.relationships[q.id].feud; }
   const sat0 = bd.satisfaction; const rel0 = S2().relationships[pairKey(bd.id, cmp.id)] ?? 0;
   for (const c of [bd, cmp]) c.task = { activity: 'fountain', buildingId: fountain.id, phase: 'perform' };
   S2().time.hour = 12;
@@ -197,7 +199,7 @@ const out = await page.evaluate(async (fixture) => {
   sc.lifecycle.die(victim, { cause: 'age' });
   S2().time.hour = 6; const before6 = people().map((c) => c.specialDay); game.events.emit('time:hour', 6); S2().time.hour = hb;
   ENGINES.rites = true;
-  check('ENGINES.rites=false: weddingDay yazılmaz, tören kuyruğu ve özel gün yok; dört yeni moodlet (toplam 36; 39.0: Fazla Mesai Yorgunluğu)', (!o1 || o1.weddingDay === null) && S2().rites.pending.length === pend0 && people().every((c, i) => c.specialDay === (before6[i] ?? null)) && MD.MOODLET_KEYS.length === 36 && ['farewell', 'special_day', 'celebrated', 'forgotten'].every((k) => MD.MOODLETS[k].layer === 'action' && MD.MOOD_LINES[k]?.length >= 2) && MD.MOODLETS.celebrated.hours === 12 && MD.MOODLETS.forgotten.tone === 'negative');
+  check('ENGINES.rites=false: weddingDay yazılmaz, tören kuyruğu ve özel gün yok; dört yeni moodlet (toplam 38; 47.0: Kesesi Hafifledi, Tedirgin)', (!o1 || o1.weddingDay === null) && S2().rites.pending.length === pend0 && people().every((c, i) => c.specialDay === (before6[i] ?? null)) && MD.MOODLET_KEYS.length === 38 && ['farewell', 'special_day', 'celebrated', 'forgotten'].every((k) => MD.MOODLETS[k].layer === 'action' && MD.MOOD_LINES[k]?.length >= 2) && MD.MOODLETS.celebrated.hours === 12 && MD.MOODLETS.forgotten.tone === 'negative');
 
   // 9. v39 -> v40 göç
   localStorage.setItem('lmgame.save.v2', fixture);

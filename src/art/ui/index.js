@@ -1538,6 +1538,9 @@ Object.assign(ICONS, {
 });
 
 /** Dünyada (canvas) çizilecek simge: iş işaretleri, kaynak simgeleri. */
+/** (47.3) Simgenin piksel satırları (yapı görsellerine gömmek için); yoksa null. */
+export const iconRows = (name) => ICONS[name] ?? null;
+
 export function getIconSprite(name) {
   return getSprite(`ui:icon:${name}`, ICONS[name]);
 }

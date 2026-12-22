@@ -11,6 +11,8 @@
 //     'ui:sellMasterwork' { id, source }    : limandan ('harbor') ya da gezgin tüccara ('merchant') satılır
 // Yayınladığı olaylar: 'masterwork:created' { item, piece, character, building }, 'masterwork:exhibited' { item, piece },
 // 'masterwork:sold' { item, piece, price, source }.
+import { CRAFT_EXHIBIT_TEXT } from '../data/craftExhibit.js'; // (47.3)
+import { exhibitStands, isOnStand } from './CraftExhibit.js';
 import { MASTERPIECES, MASTERPIECE_BY_ACTIVITY, MASTERWORK } from '../data/masterpieces.js';
 import { skillLevel, outfitFor } from './SkillSystem.js';
 import { masterworkItem, masterworkSaleStatus, masterworkExhibitStatus, storedMasterworks } from './Masterworks.js';
@@ -109,7 +111,7 @@ export class CraftsmanshipSystem {
     addMemory(this.state, c, `Usta işi bir eser yaptı: ${piece.name}`, piece.icon, { kind: 'masterwork' });
     this.events.emit('masterwork:created', { item, piece, character: c, building });
     this.events.emit('toast', {
-      text: `${c.name} usta işi bir eser ortaya koydu: ${piece.name}! Kasaba Arşivi'nden sergileyebilir ya da satabilirsin.`,
+      text: CRAFT_EXHIBIT_TEXT.created(c.name, piece.name, exhibitStands(this.state).length > 0), // (47.3)
       tone: 'success',
       icon: piece.icon,
     });
@@ -126,8 +128,9 @@ export class CraftsmanshipSystem {
     item.status = 'exhibited';
     this.masterworks.exhibited += 1;
     const piece = MASTERPIECES[item.type];
-    this.events.emit('masterwork:exhibited', { item, piece });
-    this.events.emit('toast', { text: `${piece.name} vitrinde sergileniyor: kasaba refahına kalıcı +1`, tone: 'success', icon: piece.icon });
+    const onStand = isOnStand(this.state, id); // (47.3) rafta mı, arşiv vitrininde mi
+    this.events.emit('masterwork:exhibited', { item, piece, onStand });
+    this.events.emit('toast', { text: onStand ? CRAFT_EXHIBIT_TEXT.toastStand(piece.name) : CRAFT_EXHIBIT_TEXT.toastArchive(piece.name), tone: 'success', icon: piece.icon });
     return status;
   }
 

@@ -16,8 +16,8 @@ const EVENTS = [
   'population:died', 'rite:started', 'relationship:married', 'family:childBorn', 'trait:evolved', 'special:forgotten',
   'want:fulfilled', 'fear:realized', 'apprentice:grandmaster', 'masterwork:created', 'relationship:partnered', 'chemistry:kindred',
   'loyalty:changed', 'moodlet:mourning', 'moodlet:consoled', 'family:grownUp', 'venerable:became', 'relationship:quarrel',
-  'relationship:reconciled', 'pantry:low', 'dilemma:resolved', 'storm:struck', 'crisis:raidResolved',
-  'crime:caught', 'crime:unsolved', // (32.1)
+  'relationship:reconciled', 'pantry:low', 'dilemma:resolved', 'storm:struck', 'crisis:raidWarning', 'crisis:raidResolved',
+  'crime:caught', 'crime:unsolved', 'crime:unease', // (32.1, 47.0)
   'court:verdict', 'court:exiled', 'court:revealed', 'court:stale', // (32.2)
   'renown:tier', 'renown:grant', // (32.3)
   'university:admitted', 'university:graduated', 'university:dropped', // (32.4)
@@ -70,6 +70,7 @@ export class StoryDirector {
         /* öykü üretilemezse kartta ölüm metni kullanılır */
       }
     });
+    on('crisis:raidResolved', () => (this.visible = this.visible.filter((c) => c.event !== 'crisis:raidWarning'))); // (47.2) karar verildi: uyarı kartı kalkar
     for (const name of EVENTS) on(name, (p) => this.onEvent(name, p ?? {}));
     on('time:hour', (hour) => (this.pendingHour = Number.isFinite(hour) ? hour : this.state.time.hour));
     on('ui:toggleWatch', ({ id } = {}) => this.toggleWatch(id));
@@ -260,7 +261,7 @@ export class StoryDirector {
 
   /** (30.6) Eylem düğmesi olan kart (armağan / taziye), eylem hâlâ geçerliyken ve yapılmamışken solmaz; oyuncu kapatana dek kalır. */
   holds(card) {
-    if (!engineOn('novicePath') || !card.action || card.action.type === 'story' || card.action.type === 'case' || card.used) return false; // (32.2) dava kartı normal solar
+    if (!engineOn('novicePath') || !card.action || card.action.type === 'story' || card.action.type === 'case' || card.action.type === 'security' || card.used) return false; // (32.2) dava kartı normal solar
     return actionStatus(this.state, card).enabled;
   }
 
@@ -321,6 +322,14 @@ export class StoryDirector {
     }
     if (a.type === 'letter') {
       this.events.emit('ui:openRoyalLetter', { key: a.id }); // (32.3) Lütufname her basışta açılır
+      return true;
+    }
+    if (a.type === 'raid') {
+      this.events.emit('ui:openRaid'); // (47.2) karar penceresi her basışta açılır
+      return true;
+    }
+    if (a.type === 'security') {
+      this.events.emit('ui:openCivic', { section: 'security' });
       return true;
     }
     card.used = true;

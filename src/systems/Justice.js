@@ -82,6 +82,7 @@ function restoreCase(k) {
     ...(k.unsolved ? { unsolved: true } : {}),
     ...(Number.isFinite(k.closedDay) ? { closedDay: k.closedDay } : {}),
     // (32.2) isteğe bağlı mahkeme alanları
+    ...(ID(k.suspectId) !== null ? { suspectId: ID(k.suspectId) } : {}), // (47.0) kurbanın kuşkulandığı kişi
     ...(k.court ? { court: true } : {}),
     ...(k.revealed && typeof k.revealed === 'object' ? { revealed: { day: COUNT(k.revealed.day), witnessName: STR(k.revealed.witnessName) ?? '?' } } : {}),
     ...(k.statement && typeof k.statement === 'object' ? { statement: restoreStatement(k.statement) } : {}),
@@ -168,6 +169,7 @@ export function pruneJustice(j, ids) {
   const scrub = (k) => {
     if (k.offenderId !== null && !ids.has(k.offenderId)) k.offenderId = null;
     if (Object.hasOwn(k, 'victimId') && k.victimId !== null && !ids.has(k.victimId)) k.victimId = null;
+    if (Object.hasOwn(k, 'suspectId') && !ids.has(k.suspectId)) delete k.suspectId; // (47.0)
     if (Object.hasOwn(k, 'witnessId') && k.witnessId !== null && !ids.has(k.witnessId)) k.witnessId = null;
   };
   j.cases.forEach(scrub);

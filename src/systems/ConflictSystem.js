@@ -15,9 +15,10 @@ import { CONFLICT, RECONCILE } from '../data/family.js';
 import { clashingTraits } from '../ai/TraitProfile.js';
 import { pairKey, arePartners } from './RelationshipSystem.js';
 import { clamp } from '../utils/math.js';
-import { chemistryLevel, chemistryFor, hasTag, removeTag } from './Chemistry.js';
+import { chemistryLevel, chemistryFor, chemistryOf, hasTag, removeTag } from './Chemistry.js';
 import { CHEMISTRY_QUARREL_SHARE } from '../data/chemistry.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
+import { feudCount, rememberQuarrel, stillAngry, reconcileScore, peaceFactor, lossFactor } from './Grudge.js';
 
 const QUARREL_RATES = {
   work: CONFLICT.workChancePerMinute,
@@ -46,7 +47,14 @@ export class ConflictSystem {
   /** (45.1) İki sakin barışabilir mi: puanı eksiye düşmüş ya da biri ötekine kırgın ('resentful'). */
   canReconcile(a, b) {
     if (a.isChild || b.isChild) return false;
+    if (stillAngry(a, b, this.state.totalMinutes, this.wantsPeace(a, b))) return false; // (47.1) öfke soğumadan barışılmaz
     return this.relationships.get(a, b) < RECONCILE.below || hasTag(a, b.id, 'resentful') || hasTag(b, a.id, 'resentful');
+  }
+
+  /** Taraflardan biri ötekiyle barışmayı diliyor mu? */
+  wantsPeace(a, b) {
+    const wish = (x, y) => (x.wants ?? []).some((w) => w.key === 'reconcile' && w.whoId === y.id);
+    return wish(a, b) || wish(b, a);
   }
 
   update(tick) {
@@ -125,7 +133,9 @@ export class ConflictSystem {
     const key = pairKey(a.id, b.id);
     const now = this.state.totalMinutes;
     this.cooldowns.set(key, now + CONFLICT.cooldownMinutes);
-    this.relationships.add(a, b, -CONFLICT.scoreLoss);
+    chemistryOf(this.state, a, b); // ilişki kayıtları açık olsun
+    const times = rememberQuarrel(a, b, now); // (47.1) son günlerdeki kaçıncı atışmaları
+    this.relationships.add(a, b, -CONFLICT.scoreLoss * lossFactor(times));
     for (const c of [a, b]) c.needs.fun = clamp(c.needs.fun - CONFLICT.funLoss, 0, 100);
     // Biri öfkeden parlar, öteki somurtur (ya da ikisi de)
     const first = this.rng.next() < 0.5;
@@ -135,20 +145,21 @@ export class ConflictSystem {
     const firstToday = this.lastQuarrelDay.get(key) !== day;
     this.lastQuarrelDay.set(key, day);
     this.state.stats.quarrels = (this.state.stats.quarrels ?? 0) + 1;
-    this.events.emit('relationship:quarrel', { a, b, traits: clash, kind, place: building?.name ?? null, firstToday });
+    this.events.emit('relationship:quarrel', { a, b, traits: clash, kind, place: building?.name ?? null, firstToday, times });
   }
 
   tryReconcile(a, b, place, minutes) {
     if (!this.canReconcile(a, b)) return;
-    const wantsIt =
-      (a.wants ?? []).some((w) => w.key === 'reconcile' && w.whoId === b.id) ||
-      (b.wants ?? []).some((w) => w.key === 'reconcile' && w.whoId === a.id);
-    const chance = RECONCILE.chancePerMinute * (VENUES.has(place) ? RECONCILE.venueMultiplier : 1) * (wantsIt ? RECONCILE.wantMultiplier : 1);
+    const chance = RECONCILE.chancePerMinute * (VENUES.has(place) ? RECONCILE.venueMultiplier : 1) * (this.wantsPeace(a, b) ? RECONCILE.wantMultiplier : 1);
     if (this.rng.next() >= chance * minutes) return;
-    if (this.relationships.get(a, b) < RECONCILE.resetTo) this.relationships.set(a, b, RECONCILE.resetTo);
+    // (47.1) barışmak defteri silmez: sık atışan çift mesafeli başlar, sakin dönemleri de kısa sürer
+    const now = this.state.totalMinutes;
+    const n = feudCount(a, b, now);
+    const floor = reconcileScore(n);
+    if (this.relationships.get(a, b) < floor) this.relationships.set(a, b, floor);
     removeTag(a, b.id, 'resentful');
     removeTag(b, a.id, 'resentful');
-    this.cooldowns.set(pairKey(a.id, b.id), this.state.totalMinutes + RECONCILE.peaceMinutes);
+    this.cooldowns.set(pairKey(a.id, b.id), now + Math.round(RECONCILE.peaceMinutes * peaceFactor(n)));
     this.state.stats.reconciliations = (this.state.stats.reconciliations ?? 0) + 1;
     if (a.visible) a.showBubble('handshake', 2.8);
     if (b.visible) b.showBubble('handshake', 2.8);

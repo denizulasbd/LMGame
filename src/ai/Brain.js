@@ -72,6 +72,9 @@ import { COURT, SHAME, JUSTICE, CRIMES } from '../data/justice.js';
 import { DISCONTENT } from '../data/loyalty.js';
 import { chooseGazeboInvite, chooseMusicVenue, chooseViewpoint, dateCooldownMinutes, shouldPlanDate, chooseDateVenue } from '../systems/LeisureChoice.js'; // (36.2, NPC-08)
 import { selectNearestReachable } from '../systems/FoodSearch.js'; // (36.3, PERF-01)
+import { venueRank, busyFactor, eveningInn, prefersMeetup, meetupPlan, joinMeetupPlan } from '../systems/Meetups.js'; // (47.4)
+import { festivalPlace } from '../systems/FestivalCorners.js';
+import { MEETUP } from '../data/meetups.js';
 import { addExtraDecorLeisure } from '../systems/Decorations.js'; // (46.0) yeni dekoratif etkinlikler
 
 const COLD_SEASONS = ['autumn', 'winter']; // (29.3) "Soğukta üşümek" korkusunun sıcak mekân arayışı
@@ -964,6 +967,10 @@ export class Brain {
     const banned = isBanned(this.world.state, c); // (32.2) Han yasağı
     const gatherings = banned ? this.availableGatherings().filter((b) => !COURT.banVenues.includes(b.type)) : this.availableGatherings();
 
+    // (47.4) Kişiliğine göre kalabalık yerine bir dostuyla kendi köşesine çekilir ya da dostlarının buluşmasına katılır
+    const corner = this.planMeetup(c, hour, true);
+    if (corner) return corner;
+
     // Önce zaten insanların toplandığı yere katıl
     let best = null;
     for (const building of gatherings) {
@@ -971,11 +978,9 @@ export class Brain {
       const count = people.length;
       if (count === 0 || this.world.freeGatherSpots(building, c.id).length === 0) continue;
       // (29.1) kırgın olduğu biri oturuyorsa o masaya gitmez; minnettar olduğu kişinin yanına gitmeye can atar
-      const mood = this.companyMood(c, people);
-      if (mood < 0) continue;
-      const rank = count + mood * 3 + (building.type === 'inn' ? 1.5 : building.type === 'campfire' ? 0.5 : building.type === 'gazebo' ? 1 : 0);
-      const better = !best || rank > best.count;
-      if (better) best = { building, count: rank };
+      // (47.4) dostlar çeker, rahat ettiğinden fazla kalabalık iter; öfkeli olduğu biri varsa gitmez
+      const rank = venueRank(this.world.state, c, building.type, people, this.companyMood(c, people));
+      if (rank > 0 && (!best || rank > best.rank)) best = { building, rank };
     }
     if (best) return this.planGathering(c, best.building);
 
@@ -1002,6 +1007,21 @@ export class Brain {
     const partner = place === gazebo && loverReady ? lover : candidate;
     if (partner) plan.inviteId = partner.id;
     return plan;
+  }
+
+  /**
+   * (47.4) Dostla buluşma: nehir kıyısı, ağaç gölgesi, kapı önü, kuyu başı... (data/meetups.js). Kural ve kişilikle, zar atmadan.
+   * choosy: sohbet ararken kişilik payına göre bazen kalabalığı seçer; boş zamanda (planLeisure) seçim zaten ağırlıkla yapılmıştır.
+   */
+  planMeetup(c, hour, choosy = false) {
+    if (c.isChild || c.mood.grief) return null;
+    const friend = this.findPartner(c, hour);
+    const step = choosy ? this.nextChoice(c, 'meetup') : c.choiceSeq?.meetup ?? 0;
+    if (choosy && !(friend && prefersMeetup(this.world.state, c, friend, step))) return null;
+    const join = joinMeetupPlan(this.world, c, this.durationFor('meetup'));
+    if (join || !friend) return join;
+    const shade = () => this.shadeSpots(c, this.shadeTrees());
+    return meetupPlan(this.world, c, friend, { step, shade, duration: this.durationFor('meetup') });
   }
 
   /**
@@ -1077,9 +1097,10 @@ export class Brain {
     const festival = this.world.state.events.festival;
     const venue = this.world.getBuilding(festival.venueId);
     if (!venue) return null;
-    const plan = this.planGathering(c, venue, null, 'festival');
-    if (!plan) return null;
-    return { ...plan, activity: 'festival', duration: Math.max(10, festival.endsAt - this.world.state.totalMinutes) };
+    // (47.4) meydana yayılır: dans, kenardan seyir, çocuk köşesi, ikram sofrası
+    const place = festivalPlace(this.world, c, venue);
+    if (!place) return null;
+    return { ...place, activity: 'festival', buildingId: venue.id, reserve: true, duration: Math.max(10, festival.endsAt - this.world.state.totalMinutes) };
   }
 
   planLeisure(c, hour) {
@@ -1092,7 +1113,7 @@ export class Brain {
     else if (evening) weights.campfire *= 4;
     const inn = this.world.getCompleted('inn').find((b) => b.lit);
     if (!inn) weights.inn = 0;
-    else if (evening) weights.inn *= 5;
+    else if (evening) weights.inn *= 5 * eveningInn(c); // (47.4) içine kapanık handan çok kendi köşesini sever
     const banned = isBanned(this.world.state, c); // (32.2) Uzaklaştırma: han ağırlığı 0
     if (banned) weights.inn = 0;
     // (16. aşama) Seferden dönen maceracı anlatacak hikâyesiyle hana koşar (han yoksa ateş başına / meydana)
@@ -1115,7 +1136,7 @@ export class Brain {
       if (people.length === 0) continue;
       // (29.1) kırgın olduğu kişinin oturduğu yerden kaçınır, minnettar olduğu kişinin olduğu yere meyleder
       const mood = this.companyMood(c, people);
-      weights[building.type] = (weights[building.type] ?? 0) * 1.6 * (mood < 0 ? EMOTION_RULES.resentVenue : mood > 0 ? EMOTION_RULES.gratefulVenue : 1);
+      weights[building.type] = (weights[building.type] ?? 0) * busyFactor(this.world.state, c, people) * (mood < 0 ? EMOTION_RULES.resentVenue : mood > 0 ? EMOTION_RULES.gratefulVenue : 1);
     }
     // (18. aşama) Ulu süs ağaçlarının gölgesinde dinlenmek: bankı ve çiçekleri sevenler daha çok sever (kışın az)
     if (this.shadeTrees().length > 0) {
@@ -1123,6 +1144,7 @@ export class Brain {
       weights.shade = ((weights.bench ?? 1) + (weights.flowers ?? 1)) * (winter ? 0.15 : 0.5);
     }
     this.addQuirkLeisure(c, hour, weights);
+    if (!c.isChild && !c.mood.grief && this.findPartner(c, hour)) weights.meetup = evening ? MEETUP.leisure.evening : MEETUP.leisure.day; // (47.4)
     // (29.2) ruh hali: bıkkın / tükenmiş / üşümüş sakin hana, ateş başına ve banka (dinlenme, ısınma) yönelir; yalnızlık ya da
     // tatsız karşılaşma yaşamış İçine Kapanık kalabalık han yerine tenha bir köşede huzur arar
     if (c.mood.shirk) {
@@ -1172,6 +1194,8 @@ export class Brain {
         const bench = this.nearest(benches.map((b) => ({ x: b.tileX, y: b.tileY, bench: b })), c).bench;
         return this.benchPlan(bench, activity, duration);
       }
+      case 'meetup':
+        return this.planMeetup(c, hour); // (47.4)
       // (19. aşama) Karakter huyları
       case 'petAnimal':
         return this.planPetAnimal(c, duration);
@@ -1240,6 +1264,7 @@ export class Brain {
         return this.planGathering(c, this.nearest(places.map((b) => ({ x: b.tileX, y: b.tileY, b })), c).b);
       }
       case 'koiPond':
+      case 'craftExhibit': // (47.3)
       case 'observatoryTerrace': {
         const places = this.world.getCompleted(activity).map((b) => ({ x: b.tileX, y: b.tileY, building: b }));
         if (places.length === 0) return null;
@@ -1514,6 +1539,7 @@ export class Brain {
    * sohbetini yarıda bırakabilir; uyuyan, çalışan, içeride olan, seferdeki ya da başka bir randevudaki gelmez.
    */
   isAvailableForDate(o, c, hour) {
+    if (o.task?.meetup) return false; // (47.4) dostuna söz vermiş
     if (o.isChild || o.insideBuildingId || !o.visible || o.away || isBedtime(o.profile, hour)) return false;
     if (o.mood.grief) return false; // (29.2) yastaki sakin randevuya gelmez
     if (isWorkHours(hour) && !o.task?.onBreak) return false;

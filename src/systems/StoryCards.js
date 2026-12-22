@@ -5,6 +5,8 @@
 // Kart = { event, priority, text, portraits: [{ id, name, appearance, look, isChild }], ids: [kimlikler], go, action, story?, day, key }
 //   go     : null | { kind: 'character', id } | { kind: 'building', id }   ("Git" düğmesi nereye götürür)
 //   action : null | { type: 'story' | 'condolence' | 'gift' | 'case', label, id? }   ((32.2) 'case': dava penceresini açar)
+import { SECURITY_TEXT } from '../data/security.js';
+import { defenseStatus } from './Crisis.js';
 import { UNIVERSITY_TEXT } from '../data/university.js'; // (32.4)
 import { fieldName } from './University.js'; // (32.4)
 import { CLUB_TEXT } from '../data/clubs.js'; // (32.5)
@@ -145,15 +147,27 @@ export function makeCard(event, p = {}, ctx = {}) {
       if (!p.text) return null;
       card = base(event, p.text, [], { go: null, key: `winter:${p.stage}:${day}` });
       break;
+    case 'crisis:raidWarning': {
+      // (47.2) haydut izi: karar penceresini açan kart (karar verilene ya da baskın gelene dek kalır)
+      if (!p.raid || !state) return null;
+      const days = Math.ceil((p.raid.arriveAt - state.totalMinutes) / 1440);
+      card = base(event, SECURITY_TEXT.story.warning(SECURITY_TEXT.story.days(days), defenseStatus(state).ok), [], { go: null, key: `raid:${p.raid.id}`, action: { type: 'raid', id: p.raid.id, label: STORY_ACTIONS.raid } });
+      break;
+    }
     case 'storm:struck':
     case 'crisis:raidResolved': {
       // (30.6) hasar nerede? Ne oldu ve hangi yapılar hasarlı; "Git" ilk hasarlı yapıyı seçer
       if (!engineOn('novicePath')) return null;
       const list = event === 'storm:struck' ? (p.damaged ?? []) : [state?.buildings.find((b) => b.id === p.damagedId)].filter(Boolean);
       const names = list.map((b) => b.name).filter(Boolean);
-      if (!names.length) return null;
+      // (47.2) hasarsız baskının sonucu da kart olur (püskürtüldü, haraç verildi, yalnızca mal gitti)
+      if (!names.length) {
+        if (event !== 'crisis:raidResolved' || !p.text) return null;
+        card = base(event, `${p.text}.`, [], { go: null, key: `raid:${day}`, action: { type: 'security', label: STORY_ACTIONS.security } });
+        break;
+      }
       const what = event === 'crisis:raidResolved' ? 'Haydutlar baskın yaptı' : p.kind === 'wolves' ? 'Kurtlar Koyun Ağılı\'na daldı' : p.winter ? 'Kar fırtınası vurdu' : 'Fırtına vurdu';
-      card = base(event, `${what}: ${names.join(', ')} hasarlı. Ustalar onarır; hemen onarmak için yapıya tıkla.`, [], { go: { kind: 'building', id: list[0].id }, key: `damage:${day}:${event}` });
+      card = base(event, `${what}: ${names.join(', ')} hasarlı. Ustalar onarır; hemen onarmak için yapıya tıkla.`, [], { go: { kind: 'building', id: list[0].id }, key: `damage:${day}:${event}`, ...(event === 'crisis:raidResolved' ? { action: { type: 'security', label: STORY_ACTIONS.security } } : {}) });
       break;
     }
     case 'dilemma:resolved': {
@@ -176,6 +190,10 @@ export function makeCard(event, p = {}, ctx = {}) {
       card = base(event, court ? `${p.text} ${COURT_TEXT.opened}` : p.text, chars, { key: `crime:${k.id}`, crime: true, ...(caught ? {} : { go }), ...(court ? { action: { type: 'case', id: k.id, label: STORY_ACTIONS.case } } : {}) });
       break;
     }
+    case 'crime:unease':
+      if (!p.text) return null;
+      card = base(event, p.text, [], { go: null, key: `unease:${day}` });
+      break;
     case 'court:verdict': {
       // (32.2) karar: sert / zalim önemli (öncelik 4), adil / hafif / gevşek kısa kart
       if (!p.kase || !p.text) return null;
@@ -434,6 +452,11 @@ export function actionStatus(state, card) {
     return { show: st.ok, enabled: st.ok, reason: st.reason ?? '' };
   }
   if (a.type === 'letter') return { show: true, enabled: true, reason: '' }; // (32.3)
+  if (a.type === 'security') return { show: true, enabled: true, reason: '' }; // (47.2)
+  if (a.type === 'raid') {
+    const waiting = state.crisis?.raid?.id === a.id; // (47.2) karar hâlâ bekliyor mu
+    return { show: waiting, enabled: waiting, reason: '' };
+  }
   if (a.type === 'case') {
     // (32.2) dava hâlâ açıksa dosya açılır
     const open = Boolean(state.justice?.cases?.some((k) => k.id === a.id)) && Boolean(courtOf(state));

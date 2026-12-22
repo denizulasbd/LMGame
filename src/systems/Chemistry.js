@@ -28,6 +28,7 @@ import {
   RULER_ID,
 } from '../data/chemistry.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
+import { sanitizeFeud } from './Grudge.js';
 
 const SPARK_TOTAL = SPARK_WEIGHTS.reduce((sum, [, w]) => sum + w, 0);
 
@@ -329,6 +330,8 @@ export function sanitizeRelations(data, selfId = null) {
       for (const key of STEP_KEYS) if (Number.isFinite(raw.since[key]) && raw.since[key] >= 0) since[key] = Math.round(raw.since[key]);
       if (Object.keys(since).length) out[id].since = since;
     }
+    const feud = sanitizeFeud(raw.feud); // (47.1) atışma hafızası (isteğe bağlı)
+    if (feud) out[id].feud = feud;
   }
   return out;
 }
@@ -347,7 +350,8 @@ export function pruneRelationsForSave(relations) {
     const together = Math.max(0, Math.floor(Number(rel.together) || 0));
     const hasTags = Array.isArray(rel.tags) && rel.tags.length > 0;
     const hasSince = Boolean(rel.since && typeof rel.since === 'object' && Object.keys(rel.since).length > 0);
-    if (!hasCraft && together === 0 && !hasTags && !hasSince) continue;
+    const hasFeud = Array.isArray(rel.feud) && rel.feud.length > 0; // (47.1)
+    if (!hasCraft && together === 0 && !hasTags && !hasSince && !hasFeud) continue;
     const entry = { chemistry: clampChemistry(rel.chemistry) };
     if (hasCraft) entry.craft = true;
     if (together > 0) entry.together = together;
@@ -356,6 +360,7 @@ export function pruneRelationsForSave(relations) {
       if (rel.until && Object.keys(rel.until).length > 0) entry.until = rel.until;
     }
     if (hasSince) entry.since = rel.since;
+    if (hasFeud) entry.feud = rel.feud;
     out[key] = entry;
   }
   return out;

@@ -44,7 +44,7 @@ export function noticeItems(state) {
   const revolt = state.trust?.revolt;
   if (revolt) items.push({ key: 'revolt', icon: 'torch', title: 'İsyan sürüyor', text: 'Halk meydanda. Erzak ya da altın dağıtmak güveni toparlar.', left: null, urgent: true, target: { hall: true } });
   const raid = state.crisis?.raid;
-  if (raid) items.push({ key: 'raid', icon: 'shield', title: 'Haydut izleri', text: 'Baskın yaklaşıyor: bekçilerle püskürt, haraç öde ya da hazırlıksız yakalan.', left: hoursText(raid.arriveAt - now), urgent: true, target: { hall: true } });
+  if (raid) items.push({ key: 'raid', icon: 'shield', title: 'Haydut izleri', text: 'Baskın yaklaşıyor: bekçilerle püskürt, haraç öde ya da hazırlıksız yakalan.', left: hoursText(raid.arriveAt - now), urgent: true, target: { raid: true } });
   const notice = state.crown?.notice;
   if (notice) {
     const gold = state.resources.gold ?? 0;

@@ -20,6 +20,8 @@
 //         lifeStage:retired (çekirdek sakin kuralıyla gönüllü çalışmaya dönen / yeniden emekli olan bilge)
 //   25.2: apprentice:enrolled / proud / crafted (ilk çırak işi) / graduated (Yetkin Usta / Kıdemli Kalfa)
 // Yazılan her kayıt için 'journal:added' yayınlanır (arayüz okunmamış sayacını günceller).
+import { CRAFT_EXHIBIT_TEXT } from '../data/craftExhibit.js'; // (47.3)
+import { GRUDGE_TEXT } from '../data/grudge.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { fieldName } from './University.js'; // (32.4)
 import { clubName } from './Clubs.js'; // (32.5)
@@ -125,12 +127,12 @@ export class JournalSystem {
         if (level.key === 'dislike') this.logRoutine('levelDown', `${a.name} ile ${b.name} artık birbirinden hoşlanmıyor`, 'sulk');
         if (level.key === 'rival') this.logRoutine('levelDown', `${a.name} ile ${b.name} rakip oldu!`, 'angry');
       }),
-      on('relationship:quarrel', ({ a, b, traits, kind, place, firstToday }) => {
+      on('relationship:quarrel', ({ a, b, traits, kind, place, firstToday, times = 1 }) => {
         // Yolda karşılaşınca çıkan atışmalar yalnızca balonla görünür; günlüğe iş yeri ve sohbet atışmaları
         if (!firstToday || kind === 'encounter') return;
         // (29.1) zıt özelliği olmayan ama kimyası tutmayan çiftin atışması
         const why = traits ? `${TRAITS[traits[0]].name} ${a.name}, ${TRAITS[traits[1]].name.toLocaleLowerCase('tr')} ${b.name} ile` : `Kimyası tutmayan ${a.name}, ${b.name} ile`;
-        this.logPair(a, b, 'quarrel', `${why} atıştı${place ? ` (${place})` : ''}`, 'angry');
+        this.logPair(a, b, 'quarrel', `${why} atıştı${place ? ` (${place})` : ''}${times > 2 ? GRUDGE_TEXT.again.replace('{n}', times) : ''}`, 'angry');
       }),
       // (29.2) yas ve teselli
       on('moodlet:mourning', ({ character, whoName }) => this.log(`${character.name}, ${genitive(whoName)} yasını tutuyor`, 'candle')),
@@ -141,7 +143,7 @@ export class JournalSystem {
       on('want:fulfilled', ({ character, want } = {}) => want?.key === 'find_love' && character && this.logRoutine('findLove', `${character.name} gönlüne göre birini buldu`, 'love')),
       // (15. aşama) usta işi eserler
       on('masterwork:created', ({ piece, character }) => this.log(`Usta ${character.name} usta işi bir eser ortaya koydu: ${piece.name}`, piece.icon)),
-      on('masterwork:exhibited', ({ piece }) => this.log(`${piece.name} Kasaba Arşivi'nin vitrininde sergilenmeye başladı`, piece.icon)),
+      on('masterwork:exhibited', ({ piece, onStand }) => this.log(onStand ? CRAFT_EXHIBIT_TEXT.journalStand(piece.name) : `${piece.name} Kasaba Arşivi'nin vitrininde sergilenmeye başladı`, piece.icon)),
       on('masterwork:sold', ({ piece, price, source }) => this.log(`${piece.name} ${source === 'harbor' ? 'limandan ihraç edildi' : 'gezgin tüccara satıldı'}: +${price} altın`, 'coin')),
       on('relationship:partnered', ({ a, b }) => this.logPair(a, b, 'partnered', `${a.name} ile ${b.name} birbirine aşık oldu!`, 'love')),
       on('relationship:married', ({ a, b, venue, festival }) => {
