@@ -24,6 +24,7 @@ import { getCharacterSprite, getCharacterPortraitURL, characterHeight, CHARACTER
 import { NEEDS, NEED_KEYS, TRAITS } from '../../data/characters.js';
 import { PANEL_LIST_SIZE, PANEL_MIN_LEVEL, PANEL_RIVAL_BELOW, MIN_FRIENDSHIP } from '../../data/relationships.js';
 import { EQUIPMENT, EQUIPMENT_SLOTS, SLOT_KEYS, WEAR_TEXT } from '../../data/equipment.js';
+import { feudCount, feudHint } from '../../systems/Grudge.js';
 import { topFriends, worstRelation, partnerOf, childrenOf, getFriendship, levelForScore } from '../../systems/RelationshipSystem.js';
 import { chemistryFor, chemistryLevel, tagsOf } from '../../systems/Chemistry.js';
 import { EMOTION_TAGS, RULER_ID } from '../../data/chemistry.js';
@@ -945,7 +946,7 @@ export class CharacterPanel {
       e.tags = tagsOf(character, e.character.id);
     }
     const rulerTags = tagsOf(character, RULER_ID);
-    const key = `${entries.map((e) => `${e.kind}:${e.character.id}:${Math.floor(e.score)}:${e.chemistry}:${e.tags.join(',')}`).join('|')}#${rulerTags.join(',')}`;
+    const key = `${entries.map((e) => `${e.kind}:${e.character.id}:${Math.floor(e.score)}:${e.chemistry}:${e.tags.join(',')}:${feudCount(character, e.character, state.totalMinutes)}`).join('|')}#${rulerTags.join(',')}`;
     if (key === this.lastRelations) return;
     this.lastRelations = key;
 
@@ -976,6 +977,7 @@ export class CharacterPanel {
 
   relationRow(character, { character: other, score, level, kind, chemistry = 0, tags = [] }) {
     const isRival = kind === 'rival';
+    const feud = feudHint(character, other, this.game.state.totalMinutes); // (47.1) atışma hafızası
     const isPartner = kind === 'partner';
     const label = isPartner ? (character.married ? 'Eşi' : 'Sevgilisi') : level.name;
     const levelClass = isPartner ? 'is-partner' : `is-${level.key}`;
@@ -986,7 +988,7 @@ export class CharacterPanel {
       ...(isPartner ? [el('img', { className: 'relation-heart', src: getAnyIconURL(character.married ? 'ring' : 'love'), alt: '' })] : []),
       ...(chemistry ? [this.chemistryBadge(chemistry)] : []),
     ]);
-    const row = el('button', { className: `relation-row${isRival ? ' is-rival' : ''}${isPartner ? ' is-partner' : ''}`, type: 'button', tabIndex: -1, title: `${other.name}: ${Math.floor(score)} puan · tıkla ve seç` }, [
+    const row = el('button', { className: `relation-row${isRival ? ' is-rival' : ''}${isPartner ? ' is-partner' : ''}`, type: 'button', tabIndex: -1, title: `${other.name}: ${Math.floor(score)} puan${feud ? ` · ${feud}` : ''} · tıkla ve seç` }, [
       el('img', { className: 'relation-portrait', src: getCharacterPortraitURL(other.appearance, other.look), alt: '' }),
       el('div', { className: 'relation-info' }, [name, el('span', { className: `relation-level ${levelClass}`, text: isRival ? `${label} · anlaşamıyorlar` : label })]),
       el('span', { className: 'need-bar relation-bar' }, [el('span', { className: `need-fill relation-fill ${levelClass}`, style: `width: ${width}%` })]),

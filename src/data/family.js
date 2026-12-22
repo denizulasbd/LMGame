@@ -62,7 +62,7 @@ export const CONFLICT = {
 };
 
 // Barışma: puanı below'un altında olan (küs: atışıp eksiye düşmüş) iki sakin aynı toplanma yerinde sohbet ederken dakikada chancePerMinute
-// olasılıkla barışır; puanları resetTo olur. (15. aşama) Gönül alma yerlerinde (Kasaba Hanı, Ahşap Çardak, Kamp Ateşi,
+// olasılıkla barışır; puanlarının kaça çıkacağı atışma hafızasına bağlıdır ((47.1) data/grudge.js -> resetTo). (15. aşama) Gönül alma yerlerinde (Kasaba Hanı, Ahşap Çardak, Kamp Ateşi,
 // şenlik ve mevsim festivalleri) olasılık venueMultiplier kat (+%300) olur ve bu yerlerde kimse atışmaz.
 // Akşam (eveningFrom'dan sonra) handa sıcak yemek yiyenler de içeride barışabilir.
 export const RECONCILE = {
@@ -72,7 +72,6 @@ export const RECONCILE = {
   wantMultiplier: 2.5, // (45.1) taraflardan biri barışma arzusu taşıyorsa olasılık artar
   peaceMinutes: 3 * 1440, // (45.1) barışmadan sonra o çift 3 gün atışmaz
   venues: ['inn', 'gazebo', 'campfire', 'festival'],
-  resetTo: 12,
   eveningFrom: 17,
 };
 // Barışılan yer -> anı cümlesinin başı ("Han'da Deniz ile barıştı")

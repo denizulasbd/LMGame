@@ -20,6 +20,7 @@
 //         lifeStage:retired (çekirdek sakin kuralıyla gönüllü çalışmaya dönen / yeniden emekli olan bilge)
 //   25.2: apprentice:enrolled / proud / crafted (ilk çırak işi) / graduated (Yetkin Usta / Kıdemli Kalfa)
 // Yazılan her kayıt için 'journal:added' yayınlanır (arayüz okunmamış sayacını günceller).
+import { GRUDGE_TEXT } from '../data/grudge.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { fieldName } from './University.js'; // (32.4)
 import { clubName } from './Clubs.js'; // (32.5)
@@ -125,12 +126,12 @@ export class JournalSystem {
         if (level.key === 'dislike') this.logRoutine('levelDown', `${a.name} ile ${b.name} artık birbirinden hoşlanmıyor`, 'sulk');
         if (level.key === 'rival') this.logRoutine('levelDown', `${a.name} ile ${b.name} rakip oldu!`, 'angry');
       }),
-      on('relationship:quarrel', ({ a, b, traits, kind, place, firstToday }) => {
+      on('relationship:quarrel', ({ a, b, traits, kind, place, firstToday, times = 1 }) => {
         // Yolda karşılaşınca çıkan atışmalar yalnızca balonla görünür; günlüğe iş yeri ve sohbet atışmaları
         if (!firstToday || kind === 'encounter') return;
         // (29.1) zıt özelliği olmayan ama kimyası tutmayan çiftin atışması
         const why = traits ? `${TRAITS[traits[0]].name} ${a.name}, ${TRAITS[traits[1]].name.toLocaleLowerCase('tr')} ${b.name} ile` : `Kimyası tutmayan ${a.name}, ${b.name} ile`;
-        this.logPair(a, b, 'quarrel', `${why} atıştı${place ? ` (${place})` : ''}`, 'angry');
+        this.logPair(a, b, 'quarrel', `${why} atıştı${place ? ` (${place})` : ''}${times > 2 ? GRUDGE_TEXT.again.replace('{n}', times) : ''}`, 'angry');
       }),
       // (29.2) yas ve teselli
       on('moodlet:mourning', ({ character, whoName }) => this.log(`${character.name}, ${genitive(whoName)} yasını tutuyor`, 'candle')),
