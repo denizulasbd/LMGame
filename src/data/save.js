@@ -48,6 +48,8 @@ export const SAVE_TEXT = {
             : 'Ana',
   newerVersionWarning:
     'Bu kayıt oyunun daha yeni bir sürümüyle yapılmış; sayfayı yenileyip yeniden dene',
+  shelfNewerVersionNote: 'Bu kayıt daha yeni bir sürümle yapılmış',
+  shelfUnreadableNote: 'Bu kayıt okunamadı',
   titleBrokenWarning:
     'Bir kayıt okunamadı ve aşağıda yedeklendi. Yeniden deneyebilir ya da dosya olarak indirebilirsin.',
   newTownReassurance: (name) => `${name} defterinde saklanacak.`,

@@ -23,6 +23,7 @@ import {
   townIdOf,
   shelfKeyOf,
   isShelfKey,
+  parseShelfKey,
   inspectRaw,
   pickNewerCandidate,
   expendableSlotsForTown,
@@ -545,7 +546,29 @@ export const SaveManager = {
     }
   },
 
-  /** (48.0) Raftaki kasabaların özeti (en son kaydedilen başta). */
+  /** (48.3) Canlı bir kasaba anlık görüntüsünü doğrudan kendi raf anahtarına yazar ve geri okuyup doğrular. */
+  writeSnapshotToShelf(snapshot) {
+    const id = townIdOf(snapshot);
+    if (!id) return { ok: false, reason: 'invalid' };
+    const key = shelfKeyOf(id);
+    let json;
+    try {
+      json = JSON.stringify({ ...snapshot, version: CONFIG.SAVE_VERSION, savedAt: Date.now() });
+    } catch (err) {
+      console.warn('Kasaba rafa yazılamadı:', err);
+      return { ok: false, reason: 'error' };
+    }
+    try {
+      localStorage.setItem(key, json);
+      if (storageGet(key) === json) return { ok: true, key, townId: id };
+      return { ok: false, reason: 'verify' };
+    } catch (err) {
+      console.warn('Kasaba rafa yazılamadı:', err);
+      return { ok: false, reason: isQuotaError(err) ? 'quota' : 'error' };
+    }
+  },
+
+  /** (48.0, 48.3) Raftaki kasabaların özeti (en son kaydedilen başta). Okunamayan / daha yeni sürüm kayıtlar sessizce düşmez. */
   listShelf({ excludeTownId = null } = {}) {
     const out = [];
     try {
@@ -554,11 +577,33 @@ export const SaveManager = {
         if (!isShelfKey(key)) continue;
         const raw = localStorage.getItem(key);
         const info = inspectRaw(raw);
-        if (!info.ok || !info.data) continue;
-        const desc = describeParsed(info.data);
-        if (!desc) continue;
-        if (excludeTownId && desc.townId === excludeTownId) continue;
-        out.push({ key, ...desc });
+        if (info.ok && info.data) {
+          const desc = describeParsed(info.data);
+          if (!desc) continue;
+          if (excludeTownId && desc.townId === excludeTownId) continue;
+          out.push({ key, ...desc, unreadable: false, reason: null });
+          continue;
+        }
+        // Okunamayan ya da daha yeni sürüm raf kaydı: listeden düşmez, adı (okunabiliyorsa) ve nedeni ile görünür
+        const townId = info.townId ?? parseShelfKey(key);
+        if (excludeTownId && townId === excludeTownId) continue;
+        const seed = Number.isFinite(Number(info.data?.seed)) ? Number(info.data.seed) : null;
+        const townName = info.data?.townName ?? (seed !== null ? defaultTownName(seed) : 'Bilinmeyen kasaba');
+        out.push({
+          key,
+          townId,
+          seed,
+          day: Number.isFinite(info.data?.time?.day) ? info.data.time.day : null,
+          hour: null,
+          minute: null,
+          population: Array.isArray(info.data?.characters) ? info.data.characters.length : null,
+          townName,
+          tier: Number.isInteger(info.data?.town?.tier) ? info.data.town.tier : null,
+          savedAt: Number.isFinite(info.savedAt) ? info.savedAt : 0,
+          version: info.version,
+          unreadable: true,
+          reason: info.reason ?? 'corrupt',
+        });
       }
     } catch {
       /* depolama erişilemez */
@@ -578,19 +623,22 @@ export const SaveManager = {
     }
   },
 
-  /** (48.0) Depolamadaki (raf + ana + oturum) bütün benzersiz kasaba kimlikleri. */
+  /** (48.0, 48.3) Depolamadaki (raf + ana + oturum) bütün benzersiz kasaba kimlikleri (okunamayan raf kayıtları dahil). */
   storedTownIds() {
     const ids = new Set();
     for (const slot of ['main', 'session']) {
       const meta = getSlotMeta(slot);
-      if (meta?.ok && meta.townId) ids.add(meta.townId);
+      if (!meta) continue;
+      if (meta.ok && meta.townId) ids.add(meta.townId);
+      else if (!meta.ok) ids.add(meta.townId || `unreadable:${slot}`);
     }
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (!isShelfKey(key)) continue;
         const info = inspectRaw(localStorage.getItem(key));
-        if (info.ok && info.townId) ids.add(info.townId);
+        const id = info.townId || parseShelfKey(key);
+        if (id) ids.add(id);
       }
     } catch {
       /* depolama erişilemez */

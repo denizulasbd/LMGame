@@ -449,5 +449,140 @@ function attachErrors(page) {
   await browser.close();
 }
 
+// ===========================================================================
+// MADDE 5 — Listede görünmeyen kasabalar: (a) Yeni Harita sonrası ana kayıttaki kasaba, (b) raftaki daha yeni sürüm kasaba
+// ===========================================================================
+{
+  const { openGame } = await import('../lib.mjs');
+
+  // 5a) Yeni Harita'dan hemen sonra eski kasaba Ayarlar > Kasabalarım'da görünür, iki kez çıkmaz, açılınca yeni haritanın o anki hâli de rafa korunur
+  {
+    const g = await openGame({ seed: 4851, life: 4851 });
+    const r = await g.page.evaluate((S) => {
+      const { game, sim } = window;
+      const isVis = (el) => {
+        if (!el || el.hidden) return false;
+        const cs = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0 && rect.width > 0 && rect.height > 0;
+      };
+      game.state.townName = 'OncekiKoy';
+      sim.step(S * 2);
+      game.events.emit('ui:newGame');
+      // Yeni haritada birkaç saat ilerle (henüz 06:00 kaydı yazılmadı, eski kasaba ana kayıtta!)
+      game.state.time.speed = 4;
+      game.state.townName = 'YeniHaritaKoyu';
+      const newMapSeed = game.state.seed;
+      const newMapLife = game.state.lifeSeed;
+      sim.step(S * 3);
+      const newMapHour = game.state.time.hour;
+
+      // Ayarlar'ı aç ve Kasabalarım listesini gerçek görünürlükle denetle
+      game.events.emit('ui:toggleSettings');
+      const shelfBox = document.querySelector('.settings-panel .town-shelf');
+      const items = [...document.querySelectorAll('.settings-panel .town-shelf-item')];
+      const matchingItems = items.filter((n) => n.textContent.includes('OncekiKoy'));
+      const visibleInSettings = isVis(shelfBox) && matchingItems.length === 1 && isVis(matchingItems[0]);
+
+      // Listeden "Aç" düğmesine tıkla: OncekiKoy açılmalı ve YeniHaritaKoyu'nun o anki saati rafta korunmalı
+      const openBtn = matchingItems[0]?.querySelector('.town-shelf-open');
+      if (openBtn) openBtn.click();
+      const afterSwitch = {
+        activeSeed: game.state.seed,
+        activeName: game.state.townName,
+        newMapShelfRaw: localStorage.getItem(`lmgame.save.town.${newMapSeed}-${newMapLife}`),
+      };
+      const newMapShelved = afterSwitch.newMapShelfRaw ? JSON.parse(afterSwitch.newMapShelfRaw) : null;
+      return {
+        visibleInSettings,
+        matchCount: matchingItems.length,
+        activeSeed: afterSwitch.activeSeed,
+        activeName: afterSwitch.activeName,
+        newMapHour,
+        shelvedNewMapHour: newMapShelved?.time?.hour ?? null,
+        shelvedNewMapName: newMapShelved?.townName ?? null,
+      };
+    }, STEPS_PER_HOUR);
+    pageErrors.push(...g.errors.filter((e) => !e.startsWith('[')));
+    check(
+      'Madde 5a: Yeni Harita sonrası ana kayıttaki eski kasaba Kasabalarım’da tek kez görünür ve açılınca yeni haritanın o anki hâli korunur',
+      r.visibleInSettings &&
+        r.matchCount === 1 &&
+        r.activeSeed === 4851 &&
+        r.activeName === 'OncekiKoy' &&
+        r.shelvedNewMapName === 'YeniHaritaKoyu' &&
+        r.shelvedNewMapHour === r.newMapHour,
+      JSON.stringify(r)
+    );
+    await g.browser.close();
+  }
+
+  // 5b) Raftaki daha yeni sürüm (v44) kasaba sessizce düşmez: ad + "Bu kayıt daha yeni bir sürümle yapılmış", Aç kapalı, Dosya olarak indir açık, 4 kasaba sınırına sayılır
+  {
+    const g = await openGame({ seed: 4855, life: 4855 });
+    const r = await g.page.evaluate(async () => {
+      const { game } = window;
+      const isVis = (el) => {
+        if (!el || el.hidden) return false;
+        const cs = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0 && rect.width > 0 && rect.height > 0;
+      };
+      game.state.townName = 'SimdikiVadi';
+      game.scenes.current.saves.write('main');
+      const base = JSON.parse(localStorage.getItem('lmgame.save.v2'));
+      // Rafta 2 normal kasaba + 1 v44 (daha yeni sürüm) kasaba = etkin kasabayla birlikte toplam 4 kasaba!
+      const mk = (seed, name, version = base.version) => JSON.stringify({ ...base, seed, lifeSeed: seed, townName: name, version });
+      const futureRaw = mk(4856, 'GelecekVadi', 44);
+      localStorage.setItem('lmgame.save.town.4856-4856', futureRaw);
+      localStorage.setItem('lmgame.save.town.4857-4857', mk(4857, 'NormalBir'));
+      localStorage.setItem('lmgame.save.town.4858-4858', mk(4858, 'NormalIki'));
+      game.scenes.current.saves.announce();
+
+      game.events.emit('ui:toggleSettings');
+      const row = document.querySelector('.settings-panel .town-shelf-item[data-key="lmgame.save.town.4856-4856"]');
+      const rowVisible = isVis(row);
+      const rowText = row?.textContent ?? '';
+      const openBtn = row?.querySelector('.town-shelf-open');
+      const dlBtn = row?.querySelector('.town-shelf-download');
+      const openDisabled = Boolean(openBtn && openBtn.disabled);
+      const dlEnabled = Boolean(dlBtn && !dlBtn.disabled && isVis(dlBtn));
+
+      let downloadedText = null;
+      if (dlBtn) {
+        downloadedText = await new Promise((resolve) => {
+          const off = game.events.on('save:file', (f) => { off(); resolve(f.text); });
+          dlBtn.click();
+          setTimeout(() => { off(); resolve(null); }, 400);
+        });
+      }
+      game.events.emit('ui:toggleSettings');
+
+      // 4 kasaba sınırına sayıldığı için Yeni Harita engellenmeli!
+      const seedBefore = game.state.seed;
+      game.events.emit('ui:newGame');
+      const blockedByLimit = game.state.seed === seedBefore;
+
+      return {
+        rowVisible,
+        hasName: rowText.includes('GelecekVadi'),
+        hasNote: rowText.includes('Bu kayıt daha yeni bir sürümle yapılmış'),
+        openDisabled,
+        dlEnabled,
+        downloadExact: downloadedText === futureRaw,
+        blockedByLimit,
+        rowText,
+      };
+    });
+    pageErrors.push(...g.errors.filter((e) => !e.startsWith('[')));
+    check(
+      'Madde 5b: raftaki daha yeni sürüm (v44) kasaba görünür, notu doğrudur, Aç kapalı / İndir açıktır ve 4 kasaba sınırına sayılır',
+      r.rowVisible && r.hasName && r.hasNote && r.openDisabled && r.dlEnabled && r.downloadExact && r.blockedByLimit,
+      JSON.stringify(r)
+    );
+    await g.browser.close();
+  }
+}
+
 const ok = report(pageErrors);
 process.exit(ok ? 0 : 1);

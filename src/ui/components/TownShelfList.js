@@ -1,6 +1,6 @@
 // (48.2) Ortak "Kasabalarım" listesi bileşeni: hem başlangıç ekranında hem Ayarlar penceresinde kullanılır.
 // Yalnızca raftaki (etkin olmayan) kasabaları gösterir. "Sil" iki adımlı onay ister.
-import { SAVE_LIMITS } from '../../data/save.js';
+import { SAVE_LIMITS, SAVE_TEXT } from '../../data/save.js';
 import { el } from '../dom.js';
 
 function formatSavedDate(ts) {
@@ -78,49 +78,68 @@ export class TownShelfList {
       ...this.items.map((item) => {
         const title = item.townTitle ?? item.townName ?? 'Kasaba';
         const date = formatSavedDate(item.savedAt);
-        const metaParts = [`Gün ${item.day}`, `${item.population} sakin`];
+        const metaParts = [];
+        if (item.unreadable) {
+          metaParts.push(item.reason === 'newerVersion' ? SAVE_TEXT.shelfNewerVersionNote : SAVE_TEXT.shelfUnreadableNote);
+          if (Number.isFinite(item.day)) metaParts.push(`Gün ${item.day}`);
+        } else {
+          metaParts.push(`Gün ${item.day}`, `${item.population} sakin`);
+        }
         if (date) metaParts.push(date);
 
         const confirming = this.confirmKey === item.key;
-        const actions = confirming
-          ? [
-              this.button(
-                'Evet, sil',
-                'Bu kasabayı defterden kalıcı olarak siler',
-                () => {
-                  clearTimeout(this.confirmTimer);
-                  this.confirmKey = null;
-                  this.events.emit('ui:deleteShelfTown', { key: item.key });
-                },
-                'is-danger town-shelf-delete-confirm'
-              ),
-              this.button('Vazgeç', 'Silmekten vazgeç', () => this.resetConfirm(), 'town-shelf-delete-cancel'),
-            ]
-          : [
-              this.button(
-                'Aç',
-                'Bu kasabaya geç (mevcut kasaban defterinde saklanır)',
-                () => {
-                  this.onBeforeOpen?.();
-                  this.events.emit('ui:openShelfTown', { key: item.key });
-                },
-                'town-shelf-open'
-              ),
-              this.button(
-                'Dosya olarak indir',
-                'Bu kasabanın kaydını JSON dosyası olarak indirir',
-                () => this.events.emit('ui:downloadShelfTown', { key: item.key }),
-                'town-shelf-download'
-              ),
-              this.button(
-                'Sil',
-                'Bu kasabayı defterden sil (onay ister)',
-                () => this.askDelete(item.key),
-                'town-shelf-delete'
-              ),
-            ];
+        const canDelete = item.source !== 'main';
+        let actions;
+        if (confirming && canDelete) {
+          actions = [
+            this.button(
+              'Evet, sil',
+              'Bu kasabayı defterden kalıcı olarak siler',
+              () => {
+                clearTimeout(this.confirmTimer);
+                this.confirmKey = null;
+                this.events.emit('ui:deleteShelfTown', { key: item.key });
+              },
+              'is-danger town-shelf-delete-confirm'
+            ),
+            this.button('Vazgeç', 'Silmekten vazgeç', () => this.resetConfirm(), 'town-shelf-delete-cancel'),
+          ];
+        } else {
+          const openBtn = this.button(
+            'Aç',
+            item.unreadable
+              ? (item.reason === 'newerVersion' ? SAVE_TEXT.shelfNewerVersionNote : SAVE_TEXT.shelfUnreadableNote)
+              : 'Bu kasabaya geç (mevcut kasaban defterinde saklanır)',
+            () => {
+              if (item.unreadable) return;
+              this.onBeforeOpen?.();
+              this.events.emit('ui:openShelfTown', { key: item.key });
+            },
+            'town-shelf-open'
+          );
+          if (item.unreadable) openBtn.disabled = true;
+          actions = [
+            openBtn,
+            this.button(
+              'Dosya olarak indir',
+              'Bu kasabanın kaydını JSON dosyası olarak indirir',
+              () => this.events.emit('ui:downloadShelfTown', { key: item.key }),
+              'town-shelf-download'
+            ),
+            ...(canDelete
+              ? [
+                  this.button(
+                    'Sil',
+                    'Bu kasabayı defterden sil (onay ister)',
+                    () => this.askDelete(item.key),
+                    'town-shelf-delete'
+                  ),
+                ]
+              : []),
+          ];
+        }
 
-        return el('div', { className: 'town-shelf-item', 'data-key': item.key }, [
+        return el('div', { className: `town-shelf-item${item.unreadable ? ' is-unreadable' : ''}`, 'data-key': item.key }, [
           el('div', { className: 'town-shelf-info' }, [
             el('div', { className: 'town-shelf-name', text: title }),
             el('div', { className: 'town-shelf-meta', text: metaParts.join(' · ') }),

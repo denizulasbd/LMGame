@@ -8,10 +8,12 @@
 //   başlangıç ekranı "Kaldığın Yerden Devam Et" satırını ("Yeşilvadi Kasabası · Gün 12, 06:00") günceller.
 import { CONFIG } from '../config.js';
 import { SaveManager } from '../state/SaveManager.js';
-import { townIdOf, shelfKeyOf, inspectRaw, isAtTownLimit, chooseBootOrder } from '../state/TownShelf.js';
+import { townIdOf, shelfKeyOf, inspectRaw, isAtTownLimit, chooseBootOrder, sortShelfEntries } from '../state/TownShelf.js';
 import { TOWN_TIERS } from '../data/town.js';
 import { SAVE_LIMITS, SAVE_TEXT } from '../data/save.js';
 import { formatTownTitle } from './TownStatus.js';
+
+const MAIN_SLOT_LIST_KEY = 'slot:main';
 
 const pad = (n) => String(n).padStart(2, '0');
 let writeWarned = false; // (36.0, SAV-02) depolama yazma hatası oturum başına bir kez bildirilir
@@ -331,7 +333,8 @@ export class SaveSystem {
   }
 
   openShelfTownNow(key) {
-    const raw = SaveManager.readShelfRaw(key);
+    const isMainSlot = key === MAIN_SLOT_LIST_KEY;
+    const raw = isMainSlot ? SaveManager.readRaw('main') : SaveManager.readShelfRaw(key);
     if (raw === null) return false;
     let data;
     try {
@@ -343,14 +346,26 @@ export class SaveSystem {
       return false;
     }
     const targetTownId = townIdOf(data);
-    // Yaşayan kasabanın son hâli önce ana kayda güvenceye alınır (başarısızsa geçiş yapılmaz)
-    if (!this.attract && !this.write('main')) {
-      this.events.emit('toast', { text: SAVE_TEXT.shelfQuotaSwitchFailed, tone: 'warn', icon: 'demolish' });
-      return false;
+    let liveShelvedKey = null;
+    if (!this.attract) {
+      if (isMainSlot) {
+        // Ana kayıttaki başka kasabaya geçerken yaşayan yeni kasabanın o anki hâli doğrudan rafa yazılıp doğrulanır
+        const res = SaveManager.writeSnapshotToShelf(this.snapshot());
+        if (!res.ok) {
+          this.events.emit('toast', { text: SAVE_TEXT.shelfQuotaSwitchFailed, tone: 'warn', icon: 'demolish' });
+          return false;
+        }
+        liveShelvedKey = res.key;
+      } else if (!this.write('main')) {
+        // Yaşayan kasabanın son hâli önce ana kayda güvenceye alınır (başarısızsa geçiş yapılmaz)
+        this.events.emit('toast', { text: SAVE_TEXT.shelfQuotaSwitchFailed, tone: 'warn', icon: 'demolish' });
+        return false;
+      }
     }
     const prevSnapshot = this.liveBackup();
     const wasAttract = this.attract;
     const rollback = (toastText) => {
+      if (liveShelvedKey) SaveManager.removeShelf(liveShelvedKey);
       try {
         this.game.state.restore(prevSnapshot);
         this.reloadScene(wasAttract ? { attract: true } : undefined);
@@ -373,7 +388,7 @@ export class SaveSystem {
         return false;
       }
       // Ana kayda yazıldığı doğrulandı: şimdi raftaki kopya güvenle silinir
-      SaveManager.removeShelf(key);
+      if (!isMainSlot) SaveManager.removeShelf(key);
       const prevMeta = SaveManager.peek('prev');
       if (prevMeta?.ok && prevMeta.townId && prevMeta.townId !== targetTownId) {
         SaveManager.clear('prev');
@@ -389,6 +404,7 @@ export class SaveSystem {
       if (reloading) {
         rollback(SAVE_TEXT.shelfOpenFailed);
       } else {
+        if (liveShelvedKey) SaveManager.removeShelf(liveShelvedKey);
         this.events.emit('toast', { text: SAVE_TEXT.shelfOpenFailed, tone: 'warn', icon: 'demolish' });
         this.announce();
       }
@@ -396,9 +412,9 @@ export class SaveSystem {
     }
   }
 
-  /** (48.0) Raftaki kasabayı ham JSON dosyası olarak indirir. */
+  /** (48.0, 48.3) Raftaki ya da ana kayıttaki pasif kasabayı ham JSON dosyası olarak indirir. */
   downloadShelfTown(key) {
-    const raw = SaveManager.readShelfRaw(key);
+    const raw = key === MAIN_SLOT_LIST_KEY ? SaveManager.readRaw('main') : SaveManager.readShelfRaw(key);
     if (raw === null) return;
     const info = inspectRaw(raw);
     const slug = String(info.data?.townName ?? 'kasaba')
@@ -588,7 +604,12 @@ export class SaveSystem {
   announce() {
     const info = SaveManager.describe('main');
     const excludeTownId = this.attract ? info?.townId ?? null : townIdOf(this.state);
-    const shelf = SaveManager.listShelf({ excludeTownId }).map((item) => ({
+    const rawShelf = SaveManager.listShelf({ excludeTownId });
+    // (48.3) "Yeni Harita" sonrası ana kayıtta duran önceki kasaba yaşayan kasabadan farklıysa listede tek kez görünür
+    if (!this.attract && info && info.townId && info.townId !== excludeTownId && !rawShelf.some((item) => item.townId === info.townId)) {
+      rawShelf.push({ key: MAIN_SLOT_LIST_KEY, source: 'main', ...info, unreadable: false, reason: null });
+    }
+    const shelf = sortShelfEntries(rawShelf).map((item) => ({
       ...item,
       townTitle: item.tier ? formatTownTitle(item.townName, TOWN_TIERS[item.tier - 1]) : item.townName,
     }));
