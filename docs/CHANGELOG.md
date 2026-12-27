@@ -2,6 +2,16 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 49 — Okunaklı Ekran (SAVE_VERSION 43 kalır; oyun dengesi ve kayıt değişmedi)
+- Sekme kilidi (`TabLock.js`): `pagehide`'dan sonra sahiplik, bfcache dönüşü dışında geri alınmaz; `lmgame.tab.owner` geride kalmaz, yenilemede bekleme olmaz.
+- Yazı tipi (`styles/fonts.css`, `assets/fonts/`): gövde ve bütün sayılar Jersey 15 (`size-adjust: 125%`, tek yerden), oyun adı ve pencere başlıkları Pixelify Sans (sayı geçen başlık Jersey 15); internetten yazı tipi istenmez. Ayrı sayı yazı tipi kalktı, düğmeler yazı tipini ve rengi devralır.
+- Canvas (`data/fonts.js`, `rendering/CanvasFont.js`): balon ve harita etiketleri aynı yazı tipiyle; yazı tipi yüklenince genişlikler yeniden ölçülür.
+- Üst çubuk (`ui/topbarFit.js`, `data/topbar.js`): sabit eşik yerine içerik ölçülür; önce etiketler gizlenir, sonra ikinci satıra geçilir (orada yer varsa etiketler döner).
+- Mallar'da "Kilitli" miktar satırında; inşa menüsünde ve yapı şeridinde "Elde" satırı (`BuildStock.js`, `data/buildStock.js`); Arşiv yüzdeleri "%74"; sekme başlığı "Pikselköy"; koyu zeminde okunmayan birkaç etiket açıldı.
+- Telefon genişliği: ses düğmesi alt satıra düşmez, açık kart olay çiplerinin altında kalmaz, pencere başlığında ✕ hep görünür, yapı şeridi iki satır.
+- Yıpranma bildirimi (`WearDigest.js`, `EquipmentWearSystem.js`, `data/equipment.js`): günde en çok bir özet (23:00); `equipment:broken` ve günlük kaydı aynı. 48 sakin × 3 gün: 55 bildirimden 34'e.
+- Testler: `49.0-tab-close.mjs`, `49.0-hud-fonts.mjs`, `49.1-toasts.mjs`; görüntüler `docs/playtest/img49/`.
+
 ## Aşama 48 — Kasaba Defteri (SAVE_VERSION 43 kalır; yeni kayıt alanı yok)
 - Raf koruması ve birden çok kasaba (`state/TownShelf.js`, `state/SaveManager.js`, `systems/SaveSystem.js`, `main.js`, `data/save.js`): etkin olmayan kasabalar `lmgame.save.town.<tohum>-<hayatTohumu>` anahtarında tek kopya saklanır (en çok 4 kasaba); ana/oturum yuvasına başka kasaba yazılmadan önce mevcut kasabanın en yeni kaydı rafa yazılıp geri okunarak doğrulanır.
 - Açılışta ana ve oturum kayıtlarından `savedAt` değeri büyük olan açılır; önceki gün yedeği (`prev`) yalnızca aynı kasabadan alınır; kota dolarsa yeni kasaba başlamaz ve eski kayıt korunur; raftan geçiş hata verirse önceki kasaba ve raf kaydı korunur.

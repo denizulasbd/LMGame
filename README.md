@@ -140,7 +140,7 @@ LMGame/
 ├── assets/                 Dışarıdan yüklenen dosyalar (PNG, ses, font, harita JSON)
 │   ├── images/{characters,buildings,tiles,ui,effects}/
 │   ├── audio/{music,sfx}/
-│   ├── fonts/
+│   ├── fonts/           Oyunun yazı tipleri (Jersey 15, Pixelify Sans; woff2 + OFL lisansları), yüklenişi styles/fonts.css
 │   └── maps/
 └── src/
     ├── main.js             Giriş noktası; yalnızca kurulum yapar

@@ -38,10 +38,11 @@
   color: var(--ui-ink);
 }
 
-/* (49.0) Düğme ve kutular tarayıcının Arial / siyah varsayılanına düşmesin: yazı tipini (düğmeler rengi de) devralır.
+/* (49.0) Düğme ve kutular tarayıcının Arial / siyah varsayılanına düşmesin: yazı tipini (düğmeler rengi de) devralır;
+   arka planı tanımsız düğme tarayıcının açık grisi yerine ahşap olur (açık yazı okunur kalsın).
    :where() özgüllüğü sıfırdır; bileşenlerin kendi kuralları her zaman kazanır. */
 :where(#ui-layer) :where(button, input, select, textarea) { font-family: inherit; }
-:where(#ui-layer) :where(button) { color: inherit; }
+:where(#ui-layer) :where(button) { color: inherit; background-color: var(--ui-wood); }
 
 /* (49.0) Pixelify Sans yalnızca oyun adında ve büyük pencere başlıklarında; içinde sayı geçen başlık gövde yazı tipine döner */
 .title-name, .modal-title, .celebration-title, .dilemma-title { font-family: var(--ui-title-font); }
@@ -327,9 +328,6 @@
   font-size: 12px;
   color: var(--ui-ink-soft);
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* (25.1 / 38.0) Yaşam evresi rozeti ve yaş tek satırda */
@@ -1422,11 +1420,7 @@ button.relation-row:hover {
 }
 
 .desire-strip .want-name {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.2;
+  line-height: 1.2; /* (49.0) uzun dilek kesilmez, en çok iki satır */
 }
 
 .want-delta {
@@ -5877,7 +5871,7 @@ kbd {
 .goal-next { margin-left: 8px; padding: 1px 6px; font-size: 12px; background: var(--ui-accent, #e0b04a); color: #1b1408; border-radius: 3px; vertical-align: middle; }
 
 /* (30.6) Para ve Akış */
-.goal-blocker { display: block; margin-top: 3px; font-size: 12px; color: #8e3a2a; font-weight: bold; }
+.goal-blocker { display: block; margin-top: 3px; font-size: 12px; color: #ff9f93; font-weight: bold; }
 .goal-blocker::before { content: '✗ '; }
 
 /* (Erişilebilirlik) Kaydırma okları: kayan panellerin solunda ▲ / ▼ (Ayarlar > Erişilebilirlik) */

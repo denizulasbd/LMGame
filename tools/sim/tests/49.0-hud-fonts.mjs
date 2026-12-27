@@ -73,6 +73,7 @@ const buttons = await page.evaluate(async () => {
       if (b.offsetParent === null) continue;
       count++;
       if (!/Jersey 15/.test(getComputedStyle(b).fontFamily)) bad.add(`${b.className}: ${getComputedStyle(b).fontFamily}`);
+      if (b.tagName === 'BUTTON' && getComputedStyle(b).backgroundColor === 'rgb(239, 239, 239)') bad.add(`${b.className}: tarayıcı grisi zemin`);
     }
   };
   scan();
@@ -90,6 +91,7 @@ const buttons = await page.evaluate(async () => {
   game.events.emit('ui:selectCharacter', game.state.characters[0].id);
   game.render(0);
   scan();
+  for (const tab of document.querySelectorAll('.card-tabs button')) { tab.click(); game.render(0); scan(); }
   sim.give({ wood: 999, stone: 999, food: 999, gold: 9999, iron: 99 });
   const hall = sim.place('townHall');
   if (hall) { game.events.emit('ui:selectBuilding', hall.id); game.render(0); scan(); }
