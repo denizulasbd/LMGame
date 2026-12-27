@@ -26,6 +26,6 @@ export function modalHeader(title, onClose, { icon = null, extra = [] } = {}) {
   close.setAttribute('aria-label', 'Kapat');
   close.addEventListener('mousedown', (e) => e.preventDefault());
   close.addEventListener('click', onClose);
-  const titleNode = el('span', { className: 'modal-title' }, [...(icon ? [el('img', { className: 'modal-title-icon', src: getAnyIconURL(icon), alt: '' })] : []), title]);
+  const titleNode = el('span', { className: `modal-title${/\d/.test(title) ? ' has-digits' : ''}` }, [...(icon ? [el('img', { className: 'modal-title-icon', src: getAnyIconURL(icon), alt: '' })] : []), title]);
   return el('div', { className: 'modal-header' }, [titleNode, ...extra, close]);
 }

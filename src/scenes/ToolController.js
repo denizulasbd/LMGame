@@ -37,6 +37,7 @@ import { engineOn } from '../systems/Engines.js';
 import { AESTHETIC } from '../data/landscape.js';
 import { aestheticLevel } from '../systems/Landscape.js';
 import { drawHintLabel, wrapText, DANGER_COLOR } from '../rendering/MapLabels.js';
+import { canvasFontVersion } from '../rendering/CanvasFont.js'; // (49.0)
 import { MOVE_TEXT } from '../data/moving.js';
 import { moveCost, moveCostText } from '../systems/Moving.js';
 import { previewHint } from '../systems/Synergy.js'; // (40.4) komşuluk sinerjisi önizleme ipucu
@@ -763,7 +764,7 @@ export class ToolController {
   /** Dünya karo dikdörtgeninin ekran karşılığının yanına etiket çizer (ekrandan taşmaz). */
   drawLabel(renderer, camera, text, tx, ty, tw, th, tone, arrow = null, dy = 0) {
     let wrapped = this.wrapCache.get(text);
-    if (!wrapped) {
+    if (!wrapped || wrapped.font !== canvasFontVersion()) {
       wrapped = wrapText(renderer.ctx, text, 2);
       this.wrapCache.set(text, wrapped);
     }

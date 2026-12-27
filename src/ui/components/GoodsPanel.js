@@ -187,8 +187,8 @@ export class GoodsPanel {
       el('button', { className: `goods-card${item.locked ? ' is-locked' : ''}`, type: 'button', dataset: { resource: item.key }, title: item.name }, [
         el('img', { className: 'goods-card-icon', src: getAnyIconURL(item.icon), alt: '' }),
         el('span', { className: 'goods-card-name', text: item.name }),
-        ...(item.locked ? [el('span', { className: 'goods-card-lock', text: GOODS_TEXT.locked })] : []),
         amount,
+        ...(item.locked ? [el('span', { className: 'goods-card-lock', text: GOODS_TEXT.locked })] : []), // (49.0) miktar satırının sağında: ada binmez
         el('span', { className: 'goods-bar' }, [fill]),
       ])
     );

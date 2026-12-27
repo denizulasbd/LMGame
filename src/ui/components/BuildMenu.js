@@ -27,6 +27,7 @@ import { getTileSprite } from '../../art/tiles/index.js';
 import { getIconDataURL, getAnyIconURL } from '../../art/ui/index.js';
 import { el } from '../dom.js';
 import { dockButton } from '../dockButton.js';
+import { BuildStock } from './BuildStock.js'; // (49.0)
 import { EXOTIC_ITEMS } from '../../data/exploration.js';
 
 const TOOLS = [
@@ -119,7 +120,13 @@ export class BuildMenu {
     });
     this.tabRow = el('div', { className: 'build-tabs' }, this.tabButtons);
     this.itemList = el('div', { className: 'build-item-list' }, this.items.map((i) => i.button));
-    this.itemRow = el('div', { className: 'panel build-items ui-interactive', hidden: true }, [this.tabRow, this.itemList]);
+    // (49.0) "Elde" satırı: seçili ya da fareyle üstüne gelinen yapının istediği mallar
+    this.listStock = new BuildStock();
+    this.stripStock = new BuildStock();
+    this.hoverType = null;
+    this.itemList.addEventListener('mouseover', (e) => { this.hoverType = e.target.closest?.('.build-item')?.dataset.type ?? null; });
+    this.itemList.addEventListener('mouseleave', () => { this.hoverType = null; });
+    this.itemRow = el('div', { className: 'panel build-items ui-interactive', hidden: true }, [el('div', { className: 'build-head' }, [this.tabRow, this.listStock.element]), this.itemList]);
     this.granted = new Set();
     this.grantKey = null;
     this.setTab(this.tab);
@@ -137,7 +144,7 @@ export class BuildMenu {
     this.stripInfo = el('span', { className: 'build-strip-info' });
     this.stripOpen = this.button([el('span', { text: 'Listeyi aç' }), el('kbd', { text: 'Esc' })], 'Yapı listesini aç (Esc)', () => this.events.emit('ui:buildList', { open: true }));
     this.stripOpen.classList.add('hud-btn', 'build-strip-open');
-    this.strip = el('div', { className: 'panel build-strip ui-interactive', hidden: true }, [this.stripThumb, this.stripName, this.stripHearth, this.stripCosts, this.stripInfo, this.stripOpen]);
+    this.strip = el('div', { className: 'panel build-strip ui-interactive', hidden: true }, [this.stripThumb, this.stripName, this.stripHearth, this.stripCosts, this.stripStock.element, this.stripInfo, this.stripOpen]);
     this.extras = el('div', { className: 'dock-group dock-windows' });
     this.bar = el('div', { className: 'panel dock build-bar ui-interactive' }, [
       el('div', { className: 'dock-group dock-tools tool-row' }, this.toolButtons),
@@ -184,6 +191,7 @@ export class BuildMenu {
     const def = getBuildDefinition(type);
     const tileDef = TILE_BUILDS[type];
     const cost = move ? move.cost : type === 'hearthMonument' && monument?.cost ? monument.cost : (tileDef ?? def).cost ?? {}; // (34.4) taşıma: yarım bedel
+    this.stripCost = cost;
     this.stripThumb.src = thumbnailURL(type);
     this.stripName.textContent = move ? `${MOVE_TEXT.strip}: ${move.name}` : (tileDef ?? def).name;
     const hearths = type === 'hearthMonument' && !move ? monument?.hearths ?? [] : [];
@@ -275,8 +283,11 @@ export class BuildMenu {
 
   /** Kaynak yetmeyen yapılar ve eksik maliyet kalemleri soluk görünür. */
   render(game) {
-    if (this.itemRow.hidden) return;
     const resources = game.state.resources;
+    if (!this.strip.hidden) this.stripStock.render(resources, this.stripCost);
+    if (this.itemRow.hidden) return;
+    const shown = this.items.find((i) => i.type === (this.hoverType ?? this.buildType) && !i.button.hidden);
+    this.listStock.render(resources, shown?.type === 'hearthMonument' ? monumentCost(game.state) : shown?.def.cost);
     const built = new Set(game.state.buildings.filter((b) => !b.underConstruction).map((b) => b.type));
     const tier = game.state.town?.tier ?? 1;
     const items = game.state.exploration?.items ?? {};

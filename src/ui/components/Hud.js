@@ -65,6 +65,7 @@ import { reasonsText } from '../../systems/Loyalty.js';
 import { DISCONTENT } from '../../data/loyalty.js';
 import { CIVIC_UI, CIVIC_TEXT, PULSE_LEVELS, DIRECTION_ICONS, PULSE_ARROW_TEXT } from '../../data/civic.js';
 import { civicSummary, hallOf } from '../../systems/Civic.js';
+import { TopbarFit } from '../topbarFit.js'; // (49.0)
 
 /** (30.3) "≈ 2,4 gün" */
 export function formatDays(days) {
@@ -634,6 +635,7 @@ export class Hud {
       zone('hud-zone-res', [this.goodsWrap, ...pinnedBoxes, ...treasuryBoxes, this.welfareRow, this.pulseWrap, this.renownBadge.element, this.populationWrap]),
       this.under,
     ]);
+    this.fit = new TopbarFit(this.element, [...this.element.querySelectorAll(':scope > .hud-zone')]); // (49.0)
     // (30.3) üst çubuğun öteki ipuçları da özel ipucu bileşeniyle
     for (const node of [this.townName, this.tierBadge, this.populationWrap, this.venerable, this.goodsToggle, this.moreButton, this.seasonText.parentElement, this.icon, this.weatherIcon]) adoptTip(node);
   }
@@ -746,6 +748,7 @@ export class Hud {
       }
     }
     this.renderWatch(game.state);
+    this.fit.update(); // (49.0) sığmıyorsa önce etiketler gizlenir, sonra ikinci satıra geçilir
   }
 
   /** (30.2) Yakından izlenen sakinlerin küçük portreleri: ruh hali işareti, ipucunda etkinlik; tıklayınca seçer. */
