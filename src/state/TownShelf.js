@@ -129,6 +129,23 @@ export function isAtTownLimit(townIds, maxTowns = SAVE_LIMITS.maxTowns) {
   return countDistinctTowns(townIds) >= maxTowns;
 }
 
+/**
+ * (48.3) Mevcut aynı kasaba kaydı, yüklenmekte olan dosyadan daha yeni (ya da en az aynı ilerlemede) mi?
+ * Eski bir dosya yüklenirken daha yeni ilerlemenin kaybolmaması için kullanılır.
+ */
+export function isNewerOrEqualSave(existingData, incomingData) {
+  if (!existingData || !incomingData) return false;
+  const exDay = Number.isFinite(existingData.time?.day) ? existingData.time.day : 0;
+  const inDay = Number.isFinite(incomingData.time?.day) ? incomingData.time.day : 0;
+  if (exDay !== inDay) return exDay > inDay;
+  const exMin = Number.isFinite(existingData.totalMinutes) ? existingData.totalMinutes : 0;
+  const inMin = Number.isFinite(incomingData.totalMinutes) ? incomingData.totalMinutes : 0;
+  if (exMin !== inMin) return exMin > inMin;
+  const exTs = Number.isFinite(existingData.savedAt) ? existingData.savedAt : 0;
+  const inTs = Number.isFinite(incomingData.savedAt) ? incomingData.savedAt : 0;
+  return exTs >= inTs;
+}
+
 /** Raf listesini en son kaydedilenden eskiye sıralar. */
 export function sortShelfEntries(entries) {
   return entries.slice().sort((a, b) => {

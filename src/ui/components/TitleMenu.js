@@ -43,7 +43,7 @@ export class TitleMenu {
     this.brokenList = el('div', { className: 'title-broken-list' });
     this.brokenSection = el('div', { className: 'title-broken', hidden: true }, [
       el('div', { className: 'building-section-title town-shelf-heading', text: 'Yedeklenen kayıtlar' }),
-      el('div', { className: 'settings-note', text: 'Okunamayan kayıtlar silinmez, burada saklanır.' }),
+      el('div', { className: 'settings-note', text: SAVE_TEXT.brokenSectionNote }),
       this.brokenList,
     ]);
 
@@ -157,7 +157,7 @@ export class TitleMenu {
         el('div', { className: 'town-shelf-item title-broken-item', 'data-key': b.key }, [
           el('div', {
             className: 'town-shelf-meta',
-            text: `${b.slot === 'session' ? 'Oturum' : b.slot === 'prev' ? 'Önceki gün' : b.slot === 'import' ? 'Dosya' : 'Ana'} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB`,
+            text: `${SAVE_TEXT.brokenSlotLabel(b.slot)} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB`,
           }),
           el('div', { className: 'town-shelf-actions' }, [
             this.smallAction('Yeniden dene', 'Yüklemeyi tekrar dener; başarılıysa yedek silinir', () => this.events.emit('ui:retryBroken', { key: b.key }), 'title-broken-retry'),

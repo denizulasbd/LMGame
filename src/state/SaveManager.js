@@ -26,6 +26,7 @@ import {
   inspectRaw,
   pickNewerCandidate,
   expendableSlotsForTown,
+  isNewerOrEqualSave,
   sortShelfEntries,
 } from './TownShelf.js';
 
@@ -442,20 +443,62 @@ export const SaveManager = {
     return key;
   },
 
-  /** Ham metni yedek anahtarına yazar ve sınırı uygular. Dönüş: anahtar ya da null. */
-  backupRaw(slot, raw) {
+  /**
+   * Ham metni yedek anahtarına yazar, geri okuyup doğrular ve sınırı uygular.
+   * (48.3) protectKey verilmişse (ör. "Yeniden dene" ile yüklenmekte olan yedek), sınır temizliğinde silinmez.
+   * Dönüş: doğrulanmış anahtar ya da null.
+   */
+  backupRaw(slot, raw, { protectKey = null } = {}) {
     try {
       let ts = Date.now();
       while (localStorage.getItem(`${BROKEN_PREFIX}${slot}.${ts}`) !== null) ts += 1;
       const key = `${BROKEN_PREFIX}${slot}.${ts}`;
       localStorage.setItem(key, raw);
+      if (storageGet(key) !== raw) {
+        this.removeBroken(key);
+        return null;
+      }
       const all = this.listBroken(); // eskiden yeniye
-      for (const old of all.slice(0, Math.max(0, all.length - MAX_BROKEN))) if (old.key !== key) this.removeBroken(old.key);
+      let excess = Math.max(0, all.length - MAX_BROKEN);
+      for (const old of all) {
+        if (excess <= 0) break;
+        if (old.key === key || (protectKey && old.key === protectKey)) continue;
+        this.removeBroken(old.key);
+        excess -= 1;
+      }
       return key;
     } catch (err) {
       console.warn('Yedek yazılamadı:', err);
       return null;
     }
+  },
+
+  /**
+   * (48.3) "Dosyadan yükle" ve "Yeniden dene" öncesinde, aynı kasabanın raf / oturum / ana yuvasında
+   * duran daha yeni (ya da en az aynı ilerlemedeki farklı) kaydını ÖNCE yedeğe yazıp doğrular.
+   * Yedek yazılamazsa { ok: false } döner ve hiçbir kayıt değiştirilmez.
+   */
+  backupNewerSameTown(targetTownId, incomingData, incomingRaw, { protectKey = null } = {}) {
+    if (!targetTownId || !incomingData) return { ok: true, backedUpKey: null };
+    const candidates = [];
+    const checkCandidate = (source, raw) => {
+      if (!raw || raw === incomingRaw) return;
+      const info = inspectRaw(raw);
+      if (!info.ok || info.townId !== targetTownId || !info.data) return;
+      if (isNewerOrEqualSave(info.data, incomingData)) {
+        candidates.push({ source, raw, savedAt: info.savedAt, day: info.data.time?.day ?? 0 });
+      }
+    };
+    checkCandidate('shelf', this.readShelfRaw(shelfKeyOf(targetTownId)));
+    checkCandidate('session', storageGet(SLOT_KEYS.session));
+    checkCandidate('main', storageGet(SLOT_KEYS.main));
+    if (candidates.length === 0) return { ok: true, backedUpKey: null };
+    // En yüksek gün, sonra en yüksek savedAt kazanır
+    candidates.sort((a, b) => (b.day - a.day) || (b.savedAt - a.savedAt));
+    const best = candidates[0];
+    const key = this.backupRaw(best.source, best.raw, { protectKey });
+    if (!key) return { ok: false, reason: 'backupFailed' };
+    return { ok: true, backedUpKey: key, source: best.source };
   },
 
   /** Yedekler, eskiden yeniye: [{ key, slot, ts, size }]. */

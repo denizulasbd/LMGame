@@ -121,5 +121,140 @@ function attachErrors(page) {
   await browser.close();
 }
 
+// ===========================================================================
+// MADDE 2 — Eski dosya yüklenince aynı kasabanın daha yeni kaydı (raf / ana) önce yedeğe doğrulanarak alınır
+// ===========================================================================
+{
+  const { openGame } = await import('../lib.mjs');
+  // A kasabası (Gün 23 ve Gün 43) ile B kasabası kayıtları üret
+  const gSeed = await openGame({ seed: 4821, life: 4821 });
+  const fixtures = await gSeed.page.evaluate((S) => {
+    const { game, sim } = window;
+    game.state.townName = 'VadiA';
+    game.state.time.day = 23;
+    game.state.resources.gold = 230;
+    sim.step(S);
+    game.scenes.current.saves.write('main');
+    const aDay23 = localStorage.getItem('lmgame.save.v2');
+
+    game.state.time.day = 43;
+    game.state.resources.gold = 430;
+    sim.step(S);
+    game.scenes.current.saves.write('main');
+    const aDay43 = localStorage.getItem('lmgame.save.v2');
+    return { aDay23, aDay43 };
+  }, STEPS_PER_HOUR);
+  await gSeed.browser.close();
+
+  // 2a) Rafta A Gün 43, ana kayıtta B -> A Gün 23 dosyası yüklenir -> Gün 43 yedekte ("Defter") bayt bayt durur ve "Yeniden dene" ile açılır
+  {
+    const g = await openGame({ seed: 4822, life: 4822 });
+    const r = await g.page.evaluate(({ aDay23, aDay43 }) => {
+      const { game } = window;
+      game.state.townName = 'KasabaB';
+      game.scenes.current.saves.write('main');
+      const shelfKeyA = 'lmgame.save.town.4821-4821';
+      localStorage.setItem(shelfKeyA, aDay43);
+      // 3 dolu yedek varken retryBroken'ın kendi kaynağını silmediğini de denetle
+      localStorage.setItem('lmgame.save.broken.main.1001', 'eski1');
+      localStorage.setItem('lmgame.save.broken.main.1002', 'eski2');
+      game.scenes.current.saves.announce();
+
+      game.events.emit('ui:importSave', { text: aDay23 });
+      const dayAfterImport = game.state.time.day;
+      const brokenKeys = Object.keys(localStorage).filter((k) => k.startsWith('lmgame.save.broken.'));
+      const shelfBackupKey = brokenKeys.find((k) => k.startsWith('lmgame.save.broken.shelf.'));
+      const shelfBackupExact = shelfBackupKey ? localStorage.getItem(shelfBackupKey) === aDay43 : false;
+
+      // Ayarlar'da "Defter" etiketi ve iki durumu kapsayan açıklama görünmeli
+      game.events.emit('ui:toggleSettings');
+      const brokenText = document.querySelector('.settings-broken')?.textContent ?? '';
+      const hasDefterLabel = brokenText.includes('Defter kaydı');
+      const noteText = document.querySelector('.settings-broken .settings-note')?.textContent ?? '';
+      const noteCoversBoth = /eski|yeni|korunan/i.test(noteText);
+      game.events.emit('ui:toggleSettings');
+
+      // Yedekten "Yeniden dene" ile Gün 43 açılır (3 yedek sınırı yüzünden işlem bitmeden silinmez)
+      if (shelfBackupKey) game.events.emit('ui:retryBroken', { key: shelfBackupKey });
+      const dayAfterRetry = game.state.time.day;
+      const goldAfterRetry = game.state.resources.gold;
+      const backupRemovedAfterRetry = shelfBackupKey ? localStorage.getItem(shelfBackupKey) === null : false;
+
+      return {
+        dayAfterImport,
+        shelfBackupKey,
+        shelfBackupExact,
+        hasDefterLabel,
+        noteCoversBoth,
+        noteText,
+        dayAfterRetry,
+        goldAfterRetry,
+        backupRemovedAfterRetry,
+      };
+    }, fixtures);
+    pageErrors.push(...g.errors.filter((e) => !e.startsWith('[')));
+    const expectedGold43 = JSON.parse(fixtures.aDay43).resources.gold;
+    check(
+      'Madde 2a: rafta A Gün 43 varken A Gün 23 yüklenince Gün 43 "Defter" yedeğinde bayt bayt korunur ve Yeniden dene ile açılır',
+      r.dayAfterImport === 23 &&
+        r.shelfBackupExact &&
+        r.hasDefterLabel &&
+        r.noteCoversBoth &&
+        r.dayAfterRetry === 43 &&
+        r.goldAfterRetry === expectedGold43 &&
+        r.backupRemovedAfterRetry,
+      JSON.stringify({ ...r, expectedGold43 })
+    );
+    await g.browser.close();
+  }
+
+  // 2b) Ana kayıtta A Gün 43 varken A Gün 23 yüklenir: (i) depolama doluyken yükleme reddedilir ve ana kayıt değişmez, (ii) yer varken Gün 43 yedeklenir ve açılır
+  {
+    const g = await openGame({ seed: 4821, life: 4821 });
+    const r = await g.page.evaluate(({ aDay23, aDay43 }) => {
+      const { game } = window;
+      localStorage.setItem('lmgame.save.v2', aDay43);
+      game.events.emit('ui:load');
+      const toasts = [];
+      const off = game.events.on('toast', (t) => toasts.push(t.text));
+
+      // (i) Depolama dolu (yalnız yedek yazımı bile başarısız olsa): yükleme yapılmaz, ana kayıt bayt bayt aynı kalır
+      const mainBeforeQuota = localStorage.getItem('lmgame.save.v2');
+      const realSet = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (String(k).startsWith('lmgame.save.broken.')) throw new DOMException('quota', 'QuotaExceededError');
+        return realSet.call(this, k, v);
+      };
+      try {
+        game.events.emit('ui:importSave', { text: aDay23 });
+      } finally {
+        Storage.prototype.setItem = realSet;
+      }
+      const quotaKeptMain = localStorage.getItem('lmgame.save.v2') === mainBeforeQuota;
+      const quotaKeptDay = game.state.time.day === 43;
+      const quotaExplained = toasts.some((t) => /yedeklenemedi|depolama/i.test(t));
+
+      // (ii) Depolama müsait: Gün 43 önce yedeklenir, Gün 23 açılır, sonra Yeniden dene ile Gün 43 geri gelir
+      game.events.emit('ui:importSave', { text: aDay23 });
+      const dayAfterImport = game.state.time.day;
+      const backupKeys = Object.keys(localStorage).filter((k) => k.startsWith('lmgame.save.broken.main.'));
+      const matchingKey = backupKeys.find((k) => {
+        try { return JSON.parse(localStorage.getItem(k)).time.day === 43; } catch { return false; }
+      });
+      if (matchingKey) game.events.emit('ui:retryBroken', { key: matchingKey });
+      const dayAfterRetry = game.state.time.day;
+      off();
+      return { quotaKeptMain, quotaKeptDay, quotaExplained, dayAfterImport, matchingKey: Boolean(matchingKey), dayAfterRetry, toasts };
+    }, fixtures);
+    pageErrors.push(...g.errors.filter((e) => !e.startsWith('[')));
+    check(
+      'Madde 2b: ana kayıtta A Gün 43 varken kota doluysa yükleme yapılmaz ve kayıt değişmez; yer varsa Gün 43 önce yedeklenir ve geri yüklenir',
+      r.quotaKeptMain && r.quotaKeptDay && r.quotaExplained && r.dayAfterImport === 23 && r.matchingKey && r.dayAfterRetry === 43,
+      JSON.stringify(r)
+    );
+    await g.browser.close();
+  }
+}
+
 const ok = report(pageErrors);
 process.exit(ok ? 0 : 1);

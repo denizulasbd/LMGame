@@ -224,12 +224,12 @@ export class SaveSystem {
   }
 
   /**
-   * (32.7, 36.0, 48.0) Yedeklenen kayıt ya da içe aktarılan dosya oyuna alınır: önce yüklenir ve sahne kurulur (başarısızsa önceki
-   * canlı durum geri gelir, mevcut ana kayıt ezilmez), sonra yeni kayıt 'main' yuvasına yazılır (farklı bir kasaba varsa önce
-   * rafa alınıp doğrulanır; aynı kasabaysa eski ana kayıt yedeğe kopyalanır) ve oturum güncellenir.
-   * Dönüş: { warnings, data } ya da { failed: true, rolledBack } / null.
+   * (32.7, 36.0, 48.0, 48.3) Yedeklenen kayıt ya da içe aktarılan dosya oyuna alınır:
+   * önce aynı kasabanın raf / oturum / ana yuvasındaki daha yeni kaydı yedeğe yazılıp doğrulanır
+   * (yedek yazılamazsa yükleme yapılmaz, hiçbir kayıt değişmez), sonra yüklenir ve sahne kurulur,
+   * ardından 'main' ve oturum güncellenir; raftaki aynı kimlikli kopya ancak ana kayıt doğrulandıktan sonra silinir.
    */
-  adopt(raw, { backupBroken = false } = {}) {
+  adopt(raw, { backupBroken = false, protectBrokenKey = null } = {}) {
     let data;
     try {
       data = SaveManager.parseRaw(raw);
@@ -237,11 +237,17 @@ export class SaveSystem {
       console.warn(err);
       return null;
     }
+    const targetTownId = townIdOf(data);
+    // Aynı kasabanın raf / oturum / ana yuvasındaki daha yeni kaydını ÖNCE yedeğe yaz ve doğrula
+    const preBackup = SaveManager.backupNewerSameTown(targetTownId, data, raw, { protectKey: protectBrokenKey });
+    if (!preBackup.ok) {
+      this.events.emit('toast', { text: SAVE_TEXT.adoptBackupFailed, tone: 'warn', icon: 'demolish' });
+      this.announce();
+      return { failed: true, rolledBack: true };
+    }
+
     const prevSnapshot = this.liveBackup();
     const wasAttract = this.attract;
-    const old = SaveManager.readRaw('main');
-    const oldMeta = old ? inspectRaw(old) : null;
-    const targetTownId = townIdOf(data);
     let reloading = false;
     try {
       const warnings = this.game.state.restore(data);
@@ -249,22 +255,19 @@ export class SaveSystem {
       this.reloadScene();
       const curSaves = this.game.scenes.current?.saves ?? this;
       const wrote = curSaves.write('main');
-      if (!wrote) {
+      if (!wrote || !SaveManager.verifySlotTown('main', targetTownId)) {
         try {
           this.game.state.restore(prevSnapshot);
           this.reloadScene(wasAttract ? { attract: true } : undefined);
         } catch (rollbackErr) {
           console.error('Önceki duruma dönüş başarısız:', rollbackErr);
         }
+        if (preBackup.backedUpKey) SaveManager.removeBroken(preBackup.backedUpKey);
         this.events.emit('toast', { text: SAVE_TEXT.shelfQuotaSwitchFailed, tone: 'warn', icon: 'demolish' });
         (this.game.scenes.current?.saves ?? this).announce();
         return { failed: true, rolledBack: true };
       }
-      // Aynı kasabanın önceki ana kaydı farklıysa yedeğe kopyala (farklı kasabaysa zaten rafa alındı)
-      if (old && old !== raw && (!oldMeta?.ok || oldMeta.townId === targetTownId)) {
-        SaveManager.backupRaw('main', old);
-      }
-      if (targetTownId && SaveManager.verifySlotTown('main', targetTownId)) {
+      if (targetTownId) {
         SaveManager.removeShelf(shelfKeyOf(targetTownId));
       }
       SaveManager.clearTitleBrokenNotice();
@@ -273,7 +276,8 @@ export class SaveSystem {
       return { warnings, data };
     } catch (err) {
       console.warn(err);
-      if (backupBroken) SaveManager.backupRaw('import', raw);
+      if (preBackup.backedUpKey) SaveManager.removeBroken(preBackup.backedUpKey);
+      if (backupBroken) SaveManager.backupRaw('import', raw, { protectKey: protectBrokenKey });
       if (reloading) {
         try {
           this.game.state.restore(prevSnapshot);
@@ -389,11 +393,11 @@ export class SaveSystem {
     return true;
   }
 
-  /** Ayarlar > Yedeklenen kayıtlar > Yeniden dene: başarılıysa yedek silinir. */
+  /** Ayarlar / Başlangıç > Yedeklenen kayıtlar > Yeniden dene: başarılıysa yedek silinir (yükleme bitmeden 3 yedek sınırında silinmez). */
   retryBroken(key) {
     const raw = SaveManager.readBroken(key);
     if (raw === null) return;
-    const done = this.adopt(raw);
+    const done = this.adopt(raw, { protectBrokenKey: key });
     if (!done || done.failed) {
       if (!done?.rolledBack) this.events.emit('toast', { text: 'Yedek yine okunamadı; dosya olarak indirip saklayabilirsin.', tone: 'warn', icon: 'demolish' });
       return;

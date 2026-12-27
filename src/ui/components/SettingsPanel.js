@@ -78,13 +78,13 @@ export class SettingsPanel {
     this.fileRow = el('div', { className: 'settings-row' }, [this.exportButton, this.importButton, this.importInput]);
     this.shelfList = new TownShelfList(game, { className: 'settings-section', onBeforeOpen: () => this.setOpen(false) });
     this.brokenList = el('div', { className: 'settings-broken-list' });
-    this.brokenRow = el('div', { className: 'settings-section settings-broken', hidden: true }, [el('div', { className: 'building-section-title', text: 'Yedeklenen kayıtlar' }), el('div', { className: 'settings-note', text: 'Okunamayan kayıtlar silinmez, burada saklanır.' }), this.brokenList]);
+    this.brokenRow = el('div', { className: 'settings-section settings-broken', hidden: true }, [el('div', { className: 'building-section-title', text: 'Yedeklenen kayıtlar' }), el('div', { className: 'settings-note', text: SAVE_TEXT.brokenSectionNote }), this.brokenList]);
     this.renderBroken = (broken = []) => {
       this.brokenRow.hidden = broken.length === 0;
       this.brokenList.replaceChildren(
         ...broken.map((b) =>
           el('div', { className: 'settings-row settings-broken-item', 'data-key': b.key }, [
-            el('span', { className: 'settings-note', text: `${b.slot === 'session' ? 'Oturum' : b.slot === 'prev' ? 'Önceki gün' : b.slot === 'import' ? 'Dosya' : 'Ana'} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB` }),
+            el('span', { className: 'settings-note', text: `${SAVE_TEXT.brokenSlotLabel(b.slot)} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB` }),
             button('Yeniden dene', 'Yüklemeyi tekrar dener; başarılıysa yedek silinir', () => this.events.emit('ui:retryBroken', { key: b.key }), 'settings-broken-retry'),
             button('Dosya olarak indir', 'Yedeği JSON dosyası olarak indirir', () => this.events.emit('ui:downloadBroken', { key: b.key }), 'settings-broken-download'),
           ])

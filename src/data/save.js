@@ -32,6 +32,20 @@ export const SAVE_TEXT = {
     'Raftaki kasaba açılamadı; önceki kasaba sürüyor, kayıt yerinde duruyor.',
   shelfDeleted: 'Kasaba defterden silindi.',
   shelfDownloaded: 'Kasaba kaydı dosya olarak hazırlandı.',
+  adoptBackupFailed:
+    'Yükleme yapılmadı: mevcut daha yeni kayıt yedeklenemedi (depolama dolu olabilir). Önce kaydını dosya olarak indir ya da Kasabalarım listesinden yer aç.',
+  brokenSectionNote:
+    'Okunamayan kayıtlar ve eski bir dosya yüklenirken korunan daha yeni kayıtlar burada saklanır.',
+  brokenSlotLabel: (slot) =>
+    slot === 'session'
+      ? 'Oturum'
+      : slot === 'prev'
+        ? 'Önceki gün'
+        : slot === 'import'
+          ? 'Dosya'
+          : slot === 'shelf'
+            ? 'Defter'
+            : 'Ana',
   newerVersionWarning:
     'Bu kayıt oyunun daha yeni bir sürümüyle yapılmış; sayfayı yenileyip yeniden dene',
   titleBrokenWarning:
