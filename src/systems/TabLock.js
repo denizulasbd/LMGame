@@ -68,6 +68,8 @@ export class TabLock {
       this.release();
     };
 
+    // (48.3) beforeunload yalnızca kaydeder, sahipliği bırakmaz (gezinme iptal olabilir ya da 204/indirme dönebilir);
+    // sahiplik yalnızca pagehide'da bırakılır.
     this.onBeforeUnload = () => {
       if (!this.owned || this.superseded) return;
       const saves = this.game.scenes.current?.saves;
@@ -75,7 +77,6 @@ export class TabLock {
         saves.persistSession();
         this.noteSaved();
       }
-      this.release();
     };
 
     // bfcache (geri/ileri tuşu) dönüşü: başka sekme sahipse ya da kayıt ilerlediyse eski sekme üstüne yazmaz
@@ -138,9 +139,20 @@ export class TabLock {
     return Boolean(owner && owner.id !== this.tabId);
   }
 
-  /** Bu sekme şu an kayıt yuvalarına yazabilir mi? */
+  /**
+   * Bu sekme şu an kayıt yuvalarına yazabilir mi?
+   * (48.3) Etkin kasabadaysa, başka sekmeye devredilmediyse ve başka sahibi yoksa sahipliği kendiliğinden geri alır.
+   */
   canWrite() {
-    return this.handoffFlushing || (this.owned && !this.superseded);
+    if (this.handoffFlushing) return true;
+    if (this.superseded) return false;
+    if (this.owned) return true;
+    const scene = this.game.scenes.current;
+    if (scene && !scene.attract && !this.hasOtherOwner()) {
+      this.claim();
+      return true;
+    }
+    return false;
   }
 
   noteSaved(ts = Date.now()) {

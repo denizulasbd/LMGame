@@ -114,6 +114,7 @@ export class SaveSystem {
   }
 
   saveManual() {
+    if (!this.canWrite()) return false;
     if (this.write('main')) {
       this.events.emit('toast', { text: 'Oyun kaydedildi', tone: 'success', icon: 'sparkle' });
     } else {
@@ -123,6 +124,7 @@ export class SaveSystem {
   }
 
   autosave() {
+    if (!this.canWrite()) return false;
     // (36.0, SAV-03) Otomatik kayıttan önce günde bir kez önceki kaydı yedekle (yalnız okunabilir / geçerliyse ve aynı kasabaysa)
     this.backupPrevForDay();
     if (this.write('main')) {
