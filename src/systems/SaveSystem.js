@@ -225,9 +225,11 @@ export class SaveSystem {
 
   /**
    * (32.7, 36.0, 48.0, 48.3) Yedeklenen kayıt ya da içe aktarılan dosya oyuna alınır:
-   * önce aynı kasabanın raf / oturum / ana yuvasındaki daha yeni kaydı yedeğe yazılıp doğrulanır
-   * (yedek yazılamazsa yükleme yapılmaz, hiçbir kayıt değişmez), sonra yüklenir ve sahne kurulur,
-   * ardından 'main' ve oturum güncellenir; raftaki aynı kimlikli kopya ancak ana kayıt doğrulandıktan sonra silinir.
+   * - Önce aynı kasabanın raf / oturum / ana (ya da yaşayan) daha yeni kaydı yedeğe yazılıp doğrulanır;
+   *   yedek yazılamazsa yükleme yapılmaz ve hiçbir kayıt değişmez.
+   * - Oyundayken başka bir kasaba yükleniyorsa önce yaşayan kasabanın o anki hâli ana kayda yazılır
+   *   (yazılamazsa yükleme yapılmaz); böylece son ilerleme rafa eksiksiz geçer.
+   * - Raftaki aynı kimlikli kopya ancak ana kayıt doğrulandıktan sonra silinir.
    */
   adopt(raw, { backupBroken = false, protectBrokenKey = null } = {}) {
     let data;
@@ -238,10 +240,32 @@ export class SaveSystem {
       return null;
     }
     const targetTownId = townIdOf(data);
-    // Aynı kasabanın raf / oturum / ana yuvasındaki daha yeni kaydını ÖNCE yedeğe yaz ve doğrula
-    const preBackup = SaveManager.backupNewerSameTown(targetTownId, data, raw, { protectKey: protectBrokenKey });
+    const liveTownId = !this.attract ? townIdOf(this.state) : null;
+    const sameLiveTown = Boolean(liveTownId && liveTownId === targetTownId);
+
+    // 1) Aynı kasabanın daha yeni kaydını ÖNCE yedeğe yaz ve doğrula (yaşayan kasaba aynıysa canlı hâli de dahil)
+    let liveRawForBackup = null;
+    if (sameLiveTown) {
+      try {
+        liveRawForBackup = JSON.stringify({ ...this.snapshot(), version: CONFIG.SAVE_VERSION, savedAt: Date.now() });
+      } catch {
+        liveRawForBackup = null;
+      }
+    }
+    const preBackup = SaveManager.backupNewerSameTown(targetTownId, data, raw, {
+      protectKey: protectBrokenKey,
+      extraLiveRaw: liveRawForBackup,
+    });
     if (!preBackup.ok) {
       this.events.emit('toast', { text: SAVE_TEXT.adoptBackupFailed, tone: 'warn', icon: 'demolish' });
+      this.announce();
+      return { failed: true, rolledBack: true };
+    }
+
+    // 2) Oyundayken başka bir kasaba yükleniyorsa önce yaşayan kasabanın o anki hâlini ana kayda yaz
+    if (!this.attract && !sameLiveTown && !this.write('main')) {
+      if (preBackup.backedUpKey) SaveManager.removeBroken(preBackup.backedUpKey);
+      this.events.emit('toast', { text: SAVE_TEXT.shelfQuotaSwitchFailed, tone: 'warn', icon: 'demolish' });
       this.announce();
       return { failed: true, rolledBack: true };
     }
@@ -395,6 +419,14 @@ export class SaveSystem {
 
   /** Ayarlar / Başlangıç > Yedeklenen kayıtlar > Yeniden dene: başarılıysa yedek silinir (yükleme bitmeden 3 yedek sınırında silinmez). */
   retryBroken(key) {
+    if (this.attract && this.game.tabLock?.hasOtherOwner()) {
+      this.game.tabLock.requestHandoff().then(() => this.retryBrokenNow(key));
+      return;
+    }
+    this.retryBrokenNow(key);
+  }
+
+  retryBrokenNow(key) {
     const raw = SaveManager.readBroken(key);
     if (raw === null) return;
     const done = this.adopt(raw, { protectBrokenKey: key });
@@ -433,6 +465,14 @@ export class SaveSystem {
 
   /** "Dosyadan yükle": dışa aktarılan dosya (ana + oturum) ya da tek bir ham kayıt. Oturum kaydı öncelikli (en yeni olan). */
   importSave(text) {
+    if (this.attract && this.game.tabLock?.hasOtherOwner()) {
+      this.game.tabLock.requestHandoff().then(() => this.importSaveNow(text));
+      return;
+    }
+    this.importSaveNow(text);
+  }
+
+  importSaveNow(text) {
     let candidates = [];
     try {
       const parsed = JSON.parse(text);

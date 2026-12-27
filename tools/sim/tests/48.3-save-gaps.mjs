@@ -256,5 +256,99 @@ function attachErrors(page) {
   }
 }
 
+// ===========================================================================
+// MADDE 3 — Oyundayken dosya / yedek yüklenince yaşayan kasabanın son ilerlemesi kaydedilip rafa alınır; başlangıç ekranı devri
+// ===========================================================================
+{
+  const { openGame } = await import('../lib.mjs');
+  // İçe aktarılacak başka kasaba (C kasabası)
+  const gC = await openGame({ seed: 4832, life: 4832 });
+  const rawC = await gC.page.evaluate((S) => {
+    window.game.state.townName = 'DosyaC';
+    window.sim.step(S);
+    window.game.scenes.current.saves.write('main');
+    return localStorage.getItem('lmgame.save.v2');
+  }, STEPS_PER_HOUR);
+  await gC.browser.close();
+
+  // 3a) Son kayıttan 3 oyun saati sonra başka kasaba dosyası yüklenir -> raftaki eski kasabanın saati yükleme anındaki saattir; bozuk dosya canlı oyunu bozmaz
+  {
+    const g = await openGame({ seed: 4831, life: 4831 });
+    const r = await g.page.evaluate(({ S, rawC }) => {
+      const { game, sim } = window;
+      game.state.townName = 'CanliM3';
+      game.scenes.current.saves.write('main'); // Saat 06:00'da kaydet
+      const savedHour = game.state.time.hour;
+      sim.step(S * 3); // Saat 09:00'a ilerle (son kayıttan 3 saat sonra!)
+      const liveHourBefore = game.state.time.hour;
+
+      // Önce bozuk dosya dene: yaşayan oyun kesintisiz sürmeli
+      game.events.emit('ui:importSave', { text: '{bozuk-json' });
+      const stillLiveAfterBad = game.state.seed === 4831 && game.state.time.hour === liveHourBefore;
+
+      // Şimdi başka kasabanın sağlam dosyasını yükle
+      game.events.emit('ui:importSave', { text: rawC });
+      const importedSeed = game.state.seed;
+      const shelfRaw = localStorage.getItem('lmgame.save.town.4831-4831');
+      const shelfData = shelfRaw ? JSON.parse(shelfRaw) : null;
+      return {
+        savedHour,
+        liveHourBefore,
+        stillLiveAfterBad,
+        importedSeed,
+        shelfHour: shelfData?.time?.hour ?? null,
+      };
+    }, { S: STEPS_PER_HOUR, rawC });
+    pageErrors.push(...g.errors.filter((e) => !e.startsWith('[')));
+    check(
+      'Madde 3a: oyundayken başka kasaba dosyası yüklenince yaşayan kasabanın son saati rafa geçer; bozuk dosya oyunu bozmaz',
+      r.stillLiveAfterBad && r.importedSeed === 4832 && r.liveHourBefore >= r.savedHour + 3 && r.shelfHour === r.liveHourBefore,
+      JSON.stringify(r)
+    );
+    await g.browser.close();
+  }
+
+  // 3b) Başlangıç ekranından dosya yüklerken başka sekme oynuyorsa önce o sekmeden devir istenir (eski sekmenin kaydedilmemiş ilerlemesi korunur)
+  {
+    const browser = await chromium.launch();
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const pTitle = await context.newPage();
+    const eT = attachErrors(pTitle);
+    await pTitle.goto(`${BASE_URL}/?boot`);
+    await pTitle.waitForFunction(() => window.game?.scenes?.current?.world, null, { timeout: 10000 });
+
+    const pPlay = await context.newPage();
+    const eP = attachErrors(pPlay);
+    await pPlay.goto(`${BASE_URL}/?seed=4833&life=4833`);
+    await pPlay.waitForFunction(() => window.game?.scenes?.current?.world, null, { timeout: 10000 });
+    const playHour = await pPlay.evaluate((S) => {
+      window.game.loop.stop();
+      window.game.state.time.speed = 4;
+      window.game.state.townName = 'OynayanSekme';
+      for (let i = 0; i < S * 4; i++) window.game.update(1 / 60);
+      return window.game.state.time.hour;
+    }, STEPS_PER_HOUR);
+
+    // Başlangıç ekranındaki pTitle üzerinden başka kasaba (C) dosyasını yükle
+    await pTitle.evaluate((raw) => {
+      window.game.events.emit('ui:importSave', { text: raw });
+    }, rawC);
+    await pTitle.waitForFunction(() => window.game.state.seed === 4832 && !window.game.scenes.current.attract, null, { timeout: 5000 });
+    const handoffRes = await pTitle.evaluate(() => {
+      const shelfRaw = localStorage.getItem('lmgame.save.town.4833-4833');
+      const shelf = shelfRaw ? JSON.parse(shelfRaw) : null;
+      return { activeSeed: window.game.state.seed, shelvedHour: shelf?.time?.hour ?? null };
+    });
+    const playSuperseded = await pPlay.evaluate(() => window.game.tabLock.superseded);
+    check(
+      'Madde 3b: başlangıç ekranından dosya yüklerken başka sekme oynuyorsa önce devir istenir ve o sekmenin ilerlemesi rafa alınır',
+      handoffRes.activeSeed === 4832 && handoffRes.shelvedHour === playHour && playSuperseded === true,
+      JSON.stringify({ playHour, handoffRes, playSuperseded })
+    );
+    pageErrors.push(...eT, ...eP);
+    await browser.close();
+  }
+}
+
 const ok = report(pageErrors);
 process.exit(ok ? 0 : 1);

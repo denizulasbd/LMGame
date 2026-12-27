@@ -478,7 +478,7 @@ export const SaveManager = {
    * duran daha yeni (ya da en az aynı ilerlemedeki farklı) kaydını ÖNCE yedeğe yazıp doğrular.
    * Yedek yazılamazsa { ok: false } döner ve hiçbir kayıt değiştirilmez.
    */
-  backupNewerSameTown(targetTownId, incomingData, incomingRaw, { protectKey = null } = {}) {
+  backupNewerSameTown(targetTownId, incomingData, incomingRaw, { protectKey = null, extraLiveRaw = null } = {}) {
     if (!targetTownId || !incomingData) return { ok: true, backedUpKey: null };
     const candidates = [];
     const checkCandidate = (source, raw) => {
@@ -492,6 +492,7 @@ export const SaveManager = {
     checkCandidate('shelf', this.readShelfRaw(shelfKeyOf(targetTownId)));
     checkCandidate('session', storageGet(SLOT_KEYS.session));
     checkCandidate('main', storageGet(SLOT_KEYS.main));
+    if (extraLiveRaw) checkCandidate('main', extraLiveRaw);
     if (candidates.length === 0) return { ok: true, backedUpKey: null };
     // En yüksek gün, sonra en yüksek savedAt kazanır
     candidates.sort((a, b) => (b.day - a.day) || (b.savedAt - a.savedAt));
