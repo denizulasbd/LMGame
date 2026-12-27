@@ -17,8 +17,10 @@ import { readScrollArrows } from './ScrollArrows.js';
 import { loopErrorStats } from '../../core/Safety.js';
 import { GraphicsSection } from './GraphicsSection.js';
 import { getGraphicsSettings } from '../../rendering/GraphicsSettings.js';
+import { SAVE_LIMITS, SAVE_TEXT } from '../../data/save.js';
+import { TownShelfList } from './TownShelfList.js';
 
-const CONFIRM_TIMEOUT_MS = 6000;
+const CONFIRM_TIMEOUT_MS = SAVE_LIMITS.confirmTimeoutMs;
 
 export const CONTROLS = [
   [['Sol tık'], 'sakini / yapıyı seç, ağaca tıklayınca öncelikli kesim'],
@@ -62,7 +64,7 @@ export class SettingsPanel {
     };
     this.saveButton = button('Kaydet', 'Oyunu kaydet (her sabah 06:00\'da otomatik kayıt da alınır)', () => this.events.emit('ui:save'), 'settings-save');
     this.loadButton = button('Yükle', 'Son kayda dön', () => this.events.emit('ui:load'), 'settings-load');
-    this.newButton = button('Yeni Harita', 'Rastgele yeni bir harita ile baştan başla', () => this.setConfirming(true), 'settings-new');
+    this.newButton = button('Yeni Harita', SAVE_TEXT.newMapButtonTitle, () => this.setConfirming(true), 'settings-new');
     this.saveInfo = el('div', { className: 'settings-note settings-save-info' });
     // (32.7) Dosya olarak indir / dosyadan yükle (bütün oyuncular) ve yedeklenen kayıtlar (yalnızca yedek varsa görünür)
     this.exportButton = button('Kaydımı dosya olarak indir', 'Ana kayıt ve oturum kaydı tek JSON dosyası olarak iner', () => this.events.emit('ui:exportSave'), 'settings-export');
@@ -72,8 +74,9 @@ export class SettingsPanel {
       this.importInput.value = '';
       if (file) this.events.emit('ui:importSave', { text: await file.text() });
     });
-    this.importButton = button('Dosyadan yükle', 'İndirdiğin kayıt dosyasını açar; mevcut ana kayıt yedeklenir', () => this.importInput.click(), 'settings-import');
+    this.importButton = button('Dosyadan yükle', 'İndirdiğin kayıt dosyasını açar; mevcut kasaban defterinde saklanır', () => this.importInput.click(), 'settings-import');
     this.fileRow = el('div', { className: 'settings-row' }, [this.exportButton, this.importButton, this.importInput]);
+    this.shelfList = new TownShelfList(game, { className: 'settings-section', onBeforeOpen: () => this.setOpen(false) });
     this.brokenList = el('div', { className: 'settings-broken-list' });
     this.brokenRow = el('div', { className: 'settings-section settings-broken', hidden: true }, [el('div', { className: 'building-section-title', text: 'Yedeklenen kayıtlar' }), el('div', { className: 'settings-note', text: 'Okunamayan kayıtlar silinmez, burada saklanır.' }), this.brokenList]);
     this.renderBroken = (broken = []) => {
@@ -89,13 +92,13 @@ export class SettingsPanel {
       );
     };
     this.saveRow = el('div', { className: 'settings-row' }, [this.saveButton, this.loadButton, this.newButton]);
-    const yes = button('Evet, baştan başla', 'Mevcut oyun silinir', () => {
+    const yes = button(SAVE_TEXT.newMapYes, SAVE_TEXT.newMapYesTitle, () => {
       this.setConfirming(false);
       this.setOpen(false);
       this.events.emit('ui:newGame');
     }, 'is-danger');
     const no = button('Vazgeç', 'Oyuna devam et', () => this.setConfirming(false));
-    this.confirmRow = el('div', { className: 'settings-row settings-confirm', hidden: true }, [el('span', { className: 'settings-note', text: 'Yeni harita? Kaydedilmemiş ilerleme kaybolur.' }), yes, no]);
+    this.confirmRow = el('div', { className: 'settings-row settings-confirm', hidden: true }, [el('span', { className: 'settings-note', text: SAVE_TEXT.newMapConfirm }), yes, no]);
 
     this.muteIcon = el('img', { className: 'hud-btn-icon', alt: '' });
     this.muteText = el('span');
@@ -141,6 +144,7 @@ export class SettingsPanel {
     this.window = el('div', { className: 'panel settings-panel ui-interactive', hidden: true }, [
       modalHeader('Ayarlar', () => this.setOpen(false), { icon: 'gear' }),
       section('Oyun', this.saveRow, this.confirmRow, this.saveInfo, this.fileRow),
+      this.shelfList.element,
       this.brokenRow,
       this.errorRow,
       section('Tehlike Sıklığı', el('div', { className: 'settings-row' }, this.crisisButtons), this.crisisNote),
@@ -164,7 +168,8 @@ export class SettingsPanel {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
-    game.events.on('save:changed', ({ exists, label, broken }) => {
+    game.events.on('save:changed', ({ exists, label, broken, shelf }) => {
+      this.shelfList.update(shelf);
       this.renderBroken(broken);
       this.loadButton.disabled = !exists;
       this.saveInfo.textContent = exists ? `Son kayıt: ${label} (her sabah 06:00'da otomatik kaydedilir)` : 'Henüz kayıt yok';
@@ -181,7 +186,10 @@ export class SettingsPanel {
     this.open = open;
     this.window.hidden = !open;
     this.toggle.classList.toggle('is-active', open);
-    if (!open) this.setConfirming(false);
+    if (!open) {
+      this.setConfirming(false);
+      this.shelfList.resetConfirm();
+    }
     this.lastInfo = '';
     this.lastErrorKey = '';
     if (open) this.modalHost?.opened('settings');
