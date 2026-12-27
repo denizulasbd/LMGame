@@ -437,12 +437,14 @@ doludur. Boş yatak olduğu hâlde göçmen gelmezse nedeni bildirim ve günlük
 
 ## Kayıt ve yükleme
 
-Kayıt `localStorage`'a yazılır ve iki yuvası vardır:
+Kayıt `localStorage`'a yazılır. Etkin kasaba üç yuva kullanır; diğer kasabalar **Kasaba Defteri** rafında (`lmgame.save.town.<tohum>-<hayatTohumu>`, etkin kasabayla birlikte en çok 4 kasaba) saklanır ve yeni kasaba açıldığında eski kasaba ezilmez:
 
 | Yuva | Ne zaman yazılır? | Ne işe yarar? |
 |---|---|---|
-| `main` | **Kaydet** düğmesi ve her sabah **06:00** ("Otomatik kaydedildi" bildirimi) | **Yükle** düğmesi bunu açar; Ayarlar penceresinde kaydın tarihi görünür |
-| `session` | Sayfa kapanırken / gizlenirken | **F5** ve sekmeyi yeniden açma oyunu tam kaldığı yerden sürdürür |
+| `main` (`lmgame.save.v2`) | **Kaydet** düğmesi ve her sabah **06:00** ("Otomatik kaydedildi" bildirimi) | **Yükle** düğmesi bunu açar; Ayarlar penceresinde ve başlangıç ekranında kaydın tarihi görünür |
+| `session` (`lmgame.session.v2`) | Sayfa kapanırken / gizlenirken ve sekme devrinde | **F5** ve yeniden açılışta ana ve oturum kayıtlarından daha yeni olan (`savedAt`) açılır; aynı anda tek sekme oynar ve kaydeder |
+| `prev` (`lmgame.save.prev`) | Sabah 06:00 otomatik kaydından önce (günde bir kez, yalnızca aynı kasabadan) | Son kayıt okunamazsa açılışta bir önceki günü kurtarır; bozuk kayıtlar `lmgame.save.broken.*` altında en çok 3 yedek olarak saklanır |
+| Raf (`lmgame.save.town.*`) | Başka bir kasaba ana/oturum yuvasına yazılmadan önce (geri okunup doğrulanarak) | **Kasabalarım** listesinden (başlangıç ekranı ve Ayarlar) eski kasabalara geçilir, dosya olarak indirilir ya da iki adımlı onayla silinir |
 
 5. aşamadan itibaren kayda kasaba bonusları, şenlik, tüccarın durumu (haritadaki yeri, kalan stoğu,
 bir sonraki ziyaret günü), handaki pişmiş yemek ve sakinlerin sıcak yemek bonusu da girer. 6. aşamada ısınma durumu (odun bitti mi, yakılmayı bekleyen odun), sakinlerin meslek

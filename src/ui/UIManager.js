@@ -39,6 +39,7 @@ import { HoverTip } from './components/HoverTip.js';
 import { CaseModal } from './components/CaseModal.js'; // (32.2)
 import { RoyalLetter } from './components/renownCards.js'; // (32.3)
 import { HireCard } from './components/HireCard.js'; // (39.0)
+import { TabTakeoverOverlay } from './components/TabTakeoverOverlay.js'; // (48.1)
 
 const BOTTOM_GAP = 10; // dock ile pencere kenarı / sağ sütun arasındaki boşluk (piksel)
 
@@ -81,6 +82,7 @@ export class UIManager {
       new CelebrationModal(game),
       new DilemmaModal(game),
       new TitleMenu(game),
+      new TabTakeoverOverlay(game), // (48.1) başka sekmede açık uyarısı
       new MapTooltip(game),
       new ParcelCard(game), // (34.2) kilitli toprağa tıklayınca parsel kartı
       new StoryFeed(game), // (30.2)

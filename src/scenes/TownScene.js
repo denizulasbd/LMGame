@@ -624,6 +624,8 @@ export class TownScene extends Scene {
     events.emit('guest:selected', false); // (27.3)
     events.emit('camera:followChanged', null);
     events.emit('tool:changed', { tool: 'select', buildType: null });
+    if (this.attract) this.game.tabLock?.release();
+    else this.game.tabLock?.claim();
     events.emit(this.attract ? 'title:show' : 'title:hide', {});
   }
 

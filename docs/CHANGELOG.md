@@ -2,6 +2,15 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 48 — Kasaba Defteri (SAVE_VERSION 43 kalır; yeni kayıt alanı yok)
+- Raf koruması ve birden çok kasaba (`state/TownShelf.js`, `state/SaveManager.js`, `systems/SaveSystem.js`, `main.js`, `data/save.js`): etkin olmayan kasabalar `lmgame.save.town.<tohum>-<hayatTohumu>` anahtarında tek kopya saklanır (en çok 4 kasaba); ana/oturum yuvasına başka kasaba yazılmadan önce mevcut kasabanın en yeni kaydı rafa yazılıp geri okunarak doğrulanır.
+- Açılışta ana ve oturum kayıtlarından `savedAt` değeri büyük olan açılır; önceki gün yedeği (`prev`) yalnızca aynı kasabadan alınır; kota dolarsa yeni kasaba başlamaz ve eski kayıt korunur; raftan geçiş hata verirse önceki kasaba ve raf kaydı korunur.
+- İki sekme koruması (`systems/TabLock.js`, `ui/components/TabTakeoverOverlay.js`, `core/Game.js`, `scenes/TownScene.js`): aynı anda tek sekme oynar ve kaydeder; yeni sekme açılırken eski sekmenin son hâlini yazması beklenir (BroadcastChannel, en çok ~300 ms; yoksa 0 ms), eski sekme durur ve "Burada sürdür" gösterir; `bfcache` ve başlangıç ekranı kurallarına uyar.
+- Arayüz (`ui/components/TownShelfList.js`, `TitleMenu.js`, `SettingsPanel.js`, `styles/ui.css`): başlangıç ekranında ve Ayarlar'da ortak "Kasabalarım" listesi (Aç, Dosya olarak indir, 2 adımlı Sil), başlangıç ekranında "Dosyadan yükle", "Yedeklenen kayıtlar" ve görünür bozuk/yeni sürüm kayıt uyarısı; "depolama dolu" metinleri düzeltildi.
+- Düzeltme turu (`TabLock.js`, `SaveManager.js`, `SaveSystem.js`, `TownShelf.js`, `TownShelfList.js`, `TitleMenu.js`): `beforeunload` sahipliği bırakmaz (yalnız `pagehide`), sahipsiz etkin sekme geri alır; eski dosya yüklenirken daha yeni kayıt önce doğrulanarak yedeklenir ("Defter" etiketi), yaşayan kasabanın son hâli kaydedilir ve başlangıç ekranından yüklemede sekme devri istenir.
+- Yedeği alınamamış okunamayan kayıtların üstüne yazılmaz ve başlangıç ekranından ham indirilebilir; "Yeni Harita" sonrası ana kayıttaki kasaba ile raftaki daha yeni sürüm kayıtlar ("Aç" kapalı, "Dosya olarak indir" açık, 4 kasaba sınırına dahil) Kasabalarım'da görünür.
+- Doğrulama: yeni `48.0-shelf.mjs`, `48.1-tabs.mjs`, `48.2-shelf-ui.mjs`, `48.3-save-gaps.mjs`, `gate.mjs --quick` ve `compat.mjs --all`.
+
 ## Aşama 47 — Test Eden Dostların Eleştirileri (SAVE_VERSION 43 kalır; yeni alanlar isteğe bağlı)
 - 47.0 Suçun Yankısı (`data/crimeEcho.js`, `CrimeEcho.js`, `CrimeEchoSystem.js`): hırsızlık Adalet Sarayı olmadan da dedikodu, tedirginlik, güven ve iş hızı kaybı doğurur; `robbed` / `uneasy` moodlet'leri.
 - 47.1 Atışma Hafızası (`data/grudge.js`, `Grudge.js`; ilişki kaydında `feud`): öfke soğumadan barışılmaz, sık atışan çift dost olamaz, araları sakin geçtikçe düzelir.
