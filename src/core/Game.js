@@ -10,6 +10,7 @@ import { Renderer } from '../rendering/Renderer.js';
 import { GameState } from '../state/GameState.js';
 import { bindCalendar } from '../data/seasons.js';
 import { UIManager } from '../ui/UIManager.js';
+import { TabLock } from '../systems/TabLock.js';
 import { safely, reportLoopError, setLoopErrorNotifier } from './Safety.js';
 
 export class Game {
@@ -23,6 +24,7 @@ export class Game {
     this.state = new GameState();
     bindCalendar(this.state); // (42.0) getSeason takvim kaymasını canlı durumdan okur (yükleme durumu yerinde değiştirir)
     this.ui = new UIManager(uiRoot, this);
+    this.tabLock = new TabLock(this); // (48.1) iki sekme sahipliği ve devir koruması
     // (36.0, PERF-03) Oturumdaki ilk döngü / olay hatası oyuncuya bir kez sakin bir bildirimle gösterilir
     setLoopErrorNotifier(() => {
       this.events.emit('toast', {

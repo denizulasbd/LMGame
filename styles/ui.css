@@ -2186,8 +2186,48 @@ button.relation-row:hover {
 }
 
 /* ---------- Başlangıç ekranı ---------- */
-#ui-layer.is-title > :not(.title-screen) {
+#ui-layer.is-title > :not(.title-screen):not(.ui-top):not(.tab-takeover) {
   display: none !important;
+}
+
+#ui-layer.is-title > .ui-top {
+  z-index: 85;
+}
+
+.tab-takeover {
+  position: absolute;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 12, 24, 0.72);
+}
+
+.tab-takeover[hidden] {
+  display: none;
+}
+
+.tab-takeover-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(380px, calc(100% - 32px));
+  padding: 20px 22px;
+  text-align: center;
+}
+
+.tab-takeover-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+
+.tab-takeover-note {
+  font-size: 13px;
+  color: var(--ui-ink-soft);
+  margin: 0;
 }
 
 .title-screen {

@@ -49,70 +49,79 @@ function tryStartSlot(slot, attractMode) {
   return true;
 }
 
-let resumedFromSeed = false;
-let resumedFromPrev = false;
-let started = false;
-let startedSlot = null;
-let startedAttract = true;
-if (Number.isFinite(seedParam)) {
-  // (30.1) Aynı tohumlu oturum kaydı varsa sürdür; yoksa (ya da başka tohumsa) istenen tohumla yeni oyun
-  const saved = SaveManager.read('session');
-  const sameLife = !Number.isFinite(lifeParam) || (saved?.lifeSeed ?? saved?.seed) === lifeParam;
-  if (saved?.seed === seedParam && sameLife) {
-    started = tryStartSlot('session', false);
-    resumedFromSeed = started;
-    if (started) {
-      startedSlot = 'session';
+function boot() {
+  let resumedFromSeed = false;
+  let resumedFromPrev = false;
+  let started = false;
+  let startedSlot = null;
+  let startedAttract = true;
+  if (Number.isFinite(seedParam)) {
+    // (30.1) Aynı tohumlu oturum kaydı varsa sürdür; yoksa (ya da başka tohumsa) istenen tohumla yeni oyun
+    const saved = SaveManager.read('session');
+    const sameLife = !Number.isFinite(lifeParam) || (saved?.lifeSeed ?? saved?.seed) === lifeParam;
+    if (saved?.seed === seedParam && sameLife) {
+      started = tryStartSlot('session', false);
+      resumedFromSeed = started;
+      if (started) {
+        startedSlot = 'session';
+        startedAttract = false;
+      }
+    }
+    if (!started) {
+      startNewGame(seedParam, Number.isFinite(lifeParam) ? lifeParam : null);
+      game.start('town', { attract: false });
       startedAttract = false;
     }
+    window.history.replaceState(null, '', window.location.pathname);
+  } else {
+    // (48.0) Ana ve oturum kayıtlarından savedAt değeri büyük olan önce açılır; eşitse ya da savedAt yoksa oturum.
+    const order = chooseBootOrder(SaveManager.peek('main'), SaveManager.peek('session'));
+    for (const { slot, attract } of order) {
+      if (tryStartSlot(slot, attract)) {
+        started = true;
+        startedSlot = slot;
+        startedAttract = attract;
+        break;
+      }
+    }
+    // (36.0, SAV-03) Son kayıt açılamadıysa bir önceki günün yedeği (lmgame.save.prev) kurtarır
+    if (!started && SaveManager.hasBrokenNotice()) {
+      started = tryStartSlot('prev', false);
+      resumedFromPrev = started;
+      if (started) {
+        startedSlot = 'prev';
+        startedAttract = false;
+      }
+    }
+    if (!started) {
+      startNewGame();
+      game.start('town', { attract: true });
+      startedAttract = true;
+    }
+    // (48.0) Güncellemeden önce başka kasaba ana/oturum yuvalarında bölünmüşse (ana A, oturum B), diğer yuvadaki kasaba ezilmeden rafa alınır
+    if (started && !startedAttract && (startedSlot === 'session' || startedSlot === 'main')) {
+      const otherSlot = startedSlot === 'session' ? 'main' : 'session';
+      const res = SaveManager.shelveSlotIfOtherTown(otherSlot, townIdOf(game.state), { clearSlot: true });
+      if (res.shelved) game.scenes.current?.saves?.announce();
+    }
   }
-  if (!started) {
-    startNewGame(seedParam, Number.isFinite(lifeParam) ? lifeParam : null);
-    game.start('town', { attract: false });
-    startedAttract = false;
+
+  const hadBroken = SaveManager.takeNotice();
+  if (resumedFromPrev) {
+    game.events.emit('toast', { text: 'Son kayıt açılamadı; bir önceki günün kaydı açıldı. Bozuk kayıt yedeklendi', tone: 'warn', icon: 'demolish' });
+  } else if (hadBroken) {
+    game.events.emit('toast', { text: 'Bir kayıt okunamadı ve yedeklendi.', tone: 'warn', icon: 'demolish' });
   }
-  window.history.replaceState(null, '', window.location.pathname);
+  if (loadWarning) game.events.emit('toast', { text: loadWarning, tone: 'warn', icon: 'demolish' });
+  if (resumedFromSeed) game.events.emit('toast', { text: 'Kayıtlı oyun sürdürülüyor. Baştan başlamak için Ayarlar > Yeni Harita.', tone: 'info', icon: 'sparkle' });
+
+  // Geliştirme sırasında konsoldan erişim için
+  window.game = game;
+}
+
+// (48.1) Başka sekme etkinse açılışta önce onun son hâlini yazması beklenir (en çok ~300 ms); başka sekme yoksa 0 ms bekleme
+if (game.tabLock.hasOtherOwner()) {
+  game.tabLock.requestHandoff().then(boot);
 } else {
-  // (48.0) Ana ve oturum kayıtlarından savedAt değeri büyük olan önce açılır; eşitse ya da savedAt yoksa oturum.
-  const order = chooseBootOrder(SaveManager.peek('main'), SaveManager.peek('session'));
-  for (const { slot, attract } of order) {
-    if (tryStartSlot(slot, attract)) {
-      started = true;
-      startedSlot = slot;
-      startedAttract = attract;
-      break;
-    }
-  }
-  // (36.0, SAV-03) Son kayıt açılamadıysa bir önceki günün yedeği (lmgame.save.prev) kurtarır
-  if (!started && SaveManager.hasBrokenNotice()) {
-    started = tryStartSlot('prev', false);
-    resumedFromPrev = started;
-    if (started) {
-      startedSlot = 'prev';
-      startedAttract = false;
-    }
-  }
-  if (!started) {
-    startNewGame();
-    game.start('town', { attract: true });
-    startedAttract = true;
-  }
-  // (48.0) Güncellemeden önce başka kasaba ana/oturum yuvalarında bölünmüşse (ana A, oturum B), diğer yuvadaki kasaba ezilmeden rafa alınır
-  if (started && !startedAttract && (startedSlot === 'session' || startedSlot === 'main')) {
-    const otherSlot = startedSlot === 'session' ? 'main' : 'session';
-    const res = SaveManager.shelveSlotIfOtherTown(otherSlot, townIdOf(game.state), { clearSlot: true });
-    if (res.shelved) game.scenes.current?.saves?.announce();
-  }
+  boot();
 }
-
-const hadBroken = SaveManager.takeNotice();
-if (resumedFromPrev) {
-  game.events.emit('toast', { text: 'Son kayıt açılamadı; bir önceki günün kaydı açıldı. Bozuk kayıt yedeklendi', tone: 'warn', icon: 'demolish' });
-} else if (hadBroken) {
-  game.events.emit('toast', { text: 'Bir kayıt okunamadı ve yedeklendi.', tone: 'warn', icon: 'demolish' });
-}
-if (loadWarning) game.events.emit('toast', { text: loadWarning, tone: 'warn', icon: 'demolish' });
-if (resumedFromSeed) game.events.emit('toast', { text: 'Kayıtlı oyun sürdürülüyor. Baştan başlamak için Ayarlar > Yeni Harita.', tone: 'info', icon: 'sparkle' });
-
-// Geliştirme sırasında konsoldan erişim için
-window.game = game;

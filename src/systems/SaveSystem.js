@@ -8,7 +8,7 @@
 //   başlangıç ekranı "Kaldığın Yerden Devam Et" satırını ("Yeşilvadi Kasabası · Gün 12, 06:00") günceller.
 import { CONFIG } from '../config.js';
 import { SaveManager } from '../state/SaveManager.js';
-import { townIdOf, shelfKeyOf, inspectRaw, isAtTownLimit } from '../state/TownShelf.js';
+import { townIdOf, shelfKeyOf, inspectRaw, isAtTownLimit, chooseBootOrder } from '../state/TownShelf.js';
 import { TOWN_TIERS } from '../data/town.js';
 import { SAVE_LIMITS, SAVE_TEXT } from '../data/save.js';
 import { formatTownTitle } from './TownStatus.js';
@@ -32,19 +32,13 @@ export class SaveSystem {
     this.lastPrevDay = null; // (36.0, SAV-03) oyun günü başına bir kez önceki gün yedeği
     this.pendingAutosave = false; // (36.3, SAV-05) 06:00'daki bütün time:hour dinleyicileri bittikten sonra yazılır
 
-    // Arka plandaki tanıtım kasabası oturum kaydı yazmaz (F5 yine başlangıç ekranını açar)
+    // (48.1) Arka plandaki tanıtım kasabası ve devre dışı bırakılmış eski sekme oturum kaydı yazmaz
     this.persistSession = () => {
-      if (this.attract) return false;
+      if (this.attract || !this.canWrite()) return false;
       const ok = this.write('session');
       if (!ok) this.notifyWriteFailed();
       return ok;
     };
-    this.onVisibility = () => {
-      if (document.visibilityState === 'hidden') this.persistSession();
-    };
-    window.addEventListener('pagehide', this.persistSession);
-    window.addEventListener('beforeunload', this.persistSession);
-    document.addEventListener('visibilitychange', this.onVisibility);
 
     this.unsubscribers = [
       game.events.on('ui:save', () => this.saveManual()),
@@ -69,16 +63,18 @@ export class SaveSystem {
   destroy() {
     this.pendingAutosave = false;
     this.unsubscribers.forEach((off) => off());
-    window.removeEventListener('pagehide', this.persistSession);
-    window.removeEventListener('beforeunload', this.persistSession);
-    document.removeEventListener('visibilitychange', this.onVisibility);
+  }
+
+  /** (48.1) Bu sekme kayıt yuvasına yazmaya yetkili mi? */
+  canWrite() {
+    return !this.game.tabLock || this.game.tabLock.canWrite();
   }
 
   /** (36.3, SAV-05) 06:00'daki bütün 'time:hour' dinleyicileri ve adım güncellemeleri bittikten sonra otomatik kaydı yazar. */
   flushAutosave() {
     if (!this.pendingAutosave) return false;
     this.pendingAutosave = false;
-    if (this.attract) return false;
+    if (this.attract || !this.canWrite()) return false;
     this.autosave();
     return true;
   }
@@ -93,7 +89,10 @@ export class SaveSystem {
   }
 
   write(slot) {
-    return SaveManager.write(this.snapshot(), slot);
+    if (!this.canWrite()) return false;
+    const ok = SaveManager.write(this.snapshot(), slot);
+    if (ok) this.game.tabLock?.noteSaved();
+    return ok;
   }
 
   /** (36.0, SAV-02; 45.1) Otomatik kayıt ya da oturum kaydı yazılamazsa oturum başına bir kez sakin bir çözüm önerisiyle bildirir. */
@@ -191,15 +190,32 @@ export class SaveSystem {
     this.warnSkipped(done.warnings);
   }
 
-  /** Başlangıç ekranı: son elle / otomatik kayda dön. */
+  /** Başlangıç ekranı: son elle / otomatik kayda dön (başka sekme açıksa önce onun son hâlini alır). */
   continueGame() {
-    const data = SaveManager.read('main');
+    if (this.attract && this.game.tabLock?.hasOtherOwner()) {
+      this.game.tabLock.requestHandoff().then(() => this.continueGameNow());
+      return;
+    }
+    this.continueGameNow();
+  }
+
+  continueGameNow() {
+    const order = chooseBootOrder(SaveManager.peek('main'), SaveManager.peek('session'));
+    let data = null;
+    let chosenSlot = 'main';
+    for (const { slot } of order) {
+      data = SaveManager.read(slot);
+      if (data) {
+        chosenSlot = slot;
+        break;
+      }
+    }
     if (!data) {
       if (SaveManager.takeNotice()) this.events.emit('toast', { text: 'Kayıt okunamadı ve yedeklendi.', tone: 'warn', icon: 'demolish' });
       this.announce();
       return;
     }
-    const done = this.applySave(data, 'main');
+    const done = this.applySave(data, chosenSlot);
     if (!done) return;
     this.events.emit('toast', { text: `Hoş geldin! ${this.state.townName} seni bekliyordu.`, tone: 'success', icon: 'heart' });
     this.warnSkipped(done.warnings);
@@ -276,6 +292,14 @@ export class SaveSystem {
    * raftaki kopyası silinir. Açılamazsa ya da kota nedeniyle ana kayda yazılamazsa önceki kasaba geri gelir ve raf kaydı yerinde kalır.
    */
   openShelfTown(key) {
+    if (this.attract && this.game.tabLock?.hasOtherOwner()) {
+      this.game.tabLock.requestHandoff().then(() => this.openShelfTownNow(key));
+      return true;
+    }
+    return this.openShelfTownNow(key);
+  }
+
+  openShelfTownNow(key) {
     const raw = SaveManager.readShelfRaw(key);
     if (raw === null) return false;
     let data;
@@ -427,6 +451,14 @@ export class SaveSystem {
 
   /** (48.0) Başlangıç ekranı: verilen adla (ve isteğe bağlı tohumla) yeni kasaba. Mevcut kasaba rafa alınmadan başlamaz. */
   startNewTown(name, seed) {
+    if (this.attract && this.game.tabLock?.hasOtherOwner()) {
+      this.game.tabLock.requestHandoff().then(() => this.startNewTownNow(name, seed));
+      return true;
+    }
+    return this.startNewTownNow(name, seed);
+  }
+
+  startNewTownNow(name, seed) {
     if (isAtTownLimit(SaveManager.storedTownIds())) {
       this.events.emit('toast', { text: SAVE_TEXT.townLimitReached, tone: 'warn', icon: 'demolish' });
       return false;
