@@ -297,13 +297,21 @@ export const SaveManager = {
   },
 
   /**
-   * (48.0) Tek merkezli üstüne yazma koruması: yuvada BAŞKA bir kasabanın geçerli kaydı varsa
-   * önce o kasabanın en yeni kaydını rafa yazar ve doğrular. Doğrulanmadan üstüne yazmaya izin vermez.
+   * (48.0, 48.3) Tek merkezli üstüne yazma koruması:
+   * - Yuvada okunamayan (bozuk ya da daha yeni sürüm) bir kayıt varsa önce yedeği yazılıp doğrulanır;
+   *   yedek yazılamazsa üstüne yazmaya izin verilmez.
+   * - Yuvada BAŞKA bir kasabanın geçerli kaydı varsa önce o kasabanın en yeni kaydı rafa yazılır ve doğrulanır.
    */
   ensureSlotSafeForTown(slot, targetTownId) {
     if (slot !== 'main' && slot !== 'session') return { ok: true };
     const meta = getSlotMeta(slot);
-    if (!meta || !meta.ok || !meta.townId || meta.townId === targetTownId) return { ok: true };
+    if (!meta) return { ok: true };
+    if (!meta.ok) {
+      const key = this.quarantine(slot, { clear: false });
+      if (!key) return { ok: false, reason: 'quota' };
+      return { ok: true, quarantined: key };
+    }
+    if (!meta.townId || meta.townId === targetTownId) return { ok: true };
     const res = this.shelveTown(meta.townId);
     if (!res.ok) return { ok: false, reason: res.reason };
     return { ok: true, shelved: meta.townId };
@@ -316,18 +324,25 @@ export const SaveManager = {
     return res;
   },
 
-  /** (48.0) Yeni kasaba başlamadan önce ana ve oturum yuvalarındaki bütün kasabaları rafa alıp doğrular. */
+  /** (48.0, 48.3) Yeni kasaba başlamadan önce ana ve oturum yuvalarındaki bütün kasabaları rafa, okunamayanları yedeğe alıp doğrular. */
   shelveAllSlotTowns({ clearSlots = false } = {}) {
     const townIds = new Set();
+    const unreadableSlots = [];
     for (const slot of ['session', 'main']) {
       const meta = getSlotMeta(slot);
-      if (meta?.ok && meta.townId) townIds.add(meta.townId);
+      if (!meta) continue;
+      if (meta.ok && meta.townId) townIds.add(meta.townId);
+      else if (!meta.ok) unreadableSlots.push(slot);
+    }
+    for (const slot of unreadableSlots) {
+      const key = this.quarantine(slot, { clear: false });
+      if (!key) return { ok: false, reason: 'quota' };
     }
     for (const id of townIds) {
       const res = this.shelveTown(id);
       if (!res.ok) return res;
     }
-    if (clearSlots && townIds.size > 0) {
+    if (clearSlots && (townIds.size > 0 || unreadableSlots.length > 0)) {
       this.clear('session');
       this.clear('main');
     }
@@ -435,10 +450,10 @@ export const SaveManager = {
     const raw = storageGet(SLOT_KEYS[slot]);
     if (raw === null) return null;
     const reason = inspectRaw(raw).reason === 'newerVersion' ? 'newerVersion' : 'corrupt';
-    const key = this.backupRaw(slot, raw);
-    if (key === null) return null;
     brokenNotice = true;
     titleBrokenReason = reason;
+    const key = this.backupRaw(slot, raw);
+    if (key === null) return null;
     if (clear) this.clear(slot);
     return key;
   },
@@ -595,9 +610,23 @@ export const SaveManager = {
     return had;
   },
 
-  /** (48.0) Başlangıç ekranında gösterilecek bozuk kayıt nedeni ('newerVersion' | 'corrupt' | null). */
+  /** (48.3) Yedeğe taşınamayıp doğrudan yuvada kalmış okunamayan kayıtlar: [{ slot, reason, size }]. */
+  listUnreadableSlots() {
+    const out = [];
+    for (const slot of ['main', 'session']) {
+      const meta = getSlotMeta(slot);
+      if (!meta || meta.ok) continue;
+      out.push({ slot, reason: meta.reason, size: meta.raw.length });
+    }
+    return out;
+  },
+
+  /** (48.0, 48.3) Başlangıç ekranında gösterilecek bozuk kayıt nedeni ('newerVersion' | 'corrupt' | null). */
   getTitleBrokenReason() {
-    return titleBrokenReason;
+    if (titleBrokenReason) return titleBrokenReason;
+    const unread = this.listUnreadableSlots();
+    if (unread.length === 0) return null;
+    return unread.some((u) => u.reason === 'newerVersion') ? 'newerVersion' : 'corrupt';
   },
 
   /** (48.0) Oyuncu oyuna girince başlangıç ekranındaki bozuk kayıt uyarısını temizler. */

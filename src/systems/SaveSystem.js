@@ -47,6 +47,7 @@ export class SaveSystem {
       game.events.on('ui:continueGame', () => this.continueGame()),
       game.events.on('ui:retryBroken', ({ key }) => this.retryBroken(key)),
       game.events.on('ui:downloadBroken', ({ key }) => this.downloadBroken(key)),
+      game.events.on('ui:downloadUnreadableSlot', ({ slot }) => this.downloadUnreadableSlot(slot)),
       game.events.on('ui:exportSave', () => this.exportSave()),
       game.events.on('ui:importSave', ({ text }) => this.importSave(text)),
       game.events.on('ui:startNewTown', ({ name, seed }) => this.startNewTown(name, seed)),
@@ -446,6 +447,13 @@ export class SaveSystem {
     this.events.emit('save:file', { name: `${key.replace('lmgame.save.', 'lmgame-')}.json`, text: raw });
   }
 
+  /** (48.3) Yedeğe taşınamamış okunamayan yuva kaydının ham metnini dosya olarak indirir. */
+  downloadUnreadableSlot(slot) {
+    const raw = SaveManager.readRaw(slot);
+    if (raw === null) return;
+    this.events.emit('save:file', { name: `lmgame-${slot}-${new Date().toISOString().slice(0, 10)}.json`, text: raw });
+  }
+
   /** Bütün oyuncular için: ana kayıt ve oturum kaydı tek JSON dosyası olarak indirilir. */
   exportSave() {
     this.persistSession(); // oturum kaydı güncel olsun (başlangıç ekranındaki arka plan kasabası yazmaz)
@@ -599,6 +607,7 @@ export class SaveSystem {
       population: info?.population ?? null,
       savedAt: info?.savedAt ?? null,
       broken: SaveManager.listBroken(), // (32.7) yedeklenen kayıtlar: [{ key, slot, ts, size }]
+      unreadableSlots: SaveManager.listUnreadableSlots(), // (48.3) yedeği yazılamayıp yuvada kalan okunamayan kayıtlar
       shelf, // (48.0) raftaki kasabalar
       brokenWarning, // (48.0) başlangıç ekranı görünür bozuk kayıt uyarısı
       maxTowns: SAVE_LIMITS.maxTowns,

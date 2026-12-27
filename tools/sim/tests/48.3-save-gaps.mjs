@@ -350,5 +350,104 @@ function attachErrors(page) {
   }
 }
 
+// ===========================================================================
+// MADDE 4 — Yedeği alınamamış okunamayan (ör. v44) kaydın üstüne yazılmaz; başlangıç ekranı uyarır ve ham indirir
+// ===========================================================================
+{
+  const { openGame } = await import('../lib.mjs');
+  const gSeed = await openGame({ seed: 4841, life: 4841 });
+  const v44Raw = await gSeed.page.evaluate(() => {
+    window.game.state.townName = 'GelecekKoy';
+    window.game.scenes.current.saves.write('main');
+    const obj = JSON.parse(localStorage.getItem('lmgame.save.v2'));
+    obj.version = 44;
+    return JSON.stringify(obj);
+  });
+  await gSeed.browser.close();
+
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  const errs4 = attachErrors(page);
+  // Başlangıçta main yuvasına v44 koy, ardından bütün setItem çağrıları kota hatası fırlatsın
+  await page.addInitScript((raw) => {
+    localStorage.setItem('lmgame.save.v2', raw);
+    Storage.prototype.setItem = function () {
+      throw new DOMException('quota', 'QuotaExceededError');
+    };
+  }, v44Raw);
+
+  await page.goto(`${BASE_URL}/?boot`);
+  await page.waitForFunction(() => window.game?.scenes?.current?.world, null, { timeout: 10000 });
+  await page.waitForTimeout(250);
+
+  const res4 = await page.evaluate(async (expectedRaw) => {
+    const { game } = window;
+    const isVis = (el) => {
+      if (!el || el.hidden) return false;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0 && r.width > 0 && r.height > 0;
+    };
+    const warn = document.querySelector('.title-save-warning');
+    const warnVisible = isVis(warn);
+    const warnText = warn?.textContent ?? '';
+
+    // Başlangıç ekranında ham kaydı indirecek düğme görünür ve tıklanınca tam ham metni verir
+    const dlBtn = document.querySelector('.title-screen .title-broken-download, .title-screen .title-unreadable-download');
+    const dlVisible = isVis(dlBtn);
+    let downloadedText = null;
+    if (dlBtn) {
+      downloadedText = await new Promise((resolve) => {
+        const off = game.events.on('save:file', (f) => { off(); resolve(f.text); });
+        dlBtn.click();
+        setTimeout(() => { off(); resolve(null); }, 400);
+      });
+    }
+
+    // Yeni kasaba kurma denemesi reddedilmeli ve ana kayıt bayt bayt aynı kalmalı
+    const toasts = [];
+    const offToast = game.events.on('toast', (t) => toasts.push(t.text));
+    const seedBefore = game.state.seed;
+    game.events.emit('ui:startNewTown', { name: 'UstuneYazan', seed: 4842 });
+    const didNotStart = game.scenes.current.attract === true && game.state.seed === seedBefore;
+    const mainExactAfterNewTown = localStorage.getItem('lmgame.save.v2') === expectedRaw;
+
+    // Ayrıca doğrudan SaveManager.write çağrısı da yedeklenemeyen okunamayan yuvanın üstüne yazmamalı
+    const { SaveManager } = await import('/src/state/SaveManager.js');
+    const directWriteBlocked = SaveManager.write(game.scenes.current.saves.snapshot(), 'main') === false;
+    const mainExactAfterDirect = localStorage.getItem('lmgame.save.v2') === expectedRaw;
+    offToast();
+
+    return {
+      warnVisible,
+      warnText,
+      dlVisible,
+      downloadExact: downloadedText === expectedRaw,
+      didNotStart,
+      mainExactAfterNewTown,
+      directWriteBlocked,
+      mainExactAfterDirect,
+      toastSuggestsFix: toasts.some((t) => /dosya olarak indir/i.test(t) && /Kasabalarım/i.test(t)),
+      toasts,
+    };
+  }, v44Raw);
+
+  check(
+    'Madde 4: sürümü 44 ana kayıt + dolu depolama: yeni kasaba başlamaz, ana kayıt bayt bayt korunur, uyarı görünür ve ham metin indirilebilir',
+    res4.warnVisible &&
+      res4.warnText === 'Bu kayıt oyunun daha yeni bir sürümüyle yapılmış; sayfayı yenileyip yeniden dene' &&
+      res4.dlVisible &&
+      res4.downloadExact &&
+      res4.didNotStart &&
+      res4.mainExactAfterNewTown &&
+      res4.directWriteBlocked &&
+      res4.mainExactAfterDirect &&
+      res4.toastSuggestsFix,
+    JSON.stringify(res4)
+  );
+  pageErrors.push(...errs4);
+  await browser.close();
+}
+
 const ok = report(pageErrors);
 process.exit(ok ? 0 : 1);

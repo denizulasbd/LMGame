@@ -139,7 +139,7 @@ export class TitleMenu {
     this.warningBanner.textContent = warning?.text ?? '';
 
     this.shelfList.update(this.save?.shelf ?? []);
-    this.renderBroken(this.save?.broken ?? []);
+    this.renderBroken(this.save?.broken ?? [], this.save?.unreadableSlots ?? []);
 
     if (exists && this.save.townName) {
       this.keepNote.hidden = false;
@@ -150,22 +150,32 @@ export class TitleMenu {
     }
   }
 
-  renderBroken(broken = []) {
-    this.brokenSection.hidden = broken.length === 0;
-    this.brokenList.replaceChildren(
-      ...broken.map((b) =>
-        el('div', { className: 'town-shelf-item title-broken-item', 'data-key': b.key }, [
-          el('div', {
-            className: 'town-shelf-meta',
-            text: `${SAVE_TEXT.brokenSlotLabel(b.slot)} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB`,
-          }),
-          el('div', { className: 'town-shelf-actions' }, [
-            this.smallAction('Yeniden dene', 'Yüklemeyi tekrar dener; başarılıysa yedek silinir', () => this.events.emit('ui:retryBroken', { key: b.key }), 'title-broken-retry'),
-            this.smallAction('Dosya olarak indir', 'Yedeği JSON dosyası olarak indirir', () => this.events.emit('ui:downloadBroken', { key: b.key }), 'title-broken-download'),
-          ]),
-        ])
-      )
+  renderBroken(broken = [], unreadableSlots = []) {
+    this.brokenSection.hidden = broken.length === 0 && unreadableSlots.length === 0;
+    const unreadableNodes = unreadableSlots.map((u) =>
+      el('div', { className: 'town-shelf-item title-unreadable-item', 'data-slot': u.slot }, [
+        el('div', {
+          className: 'town-shelf-meta',
+          text: `${SAVE_TEXT.brokenSlotLabel(u.slot)} kaydı (yuvada korunuyor) · ${Math.max(1, Math.round(u.size / 1024))} KB`,
+        }),
+        el('div', { className: 'town-shelf-actions' }, [
+          this.smallAction('Dosya olarak indir', 'Ham kaydı JSON dosyası olarak indirir', () => this.events.emit('ui:downloadUnreadableSlot', { slot: u.slot }), 'title-unreadable-download'),
+        ]),
+      ])
     );
+    const brokenNodes = broken.map((b) =>
+      el('div', { className: 'town-shelf-item title-broken-item', 'data-key': b.key }, [
+        el('div', {
+          className: 'town-shelf-meta',
+          text: `${SAVE_TEXT.brokenSlotLabel(b.slot)} kaydı · ${new Date(b.ts).toLocaleString('tr-TR')} · ${Math.max(1, Math.round(b.size / 1024))} KB`,
+        }),
+        el('div', { className: 'town-shelf-actions' }, [
+          this.smallAction('Yeniden dene', 'Yüklemeyi tekrar dener; başarılıysa yedek silinir', () => this.events.emit('ui:retryBroken', { key: b.key }), 'title-broken-retry'),
+          this.smallAction('Dosya olarak indir', 'Yedeği JSON dosyası olarak indirir', () => this.events.emit('ui:downloadBroken', { key: b.key }), 'title-broken-download'),
+        ]),
+      ])
+    );
+    this.brokenList.replaceChildren(...unreadableNodes, ...brokenNodes);
   }
 
   showForm(show) {
