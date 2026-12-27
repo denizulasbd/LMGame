@@ -8,8 +8,9 @@
 //   başlangıç ekranı "Kaldığın Yerden Devam Et" satırını ("Yeşilvadi Kasabası · Gün 12, 06:00") günceller.
 import { CONFIG } from '../config.js';
 import { SaveManager } from '../state/SaveManager.js';
+import { townIdOf, shelfKeyOf, inspectRaw, isAtTownLimit } from '../state/TownShelf.js';
 import { TOWN_TIERS } from '../data/town.js';
-import { SAVE_TEXT } from '../data/save.js';
+import { SAVE_LIMITS, SAVE_TEXT } from '../data/save.js';
 import { formatTownTitle } from './TownStatus.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -55,6 +56,9 @@ export class SaveSystem {
       game.events.on('ui:exportSave', () => this.exportSave()),
       game.events.on('ui:importSave', ({ text }) => this.importSave(text)),
       game.events.on('ui:startNewTown', ({ name, seed }) => this.startNewTown(name, seed)),
+      game.events.on('ui:openShelfTown', ({ key }) => this.openShelfTown(key)),
+      game.events.on('ui:downloadShelfTown', ({ key }) => this.downloadShelfTown(key)),
+      game.events.on('ui:deleteShelfTown', ({ key }) => this.deleteShelfTown(key)),
       game.events.on('time:hour', (hour) => {
         if (hour === CONFIG.AUTOSAVE_HOUR && !this.attract) this.pendingAutosave = true;
       }),
@@ -99,11 +103,11 @@ export class SaveSystem {
     this.events.emit('toast', { text: SAVE_TEXT.writeFailed, tone: 'warn', icon: 'demolish' });
   }
 
-  /** (36.0, SAV-03) Oyun günü başına bir kez, otomatik kayıttan önce mevcut kaydı `lmgame.save.prev`'e kopyalar. */
+  /** (36.0, SAV-03; 48.0) Oyun günü başına bir kez, otomatik kayıttan önce yalnızca aynı kasabanın mevcut kaydını `lmgame.save.prev`'e kopyalar. */
   backupPrevForDay() {
     const day = this.state.time.day;
     if (this.lastPrevDay === day) return false;
-    if (SaveManager.copyToPrev('main')) {
+    if (SaveManager.copyToPrev('main', townIdOf(this.state))) {
       this.lastPrevDay = day;
       return true;
     }
@@ -120,7 +124,7 @@ export class SaveSystem {
   }
 
   autosave() {
-    // (36.0, SAV-03) Otomatik kayıttan önce günde bir kez önceki kaydı yedekle (yalnız okunabilir / geçerliyse)
+    // (36.0, SAV-03) Otomatik kayıttan önce günde bir kez önceki kaydı yedekle (yalnız okunabilir / geçerliyse ve aynı kasabaysa)
     this.backupPrevForDay();
     if (this.write('main')) {
       // (30.1, 45.1) Ana kayıt güvende olduktan sonra oturum kaydı sessizce tazelenir (kota sıkışıksa ana kaydı riske atmaz)
@@ -150,6 +154,7 @@ export class SaveSystem {
       const warnings = this.game.state.restore(data);
       reloading = true;
       this.reloadScene();
+      SaveManager.clearTitleBrokenNotice();
       return { warnings };
     } catch (err) {
       console.warn(err);
@@ -201,9 +206,10 @@ export class SaveSystem {
   }
 
   /**
-   * (32.7, 36.0) Yedeklenen kayıt ya da içe aktarılan dosya oyuna alınır: önce yüklenir ve sahne kurulur (başarısızsa önceki
-   * canlı durum geri gelir, mevcut ana kayıt ezilmez), sonra mevcut ana kayıt yedeğe kopyalanır, yeni kayıt 'main' ve oturum
-   * yuvalarına yazılır. Dönüş: { warnings, data } ya da { failed: true, rolledBack } / null.
+   * (32.7, 36.0, 48.0) Yedeklenen kayıt ya da içe aktarılan dosya oyuna alınır: önce yüklenir ve sahne kurulur (başarısızsa önceki
+   * canlı durum geri gelir, mevcut ana kayıt ezilmez), sonra yeni kayıt 'main' yuvasına yazılır (farklı bir kasaba varsa önce
+   * rafa alınıp doğrulanır; aynı kasabaysa eski ana kayıt yedeğe kopyalanır) ve oturum güncellenir.
+   * Dönüş: { warnings, data } ya da { failed: true, rolledBack } / null.
    */
   adopt(raw, { backupBroken = false } = {}) {
     let data;
@@ -215,15 +221,35 @@ export class SaveSystem {
     }
     const prevSnapshot = this.liveBackup();
     const wasAttract = this.attract;
+    const old = SaveManager.readRaw('main');
+    const oldMeta = old ? inspectRaw(old) : null;
+    const targetTownId = townIdOf(data);
     let reloading = false;
     try {
       const warnings = this.game.state.restore(data);
-      const old = SaveManager.readRaw('main');
       reloading = true;
       this.reloadScene();
-      if (old && old !== raw) SaveManager.backupRaw('main', old);
       const curSaves = this.game.scenes.current?.saves ?? this;
-      curSaves.write('main');
+      const wrote = curSaves.write('main');
+      if (!wrote) {
+        try {
+          this.game.state.restore(prevSnapshot);
+          this.reloadScene(wasAttract ? { attract: true } : undefined);
+        } catch (rollbackErr) {
+          console.error('Önceki duruma dönüş başarısız:', rollbackErr);
+        }
+        this.events.emit('toast', { text: SAVE_TEXT.shelfQuotaSwitchFailed, tone: 'warn', icon: 'demolish' });
+        (this.game.scenes.current?.saves ?? this).announce();
+        return { failed: true, rolledBack: true };
+      }
+      // Aynı kasabanın önceki ana kaydı farklıysa yedeğe kopyala (farklı kasabaysa zaten rafa alındı)
+      if (old && old !== raw && (!oldMeta?.ok || oldMeta.townId === targetTownId)) {
+        SaveManager.backupRaw('main', old);
+      }
+      if (targetTownId && SaveManager.verifySlotTown('main', targetTownId)) {
+        SaveManager.removeShelf(shelfKeyOf(targetTownId));
+      }
+      SaveManager.clearTitleBrokenNotice();
       curSaves.persistSession();
       curSaves.announce();
       return { warnings, data };
@@ -243,6 +269,98 @@ export class SaveSystem {
       }
       return null;
     }
+  }
+
+  /**
+   * (48.0) Raftaki kasabaya geçiş: yaşayan kasaba kaydedilir, seçilen kasaba açılır; ana kayda yazıldığı doğrulanınca
+   * raftaki kopyası silinir. Açılamazsa ya da kota nedeniyle ana kayda yazılamazsa önceki kasaba geri gelir ve raf kaydı yerinde kalır.
+   */
+  openShelfTown(key) {
+    const raw = SaveManager.readShelfRaw(key);
+    if (raw === null) return false;
+    let data;
+    try {
+      data = SaveManager.parseRaw(raw);
+    } catch (err) {
+      console.warn('Raftaki kasaba okunamadı:', err);
+      const text = inspectRaw(raw).reason === 'newerVersion' ? SAVE_TEXT.newerVersionWarning : SAVE_TEXT.shelfOpenFailed;
+      this.events.emit('toast', { text, tone: 'warn', icon: 'demolish' });
+      return false;
+    }
+    const targetTownId = townIdOf(data);
+    // Yaşayan kasabanın son hâli önce ana kayda güvenceye alınır (başarısızsa geçiş yapılmaz)
+    if (!this.attract && !this.write('main')) {
+      this.events.emit('toast', { text: SAVE_TEXT.shelfQuotaSwitchFailed, tone: 'warn', icon: 'demolish' });
+      return false;
+    }
+    const prevSnapshot = this.liveBackup();
+    const wasAttract = this.attract;
+    const rollback = (toastText) => {
+      try {
+        this.game.state.restore(prevSnapshot);
+        this.reloadScene(wasAttract ? { attract: true } : undefined);
+      } catch (rollbackErr) {
+        console.error('Önceki duruma dönüş başarısız:', rollbackErr);
+      }
+      this.events.emit('toast', { text: toastText, tone: 'warn', icon: 'demolish' });
+      (this.game.scenes.current?.saves ?? this).announce();
+    };
+
+    let reloading = false;
+    try {
+      const warnings = this.game.state.restore(data);
+      reloading = true;
+      this.reloadScene();
+      const curSaves = this.game.scenes.current?.saves ?? this;
+      const wrote = curSaves.write('main');
+      if (!wrote || !SaveManager.verifySlotTown('main', targetTownId)) {
+        rollback(SAVE_TEXT.shelfQuotaSwitchFailed);
+        return false;
+      }
+      // Ana kayda yazıldığı doğrulandı: şimdi raftaki kopya güvenle silinir
+      SaveManager.removeShelf(key);
+      const prevMeta = SaveManager.peek('prev');
+      if (prevMeta?.ok && prevMeta.townId && prevMeta.townId !== targetTownId) {
+        SaveManager.clear('prev');
+      }
+      SaveManager.clearTitleBrokenNotice();
+      curSaves.persistSession();
+      curSaves.announce();
+      this.events.emit('toast', { text: `Hoş geldin! ${this.state.townName} seni bekliyordu.`, tone: 'success', icon: 'heart' });
+      curSaves.warnSkipped(warnings);
+      return true;
+    } catch (err) {
+      console.warn('Raftaki kasaba açılamadı:', err);
+      if (reloading) {
+        rollback(SAVE_TEXT.shelfOpenFailed);
+      } else {
+        this.events.emit('toast', { text: SAVE_TEXT.shelfOpenFailed, tone: 'warn', icon: 'demolish' });
+        this.announce();
+      }
+      return false;
+    }
+  }
+
+  /** (48.0) Raftaki kasabayı ham JSON dosyası olarak indirir. */
+  downloadShelfTown(key) {
+    const raw = SaveManager.readShelfRaw(key);
+    if (raw === null) return;
+    const info = inspectRaw(raw);
+    const slug = String(info.data?.townName ?? 'kasaba')
+      .toLocaleLowerCase('tr')
+      .replace(/[^a-z0-9çğıöşü]+/gi, '-')
+      .replace(/^-|-$/g, '') || 'kasaba';
+    this.events.emit('save:file', { name: `lmgame-${slug}-${new Date().toISOString().slice(0, 10)}.json`, text: raw });
+    this.events.emit('toast', { text: SAVE_TEXT.shelfDownloaded, tone: 'success', icon: 'sparkle' });
+  }
+
+  /** (48.0) Raftaki kasabayı siler (etkin kasaba rafta değildir). */
+  deleteShelfTown(key) {
+    if (SaveManager.readShelfRaw(key) === null) return false;
+    SaveManager.removeShelf(key);
+    this.events.emit('toast', { text: SAVE_TEXT.shelfDeleted, tone: 'info', icon: 'sparkle' });
+    this.announce();
+    return true;
   }
 
   /** Ayarlar > Yedeklenen kayıtlar > Yeniden dene: başarılıysa yedek silinir. */
@@ -307,9 +425,18 @@ export class SaveSystem {
     if (!rolledBack) this.events.emit('toast', { text: 'Dosya okunamadı; oyun olduğu gibi duruyor.', tone: 'warn', icon: 'demolish' });
   }
 
-  /** Başlangıç ekranı: verilen adla (ve isteğe bağlı tohumla) yeni kasaba. */
+  /** (48.0) Başlangıç ekranı: verilen adla (ve isteğe bağlı tohumla) yeni kasaba. Mevcut kasaba rafa alınmadan başlamaz. */
   startNewTown(name, seed) {
-    SaveManager.clear('session');
+    if (isAtTownLimit(SaveManager.storedTownIds())) {
+      this.events.emit('toast', { text: SAVE_TEXT.townLimitReached, tone: 'warn', icon: 'demolish' });
+      return false;
+    }
+    const shelved = SaveManager.shelveAllSlotTowns({ clearSlots: true });
+    if (!shelved.ok) {
+      this.events.emit('toast', { text: SAVE_TEXT.shelfWriteFailed, tone: 'warn', icon: 'demolish' });
+      return false;
+    }
+    SaveManager.clearTitleBrokenNotice();
     const difficulty = this.game.state.crisis?.difficulty;
     const prefs = this.preferences();
     this.game.state.reset(Number.isFinite(seed) ? seed : undefined, name);
@@ -317,9 +444,35 @@ export class SaveSystem {
     if (difficulty && this.game.state.crisis) this.game.state.crisis.difficulty = difficulty; // (23. aşama) tehlike sıklığı tercihi yeni kasabaya taşınır
     this.reloadScene();
     this.events.emit('toast', { text: `${this.state.townName} kuruldu. Kolay gelsin!`, tone: 'success', icon: 'sun' });
+    return true;
   }
 
+  /**
+   * (48.0) Oyun içinden "Yeni Harita": önce yaşayan kasabanın o anki hâli ana kayda yazılır, sonra yeni kasaba başlar.
+   * Ana kayıt yeni kasabanın ilk kaydına kadar yerinde kalır ("Yükle" ile dönülebilir; yeni kasaba ilk kez kaydedince eski kasaba rafa geçer).
+   */
   newGame() {
+    const ids = SaveManager.storedTownIds();
+    if (!this.attract) {
+      const liveId = townIdOf(this.state);
+      if (liveId) ids.push(liveId);
+    }
+    if (isAtTownLimit(ids)) {
+      this.events.emit('toast', { text: SAVE_TEXT.townLimitReached, tone: 'warn', icon: 'demolish' });
+      return false;
+    }
+    if (!this.attract) {
+      if (!this.write('main')) {
+        this.events.emit('toast', { text: SAVE_TEXT.shelfWriteFailed, tone: 'warn', icon: 'demolish' });
+        return false;
+      }
+      const liveId = townIdOf(this.state);
+      const sessGuard = SaveManager.shelveSlotIfOtherTown('session', liveId, { clearSlot: true });
+      if (!sessGuard.ok) {
+        this.events.emit('toast', { text: SAVE_TEXT.shelfWriteFailed, tone: 'warn', icon: 'demolish' });
+        return false;
+      }
+    }
     SaveManager.clear('session');
     const difficulty = this.game.state.crisis?.difficulty;
     const prefs = this.preferences();
@@ -328,6 +481,7 @@ export class SaveSystem {
     if (difficulty && this.game.state.crisis) this.game.state.crisis.difficulty = difficulty; // (23. aşama) tercih yeni haritaya taşınır
     this.reloadScene();
     this.events.emit('toast', { text: 'Yeni harita başladı', tone: 'info', icon: 'sun' });
+    return true;
   }
 
   /** (30.1) Oyuncu tercihleri (karar süresi, rehber açık / kapalı) yeni kasabaya taşınır; rehberin ilerlemesi sıfırlanır. */
@@ -344,9 +498,21 @@ export class SaveSystem {
     return `Gün ${time.day}, ${pad(time.hour)}:${pad(time.minute)}`;
   }
 
-  /** HUD'a kaydın durumunu bildirir. */
+  /** HUD'a, başlangıç ekranına ve Ayarlar'a kaydın ve Kasaba Defteri'nin durumunu bildirir. */
   announce() {
     const info = SaveManager.describe('main');
+    const excludeTownId = this.attract ? info?.townId ?? null : townIdOf(this.state);
+    const shelf = SaveManager.listShelf({ excludeTownId }).map((item) => ({
+      ...item,
+      townTitle: item.tier ? formatTownTitle(item.townName, TOWN_TIERS[item.tier - 1]) : item.townName,
+    }));
+    const brokenReason = SaveManager.getTitleBrokenReason();
+    const brokenWarning = brokenReason
+      ? {
+          reason: brokenReason,
+          text: brokenReason === 'newerVersion' ? SAVE_TEXT.newerVersionWarning : SAVE_TEXT.titleBrokenWarning,
+        }
+      : null;
     this.events.emit('save:changed', {
       exists: info !== null,
       label: info ? this.label(info) : null,
@@ -355,6 +521,9 @@ export class SaveSystem {
       population: info?.population ?? null,
       savedAt: info?.savedAt ?? null,
       broken: SaveManager.listBroken(), // (32.7) yedeklenen kayıtlar: [{ key, slot, ts, size }]
+      shelf, // (48.0) raftaki kasabalar
+      brokenWarning, // (48.0) başlangıç ekranı görünür bozuk kayıt uyarısı
+      maxTowns: SAVE_LIMITS.maxTowns,
     });
   }
 }

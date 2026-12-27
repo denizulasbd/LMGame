@@ -10,6 +10,7 @@
 //      sessizce yaşar; oyuncu "Kaldığın Yerden Devam Et" ya da "Yeni Kasaba Kur" seçer
 import { Game } from './core/Game.js';
 import { SaveManager } from './state/SaveManager.js';
+import { chooseBootOrder, townIdOf } from './state/TownShelf.js';
 import { TownScene } from './scenes/TownScene.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -51,6 +52,8 @@ function tryStartSlot(slot, attractMode) {
 let resumedFromSeed = false;
 let resumedFromPrev = false;
 let started = false;
+let startedSlot = null;
+let startedAttract = true;
 if (Number.isFinite(seedParam)) {
   // (30.1) Aynı tohumlu oturum kaydı varsa sürdür; yoksa (ya da başka tohumsa) istenen tohumla yeni oyun
   const saved = SaveManager.read('session');
@@ -58,23 +61,47 @@ if (Number.isFinite(seedParam)) {
   if (saved?.seed === seedParam && sameLife) {
     started = tryStartSlot('session', false);
     resumedFromSeed = started;
+    if (started) {
+      startedSlot = 'session';
+      startedAttract = false;
+    }
   }
   if (!started) {
     startNewGame(seedParam, Number.isFinite(lifeParam) ? lifeParam : null);
     game.start('town', { attract: false });
+    startedAttract = false;
   }
   window.history.replaceState(null, '', window.location.pathname);
 } else {
-  started = tryStartSlot('session', false);
-  if (!started) started = tryStartSlot('main', true);
+  // (48.0) Ana ve oturum kayıtlarından savedAt değeri büyük olan önce açılır; eşitse ya da savedAt yoksa oturum.
+  const order = chooseBootOrder(SaveManager.peek('main'), SaveManager.peek('session'));
+  for (const { slot, attract } of order) {
+    if (tryStartSlot(slot, attract)) {
+      started = true;
+      startedSlot = slot;
+      startedAttract = attract;
+      break;
+    }
+  }
   // (36.0, SAV-03) Son kayıt açılamadıysa bir önceki günün yedeği (lmgame.save.prev) kurtarır
   if (!started && SaveManager.hasBrokenNotice()) {
     started = tryStartSlot('prev', false);
     resumedFromPrev = started;
+    if (started) {
+      startedSlot = 'prev';
+      startedAttract = false;
+    }
   }
   if (!started) {
     startNewGame();
     game.start('town', { attract: true });
+    startedAttract = true;
+  }
+  // (48.0) Güncellemeden önce başka kasaba ana/oturum yuvalarında bölünmüşse (ana A, oturum B), diğer yuvadaki kasaba ezilmeden rafa alınır
+  if (started && !startedAttract && (startedSlot === 'session' || startedSlot === 'main')) {
+    const otherSlot = startedSlot === 'session' ? 'main' : 'session';
+    const res = SaveManager.shelveSlotIfOtherTown(otherSlot, townIdOf(game.state), { clearSlot: true });
+    if (res.shelved) game.scenes.current?.saves?.announce();
   }
 }
 
