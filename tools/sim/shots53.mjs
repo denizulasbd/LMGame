@@ -1,6 +1,8 @@
 // (53) docs/playtest/img53 görüntüleri. Kullanım: node tools/sim/shots53.mjs [klasör]
+import { spawnSync } from 'child_process';
 import { openGame } from './lib.mjs';
 import { festivalTown } from './scene53.mjs';
+import { openTown } from './festival-probe.mjs';
 
 const dir = process.argv[2] ?? 'docs/playtest/img53';
 
@@ -45,48 +47,66 @@ async function table() {
   await browser.close();
 }
 
-async function scene(viewport, people, act) {
-  const { browser, page } = await openGame({ seed: 5, viewport });
-  await festivalTown(page, { people, venue: 'fountain' });
-  await act(page);
+const hideUi = (page) => page.evaluate(() => document.querySelectorAll('#ui-layer').forEach((e) => { e.style.display = 'none'; }));
+
+/** Gerçek kasaba kaydı: kamera şenliğin sahnesinin (20 x 12 karo) ortasında, 3x; perdenin ortasında. */
+async function town(name, tag) {
+  const { browser, page } = await openGame({ seed: 5, viewport: { width: 1000, height: 620 } });
+  await openTown(page, name, false);
+  await hideUi(page);
+  for (const [key, file, t] of [['halay', 'halay', 0.45], ['give', 'cicek-verme', 0.5], ['couples', 'esli-dans', 0.5]]) {
+    await page.evaluate(({ key, t }) => {
+      const a = probe.acts().find((x) => x.key === key);
+      probe.to(a.start + (a.end - a.start) * t);
+      const { win } = game.scenes.current.festivalScene.stage;
+      const cam = game.scenes.current.camera;
+      cam.zoom = 3;
+      cam.centerOn((win.x0 + 10) * 16, (win.y0 + 6) * 16, innerWidth, innerHeight);
+      game.render(0);
+    }, { key, t });
+    await page.screenshot({ path: `${dir}/${tag}-${file}.png` });
+  }
+  // Dizi halayının film şeridi: çeşmenin önündeki caddede, 0,45 sn arayla 6 kare
+  if (tag === '3-kasaba') {
+    const p2 = await openGame({ seed: 5, viewport: { width: 640, height: 170 } });
+    await openTown(p2.page, name, false);
+    await hideUi(p2.page);
+    const frames = [];
+    await p2.page.evaluate(() => { const a = probe.acts().find((x) => x.key === 'halay'); probe.to(a.start + (a.end - a.start) * 0.35); });
+    for (let i = 0; i < 6; i++) {
+      await p2.page.evaluate(() => {
+        for (const c of game.state.characters) c.speech = null;
+        for (let k = 0; k < 27; k++) game.update(1 / 60);
+        const { row } = game.scenes.current.festivalScene.stage.rings.filter((x) => x.row).sort((x, y) => y.row.n - x.row.n)[0];
+        const cam = game.scenes.current.camera;
+        cam.zoom = 3;
+        cam.centerOn((row.x + row.n / 2) * 16, row.y * 16 + 2, innerWidth, innerHeight);
+        game.render(0);
+      });
+      frames.push((await p2.page.screenshot()).toString('base64'));
+    }
+    await p2.page.setViewportSize({ width: 1284, height: 518 });
+    await p2.page.setContent(`<body style="margin:0;background:#1b1423;display:grid;grid-template-columns:repeat(2,640px);gap:4px">${frames.map((f) => `<img src="data:image/png;base64,${f}">`).join('')}</body>`);
+    await p2.page.screenshot({ path: `${dir}/5-dizi-halayi-serit.png` });
+    await p2.browser.close();
+  }
   await browser.close();
 }
-const hideUi = (page) => page.evaluate(() => document.querySelectorAll('#ui-layer').forEach((e) => { e.style.display = 'none'; }));
-const shot = async (page, share, name, zoom) => {
-  await page.evaluate(({ share, zoom }) => { fest.calm(); fest.to(share); game.state.time.speed = 1; for (let i = 0; i < 20; i++) game.update(1 / 60); fest.center(zoom); game.render(0); game.state.time.speed = 4; }, { share, zoom });
-  await page.screenshot({ path: `${dir}/${name}.png` });
-};
 
-await Promise.all([
-  table(),
-  // 2) Halay film şeridi: aynı bölgeden art arda 8 kare (her biri 0,3 sn = bir vuruş)
-  scene({ width: 300, height: 300 }, 20, async (page) => {
-    await hideUi(page);
-    const frames = [];
-    await page.evaluate(() => { fest.calm(); fest.to(0.4); game.state.time.speed = 1; });
-    for (let i = 0; i < 8; i++) {
-      await page.evaluate(() => { for (let k = 0; k < 18; k++) game.update(1 / 60); fest.center(3); game.scenes.current.camera.y += 28; game.render(0); });
-      frames.push((await page.screenshot()).toString('base64'));
-    }
-    await page.setViewportSize({ width: 1212, height: 604 });
-    await page.setContent(`<body style="margin:0;background:#1b1423;display:grid;grid-template-columns:repeat(4,300px);gap:4px">${frames.map((f) => `<img src="data:image/png;base64,${f}">`).join('')}</body>`);
-    await page.screenshot({ path: `${dir}/2-halay-serit.png` });
-  }),
-  // 3) Çiçek yarışı, çiçek verme, eşli dans
-  scene({ width: 960, height: 640 }, 30, async (page) => {
-    await hideUi(page);
-    await shot(page, 0.235, '3a-cicek-yarisi', 3);
-    await shot(page, 0.46, '2b-halay', 3);
-    await shot(page, 0.674, '3b-cicek-verme', 4);
-    await shot(page, 0.87, '3c-esli-dans', 4);
-  }),
-  // 4) Telefonda halay (arayüzle)
-  scene({ width: 390, height: 664 }, 24, async (page) => {
-    // Bildirimler solsun, ipucu kapansın diye arayüz gerçek zamanda biraz işler (oyun duraklatılmış)
-    await page.evaluate(() => { fest.calm(); fest.to(0.4); fest.center(2); game.state.time.speed = 1; game.state.time.paused = true; game.loop.start(); });
-    await page.getByRole('button', { name: 'Anladım' }).click({ timeout: 3000 }).catch(() => {});
-    await page.waitForTimeout(6500);
-    await page.evaluate(() => { game.loop.stop(); game.state.time.paused = false; for (let i = 0; i < 60; i++) game.update(1 / 60); fest.center(2); game.render(0); });
-    await page.screenshot({ path: `${dir}/4-telefon-halay.png` });
-  }),
-]);
+/** Telefonda halay (arayüzle). */
+async function phone() {
+  const { browser, page } = await openGame({ seed: 5, viewport: { width: 390, height: 664 } });
+  await festivalTown(page, { people: 24, venue: 'fountain' });
+  // Bildirimler solsun, ipucu kapansın diye arayüz gerçek zamanda biraz işler (oyun duraklatılmış)
+  await page.evaluate(() => { fest.calm(); fest.to(0.4); fest.center(2); game.state.time.speed = 1; game.state.time.paused = true; game.loop.start(); });
+  await page.getByRole('button', { name: 'Anladım' }).click({ timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(6500);
+  await page.evaluate(() => { game.loop.stop(); game.state.time.paused = false; for (let i = 0; i < 60; i++) game.update(1 / 60); fest.center(2); game.render(0); });
+  await page.screenshot({ path: `${dir}/4-telefon-halay.png` });
+  await browser.close();
+}
+
+await Promise.all([table(), town('v42', '2-sehir'), town('v42-takvim', '3-kasaba'), phone()]);
+
+// Dosyalar 500 KB'ı geçmesin: 256 renge indirilir (Pillow yoksa olduğu gibi kalır)
+spawnSync('python3', ['-c', 'import sys,glob\nfrom PIL import Image\nfor f in glob.glob(sys.argv[1]+"/[235]-*.png"): Image.open(f).convert("RGB").quantize(256, dither=0).save(f, optimize=True)', dir]);

@@ -3,14 +3,14 @@
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
 ## Aşama 53 — Yaşayan Meydan (SAVE_VERSION 43 kalır; isteğe bağlı `festivalScene`)
-- Hareketler (`art/sprites/gestureFrames.js`, `data/gestures.js`, `rendering/Gestures.js`): 15 hareket, 38 kare; kol rengi giyilenden okunur, bütün görünüş ve yönlerde. Ritim gerçek saniyedir (4x'te hızlanmaz), şenlik ezgisi aynı saatten çalar.
-- Şenlik dışında: düğün ve Çağ Kutlaması'nda sevinç / alkış, coşkulu sakinde arada bir sevinç, küsme ve kahkaha balonunda gövde de uyar; yaslı sakin yapmaz.
-- Şenlik sahnesi (`data/festivalScenes.js`, `FestivalScene.js`, `StageLayout.js`, `FestivalSceneSystem.js`): perdeler süre payıyla veride; perde saatten hesaplanır, kayıttan aynı yerden sürer. Görev hep 'festival'dir: kazanç, saat ve ayrılma kuralları değişmedi.
-- Çiçek Şenliği ve Bahar Çiçek Panayırı aynı beş perdeyi kullanır: toplanma, çiçek yarışı, halay, çiçek verme, eşli dans. Roller, halaybaşı, galip ve eşler kuralla; son iki yılınkiler dinlenir.
-- Verilen çiçek ilişkiye +2; öfkesi soğumuş küsler barışabilir (`ConflictSystem.reconcile`), hazır olmayan zaman ister. Çiçek Yıldızı günlükte ve Yıllık'ta, yapılan iş anılarda.
-- Akşam şenliğinde sırayla halay / eşli dans; öteki üç mevsim eski akışıyla, yeni danslarla.
-- Söz baloncukları (`rendering/BubbleLayout.js`): aynı anda en çok 5 (telefonda 3), örtüşmeden kayık dizilir; ekran dışı bütçe harcamaz.
-- Testler: `53.0-gestures`, `53.1-scene`, `53.2-blossom` (ortak kurulum `scene53.mjs`); görüntüler `shots53.mjs`, `docs/playtest/img53/`.
+- Hareketler (`art/sprites/gestureFrames.js`, `data/gestures.js`, `rendering/Gestures.js`): 15 hareket, 38 kare, bütün görünüş ve yönlerde; ritim gerçek saniyedir, ezgi aynı saatten çalar. Düğün, Çağ Kutlaması ve sevinç anlarında da kullanılır; yaslı sakin yapmaz.
+- Sahne (`data/festivalScenes.js`, `FestivalScene.js`, `FestivalSceneSystem.js`): perdeler veride, saatten hesaplanır, kayıttan aynı yerden sürer. Görev hep 'festival'dir; roller, halaybaşı, galip ve eşler kuralla.
+- Mevsim şenliği beş perde: toplanma, yarış, halay, çiçek verme, eşli dans; panayır dört: çiçeğini veren eşiyle dansa geçer. Akşam şenliğinde sırayla halay / eşli dans; öteki mevsimler eski akışıyla.
+- Yerler (`StageLayout.js`, `rendering/CoverMap.js`): sahne, çeşmeyi içine alan 20 x 12 karoluk pencerenin görünür ve az adımla varılan karolarına kurulur; bina arkası son çare. Dar meydanda süsler kuytuya konur, yakına yapı kurulursa sahne yeniden yerleşir.
+- Halay: herkesi alan görünür halka; sığmazsa iç halka + dizi ya da yalnızca diziler (el ele sıra, mendilli halaybaşı, sağa sola). Çiçekte yakındakiler eşleşir, eşsiz kalan çiçeğini saçına takar ya da suya bırakır; yarışa ilk yarıda katılınır.
+- Çiçek ilişkiye +2; öfkesi soğumuş küsler barışabilir. Çiçek Yıldızı günlükte ve Yıllık'ta, yapılan iş anılarda.
+- Söz baloncukları (`rendering/BubbleLayout.js`): aynı anda en çok 5 (telefonda 3), örtüşmeden; ekran dışı bütçe harcamaz.
+- Testler: `53.0`, `53.1`, `53.2` (ortak kurulum `scene53.mjs`, sıkışık meydan seçeneği), `53.3-real-towns`; ölçüm `festival-probe.mjs` (dört gerçek kayıt); görüntüler `shots53.mjs`, `img53/`.
 
 ## Aşama 52 — Kasaba Yıllığı (SAVE_VERSION 43 kalır; isteğe bağlı `yearbook`)
 - Yılın kaydı (`data/yearbook.js`, `Yearbook.js`, `YearbookSystem.js`): sayılar var olan sayaçların yıl başına göre farkıdır; yalnızca yeni gelen, fırtına, kıtlık ve ayaz günü ayrıca sayılır. Son 12 yıl ayrıntılı, eskiler tek satır.
