@@ -4609,6 +4609,7 @@ geçer); `--all` bütün fikstürleri koşar (29.10'da ve elle). Aşama notları
 | Yan ürün, işleme (girdi -> ürün) | `data/buildings.js` → `production.extra`, `processing` (mantık `systems/BehaviorSystem.js`) |
 | Kasaba seviyesi koşulları ve ödülleri | `data/town.js` → `TOWN_TIERS` (ölçüm `systems/TownStatus.js`, akış `systems/TownLevelSystem.js`) |
 | Refahın kuralları: halkın gönlü, yumuşayan zirve, eski kayıtta yavaş geçiş (51) | `data/welfare.js` → `WELFARE` (hesap `systems/Welfare.js`, döküm `systems/Civic.js`) |
+| Deposu dolan iş yerinin dinlenmesi (51) | `data/storeRest.js` → `STORE_REST` (hesap `systems/StoreRest.js`) |
 | Bakımın mal kısmı (51) ve ferman / dilekçe miktarının kasabayla büyümesi | `data/upkeep.js` → `UPKEEP_GOODS`, `data/townDemand.js` → `TOWN_DEMAND` (hesap `systems/Upkeep.js`, `systems/TownDemand.js`) |
 | Seviyeyle açılan yapı | `data/buildings.js` → `requiresTier` |
 | Belediyenin erzak dengesi | `data/town.js` → `TOWN_HALL` |

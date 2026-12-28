@@ -10,6 +10,30 @@ export async function launch() {
   return chromium.launch();
 }
 
+/**
+ * (51) En az n oyun adımı ve n çizim geçene dek bekler. Sabit süre yerine kullanılır: bilgisayar yoğunken bir kare yarım saniyeyi
+ * geçebilir, girdi ise ancak bir sonraki oyun adımında işlenir. "Hiçbir şey olmadı" denen yerde de oyunun gerçekten koştuğu böyle bilinir.
+ */
+export const frames = (page, n = 3) => page.evaluate((n) => new Promise((resolve) => {
+  const { loop } = window.game;
+  if (!loop.counted) {
+    loop.counted = { updates: 0, renders: 0 };
+    for (const [fn, key] of [['update', 'updates'], ['render', 'renders']]) {
+      const original = loop[fn];
+      loop[fn] = (...args) => { try { return original(...args); } finally { loop.counted[key]++; } };
+    }
+  }
+  const from = { ...loop.counted };
+  const look = () => (loop.counted.updates - from.updates >= n && loop.counted.renders - from.renders >= n ? resolve() : setTimeout(look, 5));
+  look();
+}), n);
+
+/** (51) En az ms gerçek süre ve ardından n oyun karesi: yarım saniyede bir yenilenen arayüz (üst çubuk) kesinlikle tazelenmiş olsun. */
+export const rest = async (page, ms, n = 3) => { await page.waitForTimeout(ms); await frames(page, n); };
+
+/** (51) Sayfada koşul doğru olana dek bekler (en çok ms); olmazsa false döner, kontrol yine kendi gördüğünü yazar. */
+export const until = (page, fn, arg, ms = 15000) => page.waitForFunction(fn, arg, { timeout: ms, polling: 30 }).then(() => true, () => false);
+
 /** Dokunmatik sayfa açar. url: tam adres (verilmezse tohumlu yeni oyun). fine: fareli + dokunmatik ekranlı cihaz. Dönüş: { context, page, errors, touch } */
 export async function openTouch(browser, { viewport = SIZES[0], seed = 5, url = `${BASE_URL}/?seed=${seed}&life=${seed}`, fine = false } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: true, isMobile: !fine });
@@ -20,8 +44,14 @@ export async function openTouch(browser, { viewport = SIZES[0], seed = 5, url = 
   await page.goto(url);
   await page.waitForFunction(() => window.game?.scenes?.current?.world, null, { timeout: 30000 });
   const cdp = await context.newCDPSession(page);
-  const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p, id) => ({ x: p.x, y: p.y, id })) });
+  // Olayın kendi saati elle verilir: test aracı yük altında gecikse de 50 ms'lik dokunuş oyuna 50 ms olarak ulaşır
+  let clock = 0;
+  const send = (type, points, after = null) => {
+    clock = after === null ? Math.max(Date.now(), clock + 1) : clock + after;
+    return cdp.send('Input.dispatchTouchEvent', { type, timestamp: clock / 1000, touchPoints: points.map((p, id) => ({ x: p.x, y: p.y, id })) });
+  };
   const wait = (ms) => page.waitForTimeout(ms);
+  const settle = () => (page.isClosed() ? null : frames(page));
   const mix = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
   const touch = {
     send,
@@ -32,19 +62,19 @@ export async function openTouch(browser, { viewport = SIZES[0], seed = 5, url = 
     async tap(x, y, ms = 50) {
       await send('touchStart', [{ x, y }]);
       await wait(ms);
-      await send('touchEnd', []);
-      await wait(120);
+      await send('touchEnd', [], ms);
+      await settle();
     },
     /** Tek parmak sürükleme; end: false ise parmak ekranda kalır. */
     async drag(from, to, { steps = 8, end = true } = {}) {
       await send('touchStart', [from]);
       await wait(110);
       for (let i = 1; i <= steps; i++) {
-        await send('touchMove', [mix(from, to, i / steps)]);
+        await send('touchMove', [mix(from, to, i / steps)], i === 1 ? 110 : 16);
         await wait(16);
       }
-      if (end) await send('touchEnd', []);
-      await wait(120);
+      if (end) await send('touchEnd', [], 16);
+      await settle();
     },
     /** Ortası sabit kıstırma: parmak aralığı from pikselden to piksele. */
     async pinch(center, from, to, { steps = 10 } = {}) {
@@ -58,7 +88,7 @@ export async function openTouch(browser, { viewport = SIZES[0], seed = 5, url = 
       }
       await wait(50);
       await send('touchEnd', []);
-      await wait(120);
+      await settle();
     },
   };
   return { context, page, errors, touch };
