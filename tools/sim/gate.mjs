@@ -1,7 +1,7 @@
 // Tek kapı komutu (29.4b; 33.0'da hafifletildi). Araçları paralel koşar, tek satırlık özet basar.
 //   node tools/sim/gate.mjs [--quick]   (varsayılan) cycles + bütün aşama testleri (tests/*) + compat --sample + 1 tohum × 15 gün otopilot dumanı. Hedef ≤ 5 dk.
 //   node tools/sim/gate.mjs --full      quick + compat --all + 3 tohum × 30 gün otopilot (yalnızca çökme ve bekçi/monitor; sayısal hedef yok)
-//   --jobs N  paralel iş sayısı (varsayılan: çekirdek sayısı, en çok 4)      --only <desen>: yalnızca adı desene uyan işler
+//   --jobs N  paralel iş sayısı (varsayılan: çekirdek sayısının bir eksiği, en çok 4)      --only <desen>: yalnızca adı desene uyan işler
 // Kapıda DEĞİLDİR (araç olarak elle koşulur): audit, stress, determinizm (iki otopilot koşusunu karşılaştırma), tools/sim/archive/tests.mjs.
 // Kapı dosyaları kendi sunucusundan verir (server.mjs, 54.1; LMGAME_URL verilmişse o adres). Ayrıntılı günlükler tools/sim/out/gate/ altına yazılır.
 // Çıktı (36.0, COORD-01): önce başarısızlar, geçen aşama testleri tek sayı satırında, compat / otopilot ve karar satırı HER ZAMAN en sonda. Çıkış kodu: hepsi yeşilse 0.
