@@ -163,7 +163,7 @@ export class FestivalSceneSystem {
     if (c.waypoints && c.visible && !c.task.leavingHome && isOpen(this.world, c.tileX, c.tileY) && c.tileX >= win.x0 && c.tileX <= win.x1 && c.tileY >= win.y0 && c.tileY <= win.y1) c.clearPath();
   }
 
-  /** Perdesiz şenlikler (öteki mevsimler): yerleri ve metinleri eskisi gibi; yalnızca köşesine göre dans eder, alkışlar. */
+  /** Perdesi olmayan şenlik (tanınmayan tür): yerleri ve metinleri eskisi gibi; yalnızca köşesine göre dans eder, alkışlar. */
   free() {
     if (this.parts.size) this.parts.clear();
     const on = sceneKind(this.state) === 'free';

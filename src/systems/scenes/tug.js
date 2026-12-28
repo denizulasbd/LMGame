@@ -14,9 +14,9 @@ export const tug = {
 
   setUp(sys, run, stage, { ready, main, here, coming }) {
     const side = Math.max(1, Math.min(R.side[1], Math.round(coming * 0.24)));
-    const row = ropeRow(freeIn(stage), stage.win, stage.box, Math.ceil(((side - 1) * R.step + R.gap + 11) / 8));
+    const row = ropeRow(freeIn(stage), stage.win, stage.box, Math.ceil(((side - 1) * R.step + R.gap + R.drag + 2) / 8));
     if (!row) return;
-    const max = Math.max(1, Math.min(R.side[1], Math.floor((row.n * 8 - 10 - R.gap) / R.step) + 1));
+    const max = Math.max(1, Math.min(R.side[1], Math.floor((row.n * 8 - R.drag - 1 - R.gap) / R.step) + 1));
     stage.rope = { cx: (row.x + row.n / 2) * T, y: row.y * T + 12, row, max, off: 0, teams: [[], []], from: null, fallAt: null, won: null };
     stage.focus = { x: stage.rope.cx, y: stage.rope.y - 4 };
     claim(stage, Array.from({ length: row.n }, (_, i) => ({ x: row.x + i, y: row.y })));
@@ -66,7 +66,9 @@ export const tug = {
       rope.off = rope.offAt + ((rope.won ? 1 : -1) * R.drag - rope.offAt) * f;
     } else if (rope.from !== null) {
       const grow = Math.min(1, u / 2);
+      rope.last = rope.off;
       rope.off = grow * (Math.sin(u * 1.5) * R.swing[0] + Math.sin(u * 3.7 + 1) * R.swing[1]);
+      rope.pull = rope.off > rope.last ? 1 : 0; // ip şu an kimin tarafına kayıyor
     }
   },
 
@@ -97,7 +99,8 @@ export const tug = {
     c.x = base + rope.off;
     c.y = rope.y;
     if (rope.fallAt === null) {
-      c.gesture = rope.from === null ? 'grip' : 'pull';
+      // İpi alan taraf adım adım asılır, kaptıran taraf topuklarını dayayıp geriye yatar
+      c.gesture = rope.from === null ? 'grip' : rope.pull === side ? 'pull' : 'strain';
       if (rope.from !== null) c.activityLabel = L.pull;
       return true;
     }
@@ -157,13 +160,13 @@ function drawRope(renderer, rope, x0, x1) {
   const n = Math.round(x1 - x0);
   for (let i = 0; i <= n; i++) {
     const x = Math.round(x0) + i;
-    const y = taut ? rope.y - 6 + (Math.sin(gestureClock.t * 40 + i * 0.7) > 0.85 ? 1 : 0) : rope.y + 1 + Math.round(Math.sin(i * 0.22) * 1.6);
-    renderer.fillRect(x, y - 1, 1, 4, '#3a2416');
+    const y = taut ? rope.y - 5 + (Math.sin(gestureClock.t * 40 + i * 0.7) > 0.85 ? 1 : 0) : rope.y + 1 + Math.round(Math.sin(i * 0.22) * 1.6);
+    renderer.fillRect(x, y, 1, 3, '#3a2416');
     renderer.fillRect(x, y, 1, 2, i % 4 < 2 ? '#e6c98a' : '#b98d4c');
   }
   // Ortadaki kırmızı kurdele
   const m = Math.round(rope.cx + rope.off);
-  const y = taut ? rope.y - 6 : rope.y + 1;
+  const y = taut ? rope.y - 5 : rope.y + 1;
   renderer.fillRect(m - 2, y - 2, 4, 9, '#3a1420');
   renderer.fillRect(m - 1, y - 1, 2, 7, '#e8463c');
 }

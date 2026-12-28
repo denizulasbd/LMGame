@@ -14,7 +14,7 @@ export function announce(sys, run, hero, n) {
   run.star = { id: hero.id, n: hero.name, f: n };
   hero.celebrate();
   sys.events.emit('festival:star', { character: hero, flowers: n, family });
-  if (!sys.attract) sys.events.emit('toast', { text: def.toast(hero.name), tone: 'success', icon: def.icon });
+  if (!sys.attract) sys.events.emit('toast', { text: def.toast(hero.name, n), tone: 'success', icon: def.icon });
 }
 
 /** Keyfi yerindeki huysuzlar perdenin son üçte birinde "hatır için" katılır. seat(c): yer verir (parts'a yazar), yer yoksa null. */

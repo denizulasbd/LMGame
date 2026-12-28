@@ -24,6 +24,7 @@ export const GESTURES = {
   // (54.0) yaz, güz ve kış şenlikleri. grief: yaslı sakin de yapabilir (sessiz fener anı)
   grip: { frames: ['pull0', 'pull0', 'pull0', 'pull1'], step: 0.4 },
   pull: { frames: ['pull0', 'pull1', 'pull1', 'pull0'], step: 0.22, sync: true },
+  strain: { frames: ['pull1', 'pull1', 'pull2', 'pull1'], step: 0.12, x: [0, 0, 1, 0] },
   tumble: { frames: ['fall0', 'fall0', 'fall1', 'fall2', 'fall1', 'fall1'], step: 0.28, y: [-1, 0, 1, 1, 1, 1] },
   sitlaugh: { frames: ['fall1', 'fall2', 'fall1', 'fall1'], step: 0.28, y: [1, 1, 1, 1] },
   throw: { frames: ['throw0', 'throw0', 'throw1', 'throw1'], step: 0.18 },
@@ -63,5 +64,5 @@ export const PARTY_GESTURES = {
 };
 // Başının üstündeki ifade balonunun gövdedeki karşılığı (ayakta dururken)
 export const BUBBLE_GESTURES = { sulk: 'sulk', angry: 'sulk', laugh: 'laugh' };
-// Perdesiz şenliklerde (öteki mevsimler) köşelere göre hareket (FestivalCorners)
+// Perdesi olmayan şenliklerde köşelere göre hareket (FestivalCorners)
 export const CORNER_GESTURES = { dance: 'dance', edge: 'clap', kids: 'cheer', table: 'hold' };

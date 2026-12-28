@@ -22,7 +22,7 @@ export async function openTown(page, town, golden, season = 'spring') {
     const { getSeason } = await import('/src/data/seasons.js');
     const FS = await import('/src/systems/FestivalScene.js');
 
-    const { getFestivalDecorSprite } = await import('/src/art/sprites/index.js');
+    const { getFestivalDecorSprite, getFestivalProp } = await import('/src/art/sprites/index.js');
     const { getObjectSprite } = await import('/src/art/tiles/index.js');
     
     st.goldenAge.since = golden ? st.goldenAge.since ?? { day: 1, hour: 8, minute: 0 } : null;
@@ -62,6 +62,7 @@ export async function openTown(page, town, golden, season = 'spring') {
         const sprite = getObjectSprite(o, env.season, 0);
         list.push({ s: (y + 1) * 16 - 3, image: sprite, x: x * 16 + Math.floor((16 - sprite.width) / 2), y: (y + 1) * 16 - sprite.height });
       }
+      sc().festivalScene.queueDraw(q, { decor: getFestivalDecorSprite, prop: getFestivalProp }); // (54) masalar, kabaklar, siperler, fener direkleri de örter
       if (st.seasonFestival.stage === 'active') for (const d of st.seasonFestival.decor) { const sp = getFestivalDecorSprite(d.kind, {}); if (sp) list.push({ s: d.y, image: sp, x: Math.round(d.x - sp.width / 2), y: Math.round(d.y - sp.height + 2) }); }
     };
     const visible = (c) => {
@@ -86,7 +87,7 @@ export async function openTown(page, town, golden, season = 'spring') {
 
     // (54) Perdenin işi: anahtar -> [hareketler, sahadaki roller]. Yarışmada seyircinin işi tezahürattır; sahadakiler ayrıca sayılır (field).
     const WORK = {
-      fishing: [['cheer', 'clap', 'wave', 'fan'], ['angler']], tug: [['pull', 'grip', 'tumble', 'sitlaugh', 'cheer', 'clap', 'laugh', 'wave'], ['puller']],
+      fishing: [['cheer', 'clap', 'wave', 'fan'], ['angler']], tug: [['pull', 'strain', 'grip', 'tumble', 'sitlaugh', 'cheer', 'clap', 'laugh', 'wave'], ['puller']],
       lantern: [['lantern'], []], horon: [['horon', 'wave'], []],
       pumpkin: [['carry', 'duo', 'bend', 'think', 'clap', 'laugh', 'wave', 'cheer'], ['grower', 'helper', 'referee']], harman: [['stomp', 'solo'], []], feast: [['toast', 'sip', 'hold', 'laugh', 'bow', 'wave', 'clap'], []],
       snowman: [['roll', 'bend', 'duo', 'clap', 'adorn', 'laugh', 'cheer'], ['roller']], snowball: [['bend', 'windup', 'toss', 'brush', 'cheer', 'laugh', 'clap', 'wave', 'peek', 'give'], ['thrower', 'hider', 'seeker']],

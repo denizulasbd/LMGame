@@ -2,6 +2,15 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 54 — Dört Mevsim Şenlik (SAVE_VERSION 43 kalır; `festivalScene`'de isteğe bağlı `k`, `fish`, `snow`)
+- Yaz: kıyıda balık yarışı, halat çekme, gün batımında fener anı, horon. Güz: Yılın Kabağı, harman dansı, uzun sofra (o yıl vefat eden varsa susulur). Kış: kardan adamı sakinler yapar, kartopu savaşı, sokaklarda fener alayı, ateş başında halka ve masal; kar yoksa saklambaç.
+- Perde türleri `systems/scenes/` altında kendi dosyalarında (arayüz: `scenes/index.js`); `FestivalSceneSystem` yalnızca perdeyi seçer. Kurallar `FestivalGames.js`, yerler `SceneGeometry.js`, sayı ve sözler `data/scenes/{summer,autumn,winter}.js`; zar yok.
+- Perde özellikleri: `contest` (yarışma), `calm` (herkese yakışır), `solemn` (yaslı da katılır). Keyfi yerinde huysuzlar halayın ve harmanın son üçte birinde katılır.
+- Yeni hareketler (`gestureFrames.js`: `tilt`, `sway`); akşam sahnenin üstüne şenlik fenerleri (`rendering/SceneLights.js`), kış ateşinin parıltısı kısıldı.
+- Galipler (`SCENE_STARS`): Halat Pehlivanı, Yılın Kabağı, Kartopu Ustası; günlük, Yıllık (tek satır) ve anılarda, her şenlik ailesinde art arda yıllarda aynı kişi olmaz.
+- "İzle" (`FestivalWatch.js`): şenlik kartının düğmesi kamerayı sahnenin ortasına getirir, hızı 1x yapar; kamera oynatılınca bırakır, şenlik bitince hız eskisine döner.
+- Testler `54.0-summer`, `54.1-autumn`, `54.2-winter`, `54.3-watch` (ortak `scene54.mjs`); ölçüm `festival-probe.mjs --season`, `festival-frames.mjs`; görüntüler `shots54.mjs`, `img54/`.
+
 ## Aşama 53 — Yaşayan Meydan (SAVE_VERSION 43 kalır; isteğe bağlı `festivalScene`)
 - Hareketler (`art/sprites/gestureFrames.js`, `data/gestures.js`, `rendering/Gestures.js`): 15 hareket, 38 kare, bütün görünüş ve yönlerde; ritim gerçek saniyedir, ezgi aynı saatten çalar. Düğün, Çağ Kutlaması ve sevinç anlarında da kullanılır; yaslı sakin yapmaz.
 - Sahne (`data/festivalScenes.js`, `FestivalScene.js`, `FestivalSceneSystem.js`): perdeler veride, saatten hesaplanır, kayıttan aynı yerden sürer. Görev hep 'festival'dir; roller, halaybaşı, galip ve eşler kuralla.

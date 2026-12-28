@@ -275,7 +275,7 @@ export function sceneMemory(state, c) {
   const other = (list) => (list ?? []).find((p) => p.includes(c.id))?.find((id) => id !== c.id);
   let deed = null;
   const M = MEMORIES_BY_FAMILY[familyOf(run.k)];
-  if (run.star?.id === c.id) deed = M.star;
+  if (run.star?.id === c.id) deed = (run.star.f === 0 && M.hidden) || M.star;
   else if (run.lead === c.id) deed = M.lead;
   else if (nameOf(other(run.peace))) deed = (M.peace ?? '{name} ile barıştı').replace('{name}', nameOf(other(run.peace)));
   else {

@@ -47,7 +47,7 @@ export const hide = {
     // En iyi saklanan (en son bulunan) kahraman olur
     const people = stage.hidden.map((h) => sys.world.getCharacter(h.id)).filter(Boolean);
     const hero = heroOf(sys.state, 'lights', people, (c) => stage.hidden.findIndex((h) => h.id === c.id));
-    if (hero) announce(sys, run, hero, 1);
+    if (hero) announce(sys, run, hero, 0);
   },
 
   play(sys, c, part, stage, run) {

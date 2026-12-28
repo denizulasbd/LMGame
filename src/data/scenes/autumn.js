@@ -1,5 +1,7 @@
 // (54.1) Güz: Büyük Hasat Bayramı / Hasat Bayramı. "Yılın Kabağı", harman dansı, uzun sofra.
 // Perdelerin işi: src/systems/scenes/{pumpkin,harman,feast}.js. Alanların anlamı data/festivalScenes.js'te.
+import { genitive } from '../../utils/turkish.js';
+
 const GATHER = { key: 'harvestGather', stage: 'gather' };
 const PUMPKIN = { key: 'pumpkin', stage: 'pumpkin', contest: true };
 const HARMAN = { key: 'harman', stage: 'harman' };
@@ -24,7 +26,7 @@ export const AUTUMN = {
       size: { base: 10, farming: 6, minutes: 0.002, garden: 3, energy: 0.03, harvest: 8, traits: { hardworking: 4, natureLover: 3, ambitious: 1, sleepyhead: -3, glutton: -1 } },
     },
     // Harman: ortadaki gösteri en az bu kadar oyun dakikası ve gerçek saniye sürer
-    harman: { showMinutes: 9, showSeconds: 2.4, center: 1 },
+    harman: { showMinutes: 14, showSeconds: 2.4, center: 1 },
     // Sofra: speech bilgenin sözü, silence o yıl vefat edenler için susulan an, toasts hep birlikte kadeh kaldırılan anlar (perdenin payı)
     feast: { speech: [0.24, 0.4], silence: [0.5, 0.6], toasts: [[0.4, 0.5], [0.72, 0.78], [0.86, 0.92]], strip: [2, 12] },
     leaves: { jumpSeconds: 0.9 },
@@ -96,7 +98,7 @@ export const AUTUMN = {
   memories: { star: 'kabağı yılın kabağı seçildi', lead: 'harmanın ortasında oynadı', score: 'kabağını masaya kendi taşıdı' },
   star: {
     title: 'Yılın Kabağı', names: 'h', crown: 'wheatCrown', icon: 'harvest',
-    journal: (name) => `Yılın Kabağı ${name} yetiştirmesi çıktı; kabak hâlâ masada, kimse kesmeye kıyamıyor`,
-    toast: (name) => `Yılın Kabağı ${name} bahçesinden!`,
+    journal: (name) => `Yılın Kabağı ${genitive(name)} bahçesinden çıktı; kabak hâlâ masada, kimse kesmeye kıyamıyor`,
+    toast: (name) => `Yılın Kabağı ${genitive(name)} bahçesinden!`,
   },
 };

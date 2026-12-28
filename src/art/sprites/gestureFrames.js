@@ -111,8 +111,9 @@ export const GESTURE_FRAMES = {
   sitclap1: { sit: true, front: both([[1, 11], [0, 12], [1, 12], [2, 12], [3, 11], [4, 11], [5, 11], [5, 10]]), over: true, hand: 3 },
   // ------------------------------------------------------------------------------------------------ (54.0) yaz, güz ve kış şenlikleri
   // İpe asılma: topuklar yerde, gövde geriye yaslı, iki el ipte
-  pull0: { front: both(LOW), side: { R: S_FORWARD, L: S_FORWARD2 }, legs: 'apart', legsSide: 'brace', tilt: -2, crouch: 1, over: true },
-  pull1: { front: both(LOW), side: { R: S_FORWARD, L: S_FORWARD2 }, legs: 'apart', legsSide: 'brace', tilt: -4, crouch: 2, over: true, face: 'sulk' },
+  pull0: { front: both(LOW), side: { R: S_FORWARD, L: S_FORWARD2 }, legs: 'apart', legsSide: 'brace', tilt: -2, over: true },
+  pull1: { front: both(LOW), side: { R: S_FORWARD, L: S_FORWARD2 }, legs: 'apart', legsSide: 'brace', tilt: -4, crouch: 1, over: true, face: 'sulk' },
+  pull2: { front: both(LOW), side: { R: S_FORWARD, L: S_FORWARD2 }, legs: 'apart', legsSide: 'brace', tilt: -4, crouch: 1, squash: true, over: true, face: 'sulk' },
   // Devrilme: önce kollar havada geriye, sonra yerde oturmuş kahkaha
   fall0: { front: both(HIGH), side: { L: S_BACK_UP, R: S_FRONT_UP }, legs: 'kick', tilt: -4, hand: 3, face: 'laugh' },
   fall1: { sit: true, front: both(OUT), face: 'laugh', hand: 1 },

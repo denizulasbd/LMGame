@@ -30,9 +30,9 @@ export const snowball = {
       return;
     }
     stage.field = { ...field, teams: [[], []], balls: [], puffs: [], from: null };
-    stage.focus = { x: field.x * T + 8, y: field.y * T + 8 };
+    stage.focus = { x: field.mx * T + 8, y: field.my * T + 8 };
     claim(stage, field.spots.flat());
-    crowdAround(stage, field.x + 0.5, field.y + 0.5, R.apart[1] + 1, field.rows + 1.2);
+    crowdAround(stage, field.mx + 0.5, field.my + 0.5, field.half + 1.2, field.rows + 1.2);
     const elder = judgeOf(ready.filter((c) => here(c) && c.isElder));
     if (elder) {
       sys.parts.set(elder.id, { role: 'referee' });
@@ -66,7 +66,9 @@ export const snowball = {
       if (!best || v > best.v) best = { v, x, y, spots };
     }
     if (!best) return null;
-    best.rows = Math.max(1, ...best.spots.flat().map((s) => Math.abs(s.y - best.y)));
+    // Seyirciler siperlerin çevresinde durur: alanın gerçek ortası ve yarı boyu
+    const [xs, ys] = [best.spots.flat().map((s) => s.x), best.spots.flat().map((s) => s.y)];
+    Object.assign(best, { mx: (Math.min(...xs) + Math.max(...xs)) / 2, my: (Math.min(...ys) + Math.max(...ys)) / 2, half: (Math.max(...xs) - Math.min(...xs)) / 2, rows: Math.max(1, (Math.max(...ys) - Math.min(...ys)) / 2) });
     return best;
   },
 
@@ -139,7 +141,7 @@ export const snowball = {
     const people = crew.flat().map((id) => sys.world.getCharacter(id));
     const hero = heroOf(sys.state, 'lights', people, (c) => (run.race[c.id] ?? 0) * 100 + throwSkill(c));
     if (!hero) return;
-    announce(sys, run, hero, run.race[hero.id] ?? 0);
+    announce(sys, run, hero, Math.max(1, run.race[hero.id] ?? 0));
     // Karşı karşıya oynayan küsler: araları soğumuşsa barışırlar (var olan barışma kuralı, bir kez)
     for (const a of crew[0]) for (const b of crew[1]) {
       const [x, y] = [a, b].map((id) => sys.world.getCharacter(id));

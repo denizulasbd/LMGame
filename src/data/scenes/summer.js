@@ -27,7 +27,7 @@ export const SUMMER = {
   rules: {
     // Halat: side takımdaki en çok kişi, step iki kişinin arası (piksel), gap ortadaki boşluk; ready: çekişme, finish: sonuç (perdenin payı)
     tug: {
-      side: [1, 8], step: 13, gap: 12, joinUntil: 0.3, ready: 0.26, arrive: 0.8, finish: 0.72, swing: [6, 3], fallSeconds: 2.6, drag: 9,
+      side: [1, 8], step: 13, gap: 12, joinUntil: 0.3, ready: 0.26, arrive: 0.8, finish: 0.72, swing: [10, 4], fallSeconds: 2.6, drag: 14,
       // Güç: yaş, enerji, keyif, huy ve bedenle yapılan meslekler (kademe başına)
       power: { base: 10, child: -6, youth: 1, elder: -5, energy: 0.06, fun: 0.02, traits: { hardworking: 3, ambitious: 2, natureLover: 1, sleepyhead: -3, glutton: 2 }, skills: { woodcutting: 2, masonry: 2, mining: 2, building: 1.5, farming: 1, husbandry: 1 } },
     },
@@ -40,7 +40,7 @@ export const SUMMER = {
   gestures: {
     sunGather: { own: ['wave', 'fan', 'laugh', 'bend', 'cheer', 'splash'], front: ['fan', 'wave', 'laugh', 'fan', 'wave'], decorate: ['bend', 'wave', 'bend'], kids: ['splash', 'splash', 'cheer'] },
     fishing: { own: ['clap', 'cheer', 'fan', 'wave'], crowd: ['clap', 'fan', 'clap', 'wave'] },
-    tug: { own: ['pull', 'grip', 'clap', 'cheer', 'laugh', 'tumble', 'sitlaugh'], crowd: ['cheer', 'clap', 'cheer'], referee: ['wave', 'clap'] },
+    tug: { own: ['pull', 'strain', 'grip', 'clap', 'cheer', 'laugh', 'tumble', 'sitlaugh'], crowd: ['cheer', 'clap', 'cheer'], referee: ['wave', 'clap'] },
     lantern: { own: ['lantern'] },
     horon: { own: ['horon', 'wave'] },
   },

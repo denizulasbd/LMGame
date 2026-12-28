@@ -5,7 +5,7 @@ import { festivalTown } from './scene53.mjs';
 
 /** Perdenin işi sayılan hareketler (festival-probe.mjs'teki WORK ile aynı anlamda). */
 const WORK = {
-  sunGather: 'wave fan laugh bend clap splash cheer', fishing: 'cheer clap wave fan', tug: 'pull grip tumble sitlaugh cheer clap laugh wave', lantern: 'lantern', horon: 'horon wave',
+  sunGather: 'wave fan laugh bend clap splash cheer', fishing: 'cheer clap wave fan', tug: 'pull strain grip tumble sitlaugh cheer clap laugh wave', lantern: 'lantern', horon: 'horon wave',
   harvestGather: 'wave sip laugh bend cheer sitlaugh clap', pumpkin: 'carry duo bend think clap laugh wave cheer', harman: 'stomp solo cheer', feast: 'toast sip hold laugh bow wave clap',
   snowman: 'roll bend duo clap adorn laugh cheer', snowball: 'bend windup toss brush cheer laugh clap wave peek give', parade: 'lampwalk lantern', fireside: 'sway snugL snugR wave clap hold give',
 };

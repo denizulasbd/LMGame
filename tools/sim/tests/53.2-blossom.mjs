@@ -183,7 +183,7 @@ async function others() {
   }))]);
   check('53.2: sıradan akşam şenliğinde bir gün halay, öteki gün eşli dans', ring.kind === 'eveningRing' && ring.count.halay >= 4 && ring.count.lead === 1 && pairs.kind === 'eveningPairs' && pairs.count.duet >= 4, JSON.stringify([ring, pairs]));
   // (54.0) Yaz şenliğinin artık kendi perdeleri var: çiçek şenliğinin hareketleri değil, halat çekme görülür (ayrıntısı 54.0-summer'da)
-  check('53.2: öteki mevsim şenlikleri çiçek şenliğinin kopyası değildir: kendi perdeleri, kendi hareketleri', summer.run?.run?.k === 'sun' && summer.count.pull >= 4 && !summer.count.halay && !summer.count.dance && summer.labels.filter((l) => /^İpe |^İpin /.test(l)).length >= 4, JSON.stringify([summer.count, summer.labels.slice(0, 4)]));
+  check('53.2: öteki mevsim şenlikleri çiçek şenliğinin kopyası değildir: kendi perdeleri, kendi hareketleri', summer.run?.run?.k === 'sun' && (summer.count.pull ?? 0) + (summer.count.strain ?? 0) >= 4 && !summer.count.halay && !summer.count.dance && summer.labels.filter((l) => /^İpe |^İpin /.test(l)).length >= 4, JSON.stringify([summer.count, summer.labels.slice(0, 4)]));
 }
 
 // --- h) denge: aynı kasaba, sahne açık ve kapalı (kapalı: 52'nin davranışı); şenlik gününün sonunda ortalama ihtiyaçlar

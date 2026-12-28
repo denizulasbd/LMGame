@@ -233,7 +233,7 @@ const PROPS = {
   sunCrown: { rows: ['..P..P..P...', '.KPKKPKKPK..', '.KoPoPoPoK..', '..KKKKKKK...'], grip: [6, 2] }, // Halat Pehlivanı
   lampPost: { rows: ['.KKKKK.', 'KoPPPoK', 'KPuuuPK', 'KPuuuPK', 'KoPPPoK', '.KKOKK.', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '.KKwKK.', '.kkkkk.'], grip: [3, 18] },
   // (54.1) güz
-  cup: { rows: ['KKKK.', 'KuuKK', 'KaaKK', 'KaaK.', 'KKKK.'], grip: [2, 4] },
+  cup: { rows: ['.KKK..', 'KPuPK.', 'KXwXKK', 'KXwXKK', 'KxxxK.', '.KKK..'], grip: [2, 5] },
   bread: { rows: ['.KKK.', 'KXXEK', '.KKK.'], grip: [2, 2] },
   trestle: { rows: ['KKKKKKKKKKKKKKKK', 'XXXXwXXXXXXXwXXX', 'wwwwwwwwwwwwwwww', 'KwKKKKKKKKKKKKwK', '.wK..........Kw.', '.wK..........Kw.', '.KK..........KK.'], grip: [0, 0] },
   feast0: { rows: feastRows(0), grip: [0, 0] },
