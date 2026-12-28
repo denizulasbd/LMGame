@@ -301,8 +301,8 @@ export class CivicPanel {
         ...(pts.bonus !== 0 ? [row(CIVIC_TEXT.welfare.extraBonus(pts.bonus))] : []),
         ...reasons.buffs.map((b) => row(CIVIC_TEXT.welfare.buffHappiness(b.name, b.happiness), 'civic-row-note')),
         ...(pts.golden !== 0 ? [row(CIVIC_TEXT.welfare.golden(pts.golden))] : []),
-        ...(pts.heart !== 0 ? [row(CIVIC_TEXT.welfare.heart(pts.heart, reasons.heartCauses), pts.heart < 0 ? 'is-bad' : 'is-good')] : []),
         ...(pts.top !== 0 ? [row(CIVIC_TEXT.welfare.top(pts.top))] : []),
+        ...(pts.heart !== 0 ? [row(CIVIC_TEXT.welfare.heart(pts.heart, reasons.heartCauses), pts.heart < 0 ? 'is-bad' : 'is-good')] : []),
         ...(pts.late !== 0 ? [row(CIVIC_TEXT.welfare.missingLuxury(reasons.missing.map((m) => m.name).join(', '), -pts.late), 'is-bad')] : []),
         ...(reasons.bonusMult < 1 ? [row(CIVIC_TEXT.welfare.expectation(reasons.expectationCauses.join('/'), Math.round(reasons.bonusMult * 100)), 'is-bad')] : []),
         ...reasons.expectationHints.map((h) => row(h, 'civic-row-note')), // (43.1) Kasaba: eksik olanın tek cümlesi

@@ -14,6 +14,10 @@ export async function installStock51(page) {
     let cur = fresh();
     const bump = (map, key, v) => (map[key] = (map[key] ?? 0) + v);
 
+    P.lostBy = {}; // (yapı türü -> boşa giden) dolu depoya üretenler
+    let maker = null;
+    const origProduce = eco.produce.bind(eco);
+    eco.produce = (resource, amount, building = null) => { maker = building?.type ?? null; try { return origProduce(resource, amount, building); } finally { maker = null; } };
     let refund = 0;
     const origRefund = eco.refund.bind(eco);
     eco.refund = (...args) => { refund++; try { return origRefund(...args); } finally { refund--; } };
@@ -23,7 +27,10 @@ export async function installStock51(page) {
       if (!refund) {
         if (added > 0) bump(cur.made, resource, added);
         const lost = Math.floor(amount) - added;
-        if (lost > 0) bump(cur.lost, resource, lost);
+        if (lost > 0) {
+          bump(cur.lost, resource, lost);
+          bump((P.lostBy[resource] ??= {}), maker ?? 'diğer', lost);
+        }
       }
       return added;
     };

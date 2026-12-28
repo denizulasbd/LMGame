@@ -40,12 +40,13 @@ for (const run of RUNS) {
 
   const win = run === 's101' ? [53, 75] : [js.find(Boolean).days - 14, js.find(Boolean).days];
   console.log(`\nMallar, G${win[0]}-${win[1]}:\n`);
-  row('mal', 'gün sonu tavanda', 'tavanda saat', 'en düşük stok', 'günlük üretim', 'günlük tüketim', 'günlük boşa giden');
-  rule(7);
+  row('mal', 'gün sonu en az %98 dolu', 'gün sonu tam dolu', 'tavanda saat', 'en düşük stok', 'günlük üretim', 'günlük tüketim', 'günlük boşa giden');
+  rule(8);
   for (const [k, name] of Object.entries(GOODS)) {
     const w = (j) => D(j).filter((d) => d.day >= win[0] && d.day <= win[1]);
     row(
       name,
+      show(js, (j) => `%${Math.round(100 * mean(w(j).map((d) => (d.stock[k] >= 0.98 * d.limit[k] ? 1 : 0))))}`),
       show(js, (j) => `%${Math.round(100 * mean(w(j).map((d) => (d.stock[k] >= d.limit[k] ? 1 : 0))))}`),
       show(js, (j) => `%${Math.round(100 * mean(w(j).map((d) => (d.capHours[k] ?? 0) / Math.max(1, 24))))}`),
       show(js, (j) => String(Math.min(...w(j).map((d) => d.stock[k])))),
