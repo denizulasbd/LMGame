@@ -117,6 +117,7 @@ const out = await page.evaluate(async () => {
     }
     if (idleWithFreeWorker) break;
   }
+  st.resources.wood = 999; // sonraki bölümler eskisi gibi bol odunla
   check('canlı işçiler ilkbaharda tarlayı ekip bakımını bitirir; büyürken tarla boşta (idle) kalır ve işçiler başka işe gider', sawFieldWorkers >= 1 && field.field.stage === 'growing' && field.field.tendedToday && field.idle && idleWithFreeWorker, `maxİşçi=${sawFieldWorkers} aşama=${field.field.stage} bakıldı=${field.field.tendedToday} idle=${field.idle} başkaİş=${idleWithFreeWorker}`);
 
   // ---- 3. Büyüme süresi: bakımlı kuru ≈ 3 gün (±%10), bakımsız daha uzun, yağmurlu daha kısa
