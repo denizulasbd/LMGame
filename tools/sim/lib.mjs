@@ -32,6 +32,19 @@ export function parseArgs(argv = process.argv.slice(2)) {
   return { positional, options };
 }
 
+/** (54.1) Test tarayıcısının ayarı: çizim ayrı bir işlem yerine sayfanınkinde yapılır (ekran kartı yok; dört iş yan yana koşarken ~%12 daha az işlemci). */
+export const LAUNCH = { args: ['--in-process-gpu'] };
+
+/** (54.1) Canlı döngülü sayfada saniyedeki kare sınırı (sayfa açılmadan önce çağrılır). */
+export const capFrames = (page, fps) => page.addInitScript((gap) => {
+  const raf = window.requestAnimationFrame.bind(window);
+  let last = 0;
+  window.requestAnimationFrame = (cb) => {
+    const wait = (now) => { if (now - last < gap) raf(wait); else { last = now; cb(now); } };
+    return raf(wait);
+  };
+}, 1000 / fps - 2);
+
 /**
  * Tarayıcıyı açar, oyunu verilen tohumla yükler ve döngüyü durdurur.
  * Dönüş: { browser, page, errors } — errors: sayfa hataları ve konsol uyarıları
@@ -44,7 +57,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
  */
 export async function openGame({ seed = 42, life = seed, path = '', viewport = { width: 1280, height: 800 }, randomSeed = seed, stopLoop = true, enginesOff = null, storage = null, fps = 0 } = {}) {
   const { chromium } = require('playwright');
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.stack ?? e)));
@@ -76,14 +89,7 @@ export async function openGame({ seed = 42, life = seed, path = '', viewport = {
     }, randomSeed);
   }
   if (fps > 0) {
-    await page.addInitScript((gap) => {
-      const raf = window.requestAnimationFrame.bind(window);
-      let last = 0;
-      window.requestAnimationFrame = (cb) => {
-        const wait = (now) => { if (now - last < gap) raf(wait); else { last = now; cb(now); } };
-        return raf(wait);
-      };
-    }, 1000 / fps - 2);
+    await capFrames(page, fps);
   }
   if (stopLoop && !path) {
     // Oyun döngüsü hiç kare çalıştırmasın: aksi halde sayfa açılışıyla loop.stop() arasında gerçek zamana (ve

@@ -2,7 +2,7 @@
 // yıllar arasında gezilir, dilek seçilir, "Depodan ver" basılır, Hedefler'de tek satır görünür, pencere kapanır.
 // Kullanım: node tools/sim/tests/52.2-yearbook-ui.mjs [--verbose] [--shots klasör]   ya da   node tools/sim/gate.mjs --quick --only 52.2
 import fs from 'fs';
-import { createChecks, parseArgs, BASE_URL } from '../lib.mjs';
+import { createChecks, parseArgs, capFrames, BASE_URL } from '../lib.mjs';
 import { launch, openTouch, frames, rest, until } from '../touch.mjs';
 
 const { check, report } = createChecks();
@@ -71,6 +71,7 @@ const run = async (viewport, touchMode) => {
   } else {
     context = await browser.newContext({ viewport, deviceScaleFactor: options.shots ? 2 : 1 });
     page = await context.newPage();
+    await capFrames(page, 20);
     page.on('pageerror', (e) => errors.push(String(e.stack ?? e)));
     await page.goto(`${BASE_URL}/?seed=5&life=5`);
     await page.waitForFunction(() => window.game?.scenes?.current?.world, null, { timeout: 30000 });

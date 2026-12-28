@@ -1,13 +1,13 @@
 // (50.0) Dokunmatik testlerin ortak yardımcıları: hasTouch bağlamında oyun ve CDP ile gerçek dokunma olayları.
 import { createRequire } from 'module';
-import { BASE_URL } from './lib.mjs';
+import { BASE_URL, LAUNCH, capFrames } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 export const SIZES = [{ width: 390, height: 664 }, { width: 750, height: 342 }, { width: 1080, height: 810 }];
 
 export async function launch() {
   const { chromium } = require('playwright');
-  return chromium.launch();
+  return chromium.launch(LAUNCH);
 }
 
 /**
@@ -38,6 +38,7 @@ export const until = (page, fn, arg, ms = 15000) => page.waitForFunction(fn, arg
 export async function openTouch(browser, { viewport = SIZES[0], seed = 5, url = `${BASE_URL}/?seed=${seed}&life=${seed}`, fine = false } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: true, isMobile: !fine });
   const page = await context.newPage();
+  await capFrames(page, 30); // (54.1) ekran kartsız makinede 60 kare bütün çekirdekleri doldurur; oyun adımı değişmez
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.stack ?? e)));
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.push(`[${m.type()}] ${m.text()}`));

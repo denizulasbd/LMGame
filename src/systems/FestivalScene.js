@@ -202,7 +202,7 @@ function giftScore(state, a, b) {
 
 /**
  * Çiçek çiftleri [{ a, b, peace }]: a verir (sonra b de verir). did: çiçeğini vermiş olanların kimlikleri (kayıttan dönünce); vermeyenler
- * önce. Yakında duran yeğlenir (kısa perdede yolda vakit geçmesin); group(c): aynı kümedekiler yeğlenir (sonra birlikte dans edecekler).
+ * önce. Yakında duran yeğlenir (kısa perdede yolda vakit geçmesin); group(c): aynı kümedekiler yeğlenir (sonra birlikte dans edecekler; 54.1: yakınlıktan önce gelir, dans edecek biri içine kapanığa düşüp eşsiz kalmasın).
  */
 export function giftPairs(state, people, did = new Set(), group = null) {
   const list = [];
@@ -210,7 +210,7 @@ export function giftPairs(state, people, did = new Set(), group = null) {
     if (a === b) continue;
     const s = giftScore(state, a, b);
     const far = Math.min(R.give.apart * 20, Math.hypot(a.tileX - b.tileX, a.tileY - b.tileY) * R.give.apart);
-    if (s > 0) list.push({ a, b, s: s - far + (group && group(a) === group(b) ? 70 : 0) + (did.has(a.id) ? 0 : 60) + (did.has(b.id) ? 0 : 60) });
+    if (s > 0) list.push({ a, b, s: s - far + (group && group(a) === group(b) ? R.give.group : 0) + (did.has(a.id) ? 0 : 60) + (did.has(b.id) ? 0 : 60) });
   }
   return match(list).map(({ a, b }) => ({ a, b, peace: seeksPeace(state, a, b) && !lovers(a, b) }));
 }

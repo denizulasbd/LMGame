@@ -93,7 +93,7 @@ export const SCENE_RULES = {
     traits: { hardworking: 1, natureLover: 1, ambitious: 1, sleepyhead: -1, glutton: -1 },
   },
   // offer .. passBack: buluşmalarından sonraki oyun dakikaları; linger: gülüşme (finale'de sonra dansa geçilir); solo: tek başına çiçeğini bırakma
-  give: { offer: 4, pass: 7, back: 11, passBack: 15, linger: 4, solo: 8, apart: 4, score: 2, minScore: -5, refuseBelow: -35, refuseFeuds: 3 },
+  give: { offer: 4, pass: 7, back: 11, passBack: 15, linger: 4, solo: 8, apart: 4, group: 130, score: 2, minScore: -5, refuseBelow: -35, refuseFeuds: 3 },
   pairs: { rematch: 3, radius: [7, 6], turnBeats: 16, slowFrom: 0.72, slow: 0.45, farewell: 0.88, second: 0.5 },
   speech: { seconds: 3.4, every: 1.5, max: 4, rest: 7 }, // gerçek saniye: iki söz arası, aynı anda en çok, aynı kişinin susma süresi
   keepPast: 12, // hatırlanan eski şenlik: dört mevsim x üç yıl (galip ve halaybaşı art arda yıllarda aynı kişi olmasın)
