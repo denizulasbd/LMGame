@@ -182,7 +182,7 @@ export function sanitizeStall(raw) {
       ...(o.show && Number.isFinite(o.show.p) ? { show: { p: Math.max(0, Math.min(1, o.show.p)), ...(o.show.done ? { done: true } : {}) } } : {}),
     };
   }
-  const bag = Object.fromEntries(Object.keys(DECOR_SEASONS).map((b) => [b, (Array.isArray(raw.bag?.[b]) ? raw.bag[b] : []).map(int).filter((t) => t >= 0 && t < S.colors).slice(0, 99)]).filter(([, l]) => l.length));
+  const bag = Object.fromEntries(Object.keys(DECOR_SEASONS).map((b) => [b, (Array.isArray(raw.bag?.[b]) ? raw.bag[b] : []).map(int).filter((t) => t !== null && t >= 0 && t < S.colors).slice(0, 99)]).filter(([, l]) => l.length));
   const kinds = Object.values(STALL_ITEMS).map((i) => i.wear.kind);
   const w = raw.wear;
   const wear = w && kinds.includes(w.k) && int(w.d) > 0 && int(w.t) >= 0 && int(w.t) < S.colors ? { k: w.k, t: int(w.t), d: int(w.d) } : null;
