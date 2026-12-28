@@ -18,7 +18,8 @@ const root = path.resolve(here, '../..');
 const outDir = path.join(here, 'out', 'gate');
 const { options } = parseArgs();
 const full = Boolean(options.full);
-const jobsMax = Number(options.jobs ?? Math.min(4, os.cpus().length)) || 1;
+// (54.1) Bir test birkaç sayfayı yan yana açar: çekirdek sayısı kadar iş birbirini yavaşlatıyordu (4 çekirdekte 4 iş 390 sn, 3 iş 318 sn)
+const jobsMax = Number(options.jobs ?? Math.max(1, Math.min(4, os.cpus().length - 1))) || 1;
 const only = typeof options.only === 'string' ? new RegExp(options.only) : null;
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
