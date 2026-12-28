@@ -2,6 +2,16 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 51 — Kararın Bedeli (SAVE_VERSION 43 kalır; isteğe bağlı `town.heartAt` ve dilekçede `scale`)
+- Bölüm 0: telefonda üst çubuk üç satır, en çok iki önemli çip (gerisi "Olaylar"da); "Anladım" düğmesi ve bildirimler hiçbir zaman dock'un ya da birbirinin üstüne binmez; ipuçlarında "Dokun:".
+- Refah (`data/welfare.js`, `Welfare.js`, `TownStatus.welfareBreakdown`): halkın gönlü (sadakat ortalaması) refahtan puan düşer, Sakin ve üstünde düşüş yok; %85'in üstünü bonuslar değil sakinlerin gerçekten iyi olması açar; eksik lüks yine en son düşer.
+- "Neyden oluşuyor?" satırlarının toplamı ekrandaki refahtır; "Halkın gönlü" satırı nedenleri Halkın Nabzı'ndan alır.
+- Eski kayıtta yeni pay 2 oyun gününde yavaşça yerine oturur; gönül payı refahı tek başına %40'ın altına indirmez (kısır döngü yok).
+- Bakımın mal kısmı (`UPKEEP_GOODS`): Kasaba ve Şehir'de büyür, yalnızca yarısından dolu depodan alınır, odunda kış payına dokunmaz; Mezra ve Köy aynı.
+- Kraliyet Fermanı ve alet / atölye dilekçesi (`data/townDemand.js`, `TownDemand.js`): istenen mal ve ödül kasabanın nüfusuyla aynı oranda büyür; açık istekler eski miktarıyla biter.
+- Ölçüm: `measure51.sh`, `summary51.mjs`, `autopilot.mjs --stock51`; önce / sonra `docs/playtest/51-olcum.md`, görüntüler `img51/`.
+- Testler: `51.0-welfare.mjs`, `51.1-stock.mjs`, `51.2-phone.mjs`.
+
 ## Aşama 50 — Her Cihazda (SAVE_VERSION 43 kalır; oyun dengesi, kayıt ve fare / klavye davranışı değişmedi)
 - Bölüm 0: telefonda bildirim açık kartın adını örtmez; sol sütun olay çiplerinin altında biter, yer yoksa gizlenir.
 - Dokunmatik harita (`core/TouchInput.js`, `core/PointerMode.js`, `data/touch.js`): tek parmak kaydırır, dokunuş seçer, iki parmak her araçta kaydırır / yakınlaştırır, uzun basınca harita ipucu; son kullanılan girdi türü geçerli, sahte fare olayları yok sayılır.
