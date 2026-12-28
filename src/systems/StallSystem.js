@@ -210,7 +210,7 @@ export class StallSystem {
   /** Şenlik sahnesinin boş bırakacağı karolar: tezgâh ve kuyruğun başı. */
   reserved() {
     if (!this.today || !this.site) return [];
-    const shut = this.today.late || S.skipActs.includes(this.world.festivalScene?.stage?.info?.act.key); // alışveriş yokken kuyruğun yeri de sahnenindir
+    const shut = this.today.late || this.waiting; // alışveriş yokken kuyruğun yeri de sahnenindir
     return shut ? this.site.tiles : [...this.site.tiles, ...this.site.queue.slice(0, 2)];
   }
 
@@ -310,9 +310,15 @@ export class StallSystem {
     if (this.show) return;
     // Son perde (dans, sofra, ateş başı) ve harman herkesindir: tezgâhtar da şenliğe katılır, tabela geri döner
     if (!open.late && this.lastCall(run) < S.shop.packMinutes) this.pack(open);
-    if (open.late || S.skipActs.includes(this.world.festivalScene?.stage?.info.act.key)) return;
+    if (open.late || this.waiting) return;
     this.staff(open);
     this.invite(open, run);
+  }
+
+  /** Herkesin eline iş düşen ilk perde (kardan adam) sürüyor mu? Sonuna doğru tezgâhtar yerini alır. */
+  get waiting() {
+    const info = this.world.festivalScene?.stage?.info;
+    return Boolean(info) && S.skipActs.includes(info.act.key) && info.t < S.skipUntil;
   }
 
   /** Alışverişin biteceği perdeye (son perde ya da S.closeActs) kaç dakika kaldı? */
@@ -490,7 +496,8 @@ export class StallSystem {
   /** Neyi, kime alacağına ve kimin ödeyeceğine tezgâhın başında karar verir. */
   choose(c, e) {
     const people = this.here();
-    const got = new Set(this.book.gifts.map((g) => g[0]));
+    // Bugün hediye almış ya da yolda hediyesi olan kişiye ikincisi gitmez
+    const got = new Set([...this.book.gifts.map((g) => g[0]), ...this.today.owe.map((o) => o[1]), ...[...this.errands.values()].flatMap((x) => (x.to !== undefined ? [x.to] : []))]);
     const gift = has(c, 'glutton') && !c.isChild && c.id % 2 ? null : c.isChild ? null : giftFor(this.state, c, people, got, S.shop.peace.includes(familyOf(this.state.festivalScene?.run?.k)));
     let good = goodFor(c, gift);
     let price = goodPrice(c, good);

@@ -103,6 +103,8 @@ async function morning() {
     game.events.emit('ui:storyAction', { uid: card.uid });
     out.byCard = open();
     game.render(0);
+    await new Promise((ok) => { setTimeout(ok, 600); }); // çipler yarım saniyede bir yenilenir
+    game.render(0);
     const chip = [...document.querySelectorAll('.is-festival')].find((e) => /15:00/.test(e.textContent));
     chip?.click();
     out.byChip = open();
@@ -141,8 +143,11 @@ async function place(town, golden, season) {
     const { win } = sc.festivalScene.stage;
     const out = { site: [site.x, site.y], open: site.tiles.every((t) => world.map.isWalkable(t.x, t.y)), cover: Math.max(0, ...cover.values()), inWin: site.x >= win.x0 && site.x + 1 <= win.x1 && site.y >= win.y0 && site.y <= win.y1 };
     const purses = new Map(st.characters.map((c) => [c.id, c.coins ?? 0]));
-    let low = 0; let most = 0; let bought = 0; let spent = 0; let onStall = 0; let kidPaid = 0;
-    game.events.on('stall:sold', (e) => { bought++; spent += e.price; });
+    let low = 0; let most = 0; let bought = 0; let spent = 0; let onStall = 0; let kidPaid = 0; let gifts = 0;
+    const taken = new Map();
+    const hand = sc.stall.handOver.bind(sc.stall);
+    sc.stall.handOver = (a, b, e) => { hand(a, b, e); if (!e.given || [a, b].some((c) => !c.memories.some((m) => m.text.includes('aldı') || m.text.includes('barış')))) return; gifts++; taken.set(b.id, (taken.get(b.id) ?? 0) + 1); };
+    game.events.on('stall:sold', (e) => { bought++; if (e.for !== e.character && e.for.isChild && !e.character.isChild && [...sc.stall.errands].some(([id, x]) => id === e.for.id && x.payer === e.character.id)) gifts++; spent += e.price; });
     const said = new Set();
     st.time.speed = 4;
     for (let i = 0; i < 9000 && st.events.festival.active; i++) {
@@ -155,7 +160,7 @@ async function place(town, golden, season) {
       for (const x of st.stall?.open?.said ?? []) said.add(x);
     }
     const texts = st.characters.flatMap((c) => c.memories.filter((m) => /kurabiye|mendil|rozet|oyuncak at/.test(m.text)).map((m) => m.text));
-    Object.assign(out, { low, most, bought, spent, onStall, kidPaid, said: said.size, gave: texts.filter((t) => /(ye|ya|e|a) (kurabiye|mendil|rozet|oyuncak at) aldı$/.test(t) && !/kendine/.test(t)).length, got: texts.filter((t) => /hediye aldı$/.test(t)).length, held: st.stall.gifts.length, trinkets: st.characters.filter((c) => c.trinket).length, less: [...purses].filter(([id, n]) => (st.characters.find((c) => c.id === id)?.coins ?? 0) < n).length, left: st.characters.filter((c) => c.task?.activity !== 'festival' && (c.gesture || c.prop)).length });
+    Object.assign(out, { low, most, bought, spent, onStall, kidPaid, gifts, twice: [...taken.values()].filter((n) => n > 1).length, said: said.size, gave: texts.filter((t) => /(ye|ya|e|a) (kurabiye|mendil|rozet|oyuncak at) aldı$/.test(t) && !/kendine/.test(t)).length, got: texts.filter((t) => /hediye aldı$/.test(t)).length, held: st.stall.gifts.length, trinkets: st.characters.filter((c) => c.trinket).length, less: [...purses].filter(([id, n]) => (st.characters.find((c) => c.id === id)?.coins ?? 0) < n).length, left: st.characters.filter((c) => c.task?.activity !== 'festival' && (c.gesture || c.prop)).length });
     // Birkaç saat sonra elden kalkar
     const goal = st.totalMinutes + 320;
     for (let i = 0; i < 9000 && st.totalMinutes < goal; i++) game.update(1 / 60);
@@ -166,7 +171,7 @@ async function place(town, golden, season) {
   all.push(...errors);
   const name = `${town} ${golden ? 'panayır' : 'mevsim şenliği'} (${season})`;
   check(`54.4: ${name}: tezgâh görünür, yolu kapatmaz, sahnenin penceresindedir; kimse üstünde dans etmez`, r.site && r.open && r.cover < 0.4 && r.inWin && r.onStall === 0, JSON.stringify(r));
-  check(`54.4: ${name}: sakinler sırayla uğrar (aynı anda en çok üç kişi), keseler eksiye düşmez, çoğu birine verir; hediye birkaç saat durur`, r.bought >= 6 && r.low === 0 && r.most <= 3 && r.got >= r.bought * 0.5 && r.held > 0 && r.trinkets > 0 && r.less > 0 && r.left === 0 && r.gone === 0 && r.said >= 5, JSON.stringify(r));
+  check(`54.4: ${name}: sakinler sırayla uğrar (aynı anda en çok üç kişi), keseler eksiye düşmez, çoğu birine verir; hediye birkaç saat durur`, r.bought >= 6 && r.low === 0 && r.most <= 3 && r.gifts >= r.bought * 0.5 && r.got > 0 && r.gave > 0 && r.twice === 0 && r.held > 0 && r.trinkets > 0 && r.less > 0 && r.left === 0 && r.gone === 0 && r.said >= 5, JSON.stringify(r));
 }
 
 /** Kim ne alır, kim öder; saf kurallar ve gece ışığının tavanı. */

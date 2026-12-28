@@ -24,8 +24,8 @@ export const STALL = {
   show: { at: { spring: [null, 0.2], summer: [null, 0.3], autumn: ['harman', 0.66], winter: [null, 0.14] }, latest: 0.86, seconds: 9, maxShare: 0.2 },
   // Sakinlerin alışverişi: aynı anda tezgâha gidenler, kuyruk, oyun dakikası olarak işlerin süresi
   shop: {
-    max: 3, // yolda, kuyrukta ve hediyesini götürenler toplamı (kalabalık şenlikte; azsa her on kişiye biri)
-    perPerson: 10,
+    max: 3, // yolda, kuyrukta ve hediyesini götürenler toplamı (kalabalık şenlikte; azsa her dokuz kişiye biri)
+    perPerson: 9,
     everyMinutes: 4,
     buyMinutes: 4,
     giveMinutes: 4,
@@ -42,6 +42,7 @@ export const STALL = {
   goods: { cookie: { name: 'kurabiye', price: 2 }, hanky: { name: 'mendil', price: 3 }, badge: { name: 'rozet', price: 3 }, toy: { name: 'oyuncak at', price: 4 } },
   skipActs: ['snowman'], // herkesin eline iş düşen ilk perde: tezgâhtar da kardan adama yardım eder, tezgâhı tabela bekler
   closeActs: ['harman'], // son perdeden önce de olsa bu perde başlarken alışveriş biter: tezgâhtar harmana koşar
+  skipUntil: 0.7, // o perdenin bu payına dek
   minPeople: 16, // şenlikte bundan az kişi varsa tezgâhtar durmaz, tabela bekler (oyuncu yine alabilir)
   callEvery: 9, // tezgâhtarın seslenişi (gerçek saniye)
   speechSeconds: 3.4,

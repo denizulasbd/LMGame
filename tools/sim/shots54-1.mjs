@@ -146,7 +146,8 @@ async function panel(viewport, file, touch) {
     for (const c of [...sc.storyDirector.visible]) if (c.event !== 'stall:opened') sc.storyDirector.dismiss(c.uid);
     const { site } = sc.stall;
     sc.camera.zoom = touch ? 2 : 3;
-    sc.camera.centerOn(site.px + (touch ? 0 : 60), site.py, innerWidth, innerHeight);
+    sc.camera.centerOn(site.px + (touch ? 0 : 20), site.py + (touch ? 60 : 0), innerWidth, innerHeight);
+    document.head.append(Object.assign(document.createElement('style'), { textContent: '.resource-delta, .toast, .hint-card { display: none !important; }' })); // hızlı sarımın biriken yazıları
     for (let i = 0; i < 3; i++) game.render(0);
   }, touch);
   await page.waitForTimeout(400);
@@ -163,8 +164,7 @@ async function life() {
   await page.evaluate(() => {
     const sc = game.scenes.current;
     let n = 0;
-    while (n++ < 4000 && [...sc.stall.errands.values()].filter((e) => e.there && e.step !== 'sell').length < 2) game.update(1 / 60);
-    for (let i = 0; i < 20; i++) game.update(1 / 60);
+    while (n++ < 9000 && !([...sc.stall.errands.values()].filter((e) => e.there && e.step !== 'sell').length >= 2 && [...sc.stall.errands.keys()].filter((id) => sc.world.getCharacter(id)?.speech).length <= 1)) game.update(1 / 60);
     for (const c of game.state.characters) if (!c.speech?.scene) c.bubble = null;
     const { site } = sc.stall;
     sc.camera.zoom = 4;

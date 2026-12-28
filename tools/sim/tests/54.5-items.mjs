@@ -67,11 +67,13 @@ async function decorAndPower() {
     out.shown = !item().hidden && !item().classList.contains('is-locked') && /×1/.test(item().textContent);
     // Yerleştir
     const at = spot();
+    game.events.emit('ui:setTool', { tool: 'build', buildType: 'festivalTree' });
     const placed = sc().construction.placeSite('festivalTree', at.x, at.y);
     const finish = (b) => { const job = sc().jobs.jobs.find((j) => j.buildingId === b.id); if (job) sc().jobs.cancel(job); sc().construction.complete(b); };
     finish(placed.building);
     const { tone, id } = placed.building;
     out.placed = [placed.ok, bagCount(S(), 'festivalTree'), sc().construction.placeSite('festivalTree', at.x + 3, at.y).ok].join();
+    out.tool = sc().tools.tool;
     const after = power();
     out.power = after === before;
     if (!out.power) { const [x, y] = [JSON.parse(before), JSON.parse(after)]; out.differs = Object.keys(x).filter((k) => JSON.stringify(x[k]) !== JSON.stringify(y[k])).map((k) => `${k}: ${JSON.stringify(x[k]).slice(0, 80)} -> ${JSON.stringify(y[k]).slice(0, 80)}`).join(' ; '); }
@@ -114,7 +116,7 @@ async function decorAndPower() {
   await browser.close();
   all.push(...errors);
   check('54.5: süslerin üç rengi var, yıla göre sırayla gelir; bedelleri, üretimleri, bonusları yoktur', r.colors && r.turn === '0,1,2,0,1' && r.rules, JSON.stringify(r));
-  check('54.5: süs yalnızca tezgâhtan alınınca İnşa menüsünde görünür ve bir kez yerleştirilir', r.hidden && !r.blocked && r.bag === 1 && r.tone && r.shown && r.placed === 'true,0,false', JSON.stringify(r));
+  check('54.5: süs yalnızca tezgâhtan alınınca İnşa menüsünde görünür ve bir kez yerleştirilir', r.hidden && !r.blocked && r.bag === 1 && r.tone && r.shown && r.placed === 'true,0,false' && r.tool === 'select', JSON.stringify(r));
   check('54.5: süs rengiyle kaydedilir, taşınır; sökülünce elde kalır', r.saved === 'true,true,true' && r.moved === 'true,true,true,1' && r.back === '1,true' && r.bagSaved, JSON.stringify(r));
   check('54.5: dört ürün alınınca iş hızı, kasaba estetiği, refah, depo ve bonuslar değişmez', r.power && r.happy, JSON.stringify(r));
   check("54.5: hatıra o yılın Yıllık sayfasında yılı yazılı resmiyle durur; yıl eski sayfalara inince de kalır", r.keep === 'winter' && /^Kar Küresi · \d+\. Yıl,/.test(r.page) && r.old === 'winter', JSON.stringify([r.keep, r.page, r.old]));
