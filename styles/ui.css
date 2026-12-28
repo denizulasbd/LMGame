@@ -6413,3 +6413,4 @@ kbd {
 }
 
 .settings-version { margin-top: 10px; text-align: center; }
+.is-touch #ui-layer .build-strip-open { margin-left: auto; }

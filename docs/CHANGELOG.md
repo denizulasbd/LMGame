@@ -2,6 +2,16 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 50 — Her Cihazda (SAVE_VERSION 43 kalır; oyun dengesi, kayıt ve fare / klavye davranışı değişmedi)
+- Bölüm 0: telefonda bildirim açık kartın adını örtmez; sol sütun olay çiplerinin altında biter, yer yoksa gizlenir.
+- Dokunmatik harita (`core/TouchInput.js`, `core/PointerMode.js`, `data/touch.js`): tek parmak kaydırır, dokunuş seçer, iki parmak her araçta kaydırır / yakınlaştırır, uzun basınca harita ipucu; son kullanılan girdi türü geçerli, sahte fare olayları yok sayılır.
+- Araçlar (`scenes/TouchTools.js`, `ui/components/TouchConfirm.js`): kurma ve taşımada önizleme + Kur / Taşı / Vazgeç, yol sökümü düğmede yazar, Yık yapıda onay ister; fırçalar parmakla boyar.
+- Arayüz (`ui/TouchTips.js`, `styles/ui.css` sonu): 40x40 dokunma alanları, uzun basınca ipucu, kısayol harfleri gizli, rehber ve başlangıç ipucu cihaza göre, çentik payı ve dvh, telefon yatay düzeni.
+- Açılış (`index.html`): JavaScript'e bağlı olmayan açılış ekranı, hata ve yavaş yükleme mesajı; "Yeniden dene" önbelleği atlayarak dosyaları tazeler, localStorage'a dokunmaz.
+- `tools/preload.mjs` modulepreload listesini yazar; `data/version.js` Ayarlar'daki sürüm satırı; `assets/images/ui/favicon.png` simge.
+- Açılış süresi (90 ms, 10 Mbit, üç koşunun ortancası): HTTP/2 + gzip 2,24 → 2,05 sn, ilk görüntü 0,23 → 0,16 sn; yerel `serve.py` 8,06 → 8,31 sn.
+- Testler: `50.0-touch.mjs`, `50.1-touch-ui.mjs`, `50.2-boot.mjs` (ortak `tools/sim/touch.mjs`); görüntüler `docs/playtest/img50/`.
+
 ## Aşama 49 — Okunaklı Ekran (SAVE_VERSION 43 kalır; oyun dengesi ve kayıt değişmedi)
 - Sekme kilidi (`TabLock.js`): `pagehide`'dan sonra sahiplik, bfcache dönüşü dışında geri alınmaz; `lmgame.tab.owner` geride kalmaz, yenilemede bekleme olmaz.
 - Yazı tipi (`styles/fonts.css`, `assets/fonts/`): gövde ve bütün sayılar Jersey 15 (`size-adjust: 125%`, tek yerden), oyun adı ve pencere başlıkları Pixelify Sans (sayı geçen başlık Jersey 15); internetten yazı tipi istenmez. Ayrı sayı yazı tipi kalktı, düğmeler yazı tipini ve rengi devralır.
