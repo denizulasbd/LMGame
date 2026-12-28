@@ -136,7 +136,9 @@ export class SeasonFestivalSystem {
     const decor = [];
     for (const [kind, count] of festival.decor) {
       for (let i = 0; i < count; i++) {
-        const spot = shuffled.find((c) => !decor.some((d) => Math.abs(d.tx - c.x) + Math.abs(d.ty - c.y) < 3));
+        // (54.2) Kardan adamı sakinler yapar: kuytuya değil, çevresi ve önü açık bir karoya
+        const list = kind === 'snowman' ? [...candidates].sort((a, b) => openness(b) - openness(a) || Number(roomy.has(`${b.x},${b.y + 1}`)) - Number(roomy.has(`${a.x},${a.y + 1}`)) || a.d - b.d || a.y - b.y || a.x - b.x) : shuffled;
+        const spot = list.find((c) => !decor.some((d) => Math.abs(d.tx - c.x) + Math.abs(d.ty - c.y) < 3));
         if (!spot) break;
         decor.push({ kind, tx: spot.x, ty: spot.y, x: spot.x * T + 8, y: spot.y * T + 14 });
       }

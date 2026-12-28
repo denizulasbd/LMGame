@@ -1,4 +1,4 @@
-// (53) Hareket kareleri: sevinç, alkış, el sallama, halay, dans, eğilme, uzatma, kahkaha, küsme... Parça parça kurulur: giydirilmiş
+// (53, 54.0'da genişledi) Hareket kareleri: sevinç, alkış, el sallama, halay, dans, eğilme, uzatma, kahkaha, küsme... Parça parça kurulur: giydirilmiş
 // gövde (characters.js) alınır, sarkan kollar silinir, bacak duruşu seçilir, yeni kollar ÜSTÜNE çizilir. Kolun rengi giydirilmiş
 // gövdeden okunur (gömlek, yağmurluk, zırh, palto, eldiven...), bu yüzden bütün kıyafetlerde kendiliğinden doğru çıkar.
 //
@@ -11,6 +11,8 @@
 //   crouch: başın çömelirken indiği satır; lean: yan görünümde başın öne kayması
 //   face : 'laugh' ağız açık, 'sulk' gözler kısık
 //   cane : bilge bastonunu bırakmaz (yalnızca tek elli hareketlerde)
+//   tilt : (54.0) yan görünümde gövdenin öne (+) / arkaya (-) yaslanması: baş bu kadar, omuzlar yarısı kadar piksel kayar
+//   sway : (54.0) önden ve arkadan görünümde başın ve omuzların yana kayması (piksel, + ekranda sağa)
 export const GESTURE_PAD = 5;
 const W = 12;
 
@@ -37,6 +39,17 @@ const S_LINK_DOWN = [[7, 12], [8, 13], [9, 14], [10, 15], [10, 16]];
 const S_LINK = { R: S_LINK_UP, L: S_LINK_DOWN };
 
 const both = (pts) => ({ L: pts, R: mirror(pts) });
+
+// --- (54.0) yeni kollar ---
+const LOW = [[1, 12], [0, 12], [1, 13], [2, 13], [3, 13]]; // iki el önde, belin hizasında
+const LAMP = [[10, 11], [11, 11], [12, 11], [13, 10]]; // sağ kol yana uzanmış (fener)
+const JOIN_LOW = [[1, 12], [0, 13], [-1, 13]]; // horon: eller komşuyla aşağıda
+const JOIN_UP = [[1, 10], [0, 9], [-1, 8], [-1, 7], [-1, 6], [-1, 5]]; // horon: eller komşuyla havada
+const SHOULDER = [[1, 10], [0, 10], [-1, 10], [-2, 10]]; // kol komşunun omzunda
+const S_FORWARD2 = [[7, 12], [8, 12], [9, 12], [10, 12]];
+const S_LAMP = [[7, 11], [8, 11], [9, 11], [10, 10], [11, 10]];
+const S_LOW = [[7, 13], [8, 13], [9, 13], [10, 13], [11, 13]];
+const S_LOW2 = [[7, 12], [8, 14], [9, 14], [10, 14]];
 
 const LEAD = (arm) => ({ front: { L: arm, R: mirror(OUT) }, back: { L: OUT, R: mirror(arm) }, side: { L: S_BACK_OUT, R: S_FRONT_UP }, free: 'L' });
 
@@ -96,6 +109,71 @@ export const GESTURE_FRAMES = {
   // Bankta oturup el çırpma
   sitclap0: { sit: true, front: both([[1, 11], [0, 11], [-1, 10], [-1, 9], [-1, 8]]), over: true },
   sitclap1: { sit: true, front: both([[1, 11], [0, 12], [1, 12], [2, 12], [3, 11], [4, 11], [5, 11], [5, 10]]), over: true, hand: 3 },
+  // ------------------------------------------------------------------------------------------------ (54.0) yaz, güz ve kış şenlikleri
+  // İpe asılma: topuklar yerde, gövde geriye yaslı, iki el ipte
+  pull0: { front: both(LOW), side: { R: S_FORWARD, L: S_FORWARD2 }, legs: 'apart', legsSide: 'brace', tilt: -2, crouch: 1, over: true },
+  pull1: { front: both(LOW), side: { R: S_FORWARD, L: S_FORWARD2 }, legs: 'apart', legsSide: 'brace', tilt: -4, crouch: 2, over: true, face: 'sulk' },
+  // Devrilme: önce kollar havada geriye, sonra yerde oturmuş kahkaha
+  fall0: { front: both(HIGH), side: { L: S_BACK_UP, R: S_FRONT_UP }, legs: 'kick', tilt: -4, hand: 3, face: 'laugh' },
+  fall1: { sit: true, front: both(OUT), face: 'laugh', hand: 1 },
+  fall2: { sit: true, front: both(UP), face: 'laugh', hand: 3 },
+  // Atma: gerilme ve fırlatma
+  throw0: { front: { L: OUT, R: mirror(HIGH) }, side: { L: S_BACK_UP, R: S_FORWARD }, legs: 'step', tilt: -2, hand: 2 },
+  throw1: { front: { L: HIP, R: mirror(LOW) }, side: { L: S_BACK_OUT, R: S_REACH }, legs: 'step', tilt: 2, lean: 1, over: true },
+  // Silkelenme: eller omuzda ve göğüste, baş iki yana
+  brush0: { front: { L: ELBOW, R: mirror([[1, 11], [0, 11], [0, 10], [1, 10], [2, 10]]) }, side: { R: [[7, 11], [8, 11], [8, 10], [7, 10]] }, over: true, sway: -1, face: 'laugh' },
+  brush1: { front: { R: mirror(ELBOW), L: [[1, 11], [0, 11], [0, 10], [1, 10], [2, 10]] }, side: { R: [[7, 11], [8, 12], [7, 13]] }, over: true, sway: 1, face: 'laugh' },
+  // Kadeh kaldırma
+  toast0: { front: { R: [[10, 11], [11, 11], [12, 10], [12, 9]] }, side: { R: [[7, 11], [8, 11], [9, 10], [10, 9]] }, cane: true },
+  toast1: { front: { R: [[10, 10], [11, 9], [12, 8], [12, 7], [12, 6], [12, 5]] }, side: { R: [[8, 10], [9, 10], [10, 9], [11, 8], [11, 7], [11, 6]] }, cane: true },
+  // Yuvarlama: eğilmiş, iki eli topun üstünde, küçük adımlar
+  roll0: { front: both([[1, 12], [1, 13], [2, 14]]), side: { R: [[7, 13], [8, 13], [9, 13], [10, 13], [11, 13]] }, crouch: 3, lean: 2, legs: 'walk0', over: true },
+  roll1: { front: both([[1, 12], [1, 13], [2, 14]]), side: { R: [[7, 13], [8, 13], [9, 13], [10, 12], [11, 12]] }, crouch: 3, lean: 2, legs: 'walk1', over: true },
+  // Fener tutma: kol yana / öne uzanmış, fener elin altında asılı
+  lantern0: { front: { R: LAMP }, side: { R: S_LAMP }, hand: 1 },
+  lantern1: { front: { R: LAMP }, side: { R: S_LAMP }, hand: 1, squash: true },
+  lampwalk0: { front: { R: LAMP }, side: { R: S_LAMP }, hand: 1, legs: 'walk0' },
+  lampwalk1: { front: { R: LAMP }, side: { R: S_LAMP }, hand: 1, legs: 'walk1' },
+  // Ayak vurma: diz kalkar, sonra ayak yere iner ve eller çırpar
+  stomp0: { front: both([[1, 11], [0, 11], [-1, 10], [-1, 9], [-1, 8]]), side: { R: [[7, 11], [8, 11], [9, 11], [10, 10], [11, 9]], L: [[7, 12], [8, 12], [9, 12], [10, 13], [11, 13]] }, legs: 'kick', over: true },
+  stomp1: { front: both([[1, 11], [0, 12], [1, 12], [2, 12], [3, 11], [4, 11], [5, 11], [5, 10]]), side: { R: S_FORWARD }, legs: 'apart', squash: true, over: true, hand: 3 },
+  stomp2: { front: both([[1, 11], [0, 11], [-1, 10], [-1, 9], [-1, 8]]), side: { R: [[7, 11], [8, 11], [9, 11], [10, 10], [11, 9]], L: [[7, 12], [8, 12], [9, 12], [10, 13], [11, 13]] }, legs: 'lift', legsSide: 'walk0', over: true },
+  // Çömelip kalkma (harmanın ortasında): çökünce kollar açık, kalkınca havada
+  squat0: { front: both(OUT), side: { L: S_BACK_OUT, R: S_FORWARD }, crouch: 5, legs: 'kneel', over: true },
+  squat1: { front: { L: UP.slice(0, 5), R: mirror(OUT) }, side: { L: S_BACK_OUT, R: S_FRONT_UP.slice(0, 7) }, crouch: 3, legs: 'kick', hand: 3, face: 'laugh' },
+  // İki kişiyle taşıma: iki el aşağıda, yükün altında
+  duo0: { front: both([[1, 12], [0, 13], [1, 14], [2, 14]]), side: { R: S_LOW, L: S_LOW2 }, crouch: 1, legs: 'walk0', over: true },
+  duo1: { front: both([[1, 12], [0, 13], [1, 14], [2, 14]]), side: { R: S_LOW, L: S_LOW2 }, crouch: 1, legs: 'walk1', over: true },
+  // Horon: omuz omuza sıkı sıra; eller komşuda aşağıda, sonra hep birlikte havada; çöküş
+  horon0: { front: both(JOIN_LOW), side: { L: S_BACK_OUT, R: S_FORWARD }, legs: 'close', hand: 1, over: true },
+  horon1: { front: both(JOIN_LOW), side: { L: S_BACK_OUT, R: S_FORWARD }, legs: 'lift', legsSide: 'walk0', hand: 1, over: true },
+  horon2: { front: both(JOIN_LOW), side: { L: S_BACK_OUT, R: S_FORWARD }, legs: 'kick', hand: 1, over: true },
+  horonUp0: { front: both(JOIN_UP), side: { L: S_BACK_UP, R: S_FRONT_UP }, legs: 'lift', legsSide: 'walk0', hand: 2 },
+  horonUp1: { front: both(JOIN_UP), side: { L: S_BACK_UP, R: S_FRONT_UP }, legs: 'kick', hand: 2 },
+  horonSq: { front: both(JOIN_UP.slice(0, 4)), side: { L: S_BACK_OUT, R: S_FORWARD }, crouch: 5, legs: 'kneel', hand: 2 },
+  // Ateş başı: kollar komşunun omzunda, ağır ağır yana
+  sway0: { front: both(SHOULDER), side: { L: S_BACK_OUT, R: S_FORWARD }, sway: -1, hand: 1, over: true },
+  sway1: { front: both(SHOULDER), side: { L: S_BACK_OUT, R: S_FORWARD }, hand: 1, over: true },
+  sway2: { front: both(SHOULDER), side: { L: S_BACK_OUT, R: S_FORWARD }, sway: 1, hand: 1, over: true },
+  // Birbirine sokulan çift: soldaki sağa, sağdaki sola yaslanır
+  snugR0: { front: { R: mirror(SHOULDER), L: ELBOW }, side: { R: S_FORWARD }, sway: 1, hand: 1, over: true },
+  snugR1: { front: { R: mirror(SHOULDER), L: ELBOW }, side: { R: S_FORWARD }, sway: 1, hand: 1, over: true, squash: true },
+  snugL0: { front: { L: SHOULDER, R: mirror(ELBOW) }, side: { R: S_FORWARD }, sway: -1, hand: 1, over: true },
+  snugL1: { front: { L: SHOULDER, R: mirror(ELBOW) }, side: { R: S_FORWARD }, sway: -1, hand: 1, over: true, squash: true },
+  // Saygıyla baş eğme: eller önde kavuşmuş
+  bow0: { front: both([[1, 11], [0, 12], [1, 13], [2, 13], [3, 13], [4, 13]]), side: { R: [[7, 12], [8, 13], [7, 13]] }, crouch: 1, over: true, face: 'sulk' },
+  // Düşünme: eli çenesinde
+  think0: { front: { R: [[10, 11], [10, 12], [9, 11], [8, 10], [8, 9]] }, side: { R: [[7, 12], [8, 12], [9, 11], [9, 10], [9, 9]] }, over: true },
+  think1: { front: { R: [[10, 11], [10, 12], [9, 11], [8, 10], [8, 9]] }, side: { R: [[7, 12], [8, 12], [9, 11], [9, 10], [9, 9]] }, over: true, crouch: 1, lean: 1 },
+  // Yelpaze sallama: el yüzün yanında
+  fan0: { front: { R: [[10, 11], [11, 11], [12, 10], [12, 9]] }, side: { R: [[7, 11], [8, 11], [9, 10], [10, 9]] }, hand: 1 },
+  fan1: { front: { R: [[10, 11], [11, 11], [11, 10], [11, 9]] }, side: { R: [[7, 11], [8, 11], [9, 10], [9, 9]] }, hand: 1 },
+  // Su sıçratma: avuçla alıp savurma
+  splash0: { front: both(DOWN), side: { R: S_DOWN }, crouch: 4, lean: 1, legs: 'kneel' },
+  splash1: { front: both(LIFTED), side: { R: S_REACH, L: S_BACK_OUT }, crouch: 1, legs: 'step', face: 'laugh', over: true },
+  // Saklambaç: gözlerini kapayıp sayma
+  peek0: { front: both([[1, 11], [1, 10], [2, 9], [2, 8], [3, 7], [4, 6]]), side: { R: [[7, 11], [8, 10], [9, 9], [9, 8], [9, 7]] }, over: true, hand: 3 },
+  peek1: { front: both([[1, 11], [1, 10], [2, 9], [2, 8], [3, 7], [4, 6]]), side: { R: [[7, 11], [8, 10], [9, 9], [9, 8], [9, 7]] }, over: true, hand: 3, squash: true },
 };
 
 function armsOf(spec, view) {
@@ -137,6 +215,8 @@ export function composeGesture(rows, view, spec, { child = false, dropRows = [],
   const at = (y) => (child ? childRow(y) : y) + (seat ? seat.offset : 0);
   const grid = body.map((row) => [...'.'.repeat(GESTURE_PAD), ...row, ...'.'.repeat(GESTURE_PAD)]);
   if (spec.crouch) crouch(grid, child ? Math.min(spec.crouch, 3) : spec.crouch, side ? spec.lean ?? 0 : 0, child ? 7 : 9);
+  const shift = side ? spec.tilt ?? 0 : spec.sway ?? 0; // (54.0) gövdenin yaslanması
+  if (shift) leanBody(grid, shift, (child ? 7 : 9) + (spec.crouch ? child ? Math.min(spec.crouch, 3) : spec.crouch : 0));
   const set = (x, y, c, onlyEmpty = false) => {
     const row = grid[y];
     const px = x + GESTURE_PAD;
@@ -195,6 +275,17 @@ function crouch(grid, drop, lean, headBottom) {
     const ty = y + drop;
     if (c !== '.' && grid[ty] && x + lean < grid[ty].length) grid[ty][x + lean] = c;
   }));
+}
+
+/** (54.0) Yaslanma: baş `shift` piksel, altındaki üç gövde satırı yarısı kadar kayar; bacaklar yerinde kalır. headBottom: başın son satırı. */
+function leanBody(grid, shift, headBottom) {
+  const move = (y, n) => {
+    if (!n || !grid[y]) return;
+    const row = grid[y];
+    grid[y] = row.map((_, x) => row[x - n] ?? '.');
+  };
+  for (let y = 0; y <= headBottom; y++) move(y, shift);
+  for (let y = headBottom + 1; y <= headBottom + 2; y++) move(y, Math.trunc(shift / 2));
 }
 
 /** Yüz: kahkahada açık ağız, küserken kısılmış gözler (önden ve yandan). */

@@ -123,7 +123,7 @@ function ciderBarrelRows() {
   return g.toRows();
 }
 
-function snowmanRows(stage) {
+function snowmanRows(stage, bare = false) {
   const g = new CharGrid(14, 24);
   g.hline(1, 12, 23, 'k');
   // Gövde
@@ -140,6 +140,7 @@ function snowmanRows(stage) {
   if (stage >= 2) {
     g.ellipse(7, 5.5, 3.4, 3, 'K');
     g.ellipse(7, 5.5, 2.5, 2.1, '8');
+    if (bare) return g.toRows(); // (54.2) havuç ve şapka daha takılmadı
     g.set(6, 5, 'K').set(8, 5, 'K'); // gözler
     g.set(7, 6, 'O').set(8, 6, 'O'); // havuç burun
     // Atkı ve şapka
@@ -161,7 +162,7 @@ const CROWNS = [
  * @param {string} kind süsleme türü
  * @param {{ frame?: number, stage?: number }} opts frame: flamanın dalgası; stage: kardan adamın kademesi (0-2)
  */
-export function getFestivalDecorSprite(kind, { frame = 0, stage = 2 } = {}) {
+export function getFestivalDecorSprite(kind, { frame = 0, stage = 2, bare = false } = {}) {
   switch (kind) {
     case 'flowerArch':
       return getSprite('festival:flowerArch', flowerArchRows);
@@ -179,11 +180,36 @@ export function getFestivalDecorSprite(kind, { frame = 0, stage = 2 } = {}) {
       return getSprite('festival:ciderBarrel', ciderBarrelRows);
     case 'snowman': {
       const s = Math.max(0, Math.min(2, stage));
-      return getSprite(`festival:snowman:${s}`, () => snowmanRows(s));
+      return getSprite(`festival:snowman:${s}${bare ? 'b' : ''}`, () => snowmanRows(s, bare));
     }
     default:
       return null;
   }
+}
+
+// (54.1) Uzun sofranın bir karoluk parçası (dört çeşit yiyecek): 16 x 15
+const TABLE_TOP = [
+  ['................', '...KKKK....KK...', '..KEXXEK..KaaK..', '..KKKKKK..KKKK..'],
+  ['......KK........', '.....KPPK..KKK..', '..KK.KYYK.KvVvK.', '..KK.KKKK.KKKKK.'],
+  ['....K...........', '...KPK..KKKKKK..', '...KuK.KOO3OOOK.', '...KuK.KKKKKKKK.'],
+  ['..........KK....', '..KKKKK..KooK...', '.KuuuuuK.KoZK...', '.KKKKKKK..KK....'],
+];
+const CLOTH = ['KKKKKKKKKKKKKKKK', 'oouuoouuoouuoouu', 'uuoouuoouuoouuoo', 'UUUUUUUUUUUUUUUU', 'KwKKKKKKKKKKKKwK', '.wK..........Kw.', '.wK..........Kw.', '.KK..........KK.'];
+const feastRows = (i) => [...TABLE_TOP[i], ...CLOTH];
+
+/** (54.1) Yarışma kabağı: dört boy. */
+function bigPumpkinRows(size) {
+  const [w, h] = [[9, 8], [12, 10], [15, 13], [20, 17]][size];
+  const g = new CharGrid(w, h);
+  const cx = w / 2;
+  const cy = h / 2 + 1;
+  g.ellipse(cx, cy, cx - 0.3, cy - 1.8, 'K');
+  g.ellipse(cx, cy, cx - 1.3, cy - 2.8, 'O');
+  for (const k of [0.28, 0.5, 0.72]) for (let y = 2; y < h; y++) { const x = Math.round(w * k - 0.5); if (y > 2 && y < h - 2) g.set(x, y, '3'); }
+  g.set(Math.round(w * 0.36), Math.round(h * 0.38), 'Y').set(Math.round(w * 0.36), Math.round(h * 0.38) + 1, 'Y');
+  g.rect(Math.floor(cx) - 1, 0, 2, 3, 'f');
+  g.set(Math.floor(cx) + 1, 0, 'v');
+  return g.toRows();
 }
 
 // (53) Şenlikte elde tutulanlar ve yarışın küçük parçaları. Tutma noktası: [x, y] (görselin içinde elin yeri).
@@ -197,6 +223,34 @@ const PROPS = {
   sprig0: { rows: ['.p.', 'pPp', 'vpv', '.v.'], grip: [1, 3] }, // yerde bekleyen çiçekler
   sprig1: { rows: ['.u.', 'uPu', 'vuv', '.v.'], grip: [1, 3] },
   sprig2: { rows: ['.i.', 'iPi', 'viv', '.v.'], grip: [1, 3] },
+  // (54.0) yaz
+  lantern: { rows: ['..K..', '.KKK.', 'KPPPK', 'KPuPK', 'KPPPK', '.KOK.'], grip: [2, 0] },
+  floatLantern: { rows: ['..KKK..', '.KPPPK.', '.KPuPK.', '.KPPPK.', 'KxxxxxK', '.KKKKK.'], grip: [3, 5] },
+  fan: { rows: ['.KKKKK.', 'KoPoPoK', 'KPoPoPK', '.KoPoK.', '..KwK..', '...w...'], grip: [3, 5] },
+  melon: { rows: ['KKKKKK', 'KooooK', '.KooK.', '.KvvK.', '..KK..'], grip: [2, 4] },
+  fish: { rows: ['KK.KKK.', 'KbKbcbK', 'KbbccKK', 'KKKKKK.'], grip: [3, 3] },
+  fishBig: { rows: ['KK..KKKK..', 'KbKKbcbbK.', 'KbbbccbKcK', 'KbKKbccbbK', 'KK..KKKKK.'], grip: [4, 4] },
+  sunCrown: { rows: ['..P..P..P...', '.KPKKPKKPK..', '.KoPoPoPoK..', '..KKKKKKK...'], grip: [6, 2] }, // Halat Pehlivanı
+  lampPost: { rows: ['.KKKKK.', 'KoPPPoK', 'KPuuuPK', 'KPuuuPK', 'KoPPPoK', '.KKOKK.', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '..KwK..', '.KKwKK.', '.kkkkk.'], grip: [3, 18] },
+  // (54.1) güz
+  cup: { rows: ['KKKK.', 'KuuKK', 'KaaKK', 'KaaK.', 'KKKK.'], grip: [2, 4] },
+  bread: { rows: ['.KKK.', 'KXXEK', '.KKK.'], grip: [2, 2] },
+  trestle: { rows: ['KKKKKKKKKKKKKKKK', 'XXXXwXXXXXXXwXXX', 'wwwwwwwwwwwwwwww', 'KwKKKKKKKKKKKKwK', '.wK..........Kw.', '.wK..........Kw.', '.KK..........KK.'], grip: [0, 0] },
+  feast0: { rows: feastRows(0), grip: [0, 0] },
+  feast1: { rows: feastRows(1), grip: [0, 0] },
+  feast2: { rows: feastRows(2), grip: [0, 0] },
+  feast3: { rows: feastRows(3), grip: [0, 0] },
+  pumpkin0: { rows: bigPumpkinRows(0), grip: [4, 5] },
+  pumpkin1: { rows: bigPumpkinRows(1), grip: [6, 7] },
+  pumpkin2: { rows: bigPumpkinRows(2), grip: [7, 9] },
+  pumpkin3: { rows: bigPumpkinRows(3), grip: [10, 12] },
+  rosette: { rows: ['.KKK.', 'KPPPK', 'KPoPK', 'KPPPK', '.KKK.', '.oKo.', '.o.o.'], grip: [2, 2] },
+  wheatCrown: { rows: ['.P.P.P.P.P..', '.PYPYPYPYP..', '.vYvYvYvYv..'], grip: [6, 2] }, // Yılın Kabağı'nın sahibi
+  // (54.2) kış
+  snowball: { rows: ['.KK.', 'K88K', 'K87K', '.KK.'], grip: [2, 3] },
+  carrot: { rows: ['.vv', 'KOv', 'KOK', '.K.'], grip: [1, 0] },
+  snowWall: { rows: ['..KKKKKKKK..', '.K88888888K.', 'K8878888788K', 'K8788887888K', 'K7888788887K', 'K6777777776K', '.KKKKKKKKKK.'], grip: [6, 6] },
+  snowCrown: { rows: ['..8..8..8...', '.8B88B88B8..', '.B8BB8BB8B..'], grip: [6, 2] }, // Kartopu Ustası
   star: { rows: ['..P..P..P...', '.PyPPyPPyP..', '.vPvPvPvPv..'], grip: [6, 2] }, // Çiçek Yıldızı'nın altın tacı
 };
 /** { sprite, x, y }: x, y elin görsel içindeki yeri. Bilinmeyen ad: null. */

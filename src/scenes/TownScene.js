@@ -1291,6 +1291,7 @@ export class TownScene extends Scene {
       for (const building of this.world.buildings) building.collectLights(lights, env);
       const festivalVenue = this.festivalVenue();
       if (festivalVenue) this.festivalFx.collectLights(lights, festivalVenue, env.festivalTheme, this.game.state.seasonFestival);
+      if (festivalVenue) this.festivalScene.collectLights(lights); // (54.0) sahnenin üstündeki fenerler
       const fair = currentFair(this.game.state);
       const fairSite = fair ? fairVenue(this.world) : null;
       if (fair && fairSite) this.fairDecor.collectLights(lights, fairSite, fair.type, fair.phase, currentFeastOf(this.game.state));
@@ -1364,9 +1365,11 @@ export class TownScene extends Scene {
     const sf = this.game.state.seasonFestival;
     if (sf.stage !== 'active') return;
     const elapsed = this.game.state.totalMinutes - (sf.startedAt ?? 0);
-    const snowStage = SNOWMAN_STAGES.filter((m) => elapsed >= m).length - 1;
+    const made = this.festivalScene.snowStage(); // (54.2) sakinlerin yaptığı kadarı; perdesiz şenlikte eski saat kuralı
+    const snowStage = made?.stage ?? SNOWMAN_STAGES.filter((m) => elapsed >= m).length - 1;
     for (const d of sf.decor) {
-      const sprite = getFestivalDecorSprite(d.kind, { frame: Math.floor(env.time * 3), stage: snowStage, season: env.season });
+      if (d.kind === 'snowman' && snowStage < 0) continue;
+      const sprite = getFestivalDecorSprite(d.kind, { frame: Math.floor(env.time * 3), stage: snowStage, bare: made?.bare, season: env.season });
       if (!sprite) continue;
       this.queue.addImage(d.y, sprite, Math.round(d.x - sprite.width / 2), Math.round(d.y - sprite.height + 2));
     }

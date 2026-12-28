@@ -5,7 +5,7 @@ import { PALETTE, CHARACTER_COLORS } from '../../art/palette.js';
 import { gestureClock } from '../../rendering/Gestures.js';
 import { ringsFor, rowsFor, centerOf } from '../StageLayout.js';
 import { atOdds, leaderOf, ringOrder } from '../FestivalScene.js';
-import { FACE } from './common.js';
+import { FACE, joinGrumpies } from './common.js';
 
 const T = 16;
 const CYCLE = BEAT_SECONDS * 4; // halayın dört adımı: halka bir karo ilerler
@@ -27,6 +27,7 @@ export const ring = {
 
   turn(sys, run, stage) {
     turnRings(sys, stage);
+    joinGrumpies(sys, stage, (c) => seatRing(sys, c, stage, true));
   },
 
   late: (sys, c, stage) => seatRing(sys, c, stage, true),
@@ -123,7 +124,7 @@ export function turnRings(sys, stage) {
 /** Halkadaki yerin şu anki noktası (kuyruk halaybaşını izler). */
 export function ringPoint(sys, ring, slot) {
   if (ring.row) {
-    const x = ring.row.x + slot + (ring.shift ?? 0);
+    const x = ring.row.x + slot * (ring.style?.step ?? 1) + (ring.shift ?? 0);
     const f = x - Math.floor(x);
     return { x: (Math.abs(f - 0.5) < 0.02 ? Math.floor(x) + 0.48 : x) * T + T / 2, y: ring.row.y * T + T / 2 };
   }
@@ -140,6 +141,7 @@ export function ringPoint(sys, ring, slot) {
 
 /** Halaydaki yerin şu anki karosu. */
 export function ringTile(sys, ring, slot) {
+  if (ring.style) return { x: Math.round(ring.row.x + slot * ring.style.step + (ring.shift ?? 0)), y: ring.row.y };
   const shift = Math.round(ring.shift ?? 0);
   if (ring.row) return { x: ring.row.x + slot + shift, y: ring.row.y };
   const n = ring.loop.tiles.length;
@@ -148,7 +150,8 @@ export function ringTile(sys, ring, slot) {
 
 export function playRing(sys, c, part, stage, tick) {
   const { ring, slot } = part;
-  c.activityLabel = slot === 0 ? SCENE_LABELS.ring.lead : SCENE_LABELS.ring.ring;
+  const labels = ring.style?.labels ?? SCENE_LABELS.ring;
+  c.activityLabel = slot === 0 ? labels.lead : part.joiner ? SCENE_LABELS.ring.joiner : labels.ring;
   const p = ringPoint(sys, ring, slot);
   if (!part.held) {
     const gap = Math.hypot(p.x - c.x, p.y - c.y);
@@ -179,8 +182,8 @@ export function playRing(sys, c, part, stage, tick) {
   c.y += (p.y - c.y) * k;
   if (k === 1) part.seated = true; // yerine tam oturdu
   c.pose = 'gather';
-  c.gesture = slot === 0 ? 'lead' : 'halay';
-  if (slot === 0) c.prop = 'mendil';
+  c.gesture = ring.style?.gesture ?? (slot === 0 ? 'lead' : 'halay');
+  if (slot === 0 && !ring.style) c.prop = 'mendil';
   c.facing = ring.row ? 'down' : FACE(ring.loop.cx - c.x, (ring.loop.cy - c.y) * 1.05); // dizide yüzler bize dönük
 }
 

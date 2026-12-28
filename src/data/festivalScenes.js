@@ -5,15 +5,27 @@
 //   gather : toplanma ve süsleme        race   : çevreden çiçek toplayıp sepete taşıma, birincinin ilanı
 //   ring   : el ele dönen halka         gifts  : karşılıklı sıra, birbirine çiçek uzatma
 //   pairs  : ikili dans ve vedalaşma    finale : çiçeğini veren, eşiyle dansa geçer (kısa şenlikte gifts + pairs)
-// big: perdeli büyük şenlik (sözleri, anısı ve galibi olan)
+//   (54) yaz: fishing · tug · lantern · horon; güz: pumpkin · harman · feast; kış: snowman · snowball · parade · fireside
+// big: perdeli büyük şenlik (sözleri, anısı ve galibi olan) · family: şenliğin türü (galip ve başı çeken kendi türünde art arda aynı kişi olmaz)
+// Perdede contest: yarışma (galibi belli olunca "after" sözleri) · calm: herkese yakışan sakin perde (içine kapanık, huysuz, keyifsiz de
+// katılır) · solemn: yaslı sakin de katılabilir · farewell: sonunda vedalaşılır
+// (54) Öteki mevsimlerin perdeleri, sayıları ve sözleri: data/scenes/{summer,autumn,winter}.js; burada birleşir.
+import { SUMMER } from './scenes/summer.js';
+import { AUTUMN } from './scenes/autumn.js';
+import { WINTER } from './scenes/winter.js';
+
+const SEASONS = [SUMMER, AUTUMN, WINTER];
+const merge = (part) => Object.assign({}, ...SEASONS.map((s) => s[part]));
+
 export const SCENES = {
   // Mevsim şenliği (15:00 - gece yarısı): beş perde
   blossom: {
     big: true,
+    family: 'blossom',
     memory: "Çiçek Şenliği'nde",
     acts: [
       { key: 'gather', stage: 'gather', share: 0.14 },
-      { key: 'race', stage: 'race', share: 0.2 },
+      { key: 'race', stage: 'race', share: 0.2, contest: true },
       { key: 'halay', stage: 'ring', share: 0.3 },
       { key: 'give', stage: 'gifts', share: 0.16 },
       { key: 'couples', stage: 'pairs', share: 0.2, farewell: true },
@@ -22,10 +34,11 @@ export const SCENES = {
   // Panayır (18:00 - 22:00): dört perde; toplanma ve yarış kısa, halay uzun
   blossomFair: {
     big: true,
+    family: 'blossom',
     memory: "Bahar Çiçek Panayırı'nda",
     acts: [
       { key: 'gather', stage: 'gather', share: 0.12 },
-      { key: 'race', stage: 'race', share: 0.18 },
+      { key: 'race', stage: 'race', share: 0.18, contest: true },
       { key: 'halay', stage: 'ring', share: 0.38 },
       { key: 'finale', stage: 'finale', share: 0.32, farewell: true },
     ],
@@ -33,7 +46,11 @@ export const SCENES = {
   // Sıradan akşam şenliği tek perdedir: bir şenlikte halay, ötekinde eşli dans (EVENING)
   eveningRing: { acts: [{ key: 'halay', stage: 'ring', share: 1 }] },
   eveningPairs: { acts: [{ key: 'couples', stage: 'pairs', share: 1 }] },
+  ...merge('scenes'),
 };
+// Mevsim (ya da panayır türü) -> perdeli şenlik: [mevsim şenliği, panayır, su kıyısındaki mevsim şenliği]
+export const SCENE_KINDS = { spring: ['blossom', 'blossomFair'], summer: ['sun', 'sunFair', 'sunShore'], autumn: ['harvest', 'harvestFair'], winter: ['lights', 'lightsFair'] };
+export const SHORE_VENUES = ['harbor', 'fishingPier'];
 export const EVENING = { everyDays: 3, ringFrom: 5 }; // sıra gün sayısından gelir; bundan az kişiyle halay kurulmaz
 
 export const SCENE_RULES = {
@@ -44,6 +61,7 @@ export const SCENE_RULES = {
   // Dizi halayı: sıradaki en az / en çok kişi, en çok sıra; wide: bu kadar uzun boşlukta iki karo salınır
   line: { min: 3, max: 12, maxRows: 8, wide: 12 },
   hurry: 1.5, // perde değişince yerine yürürken acele
+  run: 2.3, // (54.0) yeri uzaksa koşar
   repathMinutes: 4,
   // Halka: yapının kenarından uzaklık (karo); küçük halka doluysa dıştakiler. Ortası boş durmayan yerlerde (han, iskele) açık alana kurulur
   ring: { distances: [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5], inner: 1.5, single: 2.5, gap: 2, band: 1.2, openVenues: ['inn', 'harbor', 'fishingPier', 'market'], openTiles: 9, openFrom: 1.5, minLoop: 8 },
@@ -77,7 +95,12 @@ export const SCENE_RULES = {
   give: { offer: 4, pass: 7, back: 11, passBack: 15, linger: 4, solo: 8, apart: 4, score: 2, minScore: -5, refuseBelow: -35, refuseFeuds: 3 },
   pairs: { rematch: 3, radius: [7, 6], turnBeats: 16, slowFrom: 0.72, slow: 0.45, farewell: 0.88, second: 0.5 },
   speech: { seconds: 3.4, every: 1.5, max: 4, rest: 7 }, // gerçek saniye: iki söz arası, aynı anda en çok, aynı kişinin susma süresi
-  keepPast: 4, // hatırlanan eski şenlik (galip ve halaybaşı art arda aynı kişi olmasın)
+  keepPast: 12, // hatırlanan eski şenlik: dört mevsim x üç yıl (galip ve halaybaşı art arda yıllarda aynı kişi olmasın)
+  grumpyJoin: 2 / 3, // keyfi yerindeki huysuzlar halkaya / harmana perdenin bu payından sonra "söylenerek" katılır
+  // (54.0) Şenlik fenerleri: sahnenin üstüne en çok bu kadar sıcak ışık; spread: iki ışığın arası, radius (piksel); posts: fener direği;
+  // fire: şölen ateşinin zaten aydınlattığı kış şenliğinde ışığın payı
+  lights: { max: 5, spread: 58, radius: 74, color: [255, 190, 110], intensity: 0.52, glow: 0.09, everyMinutes: 8, posts: 4, fire: 0.3, hand: { max: 7, radius: 30, color: [255, 206, 120], intensity: 0.5, glow: 0.17 } },
+  ...merge('rules'),
 };
 
 // Kim nerede: özelliklere göre rol. Sıra önemlidir (ilk uyan).
@@ -97,6 +120,7 @@ export const SCENE_GESTURES = {
   gifts: { own: ['give', 'hold', 'laugh', 'bend', 'adorn'] },
   finale: { own: ['give', 'hold', 'laugh', 'duet', 'wave'], kids: ['cheer', 'dance'] },
   pairs: { own: ['duet', 'wave', 'cheer'], kids: ['cheer', 'dance'] },
+  ...merge('gestures'),
 };
 export const GESTURE_SLOT_SECONDS = 2.4;
 
@@ -107,10 +131,11 @@ export const SCENE_LABELS = {
     racer: 'Çiçek yarışında koşuyor', pick: 'Yarış için çiçek topluyor', carry: 'Sepetiyle geri koşuyor', drop: 'Çiçeklerini sepete bırakıyor', crowd: 'Çiçek yarışını alkışlıyor',
     referee: 'Çiçek yarışında hakemlik yapıyor', table: 'Yarışı sofranın başından izliyor', star: 'Çiçek Yıldızı seçildi, yerinde duramıyor', cheer: '{name} için tezahürat yapıyor',
   },
-  ring: { ring: 'Halayda el ele dönüyor', lead: 'Halayın başını çekiyor', table: 'Halaya bakıp atıştırıyor' },
+  ring: { ring: 'Halayda el ele dönüyor', lead: 'Halayın başını çekiyor', joiner: 'Hatır için bir tur dönüyor', table: 'Halaya bakıp atıştırıyor' },
   gifts: { offer: '{to} çiçek uzatıyor', take: '{from} çiçek alıyor', peace: '{name} ile barışmak istiyor', refuse: '{name} ile biraz mesafeli', going: 'Çiçeğini vermeye gidiyor', wait: 'Elinde çiçeğiyle bekliyor', adorn: 'Çiçeğini saçına takıyor', fountain: 'Çiçeğini suya bırakıyor', watch: 'Çiçek verenleri gülümseyerek izliyor', after: '{name} ile gülüşüyor' },
   pairs: { pair: '{name} ile dans ediyor', kids: 'Dans edenlerin çevresinde koşturuyor', bye: 'Dostlarıyla vedalaşıyor' },
   any: { edge: 'Kenardan tempo tutuyor', bench: 'Bankta oturmuş el çırpıyor', grumpy: 'Kollarını bağlamış seyrediyor', sad: 'Şenliğe ısınamadı, kenarda duruyor', tired: 'Yoruldu, kenarda soluklanıyor', still: 'Şenliği sessizce izliyor' },
+  ...merge('labels'),
 };
 
 // Sözler: who = söyleyenin huyu / o anki rolü. Aynı söz aynı perdede bir kez çıkar. after: perdenin sonuna doğru.
@@ -150,6 +175,7 @@ export const SCENE_LINES = {
     { who: 'cheerful', text: 'Bu ezgi hiç bitmesin!' },
     { who: 'glutton', text: 'Halaydan sonra sofra var, değil mi?' },
     { who: 'sad', text: 'Güzel çalıyorlar, hakkını vereyim.' },
+    { who: 'joiner', text: 'Hatır için, bir tur.', now: true },
   ],
   give: [
     { who: 'giver', text: 'Bunu görünce aklıma sen geldin.' },
@@ -175,7 +201,9 @@ export const SCENE_LINES = {
     { who: 'any', text: 'Seneye yine burada!', after: true },
     { who: 'any', text: 'İyi geceler, çiçekler de uyusun.', after: true },
   ],
+  ...merge('lines'),
 };
+SCENE_LINES.harman.push({ who: 'joiner', text: 'Hatır için, bir tur.', now: true });
 
 // Panayırın son perdesi ikisini birleştirir
 SCENE_LINES.finale = [...SCENE_LINES.give, ...SCENE_LINES.couples];
@@ -194,3 +222,15 @@ export const SCENE_TEXT = {
   starToast: (name) => `Bu yılın Çiçek Yıldızı: ${name}!`,
   starYearbook: (names) => `Çiçek Yıldızı: ${names}`,
 };
+
+// Şenliğin galibi / kahramanı, şenliğin türüne göre: unvanı, tacı, günlük ve bildirim metni; names: Yıllık'taki ad listesinin anahtarı
+export const SCENE_STARS = {
+  blossom: { title: 'Çiçek Yıldızı', names: 's', crown: 'star', icon: 'blossom', journal: SCENE_TEXT.starJournal, toast: SCENE_TEXT.starToast },
+  sun: SUMMER.star,
+  harvest: AUTUMN.star,
+  lights: WINTER.star,
+};
+/** Yıllık sayfasındaki tek satır: "Çiçek Yıldızı: Elif · Halat Pehlivanı: Ozan". names: { anahtar: [ad] }. */
+export const starLine = (names) => Object.values(SCENE_STARS).filter((d) => names?.[d.names]?.length).map((d) => `${d.title}: ${names[d.names].join(', ')}`).join(' · ');
+export const MEMORIES_BY_FAMILY = { blossom: SCENE_MEMORIES, sun: SUMMER.memories, harvest: AUTUMN.memories, lights: WINTER.memories };
+export const familyOf = (kind) => SCENES[kind]?.family ?? 'blossom';

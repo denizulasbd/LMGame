@@ -7,7 +7,7 @@
 //   Perde her adımda şenliğin saatinden hesaplanır: kayıttan ya da sekmeden dönünce aynı perde sürer.
 //   Gerçek saniye (halkanın adımı, sözlerin arası) hareket saatinden gelir; yarışın ve çiçeğin adımları oyun dakikasıdır.
 // Durum: state.festivalScene (isteğe bağlı kayıt alanı). Olay: 'festival:star' { character, flowers }.
-import { SCENES, SCENE_RULES as R, SCENE_GESTURES, SCENE_LABELS, GESTURE_SLOT_SECONDS } from '../data/festivalScenes.js';
+import { SCENES, SCENE_RULES as R, SCENE_GESTURES, SCENE_LABELS, SCENE_STARS, GESTURE_SLOT_SECONDS, familyOf } from '../data/festivalScenes.js';
 import { CORNER_GESTURES } from '../data/gestures.js';
 import { gestureClock } from '../rendering/Gestures.js';
 import { getFriendship } from './Friendship.js';
@@ -18,8 +18,13 @@ import { sceneKind, sceneStart, actAt, atOdds, roleOf } from './FestivalScene.js
 import { STAGES } from './scenes/index.js';
 import { talk } from './scenes/speech.js';
 import { FACE } from './scenes/common.js';
+import { SceneLights } from '../rendering/SceneLights.js'; // (54.0)
 
 const T = 16;
+// Sahnenin içinde duran roller (yerleri sahneye yakın aranır); ötekiler kenardadır
+const INNER = new Set(['front', 'crowd', 'solo', 'decorate', 'referee', 'lantern', 'stomper', 'stand', 'walker', 'swayer']);
+// Bazı hareketlerde elde tutulan şey (şenlik ailesine göre; ad ya da { aile: ad })
+const HELD = { fan: 'fan', sip: 'cup', toast: 'cup', hold: { sun: 'melon', harvest: 'cup', lights: 'cup' } };
 
 export class FestivalSceneSystem {
   /**
@@ -38,6 +43,7 @@ export class FestivalSceneSystem {
     this.stage = null; // süren perdenin yerleri
     this.speechAt = 0;
     this.spokeAt = new Map();
+    this.lamps = new SceneLights(); // (54.0) akşam sahnenin üstündeki şenlik fenerleri
     this.cover = null; // karoların örtülme haritası (çevredeki bir yapı değişince yenilenir)
     const changed = (e) => this.onBuilt(e?.building ?? e);
     this.unsubscribers = ['building:placed', 'building:completed', 'building:removed', 'building:moved'].map((name) => game.events.on(name, changed));
@@ -71,11 +77,12 @@ export class FestivalSceneSystem {
 
   close(run) {
     const past = this.state.festivalScene.past ?? [];
-    if (SCENES[run.k].big) past.push({ d: run.d, ...(run.star ? { star: run.star.id, name: run.star.n } : {}), ...(run.lead ? { lead: run.lead } : {}) });
+    if (SCENES[run.k].big) past.push({ d: run.d, ...(familyOf(run.k) === 'blossom' ? {} : { k: familyOf(run.k) }), ...(run.star ? { star: run.star.id, name: run.star.n } : {}), ...(run.lead ? { lead: run.lead } : {}) });
     this.state.festivalScene = past.length ? { run: null, past: past.slice(-R.keepPast) } : null;
     this.stage = null;
     this.parts.clear();
     for (const c of this.world.characters) {
+      if (c.task?.activity === 'festival') c.tool = null; // (54.0) balık yarışının oltası
       c.starCrown = false;
       if (SCENES[run.k].big) c.flowerCrown = false; // panayırda takılanlar (mevsim şenliğinin çiçeklerini SeasonFestivalSystem toplar)
     }
@@ -133,7 +140,7 @@ export class FestivalSceneSystem {
         this.stepIn(c, stage);
         continue;
       }
-      if (c.mood.grief && this.parts.get(c.id)?.role !== 'still') this.leave(c.id); // şenlik sürerken yas geldi: hareketi bırakır, kenara çekilir
+      if (c.mood.grief && !stage.info.act.solemn && this.parts.get(c.id)?.role !== 'still') this.leave(c.id); // şenlik sürerken yas geldi: hareketi bırakır, kenara çekilir
       const part = this.parts.get(c.id) ?? this.cast(c, stage);
       if (!part.on) {
         part.on = true;
@@ -147,6 +154,7 @@ export class FestivalSceneSystem {
       this.play(c, part, stage, run, tick);
     }
     talk(this, run, stage, tick);
+    if (SCENES[run.k].big) this.lamps.update(this, stage, tick);
   }
 
   /** Yoldaki sakin sahnenin penceresine girince varmış sayılır; süren perdedeki yerine oradan yürür (eski hedefine gidip geri dönmez). */
@@ -188,7 +196,7 @@ export class FestivalSceneSystem {
     if (this.stage?.key === key && !this.blocked()) return this.stage;
     this.parts.clear();
     const box = boxOf(venue);
-    const stage = { key, info, venue, box, book: new SpotBook(), core: new Set(), toCore: null, rings: null, pairs: [], checkAt: this.state.totalMinutes + 5, table: this.tableNear(venue) };
+    const stage = { key, info, venue, box, book: new SpotBook(), core: new Set(), toCore: null, rings: null, pairs: [], checkAt: this.state.totalMinutes + 5, fire: familyOf(run.k) === 'lights', table: this.tableNear(venue) };
     stage.cx = (box.x + box.w / 2) * T;
     stage.cy = (box.y + box.h / 2) * T;
     const decor = this.state.seasonFestival?.stage === 'active' ? this.state.seasonFestival.decor : [];
@@ -240,7 +248,7 @@ export class FestivalSceneSystem {
     const { act, i } = stage.info;
     const last = i === SCENES[run.k].acts.length - 1;
     stage.last = last;
-    const ready = people.filter((c) => !c.mood.grief);
+    const ready = people.filter((c) => !c.mood.grief || act.solemn);
     // Kalabalığın payı: henüz yolda olmayanlar için de yer hesaplanır
     const coming = this.world.characters.filter((c) => !c.away && !c.mood.grief && !c.isSleeping).length;
     const roles = new Map(ready.map((c) => [c.id, roleOf(c, act, { last, table: Boolean(stage.table) })]));
@@ -262,8 +270,13 @@ export class FestivalSceneSystem {
     }
     part ??= { role };
     this.parts.set(c.id, part);
-    if (!part.ring && !part.pair && !part.racer) this.place(c, part, stage);
+    if (!part.ring && !part.pair && !part.racer && !part.fixed && !part.spot) this.place(c, part, stage);
     return part;
+  }
+
+  /** (54.0) Kişinin bu perdedeki rolü (huyuna, yaşına ve hâline göre; henüz yer almamış olsa da). */
+  roleIn(c, stage) {
+    return roleOf(c, stage.info.act, { last: stage.last, table: Boolean(stage.table) });
   }
 
   /** Küs olduklarının sahnedeki karoları. */
@@ -299,7 +312,7 @@ export class FestivalSceneSystem {
         return;
       }
     }
-    const inner = ['front', 'crowd', 'solo', 'decorate', 'referee'].includes(role);
+    const inner = INNER.has(role);
     // Sahnede olanlar çeşmeye yakın; kenardakiler sahnenin dışında ama ona bakar (core: halayın, çiftlerin karoları)
     const away = inner || !stage.core.size ? null : (stage.toCore ??= distanceTo(stage.core));
     const from = inner ? 0.9 : 3.4;
@@ -308,6 +321,18 @@ export class FestivalSceneSystem {
     for (const [id, p] of this.parts) if (p !== part && p.spot) { const o = this.world.getCharacter(id); if (o) others.push([o, p.spot]); }
     let friend = null;
     for (const [o, s] of others) { const f = getFriendship(this.state, c, o); if (f > 20 && (!friend || f > friend.f)) friend = { f, s }; }
+    const seat = inner ? stage.seat : null; // (54.0) perdenin kendi oturma düzeni (ipin iki yanı, harman halkası, su kenarı...)
+    if (seat) {
+      const cost = (t) => {
+        let v = seat.cost(t, c, part) + Math.hypot(t.x - c.tileX, t.y - c.tileY) * (seat.walk ?? 0.2);
+        if (seat.spread !== 0) for (const [, s] of others) if (Math.abs(s.x - t.x) <= 1 && Math.abs(s.y - t.y) <= 1) v += seat.spread ?? 0.6;
+        for (const s of odds) if (Math.hypot(s.x - t.x, s.y - t.y) < R.oddsTiles) v += R.odds;
+        if (friend) v += Math.max(0, Math.hypot(friend.s.x - t.x, friend.s.y - t.y) - 2) * 0.15;
+        return v;
+      };
+      part.spot = book.pick(zone, (t) => seat.fits(t), cost) ?? book.pick(stage.back, (t) => t.walk <= R.walk[1], cost);
+      return;
+    }
     const cost = (t) => {
       let v = Math.abs(away ? away(t.x, t.y) - 2 : t.gap - want) * 1.2 + (away ? t.gap * 0.15 : 0) + Math.hypot(t.x - c.tileX, t.y - c.tileY) * 0.12;
       if (t.y < stage.box.y) v += 1.2; // yapının arkasında kalmasın
@@ -325,8 +350,10 @@ export class FestivalSceneSystem {
   play(c, part, stage, run, tick) {
     c.hurry = R.hurry;
     c.prop = null;
-    c.starCrown = run.star?.id === c.id;
-    if (SCENES[run.k].big && part.role !== 'still') c.flowerCrown = true;
+    c.tool = null;
+    const family = familyOf(run.k);
+    c.starCrown = run.star?.id === c.id ? SCENE_STARS[family].crown : false;
+    if (SCENES[run.k].big && family === 'blossom' && part.role !== 'still') c.flowerCrown = true;
     if (part.role === 'still') return this.stand(c, part, stage, null, SCENE_LABELS.any.still);
     if (STAGES[stage.info.act.stage].play?.(this, c, part, stage, run, tick)) return;
     if (stage.info.act.farewell && stage.info.t >= R.pairs.farewell && part.role !== 'sad') return this.stand(c, part, stage, part.bench ? 'sitclap' : 'wave', SCENE_LABELS.pairs.bye);
@@ -337,6 +364,7 @@ export class FestivalSceneSystem {
   /** Karosuna yürür; varınca sahneye döner ve hareketini yapar. */
   stand(c, part, stage, gesture, label) {
     c.activityLabel = label;
+    if (stage.seat && c.waypoints?.length > 8) c.hurry = R.run; // (54.0) uzaktan gelen koşar
     if (!this.goTo(c, part)) {
       c.gesture = null;
       return;
@@ -349,7 +377,8 @@ export class FestivalSceneSystem {
     }
     c.pose = 'gather';
     c.gesture = gesture;
-    if (gesture === 'hold') c.prop = `flower${c.id % 3}`;
+    const held = HELD[gesture];
+    if (held) c.prop = typeof held === 'string' ? held : held[familyOf(this.state.festivalScene.run.k)] ?? `flower${c.id % 3}`;
     const eye = part.look ?? stage.focus ?? stage;
     c.facing = FACE((eye.cx ?? eye.x) - c.x, (eye.cy ?? eye.y) - c.y);
     if (part.role === 'front' || part.role === 'decorate') if (Math.floor(gestureClock.t / GESTURE_SLOT_SECONDS + c.id * 0.61) % 3 === 0) c.facing = 'down'; // gelenlere döner
@@ -359,22 +388,28 @@ export class FestivalSceneSystem {
     const { act, t } = stage.info;
     const { role } = part;
     if (role === 'grumpy' || role === 'sad') {
-      if (act.stage === 'race' && run.star && c.needs.fun >= R.joinFun) return 'clap';
+      if (act.contest && run.star && c.needs.fun >= R.joinFun) return 'clap';
       return role === 'grumpy' && c.needs.fun >= R.joinFun && t > 0.7 ? 'clap' : 'sulk'; // sonlara doğru ayağıyla değilse eliyle tempo tutar
     }
     if (role === 'tired') return null;
     if (role === 'table') return 'hold';
-    if (act.stage === 'race' && run.star) return 'cheer';
+    if (act.contest && run.star) return 'cheer';
     if (role === 'edge' || role === 'bench') return 'clap';
-    const list = SCENE_GESTURES[act.stage]?.[role] ?? ['clap'];
-    if (act.stage === 'gather' && part.real < 2.2 && role === 'front') return 'adorn'; // gelir gelmez saçına çiçek takar
+    if (act.key === 'gather' && part.real < 2.2 && role === 'front') return 'adorn'; // gelir gelmez saçına çiçek takar
+    return this.cycle(c, stage, role);
+  }
+
+  /** Rolün hareketleri sırayla (her biri birkaç saniye). */
+  cycle(c, stage, role) {
+    const { act } = stage.info;
+    const list = (SCENE_GESTURES[act.key] ?? SCENE_GESTURES[act.stage])?.[role] ?? ['clap'];
     return list[Math.floor(gestureClock.t / GESTURE_SLOT_SECONDS + c.id * 0.37) % list.length];
   }
 
   labelFor(c, part, stage, run) {
     const { act } = stage.info;
-    const set = SCENE_LABELS[act.stage] ?? {};
-    if (act.stage === 'race' && run.star && !['sad', 'tired'].includes(part.role)) return run.star.id === c.id ? set.star : set.cheer.replace('{name}', run.star.n);
+    const set = SCENE_LABELS[act.key] ?? SCENE_LABELS[act.stage] ?? {};
+    if (act.contest && run.star && !['sad', 'tired'].includes(part.role)) return run.star.id === c.id ? set.star : set.cheer.replace('{name}', run.star.n);
     if (part.role === 'table') return set.table ?? SCENE_LABELS.gather.table;
     return set[part.role] ?? SCENE_LABELS.any[part.role] ?? SCENE_LABELS.any.edge;
   }
@@ -382,12 +417,12 @@ export class FestivalSceneSystem {
   /** Çocuklar sahnenin çevresinde koşturur: her durakta bir sonraki yer sıradan gelir. */
   playKid(c, part, stage) {
     const { act } = stage.info;
-    const set = SCENE_GESTURES[act.stage].kids;
-    c.activityLabel = SCENE_LABELS[act.stage].kids;
+    const set = (SCENE_GESTURES[act.key] ?? SCENE_GESTURES[act.stage]).kids;
+    c.activityLabel = (SCENE_LABELS[act.key] ?? SCENE_LABELS[act.stage]).kids;
     c.hurry = R.race.speed;
     if (!part.spot || (!c.waypoints && gestureClock.t > part.until)) {
       part.hop = (part.hop ?? c.id) + 1;
-      const ring = stage.zone.filter((t) => t.gap >= 1 && t.gap <= 7 && !stage.book.has(t.x, t.y));
+      const ring = (stage.kidTiles?.(part.hop) ?? stage.zone.filter((t) => t.gap >= 1 && t.gap <= 7)).filter((t) => !stage.book.has(t.x, t.y));
       if (part.spot) stage.book.drop(part.spot.x, part.spot.y);
       part.spot = ring.length ? ring[(part.hop * 17 + c.id * 5) % ring.length] : null;
       if (part.spot) stage.book.take(part.spot.x, part.spot.y);
@@ -444,6 +479,41 @@ export class FestivalSceneSystem {
   queueDraw(queue, sprites) {
     const stage = this.stage;
     const run = this.state.festivalScene?.run;
-    if (run && stage) STAGES[stage.info.act.stage].draw?.(this, stage, run, queue, sprites);
+    if (!run || !stage) return;
+    STAGES[stage.info.act.stage].draw?.(this, stage, run, queue, sprites);
+    if (!SCENES[run.k].big) return;
+    this.lamps.queueDraw(stage, queue, sprites);
+    // (54.2) Kış panayırında kardan adam süslerin arasında değildir: sahnenin seçtiği yerde, sakinlerin yaptığı kadarıyla durur
+    if (stage.info.act.stage === 'snowman' && stage.snowSpot && this.state.seasonFestival?.stage !== 'active') this.drawSnowman(stage.snowSpot, queue, sprites);
+  }
+
+  drawSnowman(spot, queue, sprites) {
+    const at = this.snowStage();
+    if (at.stage < 0) return;
+    const sprite = sprites.decor('snowman', at);
+    queue.addImage(spot.y * T + 14, sprite, Math.round(spot.x * T + 8 - sprite.width / 2), Math.round(spot.y * T + 16 - sprite.height));
+  }
+
+  /** (54.2) Kardan adamın görünen aşaması: { stage: -1..2, bare } ya da null (perdeli kış şenliği sürmüyor: eski saat kuralı geçerlidir). */
+  snowStage() {
+    const run = this.state.festivalScene?.run;
+    if (!run || familyOf(run.k) !== 'lights') return null;
+    const n = this.stage?.info.i > 0 ? 4 : run.snow ?? 0;
+    return { stage: Math.min(2, n - 1), bare: n === 3 };
+  }
+
+  /** (54.0) Şenlik fenerlerinin ve elde taşınanların ışığı (var olan ışık listesine). */
+  collectLights(out) {
+    const run = this.state.festivalScene?.run;
+    if (!run || !this.stage || !SCENES[run.k].big) return;
+    this.lamps.collect(this, this.stage, out);
+    STAGES[this.stage.info.act.stage].lights?.(this, this.stage, out);
+  }
+
+  /** (54.3) Sahnenin ortası (dünya pikseli; "İzle" kamerası buraya bakar) ya da null. */
+  eye() {
+    const { stage } = this;
+    if (!stage || !this.state.festivalScene?.run) return null;
+    return this.lamps.middle(this, stage) ?? { x: ((stage.win.x0 + stage.win.x1 + 1) / 2) * T, y: ((stage.win.y0 + stage.win.y1 + 1) / 2) * T };
   }
 }

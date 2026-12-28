@@ -1,9 +1,9 @@
 // (53, 54.0'da ayrıldı) Çiçek yarışı perdesi: çevreden çiçek toplayıp sepete taşıma, birincinin ilanı.
-import { SCENE_RULES as R, SCENE_LABELS, SCENE_TEXT } from '../../data/festivalScenes.js';
+import { SCENE_RULES as R, SCENE_LABELS } from '../../data/festivalScenes.js';
 import { yearInfo } from '../Yearbook.js';
 import { isOpen } from '../StageLayout.js';
 import { racersOf, flowersFor, raceWinner } from '../FestivalScene.js';
-import { FACE } from './common.js';
+import { FACE, announce } from './common.js';
 
 const T = 16;
 
@@ -134,10 +134,7 @@ export function raceTurn(sys, run, stage) {
   if (!run.star && stage.info.t >= R.race.finish) {
     const win = raceWinner(sys.state, run.race, sys.world.characters);
     if (win) {
-      run.star = { id: win.c.id, n: win.c.name, f: win.n };
-      win.c.celebrate();
-      sys.events.emit('festival:star', { character: win.c, flowers: win.n });
-      if (!sys.attract) sys.events.emit('toast', { text: SCENE_TEXT.starToast(win.c.name), tone: 'success', icon: 'blossom' });
+      announce(sys, run, win.c, win.n);
     }
   }
   if (!run.star) fillRace(sys, stage);

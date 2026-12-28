@@ -16,8 +16,8 @@ const inBurst = (t, id, { period, on }) => (t + id * 1.7) % period < on;
 
 /** Sakinin şu anki hareketi (GESTURES anahtarı) ya da null. kind: BodyLanguage.bodyKind. */
 export function gestureOf(c, kind = null) {
-  if (kind === 'grief') return null; // yas: sevinç, alkış, dans yok
   const own = c.gesture;
+  if (kind === 'grief' && !GESTURES[own]?.grief) return null; // yas: sevinç, alkış, dans yok ((54.0) sessiz fener anı hariç)
   if (own) {
     const def = GESTURES[own];
     if (!def || (c.waypoints && !def.walk)) return null;

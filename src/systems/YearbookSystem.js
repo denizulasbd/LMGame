@@ -8,6 +8,7 @@
 //               'ui:giveWish' o an verilebilecek kadarını depodan alır. Hedef dolunca done: gönül, güven ve o akşam çeşme başında kısa
 //               şenlik (EventSystem'in akşam şenliği). Yetişmezse yıl sonunda sayfaya yazılır, hiçbir değer düşmez.
 // Zar çekmez. Durum: state.yearbook (isteğe bağlı kayıt alanı).
+import { SCENE_STARS } from '../data/festivalScenes.js'; // (54)
 import { YEARBOOK } from '../data/yearbook.js';
 import { YEAR_WISH, YEAR_WISHES, YEAR_WISH_TEXT } from '../data/yearWishes.js';
 import { FESTIVAL } from '../data/town.js';
@@ -55,7 +56,7 @@ export class YearbookSystem {
     on('expedition:returned', ({ members }) => (members ?? []).forEach((c) => this.trace(c, 'voyage')));
     on('crisis:fireOut', ({ helpers }) => (helpers ?? []).forEach((id) => this.traceId(id, 'rescue')));
     on('petition:resolved', ({ outcome, character }) => { if (outcome === 'fulfilled') this.trace(character, 'petition'); this.checkWish(); });
-    on('festival:star', ({ character }) => this.name('s', character.name)); // (53)
+    on('festival:star', ({ character, family }) => this.name(SCENE_STARS[family ?? 'blossom'].names, character.name)); // (53, 54)
     on('population:died', ({ character, age }) => this.onDied(character, age));
     on('building:completed', () => this.checkWish());
     // Oyuncunun istekleri
