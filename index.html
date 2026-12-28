@@ -3,12 +3,552 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1423" />
   <title>Pikselköy</title>
+  <link rel="icon" type="image/png" href="assets/images/ui/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/images/ui/favicon.png" />
+  <!-- (50.2) Açılış ekranı: stil dosyaları ve oyun kodu gelmeden görünür. Oyun hazır olunca main.js kaldırır. -->
+  <style>
+    html, body { margin: 0; background: #1b1423; }
+    #boot-screen {
+      position: fixed; inset: 0; z-index: 1000; box-sizing: border-box; padding: 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      background: #1b1423; color: #f2e4c4; text-align: center; line-height: 1.4;
+      font-family: 'Jersey 15', ui-monospace, Menlo, monospace; font-size: 17px;
+    }
+    #boot-screen img { width: 96px; height: 96px; image-rendering: pixelated; }
+    #boot-screen h1 { margin: 0; font-family: 'Pixelify Sans', ui-monospace, Menlo, monospace; font-size: 34px; font-weight: 600; color: #ffd23f; }
+    #boot-screen p { margin: 0; max-width: 420px; }
+    #boot-screen button {
+      min-height: 44px; padding: 6px 20px; font: inherit; color: #2a1a10; cursor: pointer;
+      background: #ffd23f; border: 3px solid #120b0e; box-shadow: inset -2px -2px 0 #e0a030;
+    }
+    #boot-screen button:disabled { opacity: 0.6; cursor: default; }
+    #boot-screen [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div id="boot-screen" data-wait-ms="20000">
+    <img src="assets/images/ui/favicon.png" alt="" />
+    <h1>Pikselköy</h1>
+    <p id="boot-text" role="status">Kasaba uyanıyor...</p>
+    <button id="boot-retry" type="button" hidden>Yeniden dene</button>
+  </div>
+  <script>
+    // (50.2) Açılış denetimi. Oyun kodu hiç gelmese de çalışsın diye burada durur; kayıtlara (localStorage) hiç dokunmaz.
+    (function () {
+      var screen = document.getElementById('boot-screen');
+      var text = document.getElementById('boot-text');
+      var retry = document.getElementById('boot-retry');
+      var ready = false;
+      var failed = false;
+      var RECHECK_MS = 3000;
+      var REFRESH_LIMIT_MS = 45000;
+
+      function show(message) {
+        text.textContent = message;
+        retry.hidden = false;
+        retry.disabled = false;
+      }
+      function fail() {
+        if (ready) return;
+        failed = true;
+        show('Oyun açılamadı. Kayıtların yerinde duruyor.');
+      }
+      // Süre doldu: dosyalar hâlâ geliyorsa yalnızca yavaştır; yükleme bittiği halde oyun hazır değilse açılamamıştır
+      function check() {
+        if (ready || failed) return;
+        if (document.readyState === 'complete') { fail(); return; }
+        show('Biraz uzun sürdü, bekleniyor');
+        setTimeout(check, RECHECK_MS);
+      }
+      setTimeout(check, Number(screen.dataset.waitMs));
+
+      window.addEventListener('error', function (e) {
+        var node = e.target;
+        if (node && node.tagName === 'SCRIPT') fail(); // giriş dosyası ya da içe aktardıklarından biri yüklenemedi
+        else if (node && node.tagName === 'LINK' && node.rel === 'stylesheet') fail();
+        else if (node === window && String(e.filename).indexOf(new URL('src/', document.baseURI).href) === 0) fail();
+      }, true);
+      window.addEventListener('unhandledrejection', fail);
+
+      window.lmgameBoot = {
+        ready: function () {
+          ready = true;
+          screen.remove();
+        }
+      };
+
+      /** Oyun dosyalarını tarayıcı önbelleğini atlayarak yeniden indirir: eski ve yeni sürümün dosyaları karıştıysa düzelir. */
+      function refresh() {
+        var page = location.href.split('#')[0];
+        return fetch(page, { cache: 'reload' }).then(function (res) {
+          if (!res.ok) throw new Error('sayfa ' + res.status);
+          return res.text();
+        }).then(function (html) {
+          var fresh = new DOMParser().parseFromString(html, 'text/html');
+          var urls = {};
+          var add = function (href) {
+            var url = new URL(href, document.baseURI);
+            if (url.origin === location.origin) urls[url.href] = true;
+          };
+          fresh.querySelectorAll('link[href]').forEach(function (n) { add(n.getAttribute('href')); });
+          fresh.querySelectorAll('script[src]').forEach(function (n) { add(n.getAttribute('src')); });
+          performance.getEntriesByType('resource').forEach(function (r) { if (/\.(js|css|woff2)$/.test(r.name)) add(r.name); });
+          var queue = Object.keys(urls);
+          var next = function () {
+            var url = queue.shift();
+            if (!url) return null;
+            return fetch(url, { cache: 'reload' }).then(function (r) { return r.blob(); }).catch(function () {}).then(next);
+          };
+          var lanes = [];
+          for (var i = 0; i < 12; i++) lanes.push(next());
+          return Promise.race([Promise.all(lanes), new Promise(function (done) { setTimeout(done, REFRESH_LIMIT_MS); })]);
+        });
+      }
+      retry.addEventListener('click', function () {
+        retry.disabled = true;
+        text.textContent = 'Dosyalar tazeleniyor...';
+        refresh().then(function () { location.reload(); }, function () {
+          if (!ready) show('Bağlantı kurulamadı. Kayıtların yerinde duruyor.');
+        });
+      });
+    })();
+  </script>
   <link rel="stylesheet" href="styles/fonts.css" />
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="styles/ui.css" />
-</head>
-<body>
+  <!-- preload:start (elle düzenleme: node tools/preload.mjs) -->
+  <link rel="modulepreload" href="src/main.js" />
+  <link rel="modulepreload" href="src/core/Game.js" />
+  <link rel="modulepreload" href="src/state/SaveManager.js" />
+  <link rel="modulepreload" href="src/state/TownShelf.js" />
+  <link rel="modulepreload" href="src/scenes/TownScene.js" />
+  <link rel="modulepreload" href="src/config.js" />
+  <link rel="modulepreload" href="src/core/EventBus.js" />
+  <link rel="modulepreload" href="src/core/GameLoop.js" />
+  <link rel="modulepreload" href="src/core/Input.js" />
+  <link rel="modulepreload" href="src/core/SceneManager.js" />
+  <link rel="modulepreload" href="src/core/AssetLoader.js" />
+  <link rel="modulepreload" href="src/core/SoundEngine.js" />
+  <link rel="modulepreload" href="src/rendering/Renderer.js" />
+  <link rel="modulepreload" href="src/state/GameState.js" />
+  <link rel="modulepreload" href="src/data/seasons.js" />
+  <link rel="modulepreload" href="src/ui/UIManager.js" />
+  <link rel="modulepreload" href="src/systems/TabLock.js" />
+  <link rel="modulepreload" href="src/core/Safety.js" />
+  <link rel="modulepreload" href="src/data/buildings.js" />
+  <link rel="modulepreload" href="src/systems/Venerable.js" />
+  <link rel="modulepreload" href="src/systems/Valley.js" />
+  <link rel="modulepreload" href="src/systems/Chemistry.js" />
+  <link rel="modulepreload" href="src/world/TerrainSnapshot.js" />
+  <link rel="modulepreload" href="src/systems/Moodlets.js" />
+  <link rel="modulepreload" href="src/systems/Wants.js" />
+  <link rel="modulepreload" href="src/systems/Evolution.js" />
+  <link rel="modulepreload" href="src/systems/LifeStages.js" />
+  <link rel="modulepreload" href="src/utils/lifeSeed.js" />
+  <link rel="modulepreload" href="src/data/lifeStages.js" />
+  <link rel="modulepreload" href="src/systems/Engines.js" />
+  <link rel="modulepreload" href="src/data/save.js" />
+  <link rel="modulepreload" href="src/scenes/Scene.js" />
+  <link rel="modulepreload" href="src/scenes/ToolController.js" />
+  <link rel="modulepreload" href="src/data/moving.js" />
+  <link rel="modulepreload" href="src/rendering/Camera.js" />
+  <link rel="modulepreload" href="src/rendering/DayNightOverlay.js" />
+  <link rel="modulepreload" href="src/rendering/WeatherEffects.js" />
+  <link rel="modulepreload" href="src/rendering/Fireflies.js" />
+  <link rel="modulepreload" href="src/rendering/RenderQueue.js" />
+  <link rel="modulepreload" href="src/rendering/GraphicsPipeline.js" />
+  <link rel="modulepreload" href="src/rendering/TileCursor.js" />
+  <link rel="modulepreload" href="src/rendering/JobMarkers.js" />
+  <link rel="modulepreload" href="src/world/WorldGenerator.js" />
+  <link rel="modulepreload" href="src/world/World.js" />
+  <link rel="modulepreload" href="src/world/Expansion.js" />
+  <link rel="modulepreload" href="src/systems/ParcelMarket.js" />
+  <link rel="modulepreload" href="src/systems/ParcelSystem.js" />
+  <link rel="modulepreload" href="src/data/parcels.js" />
+  <link rel="modulepreload" href="src/data/weather.js" />
+  <link rel="modulepreload" href="src/rendering/SeasonalEffects.js" />
+  <link rel="modulepreload" href="src/world/residents.js" />
+  <link rel="modulepreload" href="src/entities/Building.js" />
+  <link rel="modulepreload" href="src/systems/TimeSystem.js" />
+  <link rel="modulepreload" href="src/systems/NeedsSystem.js" />
+  <link rel="modulepreload" href="src/systems/MovementSystem.js" />
+  <link rel="modulepreload" href="src/systems/BehaviorSystem.js" />
+  <link rel="modulepreload" href="src/systems/StructureSystem.js" />
+  <link rel="modulepreload" href="src/systems/EconomySystem.js" />
+  <link rel="modulepreload" href="src/systems/JobSystem.js" />
+  <link rel="modulepreload" href="src/systems/ConstructionSystem.js" />
+  <link rel="modulepreload" href="src/systems/ClearingSystem.js" />
+  <link rel="modulepreload" href="src/systems/ForestSystem.js" />
+  <link rel="modulepreload" href="src/data/forest.js" />
+  <link rel="modulepreload" href="src/systems/NatureSystem.js" />
+  <link rel="modulepreload" href="src/systems/PopulationSystem.js" />
+  <link rel="modulepreload" href="src/systems/WeatherSystem.js" />
+  <link rel="modulepreload" href="src/systems/RelationshipSystem.js" />
+  <link rel="modulepreload" href="src/systems/ChemistrySystem.js" />
+  <link rel="modulepreload" href="src/systems/MoodletSystem.js" />
+  <link rel="modulepreload" href="src/systems/WantSystem.js" />
+  <link rel="modulepreload" href="src/systems/EvolutionSystem.js" />
+  <link rel="modulepreload" href="src/systems/BondSystem.js" />
+  <link rel="modulepreload" href="src/systems/LoyaltySystem.js" />
+  <link rel="modulepreload" href="src/systems/RiteSystem.js" />
+  <link rel="modulepreload" href="src/data/loyalty.js" />
+  <link rel="modulepreload" href="src/systems/DiscontentSystem.js" />
+  <link rel="modulepreload" href="src/systems/ConflictSystem.js" />
+  <link rel="modulepreload" href="src/systems/FamilySystem.js" />
+  <link rel="modulepreload" href="src/systems/CraftingSystem.js" />
+  <link rel="modulepreload" href="src/systems/EquipmentWearSystem.js" />
+  <link rel="modulepreload" href="src/systems/MarketCycleSystem.js" />
+  <link rel="modulepreload" href="src/systems/UpkeepSystem.js" />
+  <link rel="modulepreload" href="src/systems/StoryArcSystem.js" />
+  <link rel="modulepreload" href="src/systems/JournalSystem.js" />
+  <link rel="modulepreload" href="src/systems/SaveSystem.js" />
+  <link rel="modulepreload" href="src/systems/GuideSystem.js" />
+  <link rel="modulepreload" href="src/systems/StoryDirector.js" />
+  <link rel="modulepreload" href="src/systems/EventSystem.js" />
+  <link rel="modulepreload" href="src/systems/HeatingSystem.js" />
+  <link rel="modulepreload" href="src/systems/TownDecorSystem.js" />
+  <link rel="modulepreload" href="src/systems/CraftExhibitSystem.js" />
+  <link rel="modulepreload" href="src/systems/MilestoneSystem.js" />
+  <link rel="modulepreload" href="src/systems/TownLevelSystem.js" />
+  <link rel="modulepreload" href="src/systems/HealthSystem.js" />
+  <link rel="modulepreload" href="src/systems/AnimalSystem.js" />
+  <link rel="modulepreload" href="src/systems/CivicSystem.js" />
+  <link rel="modulepreload" href="src/systems/DilemmaSystem.js" />
+  <link rel="modulepreload" href="src/systems/ResearchSystem.js" />
+  <link rel="modulepreload" href="src/systems/HarborSystem.js" />
+  <link rel="modulepreload" href="src/systems/LuxurySystem.js" />
+  <link rel="modulepreload" href="src/systems/StatsSystem.js" />
+  <link rel="modulepreload" href="src/systems/Luxury.js" />
+  <link rel="modulepreload" href="src/systems/SeasonFestivalSystem.js" />
+  <link rel="modulepreload" href="src/systems/MemorySystem.js" />
+  <link rel="modulepreload" href="src/systems/RallySystem.js" />
+  <link rel="modulepreload" href="src/systems/CraftsmanshipSystem.js" />
+  <link rel="modulepreload" href="src/systems/ExpeditionSystem.js" />
+  <link rel="modulepreload" href="src/systems/LandscapeSystem.js" />
+  <link rel="modulepreload" href="src/systems/SocialSystem.js" />
+  <link rel="modulepreload" href="src/rendering/WeddingConfetti.js" />
+  <link rel="modulepreload" href="src/systems/GoldenAgeSystem.js" />
+  <link rel="modulepreload" href="src/rendering/ChimeWaves.js" />
+  <link rel="modulepreload" href="src/systems/GoldenAge.js" />
+  <link rel="modulepreload" href="src/systems/PurseSystem.js" />
+  <link rel="modulepreload" href="src/systems/TrustSystem.js" />
+  <link rel="modulepreload" href="src/systems/PetitionSystem.js" />
+  <link rel="modulepreload" href="src/systems/TaxSystem.js" />
+  <link rel="modulepreload" href="src/systems/CrownSystem.js" />
+  <link rel="modulepreload" href="src/systems/DesertionSystem.js" />
+  <link rel="modulepreload" href="src/systems/CrisisSystem.js" />
+  <link rel="modulepreload" href="src/systems/GranarySystem.js" />
+  <link rel="modulepreload" href="src/systems/FieldSystem.js" />
+  <link rel="modulepreload" href="src/systems/CellarSystem.js" />
+  <link rel="modulepreload" href="src/systems/VintageSystem.js" />
+  <link rel="modulepreload" href="src/systems/RecipeSystem.js" />
+  <link rel="modulepreload" href="src/systems/HerdSystem.js" />
+  <link rel="modulepreload" href="src/systems/DietSystem.js" />
+  <link rel="modulepreload" href="src/systems/RefinerySystem.js" />
+  <link rel="modulepreload" href="src/systems/TradePostSystem.js" />
+  <link rel="modulepreload" href="src/art/sprites/index.js" />
+  <link rel="modulepreload" href="src/data/festivals.js" />
+  <link rel="modulepreload" href="src/data/tiles.js" />
+  <link rel="modulepreload" href="src/data/jobs.js" />
+  <link rel="modulepreload" href="src/data/town.js" />
+  <link rel="modulepreload" href="src/data/characters.js" />
+  <link rel="modulepreload" href="src/systems/AudioSystem.js" />
+  <link rel="modulepreload" href="src/rendering/FestivalEffects.js" />
+  <link rel="modulepreload" href="src/utils/random.js" />
+  <link rel="modulepreload" href="src/art/ui/index.js" />
+  <link rel="modulepreload" href="src/systems/LifecycleSystem.js" />
+  <link rel="modulepreload" href="src/systems/LifeStageSystem.js" />
+  <link rel="modulepreload" href="src/systems/ApprenticeshipSystem.js" />
+  <link rel="modulepreload" href="src/rendering/SpeechBubbles.js" />
+  <link rel="modulepreload" href="src/rendering/ExpressionLayer.js" />
+  <link rel="modulepreload" href="src/rendering/BodyLanguage.js" />
+  <link rel="modulepreload" href="src/systems/TemperamentSystem.js" />
+  <link rel="modulepreload" href="src/systems/LineageSystem.js" />
+  <link rel="modulepreload" href="src/systems/HeirloomSystem.js" />
+  <link rel="modulepreload" href="src/systems/FairSystem.js" />
+  <link rel="modulepreload" href="src/systems/FeastSystem.js" />
+  <link rel="modulepreload" href="src/systems/GuestSystem.js" />
+  <link rel="modulepreload" href="src/rendering/GuestEffects.js" />
+  <link rel="modulepreload" href="src/systems/Feast.js" />
+  <link rel="modulepreload" href="src/rendering/FairDecor.js" />
+  <link rel="modulepreload" href="src/systems/Fair.js" />
+  <link rel="modulepreload" href="src/systems/CrimeSystem.js" />
+  <link rel="modulepreload" href="src/systems/CrimeEchoSystem.js" />
+  <link rel="modulepreload" href="src/systems/CourtSystem.js" />
+  <link rel="modulepreload" href="src/data/justice.js" />
+  <link rel="modulepreload" href="src/systems/RenownSystem.js" />
+  <link rel="modulepreload" href="src/data/renown.js" />
+  <link rel="modulepreload" href="src/systems/UniversitySystem.js" />
+  <link rel="modulepreload" href="src/systems/ClubSystem.js" />
+  <link rel="modulepreload" href="src/systems/HireSystem.js" />
+  <link rel="modulepreload" href="src/data/hire.js" />
+  <link rel="modulepreload" href="src/core/TouchInput.js" />
+  <link rel="modulepreload" href="src/core/PointerMode.js" />
+  <link rel="modulepreload" href="src/systems/Friendship.js" />
+  <link rel="modulepreload" href="src/systems/Doctrine.js" />
+  <link rel="modulepreload" href="src/data/goldenAge.js" />
+  <link rel="modulepreload" href="src/data/resources.js" />
+  <link rel="modulepreload" href="src/data/equipment.js" />
+  <link rel="modulepreload" href="src/data/research.js" />
+  <link rel="modulepreload" href="src/data/luxury.js" />
+  <link rel="modulepreload" href="src/data/masterpieces.js" />
+  <link rel="modulepreload" href="src/data/exploration.js" />
+  <link rel="modulepreload" href="src/systems/Exploration.js" />
+  <link rel="modulepreload" href="src/systems/Citizens.js" />
+  <link rel="modulepreload" href="src/data/citizens.js" />
+  <link rel="modulepreload" href="src/systems/Crown.js" />
+  <link rel="modulepreload" href="src/data/crown.js" />
+  <link rel="modulepreload" href="src/systems/Crisis.js" />
+  <link rel="modulepreload" href="src/systems/Granary.js" />
+  <link rel="modulepreload" href="src/systems/Diet.js" />
+  <link rel="modulepreload" href="src/systems/Apprenticeship.js" />
+  <link rel="modulepreload" href="src/systems/TradePost.js" />
+  <link rel="modulepreload" href="src/systems/MarketCycle.js" />
+  <link rel="modulepreload" href="src/systems/Upkeep.js" />
+  <link rel="modulepreload" href="src/systems/StoryArcs.js" />
+  <link rel="modulepreload" href="src/data/crisis.js" />
+  <link rel="modulepreload" href="src/entities/Character.js" />
+  <link rel="modulepreload" href="src/entities/Animal.js" />
+  <link rel="modulepreload" href="src/systems/Temperament.js" />
+  <link rel="modulepreload" href="src/systems/Lineage.js" />
+  <link rel="modulepreload" href="src/systems/Heirloom.js" />
+  <link rel="modulepreload" href="src/systems/Guest.js" />
+  <link rel="modulepreload" href="src/systems/Rites.js" />
+  <link rel="modulepreload" href="src/systems/Guide.js" />
+  <link rel="modulepreload" href="src/systems/StoryCards.js" />
+  <link rel="modulepreload" href="src/systems/Loyalty.js" />
+  <link rel="modulepreload" href="src/systems/Justice.js" />
+  <link rel="modulepreload" href="src/systems/Renown.js" />
+  <link rel="modulepreload" href="src/systems/University.js" />
+  <link rel="modulepreload" href="src/systems/Clubs.js" />
+  <link rel="modulepreload" href="src/data/storyCards.js" />
+  <link rel="modulepreload" href="src/systems/Residents.js" />
+  <link rel="modulepreload" href="src/systems/Hire.js" />
+  <link rel="modulepreload" href="src/ui/dom.js" />
+  <link rel="modulepreload" href="src/ui/ModalHost.js" />
+  <link rel="modulepreload" href="src/ui/components/Hud.js" />
+  <link rel="modulepreload" href="src/ui/components/CharacterPanel.js" />
+  <link rel="modulepreload" href="src/ui/components/GuestPanel.js" />
+  <link rel="modulepreload" href="src/ui/components/BuildingPanel.js" />
+  <link rel="modulepreload" href="src/ui/components/BuildMenu.js" />
+  <link rel="modulepreload" href="src/ui/components/Toasts.js" />
+  <link rel="modulepreload" href="src/ui/components/TownJournal.js" />
+  <link rel="modulepreload" href="src/ui/components/TradePanel.js" />
+  <link rel="modulepreload" href="src/ui/components/MilestonePanel.js" />
+  <link rel="modulepreload" href="src/ui/components/CelebrationModal.js" />
+  <link rel="modulepreload" href="src/ui/components/TitleMenu.js" />
+  <link rel="modulepreload" href="src/ui/components/DilemmaModal.js" />
+  <link rel="modulepreload" href="src/ui/components/StatsPanel.js" />
+  <link rel="modulepreload" href="src/ui/components/GoodsPanel.js" />
+  <link rel="modulepreload" href="src/ui/components/CivicPanel.js" />
+  <link rel="modulepreload" href="src/ui/components/SettingsPanel.js" />
+  <link rel="modulepreload" href="src/ui/components/CrisisModal.js" />
+  <link rel="modulepreload" href="src/ui/components/MapTooltip.js" />
+  <link rel="modulepreload" href="src/ui/components/ParcelCard.js" />
+  <link rel="modulepreload" href="src/ui/components/GuideCard.js" />
+  <link rel="modulepreload" href="src/ui/components/ScrollArrows.js" />
+  <link rel="modulepreload" href="src/ui/components/StoryFeed.js" />
+  <link rel="modulepreload" href="src/ui/components/HoverTip.js" />
+  <link rel="modulepreload" href="src/ui/components/CaseModal.js" />
+  <link rel="modulepreload" href="src/ui/components/renownCards.js" />
+  <link rel="modulepreload" href="src/ui/components/HireCard.js" />
+  <link rel="modulepreload" href="src/ui/components/TouchConfirm.js" />
+  <link rel="modulepreload" href="src/ui/TouchTips.js" />
+  <link rel="modulepreload" href="src/ui/components/TabTakeoverOverlay.js" />
+  <link rel="modulepreload" href="src/data/hearthMonument.js" />
+  <link rel="modulepreload" href="src/data/valley.js" />
+  <link rel="modulepreload" href="src/systems/SkillSystem.js" />
+  <link rel="modulepreload" href="src/data/chemistry.js" />
+  <link rel="modulepreload" href="src/systems/Grudge.js" />
+  <link rel="modulepreload" href="src/data/moodlets.js" />
+  <link rel="modulepreload" href="src/data/wants.js" />
+  <link rel="modulepreload" href="src/data/skills.js" />
+  <link rel="modulepreload" href="src/data/family.js" />
+  <link rel="modulepreload" href="src/data/relationships.js" />
+  <link rel="modulepreload" href="src/systems/Masterworks.js" />
+  <link rel="modulepreload" href="src/data/evolution.js" />
+  <link rel="modulepreload" href="src/data/clearing.js" />
+  <link rel="modulepreload" href="src/systems/Clearing.js" />
+  <link rel="modulepreload" href="src/art/tiles/index.js" />
+  <link rel="modulepreload" href="src/data/landscape.js" />
+  <link rel="modulepreload" href="src/systems/Landscape.js" />
+  <link rel="modulepreload" href="src/rendering/MapLabels.js" />
+  <link rel="modulepreload" href="src/rendering/CanvasFont.js" />
+  <link rel="modulepreload" href="src/systems/Moving.js" />
+  <link rel="modulepreload" href="src/systems/Synergy.js" />
+  <link rel="modulepreload" href="src/systems/Decorations.js" />
+  <link rel="modulepreload" href="src/systems/HearthMonument.js" />
+  <link rel="modulepreload" href="src/scenes/TouchTools.js" />
+  <link rel="modulepreload" href="src/utils/math.js" />
+  <link rel="modulepreload" href="src/data/graphics.js" />
+  <link rel="modulepreload" href="src/rendering/GraphicsSettings.js" />
+  <link rel="modulepreload" href="src/rendering/SunShadows.js" />
+  <link rel="modulepreload" href="src/rendering/PostFX.js" />
+  <link rel="modulepreload" href="src/rendering/WaterReflections.js" />
+  <link rel="modulepreload" href="src/world/TileMap.js" />
+  <link rel="modulepreload" href="src/utils/noise.js" />
+  <link rel="modulepreload" href="src/systems/FestivalCorners.js" />
+  <link rel="modulepreload" href="src/data/herds.js" />
+  <link rel="modulepreload" href="src/utils/pathfinding.js" />
+  <link rel="modulepreload" href="src/world/footprint.js" />
+  <link rel="modulepreload" href="src/world/Parcels.js" />
+  <link rel="modulepreload" href="src/data/activities.js" />
+  <link rel="modulepreload" href="src/ai/TraitProfile.js" />
+  <link rel="modulepreload" href="src/entities/Entity.js" />
+  <link rel="modulepreload" href="src/systems/Recipes.js" />
+  <link rel="modulepreload" href="src/systems/Fields.js" />
+  <link rel="modulepreload" href="src/systems/Cellar.js" />
+  <link rel="modulepreload" href="src/data/wine.js" />
+  <link rel="modulepreload" href="src/art/seasons.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresRoyal.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresUniversity.js" />
+  <link rel="modulepreload" href="src/systems/LateGame.js" />
+  <link rel="modulepreload" href="src/systems/TownStatus.js" />
+  <link rel="modulepreload" href="src/systems/Equipment.js" />
+  <link rel="modulepreload" href="src/systems/Refinery.js" />
+  <link rel="modulepreload" href="src/data/refinery.js" />
+  <link rel="modulepreload" href="src/data/apprenticeship.js" />
+  <link rel="modulepreload" href="src/data/heirloom.js" />
+  <link rel="modulepreload" href="src/systems/Meetups.js" />
+  <link rel="modulepreload" href="src/data/meetups.js" />
+  <link rel="modulepreload" href="src/ai/Brain.js" />
+  <link rel="modulepreload" href="src/data/diet.js" />
+  <link rel="modulepreload" href="src/data/crops.js" />
+  <link rel="modulepreload" href="src/systems/Grandmaster.js" />
+  <link rel="modulepreload" href="src/utils/turkish.js" />
+  <link rel="modulepreload" href="src/data/temperament.js" />
+  <link rel="modulepreload" href="src/entities/Flock.js" />
+  <link rel="modulepreload" href="src/systems/TownDecor.js" />
+  <link rel="modulepreload" href="src/data/bonds.js" />
+  <link rel="modulepreload" href="src/systems/Bonds.js" />
+  <link rel="modulepreload" href="src/data/university.js" />
+  <link rel="modulepreload" href="src/data/dilemmas.js" />
+  <link rel="modulepreload" href="src/data/townDecor.js" />
+  <link rel="modulepreload" href="src/systems/UpgradeCost.js" />
+  <link rel="modulepreload" href="src/systems/Forest.js" />
+  <link rel="modulepreload" href="src/systems/RoyalEffects.js" />
+  <link rel="modulepreload" href="src/data/rites.js" />
+  <link rel="modulepreload" href="src/systems/LifeStory.js" />
+  <link rel="modulepreload" href="src/systems/EquipmentWear.js" />
+  <link rel="modulepreload" href="src/systems/WearDigest.js" />
+  <link rel="modulepreload" href="src/data/marketCycle.js" />
+  <link rel="modulepreload" href="src/data/upkeep.js" />
+  <link rel="modulepreload" href="src/data/storyArcs.js" />
+  <link rel="modulepreload" href="src/data/craftExhibit.js" />
+  <link rel="modulepreload" href="src/data/grudge.js" />
+  <link rel="modulepreload" href="src/data/clubs.js" />
+  <link rel="modulepreload" href="src/data/feast.js" />
+  <link rel="modulepreload" href="src/data/social.js" />
+  <link rel="modulepreload" href="src/data/journalPairs.js" />
+  <link rel="modulepreload" href="src/systems/Money.js" />
+  <link rel="modulepreload" href="src/data/guide.js" />
+  <link rel="modulepreload" href="src/data/trade.js" />
+  <link rel="modulepreload" href="src/data/winterPrep.js" />
+  <link rel="modulepreload" href="src/systems/WinterPrep.js" />
+  <link rel="modulepreload" href="src/systems/CraftExhibit.js" />
+  <link rel="modulepreload" href="src/data/milestones.js" />
+  <link rel="modulepreload" href="src/data/health.js" />
+  <link rel="modulepreload" href="src/data/animals.js" />
+  <link rel="modulepreload" href="src/systems/Midgame.js" />
+  <link rel="modulepreload" href="src/entities/Boat.js" />
+  <link rel="modulepreload" href="src/data/lineage.js" />
+  <link rel="modulepreload" href="src/systems/Petitions.js" />
+  <link rel="modulepreload" href="src/systems/Starvation.js" />
+  <link rel="modulepreload" href="src/data/fields.js" />
+  <link rel="modulepreload" href="src/data/recipes.js" />
+  <link rel="modulepreload" href="src/systems/Herds.js" />
+  <link rel="modulepreload" href="src/data/tradePost.js" />
+  <link rel="modulepreload" href="src/art/sprites/characters.js" />
+  <link rel="modulepreload" href="src/art/sprites/structures.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresExtra.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresTier2.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresCraft.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresFarm.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresHerds.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresDairyArt.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresButcherArt.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresFieldArt.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresOrchardArt.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresIndustry.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresCivic.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresHealth.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresWisdom.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresHarbor.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresWonder.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresGarden.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresExplore.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresLandscape.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresDecorExtra.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresDecor.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresGoldenAge.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresSafety.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresGranary.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresRefinery.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresWineryArt.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresTrade.js" />
+  <link rel="modulepreload" href="src/art/sprites/festival.js" />
+  <link rel="modulepreload" href="src/art/sprites/animals.js" />
+  <link rel="modulepreload" href="src/art/PixelSprite.js" />
+  <link rel="modulepreload" href="src/data/fonts.js" />
+  <link rel="modulepreload" href="src/data/fair.js" />
+  <link rel="modulepreload" href="src/data/guest.js" />
+  <link rel="modulepreload" href="src/data/crimeEcho.js" />
+  <link rel="modulepreload" href="src/systems/CrimeEcho.js" />
+  <link rel="modulepreload" href="src/data/touch.js" />
+  <link rel="modulepreload" href="src/data/doctrines.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresClubs.js" />
+  <link rel="modulepreload" href="src/data/security.js" />
+  <link rel="modulepreload" href="src/data/names.js" />
+  <link rel="modulepreload" href="src/data/cast.js" />
+  <link rel="modulepreload" href="src/utils/names.js" />
+  <link rel="modulepreload" href="src/data/lateGame.js" />
+  <link rel="modulepreload" href="src/data/goods.js" />
+  <link rel="modulepreload" href="src/systems/Goods.js" />
+  <link rel="modulepreload" href="src/ui/components/justiceCards.js" />
+  <link rel="modulepreload" href="src/data/civic.js" />
+  <link rel="modulepreload" href="src/systems/Civic.js" />
+  <link rel="modulepreload" href="src/ui/topbarFit.js" />
+  <link rel="modulepreload" href="src/ui/components/universityCards.js" />
+  <link rel="modulepreload" href="src/ui/components/clubCards.js" />
+  <link rel="modulepreload" href="src/data/cardUi.js" />
+  <link rel="modulepreload" href="src/ui/components/cardSummary.js" />
+  <link rel="modulepreload" href="src/ui/components/cardPersonality.js" />
+  <link rel="modulepreload" href="src/ui/components/cardInner.js" />
+  <link rel="modulepreload" href="src/ui/components/cardMiniHead.js" />
+  <link rel="modulepreload" href="src/ui/components/decorCards.js" />
+  <link rel="modulepreload" href="src/ui/components/moveCards.js" />
+  <link rel="modulepreload" href="src/ui/components/herdCards.js" />
+  <link rel="modulepreload" href="src/ui/components/hallCards.js" />
+  <link rel="modulepreload" href="src/ui/components/luxuryCards.js" />
+  <link rel="modulepreload" href="src/ui/components/crisisCards.js" />
+  <link rel="modulepreload" href="src/ui/components/recipeCards.js" />
+  <link rel="modulepreload" href="src/ui/components/fieldCards.js" />
+  <link rel="modulepreload" href="src/ui/components/cellarCards.js" />
+  <link rel="modulepreload" href="src/data/decorations.js" />
+  <link rel="modulepreload" href="src/data/links.js" />
+  <link rel="modulepreload" href="src/ui/dockButton.js" />
+  <link rel="modulepreload" href="src/ui/components/BuildStock.js" />
+  <link rel="modulepreload" href="src/ui/components/TownShelfList.js" />
+  <link rel="modulepreload" href="src/ui/components/exhibitCards.js" />
+  <link rel="modulepreload" href="src/ui/components/ResidentList.js" />
+  <link rel="modulepreload" href="src/ui/components/securityCards.js" />
+  <link rel="modulepreload" href="src/ui/components/GraphicsSection.js" />
+  <link rel="modulepreload" href="src/data/version.js" />
+  <link rel="modulepreload" href="src/data/synergy.js" />
+  <link rel="modulepreload" href="src/art/palette.js" />
+  <link rel="modulepreload" href="src/systems/LeisureChoice.js" />
+  <link rel="modulepreload" href="src/systems/FoodSearch.js" />
+  <link rel="modulepreload" href="src/art/sprites/outfits.js" />
+  <link rel="modulepreload" href="src/art/sprites/craftExhibit.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresJustice.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresHerdsArt.js" />
+  <link rel="modulepreload" href="src/systems/Security.js" />
+  <link rel="modulepreload" href="src/data/topbar.js" />
+  <link rel="modulepreload" href="src/systems/CardInfo.js" />
+  <link rel="modulepreload" href="src/data/buildStock.js" />
+  <!-- preload:end -->
   <div id="game-root">
     <canvas id="game-canvas"></canvas>
     <!-- HTML tabanlı arayüz katmanı (paneller, menüler) canvas'ın üstünde durur -->

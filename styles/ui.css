@@ -6411,3 +6411,5 @@ kbd {
 @media (max-width: 860px) {
   .is-touch .hud.topbar .hud-paused { display: none !important; }
 }
+
+.settings-version { margin-top: 10px; text-align: center; }

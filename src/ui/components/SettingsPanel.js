@@ -18,6 +18,7 @@ import { loopErrorStats } from '../../core/Safety.js';
 import { GraphicsSection } from './GraphicsSection.js';
 import { getGraphicsSettings } from '../../rendering/GraphicsSettings.js';
 import { SAVE_LIMITS, SAVE_TEXT } from '../../data/save.js';
+import { VERSION } from '../../data/version.js'; // (50.2)
 import { TOUCH_TEXT } from '../../data/touch.js'; // (50.0)
 import { TownShelfList } from './TownShelfList.js';
 
@@ -156,6 +157,7 @@ export class SettingsPanel {
       section('Ses ve görünüm', el('div', { className: 'settings-row' }, [this.muteButton]), this.info),
       this.graphics.element,
       section('Kontroller', el('div', { className: 'settings-keys-list settings-touch-list' }, keyRows(TOUCH_TEXT.controls)), el('div', { className: 'settings-keys-list settings-key-list' }, keyRows(CONTROLS))),
+      el('div', { className: 'settings-note settings-version', text: `Sürüm ${VERSION.number} · ${VERSION.date}` }),
     ]);
     this.modal = { id: 'settings', element: this.window };
 
