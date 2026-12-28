@@ -188,9 +188,9 @@ export function getFestivalDecorSprite(kind, { frame = 0, stage = 2 } = {}) {
 
 // (53) Şenlikte elde tutulanlar ve yarışın küçük parçaları. Tutma noktası: [x, y] (görselin içinde elin yeri).
 const PROPS = {
-  flower0: { rows: ['.p.', 'pPp', '.p.', '.v.', '.v.'], grip: [1, 4] },
-  flower1: { rows: ['.u.', 'uPu', '.u.', '.v.', '.v.'], grip: [1, 4] },
-  flower2: { rows: ['.i.', 'iPi', '.i.', '.v.', '.v.'], grip: [1, 4] },
+  flower0: { rows: ['.KpKpK.', 'KpppppK', '.KpPpK.', 'KpppppK', '.KpKpK.', '...vK..', '..VvK..', '...v...'], grip: [3, 7] },
+  flower1: { rows: ['.KuKuK.', 'KuuuuuK', '.KuPuK.', 'KuuuuuK', '.KuKuK.', '...vK..', '..VvK..', '...v...'], grip: [3, 7] },
+  flower2: { rows: ['.KPKPK.', 'KPPPPPK', '.KPOPK.', 'KPPPPPK', '.KPKPK.', '...vK..', '..VvK..', '...v...'], grip: [3, 7] },
   mendil0: { rows: ['KKKKK.', 'KuuoK.', '.KuuuK', '..KKK.'], grip: [0, 3] },
   mendil1: { rows: ['.KKKK.', 'KouuuK', 'KuuKK.', 'KKK...'], grip: [5, 3] },
   basket: { rows: ['..xxxx..', '.x.pu.x.', 'KpPuipoK', 'KXEXEXEK', '.KXEXEK.', '..KKKK..'], grip: [3, 3] },

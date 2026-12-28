@@ -127,6 +127,7 @@ export class FestivalSceneSystem {
       part.since += tick.gameMinutes;
       part.real = (part.real ?? 0) + tick.dtSeconds;
       c.task.act = stage.info.act.key;
+      if (run.k === 'blossom' && c.speech && !c.speech.scene) c.speech = null; // öteki sistemlerin gelişigüzel sözleri sahnenin sözünü bölmesin
       this.play(c, part, stage, run, tick);
     }
     this.talk(run, stage, tick);
@@ -169,6 +170,8 @@ export class FestivalSceneSystem {
     const stage = { key, info, venue, box, zone: zoneOf(this.world, box), book: new SpotBook(), rings: null, pairs: [], outer: 1.5, checkAt: this.state.totalMinutes + 5, table: this.tableNear(venue) };
     stage.cx = (box.x + box.w / 2) * T;
     stage.cy = (box.y + box.h / 2) * T;
+    // Süslerin karosu boş kalır: kimse çiçek kemerinin arkasında kaybolmasın
+    for (const d of this.state.seasonFestival?.stage === 'active' ? this.state.seasonFestival.decor : []) for (const dy of [0, -1]) stage.book.take(d.tx, d.ty + dy);
     this.stage = stage;
     if (run.said[0] !== info.i) {
       run.said = [info.i, []];
@@ -510,7 +513,7 @@ export class FestivalSceneSystem {
     const front = zone.filter((t) => t.gap < 1.2).sort((a, b) => Math.hypot(a.x + 0.5 - box.x - box.w / 2, a.y - box.y - box.h) - Math.hypot(b.x + 0.5 - box.x - box.w / 2, b.y - box.y - box.h))[0] ?? zone[0];
     if (!front) return;
     stage.basket = front;
-    book.take(front.x, front.y);
+    for (let dy = 0; dy <= 2; dy++) for (let dx = -1; dx <= 1; dx++) book.take(front.x + dx, front.y + dy); // sepetin önü yarışçılara açık kalır, görünsün
     stage.focus = { x: front.x * T + 8, y: front.y * T + 8 };
     const [g0, g1] = R.race.pickGap;
     const picks = zone.filter((t) => t.gap >= g0 && t.gap <= g1 && Math.hypot(t.x - front.x, t.y - front.y) <= g1 + 1);
@@ -519,9 +522,14 @@ export class FestivalSceneSystem {
     const { racers, referee } = racersOf(this.state, main);
     racers.forEach((c, i) => this.parts.set(c.id, { role: 'racer', racer: true, lane: i, lanes: racers.length, trip: 0, step: 'out' }));
     if (referee) {
-      const spot = book.pick(zone, (t) => Math.max(Math.abs(t.x - front.x), Math.abs(t.y - front.y)) === 1, (t) => Math.abs(t.y - front.y));
-      this.parts.set(referee.id, { role: 'referee', spot });
+      this.parts.set(referee.id, { role: 'referee', spot: this.besideBasket(stage, -1) });
     }
+  }
+
+  /** Sepetin yanındaki karo (dx: -1 hakem, 1 yıldız). */
+  besideBasket(stage, dx) {
+    const { x, y } = stage.basket;
+    return [[dx, 0], [dx, 1], [0, 1], [-dx, 1]].map(([a, b]) => ({ x: x + a, y: y + b })).find((t) => isOpen(this.world, t.x, t.y)) ?? stage.basket;
   }
 
   pickTile(stage, part) {
@@ -588,7 +596,7 @@ export class FestivalSceneSystem {
       this.parts.set(id, next);
       if (id === run.star.id) {
         // Yıldız sepetin önüne, herkesin göreceği yere geçer
-        next.spot = stage.book.pick(stage.zone, (t) => Math.max(Math.abs(t.x - stage.basket.x), Math.abs(t.y - stage.basket.y)) <= 1 && t.y >= stage.basket.y, (t) => Math.abs(t.x - stage.basket.x)) ?? null;
+        next.spot = this.besideBasket(stage, 1);
         next.look = { x: c.x, y: 1e6 };
       } else this.place(c, next, stage);
     }
@@ -607,7 +615,7 @@ export class FestivalSceneSystem {
     const mx = (a.tileX + b.tileX) / 2;
     const my = (a.tileY + b.tileY) / 2;
     // Karşılıklı sıra: çiftler alt alta dizilir, verenler solda alanlar sağda; yer yoksa nerede boşluk varsa
-    const block = stage.book.pickBlock(stage.zone, 2, 1, (t) => Math.hypot(t.x + 0.5 - mx, t.y - my) * 0.35 + (shy ? Math.abs(t.gap - 5.5) : Math.abs(t.gap - 2)) + (t.y < stage.box.y ? 1.5 : 0) + ((t.x - stage.box.x) % 3 === 0 ? 0 : 0.6) + ((t.y - stage.box.y) % 2 === 0 ? 0 : 0.6), 0);
+    const block = stage.book.pickBlock(stage.zone, 2, 1, (t) => Math.hypot(t.x + 0.5 - mx, t.y - my) * 0.18 + (shy ? Math.abs(t.gap - 5.5) : Math.abs(t.gap - 2)) + (t.y < stage.box.y ? 1.5 : 0) + ((t.x - stage.box.x) % 3 === 0 ? 0 : 0.6) + ((t.y - stage.box.y) % 2 === 0 ? 0 : 0.6));
     if (!block) return false;
     const pair = { a: a.id, b: b.id, peace: peace && !gave(a), block, both: gave(a) ? (gave(b) ? R.give.passBack : R.give.pass) : 0, done: gave(a), flower: (a.id + b.id) % 3, back: !gave(b) };
     stage.pairs.push(pair);
@@ -721,8 +729,8 @@ export class FestivalSceneSystem {
     const mx = (a.tileX + b.tileX) / 2;
     const my = (a.tileY + b.tileY) / 2;
     const odds = this.oddsOf(a, b);
-    const cost = (t) => (odds.some((s) => Math.hypot(s.x - t.x - 0.5, s.y - t.y - 0.5) < R.oddsTiles) ? R.odds : 0) + Math.hypot(t.x + 0.5 - mx, t.y + 0.5 - my) * 0.25 + Math.abs(t.gap - 1.5) + (t.y + 1 < stage.box.y ? 1.5 : 0);
-    const block = stage.book.pickBlock(stage.zone, 2, 2, cost, 1) ?? stage.book.pickBlock(stage.zone, 2, 2, cost, 0);
+    const cost = (t) => (odds.some((s) => Math.hypot(s.x - t.x - 0.5, s.y - t.y - 0.5) < R.oddsTiles) ? R.odds : 0) + Math.hypot(t.x + 0.5 - mx, t.y + 0.5 - my) * 0.12 + Math.abs(t.gap - 1.5) * 1.6 + (t.y + 1 < stage.box.y ? 1.5 : 0);
+    const block = stage.book.pickBlock(stage.zone, 2, 2, cost, 1.5);
     if (!block) return false;
     const pair = { a: a.id, b: b.id, block, at: stage.pairs.length };
     stage.pairs.push(pair);
@@ -799,13 +807,12 @@ export class FestivalSceneSystem {
       c.facing = FACE(other.x - c.x, other.y - c.y);
       return;
     }
-    if (pair.from == null) pair.from = stage.spin - Math.PI * 1.25;
-    // Köşelerde bir an dururlar: dönüş dört vuruşta bir çeyrek
-    const turn = bye ? 0 : stage.spin - pair.from + (pair.at % 2) * 0.4;
-    const quarter = Math.PI / 2;
-    const k = Math.floor(turn / quarter);
-    const f = Math.min(1, ((turn / quarter) - k) * 1.8);
-    const angle = (k + f * f * (3 - 2 * f)) * quarter + (side ? 0 : Math.PI);
+    pair.from ??= stage.spin;
+    // Yarım turda bir yan yana durup birkaç adım yerinde dans ederler (yüzleri ve elleri görünsün), sonra dönerler
+    const turn = bye ? 0 : (stage.spin - pair.from) / Math.PI + (pair.at % 3) * 0.33;
+    const k = Math.floor(turn);
+    const f = Math.max(0, (turn - k) * 2 - 1);
+    const angle = (k + f * f * (3 - 2 * f)) * Math.PI + (side ? 0 : Math.PI);
     const gx = cx + Math.cos(angle) * rx + (side ? 0.01 : -0.01);
     const gy = cy + 3 + Math.sin(angle) * ry;
     c.x += (gx - c.x) * 0.25;

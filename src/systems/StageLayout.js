@@ -194,8 +194,8 @@ export class SpotBook {
     return best;
   }
 
-  /** w x h karoluk boş blok (sol üst karosu); margin: çevresinde başka blok olmasın. */
-  pickBlock(zone, w, h, cost, margin = 1) {
+  /** w x h karoluk boş blok (sol üst karosu); crowd: bitişiğinde biri / bir süs varsa eklenen maliyet. */
+  pickBlock(zone, w, h, cost, crowd = 0) {
     const inZone = new Map(zone.map((t) => [keyOf(t.x, t.y), t]));
     let best = null;
     let low = Infinity;
@@ -203,10 +203,12 @@ export class SpotBook {
       let ok = true;
       for (let y = 0; ok && y < h; y++) for (let x = 0; ok && x < w; x++) ok = inZone.has(keyOf(t.x + x, t.y + y)) && !this.has(t.x + x, t.y + y);
       if (!ok) continue;
-      const v = cost(t);
+      let v = cost(t);
       if (v >= low) continue;
-      for (let y = -margin; ok && y < h + margin; y++) for (let x = -margin; ok && x < w + margin; x++) ok = !this.has(t.x + x, t.y + y);
-      if (!ok) continue;
+      let tight = false;
+      if (crowd) for (let y = -1; !tight && y <= h; y++) for (let x = -1; !tight && x <= w; x++) tight = this.has(t.x + x, t.y + y);
+      if (tight) v += crowd;
+      if (v >= low) continue;
       low = v;
       best = t;
     }

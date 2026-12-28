@@ -136,7 +136,6 @@ export class TemperamentSystem {
       if (!QUIRKS[c.quirk]?.generation || !c.visible || c.away || c.isSleeping) continue;
       const kind = c.task?.phase === 'perform' ? ACTIVITIES[c.task.activity]?.kind : null;
       if (c.quirk === 'festive' && (kind === 'leisure' || kind === 'social' || kind === 'festival')) (festive ??= []).push(c);
-      if (kind === 'festival' && bigSceneOn(this.state)) continue; // (53) sözler sahneden gelir
       if (!c.speech && (kind === 'leisure' || kind === 'social' || kind === 'work' || kind === 'festival') && this.rng.next() < TEMPERAMENT.speechPerMinute * minutes) {
         this.say(c, this.rng.pick(TEMPERAMENT_LINES[c.quirk]));
       }

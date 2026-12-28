@@ -4,7 +4,7 @@
 //
 // Koordinatlar yetişkin şablonunundur (12x18, bkz. characters.js); kollar şablonun dışına taşabilir: kare iki yandan GESTURE_PAD
 // piksel genişler. Yan görünümde yüz sağdadır (sola bakış aynalanır); arkadan görünüm önden görünümün kollarını kullanır.
-//   legs : bacak duruşu (characters.js FRONT_LEGS / SIDE_LEGS); legsBack: arkadan görünümde
+//   legs : bacak duruşu (characters.js FRONT_LEGS / SIDE_LEGS); legsBack / legsSide: arkadan ve yandan görünümde farklıysa
 //   back : arkadan görünümde kollar farklıysa; free: boştaki (mendil tutan) kol
 //   L, R : kol noktaları [[x, y], ...]; son `hand` tanesi eldir. Yoksa o kol sarkık kalır. Yan görünümde L arka, R ön kol.
 //   over : kollar gövdenin önünden geçer (alkış, küsme): kenar çizgisi gövdenin üstüne de çizilir
@@ -52,26 +52,26 @@ export const GESTURE_FRAMES = {
   wave0: { front: { L: UP }, side: { R: S_FRONT_UP }, hand: 3, cane: true },
   wave1: { front: { L: HIGH }, side: { R: S_FRONT_UP.map(([x, y]) => [x + (y < 7 ? 1 : 0), y]) }, hand: 3, cane: true },
   // Dans: sol ayak + sağ kol, topla, sağ ayak + sol kol, topla
-  dance0: { front: { L: OUT, R: mirror(HIGH) }, side: { L: S_BACK_OUT, R: S_FRONT_UP }, legs: 'outL', hand: 3 },
+  dance0: { front: { L: OUT, R: mirror(HIGH) }, side: { L: S_BACK_OUT, R: S_FRONT_UP }, legs: 'outL', legsSide: 'walk0', hand: 3 },
   dance1: { front: both(LIFTED), side: { L: S_BACK_OUT, R: S_FORWARD }, legs: 'close' },
-  dance2: { front: { L: HIGH, R: mirror(OUT) }, side: { L: S_BACK_UP, R: S_FORWARD }, legs: 'outR', hand: 3 },
+  dance2: { front: { L: HIGH, R: mirror(OUT) }, side: { L: S_BACK_UP, R: S_FORWARD }, legs: 'outR', legsSide: 'kick', hand: 3 },
   dance3: { front: both(LIFTED), side: { L: S_BACK_OUT, R: S_FORWARD }, legs: 'close' },
   // Halay: kollar iki yana açık, eller komşuda; ayak yana, çapraz, yana, diz yukarı. Halka sağa döner: önden bakan ekranda sola,
   // arkası dönük olan sağa adım atar (legsBack)
-  halay0: { front: both(OUT), side: S_LINK, legs: 'outL', legsBack: 'outR', hand: 1, over: true },
+  halay0: { front: both(OUT), side: S_LINK, legs: 'outL', legsSide: 'walk0', legsBack: 'outR', hand: 1, over: true },
   halay1: { front: both(OUT), side: S_LINK, legs: 'cross', hand: 1, over: true },
-  halay2: { front: both(OUT), side: S_LINK, legs: 'outL', legsBack: 'outR', hand: 1, over: true },
+  halay2: { front: both(OUT), side: S_LINK, legs: 'outL', legsSide: 'walk0', legsBack: 'outR', hand: 1, over: true },
   halay3: { front: both(OUT), side: S_LINK, legs: 'kick', hand: 1, over: true },
   // Halaybaşı: bir eli komşuda, öteki elinde mendil
-  lead0: { ...LEAD(HIGH), legs: 'outL', legsBack: 'outR' },
+  lead0: { ...LEAD(HIGH), legs: 'outL', legsSide: 'walk0', legsBack: 'outR' },
   lead1: { ...LEAD(UP), legs: 'cross' },
-  lead2: { ...LEAD(HIGH), legs: 'outL', legsBack: 'outR' },
+  lead2: { ...LEAD(HIGH), legs: 'outL', legsSide: 'walk0', legsBack: 'outR' },
   lead3: { ...LEAD(UP), legs: 'kick' },
   // Eşli dans: iki kol öne, el ele
-  duet0: { front: both(LIFTED), side: { R: S_REACH, L: [[7, 12], [8, 13], [9, 13], [10, 13], [11, 12], [12, 12]] }, legs: 'outL', over: true },
-  duet1: { front: both(LIFTED), side: { R: S_REACH, L: [[7, 12], [8, 13], [9, 13], [10, 13], [11, 12], [12, 12]] }, legs: 'close', over: true },
-  duet2: { front: both(LIFTED), side: { R: S_REACH, L: [[7, 12], [8, 13], [9, 13], [10, 13], [11, 12], [12, 12]] }, legs: 'outR', over: true },
-  duet3: { front: both(LIFTED), side: { R: S_REACH, L: [[7, 12], [8, 13], [9, 13], [10, 13], [11, 12], [12, 12]] }, legs: 'close', over: true },
+  duet0: { front: both(LIFTED), side: { R: S_REACH }, legs: 'outL', legsSide: 'walk0', over: true },
+  duet1: { front: both(LIFTED), side: { R: S_REACH }, legs: 'close', over: true },
+  duet2: { front: both(LIFTED), side: { R: S_REACH }, legs: 'outR', legsSide: 'kick', over: true },
+  duet3: { front: both(LIFTED), side: { R: S_REACH }, legs: 'close', over: true },
   // Eğilip yerden alma / sepete bırakma
   bend0: { front: both([[1, 12], [0, 13], [0, 14]]), side: { R: [[7, 12], [8, 13], [9, 13], [10, 14]] }, crouch: 2, lean: 1 },
   bend1: { front: both(DOWN), side: { R: S_DOWN }, crouch: 5, lean: 2, legs: 'kneel' },

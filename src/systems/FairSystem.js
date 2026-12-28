@@ -22,7 +22,7 @@ import { TOWN_BUFFS } from '../data/town.js';
 import { getSeason } from '../data/seasons.js';
 import { clamp } from '../utils/math.js';
 import { addMemory } from './MemorySystem.js';
-import { bigSceneOn, sceneMemory } from './FestivalScene.js'; // (53)
+import { sceneMemory } from './FestivalScene.js'; // (53)
 import { isFairDay, fairOpen, fairVenue } from './Fair.js';
 
 export class FairSystem {
@@ -188,7 +188,7 @@ export class FairSystem {
   }
 
   maybeSpeak(c, fair, minutes) {
-    if (!c.visible || c.speech || bigSceneOn(this.state)) return; // (53) perdeli şenlikte sözler sahneden gelir
+    if (!c.visible || c.speech) return;
     const festiveGen2 = c.quirk === 'festive' && (c.generation ?? 1) >= FAIR.festiveGeneration;
     const mul = c.isElder ? FAIR.elderSpeechMul : festiveGen2 ? FAIR.festiveSpeechMul : 1;
     if (this.rng.next() >= FAIR.speechPerMinute * mul * minutes) return;

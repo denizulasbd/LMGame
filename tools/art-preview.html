@@ -63,6 +63,15 @@
     const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
     const NAMES = { spring: 'ilkbahar', summer: 'yaz', autumn: 'sonbahar', winter: 'kış' };
 
+    // --- 53: Hareket kareleri (sevinç, alkış, halay, dans, eğilme...) ---
+    {
+      const { GESTURE_FRAMES } = await import('../src/art/sprites/gestureFrames.js');
+      const face = { hair: 'short', hairColor: 'brown', skin: 'light', shirt: 'red', pants: 'navy' };
+      for (const [title, dir, look] of [['önden', 'down', {}], ['yandan', 'right', {}], ['arkadan', 'up', {}], ['çocuk', 'down', { child: true }], ['usta fırıncı', 'down', { outfit: 'baker:3' }]]) {
+        show(`53 · Hareketler (${title})`, Object.keys(GESTURE_FRAMES).map((k) => [k, getCharacterSprite(face, dir, k, { child: false, coat: false, bag: false, outfit: null, stage: null, ...look })]), 4);
+      }
+    }
+
     // --- 46.0: Yeni 13 dekoratif yapı (dört mevsim, gece ışıkları ve animasyon kareleri) ---
     {
       show('46.0 · Yeni Oturma & Peyzaj Yapıları', [

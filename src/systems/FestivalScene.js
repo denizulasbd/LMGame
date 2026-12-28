@@ -52,9 +52,6 @@ export function actAt(run, now) {
   return null;
 }
 
-/** Perdeli büyük şenlik sürüyor mu (öteki sistemlerin rastgele tezahüratları susar)? */
-export const bigSceneOn = (state) => state.festivalScene?.run?.k === 'blossom' && Boolean(state.events.festival.active);
-
 // ------------------------------------------------------------------------------------------------------------------ kişiler ve roller
 
 /** İki kişi yan yana durmaz: öfkesi sürüyor, küs ya da kırgın. */

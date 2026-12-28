@@ -308,7 +308,7 @@ const CHILD_SIT_SQUASH = 10; // oturma karesinde omuz satırı
 /** (53) Hareket karesi (gestureFrames.js): gövde bu dosyanın parçalarıyla giydirilir, kollar ve duruş orada kurulur. */
 function buildGesture(view, spec, hairStyle, look) {
   const seen = spec.sit ? 'front' : view;
-  const legs = (seen === 'back' ? spec.legsBack : null) ?? spec.legs ?? 'idle';
+  const legs = (seen === 'back' ? spec.legsBack : seen === 'side' ? spec.legsSide : null) ?? spec.legs ?? 'idle';
   let rows = dress(assemble(seen === 'side' ? 'side' : 'front', legs, hairStyle), seen, look);
   rows = applyLifeStage(rows, seen, look, !spec.cane);
   if (seen === 'back') rows = hideFace(rows);
