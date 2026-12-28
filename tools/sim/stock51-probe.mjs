@@ -10,7 +10,7 @@ export async function installStock51(page) {
     const TS = await import('/src/systems/TownStatus.js');
     const LO = await import('/src/systems/Loyalty.js');
     const fresh = () => ({ hours: 0, welfare: 0, shown: 0, full: 0, cold: 0, parts: {}, cap: {}, made: {}, used: {}, lost: {} });
-    const P = (window.__stock51 = { days: [] });
+    const P = (window.__stock51 = { days: [], hours: [] }); // hours: [gün, ihtiyaç, ham refah, sadakat, eksik lüks] (yalnızca 51 ve sonrası)
     let cur = fresh();
     const bump = (map, key, v) => (map[key] = (map[key] ?? 0) + v);
 
@@ -39,6 +39,8 @@ export async function installStock51(page) {
       const shown = TS.townHappiness(s);
       cur.hours += 1;
       cur.shown += shown;
+      const b = TS.welfareBreakdown?.(s).parts;
+      if (b) P.hours.push([s.time.day, b.needs, b.needs + b.beauty + b.bonus + b.golden, LO.pulseStats(s).avg, b.late].map((v) => Math.round(v * 100) / 100));
       for (const [k, v] of Object.entries(TS.welfareBreakdown?.(s).parts ?? {})) bump(cur.parts, k, v); // yalnızca 51 ve sonrası
       cur.welfare += s.town?.welfare ?? shown;
       if (shown >= 99.5) cur.full += 1;

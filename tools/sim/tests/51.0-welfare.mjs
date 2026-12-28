@@ -31,10 +31,13 @@ const out = await page.evaluate(async (raw) => {
 
   // ---------------------------------------------------------------- üst uç
   let calm = true;
-  for (let x = 0; x < 200; x += 0.5) if (W.softTop(x + 0.5) < W.softTop(x) - 1e-9 || W.softTop(x) > 100) calm = false;
-  const step = (x) => W.softTop(x + 5) - W.softTop(x);
-  check('üst uç: %85e kadar aynı, sonrası giderek zorlaşır, %100 görülebilir', calm && W.softTop(84) === 84 && step(85) < 5 && step(100) < step(86) && W.softTop(WELFARE.top.full) === 100, `100 -> ${n1(W.softTop(100))}`);
-  const same = { needs: 90, bonus: 60 };
+  const top = (x, needs = 90) => W.softTop(x, needs);
+  for (let x = 0; x < 250; x += 0.5) if (top(x + 0.5) < top(x) - 1e-9 || top(x, 100) > 100) calm = false;
+  const step = (x) => top(x + 5) - top(x);
+  check('üst uç: %85e kadar aynı, sonrası giderek zorlaşır', calm && top(84) === 84 && step(85) < 5 && step(100) < step(86) && step(150) < step(100), `100 -> ${n1(top(100))}`);
+  const many = (needs) => Math.round(W.composeWelfare({ needs, bonus: 95, loyalty: 30 }).value);
+  check('üst uç: bonuslar tek başına zirveye taşımaz, sakinler gerçekten iyiyken %100 görülür', many(83) < 92 && many(96) === 100, `ihtiyaç 83: %${many(83)} · 96: %${many(96)}`);
+  const same = { needs: 98, bonus: 200, loyalty: 60 };
   check('eksik lüks kırpmadan sonra düşer (%100 iken de görünür)', Math.abs(W.composeWelfare(same).value - W.composeWelfare({ ...same, late: 6 }).value - 6) < 1e-9 && W.composeWelfare(same).value === 100);
 
   // ---------------------------------------------------------------- b) Döküm toplamı = ekrandaki refah
