@@ -213,7 +213,7 @@ export const BOND_TOPICS = [
       default: ['Benim de içim ısınıyor seni görünce.', 'İyi ki karşıma çıktın {name}.'],
     },
     follow: [
-      'Akşam yemeğinde uzun uzun anlatırsın.',
+      'Evde uzun uzun anlatırsın.',
       'Çardakta biraz daha oturalım mı?',
       'Her gün seninle başka güzel.',
     ],

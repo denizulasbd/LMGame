@@ -144,10 +144,10 @@ export const TALK_CLOSINGS = {
     'Yine denk geliriz, hoşça kal.',
     'Gönlüm açıldı, haydi eyvallah.',
     'Bir ara çay koyayım, uğra.',
-    'İyi günler {name}, yolun açık olsun.',
+    'Hoşça kal {name}, yolun açık olsun.',
     'İki lafın belini kırdık, sağ ol.',
     'Dilin tatlı {name}, yine konuşuruz.',
-    'Akşama görüşürüz belki, esen kal.',
+    'Yine görüşürüz, esen kal.',
   ],
   grumpy: [
     'Neyse, yeter bu kadar çene.',
@@ -189,7 +189,7 @@ export const TALK_CLOSINGS = {
     'Vakit geldi, işe kaçayım ben!',
     'Tezgâh bekler, sonra konuşuruz!',
     'Mesai başladı, kolay gelsin!',
-    'İşi aksatmayayım, akşama devam.',
+    'İşi aksatmayayım, sonra devam.',
   ],
   bedHurry: [
     'Geç oldu, eve gideyim artık.',
@@ -202,28 +202,34 @@ export const TALK_CLOSINGS = {
     'Yemek vakti, sonra devam ederiz.',
     'Mide konuşmaya başladı, görüşürüz!',
   ],
+  sendOff: [
+    'Hadi tutmayayım seni, kolay gelsin!',
+    'Geç kalma, sonra devam ederiz!',
+    'Tabii, yolun açık olsun!',
+    'Olur, sonra yine otururuz!',
+  ],
 };
 
 // Yolda karşılaşma (en çok 2 söz: açılış + karşılık)
 export const TALK_PASS_PAIRS = {
   partner: [
-    ['Kolay gelsin canım, akşama görüşürüz.', 'Sana da canım, evde beklerim.'],
+    ['Kolay gelsin canım, evde görüşürüz.', 'Sana da canım, evde beklerim.'],
     ['Yolun açık olsun {name}!', 'Senin de, kendine dikkat et.'],
-    ['Akşam yemeğe yetişirsin değil mi?', 'Yetişirim elbette, aklım sende.'],
+    ['Sofraya yetişirsin değil mi?', 'Yetişirim elbette, aklım sende.'],
     ['Nereye böyle acele acele?', 'İşi bitirip hemen yanına!'],
   ],
   friend: [
     ['Selam {name}, nereye böyle?', 'Selam, ufak bir işim var!'],
-    ['Ooo {name}, günün nasıl geçiyor?', 'İyi sayılır, akşama hana uğra!'],
+    ['Ooo {name}, günün nasıl geçiyor?', 'İyi sayılır, sonra hana uğra!'],
     ['Kolay gelsin {name}!', 'Sağ olasın, sana da kolay gelsin!'],
     ['Yüzün gülüyor bugün {name}!', 'Hava güzel, keyfim yerinde!'],
-    ['Hey {name}, akşam ateş başında mıyız?', 'Elbette, yerimi tut!'],
-    ['İyi gidiyor mu işler {name}?', 'Tıkırında, akşama anlatırım!'],
+    ['Hey {name}, ateş başında buluşalım mı?', 'Elbette, yerimi tut!'],
+    ['İyi gidiyor mu işler {name}?', 'Tıkırında, sonra anlatırım!'],
   ],
   acquaintance: [
     ['Merhaba {name}, kolay gelsin.', 'Merhaba, sana da kolay gelsin.'],
     ['Hayırlı günler {name}.', 'Hayırlı günler, sağ olasın.'],
-    ['İyi günler, işin rast gitsin.', 'Teşekkürler, senin de!'],
+    ['İşin rast gitsin komşu.', 'Teşekkürler, senin de!'],
     ['Selam, acelem var sonra konuşuruz.', 'Olur, kolaylıklar dilerim!'],
     ['Yolun açık olsun komşu.', 'Sağ ol komşu, görüşürüz.'],
     ['Bugün hava tam yürüyüşlük.', 'Öyle valla, iyi gezmeler!'],
@@ -235,7 +241,7 @@ export const TALK_PASS_PAIRS = {
   ],
   cold: [
     ['Brr, ayaz kesiyor bugün!', 'Sıkı giyin, üşütme sakın!'],
-    ['Soğuk iliğime işledi {name}.', 'Doğru ocağın başına, oyalanma!'],
+    ['Soğuk iliğime işledi {name}.', 'Doğru ocağın başına koşalım!'],
   ],
   grumpy: [
     ['Yol ver de geçeyim, işim var.', 'Tamam tamam, kolay gelsin.'],
@@ -244,11 +250,16 @@ export const TALK_PASS_PAIRS = {
   ],
   elder: [
     ['Yavaş yürü evlat, düşeceksin.', 'Merak etme, dikkatliyim!'],
-    ['Hayırlı sabahlar, keyfin nasıl?', 'Çok şükür, hürmetler büyük!'],
+    ['Hayırlı günler, keyfin nasıl?', 'Çok şükür, hürmetler büyük!'],
   ],
   child: [
     ['Bak ne hızlı koşuyorum!', 'Aferin ama önüne bak!'],
     ['Nereye gidiyorsun {name}?', 'İşe gidiyorum ufaklık, iyi oyunlar!'],
+  ],
+  childPeer: [
+    ['Yarışalım mı {name}?', 'Olur, yakala bakalım!'],
+    ['Nereye koşuyorsun {name}?', 'Oyuna gidiyorum, sen de gel!'],
+    ['Bak ne hızlı koşuyorum!', 'Ben daha hızlıyım ama!'],
   ],
 };
 
@@ -282,9 +293,9 @@ export const TALK_THIRD_CHIMES = {
     'Hedefi büyük tutmak gerek.',
   ],
   natureLover: [
-    'Burada esinti de pek hoş.',
-    'Şu ağaç gölgesi sohbete yakıştı.',
-    'Doğayla uyum olunca her şey güzel.',
+    'Böyle temiz muhabbet insana iyi geliyor.',
+    'Dinlemesi pek hoş, esinti de tatlı.',
+    'Ne güzel konuştunuz, içim açıldı.',
   ],
   elder: [
     'Eskiden biz de böyle dertleşirdik.',

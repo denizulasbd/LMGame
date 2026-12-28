@@ -17,6 +17,7 @@ import { WANTS } from '../data/wants.js';
 import { getSeason } from '../data/seasons.js';
 import { TOWN_TIERS } from '../data/town.js';
 import { YEAR_WISHES } from '../data/yearWishes.js';
+import { MASTERPIECES } from '../data/masterpieces.js';
 import { genitive, dative, accusative, ablative } from '../utils/turkish.js';
 import { getFriendship, isFamily, pairKey } from './Friendship.js';
 import { hasTag } from './Chemistry.js';
@@ -199,10 +200,11 @@ function evaluateTopic(topic, ctx) {
       const piece = (state.masterworks?.items ?? []).find((i) => i.makerId === a.id);
       const mem = !piece ? (a.memories ?? []).find((m) => m.kind === 'masterwork') : null;
       if (!piece && !mem) return null;
+      const pieceName = piece ? (MASTERPIECES[piece.type]?.name ?? piece.name ?? null) : null;
       return {
-        weight: 26,
-        vars: { ...baseVars, item: shortItem(piece?.name ?? 'eser', 14) },
-        openIdx: piece ? [0, 1, 2] : [1],
+        weight: 20,
+        vars: { ...baseVars, item: shortItem(pieceName ?? 'Usta işi eser', 14) },
+        openIdx: pieceName ? [0, 1, 2] : [1, 2],
       };
     }
     case 'self_new_home': {
@@ -241,18 +243,18 @@ function evaluateTopic(topic, ctx) {
       const m = (a.moodlets ?? []).find((x) => x.key === 'wish_come_true');
       const w = (a.wantLog ?? []).find((x) => x.outcome === 'fulfilled' && day - x.day <= 2);
       if (!m && !w) return null;
-      return { weight: 24, vars: baseVars };
+      return { weight: 19, vars: baseVars };
     }
     case 'self_want_open': {
       if (a.isChild || !(a.wants?.length > 0)) return null;
       const w = a.wants[0];
       const want = shortWantText(w);
       if (!want) return null;
-      return { weight: 16, vars: { ...baseVars, want } };
+      return { weight: 17, vars: { ...baseVars, want } };
     }
     case 'self_mood_good': {
       if (a.mood?.tone !== 'positive' || a.mood?.grief) return null;
-      return { weight: 18, vars: baseVars };
+      return { weight: 17, vars: baseVars };
     }
     case 'self_mood_hard': {
       if (a.mood?.grief || a.illness) return null;
@@ -262,14 +264,14 @@ function evaluateTopic(topic, ctx) {
     }
     case 'self_hobby': {
       if (a.isChild || (!a.quirk && !a.club && !a.university)) return null;
-      return { weight: 11, vars: baseVars };
+      return { weight: 15, vars: baseVars };
     }
 
     // --- Aile 2: İkisinin arasındaki ---
     case 'bond_meetup': {
       if (score < 25) return null;
       const activeMeet = a.task?.activity === 'meetup' || a.task?.dateWithId === b.id;
-      return { weight: activeMeet ? 22 : 14, vars: baseVars };
+      return { weight: activeMeet ? 20 : 14, vars: baseVars };
     }
     case 'bond_gift': {
       const hasGift = (state.stall?.gifts ?? []).some((g) => g[0] === a.id || g[0] === b.id);
@@ -287,19 +289,19 @@ function evaluateTopic(topic, ctx) {
     }
     case 'bond_grateful': {
       if (!hasTag(a, b.id, 'grateful')) return null;
-      return { weight: 25, vars: baseVars };
+      return { weight: 22, vars: baseVars };
     }
     case 'bond_admire': {
       if (!hasTag(a, b.id, 'admiration')) return null;
-      return { weight: 23, vars: baseVars };
+      return { weight: 21, vars: baseVars };
     }
     case 'bond_jealous': {
       if (!hasTag(a, b.id, 'jealous')) return null;
-      return { weight: 21, vars: baseVars };
+      return { weight: 19, vars: baseVars };
     }
     case 'bond_love': {
       if (!arePartners(a, b)) return null;
-      return { weight: 28, vars: baseVars };
+      return { weight: 26, vars: baseVars };
     }
     case 'bond_coworker': {
       const sameWp = a.workplaceId !== null && a.workplaceId === b.workplaceId;
@@ -309,14 +311,15 @@ function evaluateTopic(topic, ctx) {
       return { weight: 20, vars: baseVars };
     }
     case 'bond_kindred': {
-      if (!hasTag(a, b.id, 'kindred') && score < 75) return null;
-      return { weight: 22, vars: baseVars };
+      const isKindred = hasTag(a, b.id, 'kindred');
+      if (!isKindred && score < 85) return null;
+      return { weight: isKindred ? 18 : 11, vars: baseVars };
     }
     case 'bond_family': {
       const kin = isFamily(a, b);
       const mates = a.homeId !== null && a.homeId === b.homeId && !arePartners(a, b);
       if (!kin && !mates) return null;
-      return { weight: 21, vars: baseVars };
+      return { weight: 20, vars: baseVars };
     }
 
     // --- Aile 3: Kasabanın haberi ---
@@ -331,27 +334,27 @@ function evaluateTopic(topic, ctx) {
       const news = newsMatch?.news?.k === 'fire' ? newsMatch : null;
       const recent = (state.crisis?.fires ?? 0) > 0 && state.crisis?.lastFireDay !== null && day - state.crisis.lastFireDay <= 5;
       if (!news && !recent) return null;
-      return { weight: news?.learned ? 36 : 22, vars: { ...baseVars, place: shortItem(news?.news?.a ?? 'Atölye', 11) }, news };
+      return { weight: news?.learned ? 36 : 20, vars: { ...baseVars, place: shortItem(news?.news?.a ?? 'Atölye', 11) }, news };
     }
     case 'town_raid': {
       const news = newsMatch?.news?.k === 'raid' ? newsMatch : null;
       const recent = Boolean(state.crisis?.raid) || (state.crisis?.log ?? []).some((l) => day - l.day <= 5 && /haydut|baskın/i.test(l.text ?? ''));
       if (!news && !recent) return null;
-      return { weight: news?.learned ? 36 : 22, vars: baseVars, news };
+      return { weight: news?.learned ? 36 : 20, vars: baseVars, news };
     }
     case 'town_court': {
       const news = newsMatch?.news?.k === 'verdict' ? newsMatch : null;
       const recentCase = (state.justice?.cases?.length ?? 0) > 0 || (state.justice?.log ?? []).some((l) => day - (l.day ?? 0) <= 5);
       if (!news && !recentCase) return null;
       const harsh = news?.news?.p === 'harsh' || news?.news?.p === 'cruel';
-      return { weight: news?.learned ? 34 : 20, vars: baseVars, news, openIdx: harsh ? [0, 1, 3] : [0, 1, 2] };
+      return { weight: news?.learned ? 34 : 19, vars: baseVars, news, openIdx: harsh ? [0, 1, 3] : [0, 1, 2] };
     }
     case 'town_building': {
       const news = newsMatch?.news?.k === 'built' ? newsMatch : null;
       const bldg = !news ? bldgs.find((x) => x.functional && !x.underConstruction && !x.starter && !x.definition?.brush && x.type !== 'berryBush') : null;
       if (!news && (!bldg || (state.stats?.buildingsCompleted ?? 0) <= 0)) return null;
       const place = shortItem(news?.news?.a ?? bldg?.name ?? 'yapı', 13);
-      return { weight: news?.learned ? 32 : 14, vars: { ...baseVars, place }, news };
+      return { weight: news?.learned ? 32 : 15, vars: { ...baseVars, place }, news };
     }
     case 'town_festival': {
       const news = newsMatch?.news?.k === 'festivalStar' ? newsMatch : null;
@@ -390,7 +393,7 @@ function evaluateTopic(topic, ctx) {
       if (!news && !hasOpen && !recentLog) return null;
       const outcome = news?.news?.p ?? lastLog?.outcome ?? null;
       const openIdx = outcome === 'fulfilled' ? [0, 1] : (outcome === 'rejected' || outcome === 'expired') ? [0, 2] : [0];
-      const whoName = news?.news?.a ?? lastLog?.name ?? state.petitions?.list?.[0]?.name ?? 'komşunun';
+      const whoName = news?.news?.a ?? lastLog?.name ?? state.petitions?.list?.[0]?.name ?? 'komşu';
       return { weight: news?.learned ? 32 : 17, vars: { ...baseVars, gen: genitive(whoName) }, news, openIdx };
     }
     case 'town_caravan': {
@@ -403,7 +406,7 @@ function evaluateTopic(topic, ctx) {
       const perHead = foodSupply(state) / Math.max(1, chars.length);
       const rich = Boolean(state.currentFeast) || (a.moodlets ?? []).some((m) => m.key === 'rich_table');
       if (perHead < 5 && !rich) return null;
-      return { weight: 13, vars: baseVars };
+      return { weight: 15, vars: baseVars };
     }
     case 'town_scarcity': {
       const perHead = foodSupply(state) / Math.max(1, chars.length);
@@ -415,7 +418,7 @@ function evaluateTopic(topic, ctx) {
       const tier = state.town?.tier ?? 1;
       if (!news && tier < 2) return null;
       const tierName = news?.news?.a ?? TOWN_TIERS[Math.min(tier - 1, TOWN_TIERS.length - 1)]?.name ?? 'Kasaba';
-      return { weight: news?.learned ? 34 : 13, vars: { ...baseVars, place: tierName }, news };
+      return { weight: news?.learned ? 34 : 15, vars: { ...baseVars, place: tierName }, news };
     }
 
     // --- Aile 4: Üçüncü kişi (gerçek, iyi niyetli) ---
@@ -428,21 +431,22 @@ function evaluateTopic(topic, ctx) {
         return sk && (sk.key === 'baking' || sk.key === 'cooking') && sk.level.level >= 2;
       });
       if (!who) return null;
-      return { weight: 15, vars: { ...baseVars, ...personVars(who) } };
+      return { weight: 17, vars: { ...baseVars, ...personVars(who) } };
     }
     case 'third_masterwork': {
       const item = (state.masterworks?.items ?? []).find((i) => i.makerId !== a.id && i.makerId !== b.id);
       if (!item) return null;
       const maker = chars.find((c) => c.id === item.makerId);
       if (!maker) return null;
-      return { weight: 19, vars: { ...baseVars, ...personVars(maker), item: shortItem(item.name, 12) } };
+      const pieceName = MASTERPIECES[item.type]?.name ?? item.name ?? 'usta işi';
+      return { weight: 17, vars: { ...baseVars, ...personVars(maker), item: shortItem(pieceName, 14) } };
     }
     case 'third_newlyweds': {
       const c1 = chars.find((c) => c !== a && c !== b && !c.role && c.married && c.partnerId !== null && c.partnerId !== a.id && c.partnerId !== b.id);
       if (!c1) return null;
       const c2 = chars.find((c) => c.id === c1.partnerId);
       if (!c2) return null;
-      return { weight: 14, vars: { ...baseVars, ...personVars(c1, c2) } };
+      return { weight: 16, vars: { ...baseVars, ...personVars(c1, c2) } };
     }
     case 'third_healer': {
       const healer = chars.find((c) => {
@@ -451,33 +455,33 @@ function evaluateTopic(topic, ctx) {
         return wp?.type === 'healerHut' || (c.skills?.herbalism ?? 0) >= 480;
       });
       if (!healer) return null;
-      return { weight: 15, vars: { ...baseVars, ...personVars(healer) } };
+      return { weight: 17, vars: { ...baseVars, ...personVars(healer) } };
     }
     case 'third_elder': {
       const elder = chars.find((c) => c !== a && c !== b && !c.role && c.lifeStage === 'elder');
       if (!elder) return null;
-      return { weight: 14, vars: { ...baseVars, ...personVars(elder) } };
+      return { weight: 16, vars: { ...baseVars, ...personVars(elder) } };
     }
     case 'third_new_child': {
       const kid = chars.find((c) => c !== a && c !== b && !c.role && c.isChild);
       if (!kid) return null;
-      return { weight: 14, vars: { ...baseVars, ...personVars(kid) } };
+      return { weight: 16, vars: { ...baseVars, ...personVars(kid) } };
     }
     case 'third_pet_friend': {
       const pet = (state.animals ?? []).find((x) => typeof x.name === 'string' && x.name);
       const lover = chars.find((c) => c !== a && c !== b && !c.role && c.quirk === 'animalLover');
       if (!pet || !lover) return null;
-      return { weight: 15, vars: { ...baseVars, ...personVars(lover, pet) } };
+      return { weight: 17, vars: { ...baseVars, ...personVars(lover, pet) } };
     }
 
     // --- Aile 5: Gündelik ---
     case 'daily_weather': {
       const w = WEATHER_WORDS[state.weather?.type ?? 'sunny'] ?? 'açık';
-      return { weight: 10 + (state.weather?.type !== 'sunny' ? 4 : 0), vars: { ...baseVars, weather: w } };
+      return { weight: 14 + (state.weather?.type !== 'sunny' ? 4 : 0), vars: { ...baseVars, weather: w } };
     }
     case 'daily_season': {
       const s = getSeason(day).name.toLocaleLowerCase('tr');
-      return { weight: 10, vars: { ...baseVars, season: s } };
+      return { weight: 14, vars: { ...baseVars, season: s } };
     }
     case 'daily_food': {
       const hasInn = bldgs.some((x) => x.functional && x.type === 'inn');
@@ -487,43 +491,43 @@ function evaluateTopic(topic, ctx) {
       if (hasInn) openIdx.unshift(0);
       if (hasBread) openIdx.push(1);
       if (hasSherbet) openIdx.push(2);
-      return { weight: 10 + (hasTrait(a, 'glutton') ? 6 : 0), vars: baseVars, openIdx };
+      return { weight: 14 + (hasTrait(a, 'glutton') ? 6 : 0), vars: baseVars, openIdx };
     }
     case 'daily_animals': {
       const pet = (state.animals ?? []).find((x) => typeof x.name === 'string' && x.name);
       const hasPen = bldgs.some((x) => x.functional && ['sheepPen', 'chickenCoop', 'goatPen', 'cowBarn'].includes(x.type));
       if (!pet && !hasPen) return null;
       return {
-        weight: 11 + (a.quirk === 'animalLover' ? 6 : 0),
+        weight: 15 + (a.quirk === 'animalLover' ? 6 : 0),
         vars: { ...baseVars, pet: pet?.name ?? 'kedi' },
         openIdx: pet ? [0, 1, 2, ...(hasPen ? [3] : [])] : [2, 3],
       };
     }
     case 'daily_tired': {
       if ((a.needs?.energy ?? 80) >= 65 && hour < 17 && hour >= 6) return null;
-      return { weight: 12 + ((a.needs?.energy ?? 80) < 40 ? 5 : 0), vars: baseVars };
+      return { weight: 15 + ((a.needs?.energy ?? 80) < 40 ? 5 : 0), vars: baseVars };
     }
     case 'daily_plan': {
       if (a.isChild) return null;
-      return { weight: 10 + (hasTrait(a, 'ambitious') ? 4 : 0), vars: baseVars };
+      return { weight: 14 + (hasTrait(a, 'ambitious') ? 4 : 0), vars: baseVars };
     }
     case 'daily_elder_memory': {
       if (a.lifeStage !== 'elder') return null;
-      return { weight: 19, vars: baseVars };
+      return { weight: 20, vars: baseVars };
     }
     case 'daily_child_question': {
       if (!a.isChild) return null;
-      return { weight: 24, vars: baseVars };
+      return { weight: 25, vars: baseVars };
     }
     case 'daily_craft_nature': {
       const hasDecor = (state.landscape?.score ?? 0) > 0 || bldgs.some((x) => x.functional && ['lantern', 'bench', 'tree', 'fountain', 'gazebo'].includes(x.type));
       if (!hasDecor) return null;
-      return { weight: 10 + (hasTrait(a, 'natureLover') ? 5 : 0), vars: baseVars };
+      return { weight: 14 + (hasTrait(a, 'natureLover') ? 5 : 0), vars: baseVars };
     }
     case 'daily_evening': {
       if (hour > 10 && hour < 17) return null;
       const openIdx = hour <= 10 ? [2, 3] : [0, 1, 3];
-      return { weight: 11, vars: baseVars, openIdx };
+      return { weight: 14, vars: baseVars, openIdx };
     }
     default:
       return null;
@@ -722,7 +726,8 @@ export function buildPassBy(state, a, b, salt = 0) {
   const score = getFriendship(state, a, b);
   let bucket = 'acquaintance';
   if (arePartners(a, b)) bucket = 'partner';
-  else if (a.isChild) bucket = 'child';
+  else if (a.isChild && b.isChild) bucket = 'childPeer';
+  else if (a.isChild && !b.isChild) bucket = 'child';
   else if (a.lifeStage === 'elder') bucket = 'elder';
   else if (state.weather?.type === 'rainy' || state.weather?.type === 'thunderstorm') bucket = 'rain';
   else if (state.heating?.cold || getSeason(state.time?.day ?? 1).cold) bucket = 'cold';
@@ -758,7 +763,10 @@ export function buildPassBy(state, a, b, salt = 0) {
 
 /** Acele kapanış sözü (iş, uyku ya da açlık vakti gelince sohbet yarıda kalmasın). */
 export function hurryClosingLine(state, c, other, reason) {
-  const pool = reason === 'work' ? TALK_CLOSINGS.workHurry : reason === 'bed' ? TALK_CLOSINGS.bedHurry : TALK_CLOSINGS.hungryHurry;
+  const pool = reason === 'work' ? TALK_CLOSINGS.workHurry
+    : reason === 'bed' ? TALK_CLOSINGS.bedHurry
+    : reason === 'sendOff' ? TALK_CLOSINGS.sendOff
+    : TALK_CLOSINGS.hungryHurry;
   const idx = deterministicIndex(state, c, other, 97);
   return pickFreshLine(state, c, pool, idx, (s) => fillTemplate(s, { name: other?.name ?? '' }));
 }

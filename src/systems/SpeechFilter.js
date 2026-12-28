@@ -7,13 +7,14 @@ import { TALK_RULES } from '../data/talk.js';
 const stores = new WeakMap();
 
 const DAY_MINUTES = 1440;
+const TEMPLATE_MAX_PER_DAY = 3;
 
-/** Bu oyun durumunun söz hafızası (son 24 saat kasaba sayacı + kişi bazlı son gün + aktif rezervasyon + tek başına söz aralığı). */
+/** Bu oyun durumunun söz hafızası (son 24 saat kasaba sayacı + kişi bazlı son gün + aktif rezervasyon + şablon sınırı + tek başına söz aralığı). */
 function storeOf(state) {
   let s = stores.get(state);
   const day = state?.time?.day ?? 1;
   if (!s) {
-    s = { day, town: new Map(), reserved: new Map(), byChar: new Map(), soloAt: new Map(), soloSeq: 0 };
+    s = { day, town: new Map(), tpl: new Map(), reserved: new Map(), byChar: new Map(), soloAt: new Map(), soloSeq: 0 };
     stores.set(state, s);
   }
   if (s.day !== day) {
@@ -24,6 +25,11 @@ function storeOf(state) {
       const fresh = times.filter((t) => t > cutoff);
       if (fresh.length) s.town.set(text, fresh);
       else s.town.delete(text);
+    }
+    for (const [raw, times] of s.tpl) {
+      const fresh = times.filter((t) => t > cutoff);
+      if (fresh.length) s.tpl.set(raw, fresh);
+      else s.tpl.delete(raw);
     }
     // 3 günden eski kişi kayıtlarını temizle (bellek şişmesin)
     const minDay = day - TALK_RULES.charRepeatDays;
@@ -54,8 +60,8 @@ export function clampSpeech(text, max = TALK_RULES.maxChars) {
   return `${(sp > max * 0.55 ? cut.slice(0, sp) : cut).replace(/[,;:\s]+$/, '')}…`;
 }
 
-function recentTownCount(s, text, now) {
-  const times = s.town.get(text);
+function recentCount(map, key, now) {
+  const times = map.get(key);
   if (!times || times.length === 0) return 0;
   const cutoff = now - DAY_MINUTES;
   let count = 0;
@@ -63,6 +69,24 @@ function recentTownCount(s, text, now) {
     if (times[i] > cutoff) count++;
   }
   return count;
+}
+
+/** Şablon (isim ekli kalıplar dahil) bugün kasabada çok tekrarlandı mı? */
+export function canUseTemplate(state, raw) {
+  if (!state || !raw || !raw.includes('{')) return true;
+  const s = storeOf(state);
+  return recentCount(s.tpl, raw, state.totalMinutes ?? 0) < TEMPLATE_MAX_PER_DAY;
+}
+
+export function recordTemplate(state, raw) {
+  if (!state || !raw || !raw.includes('{')) return;
+  const s = storeOf(state);
+  const now = state.totalMinutes ?? 0;
+  const cutoff = now - DAY_MINUTES;
+  const prev = s.tpl.get(raw);
+  const list = prev ? prev.filter((t) => t > cutoff) : [];
+  list.push(now);
+  s.tpl.set(raw, list);
 }
 
 /** Sıradaki sohbet sözünü ayırt: eşzamanlı iki sohbet aynı cümleyi seçmesin. */
@@ -92,7 +116,7 @@ export function canSayLine(state, character, rawText) {
   if (!text || !state || !character) return false;
   const s = storeOf(state);
   const now = state.totalMinutes ?? 0;
-  const used = recentTownCount(s, text, now) + (s.reserved.get(text) ?? 0);
+  const used = recentCount(s.town, text, now) + (s.reserved.get(text) ?? 0);
   if (used >= TALK_RULES.townRepeatPerDay) return false;
   const cmap = s.byChar.get(character.id);
   if (cmap) {
@@ -125,7 +149,7 @@ export function recordLine(state, character, rawText) {
 export function townCountToday(state, rawText) {
   if (!state) return 0;
   const s = storeOf(state);
-  return recentTownCount(s, normalizeLine(rawText), state.totalMinutes ?? 0);
+  return recentCount(s.town, normalizeLine(rawText), state.totalMinutes ?? 0);
 }
 
 /**
@@ -138,8 +162,12 @@ export function pickFreshLine(state, character, lines, startIdx = 0, fill = null
   const base = ((Math.floor(startIdx) % n) + n) % n;
   for (let i = 0; i < n; i++) {
     const raw = lines[(base + i) % n];
+    if (!canUseTemplate(state, raw)) continue;
     const text = clampSpeech(fill ? fill(raw) : raw);
-    if (canSayLine(state, character, text)) return text;
+    if (canSayLine(state, character, text)) {
+      recordTemplate(state, raw);
+      return text;
+    }
   }
   return null;
 }

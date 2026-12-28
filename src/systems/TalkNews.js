@@ -168,7 +168,7 @@ export function recordPairTopic(state, pairKey, topicId) {
   const store = (state.talk ??= emptyTalkState());
   const day = state.time?.day ?? 1;
   store.hist.push([pairKey, topicId, day]);
-  if (store.hist.length > 48) store.hist.splice(0, store.hist.length - 48);
+  if (store.hist.length > 600) store.hist.splice(0, store.hist.length - 600);
 }
 
 /** Çift yakın zamanda unutulmaz sohbet anısı aldı mı? */

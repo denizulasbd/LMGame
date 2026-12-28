@@ -2,6 +2,14 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 55 — Söz Sözü Açar (SAVE_VERSION 43 kalır; isteğe bağlı `state.talk` ≤ 1,5 KB)
+- Karşılıklı, sırayla ilerleyen 2–6 sözlük konulu sohbetler (`TalkSystem.js`, saf kurallar `Talk.js`, sabitler `data/talk.js`): söyleyen dinleyene döner ve uygun hareket yapar, hız değişince (1x/2x/4x) yarım kalmadan kapanır, şenlik sahnesi/yas/uyku/hastalık/yangın/baskında susar.
+- Ortak tekrar süzgeci (`SpeechFilter.js`): aynı cümle son 24 saatte kasabada en çok 2, aynı sakinde 3 günde 1 kez; eski tek başına sözler (ruh hâli, selam, dilek, mizaç, çıraklık) de süzgeçten geçer.
+- 5 ailede 53 konu, 1.741 benzersiz söz (`data/talkTopics/{self,bond,town,third,daily}.js`): yalnızca gerçek olaylar konuşulur, dinleyen kişiliğine göre yanıtlar, düşük ruh hâlinde dostu onu fark eder; ad ekleri `turkish.js` ile, her söz ≤ 45 harf.
+- Kulaktan kulağa (`TalkNews.js`): son 5–6 kasaba haberi görenlerden ötekilere sohbette yayılır, eskiyince silinir; kayıtta ≤ 1,5 KB yer tutar.
+- Oyuncu okusun (`CharacterPanel.js`, `cardSummary.js`, `SpeechBubbles.js`, `BubbleLayout.js`): seçili sakinin Özet bölümünde "Şimdi konuşuyor" satırları (masaüstü + telefon), seçili + konuştuğu kişi önceliği; küçük gerçek ilişki/keyif etkileri ve arada bir unutulmaz sohbet anısı.
+- Testler `55.0-talk`, `55.1-topics`, `55.2-talk-ui`; gerçek kayıttan sohbet günlüğü `docs/playtest/55-sohbetler.md`, görüntüler `docs/playtest/img55/`.
+
 ## Aşama 54.1 — Şenlik Tezgâhı (SAVE_VERSION 43 kalır; isteğe bağlı `stall`, `yearbook.*.keep`)
 - Şenlik günü duyuruyla (mevsim şenliği 08:00, panayır 06:00) sahnenin yanında tezgâh kurulur; tezgâhtar kasabadan, huyuna göre seçilir. Kart, şenlik çipi ya da tezgâha dokunmak pencereyi açar.
 - On altı ürün (`data/stall.js`): kalıcı süs (3 renk), ertesi sabahtan 7 gün giysi, akşam sürprizi, Yıllık'ta hatıra. Üretim, refah ya da altın etkisi yok; kaçan ürün gelecek yıl yine gelir.
