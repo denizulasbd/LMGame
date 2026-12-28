@@ -5,7 +5,7 @@
 import { getStructureSprite } from '../../art/sprites/index.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { tierUnlocks } from '../../systems/TownStatus.js';
-import { el } from '../dom.js';
+import { el, setTitleText } from '../dom.js';
 
 export class CelebrationModal {
   constructor(game) {
@@ -51,7 +51,7 @@ export class CelebrationModal {
   }
 
   show(townName, state) {
-    this.title.textContent = 'Tebrikler, Kasabanız Efsaneleşti!';
+    setTitleText(this.title, 'Tebrikler, Kasabanız Efsaneleşti!');
     this.drawArt(getStructureSprite('monument', {}), 3);
     this.message.textContent =
       `${townName}, ${state.time.day} günde ${state.characters.length} sakinli, mutlu bir kasabaya dönüştü. ` +
@@ -63,7 +63,7 @@ export class CelebrationModal {
 
   /** (12. aşama, 20. aşamada yenilendi) Ulu Saat Kulesi tamamlandı: Çağ Dönüm Noktası, Altın Çağ başlar (oyun sürer). */
   showWonder(townName, state) {
-    this.title.textContent = 'Çağ Dönüm Noktası: Altın Çağ!';
+    setTitleText(this.title, 'Çağ Dönüm Noktası: Altın Çağ!');
     this.drawArt(getStructureSprite('wonder', { wonderStage: 3, windowsLit: true, frame: 1 }), 2);
     this.message.textContent =
       `${townName}, ${state.time.day}. günde Ulu Saat Kulesi'ni üç aşamasıyla tamamladı ve Altın Çağ'a girdi! ` +
@@ -84,7 +84,7 @@ export class CelebrationModal {
 
   /** Kasaba seviye atladı: yeni unvan, açılan yapının görseli (yoksa belediye / anıt) ve ödüller. */
   showTier({ tier, title }, state) {
-    this.title.textContent = `Kasabanız büyüdü: ${tier.name}!`;
+    setTitleText(this.title, `Kasabanız büyüdü: ${tier.name}!`);
     const types = tierUnlocks(tier);
     const unlocked = types[0];
     this.drawArt(getStructureSprite(unlocked ?? (tier.tier >= 4 ? 'townHall' : 'cabin'), { level: unlocked ? 1 : 2, frame: 1, sailFrame: 1 }), 2);

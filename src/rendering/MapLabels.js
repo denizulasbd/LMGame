@@ -2,8 +2,11 @@
 // Ekran koordinatında net yazı (SpeechBubbles gibi); salt okunur çizim: durum yazmaz, zar yok. Metin ölçümü metin başına bir kez
 // yapılır (wrapText önbelleği ToolController'da tutulur), çizimde ayırma yapılmaz. Etiket ekrandan taşmaz: hedefin sağına konur,
 // sığmıyorsa soluna; dikeyde üst çubuğun altında ve araç çubuğunun üstünde kalır.
+import { CANVAS_FONT } from '../data/fonts.js';
+import { canvasFont, canvasFontVersion } from './CanvasFont.js'; // (49.0)
+
 export const DANGER_COLOR = '#e8463c';
-const FONT = "12px 'Pixelify Sans', ui-monospace, monospace";
+const FONT = canvasFont(CANVAS_FONT.labelPx);
 const LINE_HEIGHT = 15;
 const PAD_X = 6;
 const PAD_Y = 4;
@@ -17,7 +20,7 @@ const TONES = {
   info: { fill: '#2b2230', border: '#f2d16b', text: '#fff3b0' },
 };
 
-/** Metni en çok maxLines satıra böler (taşan son satır "…" ile biter). Dönüş: { lines, width } (önbelleğe alınır). */
+/** Metni en çok maxLines satıra böler (taşan son satır "…" ile biter). Dönüş: { lines, width, font } (önbelleğe alınır). */
 export function wrapText(ctx, text, maxLines = 2, maxWidth = MAX_WIDTH) {
   ctx.font = FONT;
   const words = String(text).split(/\s+/).filter(Boolean);
@@ -45,7 +48,7 @@ export function wrapText(ctx, text, maxLines = 2, maxWidth = MAX_WIDTH) {
   }
   let width = 0;
   for (const l of lines) width = Math.max(width, Math.ceil(ctx.measureText(l).width));
-  return { lines, width };
+  return { lines, width, font: canvasFontVersion() };
 }
 
 /**

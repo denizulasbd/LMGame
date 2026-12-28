@@ -7,10 +7,12 @@
 // (27.3) Balon genişliği her karede ctx.measureText ile ölçülmez: sözün ilk çiziminde bir kez ölçülüp s.width'e yazılır
 // (metin değişirse yeniden). Söz kayda girmez; başsız simülasyonda hiç ölçülmez.
 import { getAnyIconSprite } from '../art/ui/index.js';
+import { CANVAS_FONT } from '../data/fonts.js';
+import { canvasFont, canvasFontVersion } from './CanvasFont.js'; // (49.0)
 
-const FONT = "11px 'Pixelify Sans', ui-monospace, monospace";
+const FONT = canvasFont(CANVAS_FONT.bubblePx);
 const PAD_X = 5;
-const HEIGHT = 16;
+const HEIGHT = 18;
 const ICON_SCALE = 2; // (29.8) metin balonunun ucundaki ikon
 
 /** Sözün kalan süresi (sn): ilk güncellemede duration'dan başlar. */
@@ -71,9 +73,10 @@ export function drawSpeechBubbles(renderer, camera, characters, budget = null, s
     const icon = c.bubble ? getAnyIconSprite(c.bubble.icon) : null;
     const sx = Math.round((c.x - camera.x) * z);
     const sy = Math.round((c.y - c.spriteHeight - (c.bubble && !icon ? 12 : 2) - camera.y) * z);
-    if (s.widthText !== s.text || !(s.width > 0)) {
+    if (s.widthText !== s.text || s.widthFont !== canvasFontVersion() || !(s.width > 0)) {
       s.width = Math.ceil(ctx.measureText(s.text).width) + PAD_X * 2;
       s.widthText = s.text;
+      s.widthFont = canvasFontVersion(); // (49.0) yazı tipi sonradan yüklenirse yeniden ölçülür
     }
     const lead = icon ? icon.width * ICON_SCALE + 3 : 0;
     const w = s.width + lead;

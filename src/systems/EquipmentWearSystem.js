@@ -1,13 +1,15 @@
 // (40.1) Ekipman Eskimesi sistemi (durum değiştirir).
 // Her oyun saatinde Köy (tier 2) ve üstü kasabalarda kuşanılmış ekipmanların aşınma sayacını
 // ilerletir. Ömrü dolan ekipman yuvadan kaldırılır (kasaba deposuna dönmez), 'equipment:broken'
-// olayı ve sakin tek satırlık bildirim yayınlanır. Yeni ekipman kuşanıldığında sayaç sıfırlanır.
+// olayı yayınlanır (Kasaba Günlüğü yazar). (49.1) Ekrana tek tek değil, gün biterken tek özet bildirim çıkar;
+// günün listesi kaydedilmez (gün içinde yüklenirse sıfırdan başlar). Yeni ekipman kuşanıldığında sayaç sıfırlanır.
 // Saf hesaplar src/systems/EquipmentWear.js'te, sayılar ve metinler src/data/equipment.js'tedir.
 import { EQUIPMENT, SLOT_KEYS, EQUIPMENT_WEAR } from '../data/equipment.js';
 import { ITEMS } from '../data/citizens.js';
 import { getSeason } from '../data/seasons.js';
 import { inventoryCapacity } from './Citizens.js';
-import { advance, isBroken, isWearActive, formatWearBroken } from './EquipmentWear.js';
+import { advance, isBroken, isWearActive } from './EquipmentWear.js';
+import { wearDigestText, workshopState } from './WearDigest.js'; // (49.1)
 
 /** Sırt Çantası kırıldığında çanta kapasitesi düşer; taşan yadigâr-dışı yuvaları sondan temizle. */
 function trimInventoryToCapacity(c) {
@@ -30,8 +32,12 @@ export class EquipmentWearSystem {
     this.events = game.events;
     this.world = world;
     this.attract = attract;
+    this.brokenToday = []; // (49.1) [{ id, item }], kayda girmez
     this.unsubscribers = [
-      game.events.on('time:hour', () => this.onHour()),
+      game.events.on('time:hour', (hour) => {
+        this.onHour();
+        if (hour === EQUIPMENT_WEAR.digestHour) this.announceDigest();
+      }),
       game.events.on('equipment:equipped', ({ character, item } = {}) => this.onEquipped(character, item)),
     ];
   }
@@ -77,15 +83,23 @@ export class EquipmentWearSystem {
           if (slot === 'clothing') c.coatVisible = false;
           if (slot === 'bag') trimInventoryToCapacity(c);
           this.events.emit('equipment:broken', { character: c, item });
-          this.events.emit('toast', {
-            text: formatWearBroken(c.name, item),
-            tone: 'info',
-            icon: EQUIPMENT[item].icon,
-          });
+          this.brokenToday.push({ id: c.id, item });
         } else {
           c.equipmentWear[slot] = next;
         }
       }
     }
+  }
+
+  /** (49.1) Günün yıpranan eşyaları tek bildirimde. */
+  announceDigest() {
+    const broken = this.brokenToday;
+    if (!broken.length) return;
+    this.brokenToday = [];
+    this.events.emit('toast', {
+      text: wearDigestText(broken, workshopState(this.world.buildings)),
+      tone: 'info',
+      icon: EQUIPMENT[broken[0].item].icon,
+    });
   }
 }

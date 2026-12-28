@@ -18,6 +18,7 @@ export class TabLock {
     this.superseded = false;
     this.handoffFlushing = false;
     this.resuming = false;
+    this.closing = false; // (49.0) pagehide'dan sonra true: sayfa bfcache'ten dönmedikçe sahiplik yeniden alınmaz
     this.lastKnownSavedAt = 0;
     this.heartbeatTimer = null;
     this.pendingFlushWaiters = new Map();
@@ -59,6 +60,7 @@ export class TabLock {
     };
 
     this.onPageHide = () => {
+      this.closing = true; // (49.0) ardından gelen visibilitychange (hidden) canWrite() ile sahipliği geri almasın
       if (!this.owned || this.superseded) return;
       const saves = this.game.scenes.current?.saves;
       if (saves && !saves.attract) {
@@ -82,6 +84,7 @@ export class TabLock {
     // bfcache (geri/ileri tuşu) dönüşü: başka sekme sahipse ya da kayıt ilerlediyse eski sekme üstüne yazmaz
     this.onPageShow = (event) => {
       if (!event?.persisted) return;
+      this.closing = false;
       const scene = this.game.scenes.current;
       if (!scene || scene.attract) return;
       if (this.superseded || this.hasOtherOwner()) {
@@ -147,6 +150,7 @@ export class TabLock {
     if (this.handoffFlushing) return true;
     if (this.superseded) return false;
     if (this.owned) return true;
+    if (this.closing) return false; // (49.0) kapanan sayfa son hâlini pagehide'da yazdı
     const scene = this.game.scenes.current;
     if (scene && !scene.attract && !this.hasOtherOwner()) {
       this.claim();

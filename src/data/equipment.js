@@ -82,6 +82,7 @@ export const CRAFTING = {
 export const EQUIPMENT_WEAR = {
   minTier: 2,
   hoursPerDay: 24,
+  digestHour: 23, // (49.1) günün özet bildirimi gün biterken (son saatte) çıkar: "Bugün" o günün tamamıdır
   decimals: 2,
   lifespan: {
     sturdyTool: 14, // (43.1) 24 -> 14: Sağlam Alet gerçek bir demir tüketicisi olsun (30 günde hiç kırılmıyordu)
@@ -113,6 +114,16 @@ export const WEAR_TEXT = {
     sturdyTool: (ownerGen) => `${ownerGen} aleti yıprandı; atölyeden yenisini bekliyor.`,
     winterCoat: (ownerGen) => `${ownerGen} paltosu yıprandı; atölyeden yenisini bekliyor.`,
     backpack: (ownerGen) => `${ownerGen} çantası yıprandı; atölyeden yenisini bekliyor.`,
+  },
+  // (49.1) Ekrandaki bildirim: günde en çok bir özet satır (tek tek kayıtlar Kasaba Günlüğü'nde)
+  digest: {
+    summary: (people, list) => `Bugün ${people} sakinin eşyası yıprandı: ${list}.`,
+    part: (n, name) => `${n} ${name}`,
+    workshop: {
+      working: 'Atölye yenisini yapıyor.',
+      halted: 'Zanaat Atölyesi şu an çalışmıyor; tamamlanınca ya da onarılınca yenisini yapar.',
+      none: 'Yenisi için bir Zanaat Atölyesi kur.',
+    },
   },
 };
 

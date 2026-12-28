@@ -165,7 +165,7 @@ export class StatsPanel {
     const values = points.map((p) => p[spec.key] ?? 0);
     const last = values[values.length - 1];
     const firstValue = values[0];
-    value.textContent = `${formatNumber(last)}${spec.unit === '%' ? '%' : ` ${spec.unit}`}`;
+    value.textContent = `${spec.unit === '%' ? `%${formatNumber(last)}` : `${formatNumber(last)} ${spec.unit}`}`;
     const delta = last - firstValue;
     change.textContent = points.length > 1 ? `${delta >= 0 ? '▲' : '▼'} ${formatNumber(Math.abs(delta))}` : '';
     change.className = `archive-change${delta > 0 ? ' is-up' : delta < 0 ? ' is-down' : ''}`;

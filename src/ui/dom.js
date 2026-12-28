@@ -11,3 +11,10 @@ export function el(tag, props = {}, children = []) {
   for (const child of children) node.append(child);
   return node;
 }
+
+/** (49.0) Büyük pencere başlığı Pixelify Sans'tır; içinde sayı geçen başlık okunaklı gövde yazı tipine döner. */
+export function setTitleText(node, text) {
+  node.textContent = text;
+  node.classList.toggle('has-digits', /\d/.test(text));
+  return node;
+}

@@ -12,7 +12,7 @@ import { arcChapterDef } from '../../systems/StoryArcs.js'; // (40.5)
 import { RESOURCES } from '../../data/resources.js';
 import { getAnyIconURL, getIconDataURL } from '../../art/ui/index.js';
 import { getCharacterPortraitURL } from '../../art/sprites/index.js';
-import { el } from '../dom.js';
+import { el, setTitleText } from '../dom.js';
 
 export class DilemmaModal {
   constructor(game) {
@@ -64,7 +64,7 @@ export class DilemmaModal {
     if (key !== this.lastKey) {
       this.lastKey = key;
       this.icon.src = getAnyIconURL(def.icon);
-      this.title.textContent = adventure ? `Maceracı Günlüğü · ${def.title}` : active.title ?? def.title;
+      setTitleText(this.title, adventure ? `Maceracı Günlüğü · ${def.title}` : active.title ?? def.title);
       this.text.textContent = active.text ?? def.text;
       this.portraits.replaceChildren(...(active.portraits ?? []).map((c) => this.portrait(c)));
       this.options.replaceChildren(...def.options.map((option, i) => this.optionButton(option, statuses[i], resources)));
