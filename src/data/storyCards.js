@@ -1,6 +1,8 @@
 // (30.2 "Görünen Hikâye") Hikâye kartlarının veri tablosu: hangi olay kaç öncelikli, hangi eşikler, süzgeç kademeleri. Metinler
 // systems/StoryCards.js'te saf işlevlerle üretilir (aynı olay yükü aynı metni verir). Bu tablo yalnızca arayüzü etkiler;
 // simülasyona hiçbir şey yazmaz. Sayıları buradan ayarla (gün başına 2-8 kart hedefi: tools/sim/tests/30.2-stories.mjs).
+import { YEARBOOK_TEXT } from './yearbook.js'; // (52)
+
 export const STORY_TABLE_VERSION = 8; // (32.5) 8: 'club:*' (kuruluş, ürün, sergi; clubPerDay); (32.4) 7: 'university:*' (kabul, mezuniyet, yarım bırakma); (32.3) 6: 'renown:tier' / 'renown:grant'; (30.3) 2: 'pantry:low' (Kiler boşalıyor); (30.6) 3: 'storm:struck' / 'crisis:raidResolved' (hasar kartı), fadeSeconds 20; (32.1) 4: 'crime:caught' / 'crime:unsolved'; (32.2) 5: 'court:*' (karar, sürgün, tanık, sürüncemede)
 
 export const STORY_LIMITS = {
@@ -70,6 +72,7 @@ export const STORY_PRIORITY = {
   'lineage:housingPetition': 3, // (45.1) Yeni Konut Talebi
   'heirloom:created': 3, // (45.1) aile yadigârı oluşması
   'heirloom:passed': 3, // (45.1) aile yadigârı devri
+  'yearbook:ready': 5, // (52) yıl geride kaldı (yılda bir, kuyruktan düşmez; açılana, kapatılana ya da dilek süresi bitene dek bekler)
   'story:summary': 2,
 };
 
@@ -89,6 +92,7 @@ export const STORY_ACTIONS = {
   letter: 'Lütufnameyi oku', // (32.3)
   raid: 'Karar ver', // (47.2)
   security: 'Ayrıntı', // (47.2)
+  yearbook: YEARBOOK_TEXT.cardAction, // (52)
 };
 
 export const STORY_TEXT = {

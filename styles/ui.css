@@ -6445,3 +6445,49 @@ kbd {
 
 .settings-version { margin-top: 10px; text-align: center; }
 .is-touch #ui-layer .build-strip-open { margin-left: auto; }
+
+/* ---------- (52) Kasaba Yıllığı: yıl sayfası (parşömen) ve halkın üç dileği ---------- */
+.yearbook-page {
+  padding: 8px 12px 10px;
+  background: linear-gradient(#f6e7c1, #ecd6a2);
+  color: #3a2614;
+  border: 3px double #a8703f;
+  font-size: 14px;
+}
+.yearbook-head { display: flex; align-items: center; gap: 8px; }
+.yearbook-title { flex: 1; min-width: 0; text-align: center; font-size: 19px; font-weight: 700; color: #7a4a12; overflow-wrap: anywhere; }
+.yearbook-nav { flex: none; min-width: 34px; min-height: 30px; justify-content: center; }
+.yearbook-nav:disabled { opacity: 0.35; }
+.yearbook-days { text-align: center; font-size: 12px; opacity: 0.8; }
+.yearbook-note { margin: 4px 0; text-align: center; font-size: 13px; font-style: italic; opacity: 0.85; }
+.yearbook-story { margin: 8px 0; line-height: 1.35; }
+.yearbook-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin: 0 0 8px; padding: 0; list-style: none; }
+.yearbook-lines li { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; overflow-wrap: anywhere; }
+.yearbook-lines img { flex: none; width: 18px; height: 18px; image-rendering: pixelated; }
+.yearbook-label { font-size: 13px; font-weight: 700; color: #7a4a12; }
+.yearbook-face { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px dashed rgba(122, 74, 18, 0.4); }
+.yearbook-portrait { flex: none; width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; background: rgba(122, 74, 18, 0.14); border: 2px solid #a8703f; }
+.yearbook-portrait.is-gone { filter: sepia(0.6) saturate(0.6); }
+.yearbook-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 6px 0; border-top: 1px dashed rgba(122, 74, 18, 0.4); }
+.yearbook-canvas { display: block; width: 100%; height: 46px; image-rendering: pixelated; }
+.yearbook-caption { font-size: 12px; opacity: 0.85; }
+.yearbook-record { padding-top: 6px; border-top: 1px dashed rgba(122, 74, 18, 0.4); }
+.yearbook-wishes { margin-top: 10px; }
+.yearbook-intro { margin: 2px 0 8px; font-size: 13px; opacity: 0.85; }
+.wish-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.wish-card { display: flex; flex-direction: column; gap: 5px; padding: 8px; background: var(--ui-paper-shade); border: 2px solid var(--ui-line); font-size: 13px; }
+.wish-name { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+.wish-name img { flex: none; width: 20px; height: 20px; image-rendering: pixelated; }
+.wish-ask { flex: 1; line-height: 1.3; }
+.wish-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 12px; }
+.yearbook-btn { justify-content: center; }
+.wish-card.is-active .yearbook-intro { margin: 0; }
+.goal-wish { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 6px; padding: 6px 8px; font: inherit; font-size: 13px; text-align: left; color: inherit; background: var(--ui-paper-shade); border: 2px solid var(--ui-line); cursor: pointer; }
+.goal-wish img { flex: none; width: 18px; height: 18px; image-rendering: pixelated; }
+
+@media (max-width: 620px) {
+  .archive-tabs { gap: 4px; }
+  .archive-tab { flex: 1 1 0; min-width: 0; justify-content: center; padding-left: 4px; padding-right: 4px; font-size: 12px; }
+  .yearbook-lines, .wish-cards { grid-template-columns: 1fr; }
+  .yearbook-page { padding: 8px; }
+}

@@ -12,6 +12,7 @@ import { getAnyIconURL } from '../../art/ui/index.js';
 import { el } from '../dom.js';
 import { milestoneBlocker } from '../../systems/Money.js';
 import { engineOn } from '../../systems/Engines.js';
+import { wishGoalLine } from './YearbookView.js'; // (52)
 import { dockButton, modalHeader } from '../dockButton.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -82,11 +83,12 @@ export class MilestonePanel {
     const next = nextTownTier(state);
     const checks = next ? tierChecks(state, next) : [];
     const tierKey = `${state.townName}:${tier.tier}:${checks.map((c) => c.current).join(',')}`;
-    const key = `${tierKey}|${rows.map((r) => `${r.m.id}:${r.progress.current}:${r.progress.detail ?? ''}:${Boolean(r.completed)}:${r.isNext}`).join('|')}`;
+    const wish = wishGoalLine(state, () => game.events.emit('ui:openYearbook')); // (52) yılın dileği: tek satır
+    const key = `${wish?.textContent ?? ''}|${tierKey}|${rows.map((r) => `${r.m.id}:${r.progress.current}:${r.progress.detail ?? ''}:${Boolean(r.completed)}:${r.isNext}`).join('|')}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
     this.state = state;
-    this.list.replaceChildren(this.tierCard(state, tier, next, checks), ...rows.map((r) => this.row(r)));
+    this.list.replaceChildren(...(wish ? [wish] : []), this.tierCard(state, tier, next, checks), ...rows.map((r) => this.row(r)));
   }
 
   /** Kasaba seviyesi kartı: unvan, seviye armaları, sonraki seviyenin koşulları ve ödülleri. */

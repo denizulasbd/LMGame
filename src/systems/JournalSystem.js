@@ -21,6 +21,7 @@
 //   25.2: apprentice:enrolled / proud / crafted (ilk çırak işi) / graduated (Yetkin Usta / Kıdemli Kalfa)
 // Yazılan her kayıt için 'journal:added' yayınlanır (arayüz okunmamış sayacını günceller).
 import { CRAFT_EXHIBIT_TEXT } from '../data/craftExhibit.js'; // (47.3)
+import { YEARBOOK_TEXT } from '../data/yearbook.js'; // (52)
 import { GRUDGE_TEXT } from '../data/grudge.js';
 import { MOVE_TEXT } from '../data/moving.js';
 import { fieldName } from './University.js'; // (32.4)
@@ -253,6 +254,9 @@ export class JournalSystem {
       on('upkeep:restored', ({ text }) => this.log(text, 'coin')),
       on('immigration:blocked', ({ reason }) => this.logRoutine('immBlocked', `Göçmenler gelmedi: ${reason}`, 'heart')),
       on('time:seasonChanged', ({ season }) => this.log(season.arrival, season.icon)),
+      on('yearbook:closed', ({ entry }) => this.log(YEARBOOK_TEXT.journal(entry.y), 'book')), // (52)
+      on('yearWish:chosen', ({ text }) => this.log(text, 'heart')),
+      on('yearWish:done', ({ text }) => this.log(text, 'star')),
       on('winter:prep', ({ text }) => this.log(text, 'cold')), // (42.1) kışa hazırlık uyarısı
       on('heating:cold', () => this.log('Odun bitti! Evler soğudu, sakinler üşüyor', 'cold')),
       on('heating:restored', () => this.log('Ocaklar yeniden yanıyor, evler ısındı', 'fire')),

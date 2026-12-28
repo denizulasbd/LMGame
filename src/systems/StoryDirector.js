@@ -26,6 +26,7 @@ const EVENTS = [
   'winter:prep', // (42.1)
   'lineage:gen2Wedding', 'lineage:handover', 'lineage:newHome', 'lineage:housingPetition', // (45.1)
   'heirloom:created', 'heirloom:passed', // (45.1)
+  'yearbook:ready', // (52)
 ];
 
 export class StoryDirector {
@@ -70,6 +71,7 @@ export class StoryDirector {
         /* öykü üretilemezse kartta ölüm metni kullanılır */
       }
     });
+    on('ui:yearbookSeen', () => (this.visible = this.visible.filter((c) => c.event !== 'yearbook:ready'))); // (52) sayfa açıldı: kart kalkar
     on('crisis:raidResolved', () => (this.visible = this.visible.filter((c) => c.event !== 'crisis:raidWarning'))); // (47.2) karar verildi: uyarı kartı kalkar
     for (const name of EVENTS) on(name, (p) => this.onEvent(name, p ?? {}));
     on('time:hour', (hour) => (this.pendingHour = Number.isFinite(hour) ? hour : this.state.time.hour));
@@ -286,6 +288,7 @@ export class StoryDirector {
   }
 
   dismiss(uid) {
+    if (this.find(uid)?.event === 'yearbook:ready') this.events.emit('ui:yearbookSeen'); // (52) kapatılan kart yeniden çıkmaz
     this.visible = this.visible.filter((c) => c.uid !== uid);
     this.promote();
   }
@@ -326,6 +329,10 @@ export class StoryDirector {
     }
     if (a.type === 'raid') {
       this.events.emit('ui:openRaid'); // (47.2) karar penceresi her basışta açılır
+      return true;
+    }
+    if (a.type === 'yearbook') {
+      this.events.emit('ui:openYearbook', { year: a.id }); // (52) Kasaba Arşivi'nin Yıllık sekmesi
       return true;
     }
     if (a.type === 'security') {

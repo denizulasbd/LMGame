@@ -106,6 +106,7 @@ export const PULSE_REASONS = {
   appeased: 'yatışan isyan',
   condolence: 'Taziye Sofrası',
   gift: 'özel gün armağanı',
+  yearWish: 'gerçekleşen yıl dileği', // (52)
   // (30.4b) karar olayları (reasonKey: 'dilemma:<id>')
   'dilemma:masterOffer': 'şehirden iş teklifi',
   'dilemma:neighborFeud': 'komşu husumeti',
