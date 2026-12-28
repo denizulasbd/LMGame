@@ -278,7 +278,7 @@ export class StallSystem {
       c.trinket = held.get(c.id) ?? null;
       if (!morning || nth < 0 || nth > 1) continue;
       if (c.wear && !before) c.needs.fun = clamp(c.needs.fun + S.wearFun, 0, 100);
-      if (has(c, 'grumpy') && c.visible && !c.speech) c.speech = { text: nth === 0 ? STALL_TEXT.wearSay.grumpyFirst : STALL_GRUMPY_NEXT[st.wear.k], at: -1, duration: S.speechSeconds };
+      if (has(c, 'grumpy') && c.visible) c.speech = { text: nth === 0 ? STALL_TEXT.wearSay.grumpyFirst : STALL_GRUMPY_NEXT[st.wear.k], at: -1, duration: S.speechSeconds };
     }
   }
 
@@ -308,17 +308,19 @@ export class StallSystem {
       if (!c || c.task?.activity !== 'festival' || c.task.phase !== 'perform' || (c.mood.grief && e.step !== 'done')) this.finish(id);
     }
     if (this.show) return;
-    // Son perde (dans, sofra, ateş başı) herkesindir: tezgâhtar da şenliğe katılır, tabela geri döner
+    // Son perde (dans, sofra, ateş başı) ve harman herkesindir: tezgâhtar da şenliğe katılır, tabela geri döner
     if (!open.late && this.lastCall(run) < S.shop.packMinutes) this.pack(open);
     if (open.late || S.skipActs.includes(this.world.festivalScene?.stage?.info.act.key)) return;
     this.staff(open);
     this.invite(open, run);
   }
 
-  /** Son perdeye kaç dakika kaldı? */
+  /** Alışverişin biteceği perdeye (son perde ya da S.closeActs) kaç dakika kaldı? */
   lastCall(run) {
     const { acts } = SCENES[run.k];
-    return run.e - (run.e - run.s) * acts.at(-1).share - this.state.totalMinutes;
+    let share = 0;
+    for (let i = 0; i < acts.length - 1 && !S.closeActs.includes(acts[i].key); i++) share += acts[i].share;
+    return run.s + (run.e - run.s) * share - this.state.totalMinutes;
   }
 
   /** Alışveriş biter: müşteriler işini bitirir, tezgâhtar şenliğe döner. */
@@ -376,7 +378,7 @@ export class StallSystem {
     if (queue >= 3) return;
     const { act, end, i: nth } = sys.stage.info;
     const after = SCENES[run.k].acts[nth + 1];
-    const next = end - now < S.shop.hurryBack && !after?.calm ? after : null; // sakin perdeye (alay) geç de katılınır
+    const next = end - now < S.shop.hurryBack * (after?.calm ? 0.6 : 1) ? after : null; // sakin perdeye (alay) biraz geç de katılınır
     const list = [];
     for (const c of all) {
       if (open.seen.includes(c.id) || c.mood.grief || c.needs.energy < R.tiredEnergy) continue;
@@ -436,9 +438,8 @@ export class StallSystem {
       if (!e.there) return;
       const client = [...this.errands].find(([, x]) => x.step === 'buy' && x.there);
       c.facing = 'down';
-      c.gesture = client ? 'give' : Math.floor(gestureClock.t / 2.4) % 3 === 2 ? 'cheer' : 'wave';
-      if (client) c.prop = null;
-      else c.activityLabel = L.call;
+      c.gesture = client ? 'laugh' : Math.floor(gestureClock.t / 2.4) % 3 === 2 ? 'cheer' : 'wave';
+      if (!client) c.activityLabel = L.call;
       this.talkSeller(c, client, tick);
       return;
     }
@@ -460,7 +461,7 @@ export class StallSystem {
     c.facing = ahead === 0 ? 'up' : this.site.dir > 0 ? 'left' : 'right';
     if (ahead > 0) {
       e.step = 'queue';
-      c.gesture = [null, 'laugh', 'wave', 'clap'][Math.floor(gestureClock.t / 2.4 + c.id * 0.37) % 4]; // sırada sohbet
+      c.gesture = ['clap', 'laugh', 'wave', 'laugh'][Math.floor(gestureClock.t / 2.4 + c.id * 0.37) % 4]; // sırada sohbet
       return;
     }
     if (e.step !== 'buy') {
@@ -474,7 +475,7 @@ export class StallSystem {
     }
     const name = S.goods[e.good].name;
     c.activityLabel = L.buy.replace('{item}', name);
-    c.gesture = e.left > S.shop.buyMinutes * 0.45 ? (has(c, 'grumpy') ? 'sulk' : 'think') : 'hold';
+    c.gesture = e.left > S.shop.buyMinutes * 0.45 ? (has(c, 'grumpy') ? 'sulk' : c.quirk === 'entrepreneur' || c.isElder ? 'think' : ['laugh', 'clap', 'wave'][c.id % 3]) : 'hold';
     if (c.gesture === 'hold') c.prop = e.good;
     e.left -= tick.gameMinutes;
     if (e.left > 0) return;

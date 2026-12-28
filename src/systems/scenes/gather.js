@@ -59,7 +59,7 @@ export const gather = {
       part.nextJump = now + 2 + (c.id % 3);
       if (stage.jumper === c.id) stage.jumper = null;
     }
-    if (part.spot && !c.waypoints && !stage.jumper && now > (part.nextJump ?? 0) && Math.hypot(c.x - px, c.y - py) < 70) {
+    if (part.spot && !c.waypoints && !stage.jumper && now > (part.nextJump ?? 0) && Math.hypot(c.x - px, c.y - py) < 70 && [0.15, 0.3, 0.45, 0.6, 0.75, 0.9].every((k) => sys.world.map.isWalkable(Math.floor((c.x + (px - c.x) * k) / T), Math.floor((c.y + (py - c.y) * k - Math.sin(k * Math.PI) * 9) / T)))) { // (54.1) arada ev köşesi yoksa
       stage.jumper = c.id;
       Object.assign(part, { jumpAt: now, fromX: c.x, fromY: c.y, landed: false });
       return true;

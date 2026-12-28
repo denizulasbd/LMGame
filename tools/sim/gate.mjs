@@ -42,13 +42,33 @@ if (full) {
   for (const seed of [42, 7, 101]) add(`otopilot ${seed} × 30 gün`, node('autopilot.mjs', String(seed), '30', '--quiet'), 10, { kind: 'autopilot' });
 }
 
+// (54.1) Her işin (ve açtığı tarayıcıların) harcadığı işlemci saniyesi: hangi test bekliyor, hangisi çalışıyor belli olsun (yalnızca Linux)
+const watched = new Map(); // işlem -> { job, cpu: işlem kimliği -> saat vuruşu (1/100 sn) }
+function sample() {
+  let list;
+  try { list = fs.readdirSync('/proc').filter((n) => /^\d+$/.test(n)); } catch { return; }
+  const parent = new Map();
+  const ticks = new Map();
+  for (const pid of list) {
+    try {
+      const f = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+      const p = f.slice(f.lastIndexOf(')') + 2).split(' ');
+      parent.set(Number(pid), Number(p[1]));
+      ticks.set(Number(pid), Number(p[11]) + Number(p[12]));
+    } catch { /* işlem bitti */ }
+  }
+  for (const [pid, n] of ticks) for (let p = pid, d = 0; p > 1 && d < 12; p = parent.get(p) ?? 0, d++) if (watched.has(p)) { watched.get(p).cpu.set(pid, n); break; }
+}
+const sampler = setInterval(sample, 500);
+
 function run(job) {
   const log = path.join(outDir, `${job.name.replace(/[^\w.-]+/g, '_')}.log`);
   const t0 = Date.now();
   const once = () => new Promise((resolve) => {
     const fd = fs.openSync(log, 'w');
     const child = spawn(job.cmd, job.args, { cwd: root, env, stdio: ['ignore', fd, fd] });
-    child.on('exit', (code) => resolve(code ?? 1));
+    watched.set(child.pid, { job, cpu: new Map() });
+    child.on('exit', (code) => { sample(); job.cpu = Math.round([...watched.get(child.pid).cpu.values()].reduce((a, b) => a + b, 0) / 100); watched.delete(child.pid); resolve(code ?? 1); });
   });
   return once().then(async (code) => {
     for (let i = 0; i < (job.retry ?? 0) && code !== 0; i++) { job.name += ' (2. deneme)'; code = await once(); }
@@ -87,9 +107,10 @@ const t0 = Date.now();
 const queue = [...jobs].sort((a, b) => b.weight - a.weight);
 await Promise.all(Array.from({ length: Math.min(jobsMax, queue.length || 1) }, async () => { while (queue.length) await run(queue.shift()); }));
 server?.close();
+clearInterval(sampler);
 
 const allOk = jobs.every((j) => j.ok);
-fs.writeFileSync(path.join(outDir, 'times.json'), JSON.stringify(Object.fromEntries(jobs.map((j) => [j.name.replace(/ \(2\. deneme\)/, ''), j.secs])), null, 1)); // (54.1)
+fs.writeFileSync(path.join(outDir, 'times.json'), JSON.stringify(Object.fromEntries(jobs.map((j) => [j.name.replace(/ \(2\. deneme\)/, ''), [j.secs, j.cpu ?? null]])), null, 1)); // (54.1)
 const failedJobs = jobs.filter((j) => !j.ok);
 const lines = [];
 

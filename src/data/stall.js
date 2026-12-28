@@ -41,6 +41,7 @@ export const STALL = {
   },
   goods: { cookie: { name: 'kurabiye', price: 2 }, hanky: { name: 'mendil', price: 3 }, badge: { name: 'rozet', price: 3 }, toy: { name: 'oyuncak at', price: 4 } },
   skipActs: ['snowman'], // herkesin eline iş düşen ilk perde: tezgâhtar da kardan adama yardım eder, tezgâhı tabela bekler
+  closeActs: ['harman'], // son perdeden önce de olsa bu perde başlarken alışveriş biter: tezgâhtar harmana koşar
   minPeople: 16, // şenlikte bundan az kişi varsa tezgâhtar durmaz, tabela bekler (oyuncu yine alabilir)
   callEvery: 9, // tezgâhtarın seslenişi (gerçek saniye)
   speechSeconds: 3.4,
