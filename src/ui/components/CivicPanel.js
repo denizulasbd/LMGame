@@ -289,19 +289,23 @@ export class CivicPanel {
     if (card.key === 'welfare') {
       const hap = Math.round(townHappiness(state));
       const reasons = welfareReasons(state);
+      const pts = reasons.points; // (51) toplamları hap'tır
       const imm = immigrationStatus(state);
       const limit = immigrationBreakdown(state);
       const needsHappinessAdvice = imm.checks.some((c) => c.key === 'happiness' && !c.ok);
-      const key = `${hap}|${reasons.avg}|${reasons.bonus}|${reasons.aestheticPct}|${reasons.missing.map((m) => m.key).join()}|${reasons.bonusMult}|${reasons.expectationHints.length}|${reasons.buffs.map((b) => b.key).join()}|${imm.checks.map((c) => `${c.ok}:${c.text}`).join('|')}|${limit.total}:${limit.parcels}|${needsHappinessAdvice}`;
+      const key = `${hap}|${Object.values(reasons.points).join()}|${reasons.heartCauses.join()}|${reasons.aestheticPct}|${reasons.missing.map((m) => m.key).join()}|${reasons.bonusMult}|${reasons.expectationHints.length}|${reasons.buffs.map((b) => b.key).join()}|${imm.checks.map((c) => `${c.ok}:${c.text}`).join('|')}|${limit.total}:${limit.parcels}|${needsHappinessAdvice}`;
 
       const whyRows = [
-        row(CIVIC_TEXT.welfare.avgBase(reasons.avg)),
-        ...(reasons.bonus !== 0 ? [row(CIVIC_TEXT.welfare.extraBonus(reasons.bonus))] : []),
-        ...(reasons.aestheticPct > 0 ? [row(CIVIC_TEXT.welfare.aesthetic(reasons.aestheticPct))] : []),
-        ...(reasons.missing.length ? [row(CIVIC_TEXT.welfare.missingLuxury(reasons.missing.map((m) => m.name).join(', '), reasons.missingLoss), 'is-bad')] : []),
+        row(CIVIC_TEXT.welfare.avgBase(pts.needs)),
+        ...(pts.beauty !== 0 ? [row(CIVIC_TEXT.welfare.aesthetic(pts.beauty, reasons.aestheticPct))] : []),
+        ...(pts.bonus !== 0 ? [row(CIVIC_TEXT.welfare.extraBonus(pts.bonus))] : []),
+        ...reasons.buffs.map((b) => row(CIVIC_TEXT.welfare.buffHappiness(b.name, b.happiness), 'civic-row-note')),
+        ...(pts.golden !== 0 ? [row(CIVIC_TEXT.welfare.golden(pts.golden))] : []),
+        ...(pts.heart !== 0 ? [row(CIVIC_TEXT.welfare.heart(pts.heart, reasons.heartCauses), pts.heart < 0 ? 'is-bad' : 'is-good')] : []),
+        ...(pts.top !== 0 ? [row(CIVIC_TEXT.welfare.top(pts.top))] : []),
+        ...(pts.late !== 0 ? [row(CIVIC_TEXT.welfare.missingLuxury(reasons.missing.map((m) => m.name).join(', '), -pts.late), 'is-bad')] : []),
         ...(reasons.bonusMult < 1 ? [row(CIVIC_TEXT.welfare.expectation(reasons.expectationCauses.join('/'), Math.round(reasons.bonusMult * 100)), 'is-bad')] : []),
         ...reasons.expectationHints.map((h) => row(h, 'civic-row-note')), // (43.1) Kasaba: eksik olanın tek cümlesi
-        ...reasons.buffs.map((b) => row(CIVIC_TEXT.welfare.buffHappiness(b.name, b.happiness), b.happiness > 0 ? 'is-good' : 'is-bad')),
       ];
       const immRows = [
         ...imm.checks.map((c) => el('div', { className: `civic-row civic-check-row ${c.ok ? 'is-good' : 'is-bad'}` }, [

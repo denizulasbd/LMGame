@@ -7,6 +7,7 @@ import { GOLDEN_AGE } from '../data/goldenAge.js';
 import { RESOURCES } from '../data/resources.js';
 import { foodSupply } from './TownStatus.js';
 import { isRallyActive, rallyStatus } from './RallySystem.js';
+import { scaleNeed } from './TownDemand.js'; // (51)
 
 // Dilekçe türüne göre "evin yakınında" aranan yapılar
 export const PETITION_TYPES = {
@@ -128,7 +129,7 @@ export function petitionProgress(state, p) {
 export function grantStatus(state, p, toolStock = 0) {
   const def = PETITION_KINDS[p.kind];
   if (!def.grantLabel) return { available: false, ok: false, reason: null, cost: {}, label: null };
-  const cost = p.kind === 'sapling' ? BUILDINGS.oakTree.cost : p.kind === 'street' ? BUILDINGS.bench.cost : def.grant ?? {};
+  const cost = p.kind === 'sapling' ? BUILDINGS.oakTree.cost : p.kind === 'street' ? BUILDINGS.bench.cost : scaleNeed(def.grant ?? {}, p.scale ?? 1); // (51) büyük kasabada açılan dilekçe orantılı ister (eski dilekçede alan yok: 1)
   const out = { available: true, ok: true, reason: null, cost, label: def.grantLabel };
   if (p.kind === 'gathering') {
     const st = rallyStatus(state);

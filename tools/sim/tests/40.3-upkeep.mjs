@@ -96,7 +96,7 @@ const out = await page.evaluate(async () => {
   check(
     '2) Kasaba bakımı sabit sırada tahsil edilir; yetmeyen atlanır, sıradaki ödenir; üst üste toast yok',
     afterPartial.gold === 0 &&
-      afterPartial.wood === 0 &&
+      afterPartial.wood === 1 && // (51) odun kış payının altındayken bakım odun istemez (eskiden 0)
       afterPartial.stone === 1 &&
       !afterPartial.unpaid.includes('townHall') &&
       !afterPartial.unpaid.includes('courthouse') &&

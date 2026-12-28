@@ -2,6 +2,7 @@
 // Sistemler durumu burada değiştirir; çizim ve UI yalnızca okur.
 // Harita kaydedilmez: aynı tohumdan (seed) yeniden üretilir, yalnızca değişen karolar
 // kayda eklenir (bkz. world/TerrainSnapshot.js; kayıt dosyasını SaveManager yazar).
+import { WELFARE } from '../data/welfare.js'; // (51)
 import { emptyMoodletStats, restoreMoodletStats } from '../systems/Moodlets.js';
 import { pruneFriendshipsForSave } from '../systems/Friendship.js';
 import { emptyWantStats, restoreWantStats, pruneWantRefs } from '../systems/Wants.js';
@@ -257,7 +258,7 @@ export class GameState {
     //   welfare     : ortalama refah (kasaba refahının yarım günlük yürüyen ortalaması)
     //   balanceDay  : belediyenin erzak dengesini en son yaptığı gün
     //   assessed    : seviye bu kayıtta hiç değerlendirildi mi (eski kayıtlarda ilk değerlendirme sessiz olur)
-    this.town = { tier: 1, reached: { 1: { day: this.time.day, hour: this.time.hour, minute: this.time.minute } }, welfare: null, balanceDay: 0, assessed: true };
+    this.town = { tier: 1, reached: { 1: { day: this.time.day, hour: this.time.hour, minute: this.time.minute } }, welfare: null, balanceDay: 0, assessed: true, heartAt: 0 };
     // Dinamik olaylar (EventSystem):
     //   festival : { active, venueId, lastDay, endsAt } akşam şenliği
     //   merchant : { nextVisitDay, visits, present, leaving, name, appearance, x, y, exit, stock } gezgin tüccar
@@ -513,6 +514,8 @@ export class GameState {
     } else {
       next.town = { tier: 1, reached: {}, welfare: null, balanceDay: 0, assessed: false };
     }
+    // (51) isteğe bağlı: alan yoksa kayıt eski kuralla yazılmıştır, halkın gönlü refaha 2 oyun gününde yavaşça katılır (Welfare.settleShare)
+    next.town.heartAt = Number.isFinite(data.town?.heartAt) ? data.town.heartAt : next.totalMinutes + WELFARE.settleMinutes;
     // Eski (2. sürüm) kayıtlarda olay alanları yoksa varsayılanlar kalır
     for (const key of Object.keys(next.events)) next.events[key] = { ...next.events[key], ...(data.events?.[key] ?? {}) };
     next.buildings = data.buildings.map((b) => new Building(b));

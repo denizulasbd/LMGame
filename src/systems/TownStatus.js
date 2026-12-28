@@ -5,7 +5,7 @@
 // Şehir) ölçütleri ve unvanı, belediyenin iş verimi çarpanı.
 import { renownHappiness } from './RoyalEffects.js'; // (32.3; 32.6a döngüsüz modül)
 import { lateDiscontent, lateBonusMultiplier } from './LateGame.js';
-import { upkeepFactor } from './Upkeep.js'; // (40.3)
+import { upkeepFactor } from './UpkeepEffect.js'; // (40.3)
 import { engineOn } from './Engines.js';
 import { goldenWelfareMultiplier, goldenWorkMultiplier } from './GoldenAge.js';
 import { silkPrestige } from './Luxury.js';
@@ -24,6 +24,8 @@ import { elderWelfare, activePopulation } from './LifeStages.js';
 import { populationLimitBreakdown } from './ParcelMarket.js'; // (34.2)
 import { traceImmigrationBonus } from './StoryArcs.js'; // (40.5)
 import { monumentWelfareBonus } from './HearthMonument.js'; // (45.2, Bölüm 5)
+import { pulseStats } from './Loyalty.js';
+import { composeWelfare, settleShare } from './Welfare.js'; // (51)
 
 /** Bir sakinin mutluluğu 0-100: ihtiyaçlarının ağırlıklı ortalaması. */
 export function happinessOf(character) {
@@ -35,16 +37,28 @@ export function happinessOf(character) {
 /**
  * Kasabanın ortalama mutluluğu (sakin yoksa 0); anıt ve onarılmış gözetleme kulesi kalıcı puan ekler
  * (en çok 100). (18. aşama) Kasabanın toplam estetiği sakinlerin ortalamasına kalıcı küçük bir çarpan ekler
- * (+%1 ... +%5; systems/Landscape.js).
+ * (+%1 ... +%5; systems/Landscape.js). (51) Halkın gönlü ve yumuşayan üst uç: Welfare.composeWelfare.
  */
 export function townHappiness(state) {
+  return welfareBreakdown(state).value;
+}
+
+/** (51) Refah ve onu oluşturan puanlar: { value, parts: { needs, beauty, bonus, golden, heart, top, late } }; parçaların toplamı value'dur. */
+export function welfareBreakdown(state) {
   const people = state.characters;
-  if (people.length === 0) return 0;
-  const average = people.reduce((sum, c) => sum + happinessOf(c), 0) / people.length;
-  // (20. aşama) Altın Çağ: kasaba refahına kalıcı +%10 çarpan
-  const raw = Math.min(100, (average * aestheticWelfareMultiplier(state) + townHappinessBonus(state)) * goldenWelfareMultiplier(state));
-  // (28.4) Geç oyun beklentisi: lüks kalemleri (şerbet, kumaş, handa sıcak yemek) eksikse refah düşer
-  return Math.max(0, raw - lateDiscontent(state));
+  if (people.length === 0) return { value: 0, parts: { needs: 0, beauty: 0, bonus: 0, golden: 0, heart: 0, top: 0, late: 0 } };
+  const needs = people.reduce((sum, c) => sum + happinessOf(c), 0) / people.length;
+  const beauty = needs * (aestheticWelfareMultiplier(state) - 1);
+  const bonus = townHappinessBonus(state);
+  return composeWelfare({
+    needs,
+    beauty,
+    bonus,
+    golden: (needs + beauty + bonus) * (goldenWelfareMultiplier(state) - 1), // (20. aşama) Altın Çağ: kalıcı +%10 çarpan
+    loyalty: engineOn('discontent') ? pulseStats(state).avg : 0,
+    late: lateDiscontent(state), // (28.4) eksik lüks kalemleri (şerbet, kumaş, handa sıcak yemek)
+    share: settleShare(state),
+  });
 }
 
 /**

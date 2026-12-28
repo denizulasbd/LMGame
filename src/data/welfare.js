@@ -1,0 +1,18 @@
+// (51 "Kararın Bedeli") Refahın üç yeni kuralı: halkın gönlü, yumuşayan üst uç ve eski kayıtta yavaş geçiş. Hesap src/systems/Welfare.js'te (saf).
+export const WELFARE = {
+  // Halkın gönlü: yetişkinlerin sadakat ortalaması (-100..+100) refaha puan olarak katılır.
+  heart: {
+    calmAt: -10, // bu ve üstü "Sakin": düşüş yok (data/loyalty.js -> DISCONTENT.faceAt.grumbling ile aynı eşik)
+    maxLoss: 45, // ortalama -100 iken düşen puan
+    lossCurve: 0.8, // 1: doğrusal; küçüldükçe ilk kırgınlıklar daha çok hissedilir
+    maxGain: 3, // memnun halkın katkısı küçük kalır
+    gainAt: 60, // artı katkı bu ortalamada en çoğa ulaşır
+    floor: 40, // gönül payı refahı tek başına bunun altına indirmez: isyan ve terk ediş eşiklerine (%20-25) kısır döngü olmaz
+  },
+  // Üst uç: from'un üstündeki her puan giderek daha az sayılır; bonuslarla toplam full'e ulaşınca %100 görünür.
+  top: { from: 85, full: 145, curve: 1.5 },
+  // Eski kayıt: yeni pay bu kadar oyun dakikasında (2 gün) yavaşça yerine oturur
+  settleMinutes: 2880,
+  // Dökümde gösterilen neden sayısı
+  reasons: 2,
+};

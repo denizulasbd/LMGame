@@ -8,14 +8,15 @@ import { NEEDS, NEED_KEYS } from '../data/characters.js';
 import { DISCONTENT } from '../data/loyalty.js';
 import { RENOWN_DRIFT } from '../data/renown.js';
 import { CIVIC_UI, CIVIC_TEXT, PULSE_ARROWS, PULSE_ARROW_TEXT, RENOWN_ARROWS } from '../data/civic.js';
-import { townHappiness, happinessOf, happinessLevel, townHappinessBonus, activeBuffs } from './TownStatus.js';
+import { townHappiness, happinessOf, happinessLevel, townHappinessBonus, activeBuffs, welfareBreakdown } from './TownStatus.js';
 import { lateGameActive, missingLuxuries, lateExpectation } from './LateGame.js';
 import { trustValue, trustLevel, isRioter } from './Citizens.js';
 import { engineOn } from './Engines.js';
 import { renownLevelOf } from './Renown.js';
-import { pulseStats, pulseFace, pulseDirection } from './Loyalty.js';
+import { pulseStats, pulseFace, pulseDirection, topReasons } from './Loyalty.js';
 import { taxRateOf } from './Crown.js';
 import { securityCard } from './Security.js';
+import { WELFARE } from '../data/welfare.js'; // (51)
 
 /** İşlev gören Belediye Konağı; yoksa meydan havuzu; ikisi de yoksa null. */
 export function hallOf(state) {
@@ -27,6 +28,30 @@ export function hallOf(state) {
 /** İşlev gören Belediye Konağı; yoksa null. */
 export function townHallOf(state) {
   return state.buildings.find((x) => x.functional && BUILDINGS[x.type]?.civic) ?? null;
+}
+
+/** Küsuratlı puanları tam sayıya yuvarlar; toplam, toplamın yuvarlanmışına eşit kalır (en büyük küsurat önce). */
+function roundParts(parts, total) {
+  const out = Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, Math.floor(v + 1e-9)]));
+  const order = Object.keys(parts).sort((a, b) => parts[b] - Math.floor(parts[b] + 1e-9) - (parts[a] - Math.floor(parts[a] + 1e-9)));
+  let left = total - Object.values(out).reduce((a, b) => a + b, 0);
+  for (const k of order) if (left > 0) { out[k] += 1; left -= 1; }
+  return out;
+}
+
+/** (51) Halkın gönlünün nedenleri: Halkın Nabzı'nın son iki günündeki aynı yönlü en büyük nedenler. */
+export function heartReasons(state, sign) {
+  return topReasons(state.pulse?.reasons ?? [], state.time?.day ?? 1, Infinity)
+    .filter((r) => Math.sign(r.points) === sign)
+    .slice(0, WELFARE.reasons)
+    .map((r) => r.name);
+}
+
+/** (51) Dökümün satırları (tam sayı puanlar): toplamları ekranda gösterilen refahtır. */
+export function welfarePoints(state) {
+  const { value, parts } = welfareBreakdown(state);
+  const points = roundParts(parts, Math.round(value));
+  return { value: Math.round(value), points, heartCauses: points.heart ? heartReasons(state, Math.sign(points.heart)) : [] };
 }
 
 /** Refahın "Neyden oluşuyor?" dökümü (saf veri). */
@@ -43,7 +68,7 @@ export function welfareReasons(state) {
   const buffs = activeBuffs(state)
     .filter((b) => TOWN_BUFFS[b.key]?.happiness)
     .map((b) => ({ key: b.key, name: b.name, happiness: TOWN_BUFFS[b.key].happiness }));
-  return { avg, bonus, aestheticPct, aestheticScore, missing, missingLoss, bonusMult: exp.multiplier, expectationCauses: exp.causes, expectationHints: exp.hints ?? [], buffs }; // (43.1) hints: Kasaba'da eksiğin tek cümlesi
+  return { ...welfarePoints(state), avg, bonus, aestheticPct, aestheticScore, missing, missingLoss, bonusMult: exp.multiplier, expectationCauses: exp.causes, expectationHints: exp.hints ?? [], buffs }; // (43.1) hints: Kasaba'da eksiğin tek cümlesi
 }
 
 /** Dört kartın (Refah, Halkın Nabzı, Yönetim Güveni, Krallık İtibarı) ortak görüntü modeli. */

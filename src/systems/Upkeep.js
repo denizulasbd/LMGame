@@ -2,13 +2,11 @@
 // Sayılar ve metinler src/data/upkeep.js'te; sabah ödemesi src/systems/UpkeepSystem.js'tedir.
 import { BUILDINGS } from '../data/buildings.js';
 import { RESOURCES } from '../data/resources.js';
-import { UPKEEP, UPKEEP_SCALE, UPKEEP_TEXT } from '../data/upkeep.js';
+import { UPKEEP, UPKEEP_SCALE, UPKEEP_GOODS, UPKEEP_TEXT } from '../data/upkeep.js';
 import { genitive } from '../utils/turkish.js';
-
-/** Bakım gideri bu kasaba seviyesinde açık mı? (Kasaba = 3 ve üstü.) */
-export function isUpkeepActive(state) {
-  return (state?.town?.tier ?? 1) >= UPKEEP.minTier;
-}
+import { isUpkeepActive, upkeepFactor } from './UpkeepEffect.js';
+import { winterReserve } from './TownDemand.js'; // (51)
+export { isUpkeepActive, upkeepFactor };
 
 /**
  * (44) Altın bakımının kasabayla büyüme çarpanı: kademe çarpanı × (1 + taban nüfusun üstündeki sakin × perResident), en çok maxFactor.
@@ -22,12 +20,55 @@ export function upkeepGoldFactor(state) {
   return Math.min(UPKEEP_SCALE.maxFactor, tierFactor * (1 + extra * UPKEEP_SCALE.perResident));
 }
 
-/** (44) Bir yapının bugünkü bakım bedeli: altın kısmı ölçeklenir (en az 1), mal kısmı data/upkeep.js'teki gibi. */
+/** (51) Mal kısmının kasabayla büyüme çarpanı: kademe × nüfus eki (altınla aynı ek); Mezra ve Köy'de 1. */
+export function upkeepGoodsFactor(state) {
+  if (!isUpkeepActive(state)) return 1;
+  const tiers = UPKEEP_GOODS.tier;
+  const people = (state.characters ?? []).filter((c) => !c.role).length;
+  const extra = Math.max(0, people - UPKEEP_SCALE.basePopulation);
+  return Math.min(UPKEEP_GOODS.maxFactor, (tiers[state.town.tier] ?? 1) * (1 + extra * UPKEEP_SCALE.perResident));
+}
+
+/** (51) Bir malın bugün istenen miktarı: büyüyen kısım eldeki malın stockShare'ini aşmaz, tabanın (1) altına inmez. */
+function goodsAmount(state, resource, base, grown = true) {
+  if (!grown) return base;
+  const wish = Math.round(base * upkeepGoodsFactor(state) * (UPKEEP_GOODS.weight[resource] ?? 1));
+  return Math.max(base, Math.min(wish, Math.floor((state.resources?.[resource] ?? 0) * UPKEEP_GOODS.stockShare)));
+}
+
+/** (51) Kış payı olan mal bugün nasıl istenir: 'grown' (büyüyen), 'base' (taban) ya da 'none' (bütün yapıların toplamı payı aşındırıyorsa). */
+function reserveMode(state, resource, ownType) {
+  const reserve = winterReserve(state)[resource] ?? 0;
+  if (reserve <= 0) return 'grown'; // ayrılacak pay yok
+  const types = eligible(state).map((b) => b.type);
+  if (!types.includes(ownType)) types.push(ownType);
+  const total = (grown) => types.reduce((sum, t) => sum + (UPKEEP.costs[t][resource] > 0 ? goodsAmount(state, resource, UPKEEP.costs[t][resource], grown) : 0), 0);
+  const left = (state.resources?.[resource] ?? 0) - reserve;
+  return left >= total(true) ? 'grown' : left >= total(false) ? 'base' : 'none';
+}
+
+/**
+ * (44, 51) Bir yapının bugünkü bakım bedeli: altın kısmı (en az 1) ve mal kısmı kasabayla büyür. Kış payı olan mal (odun) payın
+ * altına inecekse o gün hiç istenmez.
+ */
 export function upkeepCostOf(state, type) {
   const base = UPKEEP.costs[type];
   if (!base) return null;
-  if (!(base.gold > 0)) return { ...base };
-  return { ...base, gold: Math.max(1, Math.round(base.gold * upkeepGoldFactor(state))) };
+  const cost = {};
+  for (const [r, v] of Object.entries(base)) {
+    if (r === 'gold') cost.gold = v > 0 ? Math.max(1, Math.round(v * upkeepGoldFactor(state))) : v;
+    else if (!isUpkeepActive(state) || !UPKEEP_GOODS.reserved.includes(r)) cost[r] = goodsAmount(state, r, v);
+    else {
+      const mode = reserveMode(state, r, type);
+      if (mode !== 'none') cost[r] = goodsAmount(state, r, v, mode === 'grown');
+    }
+  }
+  return cost;
+}
+
+/** Bakım isteyen türden, tamamlanmış ve hasarsız yapılar. */
+function eligible(state) {
+  return (state.buildings ?? []).filter((b) => UPKEEP.costs[b.type] && b.functional && !b.damaged && !b.isBurning);
 }
 
 /** Bakım listesine giren tamamlanmış, işleyen ve hasarsız yapılar (sabit ödeme sırasıyla). */
@@ -57,15 +98,6 @@ export function dailyUpkeep(state) {
   }
   const { gold = 0, ...materials } = cost;
   return { active: isUpkeepActive(state), count: items.length, gold, materials, cost, items };
-}
-
-/**
- * Bir kamu yapısının bugün için etki çarpanı: 1 (ödendi / bakım kapalı) ya da UPKEEP.unpaidFactor (0.5).
- * Ödenmeyen yapı yıkılmaz ve çalışmaya devam eder, yalnızca asıl etkisi o gün yarıya iner.
- */
-export function upkeepFactor(state, type) {
-  if (!isUpkeepActive(state) || !UPKEEP.costs[type]) return 1;
-  return (state?.upkeep?.unpaid ?? []).includes(type) ? UPKEEP.unpaidFactor : 1;
 }
 
 /** Kayıttan gelen state.upkeep nesnesini temizler; geçersiz veya boşsa null döner. */

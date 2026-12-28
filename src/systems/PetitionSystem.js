@@ -26,6 +26,8 @@ import { clamp } from '../utils/math.js';
 import { genitive } from '../utils/turkish.js';
 import { storageLimit } from './Granary.js';
 import { CRAFT_TYPES, innForCask } from './Petitions.js';
+import { demandRatio } from './TownDemand.js';
+import { TOWN_DEMAND } from '../data/townDemand.js'; // (51)
 
 // (27.2) Yeni nesil huyların (25.3) kendi dilekçeleri. Altın Çağ'da bu huylu sakinlerin kendi dilekçeleri ağırlıkça öne çıkar ve
 // adaylar arasında önceliklidir (kendi üreteciyle, seed + 23); Altın Çağ'dan önce hiçbir ağırlık ya da zar değişmez.
@@ -244,6 +246,7 @@ export class PetitionSystem {
     }
     if (kind === 'books') baseline.books = s.goldenAge?.books ?? 0;
     if (kind === 'craftTools') baseline.upgraded = s.buildings.filter((b) => CRAFT_TYPES.includes(b.type) && b.upgraded).length;
+    const scale = TOWN_DEMAND.petitions.includes(kind) ? demandRatio(s, def.grant) : 1; // (51)
     const p = {
       id: pt.nextId++,
       kind,
@@ -255,6 +258,7 @@ export class PetitionSystem {
       status: 'open',
       baseline,
       ...(kind === 'stock' ? { target: this.stockTarget() } : {}),
+      ...(scale > 1 ? { scale } : {}),
       day: s.time.day,
       hour: s.time.hour,
     };
@@ -369,10 +373,11 @@ export class PetitionSystem {
     const accepted = p.status === 'accepted';
     if (outcome === 'fulfilled') {
       pt.fulfilled += 1;
-      this.trust?.adjust(PETITIONS.reward.trust + (accepted ? PETITIONS.reward.acceptedBonus : 0), 'petitionFulfilled');
+      const scale = p.scale ?? 1; // (51) çok isteyen dilekçenin sevinci de aynı oranda büyür
+      this.trust?.adjust(PETITIONS.reward.trust * scale + (accepted ? PETITIONS.reward.acceptedBonus : 0), 'petitionFulfilled');
       s.buffs[HEARD_BUFF] = Math.max(s.buffs[HEARD_BUFF] ?? 0, s.totalMinutes) + 24 * 60;
       if (c) {
-        c.needs.fun = clamp(c.needs.fun + PETITIONS.reward.fun, 0, 100);
+        c.needs.fun = clamp(c.needs.fun + PETITIONS.reward.fun * scale, 0, 100);
         addMemory(s, c, `Yöneticiye ilettiği dileği yerine getirildi: ${def.name.toLocaleLowerCase('tr')}`, 'scroll', { kind: 'life', fond: true });
         if (c.visible) c.showBubble('heart', 2.4);
       }
