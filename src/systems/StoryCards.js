@@ -154,6 +154,11 @@ export function makeCard(event, p = {}, ctx = {}) {
       if (!p.year) return null;
       card = base(event, YEARBOOK_TEXT.card(p.year), [], { go: null, key: `year:${p.year}`, action: { type: 'yearbook', id: p.year, label: STORY_ACTIONS.yearbook } });
       break;
+    case 'festival:started':
+      // (54.3) yalnızca adı olan büyük şenlikler (mevsim şenliği, panayır)
+      if (!p.festival?.name) return null;
+      card = base(event, STORY_TEXT.festival(p.festival.name), [], { go: null, key: `festival:${day}`, once: true, action: { type: 'watch', id: day, label: STORY_ACTIONS.watch } });
+      break;
     case 'crisis:raidWarning': {
       // (47.2) haydut izi: karar penceresini açan kart (karar verilene ya da baskın gelene dek kalır)
       if (!p.raid || !state) return null;
@@ -458,6 +463,7 @@ export function actionStatus(state, card) {
     const st = condolenceStatus(state, foodSupply(state));
     return { show: st.ok, enabled: st.ok, reason: st.reason ?? '' };
   }
+  if (a.type === 'watch') return { show: true, enabled: Boolean(state.events.festival.active && state.events.festival.lastDay === a.id), reason: '' }; // (54.3) şenlik sürdükçe
   if (a.type === 'letter') return { show: true, enabled: true, reason: '' }; // (32.3)
   if (a.type === 'security') return { show: true, enabled: true, reason: '' }; // (47.2)
   if (a.type === 'yearbook') return { show: true, enabled: state.yearbook?.seen < a.id && yearInfo(state).dayOfYear <= YEARBOOK.cardDays, reason: '' }; // (52)

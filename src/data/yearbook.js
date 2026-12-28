@@ -2,7 +2,7 @@
 // Yıl içindeki sayıların çoğu zaten tutulan sayaçların (state.stats, petitions, crisis...) yıl başındaki değerinden farkıdır (COUNTERS);
 // yalnızca hiçbir yerde sayılmayanlar (yeni gelen, fırtına, kıtlık ve ayaz günü) yıllığın kendi sayacındadır.
 import { genitive } from '../utils/turkish.js';
-import { SCENE_TEXT } from './festivalScenes.js'; // (53)
+import { starLine } from './festivalScenes.js'; // (53, 54)
 
 export const YEARBOOK = {
   detailedYears: 12, // ayrıntılı saklanan son yıl sayısı; daha eskiler tek satırlık özete iner
@@ -91,7 +91,7 @@ const list = (names, n) => (names?.length ? `: ${names.join(', ')}${n > names.le
 export const LINES = [
   { icon: 'heart', text: (y) => join([y.c.born && `${y.c.born} bebek doğdu${list(y.names?.b, y.c.born)}`]) },
   { icon: 'ring', text: (y) => join([y.c.wed && `${y.c.wed} çift evlendi${list(y.names?.w, y.c.wed)}`]) },
-  { icon: 'blossom', text: (y) => (y.names?.s?.length ? SCENE_TEXT.starYearbook(y.names.s.join(', ')) : '') }, // (53)
+  { icon: 'blossom', text: (y) => starLine(y.names) }, // (53, 54) şenliklerin galipleri
   { icon: 'candle', text: (y) => join([y.c.died && `${y.c.died} sakinimizi uğurladık${list(y.names?.d, y.c.died)}`]) },
   { icon: 'people', text: (y) => join([y.c.in && `${y.c.in} yeni komşu geldi`, y.c.left && `${y.c.left} kişi ayrıldı`]) },
   { icon: 'hammer', text: (y) => join([y.c.built && `${y.c.built} yapı ve süs tamamlandı`, y.c.art && `${y.c.art} usta işi eser çıktı`]) },

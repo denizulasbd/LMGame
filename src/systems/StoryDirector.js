@@ -27,6 +27,7 @@ const EVENTS = [
   'lineage:gen2Wedding', 'lineage:handover', 'lineage:newHome', 'lineage:housingPetition', // (45.1)
   'heirloom:created', 'heirloom:passed', // (45.1)
   'yearbook:ready', // (52)
+  'festival:started', // (54.3)
 ];
 
 export class StoryDirector {
@@ -72,6 +73,7 @@ export class StoryDirector {
       }
     });
     on('ui:yearbookSeen', () => (this.visible = this.visible.filter((c) => c.event !== 'yearbook:ready'))); // (52) sayfa açıldı: kart kalkar
+    on('festival:ended', () => (this.visible = this.visible.filter((c) => c.event !== 'festival:started'))); // (54.3) şenlik bitti: kart kalkar
     on('crisis:raidResolved', () => (this.visible = this.visible.filter((c) => c.event !== 'crisis:raidWarning'))); // (47.2) karar verildi: uyarı kartı kalkar
     for (const name of EVENTS) on(name, (p) => this.onEvent(name, p ?? {}));
     on('time:hour', (hour) => (this.pendingHour = Number.isFinite(hour) ? hour : this.state.time.hour));
@@ -263,7 +265,7 @@ export class StoryDirector {
 
   /** (30.6) Eylem düğmesi olan kart (armağan / taziye), eylem hâlâ geçerliyken ve yapılmamışken solmaz; oyuncu kapatana dek kalır. */
   holds(card) {
-    if (!engineOn('novicePath') || !card.action || card.action.type === 'story' || card.action.type === 'case' || card.action.type === 'security' || card.used) return false; // (32.2) dava kartı normal solar
+    if (!engineOn('novicePath') || !card.action || card.action.type === 'story' || card.action.type === 'case' || card.action.type === 'security' || card.used || card.watched) return false; // (32.2) dava kartı normal solar
     return actionStatus(this.state, card).enabled;
   }
 
@@ -333,6 +335,11 @@ export class StoryDirector {
     }
     if (a.type === 'yearbook') {
       this.events.emit('ui:openYearbook', { year: a.id }); // (52) Kasaba Arşivi'nin Yıllık sekmesi
+      return true;
+    }
+    if (a.type === 'watch') {
+      card.watched = true; // basılınca kart olağan süresinde solar
+      this.events.emit('ui:watchFestival'); // (54.3) her basışta sahneye döner
       return true;
     }
     if (a.type === 'security') {

@@ -72,6 +72,7 @@ export const STORY_PRIORITY = {
   'lineage:housingPetition': 3, // (45.1) Yeni Konut Talebi
   'heirloom:created': 3, // (45.1) aile yadigârı oluşması
   'heirloom:passed': 3, // (45.1) aile yadigârı devri
+  'festival:started': 4, // (54.3) mevsim şenliği / panayır başladı: "İzle" düğmesi (sıradan akşam şenliğinde kart yok)
   'yearbook:ready': 5, // (52) yıl geride kaldı (yılda bir, kuyruktan düşmez; açılana, kapatılana ya da dilek süresi bitene dek bekler)
   'story:summary': 2,
 };
@@ -93,9 +94,12 @@ export const STORY_ACTIONS = {
   raid: 'Karar ver', // (47.2)
   security: 'Ayrıntı', // (47.2)
   yearbook: YEARBOOK_TEXT.cardAction, // (52)
+  watch: 'İzle', // (54.3) kamera sahneye, hız 1x
 };
 
 export const STORY_TEXT = {
+  festival: (name) => `${name} başladı.`, // (54.3)
+  watching: 'İzleniyor; kamerayı oynatırsan bırakır',
   mapHint: 'Bir sakine tıkla, bağlarını gör.', // Duygu Katmanı açıkken
   go: 'Git',
   summaryLead: 'Bugün kasabada:',

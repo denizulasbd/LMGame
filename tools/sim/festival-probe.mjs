@@ -1,6 +1,8 @@
 // (53) Şenlik ölçüm aracı: gerçek bir kaydı açar, ilkbaharın son gününün 05:00'ine götürür (06:00 panayır hazırlığı atlanmaz), şenliği 1x
 // hızda oynatır ve her perdenin ortasında kimin ne yaptığını sayar.
-//   node tools/sim/festival-probe.mjs [--saves v42,v42-takvim] [--mode season|fair|both] [--json dosya]
+//   node tools/sim/festival-probe.mjs [--saves v42,v42-takvim] [--mode season|fair|both] [--season spring|summer|autumn|winter|all] [--json dosya]
+// (54) Öteki mevsimlerde her ana perde için: rolü (huyu, yaşı, hâli) perdeye uygun olanların kaçı perdenin işini yapıyor (WORK: perdenin
+// kendi hareketi; yarışmalarda sahadakiler ve tezahürat yapan seyirciler ayrı ayrı da sayılır), görünürlük, tek bakışta, yersiz.
 // Sayılanlar şenliğe gelmiş (varmış) sakinlerdir. "Görünür": gövdesinin en az yarısı bina, ağaç ya da şenlik süsüyle örtülmeyen; gerçek
 // görsellerin pikselleriyle, çizim sırasına göre hesaplanır. "Yersiz": rolü sahnede olmak isteyip yer bulamadığı için kenarda kalan.
 import fs from 'fs';
@@ -10,9 +12,9 @@ import { openGame, parseArgs } from './lib.mjs';
 export const TOWNS = ['v42', 'v42-takvim', 'v42-asama34.1', 'v40'];
 
 /** Kaydı açar ve şenliğin başlangıcına kadar götürür; window.probe'u kurar. */
-export async function openTown(page, town, golden) {
+export async function openTown(page, town, golden, season = 'spring') {
   const raw = fs.readFileSync(new URL(`./fixtures/save-${town}.json`, import.meta.url), 'utf8');
-  return page.evaluate(async ({ raw, golden }) => {
+  return page.evaluate(async ({ raw, golden, season }) => {
     const { game } = window;
     localStorage.setItem('lmgame.save.v2', raw);
     game.events.emit('ui:load');
@@ -20,7 +22,7 @@ export async function openTown(page, town, golden) {
     const { getSeason } = await import('/src/data/seasons.js');
     const FS = await import('/src/systems/FestivalScene.js');
 
-    const { getFestivalDecorSprite } = await import('/src/art/sprites/index.js');
+    const { getFestivalDecorSprite, getFestivalProp } = await import('/src/art/sprites/index.js');
     const { getObjectSprite } = await import('/src/art/tiles/index.js');
     
     st.goldenAge.since = golden ? st.goldenAge.since ?? { day: 1, hour: 8, minute: 0 } : null;
@@ -31,7 +33,7 @@ export async function openTown(page, town, golden) {
     st.events.festival.theme = null;
     st.currentFestival = null;
     let day = st.time.day + 1;
-    for (;; day++) { const s = getSeason(day); if (s.key === 'spring' && s.dayOfSeason === s.daysInSeason) break; }
+    for (;; day++) { const s = getSeason(day); if (s.key === season && s.dayOfSeason === s.daysInSeason) break; }
     const sc = () => game.scenes.current;
     for (const c of st.characters) { sc().behavior.endTask(c); if (c.away) continue; }
     Object.assign(st.time, { day, hour: 4, minute: 59 });
@@ -60,6 +62,7 @@ export async function openTown(page, town, golden) {
         const sprite = getObjectSprite(o, env.season, 0);
         list.push({ s: (y + 1) * 16 - 3, image: sprite, x: x * 16 + Math.floor((16 - sprite.width) / 2), y: (y + 1) * 16 - sprite.height });
       }
+      sc().festivalScene.queueDraw(q, { decor: getFestivalDecorSprite, prop: getFestivalProp }); // (54) masalar, kabaklar, siperler, fener direkleri de örter
       if (st.seasonFestival.stage === 'active') for (const d of st.seasonFestival.decor) { const sp = getFestivalDecorSprite(d.kind, {}); if (sp) list.push({ s: d.y, image: sp, x: Math.round(d.x - sp.width / 2), y: Math.round(d.y - sp.height + 2) }); }
     };
     const visible = (c) => {
@@ -82,6 +85,14 @@ export async function openTown(page, town, golden) {
       return hid * 2 <= n;
     };
 
+    // (54) Perdenin işi: anahtar -> [hareketler, sahadaki roller]. Yarışmada seyircinin işi tezahürattır; sahadakiler ayrıca sayılır (field).
+    const WORK = {
+      fishing: [['cheer', 'clap', 'wave', 'fan'], ['angler']], tug: [['pull', 'strain', 'grip', 'tumble', 'sitlaugh', 'cheer', 'clap', 'laugh', 'wave'], ['puller']],
+      lantern: [['lantern'], []], horon: [['horon', 'wave'], []],
+      pumpkin: [['carry', 'duo', 'bend', 'think', 'clap', 'laugh', 'wave', 'cheer'], ['grower', 'helper', 'referee']], harman: [['stomp', 'solo'], []], feast: [['toast', 'sip', 'hold', 'laugh', 'bow', 'wave', 'clap'], []],
+      snowman: [['roll', 'bend', 'duo', 'clap', 'adorn', 'laugh', 'cheer'], ['roller']], snowball: [['bend', 'windup', 'toss', 'brush', 'cheer', 'laugh', 'clap', 'wave', 'peek', 'give'], ['thrower', 'hider', 'seeker']],
+      parade: [['lampwalk', 'lantern'], []], fireside: [['sway', 'snugL', 'snugR', 'wave', 'clap', 'hold', 'give'], []],
+    };
     const ASIDE = new Set(['edge', 'grumpy', 'bench', 'sad', 'tired', 'still', 'table']);
     window.probe = {
       acts: () => { const r = run(); const out = []; for (let m = r.s; m < r.e; m++) { const a = FS.actAt(r, m); if (out.at(-1)?.key !== a.act.key) out.push({ key: a.act.key, stage: a.act.stage, start: a.start, end: a.end }); } return out; },
@@ -119,17 +130,29 @@ export async function openTown(page, town, golden) {
         }
         // En kalabalık 20 x 12 karoluk pencere
         for (const a of mains) for (const b of mains) { const n = mains.filter((c) => c.x >= a.x && c.x <= a.x + 320 && c.y >= b.y && c.y <= b.y + 192).length; if (n > r.window) r.window = n; }
+        // (54) uygun olanların kaçı işini yapıyor; sahada kaç kişi var
+        const w = WORK[stage.info.act.key];
+        if (w) {
+          r.fit = r.working = r.field = 0;
+          for (const c of here) {
+            const p = sys.parts.get(c.id);
+            const busy = w[0].includes(c.gesture) || (w[1].includes(p?.role) && (c.pose === 'fish' || p.held || p.step)) || (p?.role === 'listener' && c.pose === 'sit');
+            const fit = FS.roleOf(c, stage.info.act, { last: stage.last, table: Boolean(stage.table) }) === 'main';
+            if (fit) { r.fit++; if (busy && !ASIDE.has(p?.role)) r.working++; }
+            if (w[1].includes(p?.role)) r.field++;
+          }
+        }
         return r;
       },
     };
     return { town: st.townName, people: st.characters.filter((c) => !c.role).length, active: f.active, theme: f.theme, venue: sc().world.getBuilding(f.venueId)?.type, kind: run()?.k };
-  }, { raw, golden });
+  }, { raw, golden, season });
 }
 
 /** Bütün perdeleri ortasında ölçer: { info, acts: { halay: ortalama sayılar, ... }, minRunning }. t: perdenin ölçüldüğü anlar. */
-export async function measureTown(town, golden, { times = [0.4, 0.5, 0.6] } = {}) {
+export async function measureTown(town, golden, { times = [0.4, 0.5, 0.6], season = 'spring' } = {}) {
   const { browser, page, errors } = await openGame({ seed: 5 });
-  const info = await openTown(page, town, golden);
+  const info = await openTown(page, town, golden, season);
   const acts = await page.evaluate((times) => {
     const out = [];
     for (const a of probe.acts()) {
@@ -140,7 +163,7 @@ export async function measureTown(town, golden, { times = [0.4, 0.5, 0.6] } = {}
     return out;
   }, times);
   await browser.close();
-  return { town, golden, info, acts, errors };
+  return { town, golden, season, info, acts, errors };
 }
 
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
@@ -151,14 +174,20 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { options } = parseArgs();
   const saves = String(options.saves ?? TOWNS.join()).split(',');
   const modes = options.mode === 'season' ? [false] : options.mode === 'fair' ? [true] : [false, true];
-  const jobs = saves.flatMap((s) => modes.map((g) => [s, g]));
+  const seasons = options.season === 'all' ? ['spring', 'summer', 'autumn', 'winter'] : String(options.season ?? 'spring').split(',');
+  const jobs = seasons.flatMap((season) => saves.flatMap((s) => modes.map((g) => [s, g, season])));
   const rows = [];
-  await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const [s, g] = jobs.shift(); rows.push(await measureTown(s, g)); } }));
-  rows.sort((a, b) => saves.indexOf(a.town) - saves.indexOf(b.town) || a.golden - b.golden);
+  await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const [s, g, season] = jobs.shift(); rows.push(await measureTown(s, g, { season })); } }));
+  rows.sort((a, b) => seasons.indexOf(a.season) - seasons.indexOf(b.season) || saves.indexOf(a.town) - saves.indexOf(b.town) || a.golden - b.golden);
   for (const r of rows) {
     console.log(`\n${r.town} · ${r.golden ? 'panayır' : 'mevsim şenliği'} · ${r.info.people} kişi · ${r.info.venue} · ${r.info.kind}${r.errors.length ? ` · HATA ${r.errors[0]}` : ''}`);
     for (const a of r.acts) {
       const m = a.snaps[Math.floor(a.snaps.length / 2)];
+      if (r.season !== 'spring') {
+        if (m.fit === undefined) continue;
+        console.log(`  ${a.key.padEnd(8)} varan ${m.here}/${m.town} · uygun ${m.fit}, işini yapan %${pct(sum(a.snaps, 'working'), sum(a.snaps, 'fit'))} · sahada ${a.snaps.map((s) => s.field).join('/')} · kenarda ${m.aside} (yersiz %${pct(sum(a.snaps, 'noRoom'), sum(a.snaps, 'here'))}) · görünür %${pct(sum(a.snaps, 'seen'), sum(a.snaps, 'main'))} · tek bakışta %${pct(sum(a.snaps, 'window'), sum(a.snaps, 'main'))} · ${JSON.stringify(m.roles)}`);
+        continue;
+      }
       const what = { ring: `halayda %${pct(sum(a.snaps, 'halay'), sum(a.snaps, 'here'))} (${m.halay})`, gifts: `veren/alan/gülüşen %${pct(sum(a.snaps, 'give'), sum(a.snaps, 'here'))} (${m.give}), bekleyen ${m.wait}`, pairs: `dansta %${pct(sum(a.snaps, 'dance'), sum(a.snaps, 'here'))} (${m.dance})`, race: `yarışçı ${m.racers}, sahada ${a.snaps.map((s) => s.running).join('/')}`, finale: `veren+dansta ${a.snaps.map((s) => `%${pct(s.give + s.dance, s.here)}`).join(' / ')}` }[a.stage] ?? '';
       console.log(`  ${a.key.padEnd(8)} varan ${m.here}/${m.town} · ${what}${/ring|pairs|finale/.test(a.stage) ? ` [rol tavanı %${pct(sum(a.snaps, 'willing'), sum(a.snaps, 'here'))}]` : ''} · yürüyen ${m.walking} · kenarda ${m.aside} (yersiz ${m.noRoom}) · görünür %${pct(sum(a.snaps, 'seen'), sum(a.snaps, 'main'))} · tek bakışta %${pct(sum(a.snaps, 'window'), sum(a.snaps, 'main'))} · ${JSON.stringify(m.roles)}`);
     }

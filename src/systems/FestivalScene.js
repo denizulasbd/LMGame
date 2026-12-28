@@ -4,8 +4,9 @@
 // state.festivalScene (isteğe bağlı kayıt alanı):
 //   run  : süren sahne { k: tür, d: gün, s / e: başlangıç ve bitiş dakikası, race: { kimlik: çiçek }, star?: { id, n, f }, lead?, gave: [[veren, alan]],
 //          peace?: [[a, b]], said: [perde, [söz sıraları]] } ya da null
-//   past : son şenlikler [{ d, star?, name?, lead? }] (galip ve halaybaşı her yıl değişsin)
-import { SCENES, EVENING, SCENE_RULES as R, SCENE_ROLES, SCENE_LINES, SCENE_MEMORIES } from '../data/festivalScenes.js';
+//          (54) race: yarışma puanı (çiçek, balık, isabet; halatta ve kabakta katılan = 1), fish?: { kimlik: balık }, snow?: kardan adamın aşaması
+//   past : son şenlikler [{ d, k?, star?, name?, lead? }] (galip ve başı çeken her yıl değişsin; k: şenlik ailesi, yoksa çiçek)
+import { SCENES, SCENE_KINDS, SHORE_VENUES, EVENING, SCENE_RULES as R, SCENE_ROLES, SCENE_LINES, MEMORIES_BY_FAMILY, familyOf } from '../data/festivalScenes.js';
 import { RECONCILE } from '../data/family.js';
 import { getFriendship, isFamily } from './Friendship.js';
 import { hasTag } from './Chemistry.js';
@@ -14,6 +15,7 @@ import { dative } from '../utils/turkish.js';
 import { FAIR } from '../data/fair.js';
 import { FESTIVAL } from '../data/town.js';
 
+const SCENE_FAMILIES = new Set(Object.values(SCENES).map((s) => s.family).filter((f) => f && f !== 'blossom'));
 const has = (c, t) => (c.traits ?? []).includes(t);
 const lovers = (a, b) => a.partnerId === b.id && b.partnerId === a.id;
 
@@ -24,7 +26,12 @@ export function sceneKind(state) {
   const f = state.events?.festival;
   if (!f?.active) return null;
   const theme = f.theme === FAIR.theme ? state.currentFestival?.type ?? 'fair' : f.theme;
-  if (theme === 'spring') return f.theme === FAIR.theme ? 'blossomFair' : 'blossom';
+  const kinds = SCENE_KINDS[theme];
+  if (kinds) {
+    if (f.theme === FAIR.theme) return kinds[1];
+    // (54) Su kıyısındaki yaz şenliğinin bir perdesi fazladır (balık yarışı)
+    return (kinds[2] && SHORE_VENUES.includes(state.buildings?.find((b) => b.id === f.venueId)?.type) ? kinds[2] : null) ?? kinds[0];
+  }
   if (theme) return 'free';
   const ring = Math.floor(state.time.day / EVENING.everyDays) % 2 === 0;
   return ring && state.characters.length >= EVENING.ringFrom ? 'eveningRing' : 'eveningPairs';
@@ -63,23 +70,23 @@ export const isMoody = (c) => c.needs.fun < R.lowFun || (c.mood?.tone === 'negat
 
 /** Kişinin perdedeki yeri: 'still' (yas) | 'tired' | 'sad' | 'edge' | 'grumpy' | 'bench' | 'table' | 'kids' | 'main'. last: son perde. */
 export function roleOf(c, act, { last = false, table = false } = {}) {
-  if (c.mood?.grief) return 'still';
+  if (c.mood?.grief) return act.solemn ? 'main' : 'still'; // sessiz fener anı yaslıya da iyi gelir
   if (c.needs.energy < R.tiredEnergy) return 'tired';
   const { stage } = act;
-  if (stage === 'gifts' || stage === 'finale') return 'main'; // çiçek herkese yakışır
+  if (stage === 'gifts' || stage === 'finale' || act.calm) return 'main'; // çiçek (fener, sofra, ateş başı) herkese yakışır
   if (isMoody(c)) return 'sad';
   if (SCENE_ROLES.edge.some((t) => has(c, t))) return 'edge';
   if (SCENE_ROLES.grumpy.some((t) => has(c, t)) && !(last && c.needs.fun >= R.joinFun)) return 'grumpy';
   if (c.isElder && stage !== 'gather') return 'bench';
-  if (table && SCENE_ROLES.table.some((t) => has(c, t)) && (stage === 'gather' || stage === 'race')) return 'table';
+  if (table && SCENE_ROLES.table.some((t) => has(c, t)) && (stage === 'gather' || act.contest || stage === 'race')) return 'table';
   if (c.isChild && (stage === 'gather' || stage === 'pairs')) return 'kids';
   return 'main';
 }
 
-const pastOf = (state) => state.festivalScene?.past ?? [];
+export const pastOf = (state, family = 'blossom') => (state.festivalScene?.past ?? []).filter((p) => (p.k ?? 'blossom') === family);
 
 /** Halaybaşı: girişken, şenlikli ve keyifli olan. Son iki şenliğin halaybaşı bir kez dinlenir (başka aday varsa). */
-export function leaderOf(state, people) {
+export function leaderOf(state, people, family = 'blossom') {
   const score = (c) => {
     let v = c.needs.fun * 0.3 + c.needs.energy * 0.1;
     for (const [t, n] of Object.entries(SCENE_ROLES.lead)) if (has(c, t)) v += n;
@@ -87,7 +94,7 @@ export function leaderOf(state, people) {
     return v;
   };
   const adults = people.filter((c) => !c.isChild);
-  const recent = pastOf(state).slice(-2).map((p) => p.lead);
+  const recent = pastOf(state, family).slice(-2).map((p) => p.lead);
   const fresh = adults.filter((c) => !recent.includes(c.id));
   return best(fresh.length ? fresh : adults.length ? adults : people, score);
 }
@@ -238,7 +245,7 @@ function match(list) {
 export function speaks(who, c, info) {
   if (info.tags?.has(who)) return true;
   switch (who) {
-    case 'any': return info.role !== 'sad' && info.role !== 'still' && !has(c, 'grumpy');
+    case 'any': return info.role !== 'sad' && info.role !== 'still' && !has(c, 'grumpy') && !c.mood?.grief;
     case 'cheerful': return info.role === 'main' && (has(c, 'cheerful') || has(c, 'socialButterfly') || c.quirk === 'festive');
     case 'grumpy': return has(c, 'grumpy') && !info.tags?.has('refuse');
     case 'introvert': return has(c, 'introvert');
@@ -246,6 +253,7 @@ export function speaks(who, c, info) {
     case 'elder': return Boolean(c.isElder);
     case 'kid': return Boolean(c.isChild) && info.role !== 'sad';
     case 'sad': return info.role === 'sad';
+    case 'mourner': return Boolean(c.mood?.grief);
     case 'lover': return Boolean(info.partner) && info.role !== 'sad';
     default: return false;
   }
@@ -266,18 +274,21 @@ export function sceneMemory(state, c) {
   const nameOf = (id) => state.characters.find((o) => o.id === id)?.name ?? null;
   const other = (list) => (list ?? []).find((p) => p.includes(c.id))?.find((id) => id !== c.id);
   let deed = null;
-  if (run.star?.id === c.id) deed = SCENE_MEMORIES.star;
-  else if (run.lead === c.id) deed = SCENE_MEMORIES.lead;
-  else if (nameOf(other(run.peace))) deed = SCENE_MEMORIES.peace.replace('{name}', nameOf(other(run.peace)));
+  const M = MEMORIES_BY_FAMILY[familyOf(run.k)];
+  if (run.star?.id === c.id) deed = (run.star.f === 0 && M.hidden) || M.star;
+  else if (run.lead === c.id) deed = M.lead;
+  else if (nameOf(other(run.peace))) deed = (M.peace ?? '{name} ile barıştı').replace('{name}', nameOf(other(run.peace)));
   else {
     const to = nameOf(run.gave.find(([a]) => a === c.id)?.[1]);
-    if (to) deed = SCENE_MEMORIES.gave.replace('{to}', dative(to));
-    else if (run.race[c.id]) deed = SCENE_MEMORIES.raced.replace('{n}', run.race[c.id]);
+    if (to) deed = M.gave.replace('{to}', dative(to));
+    else if (run.race[c.id]) deed = (M.raced ?? M.score).replace('{n}', run.race[c.id]);
+    else if (run.fish?.[c.id]) deed = M.fish.replace('{n}', run.fish[c.id]);
   }
   return deed ? `${place} ${deed}` : null;
 }
 
 const int = (v) => (Number.isFinite(v) ? Math.floor(v) : null);
+const tally = (v) => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([id, n]) => int(Number(id)) !== null && int(n) > 0).map(([id, n]) => [id, int(n)]));
 const pairList = (v) => (Array.isArray(v) ? v : []).filter((p) => Array.isArray(p) && int(p[0]) !== null && int(p[1]) !== null).map((p) => [int(p[0]), int(p[1])]).slice(0, 400);
 
 /** Kayıttan: bozuk alanlar atılır; alan hiç yoksa null. */
@@ -288,16 +299,18 @@ export function sanitizeFestivalScene(raw) {
   if (r && typeof r === 'object' && SCENES[r.k] && [r.d, r.s, r.e].every(Number.isFinite) && r.e > r.s) {
     run = {
       k: r.k, d: int(r.d), s: r.s, e: r.e,
-      race: Object.fromEntries(Object.entries(r.race ?? {}).filter(([id, n]) => int(Number(id)) !== null && int(n) > 0).map(([id, n]) => [id, int(n)])),
+      race: tally(r.race),
       gave: pairList(r.gave),
       said: Array.isArray(r.said) && int(r.said[0]) !== null && Array.isArray(r.said[1]) ? [int(r.said[0]), r.said[1].map(int).filter((n) => n !== null)] : [0, []],
       ...(r.star && int(r.star.id) !== null && typeof r.star.n === 'string' ? { star: { id: int(r.star.id), n: r.star.n.slice(0, 40), f: int(r.star.f) ?? 0 } } : {}),
       ...(int(r.lead) !== null ? { lead: int(r.lead) } : {}),
       ...(pairList(r.peace).length ? { peace: pairList(r.peace) } : {}),
+      ...(Object.keys(tally(r.fish)).length ? { fish: tally(r.fish) } : {}),
+      ...(int(r.snow) > 0 ? { snow: Math.min(4, int(r.snow)) } : {}),
     };
   }
   const past = (Array.isArray(raw.past) ? raw.past : []).filter((p) => p && int(p.d) !== null)
-    .map((p) => ({ d: int(p.d), ...(int(p.star) !== null ? { star: int(p.star) } : {}), ...(typeof p.name === 'string' ? { name: p.name.slice(0, 40) } : {}), ...(int(p.lead) !== null ? { lead: int(p.lead) } : {}) }))
+    .map((p) => ({ d: int(p.d), ...(SCENE_FAMILIES.has(p.k) ? { k: p.k } : {}), ...(int(p.star) !== null ? { star: int(p.star) } : {}), ...(typeof p.name === 'string' ? { name: p.name.slice(0, 40) } : {}), ...(int(p.lead) !== null ? { lead: int(p.lead) } : {}) }))
     .slice(-R.keepPast);
   return run || past.length ? { run, past } : null;
 }

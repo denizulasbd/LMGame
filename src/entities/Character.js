@@ -499,7 +499,7 @@ export class Character extends Entity {
     const top = y - sprite.height + 1 + headDrop(frame);
     // (14. aşama) Çiçek Şenliği: saçta küçük bir çiçek
     if (this.starCrown) {
-      const crown = getFestivalProp('star').sprite;
+      const crown = getFestivalProp(typeof this.starCrown === 'string' ? this.starCrown : 'star').sprite;
       queue.addImage(this.sortY + 0.02, crown, x - (crown.width >> 1), top + 1); // (53) Çiçek Yıldızı
     } else if (this.flowerCrown) {
       const side = facing === 'left' ? -4 : facing === 'right' ? 1 : this.id % 2 === 0 ? -4 : 1;
