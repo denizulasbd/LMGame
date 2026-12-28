@@ -24,6 +24,7 @@ const KEYFRAMES = [
 ];
 
 const NIGHT_ALPHA = 0.55;
+const MAX_STAMPS = 48; // (54) saklanan ışık halkası (yakınlık değişince eskiler düşer)
 
 /** Verilen saat (0-24, ondalıklı) için { r, g, b, a } döndürür. */
 export function getAmbientColor(hour) {
@@ -86,6 +87,32 @@ export class DayNightOverlay {
     this.canvas = document.createElement('canvas');
     this.ctx = this.canvas.getContext('2d');
     this.screenLights = [];
+    this.stamps = new Map(); // (54) "yarıçap:renk" -> hazır ışık halkası
+  }
+
+  /**
+   * (54) Işık halkasını hazır görselden basar: her karede her ışık için renk geçişi kurmak, çizimin en pahalı parçasıydı. Halka tam
+   * güçte bir kez çizilir, gücü globalAlpha verir. color null: karanlıkta açılan delik. Yarıçap çift piksele yuvarlanır (titreyen ateş).
+   */
+  stamp(ctx, light, color) {
+    const r = Math.max(2, Math.round(light.sr / 2) * 2);
+    const key = color ? `${r}:${color[0]},${color[1]},${color[2]}` : `${r}`;
+    let image = this.stamps.get(key);
+    if (!image) {
+      if (this.stamps.size >= MAX_STAMPS) this.stamps.delete(this.stamps.keys().next().value);
+      image = document.createElement('canvas');
+      image.width = image.height = r * 2;
+      const pen = image.getContext('2d');
+      const gradient = pen.createRadialGradient(r, r, 0, r, r, r);
+      const rgb = color ? `${color[0]}, ${color[1]}, ${color[2]}` : '0, 0, 0';
+      gradient.addColorStop(0, `rgba(${rgb}, 1)`);
+      if (!color) gradient.addColorStop(0.55, `rgba(${rgb}, 0.55)`);
+      gradient.addColorStop(1, `rgba(${rgb}, 0)`);
+      pen.fillStyle = gradient;
+      pen.fillRect(0, 0, r * 2, r * 2);
+      this.stamps.set(key, image);
+    }
+    ctx.drawImage(image, Math.round(light.sx) - r, Math.round(light.sy) - r);
   }
 
   /**
@@ -128,14 +155,10 @@ export class DayNightOverlay {
     // 1. Karanlıkta delik aç
     ctx.globalCompositeOperation = 'destination-out';
     for (const light of screenLights) {
-      const gradient = ctx.createRadialGradient(light.sx, light.sy, 0, light.sx, light.sy, light.sr);
-      const strength = light.intensity * darkness;
-      gradient.addColorStop(0, `rgba(0, 0, 0, ${strength.toFixed(3)})`);
-      gradient.addColorStop(0.55, `rgba(0, 0, 0, ${(strength * 0.55).toFixed(3)})`);
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(light.sx - light.sr, light.sy - light.sr, light.sr * 2, light.sr * 2);
+      ctx.globalAlpha = Math.min(1, light.intensity * darkness);
+      this.stamp(ctx, light, null);
     }
+    ctx.globalAlpha = 1;
 
     const target = renderer.ctx;
     target.save();
@@ -145,12 +168,8 @@ export class DayNightOverlay {
     // 2. Sıcak parıltı
     target.globalCompositeOperation = 'lighter';
     for (const light of screenLights) {
-      const [lr, lg, lb] = light.color;
-      const gradient = target.createRadialGradient(light.sx, light.sy, 0, light.sx, light.sy, light.sr);
-      gradient.addColorStop(0, `rgba(${lr}, ${lg}, ${lb}, ${(light.glow * darkness).toFixed(3)})`);
-      gradient.addColorStop(1, `rgba(${lr}, ${lg}, ${lb}, 0)`);
-      target.fillStyle = gradient;
-      target.fillRect(light.sx - light.sr, light.sy - light.sr, light.sr * 2, light.sr * 2);
+      target.globalAlpha = Math.min(1, light.glow * darkness);
+      this.stamp(target, light, light.color);
     }
     target.restore();
     screenLights.length = 0;

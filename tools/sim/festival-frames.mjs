@@ -1,11 +1,11 @@
 // (54) Şenlikte kare süresi: 60 kişilik kasabada her mevsimin her perdesinin ortasında (1x hız, kamera sahnede, gece ışıkları dahil) bir
-// karenin güncelleme + çizim süresi. Çiçek Şenliği ile karşılaştırılır.   node tools/sim/festival-frames.mjs [--people 60] [--frames 60] [--season spring,summer]
+// karenin güncelleme + çizim süresi (ölçüm gürültüsü azalsın diye en hızlı beşte birin sınırı). Çiçek Şenliği ile karşılaştırılır.   node tools/sim/festival-frames.mjs [--people 60] [--frames 60] [--season spring,summer]
 import { openGame, parseArgs } from './lib.mjs';
 import { festivalTown } from './scene53.mjs';
 
 const { options } = parseArgs();
 const people = Number(options.people ?? 60);
-const frames = Number(options.frames ?? 60);
+const frames = Number(options.frames ?? 100);
 const seasons = String(options.season ?? 'spring,summer,autumn,winter').split(',');
 const rows = [];
 for (const golden of [false, true]) for (const season of seasons) {
@@ -15,7 +15,7 @@ for (const golden of [false, true]) for (const season of seasons) {
     const { game, fest } = window;
     const st = game.state;
     const { SCENES } = await import('/src/data/festivalScenes.js');
-    const run = () => st.festivalScene.run;
+    const run = () => st.festivalScene?.run ?? null; // 54'ten önceki kodda öteki mevsimler perdesizdir
     const out = [];
     let from = 0;
     for (const a of SCENES[run()?.k ?? 'blossom'].acts) {
@@ -29,7 +29,7 @@ for (const golden of [false, true]) for (const season of seasons) {
       for (let i = 0; i < frames; i++) { const t = performance.now(); game.update(1 / 60); game.render(0); ms.push(performance.now() - t); }
       st.time.speed = 4;
       ms.sort((x, y) => x - y);
-      out.push([a.key, ms[ms.length >> 1]]);
+      out.push([a.key, ms[Math.floor(ms.length / 5)]]);
     }
     return out;
   }, frames) });
