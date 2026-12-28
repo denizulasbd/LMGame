@@ -382,19 +382,21 @@ export class TalkSystem {
     this.syncCardView(conv, true);
   }
 
-  /** Buluşma bitmek üzereyse birkaç dakika oyalan (iş, uyku ve acil ihtiyaçları aksatmadan). */
+  /** Buluşma bitmek üzereyse birkaç dakika oyalan (iş, uyku ve acil ihtiyaçları aksatmadan; 4x hızda takvime dokunmaz). */
   maybeLinger(c, conv, hour) {
+    if ((this.state.time?.speed ?? 1) >= 4) return;
     const task = c.task;
     if (!task || task.phase !== 'perform' || !Number.isFinite(task.duration)) return;
-    if (task.duration - task.elapsed > 4) return;
+    if (task.duration - task.elapsed > 3) return;
     const already = conv.lingered[c.id] ?? 0;
-    if (already >= TALK_RULES.lingerMaxMinutes) return;
+    const maxLinger = Math.min(8, TALK_RULES.lingerMaxMinutes);
+    if (already >= maxLinger) return;
     if (isBedtime(c.profile, hour)) return;
     const act = ACTIVITIES[task.activity];
     if (!c.isChild && !c.retired && isWorkHours(hour) && !task.onBreak && act?.kind !== 'work') return;
     if ((c.needs?.hunger ?? 100) < (c.profile?.thresholds?.hunger ?? 35) + 5) return;
     if ((c.needs?.energy ?? 100) < (c.profile?.thresholds?.energy ?? 22) + 5) return;
-    const add = Math.min(4, TALK_RULES.lingerMaxMinutes - already);
+    const add = Math.min(3, maxLinger - already);
     task.duration += add;
     conv.lingered[c.id] = already + add;
   }

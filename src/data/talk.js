@@ -44,12 +44,12 @@ export const TALK_RULES = {
   cardMaxLines: 4,
 
   // Etkiler (Bölüm 4 — küçük ve gerçek, bugünkü ilişki toplamını en çok %10 etkiler)
-  effectRelWarm: 0.65,
-  effectRelConfide: 0.95,
-  effectRelNews: 0.4,
-  effectRelPass: 0.18,
-  effectFunWarm: 1.2,
-  effectFunConfide: 2.2,
+  effectRelWarm: 0.16,
+  effectRelConfide: 0.25,
+  effectRelNews: 0.12,
+  effectRelPass: 0.05,
+  effectFunWarm: 0.8,
+  effectFunConfide: 1.5,
   memoryCooldownDays: 7,     // aynı ikiliyle unutulmaz sohbet anısı arası
   memoryTownCooldownMinutes: 360, // kasabada unutulmaz sohbet anısı arada bir (en çok 6 saatte bir)
   workChatChanceStep: 3,     // yan yana çalışanlar daha seyrek sohbet açar (her 3. kontrolde bir)
