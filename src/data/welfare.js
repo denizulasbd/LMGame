@@ -4,14 +4,14 @@ export const WELFARE = {
   heart: {
     calmAt: -10, // bu ve üstü "Sakin": düşüş yok (data/loyalty.js -> DISCONTENT.faceAt.grumbling ile aynı eşik)
     maxLoss: 38, // ortalama -100 iken düşen puan
-    lossCurve: 0.8, // 1: doğrusal; küçüldükçe ilk kırgınlıklar daha çok hissedilir
+    lossCurve: 1.4, // ilk kırgınlıklar hafif, derin kırgınlık ağır basar: uyarı erken gelir, isyan erkene çekilmez
     maxGain: 3, // memnun halkın katkısı küçük kalır
     gainAt: 60, // artı katkı bu ortalamada en çoğa ulaşır
     floor: 40, // gönül payı refahı tek başına bunun altına indirmez: isyan ve terk ediş eşiklerine (%20-25) kısır döngü olmaz
   },
   // Üst uç: from'un üstünde her puan giderek daha az sayılır (scale) ve zirve ancak sakinler gerçekten iyiyken açılır: ihtiyaç ortalaması
-  // needsFrom'dayken yapı ve bonuslar refahı from'da bırakır, needsFull'a çıkınca (bayram, şenlik) %100 görülebilir.
-  top: { from: 85, scale: 30, needsFrom: 81, needsFull: 95 },
+  // needsFrom'dayken yapı ve bonuslar refahı from'da bırakır, needsFull'a çıkınca (bayram, şenlik) %100 görülebilir; curve büyüdükçe zirve geç açılır.
+  top: { from: 85, scale: 30, needsFrom: 84, needsFull: 94, curve: 2 },
   // Eski kayıt: yeni pay bu kadar oyun dakikasında (2 gün) yavaşça yerine oturur
   settleMinutes: 2880,
   // Dökümde gösterilen neden sayısı

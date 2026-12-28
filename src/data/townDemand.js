@@ -4,8 +4,8 @@
 export const TOWN_DEMAND = {
   minTier: 3,
   basePopulation: 20,
-  perResident: 0.025,
-  max: 2,
+  perResident: 0.015,
+  max: 1.6,
   stockShare: 0.5, // büyüyen miktar, kış payı ayrıldıktan sonra eldeki malın en çok bu kadarıdır (yetmiyorsa eski miktar istenir)
   petitions: ['tool', 'craftTools'], // bedeli mal olan dilekçeler
 };

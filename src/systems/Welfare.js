@@ -16,7 +16,7 @@ export function heartPoints(loyalty, H = WELFARE.heart) {
 
 export function softTop(raw, needs, T = WELFARE.top) {
   if (raw <= T.from) return raw;
-  const open = clamp((needs - T.needsFrom) / (T.needsFull - T.needsFrom), 0, 1);
+  const open = clamp((needs - T.needsFrom) / (T.needsFull - T.needsFrom), 0, 1) ** T.curve;
   return T.from + (100 - T.from) * open * (1 - Math.exp(-(raw - T.from) / T.scale));
 }
 
