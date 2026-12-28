@@ -151,14 +151,19 @@ function shortWantText(w) {
   const def = WANTS[w.key];
   if (!def) return '';
   const txt = def.name.replace('{who}', w.whoName ?? 'biri');
-  return txt.length <= 22 ? txt.toLocaleLowerCase('tr') : txt.slice(0, 20).toLocaleLowerCase('tr');
+  if (txt.length <= 20) return txt.toLocaleLowerCase('tr');
+  const cut = txt.slice(0, 20);
+  const sp = cut.lastIndexOf(' ');
+  return (sp > 10 ? cut.slice(0, sp) : cut).toLocaleLowerCase('tr');
 }
 
 function shortItem(name, max = 14) {
   const s = String(name ?? '').trim();
   if (s.length <= max) return s;
-  const words = s.split(' ');
-  return words.length > 1 && words[0].length <= max ? words[0] : s.slice(0, max);
+  const words = s.split(/\s+/);
+  // Türkçede tamlamanın adı sondadır ("İşlemeli Kadeh" -> "Kadeh", "Kusursuz Zırh" -> "Zırh")
+  const last = words[words.length - 1];
+  return words.length > 1 && last.length <= max ? last : s.slice(0, max);
 }
 
 // -----------------------------------------------------------------------------
