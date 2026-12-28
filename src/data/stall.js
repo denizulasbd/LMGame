@@ -40,9 +40,8 @@ export const STALL = {
     haggle: 1, // girişimcinin pazarlıkta kırdığı
   },
   goods: { cookie: { name: 'kurabiye', price: 2 }, hanky: { name: 'mendil', price: 3 }, badge: { name: 'rozet', price: 3 }, toy: { name: 'oyuncak at', price: 4 } },
-  skipActs: ['snowman'], // herkesin eline iş düşen ilk perde: tezgâhtar da kardan adama yardım eder, tezgâhı tabela bekler
+  skipUntil: { snowman: 0.7, fishing: 0.45 }, // herkesin eline iş düşen ilk perdeler: tezgâhtar perdenin bu payına dek ötekilere katılır, tezgâhı tabela bekler
   closeActs: ['harman'], // son perdeden önce de olsa bu perde başlarken alışveriş biter: tezgâhtar harmana koşar
-  skipUntil: 0.7, // o perdenin bu payına dek
   minPeople: 16, // şenlikte bundan az kişi varsa tezgâhtar durmaz, tabela bekler (oyuncu yine alabilir)
   callEvery: 9, // tezgâhtarın seslenişi (gerçek saniye)
   speechSeconds: 3.4,

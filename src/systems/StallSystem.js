@@ -315,10 +315,10 @@ export class StallSystem {
     this.invite(open, run);
   }
 
-  /** Herkesin eline iş düşen ilk perde (kardan adam) sürüyor mu? Sonuna doğru tezgâhtar yerini alır. */
+  /** Herkesin eline iş düşen ilk perde (kardan adam, balık yarışı) sürüyor mu? Sonra tezgâhtar yerini alır. */
   get waiting() {
     const info = this.world.festivalScene?.stage?.info;
-    return Boolean(info) && S.skipActs.includes(info.act.key) && info.t < S.skipUntil;
+    return Boolean(info) && info.t < (S.skipUntil[info.act.key] ?? 0);
   }
 
   /** Alışverişin biteceği perdeye (son perde ya da S.closeActs) kaç dakika kaldı? */
@@ -391,17 +391,16 @@ export class StallSystem {
       if (has(c, 'introvert') && (share < S.shop.quietFrom || queue > 0)) continue; // kalabalık dağılınca
       const poor = !Object.keys(S.goods).some((g) => goodPrice(c, g) <= (c.coins ?? 0));
       if (poor && !c.isChild) continue;
-      // Perdede işi olan (dans eden, yarışan, sofradaki) çağrılmaz; toplanma perdesinde herkes serbesttir. Yarışmanın seyircisinden en çok biri
+      // Perdede işi olan (dans eden, yarışan, sofradaki) çağrılmaz; toplanma perdesinde herkes serbesttir
       if (!this.loose(sys, c) || (next && roleOf(c, next) === 'main')) continue;
-      const fan = act.stage !== 'gather' && sys.roleIn(c, sys.stage) === 'main';
-      if (fan && (!act.contest || sys.parts.get(c.id)?.role !== 'crowd' || active.some((e) => e.fan))) continue;
-      list.push({ c, fan, v: (fan ? 60 : 0) + Math.hypot(c.tileX - this.site.x, c.tileY - this.site.y) + (c.isChild ? -4 : 0) });
+      if (act.stage !== 'gather' && sys.roleIn(c, sys.stage) === 'main') continue;
+      list.push({ c, v: Math.hypot(c.tileX - this.site.x, c.tileY - this.site.y) + (c.isChild ? -4 : 0) });
     }
     const pick = list.sort((a, b) => a.v - b.v || a.c.id - b.c.id)[0];
     if (!pick) return;
     open.seen.push(pick.c.id);
     sys.stepOut(pick.c);
-    this.errands.set(pick.c.id, { step: 'go', since: now, fan: pick.fan });
+    this.errands.set(pick.c.id, { step: 'go', since: now });
   }
 
   /** Perdede sabit bir yeri (sıra, çift, sofra, yarış) olmayan kişi mi? */
