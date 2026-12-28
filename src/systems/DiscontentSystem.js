@@ -20,6 +20,7 @@ import { engineOn } from './Engines.js';
 import { loyaltyScope, loyaltyLevel, pulseStats, pulseFace, pulseDirection, reasonKey, topReasons, restorePulse, foodDaysLeft, strikerIds, isHangry } from './Loyalty.js';
 import { trustValue } from './Citizens.js';
 import { foodSupply } from './TownStatus.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 
 const on = () => engineOn('discontent');
 // Oyuncunun yönetim eylemleri (anında geri bildirim)
@@ -230,7 +231,8 @@ export class DiscontentSystem {
       if (kind === 'sleep') continue;
       if (this.speech.next() >= g.chance * (level === 'bitter' ? g.bitterMul : 1)) continue;
       const lines = LOYALTY_LINES[this.causeOf(c)] ?? LOYALTY_LINES.general;
-      c.grumble = { text: lines[Math.floor(this.speech.next() * lines.length)], at: -1, duration: g.seconds };
+      const start = Math.floor(this.speech.next() * lines.length);
+      speakSolo(this.state, c, lines, g.seconds, { start, thin: false, target: 'grumble' });
     }
   }
 

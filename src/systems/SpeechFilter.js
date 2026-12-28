@@ -1,0 +1,177 @@
+// (55) Ortak söz süzgeci: aynı cümle aynı gün kasabada en çok 2 kez, aynı sakinde 3 gün içinde bir kez söylenir.
+// Hem yeni sohbet sistemi (TalkSystem) hem de eski tek başına sözler (Moodlet, Chemistry, Want, Temperament, LifeStage,
+// Apprenticeship, Evolution, Rite, Feast, Fair, Discontent) bu süzgeçten geçer.
+// Durum WeakMap ile GameState nesnesine bağlanır (kayda girmez, döngüsel içe aktarma yok, zar çekmez).
+import { TALK_RULES } from '../data/talk.js';
+
+const stores = new WeakMap();
+
+const DAY_MINUTES = 1440;
+
+/** Bu oyun durumunun söz hafızası (son 24 saat kasaba sayacı + kişi bazlı son gün + aktif rezervasyon + tek başına söz aralığı). */
+function storeOf(state) {
+  let s = stores.get(state);
+  const day = state?.time?.day ?? 1;
+  if (!s) {
+    s = { day, town: new Map(), reserved: new Map(), byChar: new Map(), soloAt: new Map(), soloSeq: 0 };
+    stores.set(state, s);
+  }
+  if (s.day !== day) {
+    s.day = day;
+    const now = state?.totalMinutes ?? 0;
+    const cutoff = now - DAY_MINUTES;
+    for (const [text, times] of s.town) {
+      const fresh = times.filter((t) => t > cutoff);
+      if (fresh.length) s.town.set(text, fresh);
+      else s.town.delete(text);
+    }
+    // 3 günden eski kişi kayıtlarını temizle (bellek şişmesin)
+    const minDay = day - TALK_RULES.charRepeatDays;
+    for (const [cid, map] of s.byChar) {
+      for (const [text, d] of map) if (d <= minDay) map.delete(text);
+      if (map.size === 0) s.byChar.delete(cid);
+    }
+  }
+  return s;
+}
+
+/** Kayıt yüklenince ya da testte temizlemek için. */
+export function resetSpeechFilter(state) {
+  if (state) stores.delete(state);
+}
+
+/** Metni normalize et (tekrar sayımında boşluk farkı olmasın). */
+export function normalizeLine(text) {
+  return String(text ?? '').trim();
+}
+
+/** 45 harf sınırı: aşan nadir birleşik adlarda sözü temizce kısaltır. */
+export function clampSpeech(text, max = TALK_RULES.maxChars) {
+  const s = normalizeLine(text);
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  const sp = cut.lastIndexOf(' ');
+  return `${(sp > max * 0.55 ? cut.slice(0, sp) : cut).replace(/[,;:\s]+$/, '')}…`;
+}
+
+function recentTownCount(s, text, now) {
+  const times = s.town.get(text);
+  if (!times || times.length === 0) return 0;
+  const cutoff = now - DAY_MINUTES;
+  let count = 0;
+  for (let i = 0; i < times.length; i++) {
+    if (times[i] > cutoff) count++;
+  }
+  return count;
+}
+
+/** Sıradaki sohbet sözünü ayırt: eşzamanlı iki sohbet aynı cümleyi seçmesin. */
+export function reserveLine(state, rawText) {
+  const text = normalizeLine(rawText);
+  if (!text || !state) return;
+  const s = storeOf(state);
+  s.reserved.set(text, (s.reserved.get(text) ?? 0) + 1);
+}
+
+/** Ayırtılan sözü serbest bırak (söylendiğinde ya da sohbet erken bittiğinde). */
+export function releaseLine(state, rawText) {
+  const text = normalizeLine(rawText);
+  if (!text || !state) return;
+  const s = storeOf(state);
+  const next = (s.reserved.get(text) ?? 0) - 1;
+  if (next > 0) s.reserved.set(text, next);
+  else s.reserved.delete(text);
+}
+
+/**
+ * Bu sakin şu an bu cümleyi söyleyebilir mi?
+ * Kurallar: aynı cümle son 24 saatte (ve bugün) kasabada < 2 kez; aynı sakinde son 3 gün içinde söylenmemiş.
+ */
+export function canSayLine(state, character, rawText) {
+  const text = normalizeLine(rawText);
+  if (!text || !state || !character) return false;
+  const s = storeOf(state);
+  const now = state.totalMinutes ?? 0;
+  const used = recentTownCount(s, text, now) + (s.reserved.get(text) ?? 0);
+  if (used >= TALK_RULES.townRepeatPerDay) return false;
+  const cmap = s.byChar.get(character.id);
+  if (cmap) {
+    const lastDay = cmap.get(text);
+    if (lastDay !== undefined && s.day - lastDay < TALK_RULES.charRepeatDays) return false;
+  }
+  return true;
+}
+
+/** Söylenen cümleyi süzgeç defterine işler. */
+export function recordLine(state, character, rawText) {
+  const text = normalizeLine(rawText);
+  if (!text || !state || !character) return;
+  const s = storeOf(state);
+  const now = state.totalMinutes ?? 0;
+  const cutoff = now - DAY_MINUTES;
+  const prev = s.town.get(text);
+  const list = prev ? prev.filter((t) => t > cutoff) : [];
+  list.push(now);
+  s.town.set(text, list);
+  let cmap = s.byChar.get(character.id);
+  if (!cmap) {
+    cmap = new Map();
+    s.byChar.set(character.id, cmap);
+  }
+  cmap.set(text, s.day);
+}
+
+/** Son 24 saatte kasabada bu cümle kaç kez söylendi? */
+export function townCountToday(state, rawText) {
+  if (!state) return 0;
+  const s = storeOf(state);
+  return recentTownCount(s, normalizeLine(rawText), state.totalMinutes ?? 0);
+}
+
+/**
+ * Aday listeden tekrar sınırına uyan ilk sözü (startIdx'ten başlayarak dönerek) seçer.
+ * fill: metindeki {who} vb. yer tutucuları dolduran isteğe bağlı işlev.
+ */
+export function pickFreshLine(state, character, lines, startIdx = 0, fill = null) {
+  if (!Array.isArray(lines) || lines.length === 0) return null;
+  const n = lines.length;
+  const base = ((Math.floor(startIdx) % n) + n) % n;
+  for (let i = 0; i < n; i++) {
+    const raw = lines[(base + i) % n];
+    const text = clampSpeech(fill ? fill(raw) : raw);
+    if (canSayLine(state, character, text)) return text;
+  }
+  return null;
+}
+
+/**
+ * Tek başına söz (ruh hâli, selam, dilek, mizaç, usta-çırak...) için birleşik kapı:
+ * - Sohbetteki sakinin sözünü bölmez
+ * - Şenlik sahnesi aktifse tek başına rastgele söz çıkmaz (FestivalSceneSystem kendi sözlerini söyler)
+ * - Seyreltme (thin: true ise kuralla seyrekleşir ve kişi başına soloCooldownMinutes bekler)
+ * - Tekrar süzgecinden geçirir; aday dizisi verilmişse süzgeçten geçen ilkini seçer.
+ */
+export function speakSolo(state, c, textOrLines, duration, { start = 0, fill = null, thin = true, urgent = false, extra = null, target = 'speech' } = {}) {
+  if (!state || !c || !c.visible || c.away || c.isSleeping) return false;
+  if (target === 'speech' && (c.speech || c._inTalk)) return false;
+  if (target === 'grumble' && c.grumble) return false;
+  if (!urgent && state.events?.festival?.active && state.festivalScene?.run) return false;
+  const s = storeOf(state);
+  const now = state.totalMinutes ?? 0;
+  if (thin && !urgent) {
+    const lastSolo = s.soloAt.get(c.id);
+    if (lastSolo !== undefined && now - lastSolo < TALK_RULES.soloCooldownMinutes) return false;
+    // Zarsız, kurallı seyreltme: ~%45 geçer (yüksek hacimli tek başına sözleri hafifletir)
+    s.soloSeq = (s.soloSeq + 1) % 100000;
+    if ((s.soloSeq * 7 + c.id * 3) % 11 >= Math.round(11 * TALK_RULES.soloThinRate)) return false;
+  }
+  const list = Array.isArray(textOrLines) ? textOrLines : [textOrLines];
+  const chosen = pickFreshLine(state, c, list, start, fill);
+  if (!chosen) return false;
+  recordLine(state, c, chosen);
+  if (target === 'speech') s.soloAt.set(c.id, now);
+  const bubble = { text: chosen, at: -1, duration, ...(extra ?? {}) };
+  if (target === 'grumble') c.grumble = bubble;
+  else c.speech = bubble;
+  return true;
+}

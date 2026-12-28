@@ -37,6 +37,7 @@ import { genitive } from '../utils/turkish.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
 import { HEARTH_MONUMENT } from '../data/hearthMonument.js'; // (45.2, Bölüm 5)
 import { monumentsInTown } from './HearthMonument.js'; // (45.2, Bölüm 5)
+import { speakSolo } from './SpeechFilter.js'; // (55)
 
 const peekChemistry = (state, a, b) => a.relationships?.[b.id]?.chemistry ?? chemistryFor(lifeSeedOf(state), a, b);
 
@@ -163,12 +164,12 @@ export class MoodletSystem {
     return m;
   }
 
-  /** Harita üstü ifade: ikon balonu ve kişiliğe özgü kısa söz (süren sözün üstüne yazmaz). */
+  /** Harita üstü ifade: ikon balonu ve kişiliğe özgü kısa söz (süren sözün üstüne yazmaz, tekrar süzgecinden geçer). */
   express(c, m) {
     if (!c.visible || c.away) return;
     const def = MOODLETS[m.key];
     c.showBubble(def.icon, MOOD_RULES.bubbleSeconds);
-    if (c.speech) return;
+    if (c.speech || c._inTalk) return;
     if (this.rng.next() >= MOOD_RULES.speechChance) return;
     const own = TRAIT_LINES[m.key];
     let text = null;
@@ -176,10 +177,10 @@ export class MoodletSystem {
       for (const t of c.traits) if (own[t]) text = text ?? own[t];
       if (!text && own[c.quirk]) text = own[c.quirk];
     }
-    // Kişiliğe özgü söz varsa yarı yarıya o, yoksa genel sözlerden biri
     const lines = MOOD_LINES[m.key];
-    if (!text || this.rng.next() < 0.5) text = lines[Math.floor(this.rng.next() * lines.length)];
-    c.speech = { text: text.replace('{who}', m.whoName ?? ''), at: -1, duration: MOOD_RULES.speechSeconds };
+    const start = Math.floor(this.rng.next() * lines.length);
+    const pool = text && this.rng.next() >= 0.5 ? [text, ...lines] : lines;
+    speakSolo(this.state, c, pool, MOOD_RULES.speechSeconds, { start: pool === lines ? start : 0, fill: (s) => s.replace('{who}', m.whoName ?? ''), thin: true });
   }
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -525,7 +526,8 @@ export class MoodletSystem {
     addMemory(state, by, `${sufferer.name} acılıyken yanında oldu, onu teselli etti`, 'handshake', { kind: 'life', fond: true, whoId: sufferer.id });
     if (by.visible) {
       by.showBubble('heart', 2.4);
-      if (!by.speech) by.speech = { text: CONSOLE_LINES[Math.floor(this.rng.next() * CONSOLE_LINES.length)], at: -1, duration: MOOD_RULES.speechSeconds };
+      const start = Math.floor(this.rng.next() * CONSOLE_LINES.length);
+      speakSolo(this.state, by, CONSOLE_LINES, MOOD_RULES.speechSeconds, { start, thin: false, urgent: true });
     }
     const comforted = sufferer.moodlets.find((m) => m.key === 'comforted');
     if (comforted) this.express(sufferer, comforted);

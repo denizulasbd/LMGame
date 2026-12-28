@@ -1,0 +1,313 @@
+// (55) "Söz Sözü Açar": karşılıklı, konulu sohbetlerin sabitleri, açılış / kapanış / yürüyüş / üçüncü kişi sözleri
+// ve yüz-hareket eşlemeleri. Konu kataloğu src/data/talkTopics/ altındadır. Saf kurallar src/systems/Talk.js'te,
+// yürütme src/systems/TalkSystem.js'te, tekrar süzgeci src/systems/SpeechFilter.js'tedir.
+
+export const TALK_RULES = {
+  maxChars: 45,              // hiçbir söz 45 harfi aşmaz
+  townRepeatPerDay: 2,       // aynı cümle aynı gün kasabada en çok 2 kez
+  charRepeatDays: 3,         // aynı kişi aynı cümleyi 3 gün içinde yinelemez
+  pairTopicDays: 7,          // aynı ikili bir hafta içinde aynı konuyu yinelemez
+  soloCooldownMinutes: 40,   // tek başına sözler arası en az süre (oyun dakikası)
+  soloThinRate: 0.45,        // eski tek başına sözlerin seyreltme payı (kuralla, zarsız)
+
+  // Oyun hızına göre sohbet uzunluğu (söz sayısı)
+  turnsBySpeed: {
+    1: [3, 6],
+    2: [2, 3],
+    4: [2, 2],
+  },
+  passMaxTurns: 2,           // yolda karşılaşmada en çok 2 söz
+
+  // Her sözün ekranda kalma ve iki söz arası nefes süresi (gerçek saniye)
+  turnSecondsBySpeed: { 1: 2.5, 2: 2.0, 4: 1.4 },
+  passTurnSecondsBySpeed: { 1: 1.5, 2: 1.1, 4: 0.8 },
+  gapSecondsBySpeed: { 1: 0.22, 2: 0.16, 4: 0.1 },
+
+  lingerMaxMinutes: 16,      // buluşma biterken söz yarıda kalmasın diye en çok bu kadar oyalanır
+  nearPixels: 56,            // bank / iş arası / kuyruk / üçüncü kişi yakınlığı (3,5 karo)
+  passPixels: 30,            // yolda karşılaşma uzaklığı (~2 karo)
+  maxActiveWide: 5,          // aynı anda en çok süren sohbet (her birinde tek kişi konuştuğu için 5 balon sınırı içinde)
+  maxActiveNarrow: 3,
+  charCooldownMinutes: 12,   // biten sohbetten sonra aynı sakinin yeni sohbete ara vermesi
+  pairCooldownMinutes: 75,   // aynı ikilinin yeni sohbete ara vermesi
+  passCooldownMinutes: 160,  // aynı ikilinin yolda karşılaşma arası
+  scanMinutes: 1.2,          // yeni sohbet arama aralığı (oyun dakikası; adım süresini düşük tutar)
+
+  // Kulaktan kulağa haberler (Bölüm 3)
+  newsMaxItems: 6,
+  newsExpireDays: 3,
+  newsWitnessRadius: 160,    // 10 karo içindekiler olayı doğrudan görmüş sayılır
+  saveMaxBytes: 1450,        // kayıtta en çok ~1,45 KB (1,5 KB sınırının altında)
+
+  // Kartta "Şimdi konuşuyor" görünümü (Bölüm 4)
+  cardHoldSeconds: 10,       // sohbet bitince kartta bu kadar gerçek saniye daha kalır
+  cardMaxLines: 4,
+
+  // Etkiler (Bölüm 4 — küçük ve gerçek, bugünkü ilişki toplamını en çok %10 etkiler)
+  effectRelWarm: 0.65,
+  effectRelConfide: 0.95,
+  effectRelNews: 0.4,
+  effectRelPass: 0.18,
+  effectFunWarm: 1.2,
+  effectFunConfide: 2.2,
+  memoryCooldownDays: 7,     // aynı ikiliyle unutulmaz sohbet anısı arası
+  memoryTownCooldownMinutes: 360, // kasabada unutulmaz sohbet anısı arada bir (en çok 6 saatte bir)
+  workChatChanceStep: 3,     // yan yana çalışanlar daha seyrek sohbet açar (her 3. kontrolde bir)
+};
+
+// Söze uygun hareketler (src/data/gestures.js anahtarları; oturan için sit karşılığı)
+export const TALK_GESTURES = {
+  warm: { stand: 'wave', sit: null },
+  laugh: { stand: 'laugh', sit: 'sitlaugh' },
+  cheer: { stand: 'cheer', sit: 'sitclap' },
+  clap: { stand: 'clap', sit: 'sitclap' },
+  think: { stand: 'think', sit: null },
+  sulk: { stand: 'sulk', sit: null },
+  wave: { stand: 'wave', sit: null },
+  gentle: { stand: 'bow', sit: null },
+  toast: { stand: 'sip', sit: null },
+  hold: { stand: 'hold', sit: null },
+};
+
+// Sosyal ve boş zaman yerleri (sohbetin açıldığı etkinlikler)
+export const SOCIAL_VENUES = new Set([
+  'inn', 'fountain', 'gazebo', 'campfire', 'meetup',
+  'picnicTable', 'marbleDoubleBench', 'teaGarden',
+  'rally', 'weddingParty', 'ageCelebration', 'clubSession',
+]);
+
+export const REST_VENUES = new Set([
+  'bench', 'shade', 'readBench', 'monument', 'ancientSpring',
+  'koiPond', 'craftExhibit', 'observatoryTerrace', 'campRest',
+  'shop', 'play', 'wait',
+]);
+
+// Bu etkinliklerdeki sakin sohbete girmez
+export const SILENT_ACTIVITIES = new Set([
+  'sleep', 'festival', 'grieve', 'memorial', 'heal', 'tendWound',
+  'fightFire', 'fetchWater', 'protest', 'raid', 'strike', 'expedition',
+  'meal', 'innMeal', 'homeDinner', 'school', 'lecture', 'readLibrary',
+  'clubSessionIn', 'clubHobby', 'moveIn', 'relocate', 'cook', 'teach', 'profess',
+]);
+
+// Üzgün / yorgun / sarsılmış sakin (ruh hâli kişiliğin önüne geçer)
+export const LOW_MOOD_FEELS = new Set(['Kederli', 'Kırgın', 'Sarsılmış', 'Yorgun', 'Bıkkın', 'Tedirgin']);
+
+// Ruh hâli düşük dinleyicinin kısa cevabı ve dostunun fark edip ilgilenmesi
+export const LOW_MOOD_REPLIES = {
+  quiet: [
+    'Öyledir... kafam biraz dağınık.',
+    'Haklısın, pek tadım yok bugün.',
+    'Hımm... biraz sessizlik iyi gelir.',
+    'Olur öyle, dalmışım kusura bakma.',
+    'İyi demişsin, halim yok pek.',
+    'Sesim çıkmıyor bugün, aldırma.',
+  ],
+  tired: [
+    'Gözlerim kapanıyor, zor dinliyorum.',
+    'Sırtım ağrıyor, pek halim kalmadı.',
+    'İyi diyorsun da, dermanım yok.',
+    'Yorgunluktan lafı toplayamadım.',
+  ],
+  friendNotice: [
+    'Neyin var {name}, durgunsun bugün?',
+    'İyi misin {name}? Pek sessizsin.',
+    'Yüzün asık {name}, bir derdin mi var?',
+    'Bir şey mi oldu {name}, anlat hele.',
+    'Sen böyle susmazdın {name}, ne oldu?',
+    'Canın sıkkın gibi {name}, buradayım.',
+  ],
+  confideBack: [
+    'Sağ ol, sorman bile iyi geldi.',
+    'Biraz ağır bir gün, geçer elbet.',
+    'Yalnız değilim ya, o yeter bana.',
+    'Söyleyince azıcık hafifledim.',
+    'İçim daralmıştı, iyi ki sordun.',
+    'İki kelam edince nefes aldım.',
+  ],
+  friendComfort: [
+    'Ne zaman istersen gel, dinlerim.',
+    'Üstüne gitme kendinin, yarın başka.',
+    'Bir tas sıcak çay çözer birazını.',
+    'Omuz omuza hallederiz, sıkma canını.',
+    'Buradayım, aklında olsun.',
+    'Senin yükün bizim de yükümüz.',
+  ],
+};
+
+// Kapanış sözleri (tür / huy / acele durumu)
+export const TALK_CLOSINGS = {
+  warm: [
+    'İyi geldi bu sohbet, görüşürüz!',
+    'Sonra yine oturalım olur mu?',
+    'Kendine iyi bak, rast gele.',
+    'Yine denk geliriz, hoşça kal.',
+    'Gönlüm açıldı, haydi eyvallah.',
+    'Bir ara çay koyayım, uğra.',
+    'İyi günler {name}, yolun açık olsun.',
+    'İki lafın belini kırdık, sağ ol.',
+    'Dilin tatlı {name}, yine konuşuruz.',
+    'Akşama görüşürüz belki, esen kal.',
+  ],
+  grumpy: [
+    'Neyse, yeter bu kadar çene.',
+    'Hadi ben kalkayım, iş çok.',
+    'İyi bakalım, sonra görüşürüz.',
+    'Çok konuştuk, başım şişti.',
+    'Hadi eyvallah, oyalanmayalım.',
+    'Lafı uzatmayalım, haydi kal sağlıcakla.',
+  ],
+  introvert: [
+    'Ben biraz yürüyeyim, görüşürüz.',
+    'İyi oldu, sonra yine konuşuruz.',
+    'Ben köşeme geçeyim, hoşça kal.',
+    'Sağ ol, sessizce devam edeyim.',
+    'Kısa ama öz oldu, esen kal.',
+  ],
+  cheerful: [
+    'Güldük ettik, günüm güzelleşti!',
+    'Yarın yine anlatırsın, söz!',
+    'Keyfin hep böyle olsun {name}!',
+    'Şen kal {name}, yine buluşalım!',
+    'Yüzümüz güldü, haydi kolay gelsin!',
+    'Bir dahaki sefere şerbet benden!',
+  ],
+  elder: [
+    'Sağlıcakla kal evlat, yolun açık.',
+    'Gençlerle konuşmak ömür uzatır.',
+    'Allah rahatlık versin, görüşürüz.',
+    'İyi bak kendine, kulak ver söze.',
+    'Yine uğra yanıma, kapım açık.',
+  ],
+  child: [
+    'Ben oyuna kaçıyorum, bay bay!',
+    'Birazdan yine sorarım tamam mı?',
+    'Koşmam lazım, arkadaş bekliyor!',
+    'Çok güzeldi, sonra yine anlat!',
+  ],
+  workHurry: [
+    'Vakit geldi, işe kaçayım ben!',
+    'Tezgâh bekler, sonra konuşuruz!',
+    'Mesai başladı, kolay gelsin!',
+    'İşi aksatmayayım, akşama devam.',
+  ],
+  bedHurry: [
+    'Geç oldu, eve gideyim artık.',
+    'Gözüm kapanıyor, iyi geceler!',
+    'Uyku vakti geldi, yarına kaldık.',
+    'İyi geceler {name}, tatlı rüyalar.',
+  ],
+  hungryHurry: [
+    'Karnım zil çalıyor, bir lokma yiyeyim.',
+    'Yemek vakti, sonra devam ederiz.',
+    'Mide konuşmaya başladı, görüşürüz!',
+  ],
+};
+
+// Yolda karşılaşma (en çok 2 söz: açılış + karşılık)
+export const TALK_PASS_PAIRS = {
+  partner: [
+    ['Kolay gelsin canım, akşama görüşürüz.', 'Sana da canım, evde beklerim.'],
+    ['Yolun açık olsun {name}!', 'Senin de, kendine dikkat et.'],
+    ['Akşam yemeğe yetişirsin değil mi?', 'Yetişirim elbette, aklım sende.'],
+    ['Nereye böyle acele acele?', 'İşi bitirip hemen yanına!'],
+  ],
+  friend: [
+    ['Selam {name}, nereye böyle?', 'Selam, ufak bir işim var!'],
+    ['Ooo {name}, günün nasıl geçiyor?', 'İyi sayılır, akşama hana uğra!'],
+    ['Kolay gelsin {name}!', 'Sağ olasın, sana da kolay gelsin!'],
+    ['Yüzün gülüyor bugün {name}!', 'Hava güzel, keyfim yerinde!'],
+    ['Hey {name}, akşam ateş başında mıyız?', 'Elbette, yerimi tut!'],
+    ['İyi gidiyor mu işler {name}?', 'Tıkırında, akşama anlatırım!'],
+  ],
+  acquaintance: [
+    ['Merhaba {name}, kolay gelsin.', 'Merhaba, sana da kolay gelsin.'],
+    ['Hayırlı günler {name}.', 'Hayırlı günler, sağ olasın.'],
+    ['İyi günler, işin rast gitsin.', 'Teşekkürler, senin de!'],
+    ['Selam, acelem var sonra konuşuruz.', 'Olur, kolaylıklar dilerim!'],
+    ['Yolun açık olsun komşu.', 'Sağ ol komşu, görüşürüz.'],
+    ['Bugün hava tam yürüyüşlük.', 'Öyle valla, iyi gezmeler!'],
+  ],
+  rain: [
+    ['Sırılsıklam olmadan eve!', 'Koş koş, ben de kaçıyorum!'],
+    ['Bu yağmur dinmeyecek gibi.', 'Saçak altına sığınalım bari.'],
+    ['Toprak sevindi ama biz ıslandık.', 'Olsun, bereket yağsın!'],
+  ],
+  cold: [
+    ['Brr, ayaz kesiyor bugün!', 'Sıkı giyin, üşütme sakın!'],
+    ['Soğuk iliğime işledi {name}.', 'Doğru ocağın başına, oyalanma!'],
+  ],
+  grumpy: [
+    ['Yol ver de geçeyim, işim var.', 'Tamam tamam, kolay gelsin.'],
+    ['Herkes de bugün yollara dökülmüş.', 'Kasaba canlı işte, fena mı?'],
+    ['Hıh, selam bari.', 'Sana da selam, sıkma canını.'],
+  ],
+  elder: [
+    ['Yavaş yürü evlat, düşeceksin.', 'Merak etme, dikkatliyim!'],
+    ['Hayırlı sabahlar, keyfin nasıl?', 'Çok şükür, hürmetler büyük!'],
+  ],
+  child: [
+    ['Bak ne hızlı koşuyorum!', 'Aferin ama önüne bak!'],
+    ['Nereye gidiyorsun {name}?', 'İşe gidiyorum ufaklık, iyi oyunlar!'],
+  ],
+};
+
+// Üç kişilik sohbete katılan üçüncünün araya girmesi (kişiliğe göre)
+export const TALK_THIRD_CHIMES = {
+  cheerful: [
+    'Ben de tam bunu diyecektim!',
+    'Oh ne güzel sohbet, ben de varım!',
+    'İkiniz de haklısınız valla!',
+    'Gülüşünüzü duydum, geldim!',
+  ],
+  grumpy: [
+    'Eh, o kadar da abartmayın canım.',
+    'Ben dinliyorum ama pek ikna olmadım.',
+    'Herkes konuşuyor, iş kimde?',
+    'Doğru söze ne denir, devam edin.',
+  ],
+  glutton: [
+    'Konuşurken bir lokma da yesek mi?',
+    'Bunun üstüne sıcak bir çay gider!',
+    'Lafı böldüm ama aç olan var mı?',
+  ],
+  introvert: [
+    'Bence de öyle.',
+    'Sessizce dinliyordum, haklısınız.',
+    'Güzel dediniz.',
+  ],
+  ambitious: [
+    'Doğru planlarsak daha da iyisi olur.',
+    'Benim de bir fikrim var aslında.',
+    'Hedefi büyük tutmak gerek.',
+  ],
+  natureLover: [
+    'Burada esinti de pek hoş.',
+    'Şu ağaç gölgesi sohbete yakıştı.',
+    'Doğayla uyum olunca her şey güzel.',
+  ],
+  elder: [
+    'Eskiden biz de böyle dertleşirdik.',
+    'Dinliyorum sizi, ne hoş bir muhabbet.',
+    'İki gönül bir olunca söz tatlı olur.',
+  ],
+  child: [
+    'Ben de dinleyebilir miyim?',
+    'Aaa, sonra ne olmuş peki?',
+    'Büyükler hep böyle mi konuşur?',
+  ],
+  default: [
+    'Kulak misafiri oldum, haklısınız.',
+    'Çok yerinde bir söz bu.',
+    'Katılıyorum, ben de öyle düşündüm.',
+    'Ne güzel denk geldik böyle.',
+  ],
+};
+
+// Karttaki "Şimdi konuşuyor" metinleri (Bölüm 4)
+export const TALK_UI = {
+  nowTitle: 'Şimdi konuşuyor',
+  recentTitle: 'Az önce konuştu',
+  withOne: (name) => `${name} ile`,
+  withTwo: (a, b) => `${a} ve ${b} ile`,
+};
