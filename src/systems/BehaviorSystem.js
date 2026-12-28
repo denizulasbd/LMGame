@@ -83,6 +83,7 @@ import { foodItemOf } from './Citizens.js'; // (36.2, NPC-06)
 
 const INTERRUPTIBLE_KINDS = new Set(['social', 'leisure', 'idle', 'work']);
 const TOWER_BUBBLES = ['hammer', 'hammer', 'sweat', 'sparkle']; // (20. aşama) Ulu Saat Kulesi şantiyesinde
+const NEAREST_BONUS = 100 * 0.8 + 40; // (54.1) nearestPartner: ilişkinin ve minnetin kazandırabileceği en çok yakınlık (MAX_FRIENDSHIP * 0.8 + 40)
 
 export class BehaviorSystem {
   /**
@@ -966,15 +967,21 @@ export class BehaviorSystem {
   /** Aynı toplanma yerinde etkinliğini sürdüren diğer karakter: yakın olan, ama arkadaşlar öne geçer. */
   nearestPartner(c, task) {
     let best = null;
+    let bestRank = Infinity;
     for (const other of this.world.characters) {
       if (other === c || other.task?.buildingId !== task.buildingId || other.task?.meetup?.key !== task.meetup?.key) continue;
       if (other.task.activity !== task.activity || other.task.phase !== 'perform') continue;
       // (29.1) kırgın olduğu kişiye ancak başka kimse yoksa döner; minnettar olduğuna öncelik verir
+      const dist = Math.hypot(other.x - c.x, other.y - c.y);
+      if (dist - NEAREST_BONUS >= bestRank) continue; // (54.1) en iyi ilişkiyle bile öne geçemez: puanı sorulmaz (sonuç aynı)
       const feeling = hasTag(c, other.id, 'resentful') ? 500 : hasTag(c, other.id, 'grateful') ? -40 : 0;
-      const rank = Math.hypot(other.x - c.x, other.y - c.y) - this.relationships.get(c, other) * 0.8 + feeling;
-      if (!best || rank < best.rank) best = { other, rank };
+      const rank = dist - this.relationships.get(c, other) * 0.8 + feeling;
+      if (rank < bestRank) {
+        best = other;
+        bestRank = rank;
+      }
     }
-    return best?.other ?? null;
+    return best;
   }
 
   applyEffects(c, effects, minutes, activity) {

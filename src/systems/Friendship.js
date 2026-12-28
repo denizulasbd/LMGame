@@ -3,16 +3,33 @@
 // data/relationships.js'e bağlıdır; RelationshipSystem.js aynı adlarla yeniden dışa aktarır.
 import { RELATIONSHIP_LEVELS, HOUSEMATE_START, FAMILY_START } from '../data/relationships.js';
 
+// (54.1) Çift anahtarı her adımda binlerce kez sorulur: metin bir kez kurulur (kalabalık şenlikte adımın en pahalı parçasıydı)
+const keys = new Map();
+const KEY_SPAN = 1048576;
+const MAX_KEYS = 60000;
+
 export function pairKey(idA, idB) {
-  return idA < idB ? `${idA}-${idB}` : `${idB}-${idA}`;
+  const lo = idA < idB ? idA : idB;
+  const hi = idA < idB ? idB : idA;
+  if (!Number.isInteger(lo) || !Number.isInteger(hi) || lo < 0 || hi >= KEY_SPAN) return `${lo}-${hi}`;
+  const n = lo * KEY_SPAN + hi;
+  let key = keys.get(n);
+  if (key === undefined) {
+    if (keys.size >= MAX_KEYS) keys.clear();
+    keys.set(n, (key = `${lo}-${hi}`));
+  }
+  return key;
 }
 
 /** Ebeveyn-çocuk ya da kardeş mi? (aşık olamazlar, dost başlarlar; ölen ebeveynin çocukları da kardeş kalır) */
 export function isFamily(a, b) {
-  const pa = [...new Set([...(a.parentIds ?? []), ...(a.parents ?? [])])];
-  const pb = [...new Set([...(b.parentIds ?? []), ...(b.parents ?? [])])];
-  if (pa.includes(b.id) || pb.includes(a.id)) return true;
-  return pa.some((id) => pb.includes(id));
+  if (childOf(a, b.id) || childOf(b, a.id)) return true;
+  return shares(a.parentIds, b) || shares(a.parents, b);
+}
+const childOf = (c, id) => Boolean(c.parentIds?.includes(id) || c.parents?.includes(id));
+function shares(ids, b) {
+  if (ids) for (let i = 0; i < ids.length; i++) if (childOf(b, ids[i])) return true;
+  return false;
 }
 
 /** İki karakter arasındaki varsayılan başlangıç puanı (kayıtta yoksa bu değer döner). */

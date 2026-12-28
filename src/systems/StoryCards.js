@@ -13,7 +13,7 @@ import { UNIVERSITY_TEXT } from '../data/university.js'; // (32.4)
 import { fieldName } from './University.js'; // (32.4)
 import { CLUB_TEXT } from '../data/clubs.js'; // (32.5)
 import { clubName } from './Clubs.js'; // (32.5)
-import { STORY_PRIORITY, STORY_LIMITS as L, STORY_FILTERS, STORY_DEFAULT_FILTER, STORY_ACTIONS, STORY_TEXT, STORY_SMALL_WANTS, STORY_TALLY_ORDER, STORY_TALLY_TEXT, STORY_TALLIED_EVENTS } from '../data/storyCards.js';
+import { STORY_PRIORITY, STORY_LIMITS as L, STORY_FILTERS, STORY_DEFAULT_FILTER, STORY_ACTIONS, STORY_TEXT, STORY_SMALL_WANTS, STORY_TALLY_ORDER, STORY_TALLY_TEXT, STORY_TALLIED_EVENTS, STORY_URGENT } from '../data/storyCards.js';
 import { SPECIAL_KIND_NAMES } from '../data/rites.js';
 import { wantName } from './Wants.js';
 import { WANTS, FEARS } from '../data/wants.js';
@@ -157,7 +157,7 @@ export function makeCard(event, p = {}, ctx = {}) {
     case 'festival:started':
       // (54.3) yalnızca adı olan büyük şenlikler (mevsim şenliği, panayır)
       if (!p.festival?.name) return null;
-      card = base(event, STORY_TEXT.festival(p.festival.name), [], { go: null, key: `festival:${day}`, once: true, action: { type: 'watch', id: day, label: STORY_ACTIONS.watch } });
+      card = base(event, STORY_TEXT.festival(p.festival.name), [], { go: null, key: `festival:${day}`, once: true, front: true, action: { type: 'watch', id: day, label: STORY_ACTIONS.watch } });
       break;
     case 'crisis:raidWarning': {
       // (47.2) haydut izi: karar penceresini açan kart (karar verilene ya da baskın gelene dek kalır)
@@ -387,6 +387,15 @@ export function enqueue(queue, card, limit = L.queue) {
   }
   const dropped = next.splice(worst, 1)[0];
   return { queue: next, dropped, added: dropped !== card };
+}
+
+/**
+ * (54.1) Hemen görünmesi gereken kart (card.front) için yerini bırakacak görünen kart: önce eylemi olmayan, sonra en eski. Acil kart, açık
+ * duran öykü ve başka bir "hemen görünen" kart yerini bırakmaz (hepsi böyleyse null: yeni kart fazladan görünür).
+ */
+export function yieldingCard(visible) {
+  const list = visible.filter((c) => !STORY_URGENT.includes(c.event) && !c.open && !c.front);
+  return list.find((c) => !c.action || c.used) ?? list[0] ?? null;
 }
 
 /** Kuyrukta sıradaki kartın dizini (en yüksek öncelik, eşitte en eski); boşsa -1. */

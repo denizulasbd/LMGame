@@ -77,6 +77,9 @@ export const STORY_PRIORITY = {
   'story:summary': 2,
 };
 
+// (54.1) Yerini şenlik kartına bırakmayan acil kartlar (karar ya da kriz bekliyor); hepsi böyleyse şenlik kartı üçüncü kart olur
+export const STORY_URGENT = ['crisis:raidWarning', 'crisis:raidResolved', 'storm:struck', 'pantry:low'];
+
 export const STORY_FILTERS = {
   all: { name: 'Hepsi', min: 0, hint: 'Her olay bir kart olur' },
   important: { name: 'Yalnızca önemli', min: 3, hint: 'Öncelik 3 ve üstü kart olur; ötekiler gün özetine girer' },

@@ -1303,7 +1303,7 @@ export class TownScene extends Scene {
       const fairSite = fair ? fairVenue(this.world) : null;
       if (fair && fairSite) this.fairDecor.collectLights(lights, fairSite, fair.type, fair.phase, currentFeastOf(this.game.state));
       // (G) efektler kapalıysa klasik örtü (DayNightOverlay), açıksa WebGL kanalı
-      this.gfx.drawAtmosphere(renderer, { camera: this.camera, hour, lights, weather, seasonTint: season.tint, map: this.map, time: this.animationTime, dayNight: this.dayNight });
+      this.gfx.drawAtmosphere(renderer, { camera: this.camera, hour, lights, weather, seasonTint: season.tint, map: this.map, time: this.animationTime, dayNight: this.dayNight, snow: season.key === 'winter' });
     });
 
     // Atmosferin üstü: ateşböcekleri, yağmur, balonlar, iş işaretleri, araç önizlemesi ve imleç gece de net görünsün

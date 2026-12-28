@@ -6,6 +6,7 @@
 //   2. Üzerine sıcak renkli, toplamsal (lighter) bir parıltı eklenir.
 // Işıkların gücü karanlıkla orantılıdır: gündüz görünmez, gece en parlaktır.
 import { lerp, clamp } from '../utils/math.js';
+import { limitLights } from './LightLimit.js'; // (54.1)
 
 // Anahtar kareler arasında doğrusal geçiş yapılır; [saat, r, g, b, opaklık].
 const KEYFRAMES = [
@@ -122,8 +123,9 @@ export class DayNightOverlay {
    * @param {{x:number, y:number, radius:number, color:number[], intensity:number, glow:number}[]} lights dünya pikseli
    * @param {{cloud:number, rain:number}|null} weather bulutlu / yağmurlu havada gökyüzü kararır ve griye çalar
    * @param {{r:number, g:number, b:number, a:number}|null} seasonTint gündüz eklenen mevsim ışığı (yazın sıcak, kışın soğuk)
+   * @param {boolean} snow yerde kar var: üst üste binen ışıkların tavanı daha alçaktır
    */
-  render(renderer, camera, hour, lights, weather = null, seasonTint = null) {
+  render(renderer, camera, hour, lights, weather = null, seasonTint = null, snow = false) {
     const ambient = getAmbientColor(hour);
     const { r, g, b, a } = withOvercast(withSeasonTint(ambient, seasonTint), weather);
     if (a <= 0.001) return;
@@ -150,12 +152,13 @@ export class DayNightOverlay {
       for (const light of lights) {
         if (toScreen(light, camera, width, height)) screenLights.push(light);
       }
+      limitLights(screenLights, snow);
     }
 
     // 1. Karanlıkta delik aç
     ctx.globalCompositeOperation = 'destination-out';
     for (const light of screenLights) {
-      ctx.globalAlpha = Math.min(1, light.intensity * darkness);
+      ctx.globalAlpha = Math.min(1, light.hole * darkness);
       this.stamp(ctx, light, null);
     }
     ctx.globalAlpha = 1;
@@ -168,7 +171,7 @@ export class DayNightOverlay {
     // 2. Sıcak parıltı
     target.globalCompositeOperation = 'lighter';
     for (const light of screenLights) {
-      target.globalAlpha = Math.min(1, light.glow * darkness);
+      target.globalAlpha = Math.min(1, light.shine * darkness);
       this.stamp(target, light, light.color);
     }
     target.restore();

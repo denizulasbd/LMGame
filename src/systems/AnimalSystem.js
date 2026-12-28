@@ -199,10 +199,12 @@ export class AnimalSystem {
   /** En yakın görünür sakin (radius içinde) ya da null. */
   nearestPerson(a, radius) {
     let best = null;
-    let bestD = radius;
+    let bestD = radius * radius;
     for (const c of this.world.characters) {
       if (!c.visible) continue;
-      const d = Math.hypot(c.x - a.x, c.y - a.y);
+      const dx = c.x - a.x;
+      const dy = c.y - a.y;
+      const d = dx * dx + dy * dy;
       if (d < bestD) {
         bestD = d;
         best = c;

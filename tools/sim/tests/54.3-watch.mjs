@@ -109,5 +109,51 @@ async function speedAndStars() {
   check('54.3: kayıt alanları temizlenir; eski kayıttaki galipler çiçek şenliğinindir', r.clean?.includes('"snow":4') && !r.clean.includes('fish') && r.clean.includes('"race":{"3":2}') && r.past === '3,5|4', `${r.clean} ${r.past}`);
 }
 
-await Promise.all([watch(), speedAndStars()]);
+/** (54.1) Kartın önünde bekleyenler varken (kimse onları kapatmadan) panayır başlar: kart hemen görünür; yerini alan kaybolmaz, acil kart itilmez. */
+async function firstInLine() {
+  const { browser, page, errors } = await openGame({ seed: 5 });
+  const r = await page.evaluate(async () => {
+    const dir = game.scenes.current.storyDirector;
+    const { FAIRS } = await import('/src/data/fair.js');
+    const venue = game.scenes.current.world.getCompleted('fountain')[0];
+    const start = () => game.events.emit('festival:started', { venue, theme: 'fair', festival: FAIRS.winter, fair: true });
+    const seen = () => dir.visible.map((c) => c.event.replace('test:', ''));
+    const put = (event, extra = {}) => dir.offer({ event, priority: 5, text: event, portraits: [], ids: [], go: null, action: null, day: game.state.time.day, key: event, ...extra });
+    const clear = () => { dir.visible = []; dir.queue = []; dir.missed = []; };
+    const out = {};
+    // İki kart ekranda, altısı sırada
+    clear();
+    put('test:a', { action: { type: 'gift', id: -1, label: 'x' } });
+    put('test:b');
+    for (let i = 0; i < 6; i++) put(`test:q${i}`);
+    start();
+    out.now = seen();
+    for (let i = 0; i < 3; i++) put(`test:r${i}`); // kuyruk dolar: yerini bırakan kart yine durur
+    out.kept = dir.queue.some((c) => c.event === 'test:b') && !dir.missed.some((c) => c.event === 'test:b');
+    dir.tick(21);
+    dir.promote();
+    out.shown = dir.shownLog.filter((c) => c.event === 'test:b').length + dir.queue.filter((c) => c.event === 'test:b').length;
+    // Karar bekleyen baskın ve fırtına hasarı yerinde kalır: şenlik üçüncü karttır
+    clear();
+    put('crisis:raidWarning');
+    put('storm:struck');
+    start();
+    out.urgent = seen();
+    clear();
+    put('crisis:raidWarning');
+    put('test:c', { action: { type: 'gift', id: -1, label: 'x' } });
+    start();
+    out.mixed = seen();
+    clear();
+    start();
+    out.empty = seen();
+    return out;
+  });
+  await browser.close();
+  all.push(...errors);
+  check('54.3: önünde bekleyen kartlar varken (kimse kapatmadan) şenlik kartı hemen görünür, yerini aldığı kart sırada durur', r.now.includes('festival:started') && r.now.includes('a') && r.now.length === 2 && r.kept && r.shown >= 1, JSON.stringify(r));
+  check('54.3: şenlik kartı baskın ve fırtına kartlarını itmez: yer yoksa üçüncü kart olur', r.urgent.join() === 'crisis:raidWarning,storm:struck,festival:started' && r.mixed.join() === 'crisis:raidWarning,festival:started' && r.empty.join() === 'festival:started', JSON.stringify(r));
+}
+
+await Promise.all([watch(), speedAndStars(), firstInLine()]);
 process.exit(report(all) ? 0 : 1);

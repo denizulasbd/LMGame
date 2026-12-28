@@ -3,14 +3,15 @@
 //   node tools/sim/gate.mjs --full      quick + compat --all + 3 tohum × 30 gün otopilot (yalnızca çökme ve bekçi/monitor; sayısal hedef yok)
 //   --jobs N  paralel iş sayısı (varsayılan: çekirdek sayısı, en çok 4)      --only <desen>: yalnızca adı desene uyan işler
 // Kapıda DEĞİLDİR (araç olarak elle koşulur): audit, stress, determinizm (iki otopilot koşusunu karşılaştırma), tools/sim/archive/tests.mjs.
-// Sunucu açık değilse kapı kendisi başlatıp kapatır. Ayrıntılı günlükler tools/sim/out/gate/ altına yazılır.
+// Kapı dosyaları kendi sunucusundan verir (server.mjs, 54.1; LMGAME_URL verilmişse o adres). Ayrıntılı günlükler tools/sim/out/gate/ altına yazılır.
 // Çıktı (36.0, COORD-01): önce başarısızlar, geçen aşama testleri tek sayı satırında, compat / otopilot ve karar satırı HER ZAMAN en sonda. Çıkış kodu: hepsi yeşilse 0.
 import { spawn } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { parseArgs, BASE_URL } from './lib.mjs';
+import { parseArgs } from './lib.mjs';
+import { serve } from './server.mjs'; // (54.1)
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
@@ -46,7 +47,7 @@ function run(job) {
   const t0 = Date.now();
   const once = () => new Promise((resolve) => {
     const fd = fs.openSync(log, 'w');
-    const child = spawn(job.cmd, job.args, { cwd: root, stdio: ['ignore', fd, fd] });
+    const child = spawn(job.cmd, job.args, { cwd: root, env, stdio: ['ignore', fd, fd] });
     child.on('exit', (code) => resolve(code ?? 1));
   });
   return once().then(async (code) => {
@@ -77,23 +78,18 @@ function run(job) {
   });
 }
 
-async function serverUp() {
-  try { return (await fetch(BASE_URL)).ok; } catch { return false; }
-}
-let server = null;
-if (!(await serverUp())) {
-  const port = new URL(BASE_URL).port || '8080';
-  server = spawn('python3', [path.join(root, 'tools', 'serve.py'), port], { stdio: 'ignore' });
-  for (let i = 0; i < 50 && !(await serverUp()); i++) await new Promise((r) => setTimeout(r, 200));
-}
+// (54.1) Kapının kendi sunucusu (server.mjs); LMGAME_URL verilmişse o adres kullanılır
+const server = process.env.LMGAME_URL ? null : await serve(root);
+const env = { ...process.env, LMGAME_URL: server?.url ?? process.env.LMGAME_URL };
 
 const t0 = Date.now();
 // En uzun işler önce başlasın (daha iyi paketleme); hepsi tek kuyrukta
 const queue = [...jobs].sort((a, b) => b.weight - a.weight);
 await Promise.all(Array.from({ length: Math.min(jobsMax, queue.length || 1) }, async () => { while (queue.length) await run(queue.shift()); }));
-server?.kill();
+server?.close();
 
 const allOk = jobs.every((j) => j.ok);
+fs.writeFileSync(path.join(outDir, 'times.json'), JSON.stringify(Object.fromEntries(jobs.map((j) => [j.name.replace(/ \(2\. deneme\)/, ''), j.secs])), null, 1)); // (54.1)
 const failedJobs = jobs.filter((j) => !j.ok);
 const lines = [];
 
@@ -125,6 +121,9 @@ if (stagePassed.length > 0) {
   const label = stagePassed.length === 1 && stageAll.length === 1 ? stagePassed[0].name : `${stagePassed.length}/${stageAll.length} dosya`;
   lines.push(`TAMAM aşama testleri: ${label} (${sumPassed}/${sumTotal} kontrol) · toplam ${sumSecs} sn`);
 }
+
+// (54.1) En yavaş on aşama testi: kapı uzayınca nereye bakılacağı belli olsun
+if (stageAll.length > 10) lines.push(`en yavaş: ${[...stageAll].sort((a, b) => b.secs - a.secs).slice(0, 10).map((j) => `${j.name.replace(/^tests\/|\.mjs.*$/g, '')} ${j.secs}`).join(' · ')} (sn)`);
 
 // 3) compat, otopilot ve karar satırı HER ZAMAN en sonda basılır
 for (const j of jobs.filter((x) => x.kind === 'compat' || x.kind === 'autopilot')) {
