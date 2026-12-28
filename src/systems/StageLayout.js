@@ -1,6 +1,8 @@
-// (53) Sahnenin yerleri: SAF geometri (durum değiştirmez, zar yok). Şenlik yerinin çevresindeki boş ve ulaşılabilir karolardan halka, çift
-// alanı, karşılıklı sıra ve seyirci yeri bulur. Halka, yapının çevresinden dolanan kapalı bir karo zinciridir: ağaç, bank, su çıkarsa
-// çevresinden kıvrılır; yapı kocamansa (han, iskele) ya da çevresi kapalıysa yakındaki açık alana kurulur.
+// (53) Sahnenin yerleri: SAF geometri (durum değiştirmez, zar yok). Önce tek bakışta görülecek pencere seçilir (şenlik yerini içine alan,
+// görünür boş karosu en çok olan R.view kadar alan); halka, dizi, çift alanı ve sıralar bu pencerenin GÖRÜNÜR karolarına kurulur.
+//   Halka : yapının çevresinden dolanan kapalı karo zinciri; ağaç, bank, su çıkarsa çevresinden kıvrılır. Yapı kocamansa (han, iskele)
+//           ya da çevresi kapalıysa yakındaki açık alana kurulur.
+//   Dizi  : halkanın sığmadığı dolu meydanda yan yana el ele sıra; cadde ya da çeşmenin önündeki kesintisiz karolar.
 import { SCENE_RULES as R } from '../data/festivalScenes.js';
 
 const T = 16;
@@ -22,22 +24,115 @@ export function gapOf(box, x, y) {
 export const isOpen = (world, x, y) => world.map.isWalkable(x, y) && world.isReachable(x, y);
 
 /** Yapının çevresindeki kullanılabilir karolar: [{ x, y, gap }] (yakından uzağa). */
-export function zoneOf(world, box, radius = R.zone) {
+export function zoneOf(world, box, rx = 2, ry = rx) {
   const out = [];
-  for (let y = box.y - radius; y < box.y + box.h + radius; y++) {
-    for (let x = box.x - radius; x < box.x + box.w + radius; x++) {
+  for (let y = box.y - ry; y < box.y + box.h + ry; y++) {
+    for (let x = box.x - rx; x < box.x + box.w + rx; x++) {
       const gap = gapOf(box, x, y);
-      if (gap > 0 && gap <= radius && isOpen(world, x, y)) out.push({ x, y, gap });
+      if (gap > 0 && isOpen(world, x, y)) out.push({ x, y, gap });
     }
   }
   return out.sort((a, b) => a.gap - b.gap);
+}
+
+/** Şenlik yerinden karolara yürüme uzaklığı (adım): Map "x,y" -> adım. Saksı ve çitle ayrılmış komşu sokak uzak çıkar. */
+export function walkFrom(world, box, limit = R.walk[1]) {
+  const dist = new Map();
+  let edge = [];
+  for (let y = box.y - 1; y <= box.y + box.h; y++) for (let x = box.x - 1; x <= box.x + box.w; x++) if (gapOf(box, x, y) === 0.5 && isOpen(world, x, y)) edge.push([x, y]);
+  for (const [x, y] of edge) dist.set(keyOf(x, y), 1);
+  for (let d = 2; d <= limit && edge.length; d++) {
+    const next = [];
+    for (const [x, y] of edge) for (let i = 0; i < 4; i++) {
+      const nx = x + STEPS[i][0];
+      const ny = y + STEPS[i][1];
+      if (dist.has(keyOf(nx, ny)) || !isOpen(world, nx, ny)) continue;
+      dist.set(keyOf(nx, ny), d);
+      next.push([nx, ny]);
+    }
+    edge = next;
+  }
+  return dist;
+}
+
+/**
+ * Sahnenin penceresi: şenlik yerini içine alan, view = [en, boy] karoluk alanlardan görünür boş karosu en çok olanı (yan yana dizilmeye
+ * elverişli ve çeşmeye az adımla varılan karolar daha değerli). tiles: görünür boş karolar { x, y, walk }. Dönüş { x0, y0, x1, y1 }.
+ */
+export function pickWindow(box, tiles, view = R.view) {
+  const [w, h] = view;
+  const set = new Set(tiles.map((t) => keyOf(t.x, t.y)));
+  const worth = tiles.map((t) => ({ x: t.x, y: t.y, v: set.has(keyOf(t.x - 1, t.y)) && set.has(keyOf(t.x + 1, t.y)) ? 1 : 0.4 })).map((w, i) => ({ ...w, v: w.v * Math.max(0.2, Math.min(1, 1 - (tiles[i].walk - R.walk[0]) / (R.walk[1] - R.walk[0]))) }));
+  let best = null;
+  for (let y0 = Math.min(box.y, box.y + box.h - h); y0 <= Math.max(box.y, box.y + box.h - h); y0++) {
+    for (let x0 = Math.min(box.x, box.x + box.w - w); x0 <= Math.max(box.x, box.x + box.w - w); x0++) {
+      let v = -Math.hypot(x0 + w / 2 - box.x - box.w / 2, (y0 + h / 2 - box.y - box.h / 2) * 1.5) * R.viewPull;
+      for (const t of worth) if (t.x >= x0 && t.x < x0 + w && t.y >= y0 && t.y < y0 + h) v += t.v;
+      if (!best || v > best.v) best = { v, x0, y0, x1: x0 + w - 1, y1: y0 + h - 1 };
+    }
+  }
+  return best;
+}
+
+/**
+ * Dizi halayının sıraları: yan yana kesintisiz boş karolardan, iki yanında salınma payı kalan sıralar; önce çeşmeye yakın, uzun ve önde
+ * olanlar, sonra onlara komşu olanlar. free(x, y): kullanılabilir karo. Dönüş [{ x, y, n (kişi), amp (salınma, karo), max }].
+ */
+export function rowsFor(free, win, box, people) {
+  const L = R.line;
+  const used = new Set();
+  const open = (x, y) => free(x, y) && !used.has(keyOf(x, y));
+  const ax = box.x + box.w / 2;
+  const ay = box.y + box.h + 1;
+  const rows = [];
+  let left = people;
+  while (left > 0 && rows.length < L.maxRows) {
+    let best = null;
+    for (let y = win.y0; y <= win.y1; y++) {
+      for (let x = win.x0; x <= win.x1; x++) {
+        if (!open(x, y) || (x > win.x0 && open(x - 1, y))) continue;
+        let end = x;
+        while (end < win.x1 && open(end + 1, y)) end++;
+        const run = end - x + 1;
+        const amp = run >= L.wide ? 2 : 1;
+        const max = Math.min(L.max, run - amp * 2);
+        if (max < L.min) continue;
+        const n = Math.min(max, left);
+        const start = Math.round(Math.max(x + amp, Math.min(end - amp - n + 1, ax - n / 2)));
+        const mid = start + n / 2;
+        // Kalabalık sıra iyi; uzak, yapının arkasında ya da başka bir sıraya bitişik olan daha az
+        let v = Math.min(n, left) * 1.2 - Math.hypot((mid - ax) * 0.5, y - ay) * 0.8 - (y < box.y ? 2 : 0);
+        for (const r of rows) {
+          const over = Math.min(r.x + r.n, start + n) - Math.max(r.x, start) > 0;
+          if (over && Math.abs(r.y - y) === 1) v -= 2.5;
+          v -= Math.max(0, Math.hypot(r.x + r.n / 2 - mid, r.y - y) - 7) * 0.4;
+        }
+        if (!best || v > best.v) best = { v, x: start, y, n, amp, max: Math.min(L.max, end - amp - start + 1) };
+      }
+    }
+    if (!best) break;
+    rows.push(best);
+    left -= best.n;
+    for (let x = best.x - best.amp; x < best.x + best.max + best.amp; x++) used.add(keyOf(x, best.y));
+  }
+  return rows;
+}
+
+/** Sahnedeki (core) karolara uzaklık: zone'daki her karo için en yakın sahne karosu (karo; köşegen de 1). */
+export function distanceTo(core) {
+  const list = [...core].map((k) => k.split(',').map(Number));
+  return (x, y) => {
+    let d = 99;
+    for (const [cx, cy] of list) d = Math.min(d, Math.max(Math.abs(cx - x), Math.abs(cy - y)));
+    return d;
+  };
 }
 
 /**
  * Dikdörtgeni çevreleyen, kenarından ~distance karo uzakta kapalı karo zinciri; yoksa null. Merkezden sağa inen bir "kesik" çizgi
  * düşünülür: kesiği tek kez geçip başladığı karoya dönen en ucuz yol, yapıyı çevreleyen halkadır.
  */
-export function loopAround(world, box, distance, blocked = null) {
+export function loopAround(free, box, distance) {
   const cx = box.x + box.w / 2;
   const cutY = box.y + Math.ceil(box.h / 2); // kesik, bu satırın üst kenarı
   const cost = new Map();
@@ -45,7 +140,7 @@ export function loopAround(world, box, distance, blocked = null) {
   for (let y = box.y - reach; y < box.y + box.h + reach; y++) {
     for (let x = box.x - reach; x < box.x + box.w + reach; x++) {
       const off = Math.abs(gapOf(box, x, y) - distance);
-      if (gapOf(box, x, y) > 0 && off <= R.ring.band && isOpen(world, x, y) && !blocked?.has(keyOf(x, y))) cost.set(keyOf(x, y), 1 + off * 2.5);
+      if (gapOf(box, x, y) > 0 && off <= R.ring.band && free(x, y)) cost.set(keyOf(x, y), 1 + off * 2.5);
     }
   }
   let best = null;
@@ -104,13 +199,13 @@ function cycleFrom(cost, sx, sy, cx, cutY, limit) {
 
 /**
  * `people` kişiye yetecek halkalar (içten dışa). Halkada en az bir karo boş kalır (halaybaşının boştaki eli). Tek halka yetmezse ikincisi,
- * arada boş sıra bırakarak dışına kurulur.
+ * arada boş sıra bırakarak dışına kurulur. free(x, y): kullanılabilir (görünür, boş) karo; zone: bakılacak karolar. Yetmezse bulabildiği kadarı.
  */
-export function ringsFor(world, venue, people) {
+export function ringsFor(free, zone, venue, people) {
   const box = boxOf(venue);
   const seats = (l) => l.tiles.length - 1;
   const total = (rings) => rings.reduce((n, l) => n + seats(l), 0);
-  const around = (b, list) => list.map((d) => loopAround(world, b, d)).filter(Boolean);
+  const around = (b, list) => list.map((d) => loopAround(free, b, d)).filter(Boolean);
   const choose = (loops) => {
     const one = loops.find((l) => seats(l) >= people);
     if (one && one.distance <= R.ring.single) return [one];
@@ -136,22 +231,22 @@ export function ringsFor(world, venue, people) {
   }
   // Açık alan: yapının önünden başlayarak yakındaki meydanlıklar (ortası da boş)
   const front = { x: box.x + box.w / 2, y: box.y + box.h + 2 };
-  const spots = zoneOf(world, box, R.ring.openTiles).sort((a, b) => Math.hypot(a.x + 0.5 - front.x, a.y + 0.5 - front.y) - Math.hypot(b.x + 0.5 - front.x, b.y + 0.5 - front.y));
+  const spots = zone.filter((t) => t.gap <= R.ring.openTiles).sort((a, b) => Math.hypot(a.x + 0.5 - front.x, a.y + 0.5 - front.y) - Math.hypot(b.x + 0.5 - front.x, b.y + 0.5 - front.y));
   let tries = 0;
   for (const want of people > 12 ? [3, 2, 1] : [2, 1]) {
     for (const s of spots) {
-      if (!roomAround(world, s, want)) continue;
+      if (!roomAround(free, s, want)) continue;
       if (++tries > 24) break;
       const rings = choose(around({ x: s.x, y: s.y, w: 1, h: 1 }, R.ring.distances));
       if (total(rings) > total(best)) best = rings;
       if (total(best) >= people) return best;
     }
   }
-  return best.length ? best : around(box, R.ring.distances).slice(0, 1);
+  return best;
 }
 
-function roomAround(world, s, r) {
-  for (let y = s.y - r; y <= s.y + r; y++) for (let x = s.x - r; x <= s.x + r; x++) if (!isOpen(world, x, y)) return false;
+function roomAround(free, s, r) {
+  for (let y = s.y - r; y <= s.y + r; y++) for (let x = s.x - r; x <= s.x + r; x++) if (!free(x, y)) return false;
   return true;
 }
 

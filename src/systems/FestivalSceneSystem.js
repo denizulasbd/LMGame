@@ -13,7 +13,9 @@ import { gestureClock } from '../rendering/Gestures.js';
 import { dative, ablative } from '../utils/turkish.js';
 import { yearInfo } from './Yearbook.js';
 import { getFriendship } from './Friendship.js';
-import { boxOf, zoneOf, centerOf, gapOf, isOpen, ringsFor, SpotBook } from './StageLayout.js';
+import { getSeason } from '../data/seasons.js';
+import { coverMap } from '../rendering/CoverMap.js';
+import { boxOf, zoneOf, centerOf, gapOf, isOpen, ringsFor, rowsFor, pickWindow, walkFrom, distanceTo, SpotBook } from './StageLayout.js';
 import {
   sceneKind, sceneStart, actAt, atOdds, roleOf, leaderOf, racersOf, flowersFor, raceWinner, ringOrder, giftPairs, refusesPeace, dancePairs, speaks, lineOrder,
 } from './FestivalScene.js';
@@ -39,10 +41,14 @@ export class FestivalSceneSystem {
     this.stage = null; // süren perdenin yerleri
     this.speechAt = 0;
     this.spokeAt = new Map();
+    this.cover = null; // karoların örtülme haritası (çevredeki bir yapı değişince yenilenir)
+    const changed = (e) => this.onBuilt(e?.building ?? e);
+    this.unsubscribers = ['building:placed', 'building:completed', 'building:removed', 'building:moved'].map((name) => game.events.on(name, changed));
     world.festivalScene = this; // Brain.planFestival buradan yer sorar
   }
 
   destroy() {
+    this.unsubscribers.forEach((off) => off());
     if (this.world.festivalScene === this) this.world.festivalScene = null;
   }
 
@@ -68,14 +74,22 @@ export class FestivalSceneSystem {
 
   close(run) {
     const past = this.state.festivalScene.past ?? [];
-    if (run.k === 'blossom') past.push({ d: run.d, ...(run.star ? { star: run.star.id, name: run.star.n } : {}), ...(run.lead ? { lead: run.lead } : {}) });
+    if (SCENES[run.k].big) past.push({ d: run.d, ...(run.star ? { star: run.star.id, name: run.star.n } : {}), ...(run.lead ? { lead: run.lead } : {}) });
     this.state.festivalScene = past.length ? { run: null, past: past.slice(-R.keepPast) } : null;
     this.stage = null;
     this.parts.clear();
     for (const c of this.world.characters) {
       c.starCrown = false;
-      if (run.k === 'blossom') c.flowerCrown = false; // panayırda takılanlar (mevsim şenliğinin çiçeklerini SeasonFestivalSystem toplar)
+      if (SCENES[run.k].big) c.flowerCrown = false; // panayırda takılanlar (mevsim şenliğinin çiçeklerini SeasonFestivalSystem toplar)
     }
+  }
+
+  /** Şenlik alanında bir yapı kuruldu, bitti, kalktı: sahne bir sonraki adımda yeniden yerleşir. */
+  onBuilt(b) {
+    if (!this.stage || !b?.definition) return;
+    const [w, h] = R.view;
+    const { box } = this.stage;
+    if (Math.abs(b.tileX - box.x) <= w + 4 && Math.abs(b.tileY - box.y) <= h + 4) this.cover = null;
   }
 
   // ---------------------------------------------------------------------------------------------------------------- yer isteyenler
@@ -86,14 +100,15 @@ export class FestivalSceneSystem {
     if (!run) return null;
     const stage = this.stageOf(run, venue);
     if (!stage) return null;
-    const part = this.parts.get(c.id) ?? this.cast(c, stage);
+    const part = this.parts.get(c.id) ?? (stage.info.act.stage === 'ring' ? this.cast(c, stage) : {}); // halayda yeri ayrılır, öteki perdelerde varınca belli olur
     const spot = part.spot ?? this.waitSpot(c, stage, part);
     if (!spot) return null;
     return { spot: { x: spot.x, y: spot.y }, corner: 'scene' };
   }
 
   waitSpot(c, stage, part) {
-    if (part.ring) return part.ring.loop.tiles[part.slot % part.ring.loop.tiles.length];
+    if (part.ring) return this.ringTile(part.ring, part.slot);
+    if (part.pair) return { x: part.pair.block.x + part.side, y: part.pair.block.y };
     return stage.zone.find((t) => t.gap >= 1 && !this.world.isReserved(t.x, t.y, c.id)) ?? null;
   }
 
@@ -118,9 +133,13 @@ export class FestivalSceneSystem {
     }
     if (stage.info.act.stage === 'race') this.raceTurn(run, stage);
     if (stage.rings) this.turnRings(stage, tick);
-    if (stage.info.act.stage === 'pairs') this.turnPairs(stage, tick);
+    if (stage.info.act.stage === 'pairs' || stage.info.act.stage === 'finale') this.turnPairs(stage, tick);
     for (const c of this.world.characters) {
-      if (c.task?.activity !== 'festival' || c.task.phase !== 'perform') continue;
+      if (c.task?.activity !== 'festival') continue;
+      if (c.task.phase !== 'perform') {
+        this.stepIn(c, stage);
+        continue;
+      }
       if (c.mood.grief && this.parts.get(c.id)?.role !== 'still') this.leave(c.id); // şenlik sürerken yas geldi: hareketi bırakır, kenara çekilir
       const part = this.parts.get(c.id) ?? this.cast(c, stage);
       if (!part.on) {
@@ -131,10 +150,16 @@ export class FestivalSceneSystem {
       part.since += tick.gameMinutes;
       part.real = (part.real ?? 0) + tick.dtSeconds;
       c.task.act = stage.info.act.key;
-      if (run.k === 'blossom' && c.speech && !c.speech.scene) c.speech = null; // öteki sistemlerin gelişigüzel sözleri sahnenin sözünü bölmesin
+      if (SCENES[run.k].big && c.speech && !c.speech.scene) c.speech = null; // öteki sistemlerin gelişigüzel sözleri sahnenin sözünü bölmesin
       this.play(c, part, stage, run, tick);
     }
     this.talk(run, stage, tick);
+  }
+
+  /** Yoldaki sakin sahnenin penceresine girince varmış sayılır; süren perdedeki yerine oradan yürür (eski hedefine gidip geri dönmez). */
+  stepIn(c, stage) {
+    const { win } = stage;
+    if (c.waypoints && c.visible && !c.task.leavingHome && isOpen(this.world, c.tileX, c.tileY) && c.tileX >= win.x0 && c.tileX <= win.x1 && c.tileY >= win.y0 && c.tileY <= win.y1) c.clearPath();
   }
 
   /** Perdesiz şenlikler (öteki mevsimler): yerleri ve metinleri eskisi gibi; yalnızca köşesine göre dans eder, alkışlar. */
@@ -157,8 +182,25 @@ export class FestivalSceneSystem {
     if (c && c.task?.activity !== 'festival') c.starCrown = false;
     if (!part || !this.stage) return;
     if (part.spot) this.stage.book.drop(part.spot.x, part.spot.y);
-    if (part.ring) part.ring.members[part.slot] = null;
+    if (part.ring) this.leaveRing(part.ring, part.slot);
     if (part.pair) part.pair.gone = true;
+  }
+
+  /** Halaydan biri ayrıldı: dizide yanındakiler bir adım kayıp el ele tutuşur (küsler yan yana gelecekse boşluk kalır); halkada yeri boş kalır. */
+  leaveRing(ring, slot) {
+    const { members } = ring;
+    members[slot] = null;
+    const at = (i) => (members[i] ? this.world.getCharacter(members[i]) : null);
+    const [left, right] = [at(slot - 1), at(slot + 1)];
+    if (!ring.row || (left && right && atOdds(this.state, left, right))) return;
+    members.splice(slot, 1);
+    for (let i = slot; i < members.length; i++) {
+      const p = this.parts.get(members[i]);
+      if (!p) continue;
+      p.slot = i;
+      p.role = i === 0 ? 'lead' : 'ring';
+      p.seated = false;
+    }
   }
 
   // ---------------------------------------------------------------------------------------------------------------- perde kurulumu
@@ -171,11 +213,25 @@ export class FestivalSceneSystem {
     if (this.stage?.key === key && !this.blocked()) return this.stage;
     this.parts.clear();
     const box = boxOf(venue);
-    const stage = { key, info, venue, box, zone: zoneOf(this.world, box), book: new SpotBook(), rings: null, pairs: [], outer: 1.5, checkAt: this.state.totalMinutes + 5, table: this.tableNear(venue) };
+    const stage = { key, info, venue, box, book: new SpotBook(), core: new Set(), toCore: null, rings: null, pairs: [], checkAt: this.state.totalMinutes + 5, table: this.tableNear(venue) };
     stage.cx = (box.x + box.w / 2) * T;
     stage.cy = (box.y + box.h / 2) * T;
-    // Süslerin karosu boş kalır: kimse çiçek kemerinin arkasında kaybolmasın
-    for (const d of this.state.seasonFestival?.stage === 'active' ? this.state.seasonFestival.decor : []) for (const dy of [0, -1]) stage.book.take(d.tx, d.ty + dy);
+    const decor = this.state.seasonFestival?.stage === 'active' ? this.state.seasonFestival.decor : [];
+    // Pencere: tek bakışta görülecek alan. zone: içindeki görünür boş karolar; back: ötekiler (örtülenler ve uzaktakiler), son çare
+    const [w, h] = R.view;
+    const wide = zoneOf(this.world, box, w - box.w, h - box.h);
+    if (this.cover?.venue !== venue.id || this.cover.decor !== decor.length) this.cover = { venue: venue.id, decor: decor.length, map: coverMap(this.world, wide, getSeason(this.state.time.day).key, decor) };
+    const walk = walkFrom(this.world, box);
+    for (const t of wide) t.walk = walk.get(`${t.x},${t.y}`) ?? 99;
+    const clear = wide.filter((t) => t.walk <= R.walk[1] && (this.cover.map.get(`${t.x},${t.y}`) ?? 0) < R.hidden);
+    stage.win = pickWindow(box, clear);
+    const inside = (t) => t.x >= stage.win.x0 && t.x <= stage.win.x1 && t.y >= stage.win.y0 && t.y <= stage.win.y1;
+    stage.zone = clear.filter(inside);
+    const kept = new Set(stage.zone.map((t) => `${t.x},${t.y}`));
+    stage.has = (x, y) => kept.has(`${x},${y}`);
+    stage.back = wide.filter((t) => !stage.has(t.x, t.y)).sort((p, q) => p.walk - q.walk || p.gap - q.gap);
+    // Süslerin karosu boş kalır (kemerlerin altından geçilir ama kimse içinde durmaz)
+    for (const d of decor) stage.book.take(d.tx, d.ty);
     this.stage = stage;
     if (run.said[0] !== info.i) {
       run.said = [info.i, []];
@@ -190,9 +246,14 @@ export class FestivalSceneSystem {
   blocked() {
     const s = this.stage;
     const now = this.state.totalMinutes;
+    if (!this.cover) return true; // çevrede bir yapı değişti (onBuilt)
     if (now < s.checkAt) return false;
     s.checkAt = now + 5;
-    return (s.rings ?? []).some((r) => r.loop.tiles.some((t) => !isOpen(this.world, t.x, t.y))) || s.pairs.some((p) => p.block && !isOpen(this.world, p.block.x, p.block.y));
+    for (const k of s.core) {
+      const [x, y] = k.split(',').map(Number);
+      if (!isOpen(this.world, x, y)) return true;
+    }
+    return false;
   }
 
   tableNear(venue) {
@@ -209,22 +270,50 @@ export class FestivalSceneSystem {
     const coming = this.world.characters.filter((c) => !c.away && !c.mood.grief && !c.isSleeping).length;
     const roles = new Map(ready.map((c) => [c.id, roleOf(c, act, { last, table: Boolean(stage.table) })]));
     const main = ready.filter((c) => roles.get(c.id) === 'main');
-    if (act.stage === 'race') this.setUpRace(run, stage, main);
+    const here = (c) => c.task.phase === 'perform'; // yoldakiler eşleri ve kulvarları bekletmesin: varınca katılırlar
+    if (act.stage === 'race') this.setUpRace(run, stage, main.filter(here));
     if (act.stage === 'ring') {
       const share = ready.length ? main.length / ready.length : 0.75;
-      stage.rings = ringsFor(this.world, stage.venue, Math.max(main.length, Math.round(coming * share))).map((loop) => ({ loop, members: [], from: null }));
-      stage.outer = Math.max(1.5, ...stage.rings.map((r) => r.loop.distance + (Math.abs(r.loop.cx - stage.cx) + Math.abs(r.loop.cy - stage.cy) > 8 ? 0 : 0.5)));
-      for (const r of stage.rings) for (const t of r.loop.tiles) stage.book.take(t.x, t.y);
+      stage.rings = this.halayFor(stage, Math.max(main.length, Math.round(coming * share)));
       const lead = leaderOf(this.state, main);
-      if (lead && run.k === 'blossom' && !main.some((c) => c.id === run.lead)) run.lead = lead.id;
+      if (lead && SCENES[run.k].big && !main.some((c) => c.id === run.lead)) run.lead = lead.id;
       const head = main.find((c) => c.id === run.lead) ?? lead;
       const { order, left } = ringOrder(this.state, main, head);
       for (const c of order) if (!this.seatRing(c, stage, false)) left.push(c);
-      for (const c of left) this.parts.set(c.id, { role: 'edge' });
+      for (const c of left) if (!this.seatRing(c, stage, true)) this.parts.set(c.id, { role: 'edge' });
+      for (const [id, p] of this.parts) if (p.role === 'edge') this.place(this.world.getCharacter(id), p, stage);
     }
-    if (act.stage === 'gifts') this.setUpGifts(run, stage, ready);
-    if (act.stage === 'pairs') this.setUpPairs(stage, main);
-    for (const c of ready) if (!this.parts.has(c.id)) this.cast(c, stage, roles.get(c.id));
+    if (act.stage === 'gifts' || act.stage === 'finale') this.setUpGifts(run, stage, ready.filter(here));
+    if (act.stage === 'pairs') this.setUpPairs(stage, main.filter(here));
+    for (const c of ready) if (!this.parts.has(c.id) && here(c)) this.cast(c, stage, roles.get(c.id));
+  }
+
+  /**
+   * Halayın biçimi: herkesi alan görünür halka(lar); yetmezse çeşmenin çevresindeki iç halka + önünde ve caddede diziler ya da yalnızca
+   * diziler (hangisi daha çok kişi alıyorsa). Dönüş: [{ loop } ya da { row }, n: ilk dizilişte kişi, max: en çok].
+   */
+  halayFor(stage, people) {
+    const free = (x, y) => stage.has(x, y) && !stage.book.has(x, y);
+    const total = (list) => list.reduce((n, r) => n + r.n, 0);
+    const loops = (list) => list.map((loop) => ({ loop, n: loop.tiles.length - 1, max: loop.tiles.length - 1 }));
+    const rows = (test, n) => rowsFor(test, stage.win, stage.box, n).map((row) => ({ row, n: row.n, max: row.max }));
+    let form = loops(ringsFor(free, stage.zone, stage.venue, people));
+    if (total(form) < people) {
+      const inner = form.filter((r) => r.loop.distance <= R.ring.single && Math.abs(r.loop.cx - stage.cx) + Math.abs(r.loop.cy - stage.cy) < 4).slice(0, 1);
+      const taken = new Set(inner.flatMap((r) => r.loop.tiles.map((t) => `${t.x},${t.y}`)));
+      const mixed = [...inner, ...rows((x, y) => free(x, y) && !taken.has(`${x},${y}`), people - total(inner))];
+      const lines = rows(free, people);
+      for (const other of [mixed, lines]) if (total(other) > total(form)) form = other;
+    }
+    for (const r of form) {
+      r.members = [];
+      r.from = null;
+      for (const t of r.loop ? r.loop.tiles : Array.from({ length: r.row.max + r.row.amp * 2 }, (_, i) => ({ x: r.row.x - r.row.amp + i, y: r.row.y }))) {
+        stage.book.take(t.x, t.y);
+        stage.core.add(`${t.x},${t.y}`);
+      }
+    }
+    return form;
   }
 
   /** Sakine süren perdede rol ve yer verir. */
@@ -234,9 +323,10 @@ export class FestivalSceneSystem {
     let part = null;
     if (role === 'main') {
       if (act.stage === 'ring') part = this.seatRing(c, stage, true);
-      else if (act.stage === 'gifts') part = this.lateGift(c, stage);
+      else if (act.stage === 'race') part = this.lateRacer(c, stage);
+      else if (act.stage === 'gifts' || act.stage === 'finale') part = this.lateGift(c, stage);
       else if (act.stage === 'pairs') part = this.latePair(c, stage);
-      if (!part) role = act.stage === 'gather' ? this.gatherRole(c, stage) : act.stage === 'race' ? 'crowd' : act.stage === 'gifts' ? 'wait' : 'edge';
+      if (!part) role = act.stage === 'gather' ? this.gatherRole(c, stage) : act.stage === 'race' ? 'crowd' : act.stage === 'gifts' || act.stage === 'finale' ? 'solo' : 'edge';
     }
     part ??= { role };
     this.parts.set(c.id, part);
@@ -267,7 +357,7 @@ export class FestivalSceneSystem {
     const { book, zone } = stage;
     const odds = this.oddsOf(c);
     if (role === 'bench') {
-      const bench = this.world.getCompleted('bench').find((b) => !odds.some((s) => Math.hypot(s.x - b.tileX, s.y - b.tileY) < R.oddsTiles) && gapOf(stage.box, b.tileX, b.tileY) <= R.benchTiles && !book.has(b.tileX, b.tileY) && !this.world.isReserved(b.tileX, b.tileY, c.id));
+      const bench = this.world.getCompleted('bench').find((b) => !odds.some((s) => Math.hypot(s.x - b.tileX, s.y - b.tileY) < R.oddsTiles) && gapOf(stage.box, b.tileX, b.tileY) <= R.benchTiles && b.tileX >= stage.win.x0 && b.tileX <= stage.win.x1 && b.tileY >= stage.win.y0 && b.tileY <= stage.win.y1 && !book.has(b.tileX, b.tileY) && !this.world.isReserved(b.tileX, b.tileY, c.id));
       if (bench) {
         book.take(bench.tileX, bench.tileY);
         Object.assign(part, { spot: null, bench });
@@ -277,28 +367,31 @@ export class FestivalSceneSystem {
     if (role === 'kids') return; // koşturur: yeri sürekli değişir
     if (role === 'table' && stage.table) {
       const box = boxOf(stage.table);
-      const spot = book.pick(zoneOf(this.world, box, 2), () => true, (t) => t.gap + Math.hypot(t.x - c.tileX, t.y - c.tileY) * 0.1);
+      const spot = book.pick(zoneOf(this.world, box), () => true, (t) => t.gap + Math.hypot(t.x - c.tileX, t.y - c.tileY) * 0.1);
       if (spot) {
         part.spot = spot;
         return;
       }
     }
-    const inner = ['front', 'crowd', 'wait', 'decorate', 'main', 'referee'].includes(role);
-    const from = inner ? 0.9 : Math.max(stage.outer + R.edge[0], stage.info.act.stage === 'gather' ? 3.4 : 2.4);
+    const inner = ['front', 'crowd', 'solo', 'decorate', 'referee'].includes(role);
+    // Sahnede olanlar çeşmeye yakın; kenardakiler sahnenin dışında ama ona bakar (core: halayın, çiftlerin karoları)
+    const away = inner || !stage.core.size ? null : (stage.toCore ??= distanceTo(stage.core));
+    const from = inner ? 0.9 : 3.4;
     const want = role === 'decorate' ? 1.5 : inner ? 2 : from + 0.6;
     const others = [];
     for (const [id, p] of this.parts) if (p !== part && p.spot) { const o = this.world.getCharacter(id); if (o) others.push([o, p.spot]); }
     let friend = null;
     for (const [o, s] of others) { const f = getFriendship(this.state, c, o); if (f > 20 && (!friend || f > friend.f)) friend = { f, s }; }
     const cost = (t) => {
-      let v = Math.abs(t.gap - want) * 1.2 + Math.hypot(t.x - c.tileX, t.y - c.tileY) * 0.12;
+      let v = Math.abs(away ? away(t.x, t.y) - 2 : t.gap - want) * 1.2 + (away ? t.gap * 0.15 : 0) + Math.hypot(t.x - c.tileX, t.y - c.tileY) * 0.12;
       if (t.y < stage.box.y) v += 1.2; // yapının arkasında kalmasın
       for (const [, s] of others) if (Math.abs(s.x - t.x) <= 1 && Math.abs(s.y - t.y) <= 1) v += R.near * 0.5;
       for (const s of odds) if (Math.hypot(s.x - t.x, s.y - t.y) < R.oddsTiles) v += R.odds;
       if (friend) v += Math.max(0, Math.hypot(friend.s.x - t.x, friend.s.y - t.y) - 2) * 0.3;
       return v;
     };
-    part.spot = book.pick(zone, (t) => t.gap >= from && t.gap <= from + (inner ? 5 : R.edge[1]), cost) ?? book.pick(zone, (t) => inner || t.gap > stage.outer, cost) ?? (inner ? book.pick(zone, () => true, cost) : null);
+    const fits = (t) => (away ? away(t.x, t.y) >= 2 : t.gap >= from);
+    part.spot = book.pick(zone, fits, cost) ?? book.pick(stage.back, (t) => fits(t) && t.walk <= R.walk[1], cost) ?? book.pick(zone, (t) => inner || !away || away(t.x, t.y) >= 1, cost);
   }
 
   // ---------------------------------------------------------------------------------------------------------------- herkesin işi
@@ -308,10 +401,11 @@ export class FestivalSceneSystem {
     c.hurry = R.hurry;
     c.prop = null;
     c.starCrown = run.star?.id === c.id;
-    if (run.k === 'blossom' && part.role !== 'still') c.flowerCrown = true;
+    if (SCENES[run.k].big && part.role !== 'still') c.flowerCrown = true;
     if (part.role === 'still') return this.stand(c, part, stage, null, SCENE_LABELS.any.still);
     if (part.ring) return this.playRing(c, part, stage, tick);
-    if (part.pair) return kind === 'gifts' ? this.playGift(c, part, stage, run) : this.playPair(c, part, stage);
+    if (part.pair) return kind === 'pairs' || part.pair.dancing ? this.playPair(c, part, stage) : this.playGift(c, part, stage, run);
+    if (part.role === 'solo') return this.playSolo(c, part, stage, run);
     if (part.racer) return this.playRacer(c, part, stage, run, tick);
     if (stage.info.act.farewell && stage.info.t >= R.pairs.farewell && part.role !== 'sad') return this.stand(c, part, stage, part.bench ? 'sitclap' : 'wave', SCENE_LABELS.pairs.bye);
     if (part.role === 'kids') return this.playKid(c, part, stage);
@@ -350,7 +444,6 @@ export class FestivalSceneSystem {
     if (role === 'table') return 'hold';
     if (act.stage === 'race' && run.star) return 'cheer';
     if (role === 'edge' || role === 'bench') return 'clap';
-    if (act.stage === 'gifts') return 'hold';
     const list = SCENE_GESTURES[act.stage]?.[role] ?? ['clap'];
     if (act.stage === 'gather' && part.real < 2.2 && role === 'front') return 'adorn'; // gelir gelmez saçına çiçek takar
     return list[Math.floor(gestureClock.t / GESTURE_SLOT_SECONDS + c.id * 0.37) % list.length];
@@ -372,7 +465,7 @@ export class FestivalSceneSystem {
     c.hurry = R.race.speed;
     if (!part.spot || (!c.waypoints && gestureClock.t > part.until)) {
       part.hop = (part.hop ?? c.id) + 1;
-      const ring = stage.zone.filter((t) => t.gap >= Math.max(1, stage.outer) && t.gap <= stage.outer + 4 && !stage.book.has(t.x, t.y));
+      const ring = stage.zone.filter((t) => t.gap >= 1 && t.gap <= 7 && !stage.book.has(t.x, t.y));
       if (part.spot) stage.book.drop(part.spot.x, part.spot.y);
       part.spot = ring.length ? ring[(part.hop * 17 + c.id * 5) % ring.length] : null;
       if (part.spot) stage.book.take(part.spot.x, part.spot.y);
@@ -427,24 +520,26 @@ export class FestivalSceneSystem {
 
   // ---------------------------------------------------------------------------------------------------------------- halay
 
-  /** Halkada sıradaki yer: önce boşalanlar (yanındakiler uygunsa), sonra kuyruk. late: şenliğe sonradan gelen. */
+  /** Halayda sıradaki yer: önce boşalanlar (yanındakiler uygunsa), sonra kuyruk. late: sonradan gelen, dizinin yedek yerlerini de alır. */
   seatRing(c, stage, late) {
     for (const ring of stage.rings ?? []) {
-      const max = ring.loop.tiles.length - 1;
-      const fits = (i) => [ring.members[i - 1], ring.members[i + 1]].every((id) => { const o = id ? this.world.getCharacter(id) : null; return !o || !atOdds(this.state, c, o); });
+      const { members } = ring;
+      const max = late ? ring.max : ring.n;
+      const fits = (i) => [members[i - 1], members[i + 1]].every((id) => { const o = id ? this.world.getCharacter(id) : null; return !o || !atOdds(this.state, c, o); });
       let slot = -1;
-      if (late) for (let i = 1; i < ring.members.length && slot < 0; i++) if (!ring.members[i] && fits(i)) slot = i;
-      if (slot < 0 && ring.members.length < max && fits(ring.members.length)) slot = ring.members.length;
+      if (late) for (let i = 0; i < members.length && slot < 0; i++) if (!members[i] && fits(i)) slot = i;
+      // Kuyruktakiyle küsse araya bir boşluk girer
+      for (let i = members.length; slot < 0 && i < Math.min(max, members.length + (late ? 2 : 1)); i++) if (fits(i)) slot = i;
       if (slot < 0) continue;
-      ring.members[slot] = c.id;
-      const part = { role: slot === 0 ? 'lead' : 'ring', ring, slot };
+      members[slot] = c.id;
+      const part = { ...(this.parts.get(c.id)?.on ? { on: true } : {}), role: slot === 0 ? 'lead' : 'ring', ring, slot };
       this.parts.set(c.id, part);
       return part;
     }
     return null;
   }
 
-  /** Halka döner: ezginin dört vuruşunda bir karo; üç adım yürür, dördüncüde diz kalkar. */
+  /** Halka döner, dizi salınır: ezginin dört vuruşunda bir karo; üç adım yürür, dördüncüde diz kalkar. */
   turnRings(stage) {
     for (const ring of stage.rings) {
       if (ring.from === null) {
@@ -455,12 +550,25 @@ export class FestivalSceneSystem {
       }
       const u = Math.max(0, gestureClock.t / CYCLE - ring.from);
       const f = Math.min(1, (u - Math.floor(u)) / 0.75);
-      ring.shift = Math.floor(u) + f * f * (3 - 2 * f);
+      const ease = f * f * (3 - 2 * f);
+      if (ring.row) {
+        // Dizi birkaç adım sağa, birkaç adım sola gider: 0, 1, .. amp, .. 0, -1, .. -amp, .. 0
+        const { amp } = ring.row;
+        const at = (k) => { const m = k % (amp * 4); return m <= amp ? m : m <= amp * 3 ? amp * 2 - m : m - amp * 4; };
+        const k = Math.floor(u);
+        ring.shift = at(k) + (at(k + 1) - at(k)) * ease;
+        ring.moved = u;
+      } else ring.shift = Math.floor(u) + ease;
     }
   }
 
   /** Halkadaki yerin şu anki noktası (kuyruk halaybaşını izler). */
   ringPoint(ring, slot) {
+    if (ring.row) {
+      const x = ring.row.x + slot + (ring.shift ?? 0);
+      const f = x - Math.floor(x);
+      return { x: (Math.abs(f - 0.5) < 0.02 ? Math.floor(x) + 0.48 : x) * T + T / 2, y: ring.row.y * T + T / 2 };
+    }
     const { tiles } = ring.loop;
     const n = tiles.length;
     const at = (ring.shift ?? 0) - slot;
@@ -472,27 +580,34 @@ export class FestivalSceneSystem {
     return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
   }
 
+  /** Halaydaki yerin şu anki karosu. */
+  ringTile(ring, slot) {
+    const shift = Math.round(ring.shift ?? 0);
+    if (ring.row) return { x: ring.row.x + slot + shift, y: ring.row.y };
+    const n = ring.loop.tiles.length;
+    return ring.loop.tiles[(((shift - slot) % n) + n) % n];
+  }
+
   playRing(c, part, stage, tick) {
     const { ring, slot } = part;
     c.activityLabel = slot === 0 ? SCENE_LABELS.ring.lead : SCENE_LABELS.ring.ring;
     const p = this.ringPoint(ring, slot);
     if (!part.held) {
       const gap = Math.hypot(p.x - c.x, p.y - c.y);
-      const n = ring.loop.tiles.length;
-      const tile = ring.loop.tiles[(((Math.round((ring.shift ?? 0)) - slot) % n) + n) % n];
+      const tile = this.ringTile(ring, slot);
       if (gap < 14) {
         c.clearPath();
         part.held = true;
       } else {
         // Dönen halkada hedef karo değiştikçe yol yenilenir (her adımda değil)
-        if (!part.tile || !c.waypoints || (part.tile !== tile && gestureClock.t > (part.repath ?? 0))) {
+        if (!part.tile || !c.waypoints || ((part.tile.x !== tile.x || part.tile.y !== tile.y) && gestureClock.t > (part.repath ?? 0))) {
           part.tile = tile;
           part.repath = gestureClock.t + 0.5;
         }
         c.gesture = null;
         const there = this.walk(c, part, centerOf(part.tile), part.tile);
         if (there && part.stuck) { // halkaya yol yok: kenardan izler
-          ring.members[slot] = null;
+          this.leaveRing(ring, slot);
           this.parts.set(c.id, { role: 'edge', on: true, since: 0 });
           this.place(c, this.parts.get(c.id), stage);
         }
@@ -508,7 +623,7 @@ export class FestivalSceneSystem {
     c.pose = 'gather';
     c.gesture = slot === 0 ? 'lead' : 'halay';
     if (slot === 0) c.prop = 'mendil';
-    c.facing = FACE(ring.loop.cx - c.x, (ring.loop.cy - c.y) * 1.05);
+    c.facing = ring.row ? 'down' : FACE(ring.loop.cx - c.x, (ring.loop.cy - c.y) * 1.05); // dizide yüzler bize dönük
   }
 
   // ---------------------------------------------------------------------------------------------------------------- çiçek yarışı
@@ -521,7 +636,7 @@ export class FestivalSceneSystem {
     for (let dy = 0; dy <= 2; dy++) for (let dx = -1; dx <= 1; dx++) book.take(front.x + dx, front.y + dy); // sepetin önü yarışçılara açık kalır, görünsün
     stage.focus = { x: front.x * T + 8, y: front.y * T + 8 };
     const [g0, g1] = R.race.pickGap;
-    const picks = zone.filter((t) => t.gap >= g0 && t.gap <= g1 && Math.hypot(t.x - front.x, t.y - front.y) <= g1 + 1);
+    const picks = zone.filter((t) => t.gap >= g0 && t.gap <= g1 && Math.hypot(t.x - front.x, t.y - front.y) <= g1 + 1 && !book.has(t.x, t.y));
     stage.picks = (picks.length ? picks : zone.slice(-12)).sort((a, b) => Math.atan2(a.y - front.y, a.x - front.x) - Math.atan2(b.y - front.y, b.x - front.x) || a.gap - b.gap);
     if (run.star) return;
     const { racers, referee } = racersOf(this.state, main);
@@ -529,6 +644,17 @@ export class FestivalSceneSystem {
     if (referee) {
       this.parts.set(referee.id, { role: 'referee', spot: this.besideBasket(stage, -1) });
     }
+  }
+
+  /** Yarışa sonradan katılan: ilk yarıda gelen çocuk ya da genç; saha boşsa dinç yetişkin de. */
+  lateRacer(c, stage) {
+    const run = this.state.festivalScene?.run;
+    if (!stage.basket || run?.star || stage.info.t > R.race.joinUntil) return null;
+    const field = [...this.parts.values()].filter((p) => p.racer).length;
+    const [min, max] = R.race.racers;
+    const young = c.isChild || c.isYouth;
+    if (field >= (young ? max : min) || !racersOf(this.state, [c]).racers.includes(c)) return null;
+    return { role: 'racer', racer: true, lane: field, lanes: Math.max(min, field + 1), trip: 0, step: 'out' };
   }
 
   /** Sepetin yanındaki karo (dx: -1 hakem, 1 yıldız). */
@@ -579,6 +705,18 @@ export class FestivalSceneSystem {
     if (now >= part.until) Object.assign(part, { step: 'out', trip: part.trip + 1, pick: null });
   }
 
+  /** Sahada yarışçı azsa (şenliğe yeni gelinirken) seyircilerden uygun biri katılır. */
+  fillRace(stage) {
+    if (!stage.basket || stage.info.t > R.race.joinUntil) return;
+    for (const [id, part] of [...this.parts]) {
+      if (part.role !== 'crowd' || !part.on) continue;
+      const racer = this.lateRacer(this.world.getCharacter(id), stage);
+      if (!racer) continue;
+      if (part.spot) stage.book.drop(part.spot.x, part.spot.y);
+      this.parts.set(id, { ...racer, on: true });
+    }
+  }
+
   /** Yarış biter: birinci ilan edilir, yarışçılar seyircilere katılır, herkes yıldıza döner. */
   raceTurn(run, stage) {
     if (!run.star && stage.info.t >= R.race.finish) {
@@ -590,6 +728,7 @@ export class FestivalSceneSystem {
         if (!this.attract) this.events.emit('toast', { text: SCENE_TEXT.starToast(win.c.name), tone: 'success', icon: 'blossom' });
       }
     }
+    if (!run.star) this.fillRace(stage);
     if (!run.star || stage.crowned) return;
     stage.crowned = true;
     for (const [id, part] of [...this.parts]) {
@@ -610,35 +749,94 @@ export class FestivalSceneSystem {
   // ---------------------------------------------------------------------------------------------------------------- çiçek verme
 
   setUpGifts(run, stage, ready) {
-    for (const { a, b, peace } of giftPairs(this.state, ready, new Set(run.gave.map(([id]) => id)))) this.seatGift(run, stage, a, b, peace);
+    stage.spin = 0;
+    const finale = stage.info.act.stage === 'finale';
+    const did = new Set(run.gave.map(([id]) => id));
+    // Son perdede çiçekten sonra dans var: birlikte dans edebilecekler eşleşsin
+    for (const { a, b, peace } of giftPairs(this.state, ready, did, finale ? (c) => this.danceRole(c, stage) === 'main' : null)) this.seatGift(run, stage, a, b, peace);
+  }
+
+  danceRole(c, stage) {
+    return roleOf(c, { stage: 'pairs' }, { last: stage.last });
   }
 
   /** Herkesin bir çiçeği vardır: kayıttan dönünce çiçeğini vermiş olanlar yalnızca gülüşür. */
   seatGift(run, stage, a, b, peace) {
     const gave = (c) => run.gave.some(([id]) => id === c.id);
     const shy = [a, b].some((c) => SCENE_ROLES.edge.some((t) => c.traits.includes(t))); // içine kapanık kalabalığın ortasında vermez
+    const dance = stage.info.act.stage === 'finale' && [a, b].every((c) => this.danceRole(c, stage) === 'main') && (Boolean(a.isChild) === Boolean(b.isChild) || dancePairs(this.state, [a, b]).length > 0);
     const mx = (a.tileX + b.tileX) / 2;
     const my = (a.tileY + b.tileY) / 2;
-    // Karşılıklı sıra: çiftler alt alta dizilir, verenler solda alanlar sağda; yer yoksa nerede boşluk varsa
-    const block = stage.book.pickBlock(stage.zone, 2, 1, (t) => Math.hypot(t.x + 0.5 - mx, t.y - my) * 0.18 + (shy ? Math.abs(t.gap - 5.5) : Math.abs(t.gap - 2)) + (t.y < stage.box.y ? 1.5 : 0) + ((t.x - stage.box.x) % 3 === 0 ? 0 : 0.6) + ((t.y - stage.box.y) % 2 === 0 ? 0 : 0.6));
+    // Karşılıklı sıra: çiftler alt alta dizilir, verenler solda alanlar sağda; bulundukları yere yakın. Dans edecekler 2 x 2 yer ister
+    const cost = (t) => Math.hypot(t.x + 0.5 - mx, t.y - my) * 0.25 + (shy ? Math.max(0, 5 - t.gap) * 0.5 : Math.abs(t.gap - 2) * 0.9) + t.walk * 0.25 + (t.y < stage.box.y ? 1 : 0) + ((t.x - stage.box.x) % 3 === 0 ? 0 : 0.4);
+    const { book, zone, back } = stage;
+    const block = (dance ? book.pickBlock(zone, 2, 2, cost) : null) ?? book.pickBlock(zone, 2, 1, cost) ?? book.pickBlock(back, 2, 1, cost);
     if (!block) return false;
-    const pair = { a: a.id, b: b.id, peace: peace && !gave(a), block, both: gave(a) ? (gave(b) ? R.give.passBack : R.give.pass) : 0, done: gave(a), flower: (a.id + b.id) % 3, back: !gave(b) };
-    stage.pairs.push(pair);
-    this.parts.set(a.id, { ...(this.parts.get(a.id)?.on ? { on: true } : {}), role: 'main', pair, side: 0 });
-    this.parts.set(b.id, { ...(this.parts.get(b.id)?.on ? { on: true } : {}), role: 'main', pair, side: 1 });
+    const room = dance && [0, 1].every((dx) => stage.has(block.x + dx, block.y + 1) && (book.has(block.x + dx, block.y + 1)));
+    const pair = { a: a.id, b: b.id, at: stage.pairs.length, peace: peace && !gave(a), block, dance, narrow: !room, both: gave(a) ? (gave(b) ? R.give.passBack : R.give.pass) : 0, done: gave(a), flower: (a.id + b.id) % 3, back: !gave(b) };
+    this.join2(stage, a, b, pair);
     return true;
   }
 
-  /** Sonradan gelen, bekleyen biriyle eşleşir. */
+  /** İki kişiyi bir çift yapar (çiçek ya da dans) ve yerini sahneye katar. */
+  join2(stage, a, b, pair) {
+    stage.pairs.push(pair);
+    [a, b].forEach((c, side) => {
+      stage.core.add(`${pair.block.x + side},${pair.block.y}`);
+      const old = this.parts.get(c.id);
+      if (old?.spot) stage.book.drop(old.spot.x, old.spot.y);
+      this.parts.set(c.id, { ...(old?.on ? { on: true } : {}), role: 'main', pair, side });
+    });
+  }
+
+  /** Sonradan gelen, tek başına duran biriyle eşleşir. */
   lateGift(c, stage) {
     for (const [id, p] of this.parts) {
-      if (p.role !== 'wait') continue;
+      if (p.role !== 'solo' || p.pair) continue;
       const o = this.world.getCharacter(id);
-      if (!o || atOdds(this.state, c, o) || getFriendship(this.state, c, o) < R.give.minScore) continue;
-      if (p.spot) stage.book.drop(p.spot.x, p.spot.y);
+      if (!o || o === c || atOdds(this.state, c, o) || getFriendship(this.state, c, o) < R.give.minScore) continue;
       if (this.seatGift(this.state.festivalScene.run, stage, o, c, false)) return this.parts.get(c.id);
     }
     return null;
+  }
+
+  /** Eşi olmayan çiçeğini suya bırakır (çeşmenin dibinde yer varsa) ya da saçına takar; sonra çiçek verenleri izler. */
+  playSolo(c, part, stage, run) {
+    const L = SCENE_LABELS.gifts;
+    if (!part.way) {
+      const edge = stage.venue.type === 'fountain' && c.id % 2 === 0 ? stage.book.pick(stage.zone, (t) => t.gap < 1, (t) => Math.hypot(t.x - c.tileX, t.y - c.tileY)) : null;
+      if (edge) {
+        if (part.spot) stage.book.drop(part.spot.x, part.spot.y);
+        part.spot = edge;
+      }
+      part.way = edge ? 'fountain' : 'adorn';
+      part.left = R.give.solo;
+    }
+    if (part.left > 0) {
+      this.stand(c, part, stage, part.way === 'fountain' ? 'bend' : 'adorn', part.way === 'fountain' ? L.fountain : L.adorn);
+      if (c.gesture) part.left -= this.lastMinutes;
+      if (c.gesture === 'adorn') c.prop = null;
+      return;
+    }
+    // Son perdede çiçeğini bırakan dansa bakar: eş bulursa kalkar
+    if (stage.info.act.stage === 'finale') {
+      this.afterGift(c, part, stage);
+      return;
+    }
+    this.stand(c, part, stage, Math.floor(gestureClock.t / GESTURE_SLOT_SECONDS + c.id) % 2 ? 'clap' : 'laugh', L.watch);
+  }
+
+  /** Son perdede çiçekten sonra: dans edecekse eş arar, değilse kendi köşesine çekilir. */
+  afterGift(c, part, stage) {
+    const role = this.danceRole(c, stage);
+    if (part.spot) stage.book.drop(part.spot.x, part.spot.y);
+    if (role === 'main') {
+      this.parts.set(c.id, { role: 'edge', on: true });
+      if (this.latePair(c, stage)) return;
+    }
+    const next = { role: role === 'main' ? 'edge' : role, on: true, since: 0, real: 0 };
+    this.parts.set(c.id, next);
+    this.place(c, next, stage);
   }
 
   playGift(c, part, stage, run) {
@@ -647,7 +845,7 @@ export class FestivalSceneSystem {
     const other = this.world.getCharacter(side ? pair.a : pair.b);
     const mate = other ? this.parts.get(other.id) : null;
     if (!other || pair.gone || mate?.pair !== pair) {
-      this.parts.delete(c.id); // öteki ayrıldı: sırasını bekler
+      this.parts.delete(c.id); // öteki ayrıldı: başka biriyle eşleşir ya da çiçeğini kendisi bırakır
       if (pair.block) stage.book.drop(pair.block.x + side, pair.block.y);
       return;
     }
@@ -656,8 +854,9 @@ export class FestivalSceneSystem {
     const at = this.world.standPoint(tile.x, tile.y);
     part.there = this.walk(c, part, { x: at.x + (side ? -1 : 1), y: at.y }, tile);
     c.gesture = null;
-    c.activityLabel = L.wait;
+    c.activityLabel = L.going;
     if (!part.there) return;
+    c.activityLabel = L.wait;
     c.pose = 'gather';
     c.facing = side ? 'left' : 'right';
     c.gesture = 'hold';
@@ -677,6 +876,12 @@ export class FestivalSceneSystem {
       return;
     }
     if (pair.refused) {
+      if (stage.info.act.stage === 'finale' && t >= G.passBack + G.linger) {
+        pair.gone = true;
+        this.afterGift(c, part, stage);
+        this.afterGift(other, mate, stage);
+        return;
+      }
       c.activityLabel = names(L.refuse);
       c.gesture = first ? 'hold' : t < G.back ? 'sulk' : 'hold';
       c.prop = first ? `flower${pair.flower}` : null;
@@ -690,6 +895,18 @@ export class FestivalSceneSystem {
       return;
     }
     if (pair.back && !pair.backDone) this.handBack(run, pair);
+    if (stage.info.act.stage === 'finale' && t >= G.passBack + G.linger) {
+      if (pair.dance) {
+        // Çiçeğini veren, eşiyle olduğu yerde dansa geçer
+        pair.dancing = true;
+        mate.held = part.held = true;
+        return;
+      }
+      pair.gone = true;
+      this.afterGift(c, part, stage);
+      this.afterGift(other, mate, stage);
+      return;
+    }
     c.activityLabel = names(L.after);
     c.gesture = Math.floor(gestureClock.t / GESTURE_SLOT_SECONDS + side) % 2 === 0 ? 'laugh' : 'hold';
     if (!first || pair.back) c.prop = `flower${(pair.flower + (first ? 1 : 0)) % 3}`;
@@ -734,14 +951,13 @@ export class FestivalSceneSystem {
     const mx = (a.tileX + b.tileX) / 2;
     const my = (a.tileY + b.tileY) / 2;
     const odds = this.oddsOf(a, b);
-    const cost = (t) => (odds.some((s) => Math.hypot(s.x - t.x - 0.5, s.y - t.y - 0.5) < R.oddsTiles) ? R.odds : 0) + Math.hypot(t.x + 0.5 - mx, t.y + 0.5 - my) * 0.12 + Math.abs(t.gap - 1.5) * 1.6 + (t.y + 1 < stage.box.y ? 1.5 : 0);
-    const block = stage.book.pickBlock(stage.zone, 2, 2, cost, 1.5);
+    const cost = (t) => (odds.some((s) => Math.hypot(s.x - t.x - 0.5, s.y - t.y - 0.5) < R.oddsTiles) ? R.odds : 0) + Math.hypot(t.x + 0.5 - mx, t.y + 0.5 - my) * 0.12 + Math.abs(t.gap - 1.5) * 1.6 + t.walk * 0.3 + (t.y + 1 < stage.box.y ? 1.5 : 0);
+    const { book, zone, back } = stage;
+    // Dönmek için 2 x 2; yer kalmadıysa yan yana iki karoda, dönmeden dans ederler; örtülen ve uzak karolar son çare
+    const wide = book.pickBlock(zone, 2, 2, cost, 0.6);
+    const block = wide ?? book.pickBlock(zone, 2, 1, cost) ?? book.pickBlock(back, 2, 2, cost);
     if (!block) return false;
-    const pair = { a: a.id, b: b.id, block, at: stage.pairs.length };
-    stage.pairs.push(pair);
-    stage.outer = Math.max(stage.outer, Math.min(5, block.gap + 1));
-    this.parts.set(a.id, { ...(this.parts.get(a.id)?.on ? { on: true } : {}), role: 'main', pair, side: 0 });
-    this.parts.set(b.id, { ...(this.parts.get(b.id)?.on ? { on: true } : {}), role: 'main', pair, side: 1 });
+    this.join2(stage, a, b, { a: a.id, b: b.id, block, narrow: !wide && stage.has(block.x, block.y), dancing: true, at: stage.pairs.length });
     return true;
   }
 
@@ -750,8 +966,7 @@ export class FestivalSceneSystem {
     for (const [id, p] of this.parts) {
       if (p.pair || p.role !== 'edge') continue;
       const o = this.world.getCharacter(id);
-      if (!o || o === c || !dancePairs(this.state, [o, c]).length || roleOf(o, stage.info.act, { last: stage.last }) !== 'main') continue;
-      if (p.spot) stage.book.drop(p.spot.x, p.spot.y);
+      if (!o || o === c || !dancePairs(this.state, [o, c]).length || this.danceRole(o, stage) !== 'main') continue;
       if (this.seatPair(stage, o, c)) return this.parts.get(c.id);
     }
     return null;
@@ -762,11 +977,18 @@ export class FestivalSceneSystem {
     const { t } = stage.info;
     const slow = stage.info.act.farewell && t > R.pairs.slowFrom ? R.pairs.slow : 1;
     stage.spin += (tick.dtSeconds / (BEAT_SECONDS * R.pairs.turnBeats)) * Math.PI * 2 * slow;
+    // Eşi yemeğe, uykuya gidenler ve yeni gelenler kenarda beklemez: birkaç dakikada bir aralarında eşleşirler
+    const now = this.state.totalMinutes;
+    if (now >= (stage.matchAt ?? 0)) {
+      stage.matchAt = now + R.pairs.rematch;
+      const free = [...this.parts].filter(([, p]) => p.role === 'edge' && p.on).map(([id]) => this.world.getCharacter(id)).filter((c) => c && this.danceRole(c, stage) === 'main');
+      if (free.length > 1) for (const { a, b } of dancePairs(this.state, free)) this.seatPair(stage, a, b);
+    }
     if (stage.swapped || t < R.pairs.second) return;
     stage.swapped = true;
-    const alone = [...this.parts].filter(([, p]) => p.role === 'edge' && p.on).map(([id]) => this.world.getCharacter(id)).filter((c) => c && roleOf(c, stage.info.act, { last: stage.last }) === 'main');
+    const alone = [...this.parts].filter(([, p]) => p.role === 'edge' && p.on).map(([id]) => this.world.getCharacter(id)).filter((c) => c && this.danceRole(c, stage) === 'main');
     for (const c of alone) {
-      const free = [...this.parts].filter(([, p]) => p.pair && !p.pair.gone && p.pair.a !== undefined).map(([id]) => this.world.getCharacter(id));
+      const free = [...this.parts].filter(([, p]) => p.pair?.dancing && !p.pair.gone).map(([id]) => this.world.getCharacter(id));
       const friends = free.filter((o) => o && !(o.partnerId && this.parts.get(o.partnerId)?.pair === this.parts.get(o.id).pair)).map((o) => ({ o, f: getFriendship(this.state, c, o) })).filter(({ o, f }) => f > 0 && dancePairs(this.state, [o, c]).length).sort((x, y) => y.f - x.f);
       const host = friends[0]?.o;
       if (!host) continue;
@@ -796,11 +1018,11 @@ export class FestivalSceneSystem {
     const bye = stage.info.act.farewell && stage.info.t >= R.pairs.farewell;
     c.activityLabel = bye ? SCENE_LABELS.pairs.bye : SCENE_LABELS.pairs.pair.replace('{name}', other.name);
     const cx = (pair.block.x + 1) * T;
-    const cy = (pair.block.y + 1) * T;
+    const cy = (pair.block.y + (pair.narrow ? 0.5 : 1)) * T;
     const [rx, ry] = R.pairs.radius;
     // Yerine varana dek kendi köşesine yürür; ikisi de varınca ortak merkezin çevresinde döner
     if (!part.held) {
-      const tile = { x: pair.block.x + side, y: pair.block.y + side };
+      const tile = { x: pair.block.x + side, y: pair.block.y + (pair.narrow ? 0 : side) };
       c.gesture = null;
       part.held = this.walk(c, part, centerOf(tile), tile);
       if (!part.held) return;
@@ -814,7 +1036,7 @@ export class FestivalSceneSystem {
     }
     pair.from ??= stage.spin;
     // Yarım turda bir yan yana durup birkaç adım yerinde dans ederler (yüzleri ve elleri görünsün), sonra dönerler
-    const turn = bye ? 0 : (stage.spin - pair.from) / Math.PI + (pair.at % 3) * 0.33;
+    const turn = bye || pair.narrow ? 0 : (stage.spin - pair.from) / Math.PI + (pair.at % 3) * 0.33;
     const k = Math.floor(turn);
     const f = Math.max(0, (turn - k) * 2 - 1);
     const angle = (k + f * f * (3 - 2 * f)) * Math.PI + (side ? 0 : Math.PI);
@@ -831,7 +1053,7 @@ export class FestivalSceneSystem {
   /** Sıradaki söz: gerçek saniyeyle aralıklı; o perdede söylenmemiş, uygun bir söyleyeni olan ilk söz. Söyleyen en uzun süredir susandır. */
   talk(run, stage, tick) {
     const lines = SCENE_LINES[stage.info.act.key];
-    if (run.k !== 'blossom' || !lines) return;
+    if (!SCENES[run.k].big || !lines) return;
     this.speechAt -= tick.dtSeconds;
     const S = R.speech;
     const said = run.said[1];
@@ -897,7 +1119,7 @@ export class FestivalSceneSystem {
     if (run.star?.id === c.id) tags.add('star');
     if (part.role === 'lead') tags.add('lead');
     if (part.racer) tags.add('racer');
-    if (part.pair && stage.info.act.stage === 'gifts' && part.side === 0 && part.there && !part.pair.peace) tags.add('giver');
+    if (part.pair && !part.pair.dancing && part.side === 0 && part.there && !part.pair.peace) tags.add('giver');
     return tags;
   }
 

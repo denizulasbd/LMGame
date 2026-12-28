@@ -20,7 +20,11 @@ async function withTown(opts, fn, arg = null) {
 // --- b) her perdede sakinler o perdenin hareketini yapıyor
 const ACTS = [['gather', ['wave', 'adorn', 'laugh', 'bend', 'cheer']], ['race', ['clap', 'cheer', 'bend', 'carry']], ['halay', ['halay', 'lead']], ['give', ['give', 'hold', 'laugh']], ['couples', ['duet', 'wave', 'cheer']]];
 const SHARES = [0.14, 0.2, 0.3, 0.16, 0.2];
+// (düzeltme turu) Panayır dört perdedir: son perdede çiçeğini veren dansa geçer
+const FAIR_ACTS = [...ACTS.slice(0, 3), ['finale', ['give', 'hold', 'laugh', 'duet', 'wave', 'cheer', 'dance']]];
+const FAIR_SHARES = [0.12, 0.18, 0.38, 0.32];
 async function acts(golden) {
+  const [list, shares] = golden ? [FAIR_ACTS, FAIR_SHARES] : [ACTS, SHARES];
   const r = await withTown({ people: 37, venue: 'fountain', golden }, (page) => page.evaluate(({ ACTS, SHARES }) => {
     const { game, fest } = window;
     const out = [];
@@ -40,7 +44,7 @@ async function acts(golden) {
       from += SHARES[i];
     });
     return out;
-  }, { ACTS, SHARES }));
+  }, { ACTS: list, SHARES: shares }));
   for (const { key, at } of r) {
     const main = at.reduce((n, x) => n + x.main, 0);
     const doing = at.reduce((n, x) => n + x.doing, 0);
@@ -49,8 +53,8 @@ async function acts(golden) {
 }
 
 // --- d) kayıt: perdenin ortasında kaydet / yükle
-async function saves() {
-  const r = await withTown({ people: 24, venue: 'fountain' }, (page) => page.evaluate(async () => {
+async function saves(cramped = false) {
+  const r = await withTown({ people: 24, venue: 'fountain', cramped }, (page) => page.evaluate(async () => {
     const { game, fest } = window;
     const { SCENES } = await import('/src/data/festivalScenes.js');
     const { CONFIG } = await import('/src/config.js');
@@ -79,7 +83,7 @@ async function saves() {
     const total = Object.values(run.race).reduce((a, b) => a + b, 0);
     return { out, stars, twice, gave: run.gave.length, total, acts: SCENES.blossom.acts.length };
   }));
-  check('53.2 (d): perdenin ortasında kaydet / yükle: aynı perde sürer, galip ve halaybaşı aynı, sözler ve çiçekler yinelenmez', r.out.every((x) => x.same && x.back && x.star && x.lead && x.said) && r.stars === 1 && r.twice === 0 && r.gave >= 12, JSON.stringify(r));
+  check(`53.2 (d)${cramped ? ' (sıkışık meydan)' : ''}: perdenin ortasında kaydet / yükle: aynı perde sürer, galip ve halaybaşı aynı, sözler ve çiçekler yinelenmez`, r.out.every((x) => x.same && x.back && x.star && x.lead && x.said) && r.stars === 1 && r.twice === 0 && r.gave >= 12, JSON.stringify(r));
 }
 
 // --- galip, çiçek, barışma, anı, yıllık, günlük; yıldan yıla değişim
@@ -208,7 +212,7 @@ async function balance() {
   }
 }
 
-const parts = { b: () => Promise.all([acts(false), acts(true)]), d: saves, story, others, h: balance };
+const parts = { b: () => Promise.all([acts(false), acts(true)]), d: async () => { await saves(); await saves(true); }, story, others, h: balance };
 const run = Object.entries(parts).filter(([k]) => !options.only || k === options.only);
 await Promise.all([run.filter((_, i) => i % 2 === 0), run.filter((_, i) => i % 2 === 1)].map(async (list) => { for (const [, fn] of list) await fn(); }));
 const ok = report(all);

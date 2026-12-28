@@ -18,7 +18,7 @@ async function play(opts, prepare = null) {
     const st = game.state;
     const world = game.scenes.current.world;
     const sys = game.scenes.current.festivalScene;
-    const r = { acts: [], blocked: 0, sameTile: 0, far: [], turn: 0, shift: 0, odds: 0, oddsNear: 0, mourner: 0, shyInside: 0, samples: 0, halaySamples: 0, overlap: 0, speeches: 0, most: 0, rings: 0, said: {}, twice: 0, ringPeople: 0 };
+    const r = { acts: [], blocked: 0, sameTile: 0, far: [], turn: 0, shift: 0, rows: 0, rowMove: 0, unsync: 0, odds: 0, oddsNear: 0, mourner: 0, shyInside: 0, samples: 0, halaySamples: 0, overlap: 0, speeches: 0, most: 0, rings: 0, said: {}, twice: 0, ringPeople: 0 };
     let lastAngle = null;
     let lastAct = null;
     let saying = new Set();
@@ -47,7 +47,7 @@ async function play(opts, prepare = null) {
         if (!world.map.isWalkable(c.tileX, c.tileY) && !part?.bench) r.blocked++;
         if (c.mood.grief && c.gesture) r.mourner++;
         if (part?.ring?.loop && c.traits.includes('introvert')) r.shyInside++;
-        if (part?.pair && act === 'couples' && c.traits.includes('introvert')) r.shyInside++;
+        if (part?.pair?.dancing && (act === 'couples' || act === 'finale') && c.traits.includes('introvert')) r.shyInside++;
       }
       if (act === 'halay' && stage.rings) {
         r.halaySamples++;
@@ -65,8 +65,15 @@ async function play(opts, prepare = null) {
             const n = row[k + 1];
             if (!n) return;
             if (ring.shift > 1) { const d = Math.hypot(c.x - n.x, c.y - n.y); if (d < 10 || d > 24) r.far.push(Math.round(d)); }
+            // Dizide el ele ve eş zamanlı: aynı sırada, tam bir karo arayla, aynı karede
+            if (ring.row && (Math.abs(n.x - c.x - 16) > 0.6 || n.y !== c.y || (c.gesture !== 'halay' && c.gesture !== 'lead') || n.gesture !== 'halay' || c.facing !== 'down')) r.unsync++;
             if (window.__odds?.has(`${c.id}-${n.id}`) || window.__odds?.has(`${n.id}-${c.id}`)) r.odds++;
           });
+          if (ring.row) {
+            r.rows++;
+            r.rowMove = Math.max(r.rowMove, Math.abs(ring.shift ?? 0));
+            continue;
+          }
           r.shift = Math.max(r.shift, ring.shift ?? 0);
           const head = row[0];
           if (head && ring === stage.rings[0] && ring.shift > 0.5) {
@@ -80,7 +87,7 @@ async function play(opts, prepare = null) {
       // (f) küsler: duran seyircilerde de aralarında mesafe
       if (window.__oddsPair) {
         const [a, b] = window.__oddsPair.map((id) => world.getCharacter(id));
-        if (a.task?.phase === 'perform' && b.task?.phase === 'perform' && !a.waypoints && !b.waypoints && act !== 'give' && Math.hypot(a.x - b.x, a.y - b.y) < 20) { r.oddsNear++; r.oddsAt = [act, sys.parts.get(a.id)?.role, sys.parts.get(b.id)?.role].join('/'); }
+        if (a.task?.phase === 'perform' && b.task?.phase === 'perform' && !a.waypoints && !b.waypoints && act !== 'give' && act !== 'finale' && Math.hypot(a.x - b.x, a.y - b.y) < 20) { r.oddsNear++; r.oddsAt = [act, sys.parts.get(a.id)?.role, sys.parts.get(b.id)?.role].join('/'); }
       }
       // (g) gerçek çizim: görünen sözler örtüşmez
       if (i % 24 === 0) {
@@ -103,16 +110,19 @@ async function play(opts, prepare = null) {
 
 const cases = [];
 for (const people of [3, 12, 37, 60]) ['fountain', 'campfire', 'inn'].forEach((venue, k) => cases.push({ people, venue, golden: (k + people) % 2 === 0 }));
+// Dolu kasabalardaki gibi dar meydan (bank, saksı, 3-4 karo ötede evler)
+for (const people of [12, 37, 60]) cases.push({ people, venue: 'fountain', golden: people === 37, cramped: true });
 const queue = cases.sort((a, b) => b.people - a.people);
 await Promise.all(Array.from({ length: 4 }, async () => {
   while (queue.length) {
     const o = queue.shift();
     const r = await play(o);
-    const name = `${o.people} kişi, ${o.venue}, ${o.golden ? 'panayır' : 'mevsim şenliği'}`;
-    check(`53.1: ${name}: beş perde sırayla, sonunda sahne toplanır`, r.venue === o.venue && r.acts.join() === 'gather,race,halay,give,couples' && r.over && r.past?.star && r.past?.lead && r.gestureLeft === 0, `${r.venue} ${r.acts.join()} ${JSON.stringify(r.past)}`);
-    check(`53.1: ${name}: halka döner, komşular el ele mesafesinde, kimse yapıya / suya girmez, aynı karoda iki kişi yok`, r.blocked === 0 && r.sameTile === 0 && r.far.length <= r.halaySamples * 0.02 && r.turn < 0 && r.shift >= 1.5 && r.ringPeople >= Math.min(2, o.people - 1), `kapalı ${r.blocked}, aynı karo ${r.sameTile}, uzak ${r.far.length}/${r.halaySamples} (${r.far.slice(0, 5)}), dönüş ${r.shift.toFixed(1)} karo / ${r.turn.toFixed(1)} radyan, halkada ${r.ringPeople}`);
+    const name = `${o.people} kişi, ${o.venue}${o.cramped ? ' (sıkışık)' : ''}, ${o.golden ? 'panayır' : 'mevsim şenliği'}`;
+    const plan = o.golden ? ['dört', 'gather,race,halay,finale'] : ['beş', 'gather,race,halay,give,couples']; // (düzeltme turu) panayır dört perde
+    check(`53.1: ${name}: ${plan[0]} perde sırayla, sonunda sahne toplanır`, r.venue === o.venue && r.acts.join() === plan[1] && r.over && r.past?.star && r.past?.lead && r.gestureLeft === 0, `${r.venue} ${r.acts.join()} ${JSON.stringify(r.past)}`);
+    check(`53.1: ${name}: halka döner, komşular el ele mesafesinde, kimse yapıya / suya girmez, aynı karoda iki kişi yok`, r.blocked === 0 && r.sameTile === 0 && r.far.length <= r.halaySamples * 0.02 && ((r.turn < 0 && r.shift >= 1.5) || r.rowMove >= 0.9) && r.unsync <= r.halaySamples * 0.02 && r.ringPeople >= Math.min(2, o.people - 1), `kapalı ${r.blocked}, aynı karo ${r.sameTile}, uzak ${r.far.length}/${r.halaySamples} (${r.far.slice(0, 5)}), dönüş ${r.shift.toFixed(1)} karo / ${r.turn.toFixed(1)} radyan, dizi ${r.rows} / ${r.rowMove.toFixed(1)} karo, uyumsuz ${r.unsync}, halkada ${r.ringPeople}`);
     check(`53.1: ${name}: içine kapanık ortaya girmez; sözler örtüşmez, tekrarlanmaz ve en çok beş tanedir`, r.shyInside === 0 && r.overlap === 0 && r.most <= 5 && r.twice === 0 && (o.people < 12 || r.speeches >= 8), `ortada ${r.shyInside}, örtüşme ${r.overlap}, en çok ${r.most}, söz ${r.speeches}, tekrar ${r.twice}`);
-    if (o.people === 60) check(`53.1: ${name}: ikinci halka kurulur`, r.rings >= 2 && r.ringPeople >= 25, `${r.rings} halka, ${r.ringPeople} kişi`);
+    if (o.people === 60) check(`53.1: ${name}: ikinci halka ya da dizi kurulur`, r.rings >= 2 && r.ringPeople >= 25, `${r.rings} halka, ${r.ringPeople} kişi`);
   }
 }));
 

@@ -24,7 +24,7 @@ export function sceneKind(state) {
   const f = state.events?.festival;
   if (!f?.active) return null;
   const theme = f.theme === FAIR.theme ? state.currentFestival?.type ?? 'fair' : f.theme;
-  if (theme === 'spring') return 'blossom';
+  if (theme === 'spring') return f.theme === FAIR.theme ? 'blossomFair' : 'blossom';
   if (theme) return 'free';
   const ring = Math.floor(state.time.day / EVENING.everyDays) % 2 === 0;
   return ring && state.characters.length >= EVENING.ringFrom ? 'eveningRing' : 'eveningPairs';
@@ -66,7 +66,7 @@ export function roleOf(c, act, { last = false, table = false } = {}) {
   if (c.mood?.grief) return 'still';
   if (c.needs.energy < R.tiredEnergy) return 'tired';
   const { stage } = act;
-  if (stage === 'gifts') return 'main'; // çiçek herkese yakışır
+  if (stage === 'gifts' || stage === 'finale') return 'main'; // çiçek herkese yakışır
   if (isMoody(c)) return 'sad';
   if (SCENE_ROLES.edge.some((t) => has(c, t))) return 'edge';
   if (SCENE_ROLES.grumpy.some((t) => has(c, t)) && !(last && c.needs.fun >= R.joinFun)) return 'grumpy';
@@ -193,13 +193,17 @@ function giftScore(state, a, b) {
   return f >= R.give.minScore ? 5 + f : 0;
 }
 
-/** Çiçek çiftleri [{ a, b, peace }]: a verir (sonra b de verir). did: çiçeğini vermiş olanların kimlikleri (kayıttan dönünce); vermeyenler önce. */
-export function giftPairs(state, people, did = new Set()) {
+/**
+ * Çiçek çiftleri [{ a, b, peace }]: a verir (sonra b de verir). did: çiçeğini vermiş olanların kimlikleri (kayıttan dönünce); vermeyenler
+ * önce. Yakında duran yeğlenir (kısa perdede yolda vakit geçmesin); group(c): aynı kümedekiler yeğlenir (sonra birlikte dans edecekler).
+ */
+export function giftPairs(state, people, did = new Set(), group = null) {
   const list = [];
   for (const a of people) for (const b of people) {
     if (a === b) continue;
     const s = giftScore(state, a, b);
-    if (s > 0) list.push({ a, b, s: s + (did.has(a.id) ? 0 : 60) + (did.has(b.id) ? 0 : 60) });
+    const far = Math.min(R.give.apart * 20, Math.hypot(a.tileX - b.tileX, a.tileY - b.tileY) * R.give.apart);
+    if (s > 0) list.push({ a, b, s: s - far + (group && group(a) === group(b) ? 70 : 0) + (did.has(a.id) ? 0 : 60) + (did.has(b.id) ? 0 : 60) });
   }
   return match(list).map(({ a, b }) => ({ a, b, peace: seeksPeace(state, a, b) && !lovers(a, b) }));
 }

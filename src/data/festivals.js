@@ -17,6 +17,7 @@ export const SEASON_FESTIVAL = {
   afterglowBuff: 'seasonCheer', // bitince 24 saat
   afterglowFun: 35,
   decorRadius: [2, 4], // süslemelerin festival yerine uzaklığı (karo)
+  tightTiles: 48, // (53) bu alandaki boş karo bundan azsa meydan dardır: süsler kuytu karolara konur
   leaveBelow: { hunger: 10, energy: 10 }, // (36.2, NPC-06) açlık ya da enerji bunun altına düşerse sakin festivalden erken ayrılır
 };
 

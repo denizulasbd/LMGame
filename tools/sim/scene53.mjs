@@ -1,7 +1,7 @@
 // (53) Şenlik sahnesi testlerinin ve görüntülerinin ortak hazırlığı: istenen nüfusta (her yaş ve huydan) bir kasaba kurar ve şenliği başlatır.
-// Eski kodda da çalışır (yalnızca var olan sistemleri kullanır). Kullanım: await festivalTown(page, { people: 37, venue: 'fountain', golden: false })
-export async function festivalTown(page, { people = 12, venue = 'fountain', golden = false, evening = false } = {}) {
-  return page.evaluate(async ({ people, venue, golden, evening }) => {
+// Eski kodda da çalışır (yalnızca var olan sistemleri kullanır). cramped: dolu kasabalardaki gibi dar meydan. Kullanım: await festivalTown(page, { people: 37, venue: 'fountain', golden: false })
+export async function festivalTown(page, { people = 12, venue = 'fountain', golden = false, evening = false, cramped = false } = {}) {
+  return page.evaluate(async ({ people, venue, golden, evening, cramped }) => {
     const { sim, game } = window;
     const st = () => game.state;
     const sc = () => game.scenes.current;
@@ -11,6 +11,20 @@ export async function festivalTown(page, { people = 12, venue = 'fountain', gold
     st().events.merchant && (st().events.merchant.nextDay = 1e6);
     sim.give({ wood: 9999, stone: 9999, food: 9999, gold: 9999, bread: 999 });
     if (people > 14) sim.unlockAllParcels();
+    // Sıkışık meydan: çeşmenin çevresinde (2-3 karo) banklar ve saksılar, 3-4 karo ötede evler; aralarda dar sokaklar kalır
+    if (cramped) {
+      const f = world.getCompleted('fountain')[0];
+      const put = (type, x, y) => {
+        if (!sc().construction.checkPlacement(type, x, y).ok) return;
+        const res = sc().construction.placeSite(type, x, y);
+        const job = sc().jobs.jobs.find((j) => j.buildingId === res.building?.id);
+        if (job) sc().jobs.cancel(job);
+        if (res.building) sc().construction.complete(res.building);
+      };
+      for (const [dx, dy] of [[-6, -5], [-3, -6], [1, -6], [5, -5], [-6, -1], [-6, 3], [5, 4], [2, 5], [-3, 5], [8, -5], [8, 4]]) put('cabin', f.tileX + dx, f.tileY + dy);
+      for (const [dx, dy] of [[-2, -2], [3, -2], [-2, 3], [3, 3], [0, -3]]) put('bench', f.tileX + dx, f.tileY + dy);
+      for (const [dx, dy] of [[-3, -1], [-3, 0], [-3, 1], [-3, 2], [1, -3]]) put('planter', f.tileX + dx, f.tileY + dy);
+    }
     let guard = 0;
     while (st().characters.filter((c) => !c.role).length < people && guard++ < 400) {
       if (!sc().population.findHome()) {
@@ -81,5 +95,5 @@ export async function festivalTown(page, { people = 12, venue = 'fountain', gold
     const f = st().events.festival;
     window.fest.span = { s: st().totalMinutes, e: f.endsAt };
     return { active: f.active, theme: f.theme, venue: window.fest.venue()?.type, people: st().characters.length, start: st().totalMinutes, end: f.endsAt, day };
-  }, { people, venue, golden, evening });
+  }, { people, venue, golden, evening, cramped });
 }

@@ -4,9 +4,12 @@
 // Yeni bir şenlik eklemek için SCENES'e perdelerini yazmak yeter (share: şenliğin süresinden pay; toplamı 1). Perde türleri (stage):
 //   gather : toplanma ve süsleme        race   : çevreden çiçek toplayıp sepete taşıma, birincinin ilanı
 //   ring   : el ele dönen halka         gifts  : karşılıklı sıra, birbirine çiçek uzatma
-//   pairs  : ikili dans ve vedalaşma
+//   pairs  : ikili dans ve vedalaşma    finale : çiçeğini veren, eşiyle dansa geçer (kısa şenlikte gifts + pairs)
+// big: perdeli büyük şenlik (sözleri, anısı ve galibi olan)
 export const SCENES = {
+  // Mevsim şenliği (15:00 - gece yarısı): beş perde
   blossom: {
+    big: true,
     memory: "Çiçek Şenliği'nde",
     acts: [
       { key: 'gather', stage: 'gather', share: 0.14 },
@@ -16,6 +19,17 @@ export const SCENES = {
       { key: 'couples', stage: 'pairs', share: 0.2, farewell: true },
     ],
   },
+  // Panayır (18:00 - 22:00): dört perde; toplanma ve yarış kısa, halay uzun
+  blossomFair: {
+    big: true,
+    memory: "Bahar Çiçek Panayırı'nda",
+    acts: [
+      { key: 'gather', stage: 'gather', share: 0.12 },
+      { key: 'race', stage: 'race', share: 0.18 },
+      { key: 'halay', stage: 'ring', share: 0.38 },
+      { key: 'finale', stage: 'finale', share: 0.32, farewell: true },
+    ],
+  },
   // Sıradan akşam şenliği tek perdedir: bir şenlikte halay, ötekinde eşli dans (EVENING)
   eveningRing: { acts: [{ key: 'halay', stage: 'ring', share: 1 }] },
   eveningPairs: { acts: [{ key: 'couples', stage: 'pairs', share: 1 }] },
@@ -23,8 +37,13 @@ export const SCENES = {
 export const EVENING = { everyDays: 3, ringFrom: 5 }; // sıra gün sayısından gelir; bundan az kişiyle halay kurulmaz
 
 export const SCENE_RULES = {
-  zone: 10, // sahnenin kullandığı alan: yapının çevresinde bu kadar karo
-  hurry: 1.3, // perde değişince yerine yürürken acele
+  view: [20, 12], // sahne tek bakışta görülsün: bütün ana roller bu kadar karoluk pencereye yerleşir
+  viewPull: 2.5, // pencerenin ortası çeşmeden uzaklaştıkça kaybettiği değer (karo başına)
+  walk: [12, 20], // çeşmeden bu kadar adıma kadar yakın sayılır; ikincisinden uzağı sahne dışıdır (saksıların arkasındaki sokak)
+  hidden: 0.4, // gövdenin bu kadarı örtülüyorsa karo görünmez sayılır; yalnızca son çare
+  // Dizi halayı: sıradaki en az / en çok kişi, en çok sıra; wide: bu kadar uzun boşlukta iki karo salınır
+  line: { min: 3, max: 12, maxRows: 8, wide: 12 },
+  hurry: 1.5, // perde değişince yerine yürürken acele
   repathMinutes: 4,
   // Halka: yapının kenarından uzaklık (karo); küçük halka doluysa dıştakiler. Ortası boş durmayan yerlerde (han, iskele) açık alana kurulur
   ring: { distances: [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5], inner: 1.5, single: 2.5, gap: 2, band: 1.2, openVenues: ['inn', 'harbor', 'fishingPier', 'market'], openTiles: 9, openFrom: 1.5, minLoop: 8 },
@@ -41,7 +60,8 @@ export const SCENE_RULES = {
   joinFun: 45,
   tiredEnergy: 18, // bundan yorgun olan kenarda dinlenir
   race: {
-    racers: [3, 8], // en az / en çok yarışçı
+    racers: [4, 8], // en az / en çok yarışçı
+    joinUntil: 0.5, // yarışın bu payına kadar gelen uygun kişi de katılır
     pickGap: [4, 8], // çiçeklerin yapıya uzaklığı (karo)
     pickMinutes: 5,
     dropMinutes: 3,
@@ -53,8 +73,9 @@ export const SCENE_RULES = {
     fun: 60,
     traits: { hardworking: 1, natureLover: 1, ambitious: 1, sleepyhead: -1, glutton: -1 },
   },
-  give: { offer: 5, pass: 9, back: 14, passBack: 18, score: 2, minScore: -5, refuseBelow: -35, refuseFeuds: 3 },
-  pairs: { radius: [7, 6], turnBeats: 16, slowFrom: 0.72, slow: 0.45, farewell: 0.88, second: 0.5 },
+  // offer .. passBack: buluşmalarından sonraki oyun dakikaları; linger: gülüşme (finale'de sonra dansa geçilir); solo: tek başına çiçeğini bırakma
+  give: { offer: 4, pass: 7, back: 11, passBack: 15, linger: 4, solo: 8, apart: 4, score: 2, minScore: -5, refuseBelow: -35, refuseFeuds: 3 },
+  pairs: { rematch: 3, radius: [7, 6], turnBeats: 16, slowFrom: 0.72, slow: 0.45, farewell: 0.88, second: 0.5 },
   speech: { seconds: 3.4, every: 1.5, max: 4, rest: 7 }, // gerçek saniye: iki söz arası, aynı anda en çok, aynı kişinin susma süresi
   keepPast: 4, // hatırlanan eski şenlik (galip ve halaybaşı art arda aynı kişi olmasın)
 };
@@ -73,7 +94,8 @@ export const SCENE_GESTURES = {
   gather: { own: ['wave', 'adorn', 'laugh', 'bend', 'cheer'], front: ['adorn', 'wave', 'laugh', 'wave'], decorate: ['bend', 'bend', 'wave'], kids: ['cheer', 'laugh'] },
   race: { own: ['clap', 'cheer', 'bend', 'carry', 'sitclap'], crowd: ['clap', 'clap', 'cheer'], referee: ['wave', 'clap'] },
   ring: { own: ['halay', 'lead'] },
-  gifts: { own: ['give', 'hold', 'laugh', 'bend'] },
+  gifts: { own: ['give', 'hold', 'laugh', 'bend', 'adorn'] },
+  finale: { own: ['give', 'hold', 'laugh', 'duet', 'wave'], kids: ['cheer', 'dance'] },
   pairs: { own: ['duet', 'wave', 'cheer'], kids: ['cheer', 'dance'] },
 };
 export const GESTURE_SLOT_SECONDS = 2.4;
@@ -86,7 +108,7 @@ export const SCENE_LABELS = {
     referee: 'Çiçek yarışında hakemlik yapıyor', table: 'Yarışı sofranın başından izliyor', star: 'Çiçek Yıldızı seçildi, yerinde duramıyor', cheer: '{name} için tezahürat yapıyor',
   },
   ring: { ring: 'Halayda el ele dönüyor', lead: 'Halayın başını çekiyor', table: 'Halaya bakıp atıştırıyor' },
-  gifts: { offer: '{to} çiçek uzatıyor', take: '{from} çiçek alıyor', peace: '{name} ile barışmak istiyor', refuse: '{name} ile biraz mesafeli', wait: 'Elinde çiçeğiyle bekliyor', after: '{name} ile gülüşüyor' },
+  gifts: { offer: '{to} çiçek uzatıyor', take: '{from} çiçek alıyor', peace: '{name} ile barışmak istiyor', refuse: '{name} ile biraz mesafeli', going: 'Çiçeğini vermeye gidiyor', wait: 'Elinde çiçeğiyle bekliyor', adorn: 'Çiçeğini saçına takıyor', fountain: 'Çiçeğini suya bırakıyor', watch: 'Çiçek verenleri gülümseyerek izliyor', after: '{name} ile gülüşüyor' },
   pairs: { pair: '{name} ile dans ediyor', kids: 'Dans edenlerin çevresinde koşturuyor', bye: 'Dostlarıyla vedalaşıyor' },
   any: { edge: 'Kenardan tempo tutuyor', bench: 'Bankta oturmuş el çırpıyor', grumpy: 'Kollarını bağlamış seyrediyor', sad: 'Şenliğe ısınamadı, kenarda duruyor', tired: 'Yoruldu, kenarda soluklanıyor', still: 'Şenliği sessizce izliyor' },
 };
@@ -154,6 +176,10 @@ export const SCENE_LINES = {
     { who: 'any', text: 'İyi geceler, çiçekler de uyusun.', after: true },
   ],
 };
+
+// Panayırın son perdesi ikisini birleştirir
+SCENE_LINES.finale = [...SCENE_LINES.give, ...SCENE_LINES.couples];
+SCENE_LABELS.finale = SCENE_LABELS.pairs;
 
 // Anılar: gerçekten yaptığı şey (ilk uyan yazılır). {to}: "Elif'e"
 export const SCENE_MEMORIES = {
