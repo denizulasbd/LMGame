@@ -78,12 +78,23 @@ const out = await page.evaluate(async () => {
   stock(1500);
   morning();
   check('d) mal gelince ertesi sabah tam verim', UP.upkeepFactor(s, 'guardTower') === 1);
+  s.storageCapacity = 600; // yarısı 300: en pahalı yapının istediği 150 demirin üstünde
   const half = scene.economy.limit('iron') * UPKEEP_GOODS.surplusFrom;
   s.resources.iron = Math.floor(half);
   const atHalf = crowd(45, () => UP.upkeepCostOf(s, 'townHall').iron);
   s.resources.iron = Math.floor(half) + 40;
   const above = crowd(45, () => UP.upkeepCostOf(s, 'townHall').iron);
+  scene.economy.recalculateCapacity();
   check('d) depo yarının altındayken taban (1), üstündeyken fazlanın en çok surplusShare kadarı', atHalf === 1 && above > 1 && above <= 40 * UPKEEP_GOODS.surplusShare, J({ half, atHalf, above }));
+
+  // En pahalı yapı bedeli birikebilsin: 450 taş / 150 demir altındaki stoktan büyüyen bakım alınmaz
+  const cap0 = s.storageCapacity;
+  s.storageCapacity = 600;
+  Object.assign(s.resources, { stone: 450, iron: 150 });
+  const save450 = crowd(45, () => ({ ...UP.dailyUpkeep(s).materials }));
+  s.storageCapacity = cap0;
+  check('d) 600lük depoda 450 taş biriktiren oyuncudan yalnızca taban bakım istenir', save450.stone === base.stone && save450.iron === base.iron, J(save450));
+  stock(1500);
 
   // ---------------------------------------------------------------- e) Fermanlar
   const crown = scene.crown;
@@ -125,6 +136,113 @@ const out = await page.evaluate(async () => {
   const gotOld = grant(old);
   check('e) karşılanınca ödül (güven, keyif) aynı oranda büyür', got4.ok && got4.iron === c4.iron && near(got4.trust, PETITIONS.reward.trust * p4.scale) && got4.fun > gotOld.fun, J(got4));
   check('e) eski kayıttaki açık dilekçe eski bedel ve ödülle biter', gotOld.ok && gotOld.iron === plain.iron && near(gotOld.trust, PETITIONS.reward.trust), J(gotOld));
+
+  // ---------------------------------------------------------------- g) Deposu dolan iş yeri dinlenir (düzeltme turu)
+  const { STORE_REST } = await import('/src/data/storeRest.js').catch(() => ({}));
+  check('g) dinlenme kuralı var', STORE_REST);
+  if (!STORE_REST) return out;
+  s.petitions.list.length = 0;
+  s.crown.decree = null;
+  const eco = scene.economy;
+  const world = scene.world;
+  const make = (type) => {
+    const b = s.buildings.find((x) => x.type === 'cabin' && x.functional);
+    const spot = b && world.buildings.find((x) => x.type === type && x.functional);
+    return spot ?? sim.place(type, { instant: true, force: true });
+  };
+  stock(1500);
+  for (const t of ['storage', 'storage', 'storage']) { stock(1500); sim.place(t, { instant: true }); }
+  const B = {};
+  for (const t of Object.keys(STORE_REST.types)) { stock(1500); B[t] = make(t); }
+  check('g) dört yapı kuruldu', Object.values(B).every((b) => b?.functional), J(Object.entries(B).map(([k, b]) => [k, Boolean(b)])));
+  eco.recalculateCapacity();
+  const limits = {};
+  const set = (levels) => { for (const r of ['wood', 'stone', 'iron', 'wool', 'food', 'meat']) { limits[r] = eco.limit(r); s.resources[r] = Math.floor(limits[r] * (levels[r] ?? 0.3)); } };
+  const tick = () => scene.structures.update({ gameMinutes: 0, hour: s.time.hour });
+  const toasts = [];
+  const offToast = game.events.on('toast', (t) => toasts.push(t.text));
+  set({ stone: 1, iron: 0.5 });
+  tick();
+  check('g) taş dolunca ocak dinlenir, nedeni sakin dille yazar; oduncu ve ağıl çalışır', B.quarry.idle && B.quarry.processStatus === 'Taş deposu dolu, ocak dinleniyor.' && !B.lumberHut.idle && !B.sheepFarm.idle, B.quarry.processStatus);
+  check('g) madende taş dolu, demir değilse çalışır', !B.ironMine.idle);
+  set({ iron: 1, stone: 0.2 });
+  tick();
+  check('g) madende demir dolu, taş boşsa çalışır; ikisi de dolunca dinlenir', !B.ironMine.idle && (set({ iron: 1, stone: 1 }), tick(), B.ironMine.idle), B.ironMine.processStatus);
+  set({ stone: 0.95 });
+  tick();
+  const at95 = B.quarry.idle;
+  set({ stone: 0.89 });
+  tick();
+  const at89 = B.quarry.idle;
+  set({ stone: 0.95 });
+  tick();
+  check('g) %90ın altında yeniden başlar; arada gidip gelmez', at95 && !at89 && !B.quarry.idle, J({ at95, at89 }));
+  set({ wool: 1, food: 0.5, meat: 1 });
+  tick();
+  const flockWorks = !B.sheepFarm.idle;
+  set({ wool: 1, food: 1, meat: 1 });
+  tick();
+  check('g) ağıl yalnızca yün ve yiyecek birlikte doluysa dinlenir', flockWorks && B.sheepFarm.idle, B.sheepFarm.processStatus);
+  // öteki üretim yapıları değişmez
+  set({ wood: 1, stone: 1, iron: 1, wool: 1, food: 1, meat: 1 });
+  stock(1500);
+  const garden = make('garden');
+  set({ wood: 1, stone: 1, iron: 1, wool: 1, food: 1, meat: 1 });
+  tick();
+  check('g) bahçe depo doluyken de eskisi gibi', garden?.functional && !garden.idle);
+
+  // İşçi: kadrosu, mesleği ve deneyimi durur; dinlenen yere yollanmaz, dolu depoya üretim olmaz
+  const worker = real.find((c) => !c.isChild && !c.role && c !== adult) ?? adult;
+  worker.workplaceId = B.quarry.id;
+  worker.skills.masonry = 300;
+  B.quarry.noteWorker(worker.id);
+  const keep = () => J([worker.workplaceId, worker.skills.masonry, worker.apprenticeship ?? null, [...B.quarry.recentWorkers], [...B.quarry.excludedWorkers]]);
+  const origin = { x: worker.tileX, y: worker.tileY };
+  const none = scene.jobs.findWorkFor(worker, origin);
+  const madeAt = B.quarry.producedToday;
+  const ended = scene.behavior.performWork(worker, { activity: 'quarry', workBuildingId: B.quarry.id, phase: 'perform' }, 30) === false;
+  check('g) dinlenen ocağa kimse gitmez, içerideki iş biter, boşa üretim olmaz', none === null && ended && B.quarry.producedToday === madeAt, J([none === null, ended]));
+  const k0 = keep(); // (deneme çağrısının dakikaları sayıldıktan sonra)
+  set({ stone: 0.5 });
+  tick();
+  const back = scene.jobs.findWorkFor(worker, origin);
+  check('g) yer açılınca aynı işçi aynı ocağa döner; mesleği, kadrosu ve deneyimi aynı', back?.building === B.quarry && keep() === k0, J([k0, keep()]));
+  check('g) bildirim çıkmaz', !toasts.some((t) => /dinleniyor/.test(t)), J(toasts.slice(0, 3)));
+  offToast();
+
+  // Kayıt: dinlenirken kaydedilen ocak %95'te hâlâ dinlenir; çalışan (ve eski kayıttaki) ocak çalışır
+  const reload = async () => {
+    const before = game.scenes.current;
+    game.events.emit('ui:save');
+    const data = JSON.parse(localStorage.getItem('lmgame.save.v2'));
+    game.events.emit('ui:load');
+    await new Promise((r) => setTimeout(r, 50));
+    return { data, fresh: game.state.buildings[0] !== s0Building || game.scenes.current !== before };
+  };
+  const s0Building = s.buildings[0];
+  const after = async (level) => {
+    set({ stone: level });
+    tick();
+    set({ stone: 0.95 });
+    const { data, fresh } = await reload();
+    const st = game.state;
+    game.scenes.current.structures.update({ gameMinutes: 0, hour: st.time.hour });
+    const q = st.buildings.find((b) => b.id === B.quarry.id);
+    const w = st.characters.find((c) => c.id === worker.id);
+    return { fresh, idle: q.idle, saved: data.buildings.find((b) => b.id === B.quarry.id).resting, job: w.workplaceId === q.id, xp: w.skills.masonry };
+  };
+  const rested = await after(1);
+  check('g) kayıt yüklenince dinlenen ocak dinlenmeye devam eder, işçi aynı', rested.fresh && rested.idle && rested.saved === true && rested.job && rested.xp === worker.skills.masonry, J(rested));
+  const st2 = game.state;
+  const sc2 = game.scenes.current;
+  const q2 = st2.buildings.find((b) => b.id === B.quarry.id);
+  st2.resources.stone = Math.floor(sc2.economy.limit('stone') * 0.5);
+  sc2.structures.update({ gameMinutes: 0, hour: st2.time.hour });
+  st2.resources.stone = Math.floor(sc2.economy.limit('stone') * 0.95);
+  const { data: old2 } = await reload();
+  const st3 = game.state;
+  game.scenes.current.structures.update({ gameMinutes: 0, hour: st3.time.hour });
+  check('g) çalışan (alanı olmayan, eski kayıttaki gibi) ocak yüklenince çalışır', !q2.idle && !('resting' in old2.buildings.find((b) => b.id === B.quarry.id)) && !st3.buildings.find((b) => b.id === B.quarry.id).idle);
   return out;
 });
 results.push(...out);
