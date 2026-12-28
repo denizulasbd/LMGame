@@ -67,6 +67,7 @@ export function buildSummaryBody(ctx) {
       el('div', { className: 'character-status-mood' }, [ctx.moodBadge, ctx.summaryLine]),
       ctx.conditions,
     ]),
+    ctx.talkBox,
     ctx.petitionBox,
     ctx.loyaltyBox,
     ctx.needsBox,

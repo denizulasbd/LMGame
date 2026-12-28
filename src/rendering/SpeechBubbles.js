@@ -54,23 +54,46 @@ export function updateSpeechBubbles(characters, guests, dtSeconds) {
  * (öncelik: seçili sakin, sonra konuşma, sonra düşünce). (53) budget.layout varsa (BubbleLayout) ekran dışı sözler elenir, kalabalıkta en çok
  * birkaç söz birbirini örtmeden dizilir. Bütçe konuşma balonu başına bir düşer.
  */
+const ordered = []; // (55) kare başına yeni dizi ayırmadan merkeze yakınlık sırası
+
 export function drawSpeechBubbles(renderer, camera, characters, budget = null, selectedId = null, phase = 0) {
   const ctx = renderer.ctx;
   const layout = budget?.layout ?? null; // (53) kalabalık düzeni (oyun içinde hep var)
+  const prioIds = budget?.priorityIds ?? null; // (55) seçili sakinin konuştuğu kişi(ler)
+  const isPrio = (id) => id === selectedId || (prioIds && prioIds.includes(id));
   ctx.save();
   ctx.font = FONT;
   ctx.textBaseline = 'middle';
+  const z = camera.zoom;
+  const cxMid = layout ? layout.width * 0.5 : 640;
+  const cyMid = layout ? layout.height * 0.5 : 400;
+  let list = characters;
+  if (layout && phase !== 1 && characters.length > 1) {
+    // (55) ekranın ortasına yakın olanlar öncelikli; aynı dizi yeniden kullanılır
+    ordered.length = 0;
+    for (let i = 0; i < characters.length; i++) {
+      const c = characters[i];
+      if (!c.visible || !(c.speech ?? c.grumble)) continue;
+      if (phase === 2 && isPrio(c.id)) continue;
+      ordered.push(c);
+    }
+    ordered.sort((a, b) => {
+      const da = Math.abs((a.x - camera.x) * z - cxMid) + Math.abs((a.y - camera.y) * z - cyMid);
+      const db = Math.abs((b.x - camera.x) * z - cxMid) + Math.abs((b.y - camera.y) * z - cyMid);
+      return da - db;
+    });
+    list = ordered;
+  }
   const ranks = layout && phase !== 1 ? 3 : 1;
   for (let rank = 0; rank < ranks; rank++) {
-    for (const c of characters) {
+    for (const c of list) {
       const s = c.speech ?? c.grumble ?? null; // (30.3) homurdanma: süren söz yoksa
       if (!s || !c.visible) continue;
-      if (phase === 1 && c.id !== selectedId) continue;
-      if (phase === 2 && c.id === selectedId) continue;
+      if (phase === 1 && !isPrio(c.id)) continue;
+      if (phase === 2 && isPrio(c.id)) continue;
       if (ranks > 1 && (s.frame === budget.frame || speechRank(c, s) !== rank)) continue;
       const left = remainingOf(s);
       if (!(left > 0)) continue;
-      const z = camera.zoom;
       const icon = c.bubble ? getAnyIconSprite(c.bubble.icon) : null;
       const sx = Math.round((c.x - camera.x) * z);
       const sy = Math.round((c.y - c.spriteHeight - (c.bubble && !icon ? 12 : 2) - camera.y) * z);

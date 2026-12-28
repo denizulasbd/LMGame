@@ -67,8 +67,8 @@ export class BubbleLayout {
   }
 }
 
-/** Öncelik: 0 zaten görünen, 1 sahnenin başrolü ve sahne sözü, 2 ötekiler (seçili sakin hepsinden önce ayrı çizilir). */
+/** Öncelik: 0 zaten görünen, 1 süren sohbet ya da sahnenin başrolü / sahne sözü, 2 ötekiler (seçili sakin ve konuştuğu kişi hepsinden önce ayrı çizilir). */
 export function speechRank(c, s) {
   if (s.shown) return 0;
-  return c.starCrown || c.gesture === 'lead' || s.scene ? 1 : 2;
+  return s.talk || c.starCrown || c.gesture === 'lead' || s.scene ? 1 : 2;
 }
