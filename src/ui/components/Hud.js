@@ -250,12 +250,12 @@ export class Hud {
           effect: `Refah −${missing.length * LATE_GAME.perMissing}; Keyif ve Sosyallik %${Math.round((LATE_GAME.decay - 1) * 100)} çabuk azalır.`,
         }, ' is-freezing', pick(['market', 'inn'], openGoals));
       }
-      if (festival?.stage === 'announced') add(2, festival.festival.icon, `${festival.festival.name} · 15:00`, { what: `${festival.festival.name} duyuruldu.`, why: festival.festival.announce, left: "Bugün 15:00'te başlar.", effect: 'Şenlik coşkusu: keyif ve sosyallik artar.' }, ' is-festival', stall ? openStall : pick(['fountain'], openJournal));
-      if (fairNow?.phase === 'prep') add(2, fairNow.fair.icon, `${fairNow.fair.name} · 18:00`, { what: `${fairNow.fair.name} hazırlanıyor.`, why: fairNow.fair.start, left: "Bugün 18:00'de başlar.", effect: 'Panayır coşkusu: meydandakilerin keyfi artar.' }, ' is-festival', stall ? openStall : pick(['fountain'], openJournal));
+      if (festival?.stage === 'announced') add(stall ? 1 : 2, festival.festival.icon, `${festival.festival.name} · 15:00`, { what: `${festival.festival.name} duyuruldu.`, why: festival.festival.announce, left: "Bugün 15:00'te başlar.", effect: 'Şenlik coşkusu: keyif ve sosyallik artar.' }, ' is-festival', stall ? openStall : pick(['fountain'], openJournal));
+      if (fairNow?.phase === 'prep') add(stall ? 1 : 2, fairNow.fair.icon, `${fairNow.fair.name} · 18:00`, { what: `${fairNow.fair.name} hazırlanıyor.`, why: fairNow.fair.start, left: "Bugün 18:00'de başlar.", effect: 'Panayır coşkusu: meydandakilerin keyfi artar.' }, ' is-festival', stall ? openStall : pick(['fountain'], openJournal));
       if (stall && state.events.festival.active) {
-        // (54.1) şenlik sürerken de tezgâha bir dokunuşla gidilir
+        // (54.1) şenlik sürerken de tezgâha bir dokunuşla gidilir (öne alınır: "Olaylar" listesinde kalıp gözden kaçmasın)
         const now = festival?.festival ?? fairNow?.fair;
-        if (now) add(2, now.icon, STALL_TEXT.chip(now.name), { what: STALL_TEXT.title, why: STALL_TEXT.chipTip.why, left: stall.fair ? STALL_TEXT.untilEnd.fair : STALL_TEXT.untilEnd.season, effect: STALL_TEXT.chipTip.effect }, ' is-festival', openStall);
+        if (now) add(1, now.icon, STALL_TEXT.chip(now.name), { what: STALL_TEXT.title, why: STALL_TEXT.chipTip.why, left: stall.fair ? STALL_TEXT.untilEnd.fair : STALL_TEXT.untilEnd.season, effect: STALL_TEXT.chipTip.effect }, ' is-festival', openStall);
       }
       if (guestNow) {
         add(2, guestNow.def.icon, `${guestNow.def.name} · ${guestNow.guest.name}`, {

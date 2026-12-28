@@ -89,7 +89,7 @@ export function judgeRun(check, tag, o, r, plan) {
 /** Aynı kasaba, sahne açık ve kapalı: şenlik sonunda ortalama ihtiyaç farkları { ad: fark }. */
 export async function needsDiff(opts) {
   const day = async (scene) => {
-    const { browser, page, errors } = await openTownPage();
+    const { browser, page, errors } = await openTownPage({ fresh: true });
     await festivalTown(page, opts);
     const out = await page.evaluate((scene) => {
       const { game } = window;

@@ -2,7 +2,7 @@
 // alınabilir mi, sürpriz ne zaman, kayıttan gelen verinin temizlenmesi. Sayılar ve metinler data/stall.js'te.
 //
 // state.stall (isteğe bağlı kayıt alanı):
-//   open  : bugünkü tezgâh ya da null { d (gün), k (mevsim), y (yıl), fair?, tx, ty (tezgâhın sol karosu), sold: [tür], by? (tezgâhtar),
+//   open  : bugünkü tezgâh ya da null { d (gün), k (mevsim), y (yıl), fair?, tx, ty (tezgâhın sol karosu), sold: [tür], by? (tezgâhtar), late? (son perde: alışveriş bitti),
 //           seen: [uğrayanlar], owe: [[alan, verilecek kişi, eşya, bağ]], said: [söz sıraları], show?: { p (0..1 ilerleme), done? } }
 //   bag   : yerleştirilmeyi bekleyen süsler { yapı türü: [renk, ...] }
 //   wear  : bütün kasabanın giysisi { k: tür, t: renk, d: takılacağı ilk gün } ya da null
@@ -83,7 +83,7 @@ export function wearOf(state, c) {
 /** Tezgâhtar: girişimci, sosyal, neşeli olan; çocuk, yaslı, hasta ve yorgun olmaz. */
 export function sellerFor(state, people) {
   const score = (c) => {
-    let v = (S.seller.quirks[c.quirk] ?? 0) + (state.stall?.last === c.id ? S.seller.rest : 0) + c.needs.energy * 0.05;
+    let v = (S.seller.quirks[c.quirk] ?? 0) + (state.stall?.last === c.id ? S.seller.rest : 0) + (c.isElder ? S.seller.elder : 0) + c.needs.energy * 0.05;
     for (const [t, n] of Object.entries(S.seller.traits)) if (has(c, t)) v += n;
     return v;
   };
@@ -91,8 +91,8 @@ export function sellerFor(state, people) {
   return fit.reduce((m, c) => { const v = score(c); return !m || v > m.v || (v === m.v && c.id < m.c.id) ? { c, v } : m; }, null)?.c ?? null;
 }
 
-/** Hediye kime gider: { to, tie: 'lover' | 'peace' | 'kid' | 'kin' | 'friend' } ya da null (kendine alır). got: bu akşam hediye almış olanlar. */
-export function giftFor(state, c, people, got = new Set()) {
+/** Hediye kime gider: { to, tie: 'lover' | 'peace' | 'kid' | 'kin' | 'friend' } ya da null (kendine alır). got: bu akşam hediye almış olanlar; peace: küse de alınır mı. */
+export function giftFor(state, c, people, got = new Set(), peace = true) {
   let best = null;
   for (const o of people) {
     if (o === c || o.role || o.mood?.grief) continue;
@@ -101,7 +101,7 @@ export function giftFor(state, c, people, got = new Set()) {
     let v = 0;
     if (c.partnerId === o.id && o.partnerId === c.id) [tie, v] = ['lover', 200];
     else if (o.isChild && isFamily(c, o)) [tie, v] = ['kid', 190];
-    else if (!c.isChild && !o.isChild && atOdds(state, c, o)) { if (seeksPeace(state, c, o) && !refusesPeace(state, c, o)) [tie, v] = ['peace', 150]; } // hazır olmayana tezgâhtan gidilmez
+    else if (!c.isChild && !o.isChild && atOdds(state, c, o)) { if (peace && seeksPeace(state, c, o) && !refusesPeace(state, c, o)) [tie, v] = ['peace', 150]; } // hazır olmayana tezgâhtan gidilmez
     else if (isFamily(c, o)) [tie, v] = ['kin', 80 + f * 0.3];
     else if (f >= 20) [tie, v] = ['friend', f];
     if (!tie) continue;
@@ -176,7 +176,7 @@ export function sanitizeStall(raw) {
       d: int(o.d), k: o.k, y: int(o.y), ...(o.fair ? { fair: true } : {}),
       ...(int(o.tx) !== null && int(o.ty) !== null ? { tx: int(o.tx), ty: int(o.ty) } : {}),
       sold: STALL_KINDS.filter((k) => Array.isArray(o.sold) && o.sold.includes(k)),
-      ...(int(o.by) !== null ? { by: int(o.by) } : {}),
+      ...(int(o.by) !== null ? { by: int(o.by) } : {}), ...(o.late ? { late: true } : {}),
       seen: ids(o.seen), said: ids(o.said).filter((i) => STALL_LINES[i]),
       owe: (Array.isArray(o.owe) ? o.owe : []).filter((e) => Array.isArray(e) && int(e[0]) !== null && int(e[1]) !== null && S.goods[e[2]]).map((e) => [int(e[0]), int(e[1]), e[2], e[3] === 'peace' ? 'peace' : 'friend']).slice(0, 60),
       ...(o.show && Number.isFinite(o.show.p) ? { show: { p: Math.max(0, Math.min(1, o.show.p)), ...(o.show.done ? { done: true } : {}) } } : {}),

@@ -154,6 +154,7 @@ export class FestivalSceneSystem {
         part.on = true;
         part.since = 0;
         this.world.releaseAll(c.id);
+        if (!part.bench) this.stepOut(c);
       }
       part.since += tick.gameMinutes;
       part.real = (part.real ?? 0) + tick.dtSeconds;
@@ -193,6 +194,15 @@ export class FestivalSceneSystem {
       c.starCrown = false;
       c.gesture = on && !c.mood.grief ? CORNER_GESTURES[c.task.corner] ?? 'dance' : null;
     }
+  }
+
+  /** (54.1) Yürünmez bir karodaysa (bank, evin eşiği) hemen dibindeki açık karoya iner. */
+  stepOut(c) {
+    const { tileX: x, tileY: y } = c;
+    if (this.world.map.isWalkable(x, y)) return;
+    if (isOpen(this.world, x, y + 1)) c.y = (y + 1) * T + 1;
+    else if (isOpen(this.world, x - 1, y)) c.x = x * T - 1;
+    else if (isOpen(this.world, x + 1, y)) c.x = (x + 1) * T + 1;
   }
 
   leave(id) {

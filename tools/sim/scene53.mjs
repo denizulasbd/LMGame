@@ -5,7 +5,10 @@ import { openGame } from './lib.mjs';
 // (54.1) Açık sayfa havuzu: her senaryo tarayıcıyı ve 490 modülü baştan açmasın. openTownPage, openGame({ seed: 5 }) gibi kullanılır; browser.close()
 // sayfayı havuza bırakır, sıradaki senaryo aynı sayfada boş oyunun kaydı yüklenerek (sahne ve bütün sistemler yeniden kurulur) başlar.
 const idle = [];
-export async function openTownPage({ view = [1000, 640] } = {}) { // view: sahnenin 20 x 12 karoluk penceresi 3 kat yakınlıkta sığar
+// view: sahnenin 20 x 12 karoluk penceresi 3 kat yakınlıkta sığar. fresh: havuzu kullanmaz, oyunu gerçekten baştan açar (ihtiyaçların ilk
+// saatlerini karşılaştıran denge denetimleri; yeni açılan ve kayıttan yüklenen kasabada sakinler şenliğe başka sırayla gelir).
+export async function openTownPage({ view = [1000, 640], fresh = process.env.LMGAME_NOPOOL === '1' } = {}) {
+  if (fresh) return openGame({ seed: 5, viewport: { width: view[0], height: view[1] } });
   const slot = idle.pop() ?? (await openSlot());
   if (String(slot.view) !== String(view)) {
     await slot.page.setViewportSize({ width: view[0], height: view[1] });
@@ -14,23 +17,21 @@ export async function openTownPage({ view = [1000, 640] } = {}) { // view: sahne
   }
   const errors = [];
   slot.sink = errors;
-  if (slot.used) {
-    await slot.page.evaluate(() => {
-      for (const k of Object.keys(window)) if (k.startsWith('__') && k !== '__blank' && !(k in window.__own)) delete window[k];
-      delete window.fest;
-      delete window.probe;
-      localStorage.setItem('lmgame.save.v2', window.__blank);
-      window.game.events.emit('ui:load');
-      Object.assign(window.game.state.time, { paused: false, speed: 4 });
-    });
-  }
-  slot.used = true;
+  // İlk kullanımda da yüklenir: bütün senaryolar aynı yoldan, birebir aynı durumdan başlasın
+  await slot.page.evaluate(() => {
+    for (const k of Object.keys(window)) if (k.startsWith('__') && k !== '__blank' && !(k in window.__own)) delete window[k];
+    delete window.fest;
+    delete window.probe;
+    localStorage.setItem('lmgame.save.v2', window.__blank);
+    window.game.events.emit('ui:load');
+    Object.assign(window.game.state.time, { paused: false, speed: 4 });
+  });
   return { page: slot.page, errors, browser: { close: async () => { idle.push(slot); } } };
 }
 
 async function openSlot() {
   const { page } = await openGame({ seed: 5, viewport: { width: 1000, height: 640 } });
-  const slot = { page, sink: [], used: false, view: [1000, 640] };
+  const slot = { page, sink: [], view: [1000, 640] };
   page.on('pageerror', (e) => slot.sink.push(String(e.stack ?? e)));
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') slot.sink.push(`[${m.type()}] ${m.text()}`); });
   await page.evaluate(async () => {

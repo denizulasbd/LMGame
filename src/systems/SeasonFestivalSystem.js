@@ -122,7 +122,6 @@ export class SeasonFestivalSystem {
         const dx = x < venue.tileX ? venue.tileX - x : x >= venue.tileX + w ? x - (venue.tileX + w - 1) : 0;
         const dy = y < venue.tileY ? venue.tileY - y : y >= venue.tileY + h ? y - (venue.tileY + h - 1) : 0;
         const d = Math.max(dx, dy);
-        if (this.world.stall?.reserved().some((t) => t.x === x && t.y === y)) continue; // (54.1) tezgâhın ve önünün yeri
         if (d < rMin || d > rMax || !map.isWalkable(x, y) || map.getOccupant(x, y) !== 0 || map.get(x, y) === 'water') continue;
         candidates.push({ x, y, d });
       }
@@ -135,11 +134,12 @@ export class SeasonFestivalSystem {
     const order = tight ? (a, b) => openness(a) - openness(b) || a.d - b.d : (a, b) => a.d - b.d;
     const shuffled = this.rng.shuffle(candidates).sort(order);
     const decor = [];
+    const kept = new Set((this.world.stall?.reserved() ?? []).map((t) => `${t.x},${t.y}`)); // (54.1) tezgâhın ve önünün yeri süse verilmez
     for (const [kind, count] of festival.decor) {
       for (let i = 0; i < count; i++) {
         // (54.2) Kardan adamı sakinler yapar: kuytuya değil, çevresi ve önü açık bir karoya
         const list = kind === 'snowman' ? [...candidates].sort((a, b) => openness(b) - openness(a) || Number(roomy.has(`${b.x},${b.y + 1}`)) - Number(roomy.has(`${a.x},${a.y + 1}`)) || a.d - b.d || a.y - b.y || a.x - b.x) : shuffled;
-        const spot = list.find((c) => !decor.some((d) => Math.abs(d.tx - c.x) + Math.abs(d.ty - c.y) < 3));
+        const spot = list.find((c) => !kept.has(`${c.x},${c.y}`) && !decor.some((d) => Math.abs(d.tx - c.x) + Math.abs(d.ty - c.y) < 3));
         if (!spot) break;
         decor.push({ kind, tx: spot.x, ty: spot.y, x: spot.x * T + 8, y: spot.y * T + 14 });
       }

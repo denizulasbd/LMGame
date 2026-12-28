@@ -10,7 +10,7 @@
 // Durum: state.stall (isteğe bağlı kayıt alanı; biçimi Stall.js'in başında).
 // Olaylar: 'stall:opened' { festival, open }, 'stall:closed', 'stall:bought' { kind, item, text }, 'stall:shown' { season, text }.
 import { STALL as S, STALL_ITEMS, STALL_TEXT, STALL_LINES, STALL_GRUMPY_NEXT } from '../data/stall.js';
-import { SCENES, SCENE_RULES as R } from '../data/festivalScenes.js';
+import { SCENES, SCENE_RULES as R, familyOf } from '../data/festivalScenes.js';
 import { SEASON_FESTIVALS } from '../data/festivals.js';
 import { FAIRS } from '../data/fair.js';
 import { getSeason } from '../data/seasons.js';
@@ -18,11 +18,11 @@ import { gestureClock } from '../rendering/Gestures.js';
 import { coverMap } from '../rendering/CoverMap.js';
 import { clamp } from '../utils/math.js';
 import { dative, ablative } from '../utils/turkish.js';
-import { atOdds } from './FestivalScene.js';
+import { atOdds, roleOf } from './FestivalScene.js';
 import { payCoins } from './Citizens.js';
 import { putInBag } from './StallBag.js';
 import { addMemory } from './MemorySystem.js';
-import { boxOf, zoneOf, isOpen, pickWindow, walkFrom } from './StageLayout.js';
+import { boxOf, zoneOf, isOpen, pickWindow, walkFrom, rowsFor } from './StageLayout.js';
 import { fairVenue, fairOwnsToday } from './Fair.js';
 import { stallOf, stallYear, stallGoods, showStart, wearOf, sellerFor, giftFor, goodFor, goodPrice, payerFor, stallLine } from './Stall.js';
 
@@ -161,17 +161,29 @@ export class StallSystem {
       const need = loose ? [[0, 0], [1, 0], [0, 1]] : [[0, 0], [1, 0], [0, 1], [1, 1]];
       return need.every(([dx, dy]) => tile(x + dx, y + dy));
     };
+    // Tezgâh kurulunca dizilere (halay, horon, sofra) kaç kişilik yer kalır
+    const people = Math.max(12, Math.round(this.world.characters.length * 0.8));
+    const seats = (x, y) => {
+      const taken = new Set([[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]].map(([a, b]) => `${a},${b}`));
+      const inside = (a, b) => at.has(`${a},${b}`) && !taken.has(`${a},${b}`);
+      return rowsFor(inside, win, box, people).reduce((n, r) => n + r.n, 0);
+    };
     let best = null;
     if (open.tx !== undefined && fits(open.tx, open.ty, true)) best = { x: open.tx, y: open.ty };
     for (const [loose, gap, outside] of best ? [] : [[false, S.gap[0], false], [true, S.gap[0], false], [true, 1.4, false], [true, 1.4, true]]) {
+      const list = [];
       for (const t of clear) {
         if (t.gap < gap || (!outside && (!inWin(t) || !inWin(tile(t.x + 1, t.y)) || !inWin(tile(t.x, t.y + 1)))) || !fits(t.x, t.y, loose)) continue;
         // Şenlik yerinin yanı başında (gap: üç karo), çeşmenin hizasında ya da arkasında (önünde dans edilir), kuytuda, önü açık
         const near = Math.min(t.gap, tile(t.x + 1, t.y).gap);
-        const v = Math.abs(near - S.gap[1]) * 1.1 + Math.max(0, t.y - box.y - box.h + 1) * 0.5 + (room(t.x, t.y) + room(t.x + 1, t.y)) * 0.16 + t.walk * 0.15 - (tile(t.x + 2, t.y + 1) || tile(t.x - 1, t.y + 1) ? 0.6 : 0);
-        if (!best || v < best.v) best = { v, x: t.x, y: t.y };
+        const v = Math.abs(near - S.gap[1]) * 1.1 + Math.max(0, t.y - box.y - box.h + 1) * 0.5 + (room(t.x, t.y) + room(t.x + 1, t.y)) * 0.16 + t.walk * 0.15 + (isOpen(this.world, t.x - 1, t.y) || isOpen(this.world, t.x + 2, t.y) ? 0 : 5) /* sokağı tıkamasın */ - (tile(t.x + 2, t.y + 1) || tile(t.x - 1, t.y + 1) ? 0.6 : 0);
+        list.push({ v, x: t.x, y: t.y });
       }
-      if (best) break;
+      if (!list.length) continue;
+      // En uygun birkaç yerden, dans dizilerine en az dokunanı
+      const top = list.sort((a, b) => a.v - b.v).slice(0, S.tries).map((s) => ({ ...s, n: seats(s.x, s.y) }));
+      best = top.sort((a, b) => a.v - a.n * S.seatWorth - (b.v - b.n * S.seatWorth) || a.y - b.y || a.x - b.x)[0];
+      break;
     }
     if (!best) return false;
     open.tx = best.x;
@@ -197,13 +209,20 @@ export class StallSystem {
 
   /** Şenlik sahnesinin boş bırakacağı karolar: tezgâh ve kuyruğun başı. */
   reserved() {
-    return this.today && this.site ? [...this.site.tiles, ...this.site.queue.slice(0, 2)] : [];
+    if (!this.today || !this.site) return [];
+    const shut = this.today.late || S.skipActs.includes(this.world.festivalScene?.stage?.info?.act.key); // alışveriş yokken kuyruğun yeri de sahnenindir
+    return shut ? this.site.tiles : [...this.site.tiles, ...this.site.queue.slice(0, 2)];
   }
 
   /** Bu karo tezgâhın kendi karosu mu (yol bulma ve sahne kaçınır)? */
   covers(x, y) {
     const s = this.site;
     return s !== null && y === s.y && (x === s.x || x === s.x + 1);
+  }
+
+  /** Şenlik sürerken yol bulma bu karodan kaçınır. Gündüz yalnızca tabela vardır: geçen, tezgâhın arkasından geçer gibi görünür; kimsenin yolu, işi değişmez. */
+  busyTile(x, y) {
+    return this.site !== null && this.state.events.festival.active && this.covers(x, y);
   }
 
   /** Dünya pikseli tezgâhın üstünde mi (tıklama)? */
@@ -289,8 +308,27 @@ export class StallSystem {
       if (!c || c.task?.activity !== 'festival' || c.task.phase !== 'perform' || (c.mood.grief && e.step !== 'done')) this.finish(id);
     }
     if (this.show) return;
+    // Son perde (dans, sofra, ateş başı) herkesindir: tezgâhtar da şenliğe katılır, tabela geri döner
+    if (!open.late && this.lastCall(run) < S.shop.packMinutes) this.pack(open);
+    if (open.late || S.skipActs.includes(this.world.festivalScene?.stage?.info.act.key)) return;
     this.staff(open);
     this.invite(open, run);
+  }
+
+  /** Son perdeye kaç dakika kaldı? */
+  lastCall(run) {
+    const { acts } = SCENES[run.k];
+    return run.e - (run.e - run.s) * acts.at(-1).share - this.state.totalMinutes;
+  }
+
+  /** Alışveriş biter: müşteriler işini bitirir, tezgâhtar şenliğe döner. */
+  pack(open) {
+    if ([...this.errands.values()].some((e) => ['queue', 'buy'].includes(e.step))) return;
+    open.late = true;
+    const { by } = open;
+    if (by === undefined) return;
+    this.finish(by);
+    open.by = by;
   }
 
   here() {
@@ -318,51 +356,44 @@ export class StallSystem {
     if (now < this.nextAt && this.nextAt - now < 60) return;
     this.nextAt = now + S.shop.everyMinutes;
     const share = (now - run.s) / (run.e - run.s);
-    if (!this.sellerHere || share > S.shop.lastShare) return;
-    const active = [...this.errands.values()].filter((e) => e.step !== 'sell');
-    if (active.length >= S.shop.max) return;
     const sys = this.world.festivalScene;
-    const all = this.here().filter((c) => !this.errands.has(c.id));
+    if (!this.sellerHere || this.lastCall(run) < S.shop.packMinutes * 2) return;
+    const active = [...this.errands.values()].filter((e) => e.step !== 'sell');
+    const crowd = this.here();
+    if (active.length >= Math.min(S.shop.max, Math.max(1, Math.floor(crowd.length / S.shop.perPerson)))) return;
+    const all = crowd.filter((c) => !this.errands.has(c.id));
     // Verilmeyi bekleyen hediyeler: alacak kişi boştaysa götürülür
     for (const [i, [from, to, good, tie]] of open.owe.entries()) {
       const a = all.find((c) => c.id === from);
       const b = all.find((c) => c.id === to);
-      if (!a || !b || !this.loose(sys, a) || !this.reachable(sys, b)) continue;
+      if (!a || !b || !this.loose(sys, a) || !this.reachable(sys, b) || (sys.stage.info.act.stage !== 'gather' && sys.roleIn(a, sys.stage) === 'main')) continue;
       open.owe.splice(i, 1);
-      this.standUp(a);
-      this.errands.set(from, { step: 'bring', to, good, tie, since: now, main: false });
+      sys.stepOut(a);
+      this.errands.set(from, { step: 'bring', to, good, tie, since: now });
       return;
     }
-    const mains = active.filter((e) => e.main).length;
     const queue = active.filter((e) => ['go', 'queue', 'buy'].includes(e.step)).length;
     if (queue >= 3) return;
-    const act = sys?.stage?.info.act;
+    const { act, end, i: nth } = sys.stage.info;
+    const after = SCENES[run.k].acts[nth + 1];
+    const next = end - now < S.shop.hurryBack && !after?.calm ? after : null; // sakin perdeye (alay) geç de katılınır
     const list = [];
     for (const c of all) {
       if (open.seen.includes(c.id) || c.mood.grief || c.needs.energy < R.tiredEnergy) continue;
       if (has(c, 'introvert') && (share < S.shop.quietFrom || queue > 0)) continue; // kalabalık dağılınca
       const poor = !Object.keys(S.goods).some((g) => goodPrice(c, g) <= (c.coins ?? 0));
       if (poor && !c.isChild) continue;
-      const loose = this.loose(sys, c) && sys.roleIn(c, sys.stage) !== 'main';
-      const main = !loose && act?.stage !== 'gather';
-      if (main && (mains >= S.shop.main || act?.contest || !this.loose(sys, c))) continue;
-      list.push({ c, main, v: (main ? 50 : 0) + Math.hypot(c.tileX - this.site.x, c.tileY - this.site.y) + (c.isChild ? -4 : 0) });
+      // Perdede işi olan (dans eden, yarışan, sofradaki) çağrılmaz; toplanma perdesinde herkes serbesttir. Yarışmanın seyircisinden en çok biri
+      if (!this.loose(sys, c) || (next && roleOf(c, next) === 'main')) continue;
+      const fan = act.stage !== 'gather' && sys.roleIn(c, sys.stage) === 'main';
+      if (fan && (!act.contest || sys.parts.get(c.id)?.role !== 'crowd' || active.some((e) => e.fan))) continue;
+      list.push({ c, fan, v: (fan ? 60 : 0) + Math.hypot(c.tileX - this.site.x, c.tileY - this.site.y) + (c.isChild ? -4 : 0) });
     }
     const pick = list.sort((a, b) => a.v - b.v || a.c.id - b.c.id)[0];
     if (!pick) return;
     open.seen.push(pick.c.id);
-    this.standUp(pick.c);
-    this.errands.set(pick.c.id, { step: 'go', main: pick.main, since: now });
-  }
-
-  /** Banktan kalkar: oturduğu karo yürünmezse önündeki karoya iner. */
-  standUp(c) {
-    const { tileX: x, tileY: y } = c;
-    if (this.world.map.isWalkable(x, y)) return;
-    if (isOpen(this.world, x, y + 1)) c.y = (y + 1) * T + 1;
-    else if (isOpen(this.world, x - 1, y)) c.x = x * T - 1;
-    else if (isOpen(this.world, x + 1, y)) c.x = (x + 1) * T + 1;
-    c.pose = 'gather';
+    sys.stepOut(pick.c);
+    this.errands.set(pick.c.id, { step: 'go', since: now, fan: pick.fan });
   }
 
   /** Perdede sabit bir yeri (sıra, çift, sofra, yarış) olmayan kişi mi? */
@@ -459,7 +490,7 @@ export class StallSystem {
   choose(c, e) {
     const people = this.here();
     const got = new Set(this.book.gifts.map((g) => g[0]));
-    const gift = has(c, 'glutton') && !c.isChild && c.id % 2 ? null : c.isChild ? null : giftFor(this.state, c, people, got);
+    const gift = has(c, 'glutton') && !c.isChild && c.id % 2 ? null : c.isChild ? null : giftFor(this.state, c, people, got, S.shop.peace.includes(familyOf(this.state.festivalScene?.run?.k)));
     let good = goodFor(c, gift);
     let price = goodPrice(c, good);
     if (c.isChild && (c.coins ?? 0) < price) {
@@ -477,7 +508,8 @@ export class StallSystem {
     const purse = e.payer !== undefined ? this.world.getCharacter(e.payer) : c;
     if (!purse || !payCoins(purse, e.price)) return false;
     this.state.stats.purchases = (this.state.stats.purchases ?? 0) + 1;
-    this.events.emit('citizen:bought', { character: purse, kind: e.good, price: e.price, building: null, stall: true });
+    this.events.emit('stall:sold', { character: purse, for: e.payer !== undefined ? c : e.to !== undefined ? this.world.getCharacter(e.to) : c, good: e.good, price: e.price });
+    if (purse === c && e.to === undefined) this.events.emit('citizen:bought', { character: c, kind: e.good, price: e.price, building: null }); // kendine aldı: "kendimi şımartsam" dileği
     if (purse !== c) {
       this.relationships.add(purse, c, S.shop.score);
       this.remember(purse, 'gave', c, e.good);
@@ -494,7 +526,6 @@ export class StallSystem {
     if (this.book.gifts.some((g) => g[0] === c.id && g[1] === good)) return;
     this.hold(c.id, good);
     c.needs.fun = clamp(c.needs.fun + S.shop.fun, 0, 100);
-    if (S.goods[good].hunger) c.needs.hunger = clamp(c.needs.hunger + S.goods[good].hunger, 0, 100);
     this.remember(c, 'self', null, good);
   }
 
@@ -547,7 +578,6 @@ export class StallSystem {
       if (o.visible && !o.bubble) o.showBubble('heart', 1.6);
     }
     o.needs.fun = clamp(o.needs.fun + S.shop.fun, 0, 100);
-    if (S.goods[e.good].hunger) o.needs.hunger = clamp(o.needs.hunger + S.goods[e.good].hunger, 0, 100);
     this.hold(o.id, e.good);
   }
 
@@ -556,7 +586,7 @@ export class StallSystem {
     for (const [id, e] of this.errands) {
       if (e.to !== c.id || e.step !== 'give' || c.waypoints || !c.gesture) continue;
       const from = this.world.getCharacter(id);
-      if (!from) return;
+      if (!from || !this.reachable(this.world.festivalScene, c)) return; // perde değişti, halkaya girdi: düzeni bozulmasın
       c.facing = Math.abs(from.x - c.x) >= Math.abs(from.y - c.y) ? (from.x > c.x ? 'right' : 'left') : from.y > c.y ? 'down' : 'up';
       c.gesture = e.given ? 'hold' : 'laugh';
       c.prop = e.given ? e.good : null;

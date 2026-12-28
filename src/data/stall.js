@@ -16,31 +16,36 @@ export const STALL = {
   wearDays: 7, // giysi şenliğin ertesi gününden başlayarak bu kadar gün takılır
   wearFun: 3, // giysiyi ilk taktığı gün
   surpriseFun: 8, // sürprizi görenlere, bir kez
-  gap: [2.2, 3.4], // tezgâhın şenlik yerine uzaklığı (karo): en az, istenen
+  tries: 24, // yer seçerken dans dizilerine etkisine bakılan en iyi aday sayısı
+  seatWorth: 0.5, // dizide yitirilen bir kişilik yerin bedeli
+  gap: [2.2, 4.6], // tezgâhın şenlik yerine uzaklığı (karo): en az, istenen
   // Sürprizin anı: mevsimin şu perdesinin şu payı; süresi gerçek saniye (hızlı oyunda en çok şenliğin maxShare payı kadar). Geç alınırsa
   // hemen başlar; şenliğin `latest` payından sonra artık alınamaz
   show: { at: { spring: [null, 0.2], summer: [null, 0.3], autumn: ['harman', 0.66], winter: [null, 0.14] }, latest: 0.86, seconds: 9, maxShare: 0.2 },
   // Sakinlerin alışverişi: aynı anda tezgâha gidenler, kuyruk, oyun dakikası olarak işlerin süresi
   shop: {
-    max: 3, // yolda, kuyrukta ve hediyesini götürenler toplamı
-    main: 1, // bunlardan perdede işi olan (dans eden, sofradaki...) en çok bu kadarı
-    everyMinutes: 5,
-    buyMinutes: 5,
-    giveMinutes: 5,
+    max: 3, // yolda, kuyrukta ve hediyesini götürenler toplamı (kalabalık şenlikte; azsa her on kişiye biri)
+    perPerson: 10,
+    everyMinutes: 4,
+    buyMinutes: 4,
+    giveMinutes: 4,
+    hurryBack: 20, // sıradaki perdede işi olan, perdenin bitmesine bu kadar dakika kala çağrılmaz (halaya geç kalmasın)
+    packMinutes: 10, // son perdeden bu kadar önce tezgâhtar toplanır
     patience: 45, // bu kadar dakikada bitmeyen iş bırakılır
-    lastShare: 0.9, // şenliğin bu payından sonra yeni müşteri gelmez
     quietFrom: 0.45, // içine kapanık: şenliğin bu payından sonra, kuyruk boşken
     holdMinutes: 240, // hediye bu kadar süre elde ya da göğüste durur
     score: 2, // hediyenin ilişkiye etkisi (Çiçek Şenliği'ndeki çiçekle aynı)
-    fun: 4,
+    fun: 2,
+    peace: ['sun', 'harvest'], // küsler tezgâhtan alınan kurabiyeyle bu şenliklerde barışır; ötekilerde çiçek ve kartopu barıştırır
     haggle: 1, // girişimcinin pazarlıkta kırdığı
   },
-  goods: { cookie: { name: 'kurabiye', price: 2, hunger: 8 }, hanky: { name: 'mendil', price: 3 }, badge: { name: 'rozet', price: 3 }, toy: { name: 'oyuncak at', price: 4 } },
-  minPeople: 8, // şenlikte bundan az kişi varsa tezgâhtar durmaz, tabela bekler (oyuncu yine alabilir)
+  goods: { cookie: { name: 'kurabiye', price: 2 }, hanky: { name: 'mendil', price: 3 }, badge: { name: 'rozet', price: 3 }, toy: { name: 'oyuncak at', price: 4 } },
+  skipActs: ['snowman'], // herkesin eline iş düşen ilk perde: tezgâhtar da kardan adama yardım eder, tezgâhı tabela bekler
+  minPeople: 16, // şenlikte bundan az kişi varsa tezgâhtar durmaz, tabela bekler (oyuncu yine alabilir)
   callEvery: 9, // tezgâhtarın seslenişi (gerçek saniye)
   speechSeconds: 3.4,
   // Tezgâhtar: huyuna göre (en yüksek puan; eşitlikte kasabaya önce gelen). Geçen şenliğin tezgâhtarı bir kez dinlenir
-  seller: { quirks: { entrepreneur: 50, festive: 12 }, traits: { socialButterfly: 30, cheerful: 25, ambitious: 6, grumpy: -60, introvert: -60, sleepyhead: -15 }, rest: -28 },
+  seller: { quirks: { entrepreneur: 50, festive: 12 }, traits: { socialButterfly: 30, cheerful: 25, ambitious: 6, grumpy: -60, introvert: -60, sleepyhead: -15 }, elder: 34, rest: -28 }, // elder: yaşı büyük olan oturup satar, halay gençlere kalır
 };
 
 // Mevsim -> dört ürün. Sıra penceredeki sıradır. text: ne işe yaradığı, tek cümle.

@@ -16,7 +16,7 @@ const CARDINALS = [
 ];
 
 const LOCAL_MARGIN = 10; // (34.1) yerel bağlantı denetiminin kapanan karoların çevresindeki kutu payı (karo)
-const STALL_COST = 6; // (54.1) şenlik tezgâhının karosu: yol kapanmaz ama kimse tezgâhın içinden geçmek istemez
+const STALL_COST = 2; // (54.1) şenlik tezgâhının karosu: yol kapanmaz ama şenlikte kimse tezgâhın içinden geçmek istemez
 const MIN_MOVE_COST = 0.35; // en ucuz karo maliyeti (parke taş yol); A* tahmininin doğru kalması için
 
 export class World {
@@ -45,7 +45,7 @@ export class World {
       height: map.height,
       minCost: MIN_MOVE_COST,
       isWalkable: (x, y) => map.isWalkable(x, y),
-      cost: (x, y) => map.getMoveCost(x, y) + (this.stall?.covers(x, y) ? STALL_COST : 0),
+      cost: (x, y) => map.getMoveCost(x, y) + (this.stall?.busyTile(x, y) ? STALL_COST : 0),
     };
 
     this.refreshStaticData();
