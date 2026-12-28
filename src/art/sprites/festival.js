@@ -186,6 +186,29 @@ export function getFestivalDecorSprite(kind, { frame = 0, stage = 2 } = {}) {
   }
 }
 
+// (53) Şenlikte elde tutulanlar ve yarışın küçük parçaları. Tutma noktası: [x, y] (görselin içinde elin yeri).
+const PROPS = {
+  flower0: { rows: ['.p.', 'pPp', '.p.', '.v.', '.v.'], grip: [1, 4] },
+  flower1: { rows: ['.u.', 'uPu', '.u.', '.v.', '.v.'], grip: [1, 4] },
+  flower2: { rows: ['.i.', 'iPi', '.i.', '.v.', '.v.'], grip: [1, 4] },
+  mendil0: { rows: ['KKKKK.', 'KuuoK.', '.KuuuK', '..KKK.'], grip: [0, 3] },
+  mendil1: { rows: ['.KKKK.', 'KouuuK', 'KuuKK.', 'KKK...'], grip: [5, 3] },
+  basket: { rows: ['..xxxx..', '.x.pu.x.', 'KpPuipoK', 'KXEXEXEK', '.KXEXEK.', '..KKKK..'], grip: [3, 3] },
+  sprig0: { rows: ['.p.', 'pPp', 'vpv', '.v.'], grip: [1, 3] }, // yerde bekleyen çiçekler
+  sprig1: { rows: ['.u.', 'uPu', 'vuv', '.v.'], grip: [1, 3] },
+  sprig2: { rows: ['.i.', 'iPi', 'viv', '.v.'], grip: [1, 3] },
+  star: { rows: ['..P..P..P...', '.PyPPyPPyP..', '.vPvPvPvPv..'], grip: [6, 2] }, // Çiçek Yıldızı'nın altın tacı
+};
+/** { sprite, x, y }: x, y elin görsel içindeki yeri. Bilinmeyen ad: null. */
+const propCache = new Map();
+export function getFestivalProp(name) {
+  if (!propCache.has(name)) {
+    const def = PROPS[name];
+    propCache.set(name, def ? { sprite: getSprite(`festival:prop:${name}`, def.rows), x: def.grip[0], y: def.grip[1] } : null);
+  }
+  return propCache.get(name);
+}
+
 /** Çiçek Şenliği'nde saçtaki çiçek (3 renk). */
 export function getFlowerCrownSprite(variant = 0) {
   const v = variant % CROWNS.length;

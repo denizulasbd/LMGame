@@ -25,7 +25,7 @@ export class MovementSystem {
     for (const c of list) {
       c.animTime += tick.simDt;
       // (29.2) ruh hali yürüme hızını da etkiler (tükenmiş / yaslı ağır, dinlenmiş çevik yürür; konuklarda mood yoktur)
-      if (c.waypoints && tick.simDt > 0) this.advance(c, tick.simDt * healthWalkMultiplier(c, now) * spiceWalkMultiplier(c, now) * (c.mood ? c.mood.moveMul : 1));
+      if (c.waypoints && tick.simDt > 0) this.advance(c, tick.simDt * healthWalkMultiplier(c, now) * spiceWalkMultiplier(c, now) * (c.mood ? c.mood.moveMul : 1) * (c.hurry ?? 1)); // (53) hurry: çiçek yarışında koşar
     }
   }
 

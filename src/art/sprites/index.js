@@ -55,5 +55,5 @@ export { SILO_ART, getSiloSprite } from './structuresGranary.js';
 export { LOOM_ART, BREWERY_ART, getLoomSprite, getBrewerySprite } from './structuresRefinery.js';
 export { WINERY_ART, getWinerySprite } from './structuresWineryArt.js'; // (35.6)
 export { TRADING_POST_ART, TRADE_SHIP_ART, CARAVAN_ART, getTradingPostSprite, getTradeShipSprite, getCaravanSprite } from './structuresTrade.js';
-export { getFestivalDecorSprite, getFlowerCrownSprite } from './festival.js';
+export { getFestivalDecorSprite, getFlowerCrownSprite, getFestivalProp } from './festival.js';
 export { getAnimalSprite, getRabbitSprite, getDeerSprite, getCatSprite, getDogSprite } from './animals.js';

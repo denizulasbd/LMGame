@@ -6,7 +6,8 @@
 //   5 pantolon   0 pantolon gölgesi   6 ten   7 ten gölgesi   8 ayakkabı
 //
 // Görünümler: front (aşağı bakan), back (yukarı), side (sağa; sola bakış aynalanır)
-// Kareler: idle0/idle1 (nefes), walk0/walk1 (yürüme), sit0/sit1 (oturma, yalnızca önden)
+// Kareler: idle0/idle1 (nefes), walk0/walk1 (yürüme), sit0/sit1 (oturma, yalnızca önden); (53) hareket kareleri gestureFrames.js'te
+// (cheer0, clap1, halay2...): iki yandan GESTURE_PAD piksel geniştir, çizen sprite.width'e göre ortalar
 //
 // Görünüş (look, 9. aşama): { child, coat, bag }
 //   child: çocuk (12x14): aynı baş, kısa gövde — gövdenin iki satırı çıkarılır
@@ -17,6 +18,7 @@
 //           elinde ahşap yürüyüş bastonu; otururken baston bırakılır). null = standart yetişkin / çocuk.
 import { PALETTE, CHARACTER_COLORS } from '../palette.js';
 import { applyOutfit } from './outfits.js';
+import { GESTURE_FRAMES, composeGesture } from './gestureFrames.js'; // (53)
 import { getSprite, composeRows, flipRowsHorizontal, squashRows, emptyRows } from '../PixelSprite.js';
 
 export const CHARACTER_WIDTH = 12;
@@ -61,6 +63,16 @@ const FRONT_LEGS = {
   idle: ['..K55KK55K..', '..K50KK05K..', '..K88KK88K..'],
   walk0: ['..K55KK55K..', '..K88KK05K..', '...KK.K88K..'],
   walk1: ['..K55KK55K..', '..K50KK88K..', '..K88K.KK...'],
+  // (53) hareket kareleri: sola / sağa adım, ayaklar açık, bitişik, çapraz, diz yukarı, diz çökme, ayak vurma
+  outL: ['.K555KK55K..', 'K50K..K05K..', 'K88K..K88K..'],
+  outR: ['..K55KK555K.', '..K50K..K05K', '..K88K..K88K'],
+  apart: ['.K555KK555K.', 'K50K....K05K', 'K88K....K88K'],
+  close: ['...K5555K...', '...K5005K...', '...K8888K...'],
+  cross: ['...K5555K...', '..K05K50K...', '..K88KK88K..'],
+  kick: ['..K55KK555K.', '..K50K.K888K', '..K88K..KKK.'],
+  kneel: ['.K555KK555K.', '.K05KKKK50K.', '.K88K..K88K.'],
+  step: ['..K55KK55K..', '..K50KK05K..', '..K88KK88K..'],
+  tap: ['..K55KK55K..', '..K50KK05K..', '..K88KK8KK..'],
 };
 
 const SIDE_UPPER = [
@@ -85,6 +97,16 @@ const SIDE_LEGS = {
   idle: ['...K5555K...', '...K5005K...', '...K88888K..'],
   walk0: ['..K555555K..', '.K50K..K05K.', '.K88K..K888K'],
   walk1: ['...K5555K...', '...K50K5K...', '...KK8888K..'],
+  // (53)
+  outL: ['..K5555K....', '.K50KK05K...', '.K88KK888K..'],
+  outR: ['...K55555K..', '...K50KK05K.', '...K88KK888K'],
+  apart: ['..K555555K..', '.K50K..K05K.', '.K88K..K888K'],
+  close: ['...K5555K...', '...K5005K...', '...K88888K..'],
+  cross: ['...K5555K...', '...K0550K...', '..K88K888K..'],
+  kick: ['...K55555K..', '...K50KK055K', '...K88K.K88K'],
+  kneel: ['..K555555K..', '.K5000KK55K.', '.K88KK.K888K'],
+  step: ['..K555555K..', '..K50KK05K..', '..K88KK888K.'],
+  tap: ['...K5555K...', '...K5005K...', '...K888K8K..'],
 };
 
 // ---------------------------------------------------------------------------
@@ -283,7 +305,28 @@ const CHILD_HIP_ROW = 10; // nefes alırken çöken satır (yetişkinde 14)
 const CHILD_SEAT_ROWS = 11; // otururken korunan üst satırlar (baş, omuz, eller, kalça)
 const CHILD_SIT_SQUASH = 10; // oturma karesinde omuz satırı
 
+/** (53) Hareket karesi (gestureFrames.js): gövde bu dosyanın parçalarıyla giydirilir, kollar ve duruş orada kurulur. */
+function buildGesture(view, spec, hairStyle, look) {
+  const seen = spec.sit ? 'front' : view;
+  const legs = (seen === 'back' ? spec.legsBack : null) ?? spec.legs ?? 'idle';
+  let rows = dress(assemble(seen === 'side' ? 'side' : 'front', legs, hairStyle), seen, look);
+  rows = applyLifeStage(rows, seen, look, !spec.cane);
+  if (seen === 'back') rows = hideFace(rows);
+  rows = frostHair(rows, look, 0);
+  if (spec.squash) rows = squashRows(rows, [14]);
+  let seat = null;
+  if (spec.sit) {
+    const height = look.child ? CHILD_HEIGHT : CHARACTER_HEIGHT;
+    const keep = look.child ? CHILD_SEAT_ROWS : 15;
+    seat = (body) => [...emptyRows(height - keep - 1, CHARACTER_WIDTH).map((r) => [...r]), ...body.slice(0, keep), [...'..K88KK88K..']];
+    seat.offset = height - keep - 1;
+  }
+  return composeGesture(rows, seen, spec, { child: Boolean(look.child), dropRows: CHILD_REMOVED_ROWS, seat });
+}
+
 function buildFrame(view, frame, hairStyle, look) {
+  const gesture = GESTURE_FRAMES[frame];
+  if (gesture) return buildGesture(view, gesture, hairStyle, look);
   const baseView = view === 'back' ? 'front' : view;
   const sitting = frame === 'sit0' || frame === 'sit1';
   const legs = frame === 'walk0' || frame === 'walk1' ? frame : 'idle';

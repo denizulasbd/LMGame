@@ -1439,7 +1439,7 @@ export class Brain {
     if (!venue) return null;
     const plan = this.planGathering(c, venue, null, 'festival');
     if (!plan) return null;
-    return { ...plan, activity: 'ageCelebration', duration: Math.max(3, cel.until - now) };
+    return { ...plan, activity: 'ageCelebration', duration: Math.max(3, cel.until - now), hero: c.id % 2 === 0 }; // (53)
   }
 
   /** Düğün kutlamasına davetliyse meydanda kutlama yerine gitmek. */
@@ -1452,7 +1452,7 @@ export class Brain {
     if (!venue) return null;
     const plan = this.planGathering(c, venue, null, 'festival');
     if (!plan) return null;
-    return { ...plan, activity: 'weddingParty', duration: Math.max(3, party.until - now) };
+    return { ...plan, activity: 'weddingParty', duration: Math.max(3, party.until - now), hero: party.coupleIds.includes(c.id) }; // (53) hero: çift sevinir, davetliler alkışlar
   }
 
   /**

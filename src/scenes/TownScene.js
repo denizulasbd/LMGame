@@ -113,6 +113,7 @@ import { JOBS } from '../data/jobs.js';
 import { TOWN_NAME_MAX_LENGTH } from '../data/town.js';
 import { CHARACTER_NAME_MAX_LENGTH } from '../data/characters.js';
 import { AudioSystem } from '../systems/AudioSystem.js';
+import { advanceGestureClock } from '../rendering/Gestures.js'; // (53)
 import { FestivalEffects } from '../rendering/FestivalEffects.js';
 import { Random } from '../utils/random.js';
 import { getSelectionRing, getTargetMarker } from '../art/ui/index.js';
@@ -769,6 +770,7 @@ export class TownScene extends Scene {
     try {
       this.timeSystem.update(dt);
       tick = this.timeSystem.getTick(dt);
+      advanceGestureClock(tick.dtSeconds); // (53) hareketler ve şenlik ezgisi gerçek saniyeyle yürür
     } catch (error) {
       reportLoopError('zaman sistemi', error);
     }

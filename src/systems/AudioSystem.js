@@ -13,6 +13,8 @@
 // 'ui:toggleMute' ile ses açılıp kapanır (tercih localStorage'da), 'audio:muteChanged' yayınlanır.
 import { fireflyIntensity, isRainActive } from '../data/weather.js';
 import { getSeason } from '../data/seasons.js';
+import { BEAT_SECONDS } from '../data/gestures.js';
+import { gestureClock } from '../rendering/Gestures.js'; // (53) ezgi ile dans adımları aynı saatten
 
 const NOTE = { C4: 262, E4: 330, G4: 392, A4: 440, B4: 494, C5: 523, D5: 587, E5: 659, G5: 784, A5: 880, C6: 1047 };
 const FESTIVAL_MELODY = ['C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'D5', 'E5', 'G5', 'C6', 'A5', 'G5', 'E5', 'D5', 'C5', null];
@@ -24,7 +26,6 @@ const SEASON_MELODIES = {
   autumn: { notes: ['A4', 'C5', 'E5', 'C5', 'D5', 'B4', 'A4', null, 'E5', 'D5', 'C5', 'B4', 'A4', 'B4', 'A4', null], type: 'triangle', bass: 'A4' },
   winter: { notes: ['G5', null, 'E5', null, 'C5', 'D5', 'E5', null, 'A5', null, 'G5', null, 'E5', 'D5', 'C5', null], type: 'sine', bass: 'C4', bell: true },
 };
-const FESTIVAL_STEP_SECONDS = 0.3;
 const CHIME_COOLDOWN = 0.6;      // art arda gelen günlük kayıtları tek çan çalsın
 const WATER_SAMPLE_SECONDS = 0.5;
 const WATER_RADIUS_TILES = 6;    // kameranın ortasına bu kadar yakın su karoları duyulur
@@ -44,7 +45,7 @@ export class AudioSystem {
     this.getListener = getListener;
     this.birdTimer = 3;
     this.cricketTimer = 1;
-    this.festivalTimer = 0;
+    this.festivalBeat = -1; // (53) en son çalınan vuruş
     this.festivalStep = 0;
     this.lastChime = -10;
     this.time = 0;
@@ -192,10 +193,12 @@ export class AudioSystem {
       }
     }
     if (this.state.events.festival.active) {
-      this.festivalTimer -= dt;
-      if (this.festivalTimer <= 0) {
+      // (53) nota, dans adımının başladığı anda çalar; oyun duraklayınca dansçılar donar, ezgi de susar
+      const beat = Math.floor(gestureClock.t / BEAT_SECONDS);
+      if (beat !== this.festivalBeat) {
+        this.festivalBeat = beat;
+        this.festivalStep = beat;
         this.playFestivalStep();
-        this.festivalTimer = FESTIVAL_STEP_SECONDS;
       }
     }
   }
@@ -440,6 +443,5 @@ export class AudioSystem {
     if (note && theme?.bell) this.sound.tone({ freq: NOTE[note] * 2, duration: 0.5, volume: 0.012 });
     const bass = NOTE[theme?.bass ?? 'C4'];
     if (this.festivalStep % 4 === 0) this.sound.tone({ freq: bass / (this.festivalStep % 8 === 0 ? 2 : 1.5), duration: 0.3, volume: 0.04 });
-    this.festivalStep++;
   }
 }

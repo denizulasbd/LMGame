@@ -12,6 +12,7 @@
 // age = ageInDays / yıl). Kıdemli Bilge ölmez, emekli olur (retired: kaydedilmez, LifeStageSystem her saat yeniden hesaplar).
 // 25.2: çıraklık (apprenticeship: { masterId, profession, buildingId, progress 0-100, since, crafted }; ApprenticeshipSystem)
 // ve konuşma baloncuğu (speech: { text, at, duration }; kaydedilmez, ikon balonundan ayrı bir katmandır).
+// (53) Hareketler: c.gesture (şenlik sahnesi yazar) ya da var olan durumdan (coşku, düğün, balon) çıkar; kareler rendering/Gestures.js'ten.
 // 25.4: Aile Kütüğü (generation, parents: doğum ebeveynleri, familyId: ocak, children; LineageSystem).
 // 29.2: ruh halleri (moodlets: en çok 6; mood: toplam etki ve baskın ruh hali; MoodletSystem).
 // 29.3: arzular (wants: en çok 3), korkular (fears: en çok 2), yaşam doyumu (satisfaction 0-100), son sonuçlar (wantLog: 8),
@@ -31,7 +32,8 @@ import { startingCoins, sanitizeInventory } from '../systems/Citizens.js';
 import { stageFor, daysForAge, ageFromDays, isLifeStage, childAgeStep } from '../systems/LifeStages.js';
 import { sanitizeApprenticeship, sanitizeFormerMaster } from '../systems/Apprenticeship.js';
 import { AGING } from '../data/lifeStages.js';
-import { getCharacterSprite, characterHeight, CHARACTER_WIDTH, CHARACTER_HEIGHT, getFlowerCrownSprite } from '../art/sprites/index.js';
+import { getCharacterSprite, characterHeight, CHARACTER_WIDTH, CHARACTER_HEIGHT, getFlowerCrownSprite, getFestivalProp } from '../art/sprites/index.js';
+import { gestureClock, gestureOf, gestureFrame, gripOf, headDrop } from '../rendering/Gestures.js'; // (53)
 
 const CELEBRATION_SECONDS = 2.6; // (15. aşama) usta işi eser kutlamasının süresi
 import {
@@ -297,6 +299,11 @@ export class Character extends Entity {
     this.visible = true;
     this.insideBuildingId = null;
     this.activityLabel = 'Etrafa bakınıyor';
+    // (53) şenlik sahnesinin çizim ve yürüyüş bilgisi (kaydedilmez): hareket (data/gestures.js), eldeki şey, altın taç, acele çarpanı
+    this.gesture = null;
+    this.prop = null;
+    this.starCrown = false;
+    this.hurry = 1;
     this.task = null;
     this.waypoints = null;
     this.waypointIndex = 0;
@@ -444,6 +451,8 @@ export class Character extends Entity {
 
   currentFrame() {
     const t = this.animTime;
+    const gesture = gestureOf(this, bodyKind(this)); // (53)
+    if (gesture) return gestureFrame(gesture, this.id).frame;
     switch (this.pose) {
       case 'walk': {
         // (29.8) beden dili: yaslı sakin sallanmadan yürür, tükenmiş sakinde sallanma yarı hızdadır
@@ -474,9 +483,11 @@ export class Character extends Entity {
     if (!this.visible) return;
     // (29.8) beden dili: yalnızca çizim kaydırması (durum yazılmaz); kırgın çalışanlar birbirine sırt döner
     const kind = bodyKind(this);
-    const offset = computeBodyOffset(this, kind);
+    // (53) hareket: kare ve kaydırma hareket saatinden (gerçek saniye) gelir
+    const gesture = gestureOf(this, kind);
+    const offset = gesture ? gestureFrame(gesture, this.id) : computeBodyOffset(this, kind);
     const facing = displayFacing(this, kind);
-    const frame = this.currentFrame();
+    const frame = gesture ? offset.frame : this.currentFrame();
     const sprite = getCharacterSprite(this.appearance, frame.startsWith('sit') ? 'down' : facing, frame, this.look);
     const x = Math.round(this.x) + offset.x;
     const y = Math.round(this.y) + offset.y;
@@ -484,12 +495,17 @@ export class Character extends Entity {
     if ((this.task?.activity === 'apprentice' || this.task?.activity === 'clubSession') && this.pose === 'sit') queue.addImage(this.sortY - 0.01, getStoolSprite(), x - 4, y - 1); // ayakları taburenin önünde, bacakları altından görünür ((32.5) Dikiş-Nakış Evi de)
     // (32.5) Resim Atölyesi: baktığı yanda şövale (yalnızca çizim; durum yazılmaz)
     if (this.task?.easel && this.task.phase === 'perform') queue.addImage(this.sortY + 0.01, getEaselSprite(), facing === 'left' ? x - 13 : x + 4, y - 15);
-    queue.addImage(this.sortY, sprite, x - HALF_WIDTH, y - sprite.height + 1);
+    queue.addImage(this.sortY, sprite, x - (sprite.width >> 1), y - sprite.height + 1); // (53) hareket kareleri iki yandan geniştir
+    const top = y - sprite.height + 1 + headDrop(frame);
     // (14. aşama) Çiçek Şenliği: saçta küçük bir çiçek
-    if (this.flowerCrown) {
+    if (this.starCrown) {
+      const crown = getFestivalProp('star').sprite;
+      queue.addImage(this.sortY + 0.02, crown, x - (crown.width >> 1), top + 1); // (53) Çiçek Yıldızı
+    } else if (this.flowerCrown) {
       const side = facing === 'left' ? -4 : facing === 'right' ? 1 : this.id % 2 === 0 ? -4 : 1;
-      queue.addImage(this.sortY + 0.02, getFlowerCrownSprite(this.id % 3), x + side, y - sprite.height + 1);
+      queue.addImage(this.sortY + 0.02, getFlowerCrownSprite(this.id % 3), x + side, top);
     }
+    if (this.prop && gesture) this.queueProp(queue, frame, facing, x, y);
 
     // Gezgin tüccarın sırt çantası: yukarı bakarken önde (sırtı görünür), diğer yönlerde arkada
     if (this.backpack) {
@@ -524,6 +540,14 @@ export class Character extends Entity {
       const bob = this.pose === 'walk' && Math.floor(this.animTime / 0.16) % 2 === 0 ? 1 : 0;
       queue.addImage(this.sortY + 0.02, getCarrySprite(this.carrying.resource), x - 4, y - this.spriteHeight - 3 + bob);
     }
+  }
+
+  /** (53) Elde tutulan şey (çiçek, mendil, sepet): o karedeki elin ucunda; arkası dönükken gövdenin arkasında. */
+  queueProp(queue, frame, facing, x, y) {
+    const grip = gripOf(frame, facing, this.isChild);
+    if (!grip) return;
+    const prop = getFestivalProp(this.prop === 'mendil' ? `mendil${Math.floor(gestureClock.t / 0.3) % 2}` : this.prop);
+    if (prop) queue.addImage(this.sortY + (facing === 'up' && this.prop !== 'mendil' ? -0.01 : 0.03), prop.sprite, x + grip.x - prop.x, y + grip.y - prop.y);
   }
 
   /** Sağlam Alet kuşanmışsa çalışırken elindeki alet parlak çeliktir. */
