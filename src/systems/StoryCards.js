@@ -5,6 +5,8 @@
 // Kart = { event, priority, text, portraits: [{ id, name, appearance, look, isChild }], ids: [kimlikler], go, action, story?, day, key }
 //   go     : null | { kind: 'character', id } | { kind: 'building', id }   ("Git" düğmesi nereye götürür)
 //   action : null | { type: 'story' | 'condolence' | 'gift' | 'case', label, id? }   ((32.2) 'case': dava penceresini açar)
+import { YEARBOOK, YEARBOOK_TEXT } from '../data/yearbook.js'; // (52)
+import { yearInfo } from './Yearbook.js'; // (52)
 import { SECURITY_TEXT } from '../data/security.js';
 import { defenseStatus } from './Crisis.js';
 import { UNIVERSITY_TEXT } from '../data/university.js'; // (32.4)
@@ -146,6 +148,11 @@ export function makeCard(event, p = {}, ctx = {}) {
       // (42.1) kışa hazırlık: tek satır (portre yok; "Git" yok). Kışa 3-4 gün ve 1 gün kala, kış başına birer kez
       if (!p.text) return null;
       card = base(event, p.text, [], { go: null, key: `winter:${p.stage}:${day}` });
+      break;
+    case 'yearbook:ready':
+      // (52) yıl dönümü: düğmesi Kasaba Arşivi'nin Yıllık sekmesini açar
+      if (!p.year) return null;
+      card = base(event, YEARBOOK_TEXT.card(p.year), [], { go: null, key: `year:${p.year}`, action: { type: 'yearbook', id: p.year, label: STORY_ACTIONS.yearbook } });
       break;
     case 'crisis:raidWarning': {
       // (47.2) haydut izi: karar penceresini açan kart (karar verilene ya da baskın gelene dek kalır)
@@ -453,6 +460,7 @@ export function actionStatus(state, card) {
   }
   if (a.type === 'letter') return { show: true, enabled: true, reason: '' }; // (32.3)
   if (a.type === 'security') return { show: true, enabled: true, reason: '' }; // (47.2)
+  if (a.type === 'yearbook') return { show: true, enabled: state.yearbook?.seen < a.id && yearInfo(state).dayOfYear <= YEARBOOK.cardDays, reason: '' }; // (52)
   if (a.type === 'raid') {
     const waiting = state.crisis?.raid?.id === a.id; // (47.2) karar hâlâ bekliyor mu
     return { show: waiting, enabled: waiting, reason: '' };

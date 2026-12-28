@@ -5,9 +5,11 @@
 // state.trade, state.luxury, state.research) yazar; burası yalnızca GameState'i okur.
 // (15. aşama) "Usta İşi Eserler" vitrini: ustaların çıkardığı eserler; her biri sergilenir (kalıcı +1 refah) ya da
 // limandan / tüccara satılır. Düğmeler yalnızca 'ui:exhibitMasterwork' / 'ui:sellMasterwork' yayınlar.
-// (20. aşama) Pencerenin üstünde iki sekme: "Kasaba Arşivi" (grafikler, tarih, eserler) ve "Tarihçe Kütüğü": kasabanın
+// (20. aşama) Pencerenin üstünde sekmeler ((52) üçüncüsü "Yıllık": YearbookView.js): "Kasaba Arşivi" (grafikler, tarih, eserler) ve "Tarihçe Kütüğü": kasabanın
 // gurur tablosu (berat): kurucu sakinler, ilk evlenen çift, ilk usta işi eser, Ulu Saat Kulesi'nin aşamaları ve baş
 // ustası (altın harflerle), Altın Çağ. Veriyi GoldenAgeSystem (state.chronicle, state.goldenAge) yazar.
+import { YearbookView } from './YearbookView.js'; // (52)
+import { YEARBOOK_TEXT } from '../../data/yearbook.js'; // (52)
 import { standHint } from './exhibitCards.js'; // (47.3)
 import { CRAFT_EXHIBIT_TEXT } from '../../data/craftExhibit.js';
 import { exhibitStands, isOnStand } from '../../systems/CraftExhibit.js';
@@ -87,6 +89,7 @@ export class StatsPanel {
     this.tabButtons = [
       ['archive', 'Kasaba Arşivi', 'chart'],
       ['chronicle', 'Tarihçe Kütüğü', 'wonder'],
+      ['yearbook', YEARBOOK_TEXT.tab, 'book'], // (52)
     ].map(([id, label, icon]) => {
       const b = el('button', { className: 'hud-btn archive-tab', type: 'button', tabIndex: -1, dataset: { tab: id } }, [el('img', { src: getAnyIconURL(icon), alt: '' }), label]);
       b.addEventListener('mousedown', (e) => e.preventDefault());
@@ -104,24 +107,34 @@ export class StatsPanel {
     ]);
     this.chronicleView = el('div', { className: 'chronicle-view', hidden: true });
     this.lastChronicle = '';
+    this.yearbook = new YearbookView(game); // (52)
     this.window = el('div', { className: 'panel archive-panel ui-interactive', hidden: true }, [
       modalHeader('Kasaba Arşivi', () => this.setOpen(false), { icon: 'chart' }),
       el('div', { className: 'archive-tabs' }, this.tabButtons.map(([, b]) => b)),
       this.archiveView,
       this.chronicleView,
+      this.yearbook.element,
     ]);
     this.setTab('archive');
     this.modal = { id: 'archive', element: this.window };
 
     game.events.on('ui:toggleStats', () => this.setOpen(!this.open));
+    // (52) hikâye kartı ve Hedefler'deki dilek satırı doğrudan Yıllık sekmesini açar
+    game.events.on('ui:openYearbook', ({ year } = {}) => {
+      this.setTab('yearbook');
+      this.yearbook.show(year ?? null);
+      this.setOpen(true);
+    });
   }
 
-  /** (20. aşama) Sekme seç: 'archive' | 'chronicle'. */
+  /** (20. aşama) Sekme seç: 'archive' | 'chronicle' | (52) 'yearbook'. */
   setTab(tab) {
     this.tab = tab;
     for (const [id, b] of this.tabButtons) b.classList.toggle('is-active', id === tab);
     this.archiveView.hidden = tab !== 'archive';
     this.chronicleView.hidden = tab !== 'chronicle';
+    this.yearbook.element.hidden = tab !== 'yearbook';
+    this.yearbook.show(null);
     this.lastKey = '';
     this.lastVitrine = '';
     this.lastChronicle = '';
@@ -140,6 +153,10 @@ export class StatsPanel {
   render(game) {
     if (!this.open) return;
     const state = game.state;
+    if (this.tab === 'yearbook') {
+      this.yearbook.render(state);
+      return;
+    }
     if (this.tab === 'chronicle') {
       this.renderChronicle(state);
       return;

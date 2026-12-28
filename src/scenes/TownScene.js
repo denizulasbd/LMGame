@@ -62,6 +62,7 @@ import { StoryArcSystem } from '../systems/StoryArcSystem.js'; // (40.5)
 import { JournalSystem } from '../systems/JournalSystem.js';
 import { SaveSystem } from '../systems/SaveSystem.js';
 import { GuideSystem } from '../systems/GuideSystem.js'; // (30.1) rehber kartları
+import { YearbookSystem } from '../systems/YearbookSystem.js'; // (52)
 import { StoryDirector } from '../systems/StoryDirector.js'; // (30.2) hikâye kartları
 import { EventSystem } from '../systems/EventSystem.js';
 import { HeatingSystem } from '../systems/HeatingSystem.js';
@@ -374,6 +375,8 @@ export class TownScene extends Scene {
       behavior: this.behavior,
       attract: this.attract,
     });
+    // (52) Kasaba Yıllığı: yalnızca olay dinler, zar çekmez; gün dönümünde sayaçları tutan sistemlerden sonra kurulur
+    this.yearbook = new YearbookSystem(this.game, { economy: this.economy, loyalty: this.loyalty, trust: this.trust, townEvents: this.townEvents }, { attract: this.attract });
     this.systems = [
       this.weather,
       this.structures,
@@ -436,6 +439,7 @@ export class TownScene extends Scene {
     this.disposables = [
       this.guideSystem,
       this.storyDirector,
+      this.yearbook, // (52)
       this.hire,
       this.timeSystem,
       this.construction,

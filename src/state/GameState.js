@@ -36,6 +36,7 @@ import { emptyApprenticeshipState, restoreApprenticeshipState } from '../systems
 import { emptyTradePost, restoreTradePost } from '../systems/TradePost.js';
 import { sanitizeMarketCycle } from '../systems/MarketCycle.js'; // (40.2)
 import { sanitizeUpkeep } from '../systems/Upkeep.js'; // (40.3)
+import { sanitizeYearbook } from '../systems/Yearbook.js'; // (52)
 import { sanitizeStoryArcs, arcChapterDef } from '../systems/StoryArcs.js'; // (40.5)
 import { CRISIS_DIFFICULTY, CRISIS } from '../data/crisis.js';
 import { SEASON_FESTIVALS } from '../data/festivals.js';
@@ -243,6 +244,7 @@ export class GameState {
     this.calendar = null; // (42.0) takvim kayması (isteğe bağlı; yalnızca v42 ve öncesinden göç eden kayıtta): { offset } — yeni oyunda null, kayda yazılmaz
     this.upkeep = null; // (40.3) Kamu yapıları günlük bakımı (isteğe bağlı): { day, unpaid, missedStreak? }
     this.storyArcs = null; // (40.5) Çok Günlü Hikâye Zincirleri ve Kalıcı Dünya İzleri (isteğe bağlı)
+    this.yearbook = null; // (52) Kasaba Yıllığı ve yılın dileği (isteğe bağlı; biçimi systems/Yearbook.js'in başında): YearbookSystem kurar
     this.pulse = null; // (30.3) Halkın Nabzı (isteğe bağlı): { daily: [son 3 günün ortalaması], reasons: [{ day, totals }] (son 2 gün), eaten?: [günlük tüketim] }
     this.guide = emptyGuide(); // (30.1) rehber kartları: { done: [adım kimlikleri], off: bool, at?: { adım: oyun dakikası } }
     this.evolution = emptyEvolutionStats(); // (29.4) kişilik evrimi sayaçları: { turned, deepened, acquired (özellik -> adet), total }
@@ -378,6 +380,7 @@ export class GameState {
       ...(this.calendar?.offset > 0 ? { calendar: { offset: this.calendar.offset } } : {}), // (42.0)
       ...(this.upkeep ? { upkeep: this.upkeep } : {}), // (40.3)
       ...(this.storyArcs ? { storyArcs: this.storyArcs } : {}), // (40.5)
+      ...(this.yearbook ? { yearbook: this.yearbook } : {}), // (52)
     };
   }
 
@@ -542,6 +545,7 @@ export class GameState {
     next.clubs = restoreClubs(data.clubs, new Set(next.characters.map((c) => c.id))); // (32.5) yoksa null
     next.marketCycle = sanitizeMarketCycle(data.marketCycle, seasonOf(next).year); // (40.2) yoksa açılışta yeniden duyurmaz
     next.upkeep = sanitizeUpkeep(data.upkeep); // (40.3) yoksa null (o gün hepsi ödendi sayılır)
+    next.yearbook = sanitizeYearbook(data.yearbook); // (52) yoksa null: defter yılın ortasında başlar
     next.storyArcs = sanitizeStoryArcs(data.storyArcs); // (40.5) yoksa null; bozuk/bilinmeyen değerler güvenle temizlenir
     if (next.dilemma.active?.kind === 'arc') {
       const a = next.dilemma.active;
