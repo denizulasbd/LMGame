@@ -100,6 +100,7 @@ const out = await page.evaluate(async () => {
   st.time.minute = 0;
   setDry();
   fieldsSys.syncBuilding(field);
+  st.resources.wood = 50; // (51) depo doluyken oduncu kulübesi dinlenir: işçilerin gideceği iş açık olsun
   let sawFieldWorkers = 0;
   let idleWithFreeWorker = false;
   for (let h = 0; h < 20; h++) {
