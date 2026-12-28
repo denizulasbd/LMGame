@@ -9,6 +9,9 @@ export const TOUCH = {
   modeClassDelayMs: 350, // fareden dokunmaya geçişte düğmeler, parmak kalkıp tıklama işlendikten sonra büyür
 };
 
+// (51) Telefon: dokunmatik ve bir kenarı dar ekran. Üst çubuk en çok üç satır, önemli çipler en çok phoneChips; gerisi "Olaylar" listesinde
+export const PHONE = { maxWidth: 620, maxHeight: 480, chips: 2 }; // sınırlar styles/ui.css'teki 620 / 480 px kurallarıyla aynı
+
 export const TOUCH_TEXT = {
   place: 'Kur',
   move: 'Taşı',

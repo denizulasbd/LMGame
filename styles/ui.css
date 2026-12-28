@@ -6393,6 +6393,16 @@ kbd {
   .is-touch .hud.topbar .goods-toggle { padding: 0; justify-content: center; }
   .is-touch .hud.topbar .goods-toggle span { display: none; }
   .is-touch #ui-layer:has(.touch-confirm:not([hidden])) .ui-left { display: none; }
+  /* (51) Kasaba adının satırında sakin sayısı ve ses düğmesi de durur: ad daralır, tamamı ipucundadır */
+  .is-touch .hud.topbar .hud-zone-town { flex-wrap: nowrap; }
+  .is-touch .hud.topbar :is(.hud-town-name, .hud-town-input) { flex: 1 1 0; min-width: 0; max-width: none; text-align: left; }
+  .is-touch .hud.topbar .hud-pop { height: 40px; padding: 0 5px; gap: 3px; cursor: pointer; font: inherit; color: inherit; }
+  .is-touch .hud.topbar .hud-pop .hud-venerable { display: none; }
+  /* İki önemli çip ve "Olaylar" hep iki satır: ilk çip kendi satırında, ikincisi düğmenin yanında gerektiği kadar daralır */
+  .is-touch .hud.topbar .hud-buffs { display: grid; grid-template-columns: minmax(0, auto) auto; justify-content: start; }
+  .is-touch .hud.topbar .hud-buffs[hidden] { display: none; }
+  .is-touch .hud.topbar .hud-buffs > .buff-chip { justify-self: start; }
+  .is-touch .hud.topbar .hud-buffs > .buff-chip:first-child { grid-column: 1 / -1; }
 }
 
 /* Telefon yatay: pencereler bütün yüksekliği, kart dock'un yanındaki köşeyi kullanır; kurarken dock yerine onay çubuğu durur */
@@ -6406,6 +6416,27 @@ kbd {
   .is-touch .dock-wrap:has(.touch-confirm:not([hidden])) .build-stock { display: none; }
   .is-touch .dock-wrap:has(.touch-confirm:not([hidden])) .build-strip { width: auto; flex: none; }
   .is-touch #ui-layer:has(.touch-confirm:not([hidden])) .ui-left { display: none; }
+  /* (51) Çipler tek satır; rehber geniş ve alçak, bildirimler sağ sütunun yerinde. Kart açıkken tek bildirim kalır ve çipler gizlenir. */
+  .is-touch .hud-under { flex-direction: row; align-items: center; max-width: 100%; }
+  .is-touch .hud-under > :not(.hud-buffs) { flex: none; }
+  .is-touch .hud.topbar .hud-buffs { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; }
+  .is-touch .hud.topbar .hud-buffs > .buff-chip { flex: 0 1 auto; }
+  .is-touch .hud-more { flex: none; }
+  .is-touch #ui-layer .hud.topbar .hud-town-name { max-width: max(60px, calc(var(--ui-vw) - 600px)); } /* saat ve hız düğmelerinin yanına sığar: iki satır */
+  .is-touch .ui-left { width: min(420px, calc(var(--ui-vw) - 334px)); }
+  .is-touch .ui-top { left: auto; right: 8px; width: 310px; transform: none; }
+  .is-touch #ui-layer:has(.ui-cards > .panel:not([hidden])) .ui-top { left: 8px; right: auto; width: min(420px, calc(var(--ui-vw) - 334px)); top: var(--ui-top-reserve, 64px); }
+  .is-touch #ui-layer:has(.ui-cards > .panel:not([hidden])) .toast:not(:last-child) { display: none; }
+  .is-touch #ui-layer:has(.ui-cards > .panel:not([hidden])) .hud-under { display: none; }
+}
+/* (51) Telefonda uzun çip metni düğmeyi satırdan atmaz (tamamı uzun basınca); liste ekranda kayar; yer daralırsa rehber dock'a değil yukarı taşar */
+@media (max-width: 620px), (max-height: 480px) {
+  .is-touch .hud.topbar .hud-buffs > .buff-chip { display: block; min-width: 0; max-width: 100%; line-height: 36px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .is-touch .hud.topbar .hud-buffs > .buff-chip img { margin: 0 4px 0 1px; vertical-align: -2px; }
+  .is-touch .hud-more-list { left: auto; right: 0; max-height: max(160px, calc(var(--ui-vh) - var(--ui-top-reserve, 64px) - var(--ui-under-h, 0px) - var(--ui-bottom-reserve, 96px))); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+  .is-touch #ui-layer .ui-topbar:has(.hud-more-list:not([hidden])) { z-index: 41; } /* telefon yatayda liste dock'un üstüne uzanır */
+  .is-touch .hud-more-list > .buff-chip { flex: none; }
+  .is-touch .ui-left { justify-content: flex-end; }
 }
 /* Büyüyen hız düğmeleriyle "DURDU" rozeti dar ekranda üçüncü satır açıyordu; duraklatma düğmesi zaten sarı yanar */
 @media (max-width: 860px) {

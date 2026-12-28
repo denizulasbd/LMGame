@@ -2,7 +2,7 @@
 // Dokunuştan sonra tarayıcının ürettiği sahte fare olayları "pointer" olayı üretmez; bu yüzden tür yalnızca gerçek pointer
 // olaylarından okunur ve dokunmatik kipteyken gelen fare olayları yok sayılabilir (Input.js, HoverTip.js, MapTooltip.js).
 // CSS için <html> öğesine is-touch sınıfı yazılır.
-import { TOUCH } from '../data/touch.js';
+import { TOUCH, PHONE } from '../data/touch.js';
 
 const listeners = new Set();
 let classTimer = 0;
@@ -37,11 +37,19 @@ window.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) setMode(false);
 }, true);
 
+/** (51) Telefon boyunda dokunmatik ekran mı? 'portrait' (dar), 'landscape' (basık) ya da ''. */
+export function phoneShape() {
+  if (!pointerMode.touch) return '';
+  if (window.innerWidth <= PHONE.maxWidth) return 'portrait';
+  return window.innerHeight <= PHONE.maxHeight ? 'landscape' : '';
+}
+
 /** "tıkla" -> "dokun", kısayol harfleri çıkar: aynı metin dokunmatikte dokunmayı anlatır; farede olduğu gibi kalır. */
 export function touchWords(text) {
   if (!pointerMode.touch || !text) return text;
   return text
     .replace(/tıkla(?=$|[^a-zçğıöşü])/g, 'dokun')
+    .replace(/Tıkla(?=$|[^a-zçğıöşü])/g, 'Dokun') // (51) cümle başındaki "Tıkla:"
     .replace(/tıklayınca/g, 'dokununca')
     .replace(/tıklayıp/g, 'dokunup')
     .replace(/tıklayarak/g, 'dokunarak')
