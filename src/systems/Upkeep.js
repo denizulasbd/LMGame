@@ -6,6 +6,7 @@ import { UPKEEP, UPKEEP_SCALE, UPKEEP_GOODS, UPKEEP_TEXT } from '../data/upkeep.
 import { genitive } from '../utils/turkish.js';
 import { isUpkeepActive, upkeepFactor } from './UpkeepEffect.js';
 import { winterReserve } from './TownDemand.js'; // (51)
+import { storageLimit } from './Granary.js';
 export { isUpkeepActive, upkeepFactor };
 
 /**
@@ -29,11 +30,12 @@ export function upkeepGoodsFactor(state) {
   return Math.min(UPKEEP_GOODS.maxFactor, (tiers[state.town.tier] ?? 1) * (1 + extra * UPKEEP_SCALE.perResident));
 }
 
-/** (51) Bir malın bugün istenen miktarı: büyüyen kısım eldeki malın stockShare'ini aşmaz, tabanın (1) altına inmez. */
+/** (51) Bir malın bugün istenen miktarı: büyüyen kısım yalnızca dolu deponun fazlasından gelir, tabanın (1) altına inmez. */
 function goodsAmount(state, resource, base, grown = true) {
   if (!grown) return base;
   const wish = Math.round(base * upkeepGoodsFactor(state) * (UPKEEP_GOODS.weight[resource] ?? 1));
-  return Math.max(base, Math.min(wish, Math.floor((state.resources?.[resource] ?? 0) * UPKEEP_GOODS.stockShare)));
+  const surplus = (state.resources?.[resource] ?? 0) - storageLimit(state, resource) * UPKEEP_GOODS.surplusFrom;
+  return surplus > 0 ? Math.max(base, Math.min(wish, Math.floor(surplus * UPKEEP_GOODS.surplusShare))) : base;
 }
 
 /** (51) Kış payı olan mal bugün nasıl istenir: 'grown' (büyüyen), 'base' (taban) ya da 'none' (bütün yapıların toplamı payı aşındırıyorsa). */

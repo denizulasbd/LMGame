@@ -78,7 +78,12 @@ const out = await page.evaluate(async () => {
   stock(1500);
   morning();
   check('d) mal gelince ertesi sabah tam verim', UP.upkeepFactor(s, 'guardTower') === 1);
-  check('d) büyüyen kısım bir malın en çok stockShare kadarı', Object.entries(crowd(60, () => UP.upkeepCostOf(s, 'townHall'))).every(([k, v]) => k === 'gold' || v <= Math.max(1, 1500 * UPKEEP_GOODS.stockShare)));
+  const half = scene.economy.limit('iron') * UPKEEP_GOODS.surplusFrom;
+  s.resources.iron = Math.floor(half);
+  const atHalf = crowd(45, () => UP.upkeepCostOf(s, 'townHall').iron);
+  s.resources.iron = Math.floor(half) + 40;
+  const above = crowd(45, () => UP.upkeepCostOf(s, 'townHall').iron);
+  check('d) depo yarının altındayken taban (1), üstündeyken fazlanın en çok surplusShare kadarı', atHalf === 1 && above > 1 && above <= 40 * UPKEEP_GOODS.surplusShare, J({ half, atHalf, above }));
 
   // ---------------------------------------------------------------- e) Fermanlar
   const crown = scene.crown;

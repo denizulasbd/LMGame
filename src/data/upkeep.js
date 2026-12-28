@@ -42,15 +42,18 @@ export const UPKEEP_SCALE = {
   maxFactor: 10,
 };
 
-// (51) Bakımın MAL kısmı da kasabayla büyür: mal = taban × kademe çarpanı × nüfus eki (UPKEEP_SCALE.perResident) × malın ağırlığı.
-//   weight     : işlenmiş mallar (kumaş, şerbet) halkın da ihtiyacıdır, daha yavaş büyür
-//   stockShare : büyüyen kısım bir yapı için eldeki malın en çok bu kadarıdır (bakım hiçbir malı kendiliğinden bitirmez)
-//   reserved   : kış payı olan mal; ödeme payın altına indirecekse o gün istenmez (TownDemand.winterReserve)
+// (51) Bakımın MAL kısmı da kasabayla büyür, ama yalnızca dolu depodan: mal = taban × kademe çarpanı × nüfus eki (UPKEEP_SCALE.perResident)
+// × malın ağırlığı. Depo yarının altındayken eski taban (1) istenir; darda olan ya da hâlâ büyüyen kasabanın inşaatı yavaşlamaz.
+//   weight      : işlenmiş mallar (kumaş, şerbet) halkın da ihtiyacıdır, çok daha yavaş büyür
+//   surplusFrom : fazla, depo sınırının bu kadarının üstünde başlar
+//   surplusShare: büyüyen kısım bir yapı için o fazlanın en çok bu kadarıdır (bakım hiçbir malı bitirmez)
+//   reserved    : kış payı olan mal; ödeme payın altına indirecekse o gün istenmez (TownDemand.winterReserve)
 export const UPKEEP_GOODS = {
-  tier: { 3: 2, 4: 6 },
-  maxFactor: 30,
-  weight: { cloth: 0.25, sherbet: 0.25 },
-  stockShare: 0.1,
+  tier: { 3: 3, 4: 15 },
+  maxFactor: 60,
+  weight: { cloth: 0.1, sherbet: 0.1 },
+  surplusFrom: 0.5,
+  surplusShare: 0.15,
   reserved: ['wood'],
 };
 
