@@ -9,7 +9,7 @@ export async function installStock51(page) {
     const eco = game.scenes.current.economy;
     const TS = await import('/src/systems/TownStatus.js');
     const LO = await import('/src/systems/Loyalty.js');
-    const fresh = () => ({ hours: 0, welfare: 0, shown: 0, full: 0, cold: 0, cap: {}, made: {}, used: {}, lost: {} });
+    const fresh = () => ({ hours: 0, welfare: 0, shown: 0, full: 0, cold: 0, parts: {}, cap: {}, made: {}, used: {}, lost: {} });
     const P = (window.__stock51 = { days: [] });
     let cur = fresh();
     const bump = (map, key, v) => (map[key] = (map[key] ?? 0) + v);
@@ -39,6 +39,7 @@ export async function installStock51(page) {
       const shown = TS.townHappiness(s);
       cur.hours += 1;
       cur.shown += shown;
+      for (const [k, v] of Object.entries(TS.welfareBreakdown?.(s).parts ?? {})) bump(cur.parts, k, v); // yalnızca 51 ve sonrası
       cur.welfare += s.town?.welfare ?? shown;
       if (shown >= 99.5) cur.full += 1;
       if (s.heating?.cold) cur.cold += 1;
@@ -54,7 +55,7 @@ export async function installStock51(page) {
         limit[r] = eco.limit(r);
       }
       P.days.push({
-        day: day - 1, tier: s.town?.tier ?? 1, welfare: cur.welfare / h, shown: cur.shown / h, fullHours: cur.full, coldHours: cur.cold,
+        day: day - 1, tier: s.town?.tier ?? 1, welfare: cur.welfare / h, shown: cur.shown / h, fullHours: cur.full, coldHours: cur.cold, parts: Object.fromEntries(Object.entries(cur.parts).map(([k, v]) => [k, Math.round((v / h) * 10) / 10])),
         loyalty: st.avg, bitter: st.n ? st.counts.bitter / st.n : 0, trust: s.trust?.value ?? null, reputation: s.crown?.reputation ?? null,
         pop: s.characters.filter((c) => !c.role).length, gold: Math.floor(s.resources.gold ?? 0), food: TS.foodSupply(s),
         capHours: cur.cap, stock, limit, made: cur.made, used: cur.used, lost: cur.lost,

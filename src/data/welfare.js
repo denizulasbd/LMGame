@@ -3,7 +3,7 @@ export const WELFARE = {
   // Halkın gönlü: yetişkinlerin sadakat ortalaması (-100..+100) refaha puan olarak katılır.
   heart: {
     calmAt: -10, // bu ve üstü "Sakin": düşüş yok (data/loyalty.js -> DISCONTENT.faceAt.grumbling ile aynı eşik)
-    maxLoss: 45, // ortalama -100 iken düşen puan
+    maxLoss: 38, // ortalama -100 iken düşen puan
     lossCurve: 0.8, // 1: doğrusal; küçüldükçe ilk kırgınlıklar daha çok hissedilir
     maxGain: 3, // memnun halkın katkısı küçük kalır
     gainAt: 60, // artı katkı bu ortalamada en çoğa ulaşır
