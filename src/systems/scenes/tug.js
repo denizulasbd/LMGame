@@ -4,7 +4,7 @@ import { SCENE_RULES, SCENE_LABELS } from '../../data/festivalScenes.js';
 import { gestureClock } from '../../rendering/Gestures.js';
 import { ropeRow } from '../SceneGeometry.js';
 import { tugTeams, tugWinner, pullPower, heroOf, judgeOf } from '../FestivalGames.js';
-import { T, announce, claim, crowdAround, freeIn, reach } from './common.js';
+import { T, announce, claim, crowdAround, freeIn, joinable, reach } from './common.js';
 
 const R = SCENE_RULES.tug;
 const L = SCENE_LABELS.tug;
@@ -31,7 +31,7 @@ export const tug = {
 
   late(sys, c, stage) {
     const { rope } = stage;
-    if (!rope || sys.state.festivalScene.run.star || stage.info.t > R.joinUntil || c.isInjured || c.illness) return null;
+    if (!rope || sys.state.festivalScene.run.star || !joinable(stage, R.joinUntil) || c.isInjured || c.illness) return null;
     const count = rope.teams.map((t) => t.filter(Boolean).length);
     const s = count[0] <= count[1] ? 0 : 1;
     if (count[s] >= rope.max || (c.isChild && count[s] >= 2)) return null;
@@ -47,7 +47,7 @@ export const tug = {
     const { t } = stage.info;
     if (!rope) return;
     // Takımlar dengesizse (biri ayrıldı, yolda kaldı) seyirciden biri ipe geçer
-    if (!run.star && rope.from === null && t < R.joinUntil) for (const [id, p] of [...sys.parts]) {
+    if (!run.star && (rope.from === null || stage.born > 0.05) && joinable(stage, R.joinUntil)) for (const [id, p] of [...sys.parts]) {
       const c = p.role === 'crowd' && p.on ? sys.world.getCharacter(id) : null;
       const count = rope.teams.map((team) => team.filter(Boolean).length);
       if (!c || c.isChild || (count[0] === count[1] && count[0] >= 2) || count[0] + count[1] >= rope.max * 2) continue;
@@ -59,7 +59,7 @@ export const tug = {
     const pullers = rope.teams.flat().filter(Boolean);
     const held = pullers.filter((id) => sys.parts.get(id)?.held).length;
     if (rope.from === null && pullers.length > 1 && (t >= R.ready || (t > 0.1 && held >= pullers.length * R.arrive))) rope.from = gestureClock.t;
-    if (!run.star && t >= R.finish) this.finish(sys, run, stage);
+    if (!run.star && t >= R.finish && rope.from !== null && gestureClock.t - rope.from > 1.2) this.finish(sys, run, stage);
     const u = rope.from === null ? 0 : gestureClock.t - rope.from;
     if (rope.fallAt !== null) {
       const f = Math.min(1, (gestureClock.t - rope.fallAt) / 0.5);

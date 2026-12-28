@@ -62,6 +62,7 @@ export const SCENE_RULES = {
   line: { min: 3, max: 12, maxRows: 8, wide: 12 },
   hurry: 1.5, // perde değişince yerine yürürken acele
   run: 2.3, // (54.0) yeri uzaksa koşar
+  watchSmoothing: 2.2, // (54.3) "İzle" kamerasının yumuşaklığı (büyüdükçe daha çabuk varır)
   repathMinutes: 4,
   // Halka: yapının kenarından uzaklık (karo); küçük halka doluysa dıştakiler. Ortası boş durmayan yerlerde (han, iskele) açık alana kurulur
   ring: { distances: [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5], inner: 1.5, single: 2.5, gap: 2, band: 1.2, openVenues: ['inn', 'harbor', 'fishingPier', 'market'], openTiles: 9, openFrom: 1.5, minLoop: 8 },

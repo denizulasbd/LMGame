@@ -80,6 +80,7 @@ import { LuxurySystem } from '../systems/LuxurySystem.js';
 import { StatsSystem } from '../systems/StatsSystem.js';
 import { relicMask } from '../systems/Luxury.js';
 import { FestivalSceneSystem } from '../systems/FestivalSceneSystem.js'; // (53)
+import { FestivalWatch } from '../systems/FestivalWatch.js'; // (54.3)
 import { SeasonFestivalSystem } from '../systems/SeasonFestivalSystem.js';
 import { MemorySystem } from '../systems/MemorySystem.js';
 import { RallySystem } from '../systems/RallySystem.js';
@@ -556,6 +557,8 @@ export class TownScene extends Scene {
     this.guestSelected = false; // (27.3) gezgin konuk kartı açık mı (konuğun kimliği sabittir: GUEST_ID)
     this.followId = null;
     this.focusId = null;
+    this.watch = new FestivalWatch(this.game, this.festivalScene); // (54.3) "İzle": kamera şenlik sahnesinde, hız 1x
+    this.disposables.push(this.watch);
     this.expression = new ExpressionLayer(events); // (29.8) Duygu Katmanı (M) ve düşünce balonları
     this.cinematic = false; // (13. aşama) fotoğraf modu: arayüz gizli, haritada imleç ve seçim çizilmez
 
@@ -1128,7 +1131,11 @@ export class TownScene extends Scene {
   /** Takip edilen (ya da listeden seçilip odaklanılan) karaktere kamerayı yumuşakça kaydırır. */
   updateCameraTarget(dt) {
     const targetId = this.followId ?? this.focusId;
-    if (targetId === null) return;
+    if (targetId === null) {
+      if (this.watch.move(this.camera, this.game.renderer, dt)) this.clampCamera(this.camera); // (54.3)
+      return;
+    }
+    this.watch.release(); // bir sakine odaklanmak da kamerayı oynatmaktır
     const character = this.world.getCharacter(targetId);
     if (!character) {
       this.setFollow(null);

@@ -24,7 +24,7 @@ export const WINTER = {
     snowball: { side: [2, 7], apart: [2, 5], rows: 4, joinUntil: 0.35, ready: 0.16, finish: 0.76, throwSeconds: 2.1, flight: 0.5, hitSeconds: 1.1, missEvery: 3, elderFrom: 0.5, skill: { base: 1, child: 3, youth: 2, energy: 0.03, traits: { cheerful: 1, socialButterfly: 1, ambitious: 2, sleepyhead: -2 } } },
     hide: { hiders: [1, 8], count: 0.2, seek: [0.25, 0.75] },
     // Fener alayı: gather toplanma, home: ateş başına dönüş (perdenin payı); pace: oyun dakikasında piksel; gap iki kişinin arası
-    parade: { gather: 0.24, home: 0.94, pace: 9.5, gap: [9, 15], tiles: [14, 90] },
+    parade: { gather: 0.2, home: 0.95, pace: 12, gap: [9, 15], tiles: [18, 90] },
     fireside: { tale: [0.3, 0.82], listeners: 6, lean: 3, near: 1.6 },
   },
 

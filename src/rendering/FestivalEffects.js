@@ -109,7 +109,7 @@ export class FestivalEffects {
     if (theme === 'winter') {
       const flicker = Math.sin(Date.now() / 90) * 4;
       const fy = venue.type === 'campfire' ? venue.y + venue.height - 8 : venue.y + venue.height + 6;
-      out.push({ x: venue.x + venue.width / 2, y: fy, radius: 120 + flicker, color: [255, 160, 70], intensity: 0.95, glow: 0.42 });
+      out.push({ x: venue.x + venue.width / 2, y: fy, radius: 120 + flicker, color: [255, 160, 70], intensity: 0.9, glow: 0.2 }); // (54.2) parıltı kısıldı: ateşin başındakiler karda seçilsin
     }
     for (const d of sf?.stage === 'active' ? sf.decor : []) {
       if (d.kind === 'feastTable' || d.kind === 'flowerArch' || d.kind === 'harvestBasket') out.push({ x: d.x, y: d.y - 8, radius: 22, color: [255, 214, 140], intensity: 0.5, glow: 0.25 });

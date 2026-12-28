@@ -13,6 +13,7 @@ export const hide = {
 
   setUp(sys, run, stage, { main, ready, here }) {
     stage.seat = { fits: (t) => t.gap >= 1, cost: (t) => Math.abs(t.gap - 2) * 1.2 };
+    stage.hideAt = sys.state.totalMinutes + 4;
     if (run.star) return;
     const young = [...main, ...ready].filter((c, i, all) => here(c) && all.indexOf(c) === i && (c.isChild || c.isYouth) && !c.mood.grief);
     const kids = young.length > 1 ? young : main.filter(here);
@@ -36,6 +37,12 @@ export const hide = {
   late: () => null,
 
   turn(sys, run, stage) {
+    // Çocuklar daha yoldaysa (kayıttan dönüş) toplanınca başlar
+    if (!run.star && !stage.hidden && stage.info.t < R.seek[1] && sys.state.totalMinutes >= stage.hideAt) {
+      const list = [...sys.parts].filter(([, p]) => p.on && p.role === 'crowd').map(([id]) => sys.world.getCharacter(id));
+      this.setUp(sys, run, stage, { main: list, ready: list, here: () => true });
+      for (const h of stage.hidden ?? []) sys.parts.get(h.id).on = true;
+    }
     if (run.star || !stage.hidden?.length || stage.info.t < R.seek[1]) return;
     // En iyi saklanan (en son bulunan) kahraman olur
     const people = stage.hidden.map((h) => sys.world.getCharacter(h.id)).filter(Boolean);

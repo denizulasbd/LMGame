@@ -118,7 +118,7 @@ export function nearestOf(list, x, y) {
  * arasındaki en ucuz yollar (yol karoları ucuzdur) denenir; istenen uzunluğa en yakın ve kendini en az tekrar eden seçilir.
  * Dönüş: { points: [{ x, y }] (piksel, kapalı), length (piksel), tiles } ya da null.
  */
-export function paradeLoop(world, start, want) {
+export function paradeLoop(world, start, want, box = null) {
   const near = (x, y) => {
     for (let r = 0; r <= 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && isOpen(world, x + dx, y + dy)) return { x: x + dx, y: y + dy };
     return null;
@@ -141,7 +141,9 @@ export function paradeLoop(world, start, want) {
     tiles.pop(); // başlangıç karosu iki kez yazılmasın
     const seen = new Set(tiles.map((t) => keyOf(t.x, t.y)));
     const roads = tiles.filter((t) => ['path', 'plaza', 'cobble', 'bridge'].includes(world.map.get(t.x, t.y))).length;
-    const v = -Math.abs(tiles.length - want) * 1 - (tiles.length - seen.size) * 1.5 + (roads / tiles.length) * 6;
+    // Meydanda dönüp durmasın, sokaklara çıksın
+    const close = box ? tiles.filter((t) => t.x >= box.x - 3 && t.x < box.x + box.w + 3 && t.y >= box.y - 3 && t.y < box.y + box.h + 3).length : 0;
+    const v = -Math.abs(tiles.length - want) - (close / tiles.length) * want * 0.5 - (tiles.length - seen.size) * 1.5 + (roads / tiles.length) * 6;
     if (!best || v > best.v) best = { v, tiles };
   }
   if (!best) return null;

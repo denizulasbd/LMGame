@@ -17,7 +17,7 @@ export const parade = {
     const from = stage.zone.filter((t) => t.y >= stage.box.y + stage.box.h)[0] ?? stage.zone[0];
     if (!from) return;
     const key = `${run.s}:${want}:${from.x},${from.y}`;
-    if (sys.loop?.key !== key) sys.loop = { key, ...(paradeLoop(sys.world, from, want) ?? {}) };
+    if (sys.loop?.key !== key) sys.loop = { key, ...(paradeLoop(sys.world, from, want, stage.box) ?? {}) };
     if (!sys.loop.points) return;
     stage.handLights = true;
     stage.line = [];

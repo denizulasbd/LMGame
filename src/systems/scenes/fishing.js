@@ -3,7 +3,7 @@ import { SCENE_RULES, SCENE_LABELS } from '../../data/festivalScenes.js';
 import { gestureClock } from '../../rendering/Gestures.js';
 import { shoreSpots } from '../SceneGeometry.js';
 import { anglersOf, catchOf } from '../FestivalGames.js';
-import { T, claim, reach } from './common.js';
+import { T, claim, joinable, reach } from './common.js';
 
 const R = SCENE_RULES.fishing;
 const L = SCENE_LABELS.fishing;
@@ -33,7 +33,7 @@ export const fishing = {
   },
 
   late(sys, c, stage) {
-    if (!stage.rods || stage.info.t > 0.5) return null;
+    if (!stage.rods || !joinable(stage, 0.5)) return null;
     const taken = new Set([...sys.parts.values()].filter((p) => p.rod !== undefined).map((p) => p.rod));
     const rod = stage.rods.findIndex((_, i) => !taken.has(i));
     return rod < 0 || c.isInjured ? null : { role: 'angler', fixed: true, rod };

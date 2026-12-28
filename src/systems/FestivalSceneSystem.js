@@ -196,7 +196,7 @@ export class FestivalSceneSystem {
     if (this.stage?.key === key && !this.blocked()) return this.stage;
     this.parts.clear();
     const box = boxOf(venue);
-    const stage = { key, info, venue, box, book: new SpotBook(), core: new Set(), toCore: null, rings: null, pairs: [], checkAt: this.state.totalMinutes + 5, fire: familyOf(run.k) === 'lights', table: this.tableNear(venue) };
+    const stage = { key, info, born: info.t, venue, box, book: new SpotBook(), core: new Set(), toCore: null, rings: null, pairs: [], checkAt: this.state.totalMinutes + 5, fire: familyOf(run.k) === 'lights', table: this.tableNear(venue) };
     stage.cx = (box.x + box.w / 2) * T;
     stage.cy = (box.y + box.h / 2) * T;
     const decor = this.state.seasonFestival?.stage === 'active' ? this.state.seasonFestival.decor : [];

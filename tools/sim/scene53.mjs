@@ -1,7 +1,7 @@
-// (53) Şenlik sahnesi testlerinin ve görüntülerinin ortak hazırlığı: istenen nüfusta (her yaş ve huydan) bir kasaba kurar ve şenliği başlatır.
+// (53) Şenlik sahnesi testlerinin ve görüntülerinin ortak hazırlığı ((54) season: hangi mevsimin şenliği): istenen nüfusta (her yaş ve huydan) bir kasaba kurar ve şenliği başlatır.
 // Eski kodda da çalışır (yalnızca var olan sistemleri kullanır). cramped: dolu kasabalardaki gibi dar meydan. Kullanım: await festivalTown(page, { people: 37, venue: 'fountain', golden: false })
-export async function festivalTown(page, { people = 12, venue = 'fountain', golden = false, evening = false, cramped = false } = {}) {
-  return page.evaluate(async ({ people, venue, golden, evening, cramped }) => {
+export async function festivalTown(page, { people = 12, venue = 'fountain', golden = false, evening = false, cramped = false, season = 'spring' } = {}) {
+  return page.evaluate(async ({ people, venue, golden, evening, cramped, season }) => {
     const { sim, game } = window;
     const st = () => game.state;
     const sc = () => game.scenes.current;
@@ -63,6 +63,7 @@ export async function festivalTown(page, { people = 12, venue = 'fountain', gold
     st().characters.forEach((c, i, all) => { for (const k of [1, 3]) { const o = all[(i + k) % all.length]; if (o !== c && o.partnerId !== c.id) sc().relationships.set(c, o, 15 + ((c.id * 7 + o.id * 3) % 55)); } });
     if (venue !== 'fountain') for (const b of world.getCompleted('fountain')) b.damaged = true; // yer seçici sıradakine geçer
     if (venue === 'inn') { for (const b of world.getCompleted('campfire')) b.damaged = true; if (!world.getCompleted('inn').length) sim.place('inn'); }
+    if (venue === 'fishingPier' && !world.getCompleted('fishingPier').length) sim.place('fishingPier'); // (54) kıyıdaki yaz şenliği
     if (golden) st().goldenAge.since = { day: 1, hour: 8, minute: 0 };
     // Yeni gelenler harita kenarında doğar: herkes meydanın 5-18 karo çevresine yerleşir (iş çıkışı gibi)
     const near = [];
@@ -82,11 +83,11 @@ export async function festivalTown(page, { people = 12, venue = 'fountain', gold
     // Mevsimin son günü (akşam şenliği için sıradan bir gün) başlangıç saatinin hemen öncesine
     const { getSeason } = await import('/src/data/seasons.js');
     let day = evening ? 3 : 1;
-    while (!evening && getSeason(day).dayOfSeason !== getSeason(day).daysInSeason) day++;
+    while (!evening && (getSeason(day).key !== season || getSeason(day).dayOfSeason !== getSeason(day).daysInSeason)) day++;
     for (const c of st().characters) sc().behavior.endTask(c);
     T.day = day; T.hour = start - 1; T.minute = 0;
     calm();
-    if (golden) { st().currentFestival = { type: 'spring', day, phase: 'prep', participants: [] }; }
+    if (golden) { st().currentFestival = { type: season, day, phase: 'prep', participants: [] }; }
     else if (!evening) { sc().seasonFestivals.announce(); }
     else { st().events.festival.lastDay = -99; }
     for (const c of st().characters) { if (c.insideBuildingId) { world.getBuilding(c.insideBuildingId)?.occupants.delete(c.id); c.insideBuildingId = null; c.visible = true; c.pose = 'stand'; } }
@@ -95,5 +96,5 @@ export async function festivalTown(page, { people = 12, venue = 'fountain', gold
     const f = st().events.festival;
     window.fest.span = { s: st().totalMinutes, e: f.endsAt };
     return { active: f.active, theme: f.theme, venue: window.fest.venue()?.type, people: st().characters.length, start: st().totalMinutes, end: f.endsAt, day };
-  }, { people, venue, golden, evening, cramped });
+  }, { people, venue, golden, evening, cramped, season });
 }

@@ -3,7 +3,7 @@
 import { SCENE_RULES, SCENE_LABELS } from '../../data/festivalScenes.js';
 import { ringGap } from '../SceneGeometry.js';
 import { elderVoice } from '../FestivalGames.js';
-import { T, claim, freeIn } from './common.js';
+import { T, claim } from './common.js';
 
 const R = SCENE_RULES.fireside;
 const L = SCENE_LABELS.fireside;
@@ -21,33 +21,55 @@ export const fireside = {
     const cx = px / T - 0.5;
     const d = (t) => ringGap({ x: cx, y: fire.y }, t, 0.6);
     stage.seat = { fits: () => true, cost: (t) => d(t) * 1.5 + t.walk * 0.05, spread: 0 };
-    const people = main.filter(here);
-    const voice = elderVoice(sys.state, people);
+    stage.fireTile = { x: cx, y: fire.y };
+    this.gather(sys, stage, main.filter(here));
+  },
+
+  /** Sonradan gelenler (ve kayıttan dönenler) de yerini bulur: masalcı, dinleyen çocuklar, birbirine sokulan çiftler. */
+  turn(sys, run, stage) {
+    const now = sys.state.totalMinutes;
+    if (now < (stage.gatherAt ?? 0)) return;
+    stage.gatherAt = now + 6;
+    this.gather(sys, stage, [...sys.parts].filter(([, p]) => p.role === 'swayer' && p.on).map(([id]) => sys.world.getCharacter(id)));
+  },
+
+  gather(sys, stage, people) {
+    const { book, zone, fireTile: f } = stage;
+    const d = (t) => stage.seat.cost(t);
+    const seat = (c, part) => {
+      const old = sys.parts.get(c.id);
+      if (old?.spot) book.drop(old.spot.x, old.spot.y);
+      sys.parts.set(c.id, { ...(old?.on ? { on: true, since: 0, real: 0 } : {}), ...part });
+      seated.add(c);
+    };
     const seated = new Set();
-    if (voice) {
-      const spot = stage.book.pick(stage.zone, (t) => t.y >= fire.y - 1 && Math.abs(t.x - cx) >= R.near && Math.abs(t.x - cx) < 6, (t) => d(t) * 1.2 + Math.abs(t.y - fire.y) * 0.6);
-      if (spot) {
-        stage.teller = { id: voice.id, spot };
-        sys.parts.set(voice.id, { role: 'teller', spot });
-        seated.add(voice);
-        const kids = people.filter((c) => c.isChild && c !== voice).slice(0, R.listeners);
-        for (const c of kids) {
-          const at = stage.book.pick(stage.zone, (t) => Math.hypot(t.x - spot.x, t.y - spot.y) < 3.2 && t.y >= spot.y, (t) => Math.hypot(t.x - spot.x, t.y - spot.y) - (t.y > spot.y ? 0.4 : 0));
-          if (!at) break;
-          sys.parts.set(c.id, { role: 'listener', spot: at, look: { x: spot.x * T + 8, y: spot.y * T + 8 } });
-          seated.add(c);
-        }
+    if (!stage.teller || !sys.parts.has(stage.teller.id)) {
+      const voice = elderVoice(sys.state, people);
+      const spot = voice ? book.pick(zone, (t) => t.y >= f.y - 1 && Math.abs(t.x - f.x) >= R.near && Math.abs(t.x - f.x) < 6, (t) => d(t) + Math.abs(t.y - f.y) * 0.6) : null;
+      stage.teller = spot ? { id: voice.id, spot } : null;
+      if (spot) seat(voice, { role: 'teller', spot });
+    }
+    if (stage.teller) {
+      const { spot } = stage.teller;
+      const near = (t) => Math.hypot(t.x - spot.x, t.y - spot.y);
+      let n = [...sys.parts.values()].filter((p) => p.role === 'listener').length;
+      for (const c of people) {
+        if (!c.isChild || seated.has(c) || n >= R.listeners) continue;
+        const at = book.pick(zone, (t) => near(t) < 3.2 && t.y >= spot.y, (t) => near(t) - (t.y > spot.y ? 0.4 : 0));
+        if (!at) break;
+        seat(c, { role: 'listener', spot: at, look: { x: spot.x * T + 8, y: spot.y * T + 8 } });
+        n++;
       }
     }
     // Çiftler yan yana iki karoda
     for (const a of people) {
       const b = a.partnerId === null ? null : people.find((o) => o.id === a.partnerId && o.partnerId === a.id);
       if (!b || a.id > b.id || seated.has(a) || seated.has(b)) continue;
-      const block = stage.book.pickBlock(stage.zone, 2, 1, (t) => stage.seat.cost(t) + Math.hypot(t.x - a.tileX, t.y - a.tileY) * 0.05);
+      const block = book.pickBlock(zone, 2, 1, (t) => d(t) + Math.hypot(t.x - a.tileX, t.y - a.tileY) * 0.05);
       if (!block) break;
-      [a, b].forEach((c, side) => { sys.parts.set(c.id, { role: 'couple', side, mate: [b, a][side].id, spot: { x: block.x + side, y: block.y } }); seated.add(c); });
+      seat(a, { role: 'couple', side: 0, mate: b.id, spot: { x: block.x, y: block.y } });
+      seat(b, { role: 'couple', side: 1, mate: a.id, spot: { x: block.x + 1, y: block.y } });
     }
-    void freeIn;
   },
 
   play(sys, c, part, stage) {

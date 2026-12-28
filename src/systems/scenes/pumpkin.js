@@ -5,7 +5,7 @@ import { getFriendship } from '../Friendship.js';
 import { atOdds } from '../FestivalScene.js';
 import { tableStrips } from '../SceneGeometry.js';
 import { growersOf, pumpkinSize, judgeOf, heroOf } from '../FestivalGames.js';
-import { T, announce, claim, crowdAround, freeIn, reach, trailOf } from './common.js';
+import { T, announce, claim, crowdAround, freeIn, joinable, reach, trailOf } from './common.js';
 
 const R = SCENE_RULES.pumpkin;
 const L = SCENE_LABELS.pumpkin;
@@ -32,6 +32,9 @@ export const pumpkin = {
     stage.pumpkins = [];
     if (judge) sys.parts.set(judge.id, { role: 'referee', fixed: true, judge: true, at: -1 });
     const chosen = growers.slice(0, slots.length);
+    // En büyük kabağı iki kişi taşır: önce boştaki bir yetişkin, yoksa bir çocuk; küçük kasabada son yarışmacı yardımcı olur
+    const mates = () => { const left = pool.filter((o) => !chosen.includes(o)); return left.some((o) => !o.isChild) ? left.filter((o) => !o.isChild) : left; };
+    if (!mates().length && chosen.length >= R.growers[0]) chosen.pop();
     // En büyük kabak masanın ortasına yakın dursun: sıra büyüklüğe göre ortadan dışa
     const middle = (slots.length - 1) / 2;
     const order = slots.map((s, i) => ({ s, d: Math.abs(i - middle) })).sort((a, b) => a.d - b.d).map((o) => o.s);
@@ -40,7 +43,7 @@ export const pumpkin = {
     const giant = stage.pumpkins[0];
     if (!giant || run.star || stage.info.t > R.place) return;
     const c = sys.world.getCharacter(giant.by);
-    const helper = pool.filter((o) => !chosen.includes(o) && !o.isChild && !atOdds(sys.state, c, o)).sort((a, b) => getFriendship(sys.state, c, b) - getFriendship(sys.state, c, a) || a.id - b.id)[0];
+    const helper = mates().filter((o) => !atOdds(sys.state, c, o)).sort((a, b) => getFriendship(sys.state, c, b) - getFriendship(sys.state, c, a) || a.id - b.id)[0];
     if (!helper) return;
     giant.helper = helper.id;
     sys.parts.set(helper.id, { role: 'helper', fixed: true, giant });
@@ -58,7 +61,7 @@ export const pumpkin = {
   },
 
   late(sys, c, stage) {
-    if (!stage.freeSlots?.length || sys.state.festivalScene.run.star || stage.info.t > R.joinUntil || !growersOf(sys.state, [c], 1).length) return null;
+    if (!stage.freeSlots?.length || sys.state.festivalScene.run.star || !joinable(stage, R.joinUntil) || !growersOf(sys.state, [c], 1).length) return null;
     return this.enter(sys, stage, c, stage.freeSlots.shift(), 1);
   },
 

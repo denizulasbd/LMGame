@@ -6,7 +6,7 @@ import { gestureClock } from '../../rendering/Gestures.js';
 import { getSeason } from '../../data/seasons.js';
 import { seeksPeace, refusesPeace } from '../FestivalScene.js';
 import { snowTeams, throwHits, throwSkill, heroOf, judgeOf } from '../FestivalGames.js';
-import { T, announce, claim, crowdAround, freeIn, reach } from './common.js';
+import { T, announce, claim, crowdAround, freeIn, joinable, reach } from './common.js';
 import { hide } from './hide.js';
 
 const R = SCENE_RULES.snowball;
@@ -20,11 +20,11 @@ export const snowball = {
   crowd(sys, c, stage) { return stage.hide ? hide.crowd(sys, c, stage) : 'crowd'; },
 
   setUp(sys, run, stage, ctx) {
-    const { ready, main, here } = ctx;
+    const { ready, main, here, coming } = ctx;
     const pool = main.filter(here);
-    const side = Math.max(R.side[0], Math.min(R.side[1], Math.round(pool.length * 0.36)));
+    const side = Math.max(R.side[0], Math.min(R.side[1], Math.round(Math.max(pool.length * 0.36, coming * 0.18))));
     const field = hasSnow(sys.state) || run.star ? this.field(stage, side) : null;
-    if (!field || (!run.star && pool.length < 3)) {
+    if (!field || (!run.star && pool.length < 3 && coming < 5)) {
       stage.hide = true;
       hide.setUp(sys, run, stage, ctx);
       return;
@@ -82,7 +82,7 @@ export const snowball = {
 
   late(sys, c, stage) {
     if (stage.hide) return hide.late(sys, c, stage);
-    if (!stage.field || sys.state.festivalScene.run.star || stage.info.t > R.joinUntil || c.isInjured || c.illness) return null;
+    if (!stage.field || sys.state.festivalScene.run.star || !joinable(stage, R.joinUntil) || c.isInjured || c.illness) return null;
     const n = stage.field.teams.map((t) => t.length);
     return this.seat(sys, stage, c, n[0] <= n[1] ? 0 : 1);
   },

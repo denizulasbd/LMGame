@@ -34,6 +34,9 @@ export function joinGrumpies(sys, stage, seat) {
   }
 }
 
+/** Yarışmaya hâlâ girilebilir mi? limit: perdenin payı; perde ortasında kurulan sahnede (kayıttan dönüş, yapı değişikliği) süre uzar. */
+export const joinable = (stage, limit) => stage.info.t <= (stage.born > 0.05 ? Math.max(limit, Math.min(0.9, stage.born + 0.35)) : limit);
+
 /** Sahnenin görünür, tutulmamış karosu mu? */
 export const freeIn = (stage) => (x, y) => stage.has(x, y) && !stage.book.has(x, y);
 
