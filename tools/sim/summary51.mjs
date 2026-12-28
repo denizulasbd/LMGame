@@ -34,7 +34,7 @@ for (const run of RUNS) {
   val('Köy / Kasaba / Şehir', (j) => `G${j.progress.tiers.village ?? '-'} / G${j.progress.tiers.town ?? '-'} / G${j.progress.tiers.city ?? '-'}`);
   val('kıtlık günü', (j) => `${j.progress.famineDays}${j.progress.famineList.length ? ` (${j.progress.famineList.join(' ')})` : ''}`);
   val('üşüme günü (saat)', (j) => `${D(j).filter((d) => d.coldHours).length} (${D(j).reduce((a, d) => a + d.coldHours, 0)})`);
-  val('isyan / terk eden', (j) => `${j.rites?.profile?.revolts?.length ?? j.endState?.revolts ?? '-'} / ${j.progress.emigrants}`);
+  val('isyan / terk eden', (j) => `${j.rites?.profile?.revolts?.length ?? j.endState?.revolts ?? '-'} / ${j.rites?.profile?.left?.length ?? j.progress.emigrants}`);
   val('hazine (G15 G30 G45 G60 G75)', (j) => [15, 30, 45, 60, 75].map((k) => D(j).find((d) => d.day === k)?.gold).filter((x) => x !== undefined).join(' '));
   val('bakımı ödenmeyen gün', (j) => String(j.stats40?.upkeep?.missedDays ?? 0));
 
