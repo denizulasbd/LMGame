@@ -133,11 +133,19 @@ export class FestivalSceneSystem {
       const c = this.world.getCharacter(id);
       if (!c || c.task?.activity !== 'festival') this.leave(id);
     }
+    const stall = this.world.stall ?? null; // (54.1) Şenlik Tezgâhı
+    if (stall?.show) return this.watchShow(stall, tick, stage);
     STAGES[stage.info.act.stage].turn?.(this, run, stage, tick);
     for (const c of this.world.characters) {
       if (c.task?.activity !== 'festival') continue;
       if (c.task.phase !== 'perform') {
         this.stepIn(c, stage);
+        continue;
+      }
+      if (stall?.busy(c.id)) {
+        // (54.1) tezgâhtar, müşteri, hediye götüren: yeri sahnede değildir
+        if (this.parts.has(c.id)) this.leave(c.id);
+        stall.play(this, c, stage, tick);
         continue;
       }
       if (c.mood.grief && !stage.info.act.solemn && this.parts.get(c.id)?.role !== 'still') this.leave(c.id); // şenlik sürerken yas geldi: hareketi bırakır, kenara çekilir
@@ -152,9 +160,20 @@ export class FestivalSceneSystem {
       c.task.act = stage.info.act.key;
       if (SCENES[run.k].big && c.speech && !c.speech.scene) c.speech = null; // öteki sistemlerin gelişigüzel sözleri sahnenin sözünü bölmesin
       this.play(c, part, stage, run, tick);
+      stall?.touch(c);
     }
     talk(this, run, stage, tick);
     if (SCENES[run.k].big) this.lamps.update(this, stage, tick);
+  }
+
+  /** (54.1) Akşam sürprizi sürerken perde bekler: herkes durur ve bakar; bitince kaldığı yerden sürer. */
+  watchShow(stall, tick, stage) {
+    for (const c of this.world.characters) {
+      if (c.task?.activity !== 'festival') continue;
+      if (c.task.phase === 'perform') stall.gaze(c);
+      else this.stepIn(c, stage);
+    }
+    this.lamps.update(this, stage, tick);
   }
 
   /** Yoldaki sakin sahnenin penceresine girince varmış sayılır; süren perdedeki yerine oradan yürür (eski hedefine gidip geri dönmez). */
@@ -209,18 +228,19 @@ export class FestivalSceneSystem {
     const clear = wide.filter((t) => t.walk <= R.walk[1] && (this.cover.map.get(`${t.x},${t.y}`) ?? 0) < R.hidden);
     stage.win = pickWindow(box, clear);
     const inside = (t) => t.x >= stage.win.x0 && t.x <= stage.win.x1 && t.y >= stage.win.y0 && t.y <= stage.win.y1;
-    stage.zone = clear.filter(inside);
+    stage.zone = clear.filter((t) => inside(t) && !this.world.stall?.covers(t.x, t.y)); // (54.1) tezgâhın karoları sahnenin değildir
     const kept = new Set(stage.zone.map((t) => `${t.x},${t.y}`));
     stage.has = (x, y) => kept.has(`${x},${y}`);
     stage.back = wide.filter((t) => !stage.has(t.x, t.y)).sort((p, q) => p.walk - q.walk || p.gap - q.gap);
     // Süslerin karosu boş kalır (kemerlerin altından geçilir ama kimse içinde durmaz)
     for (const d of decor) stage.book.take(d.tx, d.ty);
+    for (const t of this.world.stall?.reserved() ?? []) stage.book.take(t.x, t.y); // (54.1) tezgâh ve önü boş kalır
     this.stage = stage;
     if (run.said[0] !== info.i) {
       run.said = [info.i, []];
       for (const c of this.world.characters) if (c.speech?.scene) c.speech.remaining = Math.min(c.speech.remaining ?? 1, 0.4); // geçen perdenin sözü kapanır
     }
-    const people = this.world.characters.filter((c) => c.task?.activity === 'festival' && !c.away);
+    const people = this.world.characters.filter((c) => c.task?.activity === 'festival' && !c.away && !this.world.stall?.busy(c.id));
     this.setUp(run, stage, people);
     return stage;
   }
@@ -283,9 +303,11 @@ export class FestivalSceneSystem {
   oddsOf(...people) {
     const out = [];
     for (const [id, p] of this.parts) {
+      const o = people.some((c) => c.id === id) ? null : this.world.getCharacter(id);
+      if (!o || !people.some((c) => atOdds(this.state, c, o))) continue;
       const at = p.spot ?? (p.bench ? { x: p.bench.tileX, y: p.bench.tileY } : p.pair?.block ?? null);
-      const o = at && !people.some((c) => c.id === id) ? this.world.getCharacter(id) : null;
-      if (o && people.some((c) => atOdds(this.state, c, o))) out.push(at);
+      if (at) out.push(at);
+      else if (p.ring?.loop) out.push(...p.ring.loop.tiles); // (54.1) halkadaki dönüp durur: perde ortasında banka dönen, yolunun kıyısına oturmasın
     }
     return out;
   }
@@ -514,6 +536,8 @@ export class FestivalSceneSystem {
   eye() {
     const { stage } = this;
     if (!stage || !this.state.festivalScene?.run) return null;
+    const show = this.world.stall?.eye(); // (54.1) sürpriz sırasında kamera ona bakar
+    if (show) return show;
     return this.lamps.middle(this, stage) ?? { x: ((stage.win.x0 + stage.win.x1 + 1) / 2) * T, y: ((stage.win.y0 + stage.win.y1 + 1) / 2) * T };
   }
 }

@@ -56,4 +56,6 @@ export { LOOM_ART, BREWERY_ART, getLoomSprite, getBrewerySprite } from './struct
 export { WINERY_ART, getWinerySprite } from './structuresWineryArt.js'; // (35.6)
 export { TRADING_POST_ART, TRADE_SHIP_ART, CARAVAN_ART, getTradingPostSprite, getTradeShipSprite, getCaravanSprite } from './structuresTrade.js';
 export { getFestivalDecorSprite, getFlowerCrownSprite, getFestivalProp } from './festival.js';
+export { getStallSprite, STALL_ART } from './stall.js'; // (54.1)
+export { FESTIVAL_TREE_ART } from './structuresFestival.js'; // (54.1)
 export { getAnimalSprite, getRabbitSprite, getDeerSprite, getCatSprite, getDogSprite } from './animals.js';

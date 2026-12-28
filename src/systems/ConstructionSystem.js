@@ -26,6 +26,8 @@ import { EXOTIC_ITEMS } from '../data/exploration.js';
 import { itemCount } from './Exploration.js';
 import { DECOR_TYPES } from '../data/townDecor.js';
 import { royalGranted } from './Renown.js';
+import { bagCount, takeFromBag, putInBag } from './StallBag.js'; // (54.1)
+import { STALL_TEXT } from '../data/stall.js';
 import { engineOn } from './Engines.js';
 import { genitive } from '../utils/turkish.js';
 import { PARCEL_TEXT } from '../data/parcels.js';
@@ -117,6 +119,8 @@ export class ConstructionSystem {
     if (!reason && def.item && itemCount(this.world.state, def.item) < 1) {
       reason = `Önce bir keşif seferinden ${EXOTIC_ITEMS[def.item].name} getirilmeli`;
     }
+    // (54.1) Şenlik tezgâhından alınan süs: elde kalan adet kadar kurulur
+    if (!reason && def.stallItem && bagCount(this.world.state, type) < 1) reason = STALL_TEXT.noItem;
     return reason;
   }
 
@@ -352,7 +356,7 @@ export class ConstructionSystem {
 
     const cabins = this.world.getBuildingsOfType('cabin').length;
     // tone: kulübede çatı rengi, çiçek tarhında renk düzeni; yapı sayısına göre dönüşür
-    const tone = type === 'flowerBed' ? this.world.getBuildingsOfType('flowerBed').length : cabins;
+    const tone = type === 'flowerBed' ? this.world.getBuildingsOfType('flowerBed').length : def.stallItem ? takeFromBag(this.world.state, type) : cabins; // (54.1) tezgâh süsünün yılı
     // (18. aşama) Mahalle tabelası önerilen bir sokak adıyla dikilir (oyuncu panelden değiştirir)
     const label = type === 'signpost' ? this.suggestStreetName() : null;
     const building = new Building({
@@ -661,6 +665,7 @@ export class ConstructionSystem {
     this.economy.refund(building.paidCost ?? def.cost, ratio);
     // (16. aşama) Asma / meşale sökülünce fide / meşale sandığa geri döner
     if (def.item) this.world.state.exploration.items[def.item] = (this.world.state.exploration.items[def.item] ?? 0) + 1;
+    if (def.stallItem) putInBag(this.world.state, building.type, building.tone); // (54.1) sökülen süs elde kalır, yeniden kurulabilir
     // Yükseltilmiş ya da yükseltilmekte olan yapıda yükseltme maliyetinin de yarısı geri gelir
     if (building.project?.kind === 'upgrade') {
       const upgradeCost = paidUpgradeCost(building); // (43.1)

@@ -63,6 +63,7 @@ import {
   HERD_ART,
   getHerdLayer,
   TOWN_CLOCK_POST_ART,
+  FESTIVAL_TREE_ART, // (54.1)
   OBSERVATORY_TERRACE_ART,
   TEA_GARDEN_ART,
 } from '../art/sprites/index.js';
@@ -167,6 +168,11 @@ const BASELINE_INSET = {
   townClockPost: 3,
   observatoryTerrace: 3,
   teaGarden: 10,
+  // (54.1)
+  festivalArch: 1,
+  festivalPole: 3,
+  festivalScarecrow: 3,
+  festivalTree: 3,
 };
 // Çardağın çatısı kışın karla örtülür (arka katman çatı altında kalır, karlanmaz)
 const GAZEBO_WINTER_ROOF = { light: ['E'], main: ['X'], dark: ['w'], maxRow: 21 };
@@ -176,6 +182,7 @@ const RECENT_WORKERS_EXTRA = 2; // panelde çalışan yuvasından bu kadar fazla
 // Animasyon kare hızı (kare / saniye): ateş titrer, tabela ve flama sallanır, çiçekler eğilir
 const FRAME_RATES = { campfire: 8, flowerBed: 1.4, planter: 1.2, inn: 2.5, market: 3, ancientFountain: 4, workshop: 5, loom: 4, brewery: 3, winery: 2.5, dairy: 3, butcher: 2.5, mill: 6, ironMine: 1.4, townHall: 2.5, healerHut: 3, academy: 2.5, harbor: 1.6, wonder: 2.4, marbleFountain: 4, hearthMonument: 4, well: 1.5, gardenSwing: 1.6, birdhouse: 1.4, flowerCart: 1.3, beeHives: 3.5, vinePergola: 1.2, koiPond: 1.8, observatoryTerrace: 1.0 };
 const DEFAULT_FRAME_RATE = 3;
+const TREE_LIGHTS = [[255, 214, 120], [255, 170, 150], [150, 190, 255]]; // (54.1) Işıklı Çam'ın renkleri
 const MAX_OVERHANG = 70; // yapıların karolarının üstüne taşabileceği en fazla piksel (görünürlük testi; harika 64)
 // Değirmen kanatları: saniyede kaç kare (çeyrek tur = MILL_ART.sailFrames kare) döner
 const SAIL_SPEED = { wind: 2.5, working: 9 };
@@ -1008,6 +1015,10 @@ export class Building extends Entity {
       const artTop = this.y + this.height - TORCH_ART.height;
       const flicker = Math.sin(env.time * 9 + this.id) * 3;
       out.push({ x: this.x + TORCH_ART.light.x, y: artTop + TORCH_ART.light.y, radius: 58 + flicker, color: [90, 170, 255], intensity: 0.9, glow: 0.42 });
+    } else if (this.type === 'festivalTree' && this.lit) {
+      // (54.1) Işıklı Çam: ampullerin yumuşak, renkli ışığı
+      const artTop = this.y + this.height - FESTIVAL_TREE_ART.height;
+      out.push({ x: this.x + FESTIVAL_TREE_ART.light.x, y: artTop + FESTIVAL_TREE_ART.light.y, radius: 46, color: TREE_LIGHTS[this.tone % 3], intensity: 0.7, glow: 0.26 });
     } else if (this.type === 'townClockPost' && this.lit) {
       // (46.0) Meydan Saat Direği: aydınlık saat kadranı, sıcak sarı ışık
       const artTop = this.y + this.height - TOWN_CLOCK_POST_ART.height;

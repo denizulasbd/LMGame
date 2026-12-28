@@ -122,6 +122,7 @@ export class SeasonFestivalSystem {
         const dx = x < venue.tileX ? venue.tileX - x : x >= venue.tileX + w ? x - (venue.tileX + w - 1) : 0;
         const dy = y < venue.tileY ? venue.tileY - y : y >= venue.tileY + h ? y - (venue.tileY + h - 1) : 0;
         const d = Math.max(dx, dy);
+        if (this.world.stall?.reserved().some((t) => t.x === x && t.y === y)) continue; // (54.1) tezgâhın ve önünün yeri
         if (d < rMin || d > rMax || !map.isWalkable(x, y) || map.getOccupant(x, y) !== 0 || map.get(x, y) === 'water') continue;
         candidates.push({ x, y, d });
       }

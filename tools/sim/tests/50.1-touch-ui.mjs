@@ -134,7 +134,7 @@ const device = async (viewport) => {
 };
 
 const desktop = async () => {
-  const { browser: b2, page, errors: errs } = await openGame({ seed: 5, viewport: { width: 1240, height: 768 }, stopLoop: false });
+  const { browser: b2, page, errors: errs } = await openGame({ seed: 5, viewport: { width: 1240, height: 768 }, stopLoop: false, fps: 20 });
   await page.evaluate(() => {
     const s = game.state;
     s.time.speed = 1;

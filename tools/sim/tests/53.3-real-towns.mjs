@@ -1,8 +1,8 @@
 // Aşama 53.3 testi (düzeltme turu): Çiçek Şenliği gerçek, dolu kasabalarda (fixtures). Halay, çiçek verme ve dans oranları, görünürlük, tek
 // bakışta görülme, yer yokluğundan kenarda kalan; dizi halayı; şenlik sürerken kurulan yapı.
 // Kullanım: node tools/sim/tests/53.3-real-towns.mjs [--verbose]
-import { openGame, createChecks } from '../lib.mjs';
-import { festivalTown } from '../scene53.mjs';
+import { createChecks } from '../lib.mjs';
+import { festivalTown, openTownPage } from '../scene53.mjs';
 import { measureTown, openTown, share, sum } from '../festival-probe.mjs';
 
 const { results, report } = createChecks();
@@ -31,7 +31,7 @@ function judge(r, strict) {
 
 /** Dizi halayı (v40: çeşmenin çevresi banklarla dolu, halka sığmaz). */
 async function rows() {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   await openTown(page, 'v40', false);
   const r = await page.evaluate(() => {
     const { game, probe } = window;
@@ -67,7 +67,7 @@ async function rows() {
 
 /** Şenlik sürerken halayın üstüne ev kurulur (yol karosuna yapı izni yoktur; sıkışık meydanın çimenlerinde denenir). */
 async function built() {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   await festivalTown(page, { people: 60, venue: 'fountain', cramped: true });
   const r = await page.evaluate(() => {
     const { game, fest } = window;

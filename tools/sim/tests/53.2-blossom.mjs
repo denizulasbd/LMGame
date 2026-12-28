@@ -1,15 +1,15 @@
 // Aşama 53.2 testi: Çiçek Şenliği'nin beş perdesi, yarışın galibi, çiçek ve barışma, kayıt, anı ve yıllık, yıldan yıla değişim, denge.
 // Kullanım: node tools/sim/tests/53.2-blossom.mjs [--verbose]
 // Eski kodda (b) düşer: LMGAME_URL=<eski kodun sunucusu> node tools/sim/tests/53.2-blossom.mjs --only b
-import { openGame, createChecks, parseArgs } from '../lib.mjs';
-import { festivalTown } from '../scene53.mjs';
+import { createChecks, parseArgs } from '../lib.mjs';
+import { festivalTown, openTownPage } from '../scene53.mjs';
 
 const { options } = parseArgs();
 const { results, report } = createChecks();
 const all = [];
 const check = (name, ok, detail = '') => results.push({ name, ok: Boolean(ok), detail });
 async function withTown(opts, fn, arg = null) {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   const info = await festivalTown(page, opts);
   const out = await fn(page, info, arg);
   await browser.close();

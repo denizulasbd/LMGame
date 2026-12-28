@@ -88,7 +88,7 @@ export const DARKNESS = {
   toHour: 5,
   funPerMinute: 0.015, // karanlık sokakta yürüyen sakinin keyfi dakikada bu kadar fazla kaçar (keyif azalmasının ~%25'i)
   // Gecenin karanlığını yaran ışık kaynakları ve ışık yarıçapları (piksel)
-  lights: { lantern: 52, ironLantern: 68, ancientTorch: 58, campfire: 70, watchtower: 84, guardTower: 90, inn: 34, fishingPier: 46, harbor: 56, wonder: 230, goldenLantern: 96, townClockPost: 62, observatoryTerrace: 52, teaGarden: 64 },
+  lights: { lantern: 52, ironLantern: 68, ancientTorch: 58, campfire: 70, watchtower: 84, guardTower: 90, inn: 34, fishingPier: 46, harbor: 56, wonder: 230, goldenLantern: 96, townClockPost: 62, festivalTree: 46, observatoryTerrace: 52, teaGarden: 64 },
 };
 
 export const MUD = {

@@ -25,6 +25,8 @@ import { BUILDINGS } from '../../data/buildings.js';
 import { TOWN_TIERS } from '../../data/town.js';
 import { describeWeather } from '../../data/weather.js';
 import { currentSeasonFestival } from '../../systems/SeasonFestivalSystem.js';
+import { stallOf } from '../../systems/Stall.js'; // (54.1)
+import { STALL_TEXT } from '../../data/stall.js';
 import { currentFair } from '../../systems/Fair.js';
 import { currentGuest } from '../../systems/Guest.js';
 import { isRallyActive } from '../../systems/RallySystem.js';
@@ -191,13 +193,14 @@ export class Hud {
     if (mournerId >= 0) griefId = mournerId;
     // 14. aşama: duyurulan / süren mevsim festivali ve toplanma zili
     const festival = currentSeasonFestival(state);
+    const stall = stallOf(state); // (54.1) şenlik tezgâhı açık: şenlik çipi tezgâhı açar
     const fairNow = currentFair(state);
     const guestNow = currentGuest(state);
     const rally = isRallyActive(state) ? Math.ceil((state.rally.until - state.totalMinutes) / 10) : 0;
     // (21. aşama) açık dilekçeler ve isyan
     const petitions = state.petitions?.list ?? [];
     const revoltNow = state.trust?.revolt ?? null;
-    const buffKey = `${this.phone ? PHONE.chips : CHIP_LIMIT}|${state.valley}|${state.doctrine?.chosen}|${lateGameActive(state)}|${missingLuxuries(state).join(',')}|${buffs.map((b) => `${b.key}:${Math.ceil(b.minutesLeft / 60)}`).join('|')}|${heating}|${freezing}|${sick}|${away}|${storm?.kind}|${damaged}|${festival?.theme}:${festival?.stage}|${fairNow?.type}:${fairNow?.phase}|${guestNow?.type}:${guestNow?.guest.name}:${guestNow?.guest.leaving}|${rally}|${petitions.map((p) => `${p.id}${p.status}`).join(',')}|${revoltNow ? `${revoltNow.rioters.length}:${revoltNow.raids.length}:${revoltNow.leaderId ?? ''}` : ''}|${Math.min(50, Math.round(trustValue(state)))}|${state.tax?.rate}|${state.crown?.notice ? `${state.crown.notice.amount}:${Math.ceil((state.crown.nextLevyAt - state.totalMinutes) / 60)}:${levyPlan(state, state.crown.notice.amount).ok}` : ''}|${state.crown?.decree ? `${state.crown.decree.id}:${Math.ceil((state.crown.decree.deadline - state.totalMinutes) / 60)}` : ''}|${state.exodus?.active}|${burning.map((b) => `${b.id}:${Math.floor(b.fireProgress / 10)}`).join(',')}|${raidLeft}|${injured}|${state.buildings.filter((b) => b.damaged && (b.damageKind === 'fire' || b.damageKind === 'raid')).length}|${state.rites?.active ? `${state.rites.active.names.join()}:${state.rites.active.condolence}` : ''}|${Math.floor(state.totalMinutes / 60)}`;
+    const buffKey = `${this.phone ? PHONE.chips : CHIP_LIMIT}|${stall?.d ?? 0}${state.events.festival.active}|${state.valley}|${state.doctrine?.chosen}|${lateGameActive(state)}|${missingLuxuries(state).join(',')}|${buffs.map((b) => `${b.key}:${Math.ceil(b.minutesLeft / 60)}`).join('|')}|${heating}|${freezing}|${sick}|${away}|${storm?.kind}|${damaged}|${festival?.theme}:${festival?.stage}|${fairNow?.type}:${fairNow?.phase}|${guestNow?.type}:${guestNow?.guest.name}:${guestNow?.guest.leaving}|${rally}|${petitions.map((p) => `${p.id}${p.status}`).join(',')}|${revoltNow ? `${revoltNow.rioters.length}:${revoltNow.raids.length}:${revoltNow.leaderId ?? ''}` : ''}|${Math.min(50, Math.round(trustValue(state)))}|${state.tax?.rate}|${state.crown?.notice ? `${state.crown.notice.amount}:${Math.ceil((state.crown.nextLevyAt - state.totalMinutes) / 60)}:${levyPlan(state, state.crown.notice.amount).ok}` : ''}|${state.crown?.decree ? `${state.crown.decree.id}:${Math.ceil((state.crown.decree.deadline - state.totalMinutes) / 60)}` : ''}|${state.exodus?.active}|${burning.map((b) => `${b.id}:${Math.floor(b.fireProgress / 10)}`).join(',')}|${raidLeft}|${injured}|${state.buildings.filter((b) => b.damaged && (b.damageKind === 'fire' || b.damageKind === 'raid')).length}|${state.rites?.active ? `${state.rites.active.names.join()}:${state.rites.active.condolence}` : ''}|${Math.floor(state.totalMinutes / 60)}`;
     const cases = caseChips(state); // (32.2) Adalet Sarayı'nın açık davaları
     const caseKey = cases.map((x) => `${x.id}${x.urgent ? '!' : ''}`).join(',');
     const griefKey = mourners * 10000 + shaken * 100 + (griefId % 97);
@@ -216,6 +219,7 @@ export class Hud {
         else fallback();
       };
       const openGoals = () => ev.emit('ui:toggleGoals');
+      const openStall = () => ev.emit('ui:openStall'); // (54.1)
       const openJournal = () => ev.emit('ui:toggleJournal');
       const hallB = hallOf(state);
       const openHall = () => (hallB ? ev.emit('ui:selectBuilding', hallB.id) : openGoals());
@@ -246,8 +250,13 @@ export class Hud {
           effect: `Refah −${missing.length * LATE_GAME.perMissing}; Keyif ve Sosyallik %${Math.round((LATE_GAME.decay - 1) * 100)} çabuk azalır.`,
         }, ' is-freezing', pick(['market', 'inn'], openGoals));
       }
-      if (festival?.stage === 'announced') add(2, festival.festival.icon, `${festival.festival.name} · 15:00`, { what: `${festival.festival.name} duyuruldu.`, why: festival.festival.announce, left: "Bugün 15:00'te başlar.", effect: 'Şenlik coşkusu: keyif ve sosyallik artar.' }, ' is-festival', pick(['fountain'], openJournal));
-      if (fairNow?.phase === 'prep') add(2, fairNow.fair.icon, `${fairNow.fair.name} · 18:00`, { what: `${fairNow.fair.name} hazırlanıyor.`, why: fairNow.fair.start, left: "Bugün 18:00'de başlar.", effect: 'Panayır coşkusu: meydandakilerin keyfi artar.' }, ' is-festival', pick(['fountain'], openJournal));
+      if (festival?.stage === 'announced') add(2, festival.festival.icon, `${festival.festival.name} · 15:00`, { what: `${festival.festival.name} duyuruldu.`, why: festival.festival.announce, left: "Bugün 15:00'te başlar.", effect: 'Şenlik coşkusu: keyif ve sosyallik artar.' }, ' is-festival', stall ? openStall : pick(['fountain'], openJournal));
+      if (fairNow?.phase === 'prep') add(2, fairNow.fair.icon, `${fairNow.fair.name} · 18:00`, { what: `${fairNow.fair.name} hazırlanıyor.`, why: fairNow.fair.start, left: "Bugün 18:00'de başlar.", effect: 'Panayır coşkusu: meydandakilerin keyfi artar.' }, ' is-festival', stall ? openStall : pick(['fountain'], openJournal));
+      if (stall && state.events.festival.active) {
+        // (54.1) şenlik sürerken de tezgâha bir dokunuşla gidilir
+        const now = festival?.festival ?? fairNow?.fair;
+        if (now) add(2, now.icon, STALL_TEXT.chip(now.name), { what: STALL_TEXT.title, why: STALL_TEXT.chipTip.why, left: stall.fair ? STALL_TEXT.untilEnd.fair : STALL_TEXT.untilEnd.season, effect: STALL_TEXT.chipTip.effect }, ' is-festival', openStall);
+      }
       if (guestNow) {
         add(2, guestNow.def.icon, `${guestNow.def.name} · ${guestNow.guest.name}`, {
           what: `${guestNow.def.name} ${guestNow.guest.name} kasabaya uğradı.`,

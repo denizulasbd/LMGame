@@ -318,7 +318,7 @@ const open = async (opts) => {
 
 // ---------------------------------------------------------------- Gerçek tuş olaylarıyla akış (Esc, F, kamera, Topla, vergi, karar penceresi)
 {
-  const { browser, page } = await open({ seed: 9, stopLoop: false, viewport: { width: 1280, height: 800 } });
+  const { browser, page } = await open({ seed: 9, stopLoop: false, fps: 20, viewport: { width: 1280, height: 800 } });
   await page.evaluate(() => { window.game.state.time.speed = 1; window.sim.give({ wood: 500, stone: 500, food: 300, gold: 300 }); });
   const val = (fn, arg) => page.evaluate(fn, arg);
   const tool = () => val(() => ({ tool: game.scenes.current.tools.tool, type: game.scenes.current.tools.buildType, list: game.scenes.current.tools.listOpen, modal: [...document.querySelectorAll('.modal-window')].filter((m) => !m.hidden && m.offsetParent !== null).map((m) => m.dataset.modal).join(), sel: game.scenes.current.selectedId ?? game.scenes.current.selectedBuildingId }));

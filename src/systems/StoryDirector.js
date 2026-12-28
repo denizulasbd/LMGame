@@ -28,6 +28,7 @@ const EVENTS = [
   'heirloom:created', 'heirloom:passed', // (45.1)
   'yearbook:ready', // (52)
   'festival:started', // (54.3)
+  'stall:opened', // (54.1)
 ];
 
 export class StoryDirector {
@@ -74,6 +75,7 @@ export class StoryDirector {
     });
     on('ui:yearbookSeen', () => (this.visible = this.visible.filter((c) => c.event !== 'yearbook:ready'))); // (52) sayfa açıldı: kart kalkar
     on('festival:ended', () => (this.visible = this.visible.filter((c) => c.event !== 'festival:started'))); // (54.3) şenlik bitti: kart kalkar
+    on('stall:closed', () => { this.visible = this.visible.filter((c) => c.event !== 'stall:opened'); this.queue = this.queue.filter((c) => c.event !== 'stall:opened'); }); // (54.1)
     on('crisis:raidResolved', () => (this.visible = this.visible.filter((c) => c.event !== 'crisis:raidWarning'))); // (47.2) karar verildi: uyarı kartı kalkar
     for (const name of EVENTS) on(name, (p) => this.onEvent(name, p ?? {}));
     on('time:hour', (hour) => (this.pendingHour = Number.isFinite(hour) ? hour : this.state.time.hour));
@@ -364,6 +366,11 @@ export class StoryDirector {
     if (a.type === 'watch') {
       card.watched = true; // basılınca kart olağan süresinde solar
       this.events.emit('ui:watchFestival'); // (54.3) her basışta sahneye döner
+      return true;
+    }
+    if (a.type === 'stall') {
+      card.watched = true; // basılınca olağan süresinde solar
+      this.events.emit('ui:openStall'); // (54.1)
       return true;
     }
     if (a.type === 'security') {

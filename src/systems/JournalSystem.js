@@ -36,6 +36,7 @@ import { TRAITS } from '../data/characters.js';
 import { describeOffer } from './EventSystem.js';
 import { SKILLS } from '../data/skills.js';
 import { SCENE_STARS } from '../data/festivalScenes.js'; // (53, 54)
+import { SEASON_FESTIVALS } from '../data/festivals.js'; // (54.1)
 import { formatTownTitle } from './TownStatus.js';
 import { cargoValue } from './HarborSystem.js';
 import { PETITION_KINDS } from '../data/citizens.js';
@@ -245,6 +246,10 @@ export class JournalSystem {
       on('festival:ended', ({ theme } = {}) => !theme && this.log('Şenlik bitti; herkes yarına neşeyle başlayacak', 'sparkle')),
       // 14. aşama: mevsim festivalleri, toplanma zili
       on('festival:star', ({ character, flowers, family }) => { const d = SCENE_STARS[family ?? 'blossom']; this.log(d.journal(character.name, flowers), d.icon); }), // (53, 54)
+      // (54.1) Şenlik Tezgâhı
+      on('stall:bought', ({ text, season }) => this.log(text, SEASON_FESTIVALS[season].icon)),
+      on('stall:shown', ({ text, season }) => this.log(text, SEASON_FESTIVALS[season].icon)),
+      on('stall:wearOver', ({ text }) => this.log(text, 'cloth')),
       on('seasonFestival:announced', ({ festival }) => this.log(`Duyuru: bugün 15:00'te ${festival.name}`, festival.icon)),
       on('seasonFestival:ended', ({ festival, attendees }) => this.log(`${festival.name} gece yarısı sona erdi; ${attendees.length} sakin kutladı, kasaba yeni mevsime coşkuyla giriyor`, festival.icon)),
       on('rally:rung', () => this.log('Toplanma Zili çaldı; sakinler meydanda toplandı', 'bell')),

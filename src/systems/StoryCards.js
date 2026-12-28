@@ -7,6 +7,8 @@
 //   action : null | { type: 'story' | 'condolence' | 'gift' | 'case', label, id? }   ((32.2) 'case': dava penceresini açar)
 import { YEARBOOK, YEARBOOK_TEXT } from '../data/yearbook.js'; // (52)
 import { yearInfo } from './Yearbook.js'; // (52)
+import { STALL_TEXT } from '../data/stall.js'; // (54.1)
+import { stallOf } from './Stall.js';
 import { SECURITY_TEXT } from '../data/security.js';
 import { defenseStatus } from './Crisis.js';
 import { UNIVERSITY_TEXT } from '../data/university.js'; // (32.4)
@@ -158,6 +160,11 @@ export function makeCard(event, p = {}, ctx = {}) {
       // (54.3) yalnızca adı olan büyük şenlikler (mevsim şenliği, panayır)
       if (!p.festival?.name) return null;
       card = base(event, STORY_TEXT.festival(p.festival.name), [], { go: null, key: `festival:${day}`, once: true, front: true, action: { type: 'watch', id: day, label: STORY_ACTIONS.watch } });
+      break;
+    case 'stall:opened':
+      // (54.1) şenlik sabahı: bu yıl tezgâhta ne var?
+      if (!p.festival?.name) return null;
+      card = base(event, STALL_TEXT.card(p.festival.name), [], { go: null, key: `stall:${day}`, once: true, action: { type: 'stall', id: day, label: STORY_ACTIONS.stall } });
       break;
     case 'crisis:raidWarning': {
       // (47.2) haydut izi: karar penceresini açan kart (karar verilene ya da baskın gelene dek kalır)
@@ -473,6 +480,7 @@ export function actionStatus(state, card) {
     return { show: st.ok, enabled: st.ok, reason: st.reason ?? '' };
   }
   if (a.type === 'watch') return { show: true, enabled: Boolean(state.events.festival.active && state.events.festival.lastDay === a.id), reason: '' }; // (54.3) şenlik sürdükçe
+  if (a.type === 'stall') return { show: true, enabled: Boolean(stallOf(state)), reason: '' }; // (54.1)
   if (a.type === 'letter') return { show: true, enabled: true, reason: '' }; // (32.3)
   if (a.type === 'security') return { show: true, enabled: true, reason: '' }; // (47.2)
   if (a.type === 'yearbook') return { show: true, enabled: state.yearbook?.seen < a.id && yearInfo(state).dayOfYear <= YEARBOOK.cardDays, reason: '' }; // (52)

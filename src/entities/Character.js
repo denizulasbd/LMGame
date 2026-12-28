@@ -303,6 +303,8 @@ export class Character extends Entity {
     this.gesture = null;
     this.prop = null;
     this.starCrown = false;
+    this.wear = null; // (54.1) şenlik giysisi 'tür:renk' (StallSystem yazar; kaydedilmez)
+    this.trinket = null; // (54.1) elde / göğüste duran küçük hediye (StallSystem yazar)
     this.hurry = 1;
     this.task = null;
     this.waypoints = null;
@@ -375,7 +377,7 @@ export class Character extends Entity {
     const outfit = child ? null : this.outfit; // (15. aşama) meslek kıyafeti (CraftsmanshipSystem yazar)
     const stage = this.lifeStage === 'youth' || this.lifeStage === 'elder' ? this.lifeStage : null;
     const cached = this.lookCache;
-    if (!cached || cached.child !== child || cached.coat !== coat || cached.bag !== bag || cached.outfit !== outfit || cached.stage !== stage) this.lookCache = { child, coat, bag, outfit, stage };
+    if (!cached || cached.child !== child || cached.coat !== coat || cached.bag !== bag || cached.outfit !== outfit || cached.stage !== stage || (cached.wear ?? null) !== (this.wear ?? null)) this.lookCache = { child, coat, bag, outfit, stage, ...(this.wear ? { wear: this.wear } : {}) }; // (54.1) wear
     return this.lookCache;
   }
 
@@ -506,6 +508,7 @@ export class Character extends Entity {
       queue.addImage(this.sortY + 0.02, getFlowerCrownSprite(this.id % 3), x + side, top);
     }
     if (this.prop && gesture) this.queueProp(queue, frame, facing, x, y);
+    else if (this.trinket && facing !== 'up') this.queueTrinket(queue, frame, facing, x, y);
 
     // Gezgin tüccarın sırt çantası: yukarı bakarken önde (sırtı görünür), diğer yönlerde arkada
     if (this.backpack) {
@@ -548,6 +551,15 @@ export class Character extends Entity {
     if (!grip) return;
     const prop = getFestivalProp(this.prop === 'mendil' ? `mendil${Math.floor(gestureClock.t / 0.3) % 2}` : this.prop);
     if (prop) queue.addImage(this.sortY + (facing === 'up' && this.prop !== 'mendil' ? -0.01 : 0.03), prop.sprite, x + grip.x - prop.x, y + grip.y - prop.y);
+  }
+
+  /** (54.1) Tezgâhtan hediye: rozet göğüste, ötekiler sarkan elin ucunda; birkaç saat durur. */
+  queueTrinket(queue, frame, facing, x, y) {
+    const item = getFestivalProp(this.trinket);
+    if (!item || frame.startsWith('sit')) return;
+    const up = this.isChild ? 3 : 5;
+    const [dx, dy] = this.trinket === 'badge' ? [facing === 'left' ? -2 : facing === 'right' ? 1 : -2, -up - 1] : [facing === 'left' ? -4 : facing === 'right' ? 4 : 5, -up + 2];
+    queue.addImage(this.sortY + 0.015, item.sprite, x + dx - item.x, y + dy - item.y);
   }
 
   /** Sağlam Alet kuşanmışsa çalışırken elindeki alet parlak çeliktir. */

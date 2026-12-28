@@ -1,14 +1,14 @@
 // Aşama 54.3 testi: "İzle" kartı ve kipi (kamera, yakınlık, hız), şenliklerin galipleri günlükte, Yıllık'ta ve anılarda; eski kayıt alanları.
 // Kullanım: node tools/sim/tests/54.3-watch.mjs [--verbose]
-import { openGame, createChecks } from '../lib.mjs';
-import { festivalTown } from '../scene53.mjs';
+import { createChecks } from '../lib.mjs';
+import { festivalTown, openTownPage } from '../scene53.mjs';
 
 const { results, report } = createChecks();
 const all = [];
 const check = (name, ok, detail = '') => results.push({ name, ok: Boolean(ok), detail });
 
 async function watch() {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage({ view: [1280, 800] });
   await festivalTown(page, { people: 24, season: 'autumn' });
   const r = await page.evaluate(() => {
     const st = game.state;
@@ -68,7 +68,7 @@ async function watch() {
 
 /** Oyuncu hızı kendisi değiştirdiyse dönülmez; duraklatılmışken basmak oyunu başlatmaz; galip günlük, Yıllık ve anıda. */
 async function speedAndStars() {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage({ view: [1280, 800] });
   await festivalTown(page, { people: 24, season: 'autumn' });
   const r = await page.evaluate(async () => {
     const st = game.state;
@@ -111,7 +111,7 @@ async function speedAndStars() {
 
 /** (54.1) Kartın önünde bekleyenler varken (kimse onları kapatmadan) panayır başlar: kart hemen görünür; yerini alan kaybolmaz, acil kart itilmez. */
 async function firstInLine() {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage({ view: [1280, 800] });
   const r = await page.evaluate(async () => {
     const dir = game.scenes.current.storyDirector;
     const { FAIRS } = await import('/src/data/fair.js');

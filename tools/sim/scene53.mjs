@@ -1,5 +1,47 @@
 // (53) Şenlik sahnesi testlerinin ve görüntülerinin ortak hazırlığı ((54) season: hangi mevsimin şenliği): istenen nüfusta (her yaş ve huydan) bir kasaba kurar ve şenliği başlatır.
 // Eski kodda da çalışır (yalnızca var olan sistemleri kullanır). cramped: dolu kasabalardaki gibi dar meydan. Kullanım: await festivalTown(page, { people: 37, venue: 'fountain', golden: false })
+import { openGame } from './lib.mjs';
+
+// (54.1) Açık sayfa havuzu: her senaryo tarayıcıyı ve 490 modülü baştan açmasın. openTownPage, openGame({ seed: 5 }) gibi kullanılır; browser.close()
+// sayfayı havuza bırakır, sıradaki senaryo aynı sayfada boş oyunun kaydı yüklenerek (sahne ve bütün sistemler yeniden kurulur) başlar.
+const idle = [];
+export async function openTownPage({ view = [1000, 640] } = {}) { // view: sahnenin 20 x 12 karoluk penceresi 3 kat yakınlıkta sığar
+  const slot = idle.pop() ?? (await openSlot());
+  if (String(slot.view) !== String(view)) {
+    await slot.page.setViewportSize({ width: view[0], height: view[1] });
+    await slot.page.waitForFunction((w) => window.innerWidth === w && game.renderer.width === w, view[0]);
+    slot.view = view;
+  }
+  const errors = [];
+  slot.sink = errors;
+  if (slot.used) {
+    await slot.page.evaluate(() => {
+      for (const k of Object.keys(window)) if (k.startsWith('__') && k !== '__blank' && !(k in window.__own)) delete window[k];
+      delete window.fest;
+      delete window.probe;
+      localStorage.setItem('lmgame.save.v2', window.__blank);
+      window.game.events.emit('ui:load');
+      Object.assign(window.game.state.time, { paused: false, speed: 4 });
+    });
+  }
+  slot.used = true;
+  return { page: slot.page, errors, browser: { close: async () => { idle.push(slot); } } };
+}
+
+async function openSlot() {
+  const { page } = await openGame({ seed: 5, viewport: { width: 1000, height: 640 } });
+  const slot = { page, sink: [], used: false, view: [1000, 640] };
+  page.on('pageerror', (e) => slot.sink.push(String(e.stack ?? e)));
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') slot.sink.push(`[${m.type()}] ${m.text()}`); });
+  await page.evaluate(async () => {
+    const { CONFIG } = await import('/src/config.js');
+    window.__own = Object.fromEntries(Object.keys(window).filter((k) => k.startsWith('__')).map((k) => [k, 1]));
+    window.__own.__own = 1;
+    window.__blank = JSON.stringify({ ...game.scenes.current.saves.snapshot(), version: CONFIG.SAVE_VERSION, savedAt: Date.now() });
+  });
+  return slot;
+}
+
 export async function festivalTown(page, { people = 12, venue = 'fountain', golden = false, evening = false, cramped = false, season = 'spring' } = {}) {
   return page.evaluate(async ({ people, venue, golden, evening, cramped, season }) => {
     const { sim, game } = window;

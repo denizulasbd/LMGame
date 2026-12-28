@@ -224,6 +224,9 @@
   <link rel="modulepreload" href="src/systems/Luxury.js" />
   <link rel="modulepreload" href="src/systems/FestivalSceneSystem.js" />
   <link rel="modulepreload" href="src/systems/FestivalWatch.js" />
+  <link rel="modulepreload" href="src/systems/StallSystem.js" />
+  <link rel="modulepreload" href="src/rendering/StallShow.js" />
+  <link rel="modulepreload" href="src/art/sprites/index.js" />
   <link rel="modulepreload" href="src/systems/SeasonFestivalSystem.js" />
   <link rel="modulepreload" href="src/systems/MemorySystem.js" />
   <link rel="modulepreload" href="src/systems/RallySystem.js" />
@@ -251,7 +254,6 @@
   <link rel="modulepreload" href="src/systems/DietSystem.js" />
   <link rel="modulepreload" href="src/systems/RefinerySystem.js" />
   <link rel="modulepreload" href="src/systems/TradePostSystem.js" />
-  <link rel="modulepreload" href="src/art/sprites/index.js" />
   <link rel="modulepreload" href="src/data/festivals.js" />
   <link rel="modulepreload" href="src/data/tiles.js" />
   <link rel="modulepreload" href="src/data/jobs.js" />
@@ -321,6 +323,7 @@
   <link rel="modulepreload" href="src/systems/Lineage.js" />
   <link rel="modulepreload" href="src/systems/Heirloom.js" />
   <link rel="modulepreload" href="src/systems/FestivalScene.js" />
+  <link rel="modulepreload" href="src/systems/Stall.js" />
   <link rel="modulepreload" href="src/systems/Guest.js" />
   <link rel="modulepreload" href="src/systems/Rites.js" />
   <link rel="modulepreload" href="src/systems/Guide.js" />
@@ -343,6 +346,7 @@
   <link rel="modulepreload" href="src/ui/components/Toasts.js" />
   <link rel="modulepreload" href="src/ui/components/TownJournal.js" />
   <link rel="modulepreload" href="src/ui/components/TradePanel.js" />
+  <link rel="modulepreload" href="src/ui/components/StallPanel.js" />
   <link rel="modulepreload" href="src/ui/components/MilestonePanel.js" />
   <link rel="modulepreload" href="src/ui/components/CelebrationModal.js" />
   <link rel="modulepreload" href="src/ui/components/TitleMenu.js" />
@@ -436,6 +440,8 @@
   <link rel="modulepreload" href="src/data/university.js" />
   <link rel="modulepreload" href="src/data/dilemmas.js" />
   <link rel="modulepreload" href="src/data/townDecor.js" />
+  <link rel="modulepreload" href="src/systems/StallBag.js" />
+  <link rel="modulepreload" href="src/data/stall.js" />
   <link rel="modulepreload" href="src/systems/UpgradeCost.js" />
   <link rel="modulepreload" href="src/systems/Forest.js" />
   <link rel="modulepreload" href="src/systems/RoyalEffects.js" />
@@ -475,15 +481,9 @@
   <link rel="modulepreload" href="src/systems/scenes/speech.js" />
   <link rel="modulepreload" href="src/systems/scenes/common.js" />
   <link rel="modulepreload" href="src/rendering/SceneLights.js" />
-  <link rel="modulepreload" href="src/data/lineage.js" />
-  <link rel="modulepreload" href="src/systems/Petitions.js" />
-  <link rel="modulepreload" href="src/systems/TownDemand.js" />
-  <link rel="modulepreload" href="src/data/townDemand.js" />
-  <link rel="modulepreload" href="src/systems/Starvation.js" />
-  <link rel="modulepreload" href="src/data/fields.js" />
-  <link rel="modulepreload" href="src/data/recipes.js" />
-  <link rel="modulepreload" href="src/systems/Herds.js" />
-  <link rel="modulepreload" href="src/data/tradePost.js" />
+  <link rel="modulepreload" href="src/data/fair.js" />
+  <link rel="modulepreload" href="src/art/sprites/stall.js" />
+  <link rel="modulepreload" href="src/art/sprites/festival.js" />
   <link rel="modulepreload" href="src/art/sprites/characters.js" />
   <link rel="modulepreload" href="src/art/sprites/structures.js" />
   <link rel="modulepreload" href="src/art/sprites/structuresExtra.js" />
@@ -512,13 +512,21 @@
   <link rel="modulepreload" href="src/art/sprites/structuresRefinery.js" />
   <link rel="modulepreload" href="src/art/sprites/structuresWineryArt.js" />
   <link rel="modulepreload" href="src/art/sprites/structuresTrade.js" />
-  <link rel="modulepreload" href="src/art/sprites/festival.js" />
+  <link rel="modulepreload" href="src/art/sprites/structuresFestival.js" />
   <link rel="modulepreload" href="src/art/sprites/animals.js" />
+  <link rel="modulepreload" href="src/data/lineage.js" />
+  <link rel="modulepreload" href="src/systems/Petitions.js" />
+  <link rel="modulepreload" href="src/systems/TownDemand.js" />
+  <link rel="modulepreload" href="src/data/townDemand.js" />
+  <link rel="modulepreload" href="src/systems/Starvation.js" />
+  <link rel="modulepreload" href="src/data/fields.js" />
+  <link rel="modulepreload" href="src/data/recipes.js" />
+  <link rel="modulepreload" href="src/systems/Herds.js" />
+  <link rel="modulepreload" href="src/data/tradePost.js" />
   <link rel="modulepreload" href="src/art/sprites/gestureFrames.js" />
   <link rel="modulepreload" href="src/art/PixelSprite.js" />
   <link rel="modulepreload" href="src/data/fonts.js" />
   <link rel="modulepreload" href="src/rendering/BubbleLayout.js" />
-  <link rel="modulepreload" href="src/data/fair.js" />
   <link rel="modulepreload" href="src/data/guest.js" />
   <link rel="modulepreload" href="src/data/crimeEcho.js" />
   <link rel="modulepreload" href="src/systems/CrimeEcho.js" />
@@ -588,6 +596,7 @@
   <link rel="modulepreload" href="src/systems/scenes/parade.js" />
   <link rel="modulepreload" href="src/systems/scenes/fireside.js" />
   <link rel="modulepreload" href="src/art/sprites/outfits.js" />
+  <link rel="modulepreload" href="src/art/sprites/festivalWear.js" />
   <link rel="modulepreload" href="src/art/sprites/craftExhibit.js" />
   <link rel="modulepreload" href="src/art/sprites/structuresJustice.js" />
   <link rel="modulepreload" href="src/art/sprites/structuresHerdsArt.js" />

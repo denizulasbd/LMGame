@@ -1,8 +1,8 @@
 // Aşama 53.1 testi: şenlik sahnesinin düzeni. 3 / 12 / 37 / 60 kişi; çeşme, kamp ateşi, han; Altın Çağ öncesi ve sonrası. Halka döner, kimse
 // suya / yapıya girmez, küsler yan yana gelmez, yaslı dans etmez, içine kapanık ortaya girmez, söz baloncukları örtüşmez.
 // Kullanım: node tools/sim/tests/53.1-scene.mjs [--verbose]
-import { openGame, createChecks } from '../lib.mjs';
-import { festivalTown } from '../scene53.mjs';
+import { createChecks } from '../lib.mjs';
+import { festivalTown, openTownPage } from '../scene53.mjs';
 
 const { results, report } = createChecks();
 const all = [];
@@ -10,7 +10,7 @@ const check = (name, ok, detail = '') => results.push({ name, ok: Boolean(ok), d
 
 /** Bir şenliği baştan sona oynatır; her birkaç adımda sahne kurallarını denetler. */
 async function play(opts, prepare = null) {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   const info = await festivalTown(page, opts);
   if (prepare) await page.evaluate(prepare);
   const out = await page.evaluate(() => {

@@ -251,6 +251,13 @@ const PROPS = {
   carrot: { rows: ['.vv', 'KOv', 'KOK', '.K.'], grip: [1, 0] },
   snowWall: { rows: ['..KKKKKKKK..', '.K88888888K.', 'K8878888788K', 'K8788887888K', 'K7888788887K', 'K6777777776K', '.KKKKKKKKKK.'], grip: [6, 6] },
   snowCrown: { rows: ['..8..8..8...', '.8B88B88B8..', '.B8BB8BB8B..'], grip: [6, 2] }, // Kartopu Ustası
+  skyLantern: { rows: ['..KKK..', '.KOPOK.', 'KOPPPOK', 'KPyyyPK', 'KPyyyPK', 'KPPyPPK', '.KPPPK.', '..KoK..', '...o...'], grip: [3, 8] }, // (54.1) gökyüzü feneri
+  // (54.1) tezgâhtan alınanlar; apple: kazandan dağıtılan elma şekeri
+  cookie: { rows: ['.KKK.', 'KEXEK', 'KXExK', 'KExEK', '.KKK.'], grip: [2, 3] },
+  toy: { rows: ['.....KK.', 'K...KooK', 'KKKKoPKK', '.KooooK.', '.KooooK.', '.KoKKoK.', 'KEEEEEEK', '.KKKKKK.'], grip: [4, 5] }, // sallanan at
+  hanky: { rows: ['KKKKK.', 'KuiuK.', 'KiuuK.', '.KuiuK', '..KKK.'], grip: [1, 1] },
+  badge: { rows: ['.KKK.', 'KPPPK', 'KPoPK', 'KPPPK', '.KKK.'], grip: [2, 3] },
+  apple: { rows: ['.KKK.', 'KuooK', 'KoooK', '.KoK.', '..x..', '..E..', '..x..'], grip: [2, 6] },
   star: { rows: ['..P..P..P...', '.PyPPyPPyP..', '.vPvPvPvPv..'], grip: [6, 2] }, // Çiçek Yıldızı'nın altın tacı
 };
 /** { sprite, x, y }: x, y elin görsel içindeki yeri. Bilinmeyen ad: null. */

@@ -1,8 +1,8 @@
 // Aşama 54.2 testi: kış şenliği (Işıklar Gecesi / Kış Dönümü Ateşi). Kardan adamı sakinler yapar, kartopu savaşı ve barışma, fener alayı,
 // ateş başında halka ve masal; kar yoksa saklambaç.
 // Kullanım: node tools/sim/tests/54.2-winter.mjs [--verbose]
-import { openGame, createChecks } from '../lib.mjs';
-import { festivalTown } from '../scene53.mjs';
+import { createChecks } from '../lib.mjs';
+import { festivalTown, openTownPage } from '../scene53.mjs';
 import { playFestival, crowds, judgeRun, needsDiff, reloads, mourn } from '../scene54.mjs';
 
 const { results, report } = createChecks();
@@ -23,7 +23,7 @@ const runs = crowds('campfire').map((o) => async () => {
 
 /** Kardan adam aşama aşama yükselir; alay tek sıra bir tur atıp döner. */
 async function parts() {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   await festivalTown(page, { people: 24, venue: 'campfire', season });
   const r = await page.evaluate(() => {
     const st = game.state;
@@ -51,7 +51,7 @@ async function parts() {
 
 /** Karşı karşıya düşen küsler oyunun sonunda barışır; kar yoksa saklambaç oynanır. */
 async function peaceAndHide() {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   await festivalTown(page, { people: 24, venue: 'campfire', season });
   const r = await page.evaluate(async () => {
     const st = game.state;

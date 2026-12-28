@@ -38,9 +38,11 @@ export function parseArgs(argv = process.argv.slice(2)) {
  * (33.1) life: hayat tohumu (sakinler ve haritanın dışındaki üreteçler; adreste ?life=). Verilmezse seed ile aynıdır, böylece eski testler ve fikstürler değişmez.
  * (30.4a) enginesOff: kapatılacak ENGINES anahtarları (dizi ya da virgüllü metin; '*' hepsi). Sayfa açılmadan önce
  * (32.7) storage: sayfa açılmadan önce localStorage'a yazılacak { anahtar: metin } (yalnızca ilk açılışta; yeniden yüklemede ezmez).
+ * (54.1) fps: canlı döngülü sayfada (stopLoop: false) saniyedeki kare sınırı. Ekran kartsız makinede 60 kare bütün çekirdekleri doldurur;
+ * fare ve gerçek zaman denetimlerine 20 kare yeter, simülasyon adımı (1/60 sn) değişmez.
  * globalThis.__LMGAME_ENGINES_OFF olarak enjekte edilir: Engines.js modül yüklenirken okur (açılışta bilinmesi gereken şalterler).
  */
-export async function openGame({ seed = 42, life = seed, path = '', viewport = { width: 1280, height: 800 }, randomSeed = seed, stopLoop = true, enginesOff = null, storage = null } = {}) {
+export async function openGame({ seed = 42, life = seed, path = '', viewport = { width: 1280, height: 800 }, randomSeed = seed, stopLoop = true, enginesOff = null, storage = null, fps = 0 } = {}) {
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport });
@@ -72,6 +74,16 @@ export async function openGame({ seed = 42, life = seed, path = '', viewport = {
         return x / 4294967296;
       };
     }, randomSeed);
+  }
+  if (fps > 0) {
+    await page.addInitScript((gap) => {
+      const raf = window.requestAnimationFrame.bind(window);
+      let last = 0;
+      window.requestAnimationFrame = (cb) => {
+        const wait = (now) => { if (now - last < gap) raf(wait); else { last = now; cb(now); } };
+        return raf(wait);
+      };
+    }, 1000 / fps - 2);
   }
   if (stopLoop && !path) {
     // Oyun döngüsü hiç kare çalıştırmasın: aksi halde sayfa açılışıyla loop.stop() arasında gerçek zamana (ve

@@ -81,6 +81,9 @@ import { StatsSystem } from '../systems/StatsSystem.js';
 import { relicMask } from '../systems/Luxury.js';
 import { FestivalSceneSystem } from '../systems/FestivalSceneSystem.js'; // (53)
 import { FestivalWatch } from '../systems/FestivalWatch.js'; // (54.3)
+import { StallSystem } from '../systems/StallSystem.js'; // (54.1)
+import { StallShow } from '../rendering/StallShow.js'; // (54.1)
+import { getStallSprite, STALL_ART } from '../art/sprites/index.js';
 import { SeasonFestivalSystem } from '../systems/SeasonFestivalSystem.js';
 import { MemorySystem } from '../systems/MemorySystem.js';
 import { RallySystem } from '../systems/RallySystem.js';
@@ -149,6 +152,7 @@ import { HIRE_SEED_OFFSET } from '../data/hire.js'; // (39.0)
 const SIGN_NAME_MAX_LENGTH = 24; // (18. aşama) mahalle tabelasının adı
 const FOLLOW_SMOOTHING = 5;      // büyük = kamera karaktere daha çabuk yetişir
 const HOVER_REFRESH_SECONDS = 0.5;
+const STALL_LIGHT = [255, 206, 130]; // (54.1)
 const FESTIVAL_SPRITES = { decor: getFestivalDecorSprite, prop: getFestivalProp }; // (53)
 const PATH_DOT_SPACING = 5;      // seçili karakterin rota noktaları arası (dünya pikseli)
 const PATH_DOT_COLOR = '#fff3b0';
@@ -315,6 +319,7 @@ export class TownScene extends Scene {
     // (26.1) Mevsimlik panayırlar (kendi üreteci seed + 32; Altın Çağ'dan sonra, mevsimin son günü)
     this.fairSystem = new FairSystem(this.game, this.world, new Random(life + 32), { attract: this.attract });
     this.festivalScene = new FestivalSceneSystem(this.game, this.world, { relationships: this.relationships, conflicts: this.conflicts }, { attract: this.attract }); // (53)
+    this.stall = new StallSystem(this.game, this.world, { economy: this.economy, relationships: this.relationships, conflicts: this.conflicts, seasonFestivals: this.seasonFestivals }, { attract: this.attract }); // (54.1)
     // (26.2) Büyük Ziyafet Sofrası (kendi üreteci seed + 33; panayır günlerinde)
     this.feastSystem = new FeastSystem(this.game, this.world, new Random(life + 33), { crisis: this.crisis, attract: this.attract });
     // (25.3) Mizaç kalıtımı ve yeni nesil huylar (kendi üreteci; Altın Çağ'da açılır)
@@ -429,6 +434,7 @@ export class TownScene extends Scene {
       this.lifeStages,
       this.temperament,
       this.fairSystem,
+      this.stall, // (54.1) şenlik tezgâhı: sahneden hemen önce
       this.festivalScene, // (53) şenlik perdeleri: davranış ve şenlik sistemlerinden sonra
       this.feastSystem,
       this.guestSystem,
@@ -497,6 +503,7 @@ export class TownScene extends Scene {
       this.stats,
       this.seasonFestivals,
       this.festivalScene, // (53)
+      this.stall, // (54.1)
       this.memories,
       this.goldenAge,
       this.rally,
@@ -543,6 +550,7 @@ export class TownScene extends Scene {
     this.ageConfetti = new WeddingConfetti(); // (20. aşama) Çağ Kutlaması
     this.heirloomConfetti = new WeddingConfetti(); // (25.5) Kuşak Şöleni
     this.guestFx = new GuestEffects(); // (26.3) gezgin konuk aksesuarı ve ozan notaları
+    this.stallShow = new StallShow(); // (54.1) akşam sürprizi (yalnızca çizim)
     this.fairDecor = new FairDecor(); // (26.1) panayır tentleri, flamalar ve mevsim süsleri (yalnızca çizim)
     this.chimeWaves = new ChimeWaves(); // (20. aşama) kule çanının ses dalgaları
     this.leaves = new LeafFall();
@@ -1094,6 +1102,11 @@ export class TownScene extends Scene {
       return;
     }
     const character = this.world.findCharacterAt(point.x, point.y);
+    // (54.1) Şenlik tezgâhına (ya da başındaki tezgâhtara) dokunmak pencereyi açar
+    if (this.stall.hitTest(point.x, point.y) && (!character || character.id === this.stall.today?.by)) {
+      this.game.events.emit('ui:openStall');
+      return;
+    }
     if (character?.isGuest) {
       this.selectGuest(true); // (27.3) gezgin konuk: misafir kartı
       return;
@@ -1299,6 +1312,7 @@ export class TownScene extends Scene {
       const festivalVenue = this.festivalVenue();
       if (festivalVenue) this.festivalFx.collectLights(lights, festivalVenue, env.festivalTheme, this.game.state.seasonFestival);
       if (festivalVenue) this.festivalScene.collectLights(lights); // (54.0) sahnenin üstündeki fenerler
+      this.collectStallLights(lights, hour);
       const fair = currentFair(this.game.state);
       const fairSite = fair ? fairVenue(this.world) : null;
       if (fair && fairSite) this.fairDecor.collectLights(lights, fairSite, fair.type, fair.phase, currentFeastOf(this.game.state));
@@ -1314,6 +1328,7 @@ export class TownScene extends Scene {
       this.fireflies.draw(renderer, view, fireflyIntensity(weather, hour), this.animationTime, season.fireflies);
       if (festivalVenue) this.festivalFx.draw(renderer, festivalVenue, this.animationTime, env.festivalTheme, this.game.state.seasonFestival);
       if (fair && fairSite) this.fairDecor.draw(renderer, fairSite, this.animationTime, fair.type, fair.phase, currentFeastOf(this.game.state));
+      this.stallShow.draw(this.stall.show, renderer, this.animationTime); // (54.1)
       const party = this.game.state.social.party;
       if (party && this.game.state.totalMinutes < party.until) this.confetti.draw(renderer, party, this.animationTime, view);
       const ageParty = this.game.state.goldenAge?.celebration;
@@ -1368,6 +1383,7 @@ export class TownScene extends Scene {
 
   /** (14. aşama) Mevsim festivalinin süslemeleri: çiçek kemerleri, sofralar, hasat sepeti, kardan adam... */
   queueFestivalDecor(env) {
+    this.queueStall(); // (54.1)
     this.festivalScene.queueDraw(this.queue, FESTIVAL_SPRITES); // (53) yarışın sepeti ve çiçekleri
     const sf = this.game.state.seasonFestival;
     if (sf.stage !== 'active') return;
@@ -1380,6 +1396,19 @@ export class TownScene extends Scene {
       if (!sprite) continue;
       this.queue.addImage(d.y, sprite, Math.round(d.x - sprite.width / 2), Math.round(d.y - sprite.height + 2));
     }
+  }
+
+  /** (54.1) Şenlik tezgâhı ve sürprizin haritadaki parçası (kazan). Tezgâhtar gelene dek tabela durur. */
+  queueStall() {
+    const { site, today, show } = this.stall;
+    if (today && site) this.queue.addImage(site.py - 2, getStallSprite(today.k, !this.stall.sellerHere), site.px - (STALL_ART.width >> 1), site.py - STALL_ART.height + 1);
+    this.stallShow.queueDraw(show, this.queue, this.animationTime);
+  }
+
+  collectStallLights(lights, hour) {
+    const { site, today, show } = this.stall;
+    if (today && site && hour >= 17.5) lights.push(Object.assign((this.stallLight ??= {}), { x: site.px, y: site.py - 14, radius: 44, color: STALL_LIGHT, intensity: 0.7, glow: 0.18 }));
+    this.stallShow.collectLights(show, lights, this.animationTime);
   }
 
   /** Şenlik sürüyorsa yapıldığı yer, yoksa null. */

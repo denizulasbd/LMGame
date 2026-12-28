@@ -1,6 +1,7 @@
 // Kasaba yapıları: kulübe, süs havuzu, bank, kamp ateşi ve böğürtlen çalısı.
 // Büyük yapılar CharGrid ile şekillerden çizilir; küçükler doğrudan metin ızgarasıdır.
 // Her görsel, yapının kapladığı karoların ALT kenarına hizalanarak çizilir.
+import { getFestivalArchSprite, getFestivalPoleSprite, getFestivalScarecrowSprite, getFestivalTreeSprite } from './structuresFestival.js'; // (54.1)
 import { getCraftExhibitSprite } from './craftExhibit.js'; // (47.3)
 import { getSprite, CharGrid, composeRows, recolorRows, flipRowsHorizontal } from '../PixelSprite.js';
 import {
@@ -676,7 +677,7 @@ export function getConstructionSiteSprite(w, h, stage, type = null, orientation 
 // Kışın her yapı karla örtülür (çatılar beyazlar, tepelere kar yığılır); çalı ve bahçe kendi kış
 // çizimlerini kullanır (bahçenin Seviye 2'si Cam Sera ise kışın da yeşildir, yalnızca çatısı karlanır).
 // ---------------------------------------------------------------------------
-const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'field', 'orchard', 'vineyard', 'sheepFarm', 'chickenCoop', 'goatPen', 'cowBarn', 'dairy', 'butcher', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden', 'logBench', 'picnicTable', 'gardenSwing', 'marbleDoubleBench', 'birdhouse', 'flowerCart', 'topiaryBush', 'beeHives', 'vinePergola', 'koiPond', 'townClockPost', 'observatoryTerrace', 'teaGarden']);
+const OWN_WINTER_ART = new Set(['berryBush', 'garden', 'field', 'orchard', 'vineyard', 'sheepFarm', 'chickenCoop', 'goatPen', 'cowBarn', 'dairy', 'butcher', 'mill', 'cherryTree', 'grapeVine', 'ancientTorch', 'festivalTree', 'birchTree', 'oakTree', 'pineTree', 'royalRoseGarden', 'logBench', 'picnicTable', 'gardenSwing', 'marbleDoubleBench', 'birdhouse', 'flowerCart', 'topiaryBush', 'beeHives', 'vinePergola', 'koiPond', 'townClockPost', 'observatoryTerrace', 'teaGarden']);
 
 // Kışın karla örtülen çatı renkleri (açık / ana / koyu ton) ve çatının bittiği satır.
 // Kulübenin üç çatı tonu (kiremit, arduvaz, yosun) hepsi listede; ahırın yalnızca saçakları.
@@ -804,6 +805,15 @@ function getBaseStructureSprite(type, state) {
       return getIronMineSprite(state.frame ?? 0, Boolean(state.active), Boolean(state.lit ?? state.windowsLit));
     case 'townHall':
       return getTownHallSprite(Boolean(state.windowsLit), state.frame ?? 0, state.relics ?? 0);
+    // (54.1) şenlik tezgâhının kalıcı süsleri (tone: yılın rengi)
+    case 'festivalArch':
+      return getFestivalArchSprite(state.tone);
+    case 'festivalPole':
+      return getFestivalPoleSprite(state.tone, state.frame ?? 0);
+    case 'festivalScarecrow':
+      return getFestivalScarecrowSprite(state.tone);
+    case 'festivalTree':
+      return getFestivalTreeSprite(state.tone, Boolean(state.lit ?? state.windowsLit), state.frame ?? 0);
     case 'cherryTree':
       return getCherryTreeSprite(state.season ?? 'spring');
     case 'grapeVine':

@@ -7,7 +7,8 @@
 // görsellerin pikselleriyle, çizim sırasına göre hesaplanır. "Yersiz": rolü sahnede olmak isteyip yer bulamadığı için kenarda kalan.
 import fs from 'fs';
 import { pathToFileURL } from 'url';
-import { openGame, parseArgs } from './lib.mjs';
+import { parseArgs } from './lib.mjs';
+import { openTownPage } from './scene53.mjs';
 
 export const TOWNS = ['v42', 'v42-takvim', 'v42-asama34.1', 'v40'];
 
@@ -151,7 +152,7 @@ export async function openTown(page, town, golden, season = 'spring') {
 
 /** Bütün perdeleri ortasında ölçer: { info, acts: { halay: ortalama sayılar, ... }, minRunning }. t: perdenin ölçüldüğü anlar. */
 export async function measureTown(town, golden, { times = [0.4, 0.5, 0.6], season = 'spring' } = {}) {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   const info = await openTown(page, town, golden, season);
   const acts = await page.evaluate((times) => {
     const out = [];
