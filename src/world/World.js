@@ -16,6 +16,7 @@ const CARDINALS = [
 ];
 
 const LOCAL_MARGIN = 10; // (34.1) yerel bağlantı denetiminin kapanan karoların çevresindeki kutu payı (karo)
+const STALL_COST = 2; // (54.1) şenlik tezgâhının karosu: yol kapanmaz ama şenlikte kimse tezgâhın içinden geçmek istemez
 const MIN_MOVE_COST = 0.35; // en ucuz karo maliyeti (parke taş yol); A* tahmininin doğru kalması için
 
 export class World {
@@ -29,6 +30,7 @@ export class World {
     this.state = state;
     this.landmarks = landmarks;
     this.reservations = new Map(); // "x,y" -> karakter kimliği
+    this.stall = null; // (54.1) Şenlik Tezgâhı (StallSystem kendini yazar)
     this.festivalScene = null; // (53) şenlik sahnesi (FestivalSceneSystem kendini yazar)
     this.visitors = []; // kasabalı olmayan, haritada yürüyen karakterler (tüccar)
     this.guests = []; // (26.3) geçici gezgin konuk (Seyyar Ozan / Nadir Takasçı / Yaşlı Seyyah; GuestSystem): nüfusa, konuta, iş gücüne sayılmaz
@@ -43,7 +45,7 @@ export class World {
       height: map.height,
       minCost: MIN_MOVE_COST,
       isWalkable: (x, y) => map.isWalkable(x, y),
-      cost: (x, y) => map.getMoveCost(x, y),
+      cost: (x, y) => map.getMoveCost(x, y) + (this.stall?.busyTile(x, y) ? STALL_COST : 0),
     };
 
     this.refreshStaticData();

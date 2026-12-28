@@ -185,7 +185,7 @@ export function outfitArt(key) {
  * Kıyafeti yetişkin karesine (18 satır, dizi dizisi olarak) giydirir. covered: kışlık palto gövdeyi örtüyor.
  * @param {string[][]} out kare (yerinde değiştirilir)
  */
-export function applyOutfit(out, view, key, covered = false) {
+export function applyOutfit(out, view, key, covered = false, bareHead = false) {
   const art = outfitArt(key);
   if (!art) return;
   if (art.torso && !covered) {
@@ -193,7 +193,7 @@ export function applyOutfit(out, view, key, covered = false) {
       for (let x = 0; x < out[y].length; x++) out[y][x] = art.torso(out[y][x], x, y, view);
     }
   }
-  if (art.head) {
+  if (art.head && !bareHead) { // (54.1) bareHead: şenlik şapkası meslek şapkasının yerine geçer
     art.head.forEach((line, y) => [...line].forEach((ch, x) => {
       if (ch !== '.') out[y][x] = ch;
     }));

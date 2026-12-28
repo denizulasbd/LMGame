@@ -16,15 +16,17 @@
 //   outfit: (15. aşama) meslek kıyafeti 'kit:kademe' (ör. 'miner:3'); bkz. outfits.js. Palto gövdeyi örter.
 //   stage : (25.1) yaşam evresi: 'youth' (boynunda turuncu genç fuları, çevik) ya da 'elder' (kırlaşmış saç ve şakaklar,
 //           elinde ahşap yürüyüş bastonu; otururken baston bırakılır). null = standart yetişkin / çocuk.
+//   wear  : (54.1) şenlik giysisi 'tür:renk' (ör. 'hat:1'); bkz. festivalWear.js. Çocuk da takar.
 import { PALETTE, CHARACTER_COLORS } from '../palette.js';
-import { applyOutfit } from './outfits.js';
+import { applyOutfit, outfitArt } from './outfits.js';
+import { applyWear, hidesHeadgear } from './festivalWear.js'; // (54.1)
 import { GESTURE_FRAMES, composeGesture } from './gestureFrames.js'; // (53)
 import { getSprite, composeRows, flipRowsHorizontal, squashRows, emptyRows } from '../PixelSprite.js';
 
 export const CHARACTER_WIDTH = 12;
 export const CHARACTER_HEIGHT = 18;
 export const CHILD_HEIGHT = 14;
-export const NO_LOOK = Object.freeze({ child: false, coat: false, bag: false, outfit: null, stage: null });
+export const NO_LOOK = Object.freeze({ child: false, coat: false, bag: false, outfit: null, stage: null, wear: null });
 
 /** Görünüşe göre sprite yüksekliği. */
 export function characterHeight(look = NO_LOOK) {
@@ -247,12 +249,12 @@ const BAG_BACK = ['KKKKKK', 'KXEEXK', 'KXwwXK', 'KXXXXK', 'KKKKKK']; // arkadan 
 const BAG_SIDE = ['.KK', 'KXK', 'KEK', 'KwK', '.KK']; // yandan, sırtta (x 1, y 10)
 
 /** Paltoyu ve çantayı yetişkin karesine (18 satır, oturmadan / büzülmeden önce) giydirir. */
-function dress(rows, view, look) {
+function dress(rows, view, look, hairStyle) {
   const outfit = look.child ? null : look.outfit ?? null;
-  if (!look.coat && !look.bag && !outfit) return rows;
+  if (!look.coat && !look.bag && !outfit && !look.wear) return rows;
   const out = rows.map((row) => [...row]);
   const kind = view === 'side' ? 'side' : view;
-  if (outfit) applyOutfit(out, kind, outfit, look.coat);
+  if (outfit) applyOutfit(out, kind, outfit, look.coat, hidesHeadgear(look.wear));
   if (look.coat) {
     for (let y = COAT_FIRST_ROW; y <= COAT_LAST_ROW; y++) {
       out[y] = out[y].map((c) => COAT_COLORS[c] ?? c);
@@ -269,6 +271,8 @@ function dress(rows, view, look) {
       }));
     }
   }
+  // (54.1) şenlik giysisi en üstte
+  if (look.wear) applyWear(out, kind, { wear: look.wear, child: Boolean(look.child), hair: hairStyle, headgear: Boolean(outfitArt(outfit)?.head) });
   return out.map((row) => row.join(''));
 }
 
@@ -315,7 +319,7 @@ const CHILD_SIT_SQUASH = 10; // oturma karesinde omuz satırı
 function buildGesture(view, spec, hairStyle, look) {
   const seen = spec.sit ? 'front' : view;
   const legs = (seen === 'back' ? spec.legsBack : seen === 'side' ? spec.legsSide : null) ?? spec.legs ?? 'idle';
-  let rows = dress(assemble(seen === 'side' ? 'side' : 'front', legs, hairStyle), seen, look);
+  let rows = dress(assemble(seen === 'side' ? 'side' : 'front', legs, hairStyle), seen, look, hairStyle);
   rows = applyLifeStage(rows, seen, look, !spec.cane);
   if (seen === 'back') rows = hideFace(rows);
   rows = frostHair(rows, look, 0);
@@ -336,7 +340,7 @@ function buildFrame(view, frame, hairStyle, look) {
   const baseView = view === 'back' ? 'front' : view;
   const sitting = frame === 'sit0' || frame === 'sit1';
   const legs = frame === 'walk0' || frame === 'walk1' ? frame : 'idle';
-  let rows = dress(assemble(sitting ? 'front' : baseView, legs, hairStyle), sitting ? 'front' : view, look);
+  let rows = dress(assemble(sitting ? 'front' : baseView, legs, hairStyle), sitting ? 'front' : view, look, hairStyle);
   rows = applyLifeStage(rows, sitting ? 'front' : view, look, sitting);
   if (look.child) rows = rows.filter((_, i) => !CHILD_REMOVED_ROWS.includes(i));
   const height = rows.length;
@@ -353,10 +357,10 @@ function buildFrame(view, frame, hairStyle, look) {
   return frostHair(view === 'back' ? hideFace(rows, offset) : rows, look, 0);
 }
 
-/** Görünüşün önbellek anahtarı: '' (yetişkin), 'c' (çocuk), 'C' (palto), 'B' (çanta), '@kit:kademe', (25.1) 'Y' / 'E' birleşimleri. */
+/** Görünüşün önbellek anahtarı: '' (yetişkin), 'c' (çocuk), 'C' (palto), 'B' (çanta), '@kit:kademe', (25.1) 'Y' / 'E', (54.1) '+giysi' birleşimleri. */
 export function lookKey(look = NO_LOOK) {
   const stage = look.child ? '' : look.stage === 'elder' ? 'E' : look.stage === 'youth' ? 'Y' : '';
-  return `${look.child ? 'c' : ''}${look.coat ? 'C' : ''}${look.bag ? 'B' : ''}${look.outfit && !look.child ? `@${look.outfit}` : ''}${stage}`;
+  return `${look.child ? 'c' : ''}${look.coat ? 'C' : ''}${look.bag ? 'B' : ''}${look.outfit && !look.child ? `@${look.outfit}` : ''}${stage}${look.wear ? `+${look.wear}` : ''}`;
 }
 
 const paletteCache = new Map();

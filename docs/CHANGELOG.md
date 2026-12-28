@@ -2,6 +2,15 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 54.1 — Şenlik Tezgâhı (SAVE_VERSION 43 kalır; isteğe bağlı `stall`, `yearbook.*.keep`)
+- Şenlik günü duyuruyla (mevsim şenliği 08:00, panayır 06:00) sahnenin yanında tezgâh kurulur; tezgâhtar kasabadan, huyuna göre seçilir. Kart, şenlik çipi ya da tezgâha dokunmak pencereyi açar.
+- On altı ürün (`data/stall.js`): kalıcı süs (3 renk), ertesi sabahtan 7 gün giysi, akşam sürprizi, Yıllık'ta hatıra. Üretim, refah ya da altın etkisi yok; kaçan ürün gelecek yıl yine gelir.
+- Sakinler kendi keselerinden küçük hediyeler alıp verir; küsler barışır, çocuğa büyük öder. Dansları seyreltmemek için: en çok 3 kişi, perdede işi olan çağrılmaz, son perdeden ve harmandan önce tezgâhtar toplanır.
+- Kod: `Stall.js` (saf), `StallSystem.js`, `StallBag.js`, `StallShow.js`, `StallPanel.js`; görseller `sprites/{stall,structuresFestival,festivalWear}.js`.
+- "İzle" kartı kimse kapatmadan hemen görünür (`yieldingCard`; acil kartlar itilmez, üçüncü kart olur). Gece ışıklarına tavan (`rendering/LightLimit.js`): karda yüzler okunur.
+- Testler `54.4-stall`, `54.5-items`; `festival-probe.mjs --stall` tezgâhlı/tezgâhsız katılım; görüntüler `shots54-1.mjs`, `img54-1/`.
+- Kapı: şenlik testleri kurulumu paylaşır (`openTownPage`), kendi sunucusu (`tools/sim/server.mjs`), en yavaş on test ve işlemci payı (`out/gate/times.json`).
+
 ## Aşama 54 — Dört Mevsim Şenlik (SAVE_VERSION 43 kalır; `festivalScene`'de isteğe bağlı `k`, `fish`, `snow`)
 - Yaz: kıyıda balık yarışı, halat çekme, gün batımında fener anı, horon. Güz: Yılın Kabağı, harman dansı, uzun sofra (o yıl vefat eden varsa susulur). Kış: kardan adamı sakinler yapar, kartopu savaşı, sokaklarda fener alayı, ateş başında halka ve masal; kar yoksa saklambaç.
 - Perde türleri `systems/scenes/` altında kendi dosyalarında (arayüz: `scenes/index.js`); `FestivalSceneSystem` yalnızca perdeyi seçer. Kurallar `FestivalGames.js`, yerler `SceneGeometry.js`, sayı ve sözler `data/scenes/{summer,autumn,winter}.js`; zar yok.

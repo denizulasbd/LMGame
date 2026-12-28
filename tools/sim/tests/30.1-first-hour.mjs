@@ -6,7 +6,7 @@ const { results, report } = createChecks();
 const errors = [];
 const check = (name, ok, detail = '') => results.push({ name, ok: Boolean(ok), detail });
 const open = async (opts) => {
-  const g = await openGame(opts);
+  const g = await openGame({ ...opts, ...(opts.stopLoop === false ? { fps: 20 } : {}) });
   g.page.on('pageerror', (e) => errors.push(String(e)));
   // (34.3) Yol üstüne kurmak onaylı (ikinci tık); gerçek tıklama testleri yola değmeyen uygun karoyu seçer
   await g.page.evaluate(() => { window.plainSpot = (sc, x, y) => { const a = sc.construction.anchorFor('cabin', x, y); return sc.construction.checkPlacement('cabin', a.x, a.y, { roads: true }).roads.length === 0; }; });
@@ -140,7 +140,8 @@ const live = await open({ seed: 42, stopLoop: false });
 
 // ---- İlk on dakika senaryosu: yalnızca rehber kartlarını izleyerek (gerçek fare / klavye)
 {
-  const { page } = await open({ seed: 42, stopLoop: false }).then((g) => { live.second = g; return g; });
+  await live.page.evaluate(() => game.loop.stop()); // ikinci sayfa çalışırken bekler
+  const { page, browser } = await open({ seed: 42, stopLoop: false });
   const cardId = () => page.evaluate(() => { const c = document.querySelector('.guide-card'); return c && !c.hidden ? c.dataset.step : null; });
   await page.evaluate(() => { game.state.time.speed = 1; sim.step(225 * 4 * 4); });
   const stone0 = await page.evaluate(() => game.state.resources.stone);
@@ -201,7 +202,10 @@ const live = await open({ seed: 42, stopLoop: false });
   check('ilk on dakika: yalnızca kartlarla yapı yerleştirildi', fin.placed === true);
   const gained = await page.evaluate(() => game.state.resources.stone);
   check('ilk on dakika: taş toplandı (≥ 10 elde, yapı bedeli düşüldükten sonra bile)', gained >= 10 && gained + 10 >= stone0 + 10, `${stone0} -> ${gained} spots=${await page.evaluate(() => globalThis.__spots)} jobs=${await page.evaluate(() => game.state.jobs.length)}`);
+  await browser.close();
 }
+
+await live.page.evaluate(() => game.loop.start());
 
 // ---- Yerleştirme (canlı sayfa, duraklatılmış zaman)
 {
@@ -467,5 +471,4 @@ for (const [re, name] of groups) {
 }
 const ok = report(errors);
 await live.browser.close();
-if (live.second) await live.second.browser.close();
 process.exit(ok ? 0 : 1);

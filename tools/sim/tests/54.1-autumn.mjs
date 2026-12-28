@@ -1,7 +1,7 @@
 // Aşama 54.1 testi: güz şenliği (Büyük Hasat Bayramı / Hasat Bayramı). Yılın Kabağı, harman dansı, uzun sofra (vefat edenler için susulan an).
 // Kullanım: node tools/sim/tests/54.1-autumn.mjs [--verbose]
-import { openGame, createChecks } from '../lib.mjs';
-import { festivalTown } from '../scene53.mjs';
+import { createChecks } from '../lib.mjs';
+import { festivalTown, openTownPage } from '../scene53.mjs';
 import { playFestival, crowds, judgeRun, needsDiff, reloads, mourn } from '../scene54.mjs';
 
 const { results, report } = createChecks();
@@ -23,7 +23,7 @@ const runs = crowds('fountain').map((o) => async () => {
 /** Sofrada o yıl vefat eden varsa susulur; yoksa susulmaz. Yarışmada en iri kabaklar çiftçilerin. */
 async function table() {
   const run = async (lost) => {
-    const { browser, page, errors } = await openGame({ seed: 5 });
+    const { browser, page, errors } = await openTownPage();
     await festivalTown(page, { people: 24, season });
     const r = await page.evaluate(async (lost) => {
       const st = game.state;

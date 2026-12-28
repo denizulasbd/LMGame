@@ -6491,3 +6491,30 @@ kbd {
   .yearbook-lines, .wish-cards { grid-template-columns: 1fr; }
   .yearbook-page { padding: 8px; }
 }
+
+/* ---------- (54.1) Şenlik Tezgâhı: takas penceresinin düzeninde dört ürün; Yıllık'ta yılın hatıraları ---------- */
+.stall-frame { padding: 4px 6px; background: linear-gradient(#bfe6f5, #dff3e0 72%, #8fc46b 72%, #6fae4f); }
+.stall-portrait { width: 50px; height: 50px; }
+.stall-who { margin-top: 2px; font-size: 12px; }
+.stall-who:empty { display: none; }
+.stall-panel .trade-offers { margin-top: 6px; gap: 5px; }
+.stall-row { gap: 7px; padding: 4px 5px; }
+.stall-row.is-done { background: var(--ui-card-hi); }
+.stall-thumb { flex: none; display: flex; align-items: center; justify-content: center; width: 50px; height: 58px; background: linear-gradient(#cfeaf2, #a9d58a); border: 2px solid var(--ui-line); overflow: hidden; }
+.stall-thumb img { max-width: 46px; max-height: 54px; width: auto; height: 54px; object-fit: contain; image-rendering: pixelated; }
+.stall-thumb.is-wear img { max-width: none; height: 66px; max-height: none; align-self: flex-start; margin-top: 2px; }
+.stall-thumb.is-surprise img { height: 44px; }
+.stall-thumb.is-keepsake { background: linear-gradient(#f6e6b4, #d9b67c); }
+.stall-thumb.is-keepsake img { height: 48px; }
+.stall-name { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.stall-panel .trade-description { font-size: 12px; line-height: 1.2; opacity: 0.9; }
+.stall-why { margin-top: 2px; font-size: 12px; font-weight: 600; color: #ffb38a; }
+.stall-row.is-done .stall-why { color: #a8e28a; }
+.stall-panel .trade-side { flex: none; gap: 4px; min-width: 66px; }
+.stall-buy { min-height: 30px; min-width: 64px; padding-inline: 6px; font-size: 12px; }
+.stall-next { margin-top: 8px; padding-top: 6px; font-size: 12px; line-height: 1.35; border-top: 1px dashed rgba(122, 74, 18, 0.4); }
+.is-touch .stall-buy { min-height: 44px; min-width: 66px; }
+.yearbook-keep { padding: 6px 0; border-top: 1px dashed rgba(122, 74, 18, 0.4); }
+.yearbook-shelf { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.yearbook-keepsake { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 92px; margin: 0; font-size: 12px; text-align: center; line-height: 1.2; }
+.yearbook-keepsake img { width: 66px; height: 78px; image-rendering: pixelated; }

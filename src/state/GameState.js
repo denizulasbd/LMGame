@@ -48,6 +48,7 @@ import { emptyTemperament, restoreTemperament } from '../systems/Temperament.js'
 import { emptyLineage, restoreLineage } from '../systems/Lineage.js';
 import { emptyHeirloomState, restoreHeirloomState } from '../systems/Heirloom.js';
 import { sanitizeFestivalScene } from '../systems/FestivalScene.js'; // (53)
+import { sanitizeStall } from '../systems/Stall.js'; // (54.1)
 import { sanitizeCurrentFestival } from '../systems/Fair.js';
 import { sanitizeCurrentFeast } from '../systems/Feast.js';
 import { emptyGuestBook, restoreGuestBook, sanitizeActiveGuest } from '../systems/Guest.js';
@@ -255,6 +256,7 @@ export class GameState {
     this.guestBook = emptyGuestBook(); // (26.3) konuk defteri: sonraki geliş günü, ziyaret / takas sayaçları, Kasaba Bilgeliği
     this.currentFeast = null; // (26.2) Büyük Ziyafet Sofrası (FeastSystem): null | { tier, day, contributions, servings, served, eatenIds } (27.1: eatenIds isteğe bağlı)
     this.festivalScene = null; // (53) şenlik sahnesi { run, past } (FestivalScene.js); isteğe bağlı kayıt alanı
+    this.stall = null; // (54.1) Şenlik Tezgâhı { open, bag, wear, gifts, last? } (biçimi Stall.js'in başında); isteğe bağlı kayıt alanı
     this.currentFestival = null; // (26.1) mevsimlik panayır (FairSystem): null | { type, day, phase: 'prep' | 'party', participants } (27.1: participants isteğe bağlı)
     // Kasaba seviyesi / prestij (TownLevelSystem, 10. aşama):
     //   tier        : 1 Mezra, 2 Köy, 3 Kasaba, 4 Gelişmiş Şehir (hiç düşmez)
@@ -384,6 +386,7 @@ export class GameState {
       ...(this.storyArcs ? { storyArcs: this.storyArcs } : {}), // (40.5)
       ...(this.yearbook ? { yearbook: this.yearbook } : {}), // (52)
       ...(this.festivalScene ? { festivalScene: this.festivalScene } : {}), // (53)
+      ...(this.stall ? { stall: this.stall } : {}), // (54.1)
     };
   }
 
@@ -505,6 +508,7 @@ export class GameState {
     next.guestBook = restoreGuestBook(data.guestBook);
     next.currentFeast = sanitizeCurrentFeast(data.currentFeast); // (26.2) v2-v29 kayıtlarında alan yoktur: null
     next.festivalScene = sanitizeFestivalScene(data.festivalScene); // (53) eski kayıtta yok: null
+    next.stall = sanitizeStall(data.stall); // (54.1) eski kayıtta yok: null
     next.currentFestival = sanitizeCurrentFestival(data.currentFestival); // (26.1) v2-v28 kayıtlarında alan yoktur: null
     next.heirloom = restoreHeirloomState(data.heirloom); // (25.5) // (25.4) sakinlerin soy verisi LineageSystem'de tamamlanır
     if (!WEATHER_TYPES[next.weather.type]) next.weather.type = 'sunny';

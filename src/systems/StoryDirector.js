@@ -2,12 +2,12 @@
 // isteğe bağlı oyuncu tercihlerini (state.watched, state.settings.storyCards) yazar. Olayları dinleyip kart üretir; kartları
 // gerçek zamanla (StoryFeed her karede tick(dt) çağırır) ilerletir.
 //   queue   : bekleyen kartlar (en çok 6; fazlası önceliği düşükten atılır -> missed)
-//   visible : görünen kartlar (en çok 2; her birinin kalan süresi: 12 gerçek sn, fare üstünde / duraklatılmışken işlemez)
+//   visible : görünen kartlar (en çok 2, acil kartların yanında şenlik kartı üçüncü olabilir; her birinin kalan süresi: 12 gerçek sn, fare üstünde / duraklatılmışken işlemez)
 //   missed  : bugün kart olamayan olaylar (süzgeç ya da kuyruk dolu); 22:00 gün özetine girer
 // Olaylar: bkz. data/storyCards.js (STORY_PRIORITY). Ek olarak 'time:hour' (06:00 özel gün taraması, 22:00 özet; RiteSystem'den SONRA,
 // sync() içinde işlenir), 'ui:toggleWatch' { id }, 'ui:setStoryFilter' { filter }, 'ui:storyAction' { uid }, 'ui:storyGo' { uid }.
 import { STORY_LIMITS as L } from '../data/storyCards.js';
-import { makeCard, allows, enqueue, nextIndex, daySummary, toggleWatched, pruneWatched, filterKeyOf, actionStatus, isWatchedCard } from './StoryCards.js';
+import { makeCard, allows, enqueue, nextIndex, daySummary, toggleWatched, pruneWatched, filterKeyOf, actionStatus, isWatchedCard, yieldingCard } from './StoryCards.js';
 import { epitaphStory } from './LifeStory.js';
 import { specialKindOf } from './Rites.js';
 import { engineOn } from './Engines.js';
@@ -28,6 +28,7 @@ const EVENTS = [
   'heirloom:created', 'heirloom:passed', // (45.1)
   'yearbook:ready', // (52)
   'festival:started', // (54.3)
+  'stall:opened', // (54.1)
 ];
 
 export class StoryDirector {
@@ -74,6 +75,7 @@ export class StoryDirector {
     });
     on('ui:yearbookSeen', () => (this.visible = this.visible.filter((c) => c.event !== 'yearbook:ready'))); // (52) sayfa açıldı: kart kalkar
     on('festival:ended', () => (this.visible = this.visible.filter((c) => c.event !== 'festival:started'))); // (54.3) şenlik bitti: kart kalkar
+    on('stall:closed', () => { this.visible = this.visible.filter((c) => c.event !== 'stall:opened'); this.queue = this.queue.filter((c) => c.event !== 'stall:opened'); }); // (54.1)
     on('crisis:raidResolved', () => (this.visible = this.visible.filter((c) => c.event !== 'crisis:raidWarning'))); // (47.2) karar verildi: uyarı kartı kalkar
     for (const name of EVENTS) on(name, (p) => this.onEvent(name, p ?? {}));
     on('time:hour', (hour) => (this.pendingHour = Number.isFinite(hour) ? hour : this.state.time.hour));
@@ -193,6 +195,7 @@ export class StoryDirector {
       }
       this.mediumCards.n += 1;
     }
+    if (card.front) return this.showNow(card); // (54.1) kısa süren şenlik: sıra beklemez
     const res = enqueue(this.queue, card);
     this.queue = res.queue;
     if (res.dropped) {
@@ -274,15 +277,38 @@ export class StoryDirector {
     while (this.visible.length < L.visible && this.queue.length) {
       const i = nextIndex(this.queue);
       const [card] = this.queue.splice(i, 1);
-      card.uid = this.nextUid++;
-      card.left = L.fadeSeconds;
-      card.used = false;
-      card.open = false;
-      this.visible.push(card);
-      this.shownLog.push({ day: this.state.time.day, event: card.event, priority: card.priority, text: card.text });
-      if (this.shownLog.length > 4000) this.shownLog.splice(0, 1000);
-      this.events.emit('story:shown', { uid: card.uid, action: Boolean(card.action && card.action.type !== 'story') });
+      this.present(card);
     }
+  }
+
+  /** Kartı ekrana koyar. */
+  present(card) {
+    card.uid = this.nextUid++;
+    card.left = L.fadeSeconds;
+    card.used ??= false; // (54.1) yerini bırakıp dönen kartın yapılmış işi yeniden yapılmaz
+    card.open = false;
+    this.visible.push(card);
+    this.shownLog.push({ day: this.state.time.day, event: card.event, priority: card.priority, text: card.text });
+    if (this.shownLog.length > 4000) this.shownLog.splice(0, 1000);
+    this.events.emit('story:shown', { uid: card.uid, action: Boolean(card.action && card.action.type !== 'story') });
+  }
+
+  /**
+   * (54.1) Kart sıraya girmeden hemen görünür. Yer yoksa acil olmayan bir kart ona yerini bırakıp kuyruğun başına döner (kuyruk doluysa da
+   * atılmaz); hepsi acilse yeni kart üçüncü kart olur.
+   */
+  showNow(card) {
+    if (this.visible.length >= L.visible) {
+      const old = yieldingCard(this.visible);
+      if (old) {
+        this.visible = this.visible.filter((c) => c !== old);
+        old.once = true; // geri dönecek: kuyruk dolsa da atılmaz
+        this.queue = [old, ...this.queue];
+      }
+    }
+    this.record(card, true);
+    this.present(card);
+    return true;
   }
 
   find(uid) {
@@ -340,6 +366,11 @@ export class StoryDirector {
     if (a.type === 'watch') {
       card.watched = true; // basılınca kart olağan süresinde solar
       this.events.emit('ui:watchFestival'); // (54.3) her basışta sahneye döner
+      return true;
+    }
+    if (a.type === 'stall') {
+      card.watched = true; // basılınca olağan süresinde solar
+      this.events.emit('ui:openStall'); // (54.1)
       return true;
     }
     if (a.type === 'security') {

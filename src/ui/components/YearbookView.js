@@ -11,6 +11,9 @@ import { RESOURCES } from '../../data/resources.js';
 import { seasonOf } from '../../data/seasons.js';
 import { pageOf, yearInfo } from '../../systems/Yearbook.js';
 import { wishProgress } from '../../systems/YearWishes.js';
+import { keepsakesOf } from '../../systems/Stall.js'; // (54.1)
+import { getKeepsakeSprite } from '../../art/sprites/stall.js';
+import { STALL_TEXT } from '../../data/stall.js';
 
 const CHART = { w: 224, h: 46, pad: 4 };
 const REFRESH_MS = 300;
@@ -39,6 +42,19 @@ export function wishGoalLine(state, onOpen) {
   row.addEventListener('mousedown', (e) => e.preventDefault());
   row.addEventListener('click', onOpen);
   return row;
+}
+
+/** (54.1) Şenlik tezgâhından o yılın hatıraları: yılı yazılı küçük resimler. */
+function keepsakeRow(entry) {
+  const list = keepsakesOf(entry);
+  if (!list.length) return [];
+  return [el('div', { className: 'yearbook-keep' }, [
+    el('div', { className: 'yearbook-label', text: STALL_TEXT.yearbook }),
+    el('div', { className: 'yearbook-shelf' }, list.map((k) => el('figure', { className: 'yearbook-keepsake', title: STALL_TEXT.keepsakeTip(k.name, k.year), dataset: { season: k.season } }, [
+      el('img', { src: getKeepsakeSprite(k.season, k.year).toDataURL(), alt: STALL_TEXT.keepsakeTip(k.name, k.year) }),
+      el('figcaption', { text: k.name }),
+    ]))),
+  ])];
 }
 
 export class YearbookView {
@@ -75,7 +91,7 @@ export class YearbookView {
     const { wish } = book;
     const showWish = year === latest || year === book.cur.y;
     const progress = wish?.st === 'active' ? wishProgress(state, wish, winterDay(state)) : null;
-    const key = JSON.stringify([year, list.length, state.townName, year === book.cur.y ? state.time.day : 0, showWish && [wish?.y, wish?.st, wish?.k, yearInfo(state).dayOfYear, progress, progress?.spare === 0 && state.resources[YEAR_WISHES[wish.k].res] > 0]]);
+    const key = JSON.stringify([year, book.cur.keep, list.length, state.townName, year === book.cur.y ? state.time.day : 0, showWish && [wish?.y, wish?.st, wish?.k, yearInfo(state).dayOfYear, progress, progress?.spare === 0 && state.resources[YEAR_WISHES[wish.k].res] > 0]]);
     if (key === this.lastKey) return;
     this.lastKey = key;
     const at = list.indexOf(year);
@@ -113,17 +129,18 @@ export class YearbookView {
         this.chart(T.population, p.population, entry.cp, '#b8402f'),
         this.chart(T.welfare, p.welfare, entry.cw, '#2f8a43', 0, 100),
       ])] : []),
+      ...keepsakeRow(entry),
       ...(p.wish ? [el('div', { className: `yearbook-record${p.wish.ok ? ' is-done' : ''}` }, [el('div', { className: 'yearbook-label', text: p.wish.title }), el('div', { text: p.wish.text })])] : []),
     ];
   }
 
   oldPage(old) {
-    return [el('p', { className: 'yearbook-story', text: old.t }), el('div', { className: 'yearbook-note', text: T.oldNote })];
+    return [el('p', { className: 'yearbook-story', text: old.t }), ...keepsakeRow(old), el('div', { className: 'yearbook-note', text: T.oldNote })];
   }
 
   currentPage(state) {
     const info = yearInfo(state);
-    return [el('div', { className: 'yearbook-days', text: T.current(info.year) }), el('p', { className: 'yearbook-story', text: `${T.currentEmpty} ${T.daysLeft(info.left)}` })];
+    return [el('div', { className: 'yearbook-days', text: T.current(info.year) }), el('p', { className: 'yearbook-story', text: `${T.currentEmpty} ${T.daysLeft(info.left)}` }), ...keepsakeRow(state.yearbook.cur)];
   }
 
   /** Yılın küçük çizgisi (gün gün); lo / hi verilmezse değerlerin kendi aralığı. */

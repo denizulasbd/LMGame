@@ -143,7 +143,7 @@ export function paradeLoop(world, start, want, box = null) {
     const roads = tiles.filter((t) => ['path', 'plaza', 'cobble', 'bridge'].includes(world.map.get(t.x, t.y))).length;
     // Meydanda dönüp durmasın, sokaklara çıksın
     const close = box ? tiles.filter((t) => t.x >= box.x - 3 && t.x < box.x + box.w + 3 && t.y >= box.y - 3 && t.y < box.y + box.h + 3).length : 0;
-    const v = -Math.abs(tiles.length - want) - (close / tiles.length) * want * 0.5 - (tiles.length - seen.size) * 1.5 + (roads / tiles.length) * 6;
+    const v = -Math.abs(tiles.length - want) - (close / tiles.length) * want * 0.5 - (tiles.length - seen.size) * 1.5 + (roads / tiles.length) * 6 - tiles.filter((t) => world.stall?.covers(t.x, t.y)).length * 10; // (54.1) alay tezgâhın içinden geçmesin
     if (!best || v > best.v) best = { v, tiles };
   }
   if (!best) return null;

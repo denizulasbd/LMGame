@@ -1,7 +1,6 @@
 // (54) Yaz, güz ve kış şenliği testlerinin ortak denetimleri: şenliği baştan sona oynatır, her perdede kimin ne yaptığını ve kuralları sayar.
 // 54.0-summer, 54.1-autumn ve 54.2-winter testleri kullanır; kurulum scene53.mjs'tedir.
-import { openGame } from './lib.mjs';
-import { festivalTown } from './scene53.mjs';
+import { festivalTown, openTownPage } from './scene53.mjs';
 
 /** Perdenin işi sayılan hareketler (festival-probe.mjs'teki WORK ile aynı anlamda). */
 const WORK = {
@@ -12,7 +11,7 @@ const WORK = {
 
 /** Şenliği baştan sona oynatır. prepare: başlamadan önce sayfada çalışan işlev. */
 export async function playFestival(opts, prepare = null) {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   const info = await festivalTown(page, opts);
   if (prepare) await page.evaluate(prepare);
   const out = await page.evaluate((WORK) => {
@@ -90,7 +89,7 @@ export function judgeRun(check, tag, o, r, plan) {
 /** Aynı kasaba, sahne açık ve kapalı: şenlik sonunda ortalama ihtiyaç farkları { ad: fark }. */
 export async function needsDiff(opts) {
   const day = async (scene) => {
-    const { browser, page, errors } = await openGame({ seed: 5 });
+    const { browser, page, errors } = await openTownPage({ fresh: true });
     await festivalTown(page, opts);
     const out = await page.evaluate((scene) => {
       const { game } = window;
@@ -115,7 +114,7 @@ export async function needsDiff(opts) {
 
 /** Perdelerin ortasında kaydet / yükle: aynı perde sürer, sonuç ve sözler yinelenmez. shares: şenliğin payları. */
 export async function reloads(opts, shares) {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   await festivalTown(page, opts);
   const out = await page.evaluate(async (shares) => {
     const { game, fest } = window;

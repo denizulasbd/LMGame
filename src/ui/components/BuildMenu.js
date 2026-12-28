@@ -30,6 +30,8 @@ import { pointerMode, touchWords } from '../../core/PointerMode.js'; // (50.0)
 import { dockButton } from '../dockButton.js';
 import { BuildStock } from './BuildStock.js'; // (49.0)
 import { EXOTIC_ITEMS } from '../../data/exploration.js';
+import { bagCount, bagTone } from '../../systems/StallBag.js'; // (54.1)
+import { STALL_TEXT } from '../../data/stall.js';
 
 const TOOLS = [
   { tool: 'select', label: 'Seç', key: 'Esc', icon: 'select', hint: 'Sakinlere ve yapılara tıklayarak incele.' },
@@ -90,7 +92,7 @@ export class BuildMenu {
       // (16. aşama) Ganimetle dikilen yapılar: bedel yerine eldeki fide / meşale sayısı
       const itemChip = def.item
         ? el('span', { className: 'build-cost build-item-count', dataset: { item: def.item } }, [el('img', { src: getAnyIconURL(EXOTIC_ITEMS[def.item].icon), alt: EXOTIC_ITEMS[def.item].name }), '0'])
-        : null;
+        : def.stallItem ? el('span', { className: 'build-cost build-item-count' }, ['0']) : null; // (54.1) tezgâhtan alınan adet
       const b = this.button(
         [
           el('span', { className: 'build-thumb' }, [el('img', { src: thumbnailURL(type), alt: '' })]),
@@ -216,17 +218,20 @@ export class BuildMenu {
 
   /** (32.3) Açılmış Kraliyet Lütfu yapıları: sekme ve düğmeler yalnızca lütuf gelince görünür. */
   syncGrants(state) {
-    const granted = new Set(this.items.filter((i) => i.def.royalGrant && royalGranted(state, i.type)).map((i) => i.type));
+    const granted = new Set(this.items.filter((i) => (i.def.royalGrant && royalGranted(state, i.type)) || (i.def.stallItem && bagCount(state, i.type) > 0)).map((i) => i.type)); // (54.1) tezgâh süsü yalnızca eldeyken görünür
     const key = [...granted].join(',');
     if (this.granted && key === this.grantKey) return;
     this.granted = granted;
     this.grantKey = key;
     const tab = this.tabButtons.find((b) => b.dataset.tab === 'royal');
     if (tab) {
-      tab.hidden = granted.size === 0;
-      tab.querySelector('.build-tab-count').textContent = String(granted.size);
+      const royal = this.items.filter((i) => i.def.royalGrant && granted.has(i.type)).length;
+      tab.hidden = royal === 0;
+      tab.querySelector('.build-tab-count').textContent = String(royal);
     }
-    if (this.tab === 'royal' && granted.size === 0) this.setTab('buildings', false);
+    const decor = this.tabButtons.find((b) => b.dataset.tab === 'decor');
+    if (decor) decor.querySelector('.build-tab-count').textContent = String(this.items.filter((i) => i.tab === 'decor' && (!i.def.stallItem || granted.has(i.type))).length);
+    if (this.tab === 'royal' && !this.items.some((i) => i.def.royalGrant && granted.has(i.type))) this.setTab('buildings', false);
     else this.setTab(this.tab, false);
   }
 
@@ -234,7 +239,7 @@ export class BuildMenu {
   setTab(id, remember = true) {
     this.tab = id;
     for (const b of this.tabButtons) b.classList.toggle('is-active', b.dataset.tab === id);
-    for (const item of this.items) item.button.hidden = item.tab !== id || (item.def.royalGrant && !this.granted?.has(item.type));
+    for (const item of this.items) item.button.hidden = item.tab !== id || ((item.def.royalGrant || item.def.stallItem) && !this.granted?.has(item.type));
     if (!remember) return;
     try {
       localStorage.setItem(TAB_KEY, id);
@@ -298,7 +303,7 @@ export class BuildMenu {
     const monBlock = monumentBlock(game.state);
     const monCost = monumentCost(game.state);
     this.syncGrants(game.state);
-    const key = `${tier}|${royal}|${monBlock ?? ''}|${monCost.gold}|${[...this.granted].join(',')}|${Object.values(resources).join(',')}|${Object.values(items).join(',')}|${game.state.buildings.map((b) => `${b.type}${b.underConstruction ? '~' : ''}`).sort().join(',')}`;
+    const key = `${tier}|${royal}|${monBlock ?? ''}|${monCost.gold}|${[...this.granted].join(',')}|${Object.values(resources).join(',')}|${Object.values(items).join(',')}|${JSON.stringify(game.state.stall?.bag ?? 0)}|${game.state.buildings.map((b) => `${b.type}${b.underConstruction ? '~' : ''}`).sort().join(',')}`;
     if (key === this.affordKey) return;
     this.affordKey = key;
     for (const { type, def, button } of this.items) {
@@ -308,12 +313,20 @@ export class BuildMenu {
       const alreadyHave = def.unique && game.state.buildings.some((b) => b.type === type);
       // Kasaba seviyesiyle açılan yapılar (değirmen: Köy, belediye: Kasaba) kilit simgesiyle görünür
       const tierLocked = def.requiresTier && tier < def.requiresTier;
-      const noItem = def.item && (items[def.item] ?? 0) < 1;
+      const noItem = (def.item && (items[def.item] ?? 0) < 1) || (def.stallItem && bagCount(game.state, type) < 1);
       const noRight = def.requiresRoyalRight && !royal; // (22. aşama) Kraliyet Beratı
       const noHearth = type === 'hearthMonument' && !tierLocked && Boolean(monBlock);
       const locked = needsOther || alreadyHave || tierLocked || noItem || noRight || noHearth;
       const chip = button.querySelector('.build-item-count');
-      if (chip) {
+      if (chip && def.stallItem) {
+        // (54.1) elde kaç tane var; küçük resim sıradakinin renginde
+        chip.lastChild.textContent = `×${bagCount(game.state, type)}`;
+        const tone = bagTone(game.state, type);
+        if (button.dataset.tone !== String(tone)) {
+          button.dataset.tone = String(tone);
+          button.querySelector('.build-thumb img').src = getStructureSprite(type, { tone }).toDataURL();
+        }
+      } else if (chip) {
         chip.lastChild.textContent = `${items[def.item] ?? 0}`;
         chip.classList.toggle('is-missing', Boolean(noItem));
       }
@@ -327,7 +340,7 @@ export class BuildMenu {
         : alreadyHave
           ? `${def.name} — kasabada zaten var (yalnızca bir tane olabilir)`
           : noItem
-            ? `${def.name} — önce bir keşif seferinden ${EXOTIC_ITEMS[def.item].name} getirilmeli · ${def.description}`
+            ? def.stallItem ? `${def.name} — ${STALL_TEXT.noItem}` : `${def.name} — önce bir keşif seferinden ${EXOTIC_ITEMS[def.item].name} getirilmeli · ${def.description}`
             : noRight
               ? `${def.name} — bir Kraliyet Fermanı'nın ödülü olarak Kraliyet Beratı alınınca açılır · ${def.description}`
               : noHearth

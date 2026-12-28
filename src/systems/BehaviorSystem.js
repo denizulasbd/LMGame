@@ -83,6 +83,8 @@ import { foodItemOf } from './Citizens.js'; // (36.2, NPC-06)
 
 const INTERRUPTIBLE_KINDS = new Set(['social', 'leisure', 'idle', 'work']);
 const TOWER_BUBBLES = ['hammer', 'hammer', 'sweat', 'sparkle']; // (20. aşama) Ulu Saat Kulesi şantiyesinde
+const SCENE_MATE_MINUTES = 2; // (54.1) şenlik sahnesinde yanındaki kişi bu kadar oyun dakikasında bir yeniden seçilir
+const NEAREST_BONUS = 100 * 0.8 + 40; // (54.1) nearestPartner: ilişkinin ve minnetin kazandırabileceği en çok yakınlık (MAX_FRIENDSHIP * 0.8 + 40)
 
 export class BehaviorSystem {
   /**
@@ -109,6 +111,7 @@ export class BehaviorSystem {
     this.herds = services.herds ?? null; // (35.2) yem (HerdSystem)
     this.fields = services.fields ?? null; // (35.4) Büyük Tarla (FieldSystem)
     this.state = game.state;
+    this.sceneMates = new WeakMap(); // (54.1) sakin -> { task, mate, at, until } (kaydedilmez)
     this.brain = new Brain(world, rng, services);
     this.unsubscribers = [
       game.events.on('world:blocked', ({ tiles }) => this.onTilesBlocked(tiles)),
@@ -660,7 +663,7 @@ export class BehaviorSystem {
 
   performSocial(c, task, activity, minutes) {
     const building = this.world.getBuilding(task.buildingId);
-    const partner = this.nearestPartner(c, task);
+    const partner = task.act ? this.scenePartner(c, task) : this.nearestPartner(c, task);
     if (task.meetup && !partner && task.duration - task.elapsed > MEETUP.waitMinutes && !this.world.characters.some((o) => o !== c && o.task?.meetup?.key === task.meetup.key)) task.duration = task.elapsed + MEETUP.waitMinutes; // (47.4) boşuna beklemez
     let gain = (partner ? activity.socialGain : activity.aloneSocialGain) * c.profile.gain.social;
     if (partner) {
@@ -963,18 +966,34 @@ export class BehaviorSystem {
     return task.elapsed >= (task.duration ?? 0) * stretch;
   }
 
+  /** (54.1) Şenlik sahnesinde yeri olan kişi en yakınına her adımda yeniden bakmaz (kimin yanında durduğu birkaç dakikada bir değişir; yönünü ve sözünü sahne belirler). */
+  scenePartner(c, task) {
+    const now = this.state.totalMinutes;
+    const had = this.sceneMates.get(c);
+    if (had && now >= had.at && now < had.until && had.task === task && had.mate?.task?.activity === task.activity && had.mate.task.phase === 'perform') return had.mate;
+    const mate = this.nearestPartner(c, task);
+    this.sceneMates.set(c, { task, mate, at: now, until: now + SCENE_MATE_MINUTES });
+    return mate;
+  }
+
   /** Aynı toplanma yerinde etkinliğini sürdüren diğer karakter: yakın olan, ama arkadaşlar öne geçer. */
   nearestPartner(c, task) {
     let best = null;
+    let bestRank = Infinity;
     for (const other of this.world.characters) {
       if (other === c || other.task?.buildingId !== task.buildingId || other.task?.meetup?.key !== task.meetup?.key) continue;
       if (other.task.activity !== task.activity || other.task.phase !== 'perform') continue;
       // (29.1) kırgın olduğu kişiye ancak başka kimse yoksa döner; minnettar olduğuna öncelik verir
+      const dist = Math.hypot(other.x - c.x, other.y - c.y);
+      if (dist - NEAREST_BONUS >= bestRank) continue; // (54.1) en iyi ilişkiyle bile öne geçemez: puanı sorulmaz (sonuç aynı)
       const feeling = hasTag(c, other.id, 'resentful') ? 500 : hasTag(c, other.id, 'grateful') ? -40 : 0;
-      const rank = Math.hypot(other.x - c.x, other.y - c.y) - this.relationships.get(c, other) * 0.8 + feeling;
-      if (!best || rank < best.rank) best = { other, rank };
+      const rank = dist - this.relationships.get(c, other) * 0.8 + feeling;
+      if (rank < bestRank) {
+        best = other;
+        bestRank = rank;
+      }
     }
-    return best?.other ?? null;
+    return best;
   }
 
   applyEffects(c, effects, minutes, activity) {

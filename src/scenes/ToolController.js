@@ -43,6 +43,7 @@ import { moveCost, moveCostText } from '../systems/Moving.js';
 import { previewHint } from '../systems/Synergy.js'; // (40.4) komşuluk sinerjisi önizleme ipucu
 import { beePreviewHint } from '../systems/Decorations.js'; // (46.0) arı kovanı tozlaşma önizlemesi
 import { eligibleHearths, monumentCost } from '../systems/HearthMonument.js'; // (45.2, Bölüm 5)
+import { bagCount } from '../systems/StallBag.js'; // (54.1)
 import { TouchTools } from './TouchTools.js'; // (50.0)
 import { pointerMode, touchWords } from '../core/PointerMode.js';
 
@@ -98,6 +99,9 @@ export class ToolController {
       game.events.on('ui:startMove', ({ id }) => this.startMove(id)), // (34.4)
       game.events.on('ui:cancelMove', ({ id }) => this.cancelMove(id)),
       game.events.on('ui:buildList', ({ open }) => this.setListOpen(open)),
+      game.events.on('building:placed', ({ building }) => { // (54.1) tezgâhtan alınan süs yerini buldu, elde kalmadı: araç bırakılır
+        if (building?.type === this.buildType && !this.moving && BUILDINGS[this.buildType]?.stallItem && bagCount(this.world.state, this.buildType) < 1) this.setTool('select');
+      }),
       ...INVALIDATE_EVENTS.map((name) => game.events.on(name, () => this.version++)),
     ];
   }

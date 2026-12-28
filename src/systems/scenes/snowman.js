@@ -100,8 +100,11 @@ export const snowman = {
       }
       const p = trailOf(lead, boss, 9);
       if (c.waypoints) c.clearPath();
-      c.x += (p.x - c.x) * 0.4;
-      c.y += (p.y - c.y) * 0.4;
+      const nx = c.x + (p.x - c.x) * 0.4;
+      const ny = c.y + (p.y - c.y) * 0.4;
+      const open = sys.world.map.isWalkable(Math.floor(nx / T), Math.floor(ny / T)); // (54.1) uzaktan yetişirken evin köşesinden geçmesin
+      c.x = open ? nx : p.x;
+      c.y = open ? ny : p.y;
       c.pose = 'gather';
       c.facing = boss.facing;
       c.gesture = lead.step === 'roll' ? 'roll' : 'clap';

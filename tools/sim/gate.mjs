@@ -1,23 +1,25 @@
 // Tek kapı komutu (29.4b; 33.0'da hafifletildi). Araçları paralel koşar, tek satırlık özet basar.
 //   node tools/sim/gate.mjs [--quick]   (varsayılan) cycles + bütün aşama testleri (tests/*) + compat --sample + 1 tohum × 15 gün otopilot dumanı. Hedef ≤ 5 dk.
 //   node tools/sim/gate.mjs --full      quick + compat --all + 3 tohum × 30 gün otopilot (yalnızca çökme ve bekçi/monitor; sayısal hedef yok)
-//   --jobs N  paralel iş sayısı (varsayılan: çekirdek sayısı, en çok 4)      --only <desen>: yalnızca adı desene uyan işler
+//   --jobs N  paralel iş sayısı (varsayılan: çekirdek sayısının bir eksiği, en çok 4)      --only <desen>: yalnızca adı desene uyan işler
 // Kapıda DEĞİLDİR (araç olarak elle koşulur): audit, stress, determinizm (iki otopilot koşusunu karşılaştırma), tools/sim/archive/tests.mjs.
-// Sunucu açık değilse kapı kendisi başlatıp kapatır. Ayrıntılı günlükler tools/sim/out/gate/ altına yazılır.
+// Kapı dosyaları kendi sunucusundan verir (server.mjs, 54.1; LMGAME_URL verilmişse o adres). Ayrıntılı günlükler tools/sim/out/gate/ altına yazılır.
 // Çıktı (36.0, COORD-01): önce başarısızlar, geçen aşama testleri tek sayı satırında, compat / otopilot ve karar satırı HER ZAMAN en sonda. Çıkış kodu: hepsi yeşilse 0.
 import { spawn } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { parseArgs, BASE_URL } from './lib.mjs';
+import { parseArgs } from './lib.mjs';
+import { serve } from './server.mjs'; // (54.1)
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const outDir = path.join(here, 'out', 'gate');
 const { options } = parseArgs();
 const full = Boolean(options.full);
-const jobsMax = Number(options.jobs ?? Math.min(4, os.cpus().length)) || 1;
+// (54.1) Bir test birkaç sayfayı yan yana açar: çekirdek sayısı kadar iş birbirini yavaşlatıyordu (4 çekirdekte 4 iş 390 sn, 3 iş 318 sn)
+const jobsMax = Number(options.jobs ?? Math.max(1, Math.min(4, os.cpus().length - 1))) || 1;
 const only = typeof options.only === 'string' ? new RegExp(options.only) : null;
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
@@ -41,13 +43,33 @@ if (full) {
   for (const seed of [42, 7, 101]) add(`otopilot ${seed} × 30 gün`, node('autopilot.mjs', String(seed), '30', '--quiet'), 10, { kind: 'autopilot' });
 }
 
+// (54.1) Her işin (ve açtığı tarayıcıların) harcadığı işlemci saniyesi: hangi test bekliyor, hangisi çalışıyor belli olsun (yalnızca Linux)
+const watched = new Map(); // işlem -> { job, cpu: işlem kimliği -> saat vuruşu (1/100 sn) }
+function sample() {
+  let list;
+  try { list = fs.readdirSync('/proc').filter((n) => /^\d+$/.test(n)); } catch { return; }
+  const parent = new Map();
+  const ticks = new Map();
+  for (const pid of list) {
+    try {
+      const f = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+      const p = f.slice(f.lastIndexOf(')') + 2).split(' ');
+      parent.set(Number(pid), Number(p[1]));
+      ticks.set(Number(pid), Number(p[11]) + Number(p[12]));
+    } catch { /* işlem bitti */ }
+  }
+  for (const [pid, n] of ticks) for (let p = pid, d = 0; p > 1 && d < 12; p = parent.get(p) ?? 0, d++) if (watched.has(p)) { watched.get(p).cpu.set(pid, n); break; }
+}
+const sampler = setInterval(sample, 500);
+
 function run(job) {
   const log = path.join(outDir, `${job.name.replace(/[^\w.-]+/g, '_')}.log`);
   const t0 = Date.now();
   const once = () => new Promise((resolve) => {
     const fd = fs.openSync(log, 'w');
-    const child = spawn(job.cmd, job.args, { cwd: root, stdio: ['ignore', fd, fd] });
-    child.on('exit', (code) => resolve(code ?? 1));
+    const child = spawn(job.cmd, job.args, { cwd: root, env, stdio: ['ignore', fd, fd] });
+    watched.set(child.pid, { job, cpu: new Map() });
+    child.on('exit', (code) => { sample(); job.cpu = Math.round([...watched.get(child.pid).cpu.values()].reduce((a, b) => a + b, 0) / 100); watched.delete(child.pid); resolve(code ?? 1); });
   });
   return once().then(async (code) => {
     for (let i = 0; i < (job.retry ?? 0) && code !== 0; i++) { job.name += ' (2. deneme)'; code = await once(); }
@@ -77,23 +99,19 @@ function run(job) {
   });
 }
 
-async function serverUp() {
-  try { return (await fetch(BASE_URL)).ok; } catch { return false; }
-}
-let server = null;
-if (!(await serverUp())) {
-  const port = new URL(BASE_URL).port || '8080';
-  server = spawn('python3', [path.join(root, 'tools', 'serve.py'), port], { stdio: 'ignore' });
-  for (let i = 0; i < 50 && !(await serverUp()); i++) await new Promise((r) => setTimeout(r, 200));
-}
+// (54.1) Kapının kendi sunucusu (server.mjs); LMGAME_URL verilmişse o adres kullanılır
+const server = process.env.LMGAME_URL ? null : await serve(root);
+const env = { ...process.env, LMGAME_URL: server?.url ?? process.env.LMGAME_URL };
 
 const t0 = Date.now();
 // En uzun işler önce başlasın (daha iyi paketleme); hepsi tek kuyrukta
 const queue = [...jobs].sort((a, b) => b.weight - a.weight);
 await Promise.all(Array.from({ length: Math.min(jobsMax, queue.length || 1) }, async () => { while (queue.length) await run(queue.shift()); }));
-server?.kill();
+server?.close();
+clearInterval(sampler);
 
 const allOk = jobs.every((j) => j.ok);
+fs.writeFileSync(path.join(outDir, 'times.json'), JSON.stringify(Object.fromEntries(jobs.map((j) => [j.name.replace(/ \(2\. deneme\)/, ''), [j.secs, j.cpu ?? null]])), null, 1)); // (54.1)
 const failedJobs = jobs.filter((j) => !j.ok);
 const lines = [];
 
@@ -125,6 +143,9 @@ if (stagePassed.length > 0) {
   const label = stagePassed.length === 1 && stageAll.length === 1 ? stagePassed[0].name : `${stagePassed.length}/${stageAll.length} dosya`;
   lines.push(`TAMAM aşama testleri: ${label} (${sumPassed}/${sumTotal} kontrol) · toplam ${sumSecs} sn`);
 }
+
+// (54.1) En yavaş on aşama testi: kapı uzayınca nereye bakılacağı belli olsun
+if (stageAll.length > 10) lines.push(`en yavaş: ${[...stageAll].sort((a, b) => b.secs - a.secs).slice(0, 10).map((j) => `${j.name.replace(/^tests\/|\.mjs.*$/g, '')} ${j.secs}`).join(' · ')} (sn)`);
 
 // 3) compat, otopilot ve karar satırı HER ZAMAN en sonda basılır
 for (const j of jobs.filter((x) => x.kind === 'compat' || x.kind === 'autopilot')) {

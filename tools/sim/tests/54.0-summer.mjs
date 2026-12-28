@@ -1,8 +1,8 @@
 // Aşama 54.0 testi: yaz şenliği (Güneş ve Nehir Panayırı / Yaz Güneşi Şenliği). Balık yarışı, halat çekme, gün batımında fener anı, horon;
 // huysuzların halaya sonradan katılması ve akşam sahnesinin ışığı.
 // Kullanım: node tools/sim/tests/54.0-summer.mjs [--verbose]   Eski kodda perde denetimleri düşer: LMGAME_URL=<eski sunucu> ...
-import { openGame, createChecks } from '../lib.mjs';
-import { festivalTown } from '../scene53.mjs';
+import { createChecks } from '../lib.mjs';
+import { festivalTown, openTownPage } from '../scene53.mjs';
 import { playFestival, crowds, judgeRun, needsDiff, reloads, mourn } from '../scene54.mjs';
 
 const { results, report } = createChecks();
@@ -24,7 +24,7 @@ const runs = crowds('fishingPier').map((o) => async () => {
 
 /** Takımlar dengeli ve zarsız; kahraman art arda yıllarda değişir. */
 async function rules() {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   await festivalTown(page, { people: 24, season });
   const r = await page.evaluate(async () => {
     const G = await import('/src/systems/FestivalGames.js').catch(() => null);
@@ -47,7 +47,7 @@ async function rules() {
 
 /** Bahar halayı: huysuz, keyfi yerindeyse son üçte birde katılır; akşam sahnenin üstüne ışık düşer. */
 async function grumpy() {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+  const { browser, page, errors } = await openTownPage();
   await festivalTown(page, { people: 37 });
   const r = await page.evaluate(() => {
     const st = game.state;

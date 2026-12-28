@@ -21,6 +21,7 @@ import { BuildMenu } from './components/BuildMenu.js';
 import { Toasts } from './components/Toasts.js';
 import { TownJournal } from './components/TownJournal.js';
 import { TradePanel } from './components/TradePanel.js';
+import { StallPanel } from './components/StallPanel.js'; // (54.1)
 import { MilestonePanel } from './components/MilestonePanel.js';
 import { CelebrationModal } from './components/CelebrationModal.js';
 import { TitleMenu } from './components/TitleMenu.js';
@@ -69,6 +70,7 @@ export class UIManager {
       this.hoverTip,
       new Hud(game),
       new TradePanel(game),
+      new StallPanel(game), // (54.1)
       new CharacterPanel(game),
       new GuestPanel(game), // (27.3) gezgin konuk kartı
       new BuildingPanel(game),

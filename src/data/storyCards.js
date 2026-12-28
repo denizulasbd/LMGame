@@ -73,9 +73,13 @@ export const STORY_PRIORITY = {
   'heirloom:created': 3, // (45.1) aile yadigârı oluşması
   'heirloom:passed': 3, // (45.1) aile yadigârı devri
   'festival:started': 4, // (54.3) mevsim şenliği / panayır başladı: "İzle" düğmesi (sıradan akşam şenliğinde kart yok)
+  'stall:opened': 3, // (54.1) şenlik günü sabahı: tezgâh kuruldu (mevsimde bir)
   'yearbook:ready': 5, // (52) yıl geride kaldı (yılda bir, kuyruktan düşmez; açılana, kapatılana ya da dilek süresi bitene dek bekler)
   'story:summary': 2,
 };
+
+// (54.1) Yerini şenlik kartına bırakmayan acil kartlar (karar ya da kriz bekliyor); hepsi böyleyse şenlik kartı üçüncü kart olur
+export const STORY_URGENT = ['crisis:raidWarning', 'crisis:raidResolved', 'storm:struck', 'pantry:low'];
 
 export const STORY_FILTERS = {
   all: { name: 'Hepsi', min: 0, hint: 'Her olay bir kart olur' },
@@ -95,6 +99,7 @@ export const STORY_ACTIONS = {
   security: 'Ayrıntı', // (47.2)
   yearbook: YEARBOOK_TEXT.cardAction, // (52)
   watch: 'İzle', // (54.3) kamera sahneye, hız 1x
+  stall: 'Tezgâha bak', // (54.1)
 };
 
 export const STORY_TEXT = {

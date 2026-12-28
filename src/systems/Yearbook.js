@@ -5,6 +5,7 @@
 //   cur   : süren yıl { y, d0 (kayda başlanan gün), p? (yılın ortasında başlandıysa true), base (sayaçların yıl başındaki değeri),
 //           n (yalnızca yıllığın saydıkları: in, storm, fam, cold), f { kimlik: { iz: kez } }, gone { kimlik: vefat edenin portresi }, names, coldDay? }
 //   years : kapanmış son yıllar (en çok YEARBOOK.detailedYears) { y, d0, d1, p?, pop [ilk, son], c (sıfır olmayan sayılar), tier?, hi, lo,
+//           keep? (54.1: tezgâhtan alınan hatıraların mevsimleri; süren yılda ve eski yıllarda da),
 //           cs (çizginin ilk günü), cp / cw (gün gün nüfus / refah), names?, face?, wish?, o (ilk cümlenin kalıbı) }
 //   old   : daha eski yıllar { y, t } (tek satır)
 //   wish  : bu yılın dilekleri (systems/YearWishes.js); picked: [[yıl, dilek]] son seçilenler; offered: son çıkan üçlü; seen: açılan son yıl
@@ -16,6 +17,7 @@ import { CALENDAR, calendarIndex, calendarOffsetOf } from '../data/seasons.js';
 import { CONFIG } from '../config.js';
 
 const YEAR = CALENDAR.daysPerYear;
+const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
 
 /** O günün yılı ve yıl içindeki yeri; durumun kendi takvim kaymasıyla: { year, dayOfYear (1..28), firstDay, left }. */
 export function yearInfo(state, day = state.time.day) {
@@ -168,6 +170,7 @@ export function closeYear(state, book, wishRecord = null) {
     ...(Object.keys(names).length ? { names } : {}),
     ...(face ? { face } : {}),
     ...(wishRecord ? { wish: wishRecord } : {}),
+    ...(cur.keep?.length ? { keep: [...cur.keep] } : {}), // (54.1) şenlik tezgâhından yılın hatıraları
   };
   entry.o = openingOf(entry, prev?.o);
   return entry;
@@ -178,7 +181,7 @@ export function addYear(book, entry) {
   book.years.push(entry);
   while (book.years.length > YEARBOOK.detailedYears) {
     const y = book.years.shift();
-    book.old.push({ y: y.y, t: YEARBOOK_TEXT.old(y).slice(0, YEARBOOK.lineChars) });
+    book.old.push({ y: y.y, t: YEARBOOK_TEXT.old(y).slice(0, YEARBOOK.lineChars), ...(y.keep ? { keep: y.keep } : {}) });
   }
 }
 
@@ -235,6 +238,7 @@ const face = (o) => {
   const r = traces(o.r);
   return { ...(int(o.id) !== null ? { id: int(o.id) } : {}), n: str(o.n), a: { ...o.a }, ...(slim(o.l) ? { l: slim(o.l) } : {}), age: int(o.age) ?? 0, ...(o.c ? { c: true } : {}), r, p: facePoints(r), ...(FACE_POINTS[o.k] ? { k: o.k } : {}), ...(o.gone ? { gone: true } : {}) };
 };
+const keepsakes = (o) => { const list = SEASON_ORDER.filter((k) => Array.isArray(o?.keep) && o.keep.includes(k)); return list.length ? { keep: list } : {}; }; // (54.1)
 const point = (o) => (Array.isArray(o) && int(o[0]) !== null && int(o[1]) !== null ? [int(o[0]), int(o[1])] : null);
 const line = (o) => (Array.isArray(o) ? o.map((v) => int(v) ?? 0).slice(0, YEAR) : []);
 
@@ -259,7 +263,7 @@ function yearOf(o) {
     y: int(o.y), d0: int(o.d0) ?? 1, d1: int(o.d1) ?? 1, ...(o.p ? { p: true } : {}), pop: [int(o.pop[0]) ?? 0, int(o.pop[1]) ?? 0], c: counts(o.c),
     ...(TOWN_TIERS.some((t) => t.tier === tier) ? { tier } : {}),
     ...(hi && lo && cp.length && cp.length === cw.length ? { hi, lo, cs: int(o.cs) ?? 1, cp, cw } : {}),
-    ...(Object.keys(names).length ? { names } : {}), ...(f ? { face: f } : {}), ...(w ? { wish: w } : {}), o: str(o.o, 24) ?? 'calm:0',
+    ...(Object.keys(names).length ? { names } : {}), ...(f ? { face: f } : {}), ...(w ? { wish: w } : {}), ...keepsakes(o), o: str(o.o, 24) ?? 'calm:0',
   };
 }
 
@@ -290,13 +294,14 @@ export function sanitizeYearbook(data) {
       gone: Object.fromEntries(Object.entries(c.gone ?? {}).map(([id, g]) => [id, face(g)]).filter(([, g]) => g).map(([id, { r, p, k, ...g }]) => [id, g])),
       names: nameLists(c.names),
       ...(int(c.coldDay) > 0 ? { coldDay: int(c.coldDay) } : {}),
+      ...keepsakes(c),
     };
     if (Object.keys(COUNTERS).some((k) => cur.base[k] === undefined)) cur = null; // eksik sayaç tabanı uydurma sayı üretir: yıl yeniden başlar
   }
   return {
     cur,
     years: (Array.isArray(data.years) ? data.years : []).map(yearOf).filter(Boolean).slice(-YEARBOOK.detailedYears),
-    old: (Array.isArray(data.old) ? data.old : []).filter((o) => o && int(o.y) > 0 && str(o.t)).map((o) => ({ y: int(o.y), t: str(o.t, YEARBOOK.lineChars) })),
+    old: (Array.isArray(data.old) ? data.old : []).filter((o) => o && int(o.y) > 0 && str(o.t)).map((o) => ({ y: int(o.y), t: str(o.t, YEARBOOK.lineChars), ...keepsakes(o) })),
     wish: currentWish(data.wish),
     picked: (Array.isArray(data.picked) ? data.picked : []).filter((p) => Array.isArray(p) && int(p[0]) > 0 && YEAR_WISHES[p[1]]).slice(-YEAR_WISH.avoidYears).map((p) => [int(p[0]), p[1]]),
     offered: (Array.isArray(data.offered) ? data.offered : []).filter((k) => YEAR_WISHES[k]).slice(0, YEAR_WISH.count),

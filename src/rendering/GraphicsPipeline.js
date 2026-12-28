@@ -9,6 +9,7 @@ import { getGraphicsSettings } from './GraphicsSettings.js';
 import { SunShadows, sunShadow } from './SunShadows.js';
 import { PostFX } from './PostFX.js';
 import { WaterReflections } from './WaterReflections.js';
+import { limitLights } from './LightLimit.js'; // (54.1)
 import { clamp, lerp } from '../utils/math.js';
 
 const NIGHT_ALPHA = 0.55;
@@ -82,7 +83,7 @@ export class GraphicsPipeline {
     const s = this.settings;
     const ready = this.shaderReady;
     const light = ready ? s.effect('light') : 0;
-    if (light <= 0) f.dayNight.render(renderer, f.camera, f.hour, f.lights, f.weather, f.seasonTint);
+    if (light <= 0) f.dayNight.render(renderer, f.camera, f.hour, f.lights, f.weather, f.seasonTint, f.snow);
     const bloom = ready ? s.effect('bloom') : 0;
     const water = ready ? s.effect('water') : 0;
     const grading = ready ? s.effect('grading') : 0;
@@ -96,7 +97,7 @@ export class GraphicsPipeline {
     } catch (error) {
       // Efekt kanalı çöktü: bu oturumda klasik görünüm; kare bozulmasın diye klasik örtüyü şimdi çiz
       s.failed = true;
-      if (light > 0) f.dayNight.render(renderer, f.camera, f.hour, f.lights, f.weather, f.seasonTint);
+      if (light > 0) f.dayNight.render(renderer, f.camera, f.hour, f.lights, f.weather, f.seasonTint, f.snow);
       throw error;
     }
     const ms = performance.now() - started;
@@ -139,7 +140,7 @@ export class GraphicsPipeline {
     if (amounts.light > 0) {
       const wet = clamp(weather?.rain ?? 0, 0, 1);
       // Gündüz ışık haritası boştur: hiç kurulmaz (yalnızca ortam ışığı)
-      p.lightCanvas = darkness > 0.02 && f.lights.length ? this.buildLightMap(renderer, camera, f.lights, darkness, quality.lightDiv, wet) : null;
+      p.lightCanvas = darkness > 0.02 && f.lights.length ? this.buildLightMap(renderer, camera, f.lights, darkness, quality.lightDiv, wet, f.snow) : null;
       p.ambient = ambientLight(hour, weather, f.seasonTint);
       p.lightGain = LIGHT.gain * amounts.light;
       p.airGlow = LIGHT.airGlow * amounts.light;
@@ -168,7 +169,7 @@ export class GraphicsPipeline {
   }
 
   /** Işık haritası: ekranın küçük bir kopyasında her ışığın renkli halkası (toplamsal). */
-  buildLightMap(renderer, camera, lights, darkness, div, wet) {
+  buildLightMap(renderer, camera, lights, darkness, div, wet, snow = false) {
     const w = Math.max(1, Math.ceil(renderer.width / div));
     const h = Math.max(1, Math.ceil(renderer.height / div));
     const canvas = this.lightCanvas;
@@ -184,12 +185,20 @@ export class GraphicsPipeline {
     ctx.globalCompositeOperation = 'lighter';
     const scale = camera.zoom / div;
     const spread = 1 + wet * LIGHT.wetGain;
+    const onScreen = (this.onScreen ??= []);
+    onScreen.length = 0;
     for (const light of lights) {
       const x = (light.x - camera.x) * scale;
       const y = (light.y - camera.y) * scale;
       const r = light.radius * scale * spread;
-      if (x + r < 0 || y + r < 0 || x - r > w || y - r > h) continue;
-      const k = clamp(light.intensity * darkness, 0, 1);
+      if (x + r >= 0 && y + r >= 0 && x - r <= w && y - r <= h) onScreen.push(light);
+    }
+    limitLights(onScreen, snow); // (54.1) üst üste binenlerin toplamına tavan
+    for (const light of onScreen) {
+      const x = (light.x - camera.x) * scale;
+      const y = (light.y - camera.y) * scale;
+      const r = light.radius * scale * spread;
+      const k = clamp(light.beam * darkness, 0, 1);
       const [lr, lg, lb] = light.color;
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, `rgba(${lr}, ${lg}, ${lb}, ${k.toFixed(3)})`);

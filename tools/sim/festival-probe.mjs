@@ -1,13 +1,15 @@
 // (53) Şenlik ölçüm aracı: gerçek bir kaydı açar, ilkbaharın son gününün 05:00'ine götürür (06:00 panayır hazırlığı atlanmaz), şenliği 1x
 // hızda oynatır ve her perdenin ortasında kimin ne yaptığını sayar.
 //   node tools/sim/festival-probe.mjs [--saves v42,v42-takvim] [--mode season|fair|both] [--season spring|summer|autumn|winter|all] [--json dosya]
+//   --stall: (54.1) aynı şenlik tezgâhsız ve tezgâhlı; her perdede katılım payı ve farkı (hedef: en çok 5 puan düşüş)
 // (54) Öteki mevsimlerde her ana perde için: rolü (huyu, yaşı, hâli) perdeye uygun olanların kaçı perdenin işini yapıyor (WORK: perdenin
 // kendi hareketi; yarışmalarda sahadakiler ve tezahürat yapan seyirciler ayrı ayrı da sayılır), görünürlük, tek bakışta, yersiz.
 // Sayılanlar şenliğe gelmiş (varmış) sakinlerdir. "Görünür": gövdesinin en az yarısı bina, ağaç ya da şenlik süsüyle örtülmeyen; gerçek
 // görsellerin pikselleriyle, çizim sırasına göre hesaplanır. "Yersiz": rolü sahnede olmak isteyip yer bulamadığı için kenarda kalan.
 import fs from 'fs';
 import { pathToFileURL } from 'url';
-import { openGame, parseArgs } from './lib.mjs';
+import { parseArgs } from './lib.mjs';
+import { openTownPage } from './scene53.mjs';
 
 export const TOWNS = ['v42', 'v42-takvim', 'v42-asama34.1', 'v40'];
 
@@ -150,9 +152,10 @@ export async function openTown(page, town, golden, season = 'spring') {
 }
 
 /** Bütün perdeleri ortasında ölçer: { info, acts: { halay: ortalama sayılar, ... }, minRunning }. t: perdenin ölçüldüğü anlar. */
-export async function measureTown(town, golden, { times = [0.4, 0.5, 0.6], season = 'spring' } = {}) {
-  const { browser, page, errors } = await openGame({ seed: 5 });
+export async function measureTown(town, golden, { times = [0.4, 0.5, 0.6], season = 'spring', stall = true, fresh = false } = {}) {
+  const { browser, page, errors } = await openTownPage(fresh ? { fresh } : {});
   const info = await openTown(page, town, golden, season);
+  if (!stall) await page.evaluate(() => { const s = game.scenes.current.stall; s.update = () => {}; s.site = null; game.state.stall = null; });
   const acts = await page.evaluate((times) => {
     const out = [];
     for (const a of probe.acts()) {
@@ -176,6 +179,19 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const modes = options.mode === 'season' ? [false] : options.mode === 'fair' ? [true] : [false, true];
   const seasons = options.season === 'all' ? ['spring', 'summer', 'autumn', 'winter'] : String(options.season ?? 'spring').split(',');
   const jobs = seasons.flatMap((season) => saves.flatMap((s) => modes.map((g) => [s, g, season])));
+  if (options.stall) {
+    // Katılım: halayda ve eşli dansta gelenlerin payı, ötekilerde perdenin işini yapanların uygun olanlara oranı
+    const part = (a) => (a.stage === 'ring' ? share(a.snaps, 'halay') : /pairs|finale/.test(a.stage) ? share(a.snaps, 'dance') : a.snaps[0].fit !== undefined ? share(a.snaps, 'working', 'fit') : null);
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (jobs.length) {
+        const [s, g, season] = jobs.shift();
+        const [off, on] = [await measureTown(s, g, { season, stall: false, fresh: true, times: [0.3, 0.4, 0.5, 0.6, 0.7] }), await measureTown(s, g, { season, fresh: true, times: [0.3, 0.4, 0.5, 0.6, 0.7] })];
+        const list = off.acts.map((a, i) => [a.key, part(a), part(on.acts[i])]).filter(([, a]) => a !== null).map(([k, a, b]) => `${k} %${Math.round(a * 100)} → %${Math.round(b * 100)}${(a - b) * 100 > 5.5 ? ' (!)' : ''}`);
+        console.log(`${s} ${g ? 'panayır' : 'mevsim'} ${season}: ${list.join(' · ')}`);
+      }
+    }));
+    process.exit(0);
+  }
   const rows = [];
   await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const [s, g, season] = jobs.shift(); rows.push(await measureTown(s, g, { season })); } }));
   rows.sort((a, b) => seasons.indexOf(a.season) - seasons.indexOf(b.season) || saves.indexOf(a.town) - saves.indexOf(b.town) || a.golden - b.golden);
