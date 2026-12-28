@@ -1640,7 +1640,7 @@ export class BuildingPanel {
     const season = getSeason(state.time.day);
     const f = building.factors;
     const resource = RESOURCES[production.resource].name;
-    const lines = [`Saatlik üretim (kişi başı): +${(production.perHour * f.total).toFixed(1)} ${resource} · verim ${percent(f.total)}`];
+    const lines = [...(building.resting && building.processStatus ? [building.processStatus] : []), `Saatlik üretim (kişi başı): +${(production.perHour * f.total).toFixed(1)} ${resource} · verim ${percent(f.total)}`];
     if (production.seasonal) {
       if (f.seasonalRaw === 0 && f.seasonal === 0) lines.push(`${season.name}: donmuş, ilkbahara kadar üretim yok`);
       else if (f.seasonal > f.seasonalRaw) lines.push(`${season.name}: ${percent(f.seasonal)} (${building.name} sayesinde; normalde ${percent(f.seasonalRaw)})`);

@@ -30,11 +30,19 @@ export function upkeepGoodsFactor(state) {
   return Math.min(UPKEEP_GOODS.maxFactor, (tiers[state.town.tier] ?? 1) * (1 + extra * UPKEEP_SCALE.perResident));
 }
 
+/** (51) Her maldan en pahalı yapı, yükseltme ya da harika aşamasının istediği miktar: oyuncu bunu biriktirebilsin. */
+const DEAREST = {};
+for (const def of Object.values(BUILDINGS)) {
+  for (const cost of [def.cost, def.upgrade?.cost, ...(def.wonder?.stages ?? []).map((x) => x.cost)]) {
+    for (const [r, v] of Object.entries(cost ?? {})) DEAREST[r] = Math.max(DEAREST[r] ?? 0, v);
+  }
+}
+
 /** (51) Bir malın bugün istenen miktarı: büyüyen kısım yalnızca dolu deponun fazlasından gelir, tabanın (1) altına inmez. */
 function goodsAmount(state, resource, base, grown = true) {
   if (!grown) return base;
   const wish = Math.round(base * upkeepGoodsFactor(state) * (UPKEEP_GOODS.weight[resource] ?? 1));
-  const surplus = (state.resources?.[resource] ?? 0) - storageLimit(state, resource) * UPKEEP_GOODS.surplusFrom;
+  const surplus = (state.resources?.[resource] ?? 0) - Math.max(storageLimit(state, resource) * UPKEEP_GOODS.surplusFrom, DEAREST[resource] ?? 0);
   return surplus > 0 ? Math.max(base, Math.min(wish, Math.floor(surplus * UPKEEP_GOODS.surplusShare))) : base;
 }
 

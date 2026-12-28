@@ -9,6 +9,9 @@ export const WELFARE = {
     gainAt: 60, // artı katkı bu ortalamada en çoğa ulaşır
     floor: 40, // gönül payı refahı tek başına bunun altına indirmez: isyan ve terk ediş eşiklerine (%20-25) kısır döngü olmaz
   },
+  // Yapılar mutluluğu destekler, yaratmaz: güzellik, yapı / olay bonusları ve Altın Çağ birlikte refahı ihtiyaç ortalamasının en çok bu kadar
+  // üstüne çıkarır. Pay, ihtiyaç ortalaması fullFrom'un altına indikçe her puan için shrink kadar daralır (en az min).
+  support: { max: 15, fullFrom: 80, shrink: 0.5, min: 5 },
   // Üst uç: from'un üstünde her puan giderek daha az sayılır (scale) ve zirve ancak sakinler gerçekten iyiyken açılır: ihtiyaç ortalaması
   // needsFrom'dayken yapı ve bonuslar refahı from'da bırakır, needsFull'a çıkınca (bayram, şenlik) %100 görülebilir; curve büyüdükçe zirve geç açılır.
   top: { from: 85, scale: 30, needsFrom: 84, needsFull: 94, curve: 2 },

@@ -221,6 +221,7 @@ export class Building extends Entity {
     plantedAt = null,
     crop = undefined,
     recipe = undefined,
+    resting = false,
     field = undefined,
     cellar = undefined,
     sherbet = 0,
@@ -265,6 +266,7 @@ export class Building extends Entity {
     this.craft = craft ? { ...craft } : null; // atölye: tezgâhtaki iş { item, progress }
     this.craftStatus = null; // atölye: neden üretmediği (CraftingSystem her karede yazar)
     this.idle = false; // yapılacak iş yok (atölyede malzeme ya da sipariş yok): kimse çalışmaya gelmez
+    this.resting = Boolean(resting); // (51) deposu dolduğu için dinlenen iş yeri (StructureSystem yazar)
     this.processStatus = null; // değirmen-fırın: neden boşta olduğu (StructureSystem yazar)
     this.extraBuffers = {}; // yan ürünün (ağılda yiyecek, madende taş) henüz depoya girmemiş küsuratı
     this.extraToday = 0; // bugün gelen yan ürün
@@ -539,6 +541,7 @@ export class Building extends Entity {
       if (this.processStatus) return { name: this.name, detail: this.processStatus };
       return { name: this.name, detail: `Bugün ${this.producedToday} sıcak ekmek · ${this.active ? 'fırın yanıyor' : 'kanatlar rüzgârda dönüyor'}` };
     }
+    if (this.resting && this.processStatus) return { name: this.name, detail: this.processStatus }; // (51)
     if (this.definition.flock) {
       // (35.2) Sürü yapıları: "5 tavuk · bugün 12 yumurta · yem serpiliyor" (yem eksikse kısa uyarı)
       const def = this.definition.flock;
@@ -1184,6 +1187,7 @@ export class Building extends Entity {
       label: this.label,
       plantedAt: this.plantedAt,
       crop: this.crop,
+      ...(this.resting ? { resting: true } : {}), // (51) isteğe bağlı: yalnızca dinlenirken yazılır
       ...(this.recipe ? { recipe: this.recipe } : {}), // (35.3) isteğe bağlı: tarif seçen yapılarda yazılır (eski kayıtta yok -> 'auto')
       ...(this.field ? { field: { ...this.field } } : {}), // (35.4) isteğe bağlı: Büyük Tarla döngü durumu (eski kayıtta tarla yok)
       ...(this.cellar ? { cellar: { share: this.cellar.share, casks: [...this.cellar.casks], counter: this.cellar.counter } } : {}), // (35.6) isteğe bağlı: Şaraphane mahzeni (eski kayıtta yok)

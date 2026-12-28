@@ -43,10 +43,10 @@ export function townHappiness(state) {
   return welfareBreakdown(state).value;
 }
 
-/** (51) Refah ve onu oluşturan puanlar: { value, parts: { needs, beauty, bonus, golden, heart, top, late } }; parçaların toplamı value'dur. */
+/** (51) Refah ve onu oluşturan puanlar: { value, capped, parts: { needs, beauty, bonus, golden, heart, top, late } }; parçaların toplamı value'dur. */
 export function welfareBreakdown(state) {
   const people = state.characters;
-  if (people.length === 0) return { value: 0, parts: { needs: 0, beauty: 0, bonus: 0, golden: 0, heart: 0, top: 0, late: 0 } };
+  if (people.length === 0) return { value: 0, capped: false, parts: { needs: 0, beauty: 0, bonus: 0, golden: 0, heart: 0, top: 0, late: 0 } };
   const needs = people.reduce((sum, c) => sum + happinessOf(c), 0) / people.length;
   const beauty = needs * (aestheticWelfareMultiplier(state) - 1);
   const bonus = townHappinessBonus(state);

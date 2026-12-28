@@ -45,7 +45,7 @@ export const UPKEEP_SCALE = {
 // (51) Bakımın MAL kısmı da kasabayla büyür, ama yalnızca dolu depodan: mal = taban × kademe çarpanı × nüfus eki (UPKEEP_SCALE.perResident)
 // × malın ağırlığı. Depo yarının altındayken eski taban (1) istenir; darda olan ya da hâlâ büyüyen kasabanın inşaatı yavaşlamaz.
 //   weight      : işlenmiş mallar (kumaş, şerbet) halkın da ihtiyacıdır, çok daha yavaş büyür
-//   surplusFrom : fazla, depo sınırının bu kadarının üstünde başlar
+//   surplusFrom : fazla, depo sınırının bu kadarının ve en pahalı yapı bedelinin (Upkeep.js DEAREST) üstünde başlar
 //   surplusShare: büyüyen kısım bir yapı için o fazlanın en çok bu kadarıdır (bakım hiçbir malı bitirmez)
 //   reserved    : kış payı olan mal; ödeme payın altına indirecekse o gün istenmez (TownDemand.winterReserve)
 export const UPKEEP_GOODS = {

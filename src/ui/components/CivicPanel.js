@@ -4,6 +4,7 @@
 // Yalnızca GameState'i okur; tek yazdığı şeyler mevcut UI olaylarıdır ('ui:relief', 'ui:selectBuilding',
 // 'ui:scrollToCrown', 'ui:selectCharacter', 'ui:toggleGoals', 'ui:setTaxRate', 'ui:deliverDecree', 'ui:rejectDecree',
 // 'ui:civicProject', 'ui:goldDecree', 'ui:launchExpedition', 'ui:rallyBell', 'ui:setTool'). Tercih yalnızca localStorage'da.
+import { isGoldenAge } from '../../systems/GoldenAge.js'; // (51)
 import { el } from '../dom.js';
 import { modalHeader } from '../dockButton.js';
 import { getAnyIconURL } from '../../art/ui/index.js';
@@ -290,16 +291,20 @@ export class CivicPanel {
       const hap = Math.round(townHappiness(state));
       const reasons = welfareReasons(state);
       const pts = reasons.points; // (51) toplamları hap'tır
+      // Bonuslar payı aşınca tek tek puanları sayılmaz: yalnızca adları yazılır
+      const insideNames = [...(reasons.aestheticPct > 0 ? [CIVIC_TEXT.welfare.beautyName] : []), ...(isGoldenAge(state) ? [CIVIC_TEXT.welfare.goldenName] : []), ...reasons.buffs.map((b) => b.name)];
       const imm = immigrationStatus(state);
       const limit = immigrationBreakdown(state);
       const needsHappinessAdvice = imm.checks.some((c) => c.key === 'happiness' && !c.ok);
-      const key = `${hap}|${Object.values(reasons.points).join()}|${reasons.heartCauses.join()}|${reasons.aestheticPct}|${reasons.missing.map((m) => m.key).join()}|${reasons.bonusMult}|${reasons.expectationHints.length}|${reasons.buffs.map((b) => b.key).join()}|${imm.checks.map((c) => `${c.ok}:${c.text}`).join('|')}|${limit.total}:${limit.parcels}|${needsHappinessAdvice}`;
+      const key = `${hap}|${reasons.capped}|${Object.values(reasons.points).join()}|${reasons.heartCauses.join()}|${reasons.aestheticPct}|${reasons.missing.map((m) => m.key).join()}|${reasons.bonusMult}|${reasons.expectationHints.length}|${reasons.buffs.map((b) => b.key).join()}|${imm.checks.map((c) => `${c.ok}:${c.text}`).join('|')}|${limit.total}:${limit.parcels}|${needsHappinessAdvice}`;
 
       const whyRows = [
         row(CIVIC_TEXT.welfare.avgBase(pts.needs)),
         ...(pts.beauty !== 0 ? [row(CIVIC_TEXT.welfare.aesthetic(pts.beauty, reasons.aestheticPct))] : []),
-        ...(pts.bonus !== 0 ? [row(CIVIC_TEXT.welfare.extraBonus(pts.bonus))] : []),
-        ...reasons.buffs.map((b) => row(CIVIC_TEXT.welfare.buffHappiness(b.name, b.happiness), 'civic-row-note')),
+        ...(pts.bonus !== 0 ? [row(CIVIC_TEXT.welfare.extraBonus(pts.bonus, reasons.capped))] : []),
+        ...(reasons.capped
+          ? [insideNames.length ? row(CIVIC_TEXT.welfare.inside(insideNames), 'civic-row-note') : null]
+          : reasons.buffs.map((b) => row(CIVIC_TEXT.welfare.buffHappiness(b.name, b.happiness), 'civic-row-note'))),
         ...(pts.golden !== 0 ? [row(CIVIC_TEXT.welfare.golden(pts.golden))] : []),
         ...(pts.top !== 0 ? [row(CIVIC_TEXT.welfare.top(pts.top))] : []),
         ...(pts.heart !== 0 ? [row(CIVIC_TEXT.welfare.heart(pts.heart, reasons.heartCauses), pts.heart < 0 ? 'is-bad' : 'is-good')] : []),

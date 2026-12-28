@@ -49,9 +49,9 @@ export function heartReasons(state, sign) {
 
 /** (51) Dökümün satırları (tam sayı puanlar): toplamları ekranda gösterilen refahtır. */
 export function welfarePoints(state) {
-  const { value, parts } = welfareBreakdown(state);
+  const { value, parts, capped } = welfareBreakdown(state);
   const points = roundParts(parts, Math.round(value));
-  return { value: Math.round(value), points, heartCauses: points.heart ? heartReasons(state, Math.sign(points.heart)) : [] };
+  return { value: Math.round(value), points, capped, heartCauses: points.heart ? heartReasons(state, Math.sign(points.heart)) : [] };
 }
 
 /** Refahın "Neyden oluşuyor?" dökümü (saf veri). */

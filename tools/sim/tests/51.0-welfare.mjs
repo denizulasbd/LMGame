@@ -11,6 +11,8 @@ const out = await page.evaluate(async (raw) => {
   const out = [];
   const check = (name, ok, detail = '') => out.push({ name, ok: Boolean(ok), detail });
   const TS = await import('/src/systems/TownStatus.js');
+  const Land = await import('/src/systems/Landscape.js');
+  const Gold = await import('/src/systems/GoldenAge.js');
   const n1 = (v) => Math.round(v * 10) / 10;
   sim.give({ wood: 999, stone: 999, food: 999, gold: 999 });
   sim.step(225);
@@ -47,12 +49,14 @@ const out = await page.evaluate(async (raw) => {
     const box = [...document.querySelectorAll('.civic-section')].find((x) => x.querySelector('.civic-section-title')?.textContent === 'Neyden oluşuyor?');
     const rows = [...box.querySelectorAll('.civic-row')].map((r) => r.textContent);
     let sum = 0;
+    const big = [];
     for (const t of rows) {
+      if (Math.abs(Number((t.match(/: ([+−]\d+)/)?.[1] ?? '0').replace('−', '-'))) > 60) big.push(t);
       if (t.startsWith('İçinde: ') || /akışı aksıyor/.test(t)) continue;
       const m = t.match(/ortalama %(\d+)/) ?? t.match(/[+−]\d+/);
       if (m) sum += Number((m[1] ?? m[0]).replace('−', '-'));
     }
-    return { rows, sum };
+    return { rows, sum, big };
   };
   const cases = {
     memnun: () => { setLoyalty(50); },
@@ -72,12 +76,48 @@ const out = await page.evaluate(async (raw) => {
   check('b) saf döküm: parçaların toplamı değerin kendisi', Math.abs(Object.values(TS.welfareBreakdown(s).parts).reduce((a, b) => a + b, 0) - TS.townHappiness(s)) < 1e-6 && CIVIC.welfarePoints(s).value === Math.round(TS.townHappiness(s)));
   game.ui.modals.closeCurrent();
 
+  // ---------------------------------------------------------------- g) Bonuslar halkın sıkıntısını örtmez (düzeltme turu)
+  const big = JSON.parse(raw);
+  localStorage.setItem('lmgame.save.v2', JSON.stringify(big));
+  game.events.emit('ui:load');
+  await new Promise((r) => setTimeout(r, 50));
+  s = game.state;
+  s.time.paused = true;
+  s.town.heartAt = 0;
+  const own = s.characters.map((c) => ({ ...c.needs }));
+  const atNeeds = (avg) => {
+    let lo = 0;
+    let hi = 3;
+    const set = (k) => s.characters.forEach((c, i) => { for (const n of Object.keys(own[i])) c.needs[n] = Math.min(100, own[i][n] * k); });
+    for (let i = 0; i < 40; i++) { const k = (lo + hi) / 2; set(k); if (TS.welfareBreakdown(s).parts.needs < avg) lo = k; else hi = k; }
+    return TS.townHappiness(s);
+  };
+  const curve = {};
+  for (let a = 90; a >= 40; a -= 1) curve[a] = atNeeds(a);
+  const list = [90, 80, 70, 60, 50, 40].map((a) => `${a}: ${n1(curve[a])}`).join(' · ');
+  check('g) save-v42: ihtiyaç %90dan %40a inerken refah hiç artmaz', Array.from({ length: 50 }, (_, i) => 90 - i).every((a) => curve[a - 1] <= curve[a] + 0.02), list);
+  check('g) %80in altında her 10 puanlık düşüşte refah en az 4 puan iner', Array.from({ length: 31 }, (_, i) => 80 - i).every((a) => curve[a] - curve[a - 10] >= 4), list);
+  check('g) ihtiyaç %50 iken refah en çok %68', curve[50] <= 68, `${n1(curve[50])}`);
+  atNeeds(60);
+  const low = await rowsOf();
+  check('g) dökümde yalnızca sayılan bonus yazar, büyük eksi satır yok, toplam tutar', low.rows.some((r) => /^Yapı ve olay bonusları: \+\d+ \(en çok bu kadarı sayılır\)$/.test(r)) && !low.big.length && Math.abs(low.sum - Math.round(TS.townHappiness(s))) <= 1, low.rows.join(' | '));
+  atNeeds(83);
+  const mid83 = await rowsOf();
+  check('g) olağan günde de öyle: +15', mid83.rows.some((r) => r.startsWith('Yapı ve olay bonusları: +15 (en çok')) && !mid83.big.length && Math.abs(mid83.sum - Math.round(TS.townHappiness(s))) <= 1, mid83.rows.join(' | '));
+  game.ui.modals.closeCurrent();
+  let same51 = true;
+  for (let needs = 40; needs <= 100; needs += 5) for (const bonus of [-8, 0, 4]) {
+    const now = W.composeWelfare({ needs, bonus }).value;
+    if (Math.abs(now - W.softTop(needs + bonus, needs)) > 1e-9) same51 = false;
+  }
+  check('g) bonusu payın altında olan kasabada refah aynı kalır', same51);
+
   // ---------------------------------------------------------------- c) Eski kayıt
   const data = JSON.parse(raw);
   for (const c of data.characters) c.loyalty = -70;
   const load = async (d) => { localStorage.setItem('lmgame.save.v2', JSON.stringify(d)); game.events.emit('ui:load'); await new Promise((r) => setTimeout(r, 50)); s = game.state; s.time.speed = 4; };
   await load(data);
-  const oldRule = Math.max(0, Math.min(100, (() => { const p = TS.welfareBreakdown(s).parts; return p.needs + p.beauty + p.bonus + p.golden; })()) - (await import('/src/systems/LateGame.js')).lateDiscontent(s));
+  const oldRule = Math.max(0, Math.min(100, (() => { const needs = s.characters.reduce((a, c) => a + TS.happinessOf(c), 0) / s.characters.length; return (needs * Land.aestheticWelfareMultiplier(s) + TS.townHappinessBonus(s)) * Gold.goldenWelfareMultiplier(s); })()) - (await import('/src/systems/LateGame.js')).lateDiscontent(s));
   const first = TS.townHappiness(s);
   const before = { tier: s.town.tier, reached: JSON.stringify(s.town.reached), goals: JSON.stringify(s.milestones) };
   check('c) eski kayıt açılınca refah eski kuralın verdiği değerden başlar', data.town.heartAt === undefined && Math.abs(first - oldRule) < 0.5, `${n1(first)} / ${n1(oldRule)}`);
