@@ -75,7 +75,9 @@ export class TouchTools {
     const { tools } = this;
     const tile = e.type === 'end' ? null : this.tileAt(e);
     if (this.placing) {
-      if (tile) this.tile = tile;
+      if (!tile) return;
+      this.tile = tile;
+      if (tools.listOpen) tools.setListOpen(false); // yapı listesi önizlemeyi örtmesin
       return;
     }
     if (tools.tool === 'demolish') {
@@ -175,6 +177,7 @@ export class TouchTools {
   describe() {
     const { tools } = this;
     if (this.placing) {
+      if (tools.listOpen && !this.tile) return null; // önce listeden seçilir
       const moving = Boolean(tools.moving);
       const { ok, text, note, synergy, roads } = tools.preview;
       const label = moving ? TOUCH_TEXT.move : TOUCH_TEXT.place;

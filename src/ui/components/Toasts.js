@@ -2,6 +2,7 @@
 // Herhangi bir sistem 'toast' olayı yayınlayabilir: { text, tone: info|success|warn, icon? }
 import { getAnyIconURL } from '../../art/ui/index.js';
 import { el } from '../dom.js';
+import { touchWords } from '../../core/PointerMode.js'; // (50.0)
 
 const VISIBLE_MS = 3600;
 const FADE_MS = 400;
@@ -25,7 +26,7 @@ export class Toasts {
 
     const item = el('div', { className: `toast is-${tone}` }, [
       ...(icon ? [el('img', { className: 'toast-icon', src: getAnyIconURL(icon), alt: '' })] : []),
-      el('span', { text }),
+      el('span', { text: touchWords(text) }),
     ]);
     this.element.append(item);
     while (this.element.children.length > MAX_TOASTS) this.element.firstElementChild.remove();

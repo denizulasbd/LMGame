@@ -5,6 +5,7 @@
 export const GUIDE_TABLE_VERSION = 10; // (44) Hazine doldu satırı (en çok 7 günde bir); (35.8) Kasaba sofra çeşidi (townDiet) ve Şehir yöresel ihracat (cityExport) kartları; (34.2) Parsel satın alma kartı (sıkışan kasaba); (32.6b) Kasaba ve Gelişmiş Şehir kartları; (32.2) Adalet Sarayı'nın ilk davası; (30.6) yiyecek, tahsildar, altın ve taş kartları (ENGINES.novicePath); // (30.2) hikâye kartı ve Yakından izle adımları eklendi; (30.4a) ilk doğal vefat kartı; (30.4b) Kasaba Doktrini kartı
 
 import { PARCEL_TEXT } from './parcels.js';
+// touch: (50.0) dokunmatikte farklı söylenen adım; olmayanlarda "tıkla" kendiliğinden "dokun" olur (core/PointerMode.js touchWords)
 export const GUIDE_STEPS = [
   // (30.4a) kasabadaki ilk doğal vefatta bir kez (tablonun başında: bekleyen öteki adımların arkasında kalmasın; "Anladım" ile biter)
   { id: 'lifespan', text: 'Sakinlerin ömrü var. Vefat edenler anıtta anılır; öyküleri kitabede kalır.', target: null },
@@ -14,14 +15,14 @@ export const GUIDE_STEPS = [
   { id: 'levy', text: ({ amount, daysLeft, inKind }) => `Kraliyet Tahsildarı ${daysLeft} gün sonra ${amount} altın istiyor.${inKind ? ' Altın yetmezse tutarın yarısına dek malla (yiyecek, odun, taş) ödenir.' : ''} Altın vergiden gelir: oranı üstteki **Altın**'a ya da meydan havuzuna tıklayıp ayarlayabilirsin.`, target: '.hud-chip.is-levy, .buff-chip.is-levy, .resource[data-resource="gold"]' },
   { id: 'gold', text: ({ way }) => `Altın için: ${way}`, target: null },
   { id: 'stone', text: ({ source }) => source, target: '.build-item[data-type="quarry"]:not([hidden]), .tool-btn[data-tool="build"]' },
-  { id: 'move', text: 'Haritayı WASD ya da sağ tıkla sürükleyerek gez. Tekerlek yakınlaştırır.', target: null },
+  { id: 'move', text: 'Haritayı WASD ya da sağ tıkla sürükleyerek gez. Tekerlek yakınlaştırır.', touch: 'Haritayı parmağınla sürükle, iki parmakla yakınlaştır.', target: null },
   { id: 'meet', text: 'Sakinlerin kendi başına yaşar. Birine tıkla, kim olduğuna bak.', target: null },
   { id: 'harvest', text: 'Odun ve taş için **Topla**\'yı seç, ağaçların ve kayaların üstünde sürükle.', target: '.tool-btn[data-tool="harvest"]' },
   { id: 'build', text: '**İnşa Et**\'ten bir yapı seç. Yeşil boyalı karolar uygun yerlerdir.', target: '.tool-btn[data-tool="build"]' },
   // (30.6, ENGINES.novicePath) metin işlevse (state) ile üretilir: sayılar o anki durumdan gelir
   { id: 'food', text: ({ days }) => `Yiyecek ≈ ${days} gün yeter. Bir **Sebze Bahçesi** kur.`, target: '.build-item[data-type="garden"]:not([hidden]), .tool-btn[data-tool="build"]' },
   { id: 'storage', text: 'Depo doluyor, fazlası boşa gider. Bir **Kiler** kur.', target: '.build-item[data-type="storage"]:not([hidden]), .tool-btn[data-tool="build"]' },
-  { id: 'speed', text: 'Boşluk tuşu zamanı durdurur; üstteki düğmeler hızlandırır.', target: '.hud-speed .hud-btn' },
+  { id: 'speed', text: 'Boşluk tuşu zamanı durdurur; üstteki düğmeler hızlandırır.', touch: 'Üstteki ❚❚ düğmesi zamanı durdurur, yanındakiler hızlandırır.', target: '.hud-speed .hud-btn' },
   { id: 'goals', text: 'Sırada ne var? **Hedefler** penceresi yol gösterir.', target: '.goals-toggle' },
   { id: 'upgrade', text: 'Bir kulübeye tıkla, panelindeki **Yükselt**\'e bas.', target: '.upgrade-button' },
   { id: 'petition', text: 'Bir sakinin senden isteği var. Üstteki çipe tıkla.', target: '.hud-buffs .is-petition' },

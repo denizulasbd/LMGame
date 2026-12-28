@@ -92,6 +92,7 @@ export const STORY_ACTIONS = {
 };
 
 export const STORY_TEXT = {
+  mapHint: 'Bir sakine tıkla, bağlarını gör.', // Duygu Katmanı açıkken
   go: 'Git',
   summaryLead: 'Bugün kasabada:',
   watchedTip: 'Yakından izlenen sakin',

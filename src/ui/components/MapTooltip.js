@@ -134,6 +134,8 @@ export class MapTooltip {
     const floor = top ? top.getBoundingClientRect().bottom + 4 : 4;
     y = Math.max(y, floor);
     if (y + h > window.innerHeight - 8) y = Math.max(floor, window.innerHeight - h - 8);
-    this.element.style.transform = `translate(${Math.round(Math.max(4, x))}px, ${Math.round(Math.max(4, y))}px)`;
+    const area = this.element.parentElement.getBoundingClientRect(); // (50.0) çentik payı düşülmüş ekran
+    x = Math.max(area.left + 4, Math.min(x, area.right - w - 4));
+    this.element.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(4, y))}px)`;
   }
 }

@@ -3,6 +3,7 @@
 // Çizim SALT OKUNURDUR: kartların durumu systems/StoryDirector.js'te; burası her karede gerçek zamanı (performance.now) yöneticiye
 // iletir, yalnızca değişen kartın DOM'unu günceller. Düğmeler yalnızca olay yayınlar ('ui:storyGo', 'ui:storyAction', 'ui:storyDismiss').
 import { el } from '../dom.js';
+import { pointerMode, touchWords } from '../../core/PointerMode.js'; // (50.0)
 import { getAnyIconURL } from '../../art/ui/index.js';
 import { getCharacterPortraitURL } from '../../art/sprites/index.js';
 import { actionStatus } from '../../systems/StoryCards.js';
@@ -68,7 +69,7 @@ export class StoryFeed {
     this.cards.addEventListener('mouseleave', () => (this.hover = false));
     this.hover = false;
     // (30.2) Duygu Katmanı açıkken seçili sakin yoksa haritada ipucu (seçim yapılınca kaybolur)
-    this.mapHint = el('div', { className: 'map-hint', hidden: true, role: 'note', text: 'Bir sakine tıkla, bağlarını gör.' });
+    this.mapHint = el('div', { className: 'map-hint', hidden: true, role: 'note', text: STORY_TEXT.mapHint });
     this.floating = [this.mapHint];
   }
 
@@ -86,7 +87,7 @@ export class StoryFeed {
     const dir = this.director;
     const portraits = el('div', { className: 'story-portraits' }, card.portraits.map((p) => el('img', { className: `story-portrait${p.isChild ? ' is-child' : ''}`, src: getCharacterPortraitURL(p.appearance, p.look), alt: p.name, title: p.name })));
     const star = el('img', { className: 'story-watched', src: getAnyIconURL('star'), alt: '', title: STORY_TEXT.watchedTip, hidden: true });
-    const text = el('p', { className: 'story-text', text: card.text });
+    const text = el('p', { className: 'story-text', text: touchWords(card.text) });
     const story = el('p', { className: 'story-long', hidden: true });
     const btn = (label, cls, onClick) => {
       const b = el('button', { className: `hud-btn story-btn ${cls}`, type: 'button', text: label, tabIndex: -1 });
@@ -118,9 +119,11 @@ export class StoryFeed {
     const hidden = !dir || root?.classList.contains('is-title') || root?.classList.contains('is-cinematic');
     this.element.hidden = Boolean(hidden);
     this.legend.hidden = hidden || !this.legendOn || this.legendHidden;
+    const hint = touchWords(STORY_TEXT.mapHint);
+    if (this.mapHint.textContent !== hint) this.mapHint.textContent = hint;
     this.mapHint.hidden = Boolean(hidden) || !this.legendOn || (game.scenes.current?.selectedId ?? null) !== null;
     if (hidden) return;
-    dir.tick(dt, { paused: game.state.time.paused, hovered: this.hover });
+    dir.tick(dt, { paused: game.state.time.paused, hovered: this.hover && !pointerMode.touch }); // (50.0) dokunuşun sahte 'üstüne gelme'si kartı tutmasın
     const state = game.state;
     const key = dir.visible.map((c) => c.uid).join(',');
     if (key !== this.cardKey) {

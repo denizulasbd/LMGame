@@ -18,6 +18,7 @@ import { loopErrorStats } from '../../core/Safety.js';
 import { GraphicsSection } from './GraphicsSection.js';
 import { getGraphicsSettings } from '../../rendering/GraphicsSettings.js';
 import { SAVE_LIMITS, SAVE_TEXT } from '../../data/save.js';
+import { TOUCH_TEXT } from '../../data/touch.js'; // (50.0)
 import { TownShelfList } from './TownShelfList.js';
 
 const CONFIRM_TIMEOUT_MS = SAVE_LIMITS.confirmTimeoutMs;
@@ -128,7 +129,7 @@ export class SettingsPanel {
     this.arrowButtons = toggleButtons([[false, 'Kapalı', 'Paneller tekerlek, touchpad ya da dokunmatik ekranla kaydırılır'], [true, 'Açık', 'Kayan panellerin solunda ▲ / ▼ düğmeleri çıkar (basılı tut: sürekli kaydırır)']], (on) => this.events.emit('ui:setScrollArrows', { on }), 'settings-arrows');
     this.timerButtons = toggleButtons([[false, 'Kapalı', 'Karar penceresi sen seçene dek bekler'], [true, '30 saniye', 'Seçilmezse 30 saniye sonra güvenli seçenek uygulanır']], (on) => this.events.emit('ui:setDilemmaTimer', { on }), 'settings-timer');
 
-    const keys = CONTROLS.map(([ks, label]) =>
+    const keyRows = (rows) => rows.map(([ks, label]) =>
       el('div', { className: 'settings-key' }, [el('span', { className: 'settings-keys' }, ks.map((k) => el('kbd', { text: k }))), el('span', { text: label })])
     );
     const section = (title, ...children) => el('div', { className: 'settings-section' }, [el('div', { className: 'building-section-title', text: title }), ...children]);
@@ -154,7 +155,7 @@ export class SettingsPanel {
       section('Erişilebilirlik', el('div', { className: 'settings-row settings-arrows-row' }, [el('span', { className: 'settings-label', text: 'Panel kaydırma okları:' }), ...this.arrowButtons])),
       section('Ses ve görünüm', el('div', { className: 'settings-row' }, [this.muteButton]), this.info),
       this.graphics.element,
-      section('Kontroller', el('div', { className: 'settings-keys-list' }, keys)),
+      section('Kontroller', el('div', { className: 'settings-keys-list settings-touch-list' }, keyRows(TOUCH_TEXT.controls)), el('div', { className: 'settings-keys-list settings-key-list' }, keyRows(CONTROLS))),
     ]);
     this.modal = { id: 'settings', element: this.window };
 

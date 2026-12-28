@@ -40,6 +40,7 @@ import { CaseModal } from './components/CaseModal.js'; // (32.2)
 import { RoyalLetter } from './components/renownCards.js'; // (32.3)
 import { HireCard } from './components/HireCard.js'; // (39.0)
 import { TouchConfirm } from './components/TouchConfirm.js'; // (50.0)
+import { TouchTips } from './TouchTips.js';
 import { TabTakeoverOverlay } from './components/TabTakeoverOverlay.js'; // (48.1)
 
 const LEFT_MIN_ROOM = 72; // (50.0) sol sütuna bundan az yer kalırsa (piksel) sütun gizlenir
@@ -106,6 +107,7 @@ export class UIManager {
     }
     // Dock sırası: Hedefler, Günlük, Arşiv, Fotoğraf, Ayarlar (bileşenlerin listedeki sırası)
     this.dock.addDockButtons(this.components.flatMap((c) => c.dockButtons ?? []));
+    this.touchTips = new TouchTips(root, { hoverTip: this.hoverTip, dock: this.dock }); // (50.0) uzun basınca ipucu
     this.observeBottomReserve();
     this.setupCinematic();
   }
