@@ -8,6 +8,7 @@
 // (metin değişirse yeniden). Söz kayda girmez; başsız simülasyonda hiç ölçülmez.
 import { getAnyIconSprite } from '../art/ui/index.js';
 import { CANVAS_FONT } from '../data/fonts.js';
+import { speechRank } from './BubbleLayout.js'; // (53)
 import { canvasFont, canvasFontVersion } from './CanvasFont.js'; // (49.0)
 
 const FONT = canvasFont(CANVAS_FONT.bubblePx);
@@ -50,50 +51,71 @@ export function updateSpeechBubbles(characters, guests, dtSeconds) {
  * Salt okunur çizim: sözlerin metnine ve süresine dokunmaz (yalnızca genişlik önbelleği s.width / s.widthText yazılır).
  * (29.8) İkon balonu (c.bubble) aynı anda varsa ikon, metin balonunun sol ucunda tek balon olarak çizilir (üst üste binmez).
  * budget: { left } paylaşılan balon bütçesi (verilmezse sınırsız); selectedId + phase: 0 hepsi, 1 yalnızca seçili sakin, 2 seçili dışındakiler
- * (öncelik: seçili sakin, sonra konuşma, sonra düşünce). Bütçe konuşma balonu başına bir düşer.
+ * (öncelik: seçili sakin, sonra konuşma, sonra düşünce). (53) budget.layout varsa (BubbleLayout) ekran dışı sözler elenir, kalabalıkta en çok
+ * birkaç söz birbirini örtmeden dizilir. Bütçe konuşma balonu başına bir düşer.
  */
 export function drawSpeechBubbles(renderer, camera, characters, budget = null, selectedId = null, phase = 0) {
   const ctx = renderer.ctx;
+  const layout = budget?.layout ?? null; // (53) kalabalık düzeni (oyun içinde hep var)
   ctx.save();
   ctx.font = FONT;
   ctx.textBaseline = 'middle';
-  for (const c of characters) {
-    const s = c.speech ?? c.grumble ?? null; // (30.3) homurdanma: süren söz yoksa
-    if (!s || !c.visible) continue;
-    if (phase === 1 && c.id !== selectedId) continue;
-    if (phase === 2 && c.id === selectedId) continue;
-    const left = remainingOf(s);
-    if (!(left > 0)) continue;
-    if (budget) {
-      if (budget.left <= 0) continue;
-      budget.left--;
+  const ranks = layout && phase !== 1 ? 3 : 1;
+  for (let rank = 0; rank < ranks; rank++) {
+    for (const c of characters) {
+      const s = c.speech ?? c.grumble ?? null; // (30.3) homurdanma: süren söz yoksa
+      if (!s || !c.visible) continue;
+      if (phase === 1 && c.id !== selectedId) continue;
+      if (phase === 2 && c.id === selectedId) continue;
+      if (ranks > 1 && (s.frame === budget.frame || speechRank(c, s) !== rank)) continue;
+      const left = remainingOf(s);
+      if (!(left > 0)) continue;
+      const z = camera.zoom;
+      const icon = c.bubble ? getAnyIconSprite(c.bubble.icon) : null;
+      const sx = Math.round((c.x - camera.x) * z);
+      const sy = Math.round((c.y - c.spriteHeight - (c.bubble && !icon ? 12 : 2) - camera.y) * z);
+      if (layout) {
+        // (53) ekran dışındaki söz bütçe harcamaz; kalabalıkta sınır dolunca yenisi bekler
+        s.frame = budget.frame;
+        if (!layout.onScreen(sx, sy) || (phase !== 1 && layout.shown >= layout.limit)) {
+          s.shown = false;
+          continue;
+        }
+      }
+      if (budget && budget.left <= 0) continue;
+      if (s.widthText !== s.text || s.widthFont !== canvasFontVersion() || !(s.width > 0)) {
+        s.width = Math.ceil(ctx.measureText(s.text).width) + PAD_X * 2;
+        s.widthText = s.text;
+        s.widthFont = canvasFontVersion(); // (49.0) yazı tipi sonradan yüklenirse yeniden ölçülür
+      }
+      const t = Math.max(0, s.duration - left);
+      const lead = icon ? icon.width * ICON_SCALE + 3 : 0;
+      const w = s.width + lead;
+      const base = sy - HEIGHT - 4;
+      let x = sx - Math.round(w / 2);
+      let y = base;
+      if (layout) {
+        s.shown = layout.place(s, sx, base, w, HEIGHT);
+        if (!s.shown) continue;
+        x = layout.x;
+        y = layout.y;
+      }
+      if (budget) budget.left--;
+      y -= Math.round(Math.min(1, t / 0.15) * 2);
+      const tip = Math.max(x + 4, Math.min(x + w - 4, sx)); // kayan balonun ucu konuşana en yakın yerde
+      ctx.globalAlpha = left < 0.4 ? Math.max(0, left / 0.4) : 1;
+      ctx.fillStyle = '#1b1423';
+      ctx.fillRect(x - 1, y - 1, w + 2, HEIGHT + 2);
+      if (y < base - HEIGHT / 2) ctx.fillRect(tip - 1, y + HEIGHT, 2, base - y); // üst sıradaki sözü konuşana bağlayan ince çizgi
+      ctx.fillStyle = '#fff8e7';
+      ctx.fillRect(x, y, w, HEIGHT);
+      ctx.fillRect(tip - 2, y + HEIGHT, 4, 2);
+      ctx.fillStyle = '#1b1423';
+      ctx.fillRect(tip - 1, y + HEIGHT + 2, 2, 2);
+      if (icon) ctx.drawImage(icon, x + PAD_X - 1, y + Math.round((HEIGHT - icon.height * ICON_SCALE) / 2), icon.width * ICON_SCALE, icon.height * ICON_SCALE);
+      ctx.fillStyle = '#3a2a1f';
+      ctx.fillText(s.text, x + PAD_X + lead, y + HEIGHT / 2 + 1);
     }
-    const t = Math.max(0, s.duration - left);
-    const z = camera.zoom;
-    const icon = c.bubble ? getAnyIconSprite(c.bubble.icon) : null;
-    const sx = Math.round((c.x - camera.x) * z);
-    const sy = Math.round((c.y - c.spriteHeight - (c.bubble && !icon ? 12 : 2) - camera.y) * z);
-    if (s.widthText !== s.text || s.widthFont !== canvasFontVersion() || !(s.width > 0)) {
-      s.width = Math.ceil(ctx.measureText(s.text).width) + PAD_X * 2;
-      s.widthText = s.text;
-      s.widthFont = canvasFontVersion(); // (49.0) yazı tipi sonradan yüklenirse yeniden ölçülür
-    }
-    const lead = icon ? icon.width * ICON_SCALE + 3 : 0;
-    const w = s.width + lead;
-    const x = sx - Math.round(w / 2);
-    const y = sy - HEIGHT - 4 - Math.round(Math.min(1, t / 0.15) * 2);
-    const alpha = left < 0.4 ? Math.max(0, left / 0.4) : 1;
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#1b1423';
-    ctx.fillRect(x - 1, y - 1, w + 2, HEIGHT + 2);
-    ctx.fillStyle = '#fff8e7';
-    ctx.fillRect(x, y, w, HEIGHT);
-    ctx.fillRect(sx - 2, y + HEIGHT, 4, 2);
-    ctx.fillStyle = '#1b1423';
-    ctx.fillRect(sx - 1, y + HEIGHT + 2, 2, 2);
-    if (icon) ctx.drawImage(icon, x + PAD_X - 1, y + Math.round((HEIGHT - icon.height * ICON_SCALE) / 2), icon.width * ICON_SCALE, icon.height * ICON_SCALE);
-    ctx.fillStyle = '#3a2a1f';
-    ctx.fillText(s.text, x + PAD_X + lead, y + HEIGHT / 2 + 1);
   }
   ctx.restore();
 }

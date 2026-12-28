@@ -79,6 +79,7 @@ import { HarborSystem } from '../systems/HarborSystem.js';
 import { LuxurySystem } from '../systems/LuxurySystem.js';
 import { StatsSystem } from '../systems/StatsSystem.js';
 import { relicMask } from '../systems/Luxury.js';
+import { FestivalSceneSystem } from '../systems/FestivalSceneSystem.js'; // (53)
 import { SeasonFestivalSystem } from '../systems/SeasonFestivalSystem.js';
 import { MemorySystem } from '../systems/MemorySystem.js';
 import { RallySystem } from '../systems/RallySystem.js';
@@ -106,13 +107,14 @@ import { HerdSystem } from '../systems/HerdSystem.js'; // (35.2)
 import { DietSystem } from '../systems/DietSystem.js';
 import { RefinerySystem } from '../systems/RefinerySystem.js';
 import { TradePostSystem } from '../systems/TradePostSystem.js';
-import { getFestivalDecorSprite } from '../art/sprites/index.js';
+import { getFestivalDecorSprite, getFestivalProp } from '../art/sprites/index.js';
 import { SNOWMAN_STAGES } from '../data/festivals.js';
 import { TILE_TYPES, TILE_BY_ID, isGround, OBJECT_TYPES } from '../data/tiles.js';
 import { JOBS } from '../data/jobs.js';
 import { TOWN_NAME_MAX_LENGTH } from '../data/town.js';
 import { CHARACTER_NAME_MAX_LENGTH } from '../data/characters.js';
 import { AudioSystem } from '../systems/AudioSystem.js';
+import { advanceGestureClock } from '../rendering/Gestures.js'; // (53)
 import { FestivalEffects } from '../rendering/FestivalEffects.js';
 import { Random } from '../utils/random.js';
 import { getSelectionRing, getTargetMarker } from '../art/ui/index.js';
@@ -146,6 +148,7 @@ import { HIRE_SEED_OFFSET } from '../data/hire.js'; // (39.0)
 const SIGN_NAME_MAX_LENGTH = 24; // (18. aşama) mahalle tabelasının adı
 const FOLLOW_SMOOTHING = 5;      // büyük = kamera karaktere daha çabuk yetişir
 const HOVER_REFRESH_SECONDS = 0.5;
+const FESTIVAL_SPRITES = { decor: getFestivalDecorSprite, prop: getFestivalProp }; // (53)
 const PATH_DOT_SPACING = 5;      // seçili karakterin rota noktaları arası (dünya pikseli)
 const PATH_DOT_COLOR = '#fff3b0';
 const PATH_DOT_SHADOW = 'rgba(27, 20, 35, 0.55)';
@@ -310,6 +313,7 @@ export class TownScene extends Scene {
     this.heirloomSystem = new HeirloomSystem(this.game, this.world, new Random(life + 31), { economy: this.economy });
     // (26.1) Mevsimlik panayırlar (kendi üreteci seed + 32; Altın Çağ'dan sonra, mevsimin son günü)
     this.fairSystem = new FairSystem(this.game, this.world, new Random(life + 32), { attract: this.attract });
+    this.festivalScene = new FestivalSceneSystem(this.game, this.world, { relationships: this.relationships, conflicts: this.conflicts }, { attract: this.attract }); // (53)
     // (26.2) Büyük Ziyafet Sofrası (kendi üreteci seed + 33; panayır günlerinde)
     this.feastSystem = new FeastSystem(this.game, this.world, new Random(life + 33), { crisis: this.crisis, attract: this.attract });
     // (25.3) Mizaç kalıtımı ve yeni nesil huylar (kendi üreteci; Altın Çağ'da açılır)
@@ -424,6 +428,7 @@ export class TownScene extends Scene {
       this.lifeStages,
       this.temperament,
       this.fairSystem,
+      this.festivalScene, // (53) şenlik perdeleri: davranış ve şenlik sistemlerinden sonra
       this.feastSystem,
       this.guestSystem,
       this.hire, // (39.0)
@@ -490,6 +495,7 @@ export class TownScene extends Scene {
       this.luxury,
       this.stats,
       this.seasonFestivals,
+      this.festivalScene, // (53)
       this.memories,
       this.goldenAge,
       this.rally,
@@ -769,6 +775,7 @@ export class TownScene extends Scene {
     try {
       this.timeSystem.update(dt);
       tick = this.timeSystem.getTick(dt);
+      advanceGestureClock(tick.dtSeconds); // (53) hareketler ve şenlik ezgisi gerçek saniyeyle yürür
     } catch (error) {
       reportLoopError('zaman sistemi', error);
     }
@@ -1325,7 +1332,7 @@ export class TownScene extends Scene {
     // (25.2) Usta / çırak / bilge konuşma baloncukları (ekran koordinatında, net yazı)
     layer('balonlar', 'screen', () => {
       // (29.8) balon sınırı 12: öncelik seçili sakin (konuşma, düşünce), sonra konuşmalar, sonra düşünceler
-      const budget = this.expression.beginFrame();
+      const budget = this.expression.beginFrame(renderer);
       const sel = this.selectedId;
       const minutes = this.game.state.totalMinutes;
       drawSpeechBubbles(renderer, this.camera, this.world.characters, budget, sel, 1);
@@ -1353,6 +1360,7 @@ export class TownScene extends Scene {
 
   /** (14. aşama) Mevsim festivalinin süslemeleri: çiçek kemerleri, sofralar, hasat sepeti, kardan adam... */
   queueFestivalDecor(env) {
+    this.festivalScene.queueDraw(this.queue, FESTIVAL_SPRITES); // (53) yarışın sepeti ve çiçekleri
     const sf = this.game.state.seasonFestival;
     if (sf.stage !== 'active') return;
     const elapsed = this.game.state.totalMinutes - (sf.startedAt ?? 0);

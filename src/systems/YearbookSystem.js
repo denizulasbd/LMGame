@@ -55,6 +55,7 @@ export class YearbookSystem {
     on('expedition:returned', ({ members }) => (members ?? []).forEach((c) => this.trace(c, 'voyage')));
     on('crisis:fireOut', ({ helpers }) => (helpers ?? []).forEach((id) => this.traceId(id, 'rescue')));
     on('petition:resolved', ({ outcome, character }) => { if (outcome === 'fulfilled') this.trace(character, 'petition'); this.checkWish(); });
+    on('festival:star', ({ character }) => this.name('s', character.name)); // (53)
     on('population:died', ({ character, age }) => this.onDied(character, age));
     on('building:completed', () => this.checkWish());
     // Oyuncunun istekleri

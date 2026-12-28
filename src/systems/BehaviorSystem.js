@@ -596,9 +596,16 @@ export class BehaviorSystem {
 
     let bubbles = activity.bubbles;
     if (task.activity === 'build' && this.towerFor(task)) bubbles = TOWER_BUBBLES; // (20. aşama) kule şantiyesinde çekiç balonları
+    const { facing, activityLabel } = c;
     if (activity.kind === 'social' || activity.kind === 'festival') bubbles = this.performSocial(c, task, activity, minutes);
-    // Şenlikte ritimle sağa sola dönerek dans eder
-    if (activity.dance || (c.quirk === 'festive' && task.activity === 'fountain')) c.facing = Math.floor((c.animTime + c.id * 0.3) / 0.6) % 2 === 0 ? 'left' : 'right';
+    // Şenlikte ritimle sağa sola döner; (53) hareketi varsa (halay, dans, alkış) döndürmeye gerek yok
+    if ((activity.dance && !c.gesture) || (c.quirk === 'festive' && task.activity === 'fountain')) c.facing = Math.floor((c.animTime + c.id * 0.3) / 0.6) % 2 === 0 ? 'left' : 'right';
+    // (53) sahnedeki sakinin yönünü, durum yazısını ve balonunu FestivalSceneSystem belirler (kazançlar yukarıda aynen işler)
+    if (task.act) {
+      c.facing = facing;
+      c.activityLabel = activityLabel;
+      bubbles = null;
+    }
     if (activity.kind === 'work' && !this.performWork(c, task, minutes)) {
       this.endTask(c);
       return;
@@ -990,6 +997,8 @@ export class BehaviorSystem {
     c.task = null;
     c.tool = null;
     c.workEffect = null;
+    c.gesture = c.prop = null; // (53)
+    c.hurry = 1;
     // Oturan karakter bir sonraki planda kalkana kadar oturur (bankın üstünde dikilmesin)
     if (c.pose !== 'hidden' && c.pose !== 'sit') c.pose = 'stand';
   }

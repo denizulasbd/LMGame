@@ -309,6 +309,7 @@ LMGame/
     │   ├── Luxury.js       Altın ekonomisinin saf hesapları: satın alınabilirlik, yadigâr fiyatı, kalıcı ve geçici etkiler
     │   ├── LuxurySystem.js Lüks mal, yadigâr ve altın fermanı alımları (altını öder, etkiyi başlatır)
     │   ├── StatsSystem.js  Kasaba Arşivi: her sabah nüfus / refah / stok / altın özeti, düğün ve doğum sayaçları
+    │   ├── FestivalSceneSystem.js Şenlik perdeleri: halay, yarış, çiçek verme, eşli dans (kurallar FestivalScene.js, yerler StageLayout.js)
     │   ├── SeasonFestivalSystem.js Mevsim festivalleri: duyuru, yer ve süsleme, katılım, Mevsim Coşkusu
     │   ├── MemorySystem.js Sakinlerin anıları (yaşam günlüğü) ve sakin anlarda güzel bir anıyı hatırlama
     │   ├── RallySystem.js  Toplanma Zili: sakinleri bir saatliğine meydanda toplar
@@ -655,7 +656,7 @@ ne çalacağı `systems/AudioSystem.js`'tedir:
 | Gündüz, yağmur yokken | ara sıra kuş cıvıltısı |
 | Ateşböceği geceleri | cırcır böceği |
 | Kamera nehre yakınken | dalgalanan kahverengi gürültü su şırıltısı |
-| Şenlik boyunca | pentatonik ezgi |
+| Şenlik boyunca | pentatonik ezgi (dans adımlarıyla aynı vuruşta) |
 | (12. aşama) Ticaret teknesi rıhtıma yanaştı / yükünü alıp gitti | çan / sikke |
 | (12. aşama) Araştırma tamamlandı, harikanın bir aşaması bitti | ustalık ezgisi |
 | (12. aşama) Okulu bitiren çocuk Kalfa oldu | hedef ezgisi |

@@ -12,6 +12,7 @@ import { getSeason } from '../data/seasons.js';
 import { clamp } from '../utils/math.js';
 import { RECONCILE_PLACES } from '../data/family.js';
 import { SAVE_PRUNE } from '../data/save.js';
+import { sceneMemory } from './FestivalScene.js'; // (53)
 import { engineOn } from './Engines.js';
 
 export const MEMORY = {
@@ -160,7 +161,7 @@ export class MemorySystem {
         remember(character, `Kasabanın ${animal.kind === 'cat' ? 'kedisi' : 'köpeği'} ${animal.name} ile can dostu oldu`, 'paw', { kind: 'pet' });
       }),
       on('seasonFestival:ended', ({ festival, attendees }) => {
-        for (const id of attendees) remember(this.world.getCharacter(id), festival.memory, festival.icon, { kind: 'festival' });
+        for (const id of attendees) remember(this.world.getCharacter(id), sceneMemory(this.state, this.world.getCharacter(id)) ?? festival.memory, festival.icon, { kind: 'festival' });
       }),
       on('wonder:completed', () => all("Ulu Saat Kulesi'nin tamamlanışını ve Altın Çağ'ın başlangıcını gördü", 'wonder')),
       on('town:tierUp', ({ tier }) => all(`Kasaba ${tier.name} oldu; o gün meydanda kutlama vardı`, tier.icon)),

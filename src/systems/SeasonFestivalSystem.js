@@ -127,7 +127,12 @@ export class SeasonFestivalSystem {
       }
     }
     // Yerin önüne ve yanlarına yayılsın: adaylar karıştırılır, birbirine çok yakın olanlar atlanır
-    const shuffled = this.rng.shuffle(candidates).sort((a, b) => a.d - b.d);
+    // (53) Dar meydanda süsler kuytuya (boş komşusu az karolara) konur; ortası dansa kalır
+    const roomy = new Set(candidates.map((c) => `${c.x},${c.y}`));
+    const tight = candidates.length < SEASON_FESTIVAL.tightTiles;
+    const openness = (c) => { let n = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if (roomy.has(`${c.x + x},${c.y + y}`)) n++; return n; };
+    const order = tight ? (a, b) => openness(a) - openness(b) || a.d - b.d : (a, b) => a.d - b.d;
+    const shuffled = this.rng.shuffle(candidates).sort(order);
     const decor = [];
     for (const [kind, count] of festival.decor) {
       for (let i = 0; i < count; i++) {
