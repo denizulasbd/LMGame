@@ -12,6 +12,13 @@ html, body {
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  /* (50.0) Sayfa kaymaz, aşağı çekince yenilenmez, çift dokunuşla / kıstırmayla büyümez; pencerelerdeki listeler parmakla kayar */
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 #game-root {
@@ -25,6 +32,7 @@ html, body {
   width: 100%;
   height: 100%;
   cursor: default;
+  touch-action: none; /* (50.0) parmaklar oyuna gider (core/TouchInput.js) */
   /* Pixel art'ın bulanıklaşmaması için */
   image-rendering: pixelated;
   image-rendering: crisp-edges;

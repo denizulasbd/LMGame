@@ -26,6 +26,7 @@ import { getStructureSprite } from '../../art/sprites/index.js';
 import { getTileSprite } from '../../art/tiles/index.js';
 import { getIconDataURL, getAnyIconURL } from '../../art/ui/index.js';
 import { el } from '../dom.js';
+import { pointerMode, touchWords } from '../../core/PointerMode.js'; // (50.0)
 import { dockButton } from '../dockButton.js';
 import { BuildStock } from './BuildStock.js'; // (49.0)
 import { EXOTIC_ITEMS } from '../../data/exploration.js';
@@ -157,7 +158,7 @@ export class BuildMenu {
     this.tipText = el('div', { className: 'dock-tip-text' });
     this.tip = el('div', { className: 'dock-tip', hidden: true }, [this.tipTitle, this.tipText]);
     this.floating = [this.tip];
-    this.bar.addEventListener('mouseover', (e) => this.showTip(e.target.closest?.('.dock-btn')));
+    this.bar.addEventListener('mouseover', (e) => pointerMode.touch || this.showTip(e.target.closest?.('.dock-btn')));
     this.bar.addEventListener('mouseleave', () => this.showTip(null));
     this.bar.addEventListener('click', () => this.showTip(null));
 
@@ -276,7 +277,7 @@ export class BuildMenu {
   }
 
   setHint(text, ok) {
-    this.hint.textContent = text;
+    this.hint.textContent = touchWords(text);
     this.hint.classList.toggle('is-ok', ok === true);
     this.hint.classList.toggle('is-bad', ok === false);
   }

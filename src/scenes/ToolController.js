@@ -43,6 +43,8 @@ import { moveCost, moveCostText } from '../systems/Moving.js';
 import { previewHint } from '../systems/Synergy.js'; // (40.4) komşuluk sinerjisi önizleme ipucu
 import { beePreviewHint } from '../systems/Decorations.js'; // (46.0) arı kovanı tozlaşma önizlemesi
 import { eligibleHearths, monumentCost } from '../systems/HearthMonument.js'; // (45.2, Bölüm 5)
+import { TouchTools } from './TouchTools.js'; // (50.0)
+import { pointerMode, touchWords } from '../core/PointerMode.js';
 
 const GHOST_ALPHA = 0.6;
 const T = CONFIG.TILE_SIZE;
@@ -88,6 +90,7 @@ export class ToolController {
     this.wrapCache = new Map();
     this.checks = 0; // (30.1) sayaç: yapılan checkPlacement çağrıları (test ve ölçüm için)
     this.view = null;
+    this.touch = new TouchTools(this); // (50.0) parmakla kullanım: önizleme + Kur / Vazgeç
 
     this.unsubscribers = [
       game.events.on('ui:setTool', ({ tool, buildType = null }) => this.setTool(tool, buildType)),
@@ -101,6 +104,7 @@ export class ToolController {
 
   destroy() {
     this.unsubscribers.forEach((off) => off());
+    this.touch.destroy();
   }
 
   get isActive() {
@@ -146,6 +150,7 @@ export class ToolController {
 
   setTool(tool, buildType = null, moving = null) {
     this.finishStroke();
+    this.touch.reset();
     this.tool = tool;
     this.moving = tool === 'build' && moving ? moving : null;
     this.buildType = tool === 'build' ? (this.moving ? this.moving.type : buildType ?? this.lastBuildType) : null;
@@ -198,11 +203,11 @@ export class ToolController {
    */
   update(hovered, view = null) {
     const { input } = this.game;
-    this.hovered = hovered;
+    this.hovered = hovered = this.touch.update(hovered); // (50.0)
     this.view = view;
     const pressed = input.consumeLeftPress();
     const released = input.consumeLeftRelease();
-    if (!this.isActive) return;
+    if (!this.isActive) return this.touch.publish();
     input.consumeClick(); // araç açıkken tıklama seçim yapmaz
 
     if (pressed && hovered) this.beginStroke(hovered);
@@ -210,6 +215,7 @@ export class ToolController {
     if (released) this.finishStroke();
     this.updatePreview();
     this.updatePaint();
+    this.touch.publish();
   }
 
   // ---------------------------------------------------------------------------
@@ -225,7 +231,8 @@ export class ToolController {
     return Boolean(!this.moving && this.buildType && BUILDINGS[this.buildType]?.brush); // (34.4) taşınan süs fırçayla dizilmez
   }
 
-  beginStroke(tile) {
+  /** sweep: (50.0) dokunmatik Yık sürüklemesi; ilk karodaki yapı da yalnızca küçük süs / yol ise kaldırılır. */
+  beginStroke(tile, { sweep = false } = {}) {
     if (this.tool === 'build' && this.moving) {
       // (34.4) Taşıma: inşadaki gibi; yol üstüne ikinci tıklamayla onay, sonuç başarılıysa araç seçime döner
       const anchor = this.construction.anchorFor(this.buildType, tile.tileX, tile.tileY);
@@ -279,7 +286,7 @@ export class ToolController {
         this.stroke.last = { x: tile.tileX, y: tile.tileY };
         return;
       }
-      this.stroke.first = true;
+      this.stroke.first = !sweep;
     }
     this.continueStroke(tile);
   }
@@ -583,7 +590,7 @@ export class ToolController {
       if (this.isTileBuild()) {
         const def = TILE_BUILDS[this.buildType];
         const check = this.construction.checkPaint(this.buildType, x, y);
-        return { ok: check.ok, text: check.ok ? `${def.name} · ${formatCost(def.cost)} · tıkla ya da sürükleyerek çiz` : check.reason };
+        return { ok: check.ok, text: check.ok ? touchWords(`${def.name} · ${formatCost(def.cost)} · tıkla ya da sürükleyerek çiz`) : check.reason };
       }
       const def = BUILDINGS[this.buildType];
       const anchor = this.construction.anchorFor(this.buildType, x, y);
@@ -603,15 +610,15 @@ export class ToolController {
       ].filter(Boolean);
       const synergy = synergyParts.length ? synergyParts.join(' · ') : null;
       const synPart = synergy ? ` · ${synergy}` : '';
-      const how = this.isBrushBuild() ? 'tıkla ya da sürükleyerek diz' : 'tıkla ve kur';
+      const how = this.isBrushBuild() ? touchWords('tıkla ya da sürükleyerek diz') : pointerMode.touch ? '' : 'tıkla ve kur'; // (50.0) dokunmatikte Kur düğmesi
       // (34.3) Ağaç ve kaya olan yere kurulabilir: işaretli karolar ve "Önce 3 ağaç ve 1 kaya temizlenecek (+24 odun, +9 taş)" notu
       // (34.3) Yol üstüne inşa: "2 yol karosu sökülecek"; işaretlenmişse "onaylamak için yeniden tıkla"
       const armed = check.ok && check.roads.length > 0 && this.roadArmed(anchor);
       const note = !check.ok ? '' : armed ? [clearingNote(check.clears), CLEARING_TEXT.roadsConfirm(check.roads.length)].filter(Boolean).join(' · ') : check.note;
-      const head = this.moving ? MOVE_TEXT.hint(this.moving.name, moveCostText(this.buildType)) : `${def.name} · ${formatCost(this.construction.costFor(this.buildType))}`;
+      const head = this.moving ? (pointerMode.touch ? MOVE_TEXT.touchHint : MOVE_TEXT.hint)(this.moving.name, moveCostText(this.buildType)) : `${def.name} · ${formatCost(this.construction.costFor(this.buildType))}`;
       return {
         ok: check.ok,
-        text: check.ok ? `${head}${biome}${beauty}${synPart}${note ? ` · ${note}` : ''}${this.moving ? '' : ` · ${how}`}` : check.reason,
+        text: check.ok ? `${head}${biome}${beauty}${synPart}${note ? ` · ${note}` : ''}${this.moving || !how ? '' : ` · ${how}`}` : check.reason,
         synergy: check.ok ? synergy : null,
         note,
         clears: check.ok ? check.clears.tiles : null,
@@ -641,7 +648,7 @@ export class ToolController {
           const armed = this.demolishArm?.id === check.building.id;
           return {
             ok: true,
-            text: armed ? `Yıkmak için yeniden tıkla (iade: ${back})` : `${check.reason} · işaretlemek için tıkla (iade: ${back})`,
+            text: armed && pointerMode.touch ? `${check.reason} (iade: ${back})` : armed ? `Yıkmak için yeniden tıkla (iade: ${back})` : `${check.reason} · işaretlemek için tıkla (iade: ${back})`,
             armed,
             building: check.building,
           };

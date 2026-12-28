@@ -7,7 +7,10 @@
 //   - Sol tuşa basma / bırakma: consumeLeftPress(), consumeLeftRelease(), mouse.leftHeld
 //     (inşa ve toplama araçlarında fırça gibi sürükleyerek boyamak için)
 //   - getHoveredTile(camera): imlecin altındaki karonun koordinatı
+// (50.0) Parmak girdisi TouchInput.js'te (input.touch); dokunmatik kipteyken tarayıcının ürettiği sahte fare olayları yok sayılır.
 import { CONFIG } from '../config.js';
+import { TouchInput } from './TouchInput.js';
+import { pointerMode } from './PointerMode.js';
 
 const KEY_BINDINGS = {
   up: ['KeyW', 'ArrowUp'],
@@ -47,7 +50,7 @@ const CLICK_TOLERANCE = 5;
 const WHEEL_STEP_THRESHOLD = 80;
 
 export class Input {
-  constructor(canvas) {
+  constructor(canvas, events = null) {
     this.canvas = canvas;
     this.keys = new Set();
     this.pressedThisFrame = new Set();
@@ -64,6 +67,7 @@ export class Input {
 
     this.bindKeyboard();
     this.bindMouse();
+    this.touch = new TouchInput(canvas, this, events); // (50.0)
   }
 
   bindKeyboard() {
@@ -93,6 +97,7 @@ export class Input {
     const canvas = this.canvas;
 
     const trackPointer = (e) => {
+      if (pointerMode.touch) return;
       const rect = canvas.getBoundingClientRect();
       this.mouse.x = e.clientX - rect.left;
       this.mouse.y = e.clientY - rect.top;
@@ -105,6 +110,7 @@ export class Input {
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     canvas.addEventListener('mousedown', (e) => {
+      if (pointerMode.touch) return;
       if (e.button === 0) {
         trackPointer(e);
         this.leftDown = { x: this.mouse.x, y: this.mouse.y };
@@ -163,10 +169,35 @@ export class Input {
     this.keys.clear();
     this.pressedThisFrame.clear();
     this.stopDrag();
+    this.touch?.reset();
     if (this.mouse.leftHeld) {
       this.mouse.leftHeld = false;
       this.pendingLeftRelease = true;
     }
+  }
+
+  /** (50.0) Harita kaydırma miktarı ekler (parmakla sürükleme). */
+  addDrag(dx, dy) {
+    this.dragDelta.x += dx;
+    this.dragDelta.y += dy;
+  }
+
+  /** (50.0) Parmak değince farenin basılı / üzerinde durumu düşer (iki girdi üst üste binmesin). */
+  dropMouse() {
+    this.stopDrag();
+    this.leftDown = null;
+    this.mouse.inside = false;
+    if (this.mouse.leftHeld) {
+      this.mouse.leftHeld = false;
+      this.pendingLeftRelease = true;
+    }
+  }
+
+  /** (50.0) Uzun basma: imleç bu noktadaymış gibi davranılır (harita ipucu). */
+  pointAt(x, y) {
+    this.mouse.x = x;
+    this.mouse.y = y;
+    this.mouse.inside = true;
   }
 
   stopDrag() {

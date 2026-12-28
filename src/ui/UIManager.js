@@ -39,6 +39,7 @@ import { HoverTip } from './components/HoverTip.js';
 import { CaseModal } from './components/CaseModal.js'; // (32.2)
 import { RoyalLetter } from './components/renownCards.js'; // (32.3)
 import { HireCard } from './components/HireCard.js'; // (39.0)
+import { TouchConfirm } from './components/TouchConfirm.js'; // (50.0)
 import { TabTakeoverOverlay } from './components/TabTakeoverOverlay.js'; // (48.1)
 
 const LEFT_MIN_ROOM = 72; // (50.0) sol sütuna bundan az yer kalırsa (piksel) sütun gizlenir
@@ -61,6 +62,7 @@ export class UIManager {
     this.modals = new ModalHost(root, game);
 
     this.dock = new BuildMenu(game);
+    this.slots.dock = this.dock.element; // (50.0) dock'un üstüne eklenenler
     this.hoverTip = new HoverTip(); // (30.3) özel ipucu (üst çubuk, Nabız, sayaçlar, vergi düğmeleri)
     this.components = [
       this.hoverTip,
@@ -70,6 +72,7 @@ export class UIManager {
       new GuestPanel(game), // (27.3) gezgin konuk kartı
       new BuildingPanel(game),
       this.dock,
+      new TouchConfirm(game), // (50.0) dokunmatikte Kur / Vazgeç
       new Toasts(game),
       new MilestonePanel(game),
       new TownJournal(game),

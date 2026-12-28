@@ -6347,3 +6347,17 @@ kbd {
 .settings-gfx-row.is-off .settings-gfx-value {
   opacity: 0.45;
 }
+
+/* ---------------------------------------------------------------------------
+   (50.0) Dokunmatik kullanım. html.is-touch: son girdi parmak (core/PointerMode.js); fare kullanılınca sınıf kalkar.
+   --------------------------------------------------------------------------- */
+.dock-wrap > .dock.build-bar { order: 2; }
+.touch-confirm { order: 1; display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 8px; }
+.touch-confirm[hidden] { display: none; }
+.touch-confirm-text { flex: 1 1 auto; min-width: 0; max-width: 420px; font-size: 13px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.touch-confirm-text.is-bad { color: #ff9f93; }
+.touch-confirm-text.is-ok { color: #a8ef9c; }
+.touch-confirm-btn { flex: none; min-height: 44px; min-width: 72px; padding: 4px 12px; font-size: 15px; }
+.touch-confirm-btn.is-ok { background: var(--ui-highlight); color: var(--ui-ink-dark); text-shadow: none; }
+.touch-confirm-btn.is-ok.is-danger { background: var(--ui-bad); color: #fff; }
+.touch-confirm-btn:disabled { opacity: 0.45; }

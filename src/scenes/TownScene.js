@@ -429,6 +429,7 @@ export class TownScene extends Scene {
     ];
 
     this.tools = new ToolController(this.game, this.world, { construction: this.construction, jobs: this.jobs });
+    this.game.input.touch.policy = () => (this.attract || this.cinematic ? 'pan' : this.tools.touch.policy); // (50.0) tek parmak haritayı mı kaydırır, araca mı gider
     this.guideSystem = new GuideSystem(this.game, { attract: this.attract }); // (30.1) güncelleme listesinde değil: yalnızca olay dinler
     this.storyDirector = new StoryDirector(this.game, { attract: this.attract }); // (30.2) güncelleme listesinde değil: yalnızca olay dinler
     this.discontent.attachLate(); // (30.3) yönetim eylemlerinin son dinleyicileri (eylemi işleyen bütün sistemlerden sonra)
@@ -841,6 +842,7 @@ export class TownScene extends Scene {
     input.consumeZoomSteps();
     input.consumeLeftPress();
     input.consumeLeftRelease();
+    input.touch.drain(); // (50.0)
   }
 
   handleTimeControls() {
@@ -910,6 +912,14 @@ export class TownScene extends Scene {
         this.game.events.emit('camera:zoom', camera.zoom);
         this.game.events.emit('camera:moved', {}); // (30.1)
       }
+    }
+
+    // (50.0) Kıstırma: tam sayı adımlar, sabit nokta parmakların ortası (takipte ekranın ortası)
+    const pinch = input.touch.takeZoom(camera.zoom, CONFIG.MIN_ZOOM, CONFIG.MAX_ZOOM);
+    const centered = this.followId !== null;
+    if (pinch && camera.zoomAt(centered ? renderer.width / 2 : pinch.x, centered ? renderer.height / 2 : pinch.y, camera.zoom + pinch.steps)) {
+      this.game.events.emit('camera:zoom', camera.zoom);
+      this.game.events.emit('camera:moved', {});
     }
 
     this.clampCamera(camera);

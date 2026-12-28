@@ -17,6 +17,7 @@ export const MOVE_TEXT = {
   buttonTip: (cost) => `Taşı: ${cost} · inşa süresinin yarısı`,
   cancelTip: 'Taşımayı iptal et: bedel iade edilir, yapı yerinde kalır',
   hint: (name, cost) => `${name} · taşı: ${cost} · tıkla ve taşı`,
+  touchHint: (name, cost) => `${name} · taşı: ${cost}`, // (50.0) onay Taşı düğmesiyle
   moving: 'Taşınıyor · eski yer çalışmaya devam ediyor',
   strip: 'Taşı',
   same: 'Yapı zaten burada',
