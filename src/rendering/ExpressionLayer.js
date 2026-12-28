@@ -9,6 +9,7 @@
 //   Düşünce balonu: (floor(totalMinutes / 20) + c.id) % 9 === 0 olan 20 dakikalık dilimde, sakin 'perform' evresinde boş zaman / sosyal
 //     etkinlikteyse ve konuşma balonu yoksa; içeriği en yüksek puanlı arzunun (doyum < 40 ise korkunun) simgesi. Çocukta / uyuyanda yok.
 //   Ekrandaki balon (konuşma + düşünce) sayısı en çok BUBBLE_LIMIT: öncelik seçili sakin, sonra konuşma, sonra düşünce.
+import { BubbleLayout } from './BubbleLayout.js'; // (53)
 import { WANTS, FEARS } from '../data/wants.js';
 import { ACTIVITIES } from '../data/activities.js';
 import { getFriendship, arePartners } from '../systems/RelationshipSystem.js';
@@ -201,6 +202,11 @@ export function drawThoughtBubbles(renderer, camera, characters, totalMinutes, b
     const sy = Math.round((c.y - c.spriteHeight - (c.bubble ? 12 : 2) - camera.y) * z);
     const x = sx - Math.round(w / 2);
     const y = sy - h - 12;
+    if (budget?.layout) {
+      // (53) ekran dışındaki düşünce bütçe harcamaz; sözlerin üstüne binmez
+      if (!budget.layout.onScreen(sx, sy) || !budget.layout.isFree(x, y, w, h)) continue;
+      budget.layout.add(x, y, w, h);
+    }
     const into = totalMinutes % slice;
     const alpha = into < 1 ? into : slice - into < 1 ? slice - into : 1;
     ctx.globalAlpha = alpha;
@@ -243,8 +249,14 @@ export class ExpressionLayer {
     this.events.emit('ui:emotionsChanged', next);
   }
 
-  beginFrame() {
+  /** renderer verilirse (oyun içi çizim) sözler kalabalık düzeniyle yerleşir (53). */
+  beginFrame(renderer = null) {
     this.budget.left = BUBBLE_LIMIT;
+    if (renderer) {
+      this.budget.layout = this.layout ??= new BubbleLayout();
+      this.budget.frame = (this.budget.frame ?? 0) + 1;
+      this.layout.begin(renderer.width, renderer.height);
+    }
     return this.budget;
   }
 

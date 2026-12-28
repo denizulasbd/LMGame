@@ -152,6 +152,11 @@ export class ConflictSystem {
     if (!this.canReconcile(a, b)) return;
     const chance = RECONCILE.chancePerMinute * (VENUES.has(place) ? RECONCILE.venueMultiplier : 1) * (this.wantsPeace(a, b) ? RECONCILE.wantMultiplier : 1);
     if (this.rng.next() >= chance * minutes) return;
+    this.reconcile(a, b, place);
+  }
+
+  /** İki sakin barışır (zar ConflictSystem.tryReconcile'da; (53) Çiçek Şenliği'nde uzatılan çiçek doğrudan buraya gelir). */
+  reconcile(a, b, place) {
     // (47.1) barışmak defteri silmez: sık atışan çift mesafeli başlar, sakin dönemleri de kısa sürer
     const now = this.state.totalMinutes;
     const n = feudCount(a, b, now);

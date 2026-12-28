@@ -1098,7 +1098,7 @@ export class Brain {
     const venue = this.world.getBuilding(festival.venueId);
     if (!venue) return null;
     // (47.4) meydana yayılır: dans, kenardan seyir, çocuk köşesi, ikram sofrası
-    const place = festivalPlace(this.world, c, venue);
+    const place = this.world.festivalScene?.join(c, venue) ?? festivalPlace(this.world, c, venue); // (53) süren perdedeki yeri
     if (!place) return null;
     return { ...place, activity: 'festival', buildingId: venue.id, reserve: true, duration: Math.max(10, festival.endsAt - this.world.state.totalMinutes) };
   }

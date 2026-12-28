@@ -43,3 +43,10 @@ export function accusative(name) {
   const vowel = 'aı'.includes(v) || v === 'â' ? 'ı' : 'ou'.includes(v) || v === 'û' ? 'u' : 'öü'.includes(v) ? 'ü' : 'i';
   return `${name}'${endsWithVowel(name) ? 'y' : ''}${vowel}`;
 }
+
+/** Yönelme eki: "Elif'e", "Leyla'ya", "Kemal'e", "Duru'ya". */
+export function dative(name) {
+  const v = lastVowel(name);
+  const vowel = BACK.includes(v) || 'âû'.includes(v) ? 'a' : 'e';
+  return `${name}'${endsWithVowel(name) ? 'y' : ''}${vowel}`;
+}

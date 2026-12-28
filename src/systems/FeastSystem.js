@@ -18,6 +18,7 @@ import { FEAST, TIERS, TOAST_LINES, QUIRK_LINES } from '../data/feast.js';
 import { INJURY } from '../data/crisis.js';
 import { TOWN_BUFFS } from '../data/town.js';
 import { clamp } from '../utils/math.js';
+import { bigSceneOn } from './FestivalScene.js'; // (53)
 import { planFeast } from './Feast.js';
 import { palateUntil } from './Refinery.js';
 import { currentFair } from './Fair.js';
@@ -178,7 +179,7 @@ export class FeastSystem {
   }
 
   maybeSpeak(c, feast, minutes) {
-    if (!c.visible || c.speech) return;
+    if (!c.visible || c.speech || bigSceneOn(this.state)) return; // (53)
     const quirk = QUIRK_LINES[c.quirk];
     const mul = c.quirk === 'festive' ? FEAST.festiveSpeechMul : c.quirk === 'craftsman' ? FEAST.craftsmanSpeechMul : c.quirk === 'entrepreneur' ? FEAST.entrepreneurSpeechMul : 1;
     if (this.rng.next() >= FEAST.speechPerMinute * mul * minutes) return;

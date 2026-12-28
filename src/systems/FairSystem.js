@@ -22,6 +22,7 @@ import { TOWN_BUFFS } from '../data/town.js';
 import { getSeason } from '../data/seasons.js';
 import { clamp } from '../utils/math.js';
 import { addMemory } from './MemorySystem.js';
+import { bigSceneOn, sceneMemory } from './FestivalScene.js'; // (53)
 import { isFairDay, fairOpen, fairVenue } from './Fair.js';
 
 export class FairSystem {
@@ -141,7 +142,7 @@ export class FairSystem {
       const oldText = SEASON_FESTIVALS[cf.type]?.memory;
       const at = c.memories?.findIndex((m, i) => i > 0 && m.text === oldText) ?? -1;
       if (at > 0) c.memories.splice(at, 1);
-      addMemory(this.state, c, fair.memory, fair.icon, { kind: 'festival' });
+      addMemory(this.state, c, sceneMemory(this.state, c) ?? fair.memory, fair.icon, { kind: 'festival' });
     }
     // Mevsim Coşkusu: panayır Altın Çağ'dan sonra eski mevsim festivalinin yerini aldığı için kapanış armağanı aynıdır
     const cheer = SEASON_FESTIVAL.afterglowBuff;
@@ -187,7 +188,7 @@ export class FairSystem {
   }
 
   maybeSpeak(c, fair, minutes) {
-    if (!c.visible || c.speech) return;
+    if (!c.visible || c.speech || bigSceneOn(this.state)) return; // (53) perdeli şenlikte sözler sahneden gelir
     const festiveGen2 = c.quirk === 'festive' && (c.generation ?? 1) >= FAIR.festiveGeneration;
     const mul = c.isElder ? FAIR.elderSpeechMul : festiveGen2 ? FAIR.festiveSpeechMul : 1;
     if (this.rng.next() >= FAIR.speechPerMinute * mul * minutes) return;
