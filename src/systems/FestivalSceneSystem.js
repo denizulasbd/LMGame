@@ -72,6 +72,10 @@ export class FestivalSceneSystem {
     this.state.festivalScene = past.length ? { run: null, past: past.slice(-R.keepPast) } : null;
     this.stage = null;
     this.parts.clear();
+    for (const c of this.world.characters) {
+      c.starCrown = false;
+      if (run.k === 'blossom') c.flowerCrown = false; // panayırda takılanlar (mevsim şenliğinin çiçeklerini SeasonFestivalSystem toplar)
+    }
   }
 
   // ---------------------------------------------------------------------------------------------------------------- yer isteyenler
@@ -304,6 +308,7 @@ export class FestivalSceneSystem {
     c.hurry = R.hurry;
     c.prop = null;
     c.starCrown = run.star?.id === c.id;
+    if (run.k === 'blossom' && part.role !== 'still') c.flowerCrown = true;
     if (part.role === 'still') return this.stand(c, part, stage, null, SCENE_LABELS.any.still);
     if (part.ring) return this.playRing(c, part, stage, tick);
     if (part.pair) return kind === 'gifts' ? this.playGift(c, part, stage, run) : this.playPair(c, part, stage);

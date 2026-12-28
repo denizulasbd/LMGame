@@ -258,7 +258,7 @@ export function lineOrder(actKey, year) {
 export function sceneMemory(state, c) {
   const run = state.festivalScene?.run;
   const place = SCENES[run?.k]?.memory;
-  if (!place) return null;
+  if (!place || !c) return null;
   const nameOf = (id) => state.characters.find((o) => o.id === id)?.name ?? null;
   const other = (list) => (list ?? []).find((p) => p.includes(c.id))?.find((id) => id !== c.id);
   let deed = null;

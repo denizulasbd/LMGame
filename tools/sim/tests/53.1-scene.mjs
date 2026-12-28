@@ -94,7 +94,7 @@ async function play(opts, prepare = null) {
       }
     }
     const past = st.festivalScene?.past?.at(-1) ?? null;
-    return { ...r, said: undefined, past, over: !st.events.festival.active, gestureLeft: st.characters.filter((c) => c.task?.activity !== 'festival' && c.gesture).length };
+    return { ...r, said: undefined, past, over: !st.events.festival.active, gestureLeft: st.characters.filter((c) => (c.task?.activity !== 'festival' && c.gesture) || c.starCrown || c.flowerCrown).length };
   });
   await browser.close();
   all.push(...errors);
