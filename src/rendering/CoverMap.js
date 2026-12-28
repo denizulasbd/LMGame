@@ -6,13 +6,18 @@ import { getFestivalDecorSprite } from '../art/sprites/index.js';
 const T = 16;
 const BODY = { left: -5, top: -16, w: 10, h: 16 }; // ayak noktasına göre gövde
 const masks = new WeakMap();
+let pen = null; // görseller kendi tuvalinden değil, okumaya ayrılmış bu tuvalden okunur (oyunun görselleri hızlı çizilmeye devam etsin)
 
 /** Görselin dolu pikselleri (bir kez okunur). */
 function maskOf(image) {
   let m = masks.get(image);
   if (!m) {
     const { width: w, height: h } = image;
-    const data = image.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    pen ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    if (pen.canvas.width < w || pen.canvas.height < h) Object.assign(pen.canvas, { width: Math.max(w, pen.canvas.width), height: Math.max(h, pen.canvas.height) });
+    pen.clearRect(0, 0, w, h);
+    pen.drawImage(image, 0, 0);
+    const { data } = pen.getImageData(0, 0, w, h);
     m = new Uint8Array(w * h);
     for (let i = 0; i < m.length; i++) m[i] = data[i * 4 + 3] > 100 ? 1 : 0;
     masks.set(image, m);
