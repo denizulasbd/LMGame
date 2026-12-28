@@ -6,6 +6,7 @@
 // eski testler değişmeden çalışır, ama tarayıcının kendi ipucu çıkmaz. İlk satır ipucunun başlığı olarak kalın yazılır.
 // Tek örnek: HoverTip.instance (UIManager serbest katmana ekler). Durum yazmaz, oyunu etkilemez.
 import { el } from '../dom.js';
+import { pointerMode, touchWords } from '../../core/PointerMode.js'; // (50.0)
 
 export const TIP_DELAY_MS = 300;
 const GAP = 8;
@@ -50,6 +51,7 @@ export class HoverTip {
   }
 
   over(node) {
+    if (pointerMode.touch) return; // (50.0) dokunmatikte ipucu uzun basınca çıkar (ui/TouchTips.js)
     const t = node?.closest?.('[data-htip="1"]') ?? null;
     if (t === this.target) return;
     this.hide();
@@ -62,11 +64,25 @@ export class HoverTip {
   show(t) {
     clearTimeout(this.timer);
     this.target = t;
-    const tip = t?.dataset.tip ?? '';
+    const tip = touchWords(t?.dataset.tip ?? '');
     if (!t || !tip || !t.isConnected) {
       this.box.hidden = true;
       return;
     }
+    this.fill(t, tip);
+  }
+
+  /** (50.0) Verilen metni öğenin yanında gösterir (dokunmatikte uzun basma). Dönüş: gösterilecek metin var mı? */
+  showText(t, text) {
+    const tip = touchWords(text ?? '');
+    if (!tip || !t?.isConnected) return false;
+    clearTimeout(this.timer);
+    this.target = t;
+    this.fill(t, tip);
+    return true;
+  }
+
+  fill(t, tip) {
     const [first, ...rest] = tip.split('\n');
     this.title.textContent = first;
     this.text.textContent = rest.join('\n');
@@ -84,9 +100,10 @@ export class HoverTip {
     const r = t.getBoundingClientRect();
     const w = this.box.offsetWidth;
     const h = this.box.offsetHeight;
-    const x = Math.min(Math.max(GAP, r.left + r.width / 2 - w / 2), window.innerWidth - w - GAP);
+    const area = this.box.parentElement.getBoundingClientRect(); // (50.0) çentik ve köşe payı düşülmüş ekran
+    const x = Math.max(area.left + GAP, Math.min(r.left + r.width / 2 - w / 2, area.right - w - GAP));
     let y = r.bottom + GAP;
-    if (y + h > window.innerHeight - GAP) y = Math.max(GAP, r.top - h - GAP);
+    if (y + h > area.bottom - GAP) y = Math.max(area.top + GAP, r.top - h - GAP);
     this.box.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 

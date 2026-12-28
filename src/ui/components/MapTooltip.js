@@ -6,6 +6,8 @@
 import { JOBS } from '../../data/jobs.js';
 import { aestheticLevel } from '../../systems/Landscape.js';
 import { el } from '../dom.js';
+import { pointerMode, touchWords } from '../../core/PointerMode.js'; // (50.0)
+import { TOUCH } from '../../data/touch.js';
 
 const OFFSET_X = 16;
 const OFFSET_Y = 20;
@@ -40,7 +42,15 @@ export class MapTooltip {
     game.events.on('ui:modalChanged', ({ id }) => (this.blocked = Boolean(id)));
     game.events.on('ui:setCinematic', (on) => (this.cinematic = on));
     const canvas = document.getElementById('game-canvas');
+    // (50.0) Dokunmatikte ipucu uzun basınca parmağın üstünde çıkar, parmak kalkınca ya da kayınca kaybolur
+    game.events.on('touch:hold', (point) => {
+      const box = canvas.getBoundingClientRect();
+      this.mouse.onCanvas = Boolean(point);
+      this.mouse.dragging = false;
+      if (point) Object.assign(this.mouse, { x: box.left + point.x, y: box.top + point.y });
+    });
     window.addEventListener('mousemove', (e) => {
+      if (pointerMode.touch) return;
       this.mouse.x = e.clientX;
       this.mouse.y = e.clientY;
       this.mouse.onCanvas = e.target === canvas;
@@ -98,6 +108,7 @@ export class MapTooltip {
     if (this.beauty.textContent !== beauty) this.beauty.textContent = beauty;
     this.beauty.hidden = !beauty;
     if (this.name.textContent !== name) this.name.textContent = name;
+    status = touchWords(status);
     if (this.status.textContent !== status) this.status.textContent = status;
     this.dot.className = `status-dot ${tone}`;
   }
@@ -112,6 +123,10 @@ export class MapTooltip {
     const h = this.element.offsetHeight;
     let x = this.mouse.x + OFFSET_X;
     let y = this.mouse.y + OFFSET_Y;
+    if (pointerMode.touch) {
+      x = this.mouse.x - w / 2;
+      y = this.mouse.y - h - TOUCH.tipLiftPx;
+    }
     if (x + w > window.innerWidth - 8) x = this.mouse.x - w - 8;
     if (y + h > window.innerHeight - 8) y = this.mouse.y - h - 10;
     // (30.2) Üst şeridin (kasaba adı, çipler) üstüne binmesin: şeridin altına iner
@@ -119,6 +134,8 @@ export class MapTooltip {
     const floor = top ? top.getBoundingClientRect().bottom + 4 : 4;
     y = Math.max(y, floor);
     if (y + h > window.innerHeight - 8) y = Math.max(floor, window.innerHeight - h - 8);
-    this.element.style.transform = `translate(${Math.round(Math.max(4, x))}px, ${Math.round(Math.max(4, y))}px)`;
+    const area = this.element.parentElement.getBoundingClientRect(); // (50.0) çentik payı düşülmüş ekran
+    x = Math.max(area.left + 4, Math.min(x, area.right - w - 4));
+    this.element.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(4, y))}px)`;
   }
 }

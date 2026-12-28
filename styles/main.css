@@ -1,6 +1,18 @@
 /* Genel sayfa ve canvas düzeni */
 :root {
   --bg: #1b1423;
+  /* (50.0) Çentikli telefonlarda (viewport-fit=cover) içeriğin girmemesi gereken kenar payları; öteki ekranlarda 0 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --ui-vw: calc(100vw - var(--safe-left) - var(--safe-right));
+  --ui-vh: 100vh;
+}
+
+/* Tarayıcı çubuğu açılıp kapandıkça değişen gerçek yükseklik */
+@supports (height: 100dvh) {
+  :root { --ui-vh: 100dvh; }
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -12,12 +24,19 @@ html, body {
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  /* (50.0) Sayfa kaymaz, aşağı çekince yenilenmez, çift dokunuşla / kıstırmayla büyümez; pencerelerdeki listeler parmakla kayar */
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 #game-root {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: var(--ui-vh);
 }
 
 #game-canvas {
@@ -25,6 +44,7 @@ html, body {
   width: 100%;
   height: 100%;
   cursor: default;
+  touch-action: none; /* (50.0) parmaklar oyuna gider (core/TouchInput.js) */
   /* Pixel art'ın bulanıklaşmaması için */
   image-rendering: pixelated;
   image-rendering: crisp-edges;

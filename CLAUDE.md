@@ -47,6 +47,7 @@ Kullanıcının arkadaşları oyunu oynuyor; **kayıt kaybı kabul edilemez.**
 - Küçük adımlar; her adım kullanıcının verdiği dalda; her adım commit ve push.
 - `main`'e merge ve PR **yalnızca kullanıcı isterse**.
 - Uzun koşudan önce push et (oturum kesilirse iş kaybolmasın).
+- Her aşamada `src/data/version.js` güncellenir; `src/` altında dosya eklenip çıkınca `node tools/preload.mjs` çalıştırılır (index.html ön yükleme listesi).
 - `docs/CHANGELOG.md`: aşama başına **en çok 10 satır**. README'ye yeni aşama bölümü ekleme; yalnızca kontrol tablosu / gerekli satırlar.
 
 ## Rapor

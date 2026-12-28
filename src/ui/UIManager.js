@@ -39,8 +39,11 @@ import { HoverTip } from './components/HoverTip.js';
 import { CaseModal } from './components/CaseModal.js'; // (32.2)
 import { RoyalLetter } from './components/renownCards.js'; // (32.3)
 import { HireCard } from './components/HireCard.js'; // (39.0)
+import { TouchConfirm } from './components/TouchConfirm.js'; // (50.0)
+import { TouchTips } from './TouchTips.js';
 import { TabTakeoverOverlay } from './components/TabTakeoverOverlay.js'; // (48.1)
 
+const LEFT_MIN_ROOM = 72; // (50.0) sol sütuna bundan az yer kalırsa (piksel) sütun gizlenir
 const BOTTOM_GAP = 10; // dock ile pencere kenarı / sağ sütun arasındaki boşluk (piksel)
 
 export class UIManager {
@@ -60,6 +63,7 @@ export class UIManager {
     this.modals = new ModalHost(root, game);
 
     this.dock = new BuildMenu(game);
+    this.slots.dock = this.dock.element; // (50.0) dock'un üstüne eklenenler
     this.hoverTip = new HoverTip(); // (30.3) özel ipucu (üst çubuk, Nabız, sayaçlar, vergi düğmeleri)
     this.components = [
       this.hoverTip,
@@ -69,6 +73,7 @@ export class UIManager {
       new GuestPanel(game), // (27.3) gezgin konuk kartı
       new BuildingPanel(game),
       this.dock,
+      new TouchConfirm(game), // (50.0) dokunmatikte Kur / Vazgeç
       new Toasts(game),
       new MilestonePanel(game),
       new TownJournal(game),
@@ -102,6 +107,7 @@ export class UIManager {
     }
     // Dock sırası: Hedefler, Günlük, Arşiv, Fotoğraf, Ayarlar (bileşenlerin listedeki sırası)
     this.dock.addDockButtons(this.components.flatMap((c) => c.dockButtons ?? []));
+    this.touchTips = new TouchTips(root, { hoverTip: this.hoverTip, dock: this.dock }); // (50.0) uzun basınca ipucu
     this.observeBottomReserve();
     this.setupCinematic();
   }
@@ -156,6 +162,8 @@ export class UIManager {
       // Dock sağ sütunun altına uzanmıyorsa kart pencerenin dibine kadar iner (geniş ekran)
       const dock = this.slots.bottom.getBoundingClientRect();
       const column = this.root.querySelector('.ui-right')?.getBoundingClientRect();
+      // (50.0) sol alt sütun (hikâye, rehber) dock ile üst çubuk arasına sığmıyorsa gizlenir
+      this.root.classList.toggle('is-left-tight', this.root.clientHeight - height - top - BOTTOM_GAP * 4 < LEFT_MIN_ROOM);
       this.root.classList.toggle('has-free-corner', Boolean(column) && dock.right + BOTTOM_GAP <= column.left);
     };
     update();

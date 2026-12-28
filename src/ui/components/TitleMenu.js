@@ -11,6 +11,8 @@ import { TOWN_NAMES, TOWN_NAME_MAX_LENGTH } from '../../data/town.js';
 import { getStructureSprite, getCharacterSprite } from '../../art/sprites/index.js';
 import { getObjectSprite } from '../../art/tiles/index.js';
 import { el } from '../dom.js';
+import { pointerMode, onPointerMode } from '../../core/PointerMode.js'; // (50.0)
+import { TOUCH_TEXT } from '../../data/touch.js';
 import { TownShelfList } from './TownShelfList.js';
 
 const LOGO_SCALE = 3;
@@ -80,6 +82,10 @@ export class TitleMenu {
       el('div', { className: 'title-row title-actions' }, [back, start]),
     ]);
 
+    this.controlsHint = el('p', { className: 'title-hint title-controls-hint' });
+    const writeHint = () => { this.controlsHint.textContent = pointerMode.touch ? TOUCH_TEXT.titleHint : 'İpucu: oyunda B ile inşa et, H ile kaynak topla; O hedefler, J günlük, Esc pencereyi kapatır.'; };
+    writeHint();
+    onPointerMode(writeHint);
     this.element = el('div', { className: 'title-screen ui-interactive', hidden: true }, [
       el('div', { className: 'panel title-panel' }, [
         this.logo,
@@ -88,7 +94,7 @@ export class TitleMenu {
         this.warningBanner,
         this.mainButtons,
         this.form,
-        el('p', { className: 'title-hint', text: 'İpucu: oyunda B ile inşa et, H ile kaynak topla; O hedefler, J günlük, Esc pencereyi kapatır.' }),
+        this.controlsHint,
       ]),
     ]);
 
@@ -186,6 +192,7 @@ export class TitleMenu {
       this.shelfList.resetConfirm();
       this.suggestName();
       this.seedInput.value = '';
+      if (pointerMode.touch) return; // (50.0) telefonda klavye kendiliğinden açılıp formu örtmesin
       this.nameInput.focus();
       this.nameInput.select();
     }

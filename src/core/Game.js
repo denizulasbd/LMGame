@@ -16,7 +16,7 @@ import { safely, reportLoopError, setLoopErrorNotifier } from './Safety.js';
 export class Game {
   constructor({ canvas, uiRoot }) {
     this.events = new EventBus();
-    this.input = new Input(canvas);
+    this.input = new Input(canvas, this.events);
     this.assets = new AssetLoader();
     this.sound = new SoundEngine({ storageKey: CONFIG.AUDIO_MUTE_KEY, volume: CONFIG.AUDIO_MASTER_VOLUME });
     this.renderer = new Renderer(canvas);

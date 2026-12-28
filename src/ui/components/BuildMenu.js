@@ -26,6 +26,7 @@ import { getStructureSprite } from '../../art/sprites/index.js';
 import { getTileSprite } from '../../art/tiles/index.js';
 import { getIconDataURL, getAnyIconURL } from '../../art/ui/index.js';
 import { el } from '../dom.js';
+import { pointerMode, touchWords } from '../../core/PointerMode.js'; // (50.0)
 import { dockButton } from '../dockButton.js';
 import { BuildStock } from './BuildStock.js'; // (49.0)
 import { EXOTIC_ITEMS } from '../../data/exploration.js';
@@ -157,7 +158,7 @@ export class BuildMenu {
     this.tipText = el('div', { className: 'dock-tip-text' });
     this.tip = el('div', { className: 'dock-tip', hidden: true }, [this.tipTitle, this.tipText]);
     this.floating = [this.tip];
-    this.bar.addEventListener('mouseover', (e) => this.showTip(e.target.closest?.('.dock-btn')));
+    this.bar.addEventListener('mouseover', (e) => pointerMode.touch || this.showTip(e.target.closest?.('.dock-btn')));
     this.bar.addEventListener('mouseleave', () => this.showTip(null));
     this.bar.addEventListener('click', () => this.showTip(null));
 
@@ -251,14 +252,16 @@ export class BuildMenu {
     }
     if (button === this.tipFor && !this.tip.hidden) return;
     this.tipFor = button;
-    this.tipTitle.textContent = button.dataset.tipTitle ?? '';
-    this.tipText.textContent = button.dataset.tip ?? '';
+    const title = button.dataset.tipTitle ?? '';
+    this.tipTitle.textContent = pointerMode.touch ? title.split(' · ')[0] : title; // (50.0) dokunmatikte kısayol harfi yok
+    this.tipText.textContent = pointerMode.touch ? (button.dataset.tip ?? '').replace(' ya da Esc ile', '') : button.dataset.tip ?? '';
     this.tipText.hidden = !button.dataset.tip;
     this.tip.hidden = false;
     const r = button.getBoundingClientRect();
     const w = this.tip.offsetWidth;
     const h = this.tip.offsetHeight;
-    const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    const area = this.tip.parentElement.getBoundingClientRect(); // (50.0) çentik payı düşülmüş ekran
+    const x = Math.max(area.left + 8, Math.min(r.left + r.width / 2 - w / 2, area.right - w - 8));
     const y = Math.max(8, r.top - h - 10);
     this.tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
@@ -276,7 +279,7 @@ export class BuildMenu {
   }
 
   setHint(text, ok) {
-    this.hint.textContent = text;
+    this.hint.textContent = touchWords(text);
     this.hint.classList.toggle('is-ok', ok === true);
     this.hint.classList.toggle('is-bad', ok === false);
   }

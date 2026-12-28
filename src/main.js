@@ -117,6 +117,7 @@ function boot() {
 
   // Geliştirme sırasında konsoldan erişim için
   window.game = game;
+  window.lmgameBoot?.ready(); // (50.2) açılış ekranı kalkar (index.html)
 }
 
 // (48.1) Başka sekme etkinse açılışta önce onun son hâlini yazması beklenir (en çok ~300 ms); başka sekme yoksa 0 ms bekleme

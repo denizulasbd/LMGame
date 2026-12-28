@@ -122,6 +122,10 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | `Home` (34.4) | Kasabaya dön: kamera meydana gelir (takip bırakılır); kamera bozulursa kendiliğinden de meydana döner |
 | Sağ (veya orta) tık + sürükle | Haritayı sürükle |
 | Fare tekerleği, `+` / `-` | Yakınlaştır / uzaklaştır (2x – 6x) |
+| Dokunmatik: tek parmakla sürükle (50) | Haritayı kaydır; **Topla**, yol, süs ve **Yık** araçlarında fırça gibi boyar |
+| Dokunmatik: dokun | Sakini / yapıyı seç; kurma ve taşımada önizlemeyi yerleştirir, **Kur** / **Taşı** onaylar, **Vazgeç** bırakır; **Yık** aracında yapı için onay çıkar |
+| Dokunmatik: iki parmak | Her araçta haritayı kaydır, kıstırarak yakınlaştır / uzaklaştır |
+| Dokunmatik: uzun bas | Haritada ve düğmelerde bilgi göster (düğme çalışmaz) |
 | Boşluk | Zamanı durdur / devam ettir |
 | `1` `2` `3` veya üst çubuktaki 1x / 2x / 4x düğmeleri | Zaman hızı (❚❚ düğmesi duraklatır) |
 
@@ -129,8 +133,9 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 
 ```
 LMGame/
-├── index.html              Tek sayfa: canvas + HTML arayüz katmanı
+├── index.html              Tek sayfa: açılış / hata ekranı, canvas + HTML arayüz katmanı
 ├── tools/serve.py          Önbelleksiz geliştirme sunucusu
+├── tools/preload.mjs       index.html'deki ön yükleme listesini yazar (src/ altında dosya eklenip çıkınca çalıştırılır)
 ├── tools/art-preview.html  Yapı ve simgeleri büyütülmüş gösteren sanat önizleme sayfası (/tools/art-preview.html)
 ├── tools/sim/              Başsız simülasyon ve test araçları (Playwright): otopilot, hedefli testler, eski kayıt
 │                           uyumluluğu, önizleme ve vitrin ekran görüntüleri; fixtures/ eski sürüm kayıtları

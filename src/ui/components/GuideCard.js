@@ -3,6 +3,7 @@
 // (araç çubuğu ya da panel düğmesi) hafifçe yanıp söndürür (CSS .guide-glow). Başlangıç ekranı, karar penceresi, fotoğraf modu ve
 // açık pencere varken gizlenir. Durumu yalnızca GuideSystem değiştirir ('ui:guideDismiss').
 import { el } from '../dom.js';
+import { pointerMode, touchWords } from '../../core/PointerMode.js'; // (50.0)
 
 const GLOW_REFRESH_MS = 400;
 
@@ -17,6 +18,7 @@ export class GuideCard {
     this.slot = 'left'; // (30.2) sol alt sütunun en altı (UIManager)
     this.game = game;
     this.stepId = null;
+    this.touch = pointerMode.touch;
     this.glowing = [];
     this.glowAt = 0;
     this.text = el('p', { className: 'guide-text' });
@@ -36,11 +38,12 @@ export class GuideCard {
     const root = this.element.closest('#ui-layer');
     const suppressed = !step || game.state.dilemma?.active || root?.classList.contains('is-title') || root?.classList.contains('is-cinematic') || root?.classList.contains('has-modal');
     const id = suppressed ? null : step.id;
-    if (id !== this.stepId) {
+    if (id !== this.stepId || pointerMode.touch !== this.touch) {
       this.stepId = id;
+      this.touch = pointerMode.touch; // (50.0) kart cihaza göre konuşur; girdi türü değişince yeniden yazılır
       this.element.hidden = !id;
       this.element.dataset.step = id ?? '';
-      if (id) this.text.replaceChildren(...richText(step.text));
+      if (id) this.text.replaceChildren(...richText((this.touch && step.touch) || touchWords(step.text)));
       this.glowAt = 0;
     }
     if (!id) {
