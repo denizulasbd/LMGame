@@ -65,7 +65,7 @@ const device = async (viewport) => {
   const stuck = [];
   for (const id of ['Settings', 'Goals', 'Journal', 'Stats', 'Goods', 'Civic']) {
     await emit(`ui:toggle${id}`);
-    await page.waitForTimeout(200); // açılış canlandırması bitsin
+    await ev(() => Promise.all(document.querySelector('.modal-window:not([hidden])').getAnimations().map((a) => a.finished))); // açılış canlandırması bitsin
     await scan(id);
     const close = await ev(() => {
       const w = [...document.querySelectorAll('.modal-window')].find((x) => !x.hidden);

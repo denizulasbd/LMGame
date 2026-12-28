@@ -64,7 +64,7 @@ export class TouchInput {
       return;
     }
     this.phase = 'pending';
-    this.start = { ...p, at: performance.now(), policy: this.policy() };
+    this.start = { ...p, at: e.timeStamp, policy: this.policy() }; // süreler olayın kendi saatinden: takılan sayfa kısa dokunuşu uzatmasın
     clearTimeout(this.holdTimer);
     if (this.start.policy === 'pan') this.holdTimer = setTimeout(() => this.beginHold(), TOUCH.holdMs);
   }
@@ -84,11 +84,11 @@ export class TouchInput {
     p.y = next.y;
     if (this.phase === 'pan') this.input.addDrag(dx, dy);
     else if (this.phase === 'tool') this.queue.push({ type: 'move', x: p.x, y: p.y });
-    else this.maybeStart(p);
+    else this.maybeStart(p, e.timeStamp);
   }
 
   /** Dokunuş payını aşan parmak: 'pan'da ve uzun basmadan sonra harita kayar, 'tool'da araç sürüklemesi başlar. */
-  maybeStart(p) {
+  maybeStart(p, now) {
     const s = this.start;
     if (!s || Math.hypot(p.x - s.x, p.y - s.y) <= TOUCH.slopPx) return;
     if (s.policy === 'pan') {
@@ -97,7 +97,7 @@ export class TouchInput {
       this.input.addDrag(p.x - s.x, p.y - s.y); // harita parmağın altında kalsın
       return;
     }
-    if (performance.now() - s.at < TOUCH.brushArmMs) return;
+    if (now - s.at < TOUCH.brushArmMs) return;
     this.phase = 'tool';
     this.queue.push({ type: 'start', x: s.x, y: s.y }, { type: 'move', x: p.x, y: p.y });
   }
@@ -106,6 +106,10 @@ export class TouchInput {
     this.move(e);
     this.pointers.delete(e.pointerId);
     const s = this.start;
+    if (this.phase === 'hold' && e.timeStamp - s.at < TOUCH.holdMs) {
+      this.endHold(); // zamanlayıcı geç işlenen parmak kalkışından önce davrandı: bu kısa bir dokunuştu
+      this.phase = 'pending';
+    }
     if (this.phase === 'two') {
       if (this.pinch) this.pinch.done = true; // son oran bir sonraki karede okunur
       this.phase = this.pointers.size ? 'pan' : 'idle';

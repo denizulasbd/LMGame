@@ -150,7 +150,8 @@ const slow = async () => {
   await quick(p2, 700);
   await p2.route('**/src/main.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
   await p2.goto(URL0);
-  await p2.waitForFunction(() => !document.getElementById('boot-retry').hidden, null, { timeout: 6000 });
+  // Yük altında önce "bekleniyor" görünebilir; yükleme bitince hata ekranına dönmelidir
+  await p2.waitForFunction((t) => document.getElementById('boot-text').textContent === t, FAILED, { timeout: 15000 }).catch(() => {});
   check('dosyalar geldiği halde açılamayan oyun: süre dolunca hata ekranı', (await screen(p2)).text === FAILED);
   await context.close();
 };

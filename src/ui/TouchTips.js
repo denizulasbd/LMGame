@@ -10,13 +10,17 @@ export class TouchTips {
   constructor(root, { hoverTip, dock }) {
     this.hoverTip = hoverTip;
     this.dock = dock;
-    this.press = null; // { id, x, y, node, timer, shown }
+    this.press = null; // { id, at, x, y, node, timer, shown }
     this.swallow = false;
     root.addEventListener('pointerdown', (e) => this.down(e));
     window.addEventListener('pointermove', (e) => {
       if (this.press?.id === e.pointerId && Math.hypot(e.clientX - this.press.x, e.clientY - this.press.y) > TOUCH.slopPx) this.end();
     });
-    window.addEventListener('pointerup', (e) => this.press?.id === e.pointerId && this.end());
+    window.addEventListener('pointerup', (e) => {
+      if (this.press?.id !== e.pointerId) return;
+      if (e.timeStamp - this.press.at < TOUCH.tipHoldMs) this.swallow = false; // sayfa takıldı ama basış kısaydı: düğme çalışır
+      this.end();
+    });
     window.addEventListener('pointercancel', () => this.end());
     window.addEventListener('blur', () => this.end());
     // Uzun basıştan sonra gelen tıklama düğmeye ulaşmaz
@@ -37,7 +41,7 @@ export class TouchTips {
     if (!isTouchPointer(e) || e.target.closest?.(SKIP)) return;
     const node = e.target.closest?.(TIPPED);
     if (!node) return;
-    this.press = { id: e.pointerId, x: e.clientX, y: e.clientY, node, shown: false, timer: setTimeout(() => this.show(), TOUCH.tipHoldMs) };
+    this.press = { id: e.pointerId, at: e.timeStamp, x: e.clientX, y: e.clientY, node, shown: false, timer: setTimeout(() => this.show(), TOUCH.tipHoldMs) };
   }
 
   show() {

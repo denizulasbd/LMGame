@@ -50,6 +50,20 @@ const tools = async () => {
   await page.waitForTimeout(500);
   let s = await ev(() => ({ sel: game.scenes.current.selectedBuildingId, clicks, touch: document.documentElement.classList.contains('is-touch') }));
   check('b) dokunuş yapıyı seçer ve yalnızca bir kez işlenir (sahte fare tıklaması yok)', s.sel === cabin.id && s.clicks === 1 && s.touch, J(s));
+  // Takılan sayfa: parmak 50 ms basılıyken 700 ms donma; kısa dokunuş uzun basma sayılmaz (haritada ve düğmede)
+  await ev(() => {
+    game.events.emit('ui:selectBuilding', null);
+    window.addEventListener('pointerdown', () => { if (!window.freeze) return; setTimeout(() => { const t = performance.now(); while (performance.now() - t < 700); }, 0); }, true);
+    window.freeze = true;
+  });
+  await touch.tap(cabin.x, cabin.y);
+  await page.waitForTimeout(400);
+  const gear = await page.locator('.settings-toggle').boundingBox();
+  s = await ev(() => ({ sel: game.scenes.current.selectedBuildingId }));
+  await touch.tap(gear.x + gear.width / 2, gear.y + gear.height / 2);
+  await page.waitForTimeout(400);
+  s.settings = await ev(() => { window.freeze = false; const open = document.querySelector('#ui-layer').classList.contains('has-modal'); game.ui.modals.closeCurrent(); return open; });
+  check('b) sayfa takılsa da kısa dokunuş uzun basma sayılmaz (harita ve düğme)', s.sel === cabin.id && s.settings, J(s));
   await ev(() => game.events.emit('ui:selectBuilding', null));
   const who = await ev(() => {
     const scene = game.scenes.current;
