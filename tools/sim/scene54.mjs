@@ -123,6 +123,7 @@ export async function reloads(opts, shares) {
     let stars = 0;
     game.events.on('festival:star', () => stars++);
     const list = [];
+    if (!game.state.festivalScene?.run) return { list, stars }; // perdesiz şenlik (54'ten önceki kod)
     const text = (run) => JSON.stringify(Object.entries(run).sort(([a], [b]) => (a < b ? -1 : 1))); // alan sırası önemsiz
     for (const share of shares) {
       fest.calm();
@@ -143,7 +144,7 @@ export async function reloads(opts, shares) {
     return { list, stars };
   }, shares);
   await browser.close();
-  return { ...out, errors, ok: out.stars === 1 && out.list.every((x) => x.same && x.back && x.star && x.snow && x.said && x.here > 8) };
+  return { ...out, errors, ok: out.stars === 1 && out.list.length === shares.length && out.list.every((x) => x.same && x.back && x.star && x.snow && x.said && x.here > 8) };
 }
 
 /** Sayfada: ilk üç yetişkini (içe kapanık olmayan) yaslı yapar; playFestival'in prepare'i. */
