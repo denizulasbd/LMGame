@@ -90,7 +90,7 @@ export function portraitOf(c) {
 
 /**
  * Yılın yüzü: en çok puanlı sakin; eşitlikte küçük kimlik. Geçen yılın yüzü (lastId) seçilmez. Hiç iz yoksa kasabanın en eski
- * sakinlerinden biri (geçen yılki değil). Dönüş: { id, n, a, l?, age, c?, r: { iz: kez }, p: puan, gone? } ya da null.
+ * sakinlerinden biri (geçen yılki değil). Dönüş: { id, n, a, l?, age, c?, r: { iz: kez }, p: puan, k: anlatılan iz, gone? } ya da null.
  */
 export function faceOfYear(state, cur, lastId = null) {
   const alive = new Map(residentsOf(state).map((c) => [c.id, c]));
@@ -104,15 +104,22 @@ export function faceOfYear(state, cur, lastId = null) {
   return { id: best.id, ...(c ? portraitOf(c) : cur.gone[best.id]), r: { ...best.traces }, p: best.points, ...(c ? {} : { gone: true }) };
 }
 
-/** Yılın yüzünün cümlesi: en ağır iz; vefat ettiyse saygıyla. */
+const tracesOf = (face) => Object.keys(FACE_POINTS).filter((k) => face.r?.[k]).sort((a, b) => FACE_POINTS[b].points - FACE_POINTS[a].points);
+
+/** Cümlede anlatılacak iz: en özel olanı (tek başına en çok puanlısı); başka iz varsa geçen yılın cümlesindeki (lastKey) yinelenmez. */
+export function faceKey(face, lastKey = null) {
+  const keys = tracesOf(face).filter((k) => FACE_TEXT[k]);
+  return keys.find((k) => k !== lastKey) ?? keys[0] ?? 'quiet';
+}
+
+/** Yılın yüzünün cümlesi; vefat ettiyse saygıyla ve bıraktığı izle. */
 export function faceSentence(face) {
-  const ranked = Object.entries(face.r ?? {}).filter(([k]) => FACE_POINTS[k]).sort((a, b) => FACE_POINTS[b[0]].points * Math.min(b[1], FACE_POINTS[b[0]].cap) - FACE_POINTS[a[0]].points * Math.min(a[1], FACE_POINTS[a[0]].cap));
   if (face.gone) {
-    const trace = ranked.map(([k]) => FACE_TEXT.goneTrace[k]).find(Boolean);
+    const trace = tracesOf(face).map((k) => FACE_TEXT.goneTrace[k]).find(Boolean);
     return `${FACE_TEXT.gone(face.n, face.age)}${trace ? ` ${trace}` : ''}`;
   }
-  const [key, n] = ranked[0] ?? ['quiet', 1];
-  return FACE_TEXT[key](face.n, n);
+  const key = face.r?.[face.k] ? face.k : faceKey(face);
+  return FACE_TEXT[key](face.n, face.r?.[key] ?? 1);
 }
 
 /** "8 iz puanı: evlendi 3, usta işi eser 2 × 3" (kuralın denetlenebilir dökümü). */
@@ -147,6 +154,7 @@ export function closeYear(state, book, wishRecord = null) {
   const lo = wel.reduce((m, r) => (!m || r[0] < m[0] ? r : m), null);
   const names = nameLists(cur.names);
   const face = faceOfYear(state, cur, prev?.face?.id ?? null);
+  if (face) face.k = faceKey(face, prev?.face?.k);
   const tier = state.town?.tier ?? 1;
   const entry = {
     y: cur.y,
@@ -225,7 +233,7 @@ const traces = (o) => Object.fromEntries(Object.entries(o && typeof o === 'objec
 const face = (o) => {
   if (!o || typeof o !== 'object' || !str(o.n) || !o.a || typeof o.a !== 'object') return null;
   const r = traces(o.r);
-  return { ...(int(o.id) !== null ? { id: int(o.id) } : {}), n: str(o.n), a: { ...o.a }, ...(slim(o.l) ? { l: slim(o.l) } : {}), age: int(o.age) ?? 0, ...(o.c ? { c: true } : {}), r, p: facePoints(r), ...(o.gone ? { gone: true } : {}) };
+  return { ...(int(o.id) !== null ? { id: int(o.id) } : {}), n: str(o.n), a: { ...o.a }, ...(slim(o.l) ? { l: slim(o.l) } : {}), age: int(o.age) ?? 0, ...(o.c ? { c: true } : {}), r, p: facePoints(r), ...(FACE_POINTS[o.k] ? { k: o.k } : {}), ...(o.gone ? { gone: true } : {}) };
 };
 const point = (o) => (Array.isArray(o) && int(o[0]) !== null && int(o[1]) !== null ? [int(o[0]), int(o[1])] : null);
 const line = (o) => (Array.isArray(o) ? o.map((v) => int(v) ?? 0).slice(0, YEAR) : []);
@@ -279,7 +287,7 @@ export function sanitizeYearbook(data) {
       base: Object.fromEntries(['tier', ...Object.keys(COUNTERS)].map((k) => [k, int(c.base[k])]).filter(([, v]) => v !== null)),
       n: counts(c.n),
       f: Object.fromEntries(Object.entries(c.f ?? {}).filter(([id]) => int(id) !== null).map(([id, t]) => [id, traces(t)]).filter(([, t]) => Object.keys(t).length)),
-      gone: Object.fromEntries(Object.entries(c.gone ?? {}).map(([id, g]) => [id, face(g)]).filter(([, g]) => g).map(([id, { r, p, ...g }]) => [id, g])),
+      gone: Object.fromEntries(Object.entries(c.gone ?? {}).map(([id, g]) => [id, face(g)]).filter(([, g]) => g).map(([id, { r, p, k, ...g }]) => [id, g])),
       names: nameLists(c.names),
       ...(int(c.coldDay) > 0 ? { coldDay: int(c.coldDay) } : {}),
     };

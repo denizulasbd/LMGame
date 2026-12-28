@@ -87,6 +87,8 @@ const out = await page.evaluate(async ({ big, shifted }) => {
   check('en çok puanlı seçilir; eşitlikte küçük kimlik; geçen yılın yüzü atlanır', Y.faceOfYear(s, cur({ [ids[1]]: { wed: 1 }, [ids[0]]: { wed: 1 }, [ids[2]]: { petition: 1 } })).id === Math.min(ids[0], ids[1]) && Y.faceOfYear(s, cur({ [ids[0]]: { art: 2 }, [ids[1]]: { petition: 1 } }), ids[0]).id === ids[1]);
   const kidFace = Y.faceOfYear(s, cur({ [kid.id]: { born: 1 }, [ids[0]]: { rescue: 1 } }));
   check('çocuk da yılın yüzü olabilir', kidFace.id === kid.id && kidFace.c === true && Y.faceSentence(kidFace).includes(kid.name), kidFace && Y.faceSentence(kidFace));
+  const many = { n: 'Ela', a: {}, r: { art: 2, grandmaster: 1, wed: 1 } };
+  check('yüzün cümlesi en özel izi anlatır, geçen yılın izini yinelemez', Y.faceKey(many) === 'grandmaster' && Y.faceKey(many, 'grandmaster') === 'wed' && Y.faceKey({ r: { art: 1 } }, 'art') === 'art' && Y.faceKey({ r: {} }) === 'quiet');
   const goneFace = Y.faceOfYear(s, cur({ 9999: { died: 1, art: 1 } }, { 9999: { n: 'Nermin', a: { hair: 'long' }, age: 71 } }));
   check('vefat eden saygıyla anılır; ayrılıp giden seçilmez', goneFace.gone && Y.faceSentence(goneFace).includes('aramızdan ayrıldı') && Y.faceSentence(goneFace).includes('yadigâr') && Y.faceOfYear(s, cur({ 8888: { art: 2 } })).id !== 8888, Y.faceSentence(goneFace));
 
