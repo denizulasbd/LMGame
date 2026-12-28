@@ -47,6 +47,7 @@
 //   --life N : (33.1) hayat tohumu (sakinler, hava, hayvanlar...); verilmezse tohumla aynı (harita tohumu kalır, böylece eski ölçümler değişmez)
 //   --passive : karar pencerelerine dokunmaz (30 sn sonra varsayılan seçenek uygulanır)
 //   --social47: (47) atışma / barışma, buluşma yerleri, şenlik sıkışıklığı ve suç sayılarını raporlar (yalnızca okur)
+//   --stock51 : (51) gün gün refah, sadakat, güven, nüfus ve her malın stoku / üretimi / tüketimi / boşa gideni (yalnızca okur)
 //   --speed   : oyun hızı (varsayılan 4); 1x'te aynı oyun günü dört kat çok, daha küçük adımla geçer
 //   --stories : (30.2) hikâye kartı günlüğünü dosyaya yazar (gün başına kart sayımı); --story-filter all|important|off süzgeci seçer
 //   --save    : simülasyon sonunda oyunu kayıt dosyasına yazar (uyumluluk testinin fikstürü için)
@@ -87,6 +88,7 @@ import { installMonitor, monitorReport } from './monitor.mjs';
 import { installTempo, readTempo } from './tempo-probe.mjs'; // (42.1)
 import { installSocial47, readSocial47 } from './social47-probe.mjs'; // (47)
 import { installFlow, readFlow } from './flow-probe.mjs'; // (43.0)
+import { installStock51, readStock51 } from './stock51-probe.mjs'; // (51)
 import { installGen45, readGen45 } from './gen45-probe.mjs'; // (45.0)
 import { buildMidState32 } from './state32.mjs';
 
@@ -106,6 +108,7 @@ await installMonitor(page);
 if (options.tempo) await installTempo(page); // (42.1) duygusal tempo ölçümü (yalnızca dinler)
 if (options.social47) await installSocial47(page); // (47) atışma / buluşma / şenlik ölçümü (yalnızca okur)
 if (options.flow) await installFlow(page); // (43.0) bağlı ekonomi akış ölçümü (salt okunur)
+if (options.stock51) await installStock51(page); // (51) refah / sadakat ve depo ölçümü (salt okunur)
 if (options.gen45) await installGen45(page); // (45.0) nesil haritası ölçümü (salt okunur)
 if (options['spend-hint']) await page.evaluate(() => { window.__spendHint = true; }); // (44) Harika beklemeden lüks / ferman harcaması (ipucuna uyan oyuncu)
 // (34.1) --cpuprofile: koşu boyunca CPU profili; sonunda en pahalı 15 işlev (kendi süresi) basılır
@@ -2637,7 +2640,7 @@ if (options.json) {
     };
   });
   const endState = await page.evaluate(() => ({ pop: window.game.state.characters.length, trust: Math.round(window.game.state.trust?.value ?? 0), trustMin: Math.round(window.game.state.trust?.min ?? 0), revolts: window.game.state.stats?.revolts ?? null })); // (32.2) ölçüm özeti
-  fs.writeFileSync(options.json, JSON.stringify({ seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, flow: flow430, ...(gen45 ? { gen45 } : {}), stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
+  fs.writeFileSync(options.json, JSON.stringify({ ...(options.stock51 ? { stock51: await readStock51(page) } : {}), seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, flow: flow430, ...(gen45 ? { gen45 } : {}), stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
 }
 console.log('Sayfa hataları:', errors.length ? `\n${errors.slice(0, 20).join('\n')}` : 'yok');
 if (cdp) {
