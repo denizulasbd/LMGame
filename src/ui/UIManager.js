@@ -41,6 +41,7 @@ import { RoyalLetter } from './components/renownCards.js'; // (32.3)
 import { HireCard } from './components/HireCard.js'; // (39.0)
 import { TabTakeoverOverlay } from './components/TabTakeoverOverlay.js'; // (48.1)
 
+const LEFT_MIN_ROOM = 72; // (50.0) sol sütuna bundan az yer kalırsa (piksel) sütun gizlenir
 const BOTTOM_GAP = 10; // dock ile pencere kenarı / sağ sütun arasındaki boşluk (piksel)
 
 export class UIManager {
@@ -156,6 +157,8 @@ export class UIManager {
       // Dock sağ sütunun altına uzanmıyorsa kart pencerenin dibine kadar iner (geniş ekran)
       const dock = this.slots.bottom.getBoundingClientRect();
       const column = this.root.querySelector('.ui-right')?.getBoundingClientRect();
+      // (50.0) sol alt sütun (hikâye, rehber) dock ile üst çubuk arasına sığmıyorsa gizlenir
+      this.root.classList.toggle('is-left-tight', this.root.clientHeight - height - top - BOTTOM_GAP * 4 < LEFT_MIN_ROOM);
       this.root.classList.toggle('has-free-corner', Boolean(column) && dock.right + BOTTOM_GAP <= column.left);
     };
     update();

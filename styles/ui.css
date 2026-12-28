@@ -27,6 +27,7 @@
   --need-social: #f06b8a;
   --need-fun: #6cc04a;
   --ui-radius: 6px;
+  --ui-toast-room: 58px;      /* (50.0) telefonda açık kartın üstünde iki satırlık bildirimin yeri */
   /* (49.0) --ui-font ve --ui-title-font: styles/fonts.css */
 }
 
@@ -5684,7 +5685,12 @@ kbd {
   gap: 6px;
   pointer-events: none;
   transition: opacity 0.45s ease;
+  /* (50.0) Sütun üst çubuğun ve olay çiplerinin altında biter; sığmayan hikâye kartları kendi içinde kayar */
+  max-height: calc(100% - var(--ui-bottom-reserve, 96px) - var(--ui-top-reserve, 64px) - var(--ui-under-h, 0px));
 }
+.ui-left > .story-feed { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ui-left > .guide-card { flex: none; }
+#ui-layer.is-left-tight .ui-left { display: none; } /* yer hiç yoksa (telefon yatay + inşa menüsü) sütun menü kapanana dek gizlenir */
 
 .ui-left > *, .story-feed > * { pointer-events: auto; }
 .story-feed { display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
@@ -5802,6 +5808,11 @@ kbd {
   .hud-under { max-width: calc(100vw - 16px); }
   /* (49.0) Telefon: açık kartın başlığı ve sekmeleri olay çiplerinin altında kalmasın (kart kapanınca çipler döner) */
   #ui-layer:has(.ui-cards > .panel:not([hidden])) .hud-under { display: none; }
+  /* (50.0) Kart açıkken üstünde tek bildirimlik yer ayrılır: bildirim kartın adını ve ✕ düğmesini örtmez */
+  #ui-layer:has(.ui-cards > .panel:not([hidden])) .ui-top { top: var(--ui-top-reserve, 64px); }
+  #ui-layer:has(.ui-cards > .panel:not([hidden])) .toast:not(:last-child) { display: none; }
+  #ui-layer:has(.ui-cards > .panel:not([hidden])) .toast span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  #ui-layer:has(.ui-cards > .panel:not([hidden])) .ui-right { top: calc(var(--ui-top-reserve, 64px) + var(--ui-toast-room)); }
   /* Pencere başlığı: ek bilgiler alt satıra iner, ✕ her zaman görünür */
   .modal-header { flex-wrap: wrap; }
   .modal-header .modal-title { flex: 1 1 calc(100% - 60px); }
