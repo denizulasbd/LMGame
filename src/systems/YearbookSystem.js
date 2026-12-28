@@ -130,7 +130,7 @@ export class YearbookSystem {
     const book = this.book;
     const entry = closeYear(s, book, this.settleWish(book.cur.y));
     addYear(book, entry);
-    book.cur = openYear(s, { partial: !startsWhole(s) });
+    book.cur = openYear(s, { partial: yearInfo(s).dayOfYear > 1 }); // defter zaten tutuluyordu: dönüm günü açılan yıl tamdır
     const year = book.cur.y;
     const opts = chooseWishes(s, book, year, entry);
     book.wish = opts.length ? { y: year, st: yearInfo(s).dayOfYear > YEAR_WISH.chooseDays ? 'closed' : 'open', opts } : null;

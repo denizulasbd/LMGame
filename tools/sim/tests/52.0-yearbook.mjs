@@ -122,7 +122,7 @@ const out = await page.evaluate(async ({ big, shifted }) => {
   load(JSON.stringify(late));
   const y1 = s.yearbook.years.length;
   H(26);
-  check('a) dönüm anında yazılmış kayıt açılınca sayfa bir kez yazılır', y1 === 1 && s.yearbook.years.length === 1 && s.yearbook.cur.y === 2);
+  check('a) dönüm anında yazılmış kayıt açılınca sayfa bir kez yazılır', y1 === 1 && s.yearbook.years.length === 1 && s.yearbook.cur.y === 2 && !s.yearbook.cur.p);
 
   // ---- b) Eski kayıtlar
   for (const [name, text] of [['v42', big], ['v42 takvim', shifted]]) {

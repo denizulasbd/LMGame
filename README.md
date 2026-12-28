@@ -82,6 +82,7 @@ haritayı verir, ama sakinler (ad, görünüş, kişilik) her yeni kasabada rast
 | Karakter panelinde sakinin **adına** tık | Sakinin adını değiştir (Enter kaydeder, Esc vazgeçer) |
 | Yapı panelinde **İşçi Ata** / **Sabitle** / **Sabitlemeyi Kaldır** | Bir sakini o iş yerine sabit çalışan yap (yalnızca orada çalışır) ya da serbest bırak |
 | `I` / dock'ta **Arşiv** | Kasaba Arşivi'ni aç / kapat: son 32 günün grafikleri ve kasabanın tarihi |
+| Arşivde **Yıllık** · **Bunu seç** / **Bu yıl dinlenelim** / **Depodan ver** | (52) Her yılın (28 gün) sayfası; yıl başında halkın üç dileğinden biri seçilebilir (ilk 7 gün), mal yalnızca düğmeyle verilir, yetişmezse ceza yok |
 | Liman / Belediye Konağı panelinde **Sefere Çıkar** | 3 kişilik keşif kafilesini bir günlük sefere gönder (yolda iki kez kararını isterler) |
 | Bilgelik Evi panelinde **Çöz** | Harabeden ya da seferden gelen kadim yazıtı Bilge'ye çözdür (kalıcı imar şeması) |
 | Arşivde **Usta İşi Eserler** · **Sergile** / **Sat** | Ustaların eserini vitrinde sergile (kalıcı +1 refah) ya da limandan / tüccara sat (200-400 altın). (47) **Zanaat Sergisi** kurulursa sergilenen eserler raflarında görünür, sakinler gelip bakar |

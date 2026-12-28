@@ -2,6 +2,15 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 52 — Kasaba Yıllığı (SAVE_VERSION 43 kalır; isteğe bağlı `yearbook`)
+- Yılın kaydı (`data/yearbook.js`, `Yearbook.js`, `YearbookSystem.js`): sayılar var olan sayaçların yıl başına göre farkıdır; yalnızca yeni gelen, fırtına, kıtlık ve ayaz günü ayrıca sayılır. Son 12 yıl ayrıntılı, eskiler tek satır.
+- Kasaba Arşivi'nde üçüncü sekme "Yıllık" (`ui/components/YearbookView.js`): cümleler, en çok 6 satır, yılın yüzü (iz puanı, `FACE_POINTS`), nüfus ve refah çizgisi, yılın dileği. Yılın ilk günü öğlen tek hikâye kartı.
+- Yılın ortasında açılan eski kayıt "kayıtlar yılın ortasında tutulmaya başlandı" der; takvim kayması hesaba katılır.
+- Halkın üç dileği (`data/yearWishes.js`, `YearWishes.js`): 10 dilek, zarsız seçim, 7 gün seçme süresi; mal parça parça ve yalnızca "Depodan ver" ile gider, kış payına dokunulmaz.
+- Gerçekleşince herkesin gönlü +12, güven +8 ve o akşam iki saatlik şenlik; seçmemenin ya da yetişmemenin bedeli yok. Hedefler'in üstünde tek satır.
+- Otopilot dilek seçer ve mal verir (`--no-wishes` kapatır). Ölçüm: `measure52.sh`, `summary52.mjs`, `docs/playtest/52-olcum.md`.
+- Testler: `52.0-yearbook`, `52.1-wishes`, `52.2-yearbook-ui`; görüntüler `docs/playtest/img52/`.
+
 ## Aşama 51 — Kararın Bedeli (SAVE_VERSION 43 kalır; isteğe bağlı `town.heartAt`, dilekçede `scale`, yapıda `resting`)
 - Telefon: üst çubuk üç satır, en çok iki önemli çip (gerisi "Olaylar"da); "Anladım" ve bildirimler dock'un ya da birbirinin üstüne binmez; "Dokun:".
 - Refah (`data/welfare.js`, `Welfare.js`, `TownStatus.welfareBreakdown`): halkın gönlü (sadakat ortalaması) puan düşürür, Sakin ve üstünde düşüş yok; %85'in üstünü sakinlerin gerçekten iyi olması açar.
