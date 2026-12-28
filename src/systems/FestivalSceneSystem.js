@@ -117,6 +117,7 @@ export class FestivalSceneSystem {
     if (stage.info.act.stage === 'pairs') this.turnPairs(stage, tick);
     for (const c of this.world.characters) {
       if (c.task?.activity !== 'festival' || c.task.phase !== 'perform') continue;
+      if (c.mood.grief && this.parts.get(c.id)?.role !== 'still') this.leave(c.id); // şenlik sürerken yas geldi: hareketi bırakır, kenara çekilir
       const part = this.parts.get(c.id) ?? this.cast(c, stage);
       if (!part.on) {
         part.on = true;
@@ -242,15 +243,27 @@ export class FestivalSceneSystem {
     return stage.info.t < 0.6 && !c.isChild && done < Math.min(3, Math.max(1, decor)) ? 'decorate' : 'front';
   }
 
+  /** Küs olduklarının sahnedeki karoları. */
+  oddsOf(...people) {
+    const out = [];
+    for (const [id, p] of this.parts) {
+      const at = p.spot ?? (p.bench ? { x: p.bench.tileX, y: p.bench.tileY } : p.pair?.block ?? null);
+      const o = at && !people.some((c) => c.id === id) ? this.world.getCharacter(id) : null;
+      if (o && people.some((c) => atOdds(this.state, c, o))) out.push(at);
+    }
+    return out;
+  }
+
   /** Duran rollerin karosu: seyirciler sahnenin dışında, toplananlar ve alkışlayanlar önünde; dostuna yakın, küs olduğundan uzak. */
   place(c, part, stage) {
     const { role } = part;
     const { book, zone } = stage;
+    const odds = this.oddsOf(c);
     if (role === 'bench') {
-      const bench = this.world.getCompleted('bench').find((b) => gapOf(stage.box, b.tileX, b.tileY) <= R.benchTiles && !book.has(b.tileX, b.tileY) && !this.world.isReserved(b.tileX, b.tileY, c.id));
+      const bench = this.world.getCompleted('bench').find((b) => !odds.some((s) => Math.hypot(s.x - b.tileX, s.y - b.tileY) < R.oddsTiles) && gapOf(stage.box, b.tileX, b.tileY) <= R.benchTiles && !book.has(b.tileX, b.tileY) && !this.world.isReserved(b.tileX, b.tileY, c.id));
       if (bench) {
         book.take(bench.tileX, bench.tileY);
-        Object.assign(part, { spot: null, bench, held: { x: bench.tileX, y: bench.tileY } });
+        Object.assign(part, { spot: null, bench });
         return;
       }
     }
@@ -268,14 +281,13 @@ export class FestivalSceneSystem {
     const want = role === 'decorate' ? 1.5 : inner ? 2 : from + 0.6;
     const others = [];
     for (const [id, p] of this.parts) if (p !== part && p.spot) { const o = this.world.getCharacter(id); if (o) others.push([o, p.spot]); }
-    const odds = others.filter(([o]) => atOdds(this.state, c, o));
     let friend = null;
     for (const [o, s] of others) { const f = getFriendship(this.state, c, o); if (f > 20 && (!friend || f > friend.f)) friend = { f, s }; }
     const cost = (t) => {
       let v = Math.abs(t.gap - want) * 1.2 + Math.hypot(t.x - c.tileX, t.y - c.tileY) * 0.12;
       if (t.y < stage.box.y) v += 1.2; // yapının arkasında kalmasın
       for (const [, s] of others) if (Math.abs(s.x - t.x) <= 1 && Math.abs(s.y - t.y) <= 1) v += R.near * 0.5;
-      for (const [, s] of odds) if (Math.hypot(s.x - t.x, s.y - t.y) < R.oddsTiles) v += R.odds;
+      for (const s of odds) if (Math.hypot(s.x - t.x, s.y - t.y) < R.oddsTiles) v += R.odds;
       if (friend) v += Math.max(0, Math.hypot(friend.s.x - t.x, friend.s.y - t.y) - 2) * 0.3;
       return v;
     };
@@ -484,6 +496,7 @@ export class FestivalSceneSystem {
     const k = gap <= step || gap < 1 ? 1 : step / gap;
     c.x += (p.x - c.x) * k;
     c.y += (p.y - c.y) * k;
+    if (k === 1) part.seated = true; // yerine tam oturdu
     c.pose = 'gather';
     c.gesture = slot === 0 ? 'lead' : 'halay';
     if (slot === 0) c.prop = 'mendil';
@@ -584,26 +597,19 @@ export class FestivalSceneSystem {
   // ---------------------------------------------------------------------------------------------------------------- çiçek verme
 
   setUpGifts(run, stage, ready) {
-    const minutes = stage.info.end - stage.info.start;
-    stage.rounds = Math.max(1, Math.min(R.give.maxRounds, Math.floor(minutes / R.give.roundMinutes)));
-    stage.round = Math.min(stage.rounds - 1, Math.floor(stage.info.t * stage.rounds));
-    this.dealGifts(run, stage, ready);
+    for (const { a, b, peace } of giftPairs(this.state, ready, new Set(run.gave.map(([id]) => id)))) this.seatGift(run, stage, a, b, peace);
   }
 
-  dealGifts(run, stage, ready) {
-    const gave = new Set(run.gave.map(([a, b]) => `${a}>${b}`));
-    stage.pairs = [];
-    for (const { a, b, peace } of giftPairs(this.state, ready, gave)) this.seatGift(stage, a, b, peace, gave);
-  }
-
-  seatGift(stage, a, b, peace, gave) {
+  /** Herkesin bir çiçeği vardır: kayıttan dönünce çiçeğini vermiş olanlar yalnızca gülüşür. */
+  seatGift(run, stage, a, b, peace) {
+    const gave = (c) => run.gave.some(([id]) => id === c.id);
     const shy = [a, b].some((c) => SCENE_ROLES.edge.some((t) => c.traits.includes(t))); // içine kapanık kalabalığın ortasında vermez
     const mx = (a.tileX + b.tileX) / 2;
     const my = (a.tileY + b.tileY) / 2;
     // Karşılıklı sıra: çiftler alt alta dizilir, verenler solda alanlar sağda; yer yoksa nerede boşluk varsa
     const block = stage.book.pickBlock(stage.zone, 2, 1, (t) => Math.hypot(t.x + 0.5 - mx, t.y - my) * 0.35 + (shy ? Math.abs(t.gap - 5.5) : Math.abs(t.gap - 2)) + (t.y < stage.box.y ? 1.5 : 0) + ((t.x - stage.box.x) % 3 === 0 ? 0 : 0.6) + ((t.y - stage.box.y) % 2 === 0 ? 0 : 0.6), 0);
     if (!block) return false;
-    const pair = { a: a.id, b: b.id, peace, block, both: 0, flower: (a.id + b.id) % 3, back: !gave.has(`${b.id}>${a.id}`) };
+    const pair = { a: a.id, b: b.id, peace: peace && !gave(a), block, both: gave(a) ? (gave(b) ? R.give.passBack : R.give.pass) : 0, done: gave(a), flower: (a.id + b.id) % 3, back: !gave(b) };
     stage.pairs.push(pair);
     this.parts.set(a.id, { ...(this.parts.get(a.id)?.on ? { on: true } : {}), role: 'main', pair, side: 0 });
     this.parts.set(b.id, { ...(this.parts.get(b.id)?.on ? { on: true } : {}), role: 'main', pair, side: 1 });
@@ -617,7 +623,7 @@ export class FestivalSceneSystem {
       const o = this.world.getCharacter(id);
       if (!o || atOdds(this.state, c, o) || getFriendship(this.state, c, o) < R.give.minScore) continue;
       if (p.spot) stage.book.drop(p.spot.x, p.spot.y);
-      if (this.seatGift(stage, o, c, false, new Set((this.state.festivalScene.run?.gave ?? []).map(([a, b]) => `${a}>${b}`)))) return this.parts.get(c.id);
+      if (this.seatGift(this.state.festivalScene.run, stage, o, c, false)) return this.parts.get(c.id);
     }
     return null;
   }
@@ -714,7 +720,8 @@ export class FestivalSceneSystem {
   seatPair(stage, a, b) {
     const mx = (a.tileX + b.tileX) / 2;
     const my = (a.tileY + b.tileY) / 2;
-    const cost = (t) => Math.hypot(t.x + 0.5 - mx, t.y + 0.5 - my) * 0.25 + Math.abs(t.gap - 1.5) + (t.y + 1 < stage.box.y ? 1.5 : 0);
+    const odds = this.oddsOf(a, b);
+    const cost = (t) => (odds.some((s) => Math.hypot(s.x - t.x - 0.5, s.y - t.y - 0.5) < R.oddsTiles) ? R.odds : 0) + Math.hypot(t.x + 0.5 - mx, t.y + 0.5 - my) * 0.25 + Math.abs(t.gap - 1.5) + (t.y + 1 < stage.box.y ? 1.5 : 0);
     const block = stage.book.pickBlock(stage.zone, 2, 2, cost, 1) ?? stage.book.pickBlock(stage.zone, 2, 2, cost, 0);
     if (!block) return false;
     const pair = { a: a.id, b: b.id, block, at: stage.pairs.length };

@@ -101,15 +101,17 @@ const best = (list, score) => list.reduce((m, c) => {
 }, null)?.c ?? null;
 
 /**
- * Yarışçılar ve hakem: çocuklar ve gençler, yetmezse dinç yetişkinler. Geçen yılın yıldızı yarışmaz, sepeti tutar (yerine yarışacak
- * biri varsa). Dönüş: { racers, referee }.
+ * Yarışçılar ve hakem: çocuklar ve gençler, yetmezse dinç yetişkinler. Geçen yılın yıldızı yarışmaz, sepeti tutar; ondan öncekinin
+ * yıldızı da bir yıl dinlenir (yarışacak başka kimse yoksa ikisi de koşar). Dönüş: { racers, referee }.
  */
 export function racersOf(state, people) {
   const [min, max] = R.race.racers;
   const lastStar = pastOf(state).at(-1)?.star ?? null;
+  const resting = pastOf(state).slice(-2).map((p) => p.star);
   const fit = (c) => c.needs.energy + (c.isChild ? 60 : c.isYouth ? 40 : 0) + (has(c, 'cheerful') || has(c, 'socialButterfly') ? 15 : 0);
   const able = people.filter((c) => !c.isElder && !c.isInjured && !c.illness).sort((a, b) => fit(b) - fit(a) || a.id - b.id);
-  const pool = able.filter((c) => c.id !== lastStar);
+  const pool = able.filter((c) => !resting.includes(c.id));
+  if (pool.length < 2) pool.push(...able.filter((c) => c.id !== lastStar && !pool.includes(c)));
   const young = pool.filter((c) => c.isChild || c.isYouth);
   const racers = young.slice(0, max);
   const limit = Math.min(min, Math.max(1, Math.ceil(people.length * 0.6)));
@@ -194,12 +196,11 @@ function giftScore(state, a, b) {
   return f >= R.give.minScore ? 5 + f : 0;
 }
 
-/** Bir turun çiçek çiftleri [{ a, b, peace }]: a verir (sonra b de verir). gave: verilmişler "a>b"; daha önce hiç vermemiş olanlar önce. */
-export function giftPairs(state, people, gave = new Set()) {
-  const did = new Set([...gave].map((k) => Number(k.split('>')[0])));
+/** Çiçek çiftleri [{ a, b, peace }]: a verir (sonra b de verir). did: çiçeğini vermiş olanların kimlikleri (kayıttan dönünce); vermeyenler önce. */
+export function giftPairs(state, people, did = new Set()) {
   const list = [];
   for (const a of people) for (const b of people) {
-    if (a === b || gave.has(`${a.id}>${b.id}`)) continue;
+    if (a === b) continue;
     const s = giftScore(state, a, b);
     if (s > 0) list.push({ a, b, s: s + (did.has(a.id) ? 0 : 60) + (did.has(b.id) ? 0 : 60) });
   }
@@ -287,11 +288,11 @@ export function sanitizeFestivalScene(raw) {
     run = {
       k: r.k, d: int(r.d), s: r.s, e: r.e,
       race: Object.fromEntries(Object.entries(r.race ?? {}).filter(([id, n]) => int(Number(id)) !== null && int(n) > 0).map(([id, n]) => [id, int(n)])),
+      gave: pairList(r.gave),
+      said: Array.isArray(r.said) && int(r.said[0]) !== null && Array.isArray(r.said[1]) ? [int(r.said[0]), r.said[1].map(int).filter((n) => n !== null)] : [0, []],
       ...(r.star && int(r.star.id) !== null && typeof r.star.n === 'string' ? { star: { id: int(r.star.id), n: r.star.n.slice(0, 40), f: int(r.star.f) ?? 0 } } : {}),
       ...(int(r.lead) !== null ? { lead: int(r.lead) } : {}),
-      gave: pairList(r.gave),
       ...(pairList(r.peace).length ? { peace: pairList(r.peace) } : {}),
-      said: Array.isArray(r.said) && int(r.said[0]) !== null && Array.isArray(r.said[1]) ? [int(r.said[0]), r.said[1].map(int).filter((n) => n !== null)] : [0, []],
     };
   }
   const past = (Array.isArray(raw.past) ? raw.past : []).filter((p) => p && int(p.d) !== null)

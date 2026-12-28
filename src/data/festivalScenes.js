@@ -53,7 +53,7 @@ export const SCENE_RULES = {
     fun: 60,
     traits: { hardworking: 1, natureLover: 1, ambitious: 1, sleepyhead: -1, glutton: -1 },
   },
-  give: { roundMinutes: 40, maxRounds: 3, offer: 5, pass: 9, back: 14, passBack: 18, score: 2, minScore: -5, refuseBelow: -35, refuseFeuds: 3 },
+  give: { offer: 5, pass: 9, back: 14, passBack: 18, score: 2, minScore: -5, refuseBelow: -35, refuseFeuds: 3 },
   pairs: { radius: [7, 6], turnBeats: 16, slowFrom: 0.72, slow: 0.45, farewell: 0.88, second: 0.5 },
   speech: { seconds: 3.4, every: 1.5, max: 4, rest: 7 }, // gerçek saniye: iki söz arası, aynı anda en çok, aynı kişinin susma süresi
   keepPast: 4, // hatırlanan eski şenlik (galip ve halaybaşı art arda aynı kişi olmasın)
