@@ -1,7 +1,7 @@
 // Aşama 50 (Bölüm 0 ve 2) testi: bildirim / kart ve hikâye / çip boşlukları, 40 px dokunma alanları, uzun basınca ipucu, cihaza göre metin,
 // çentik payı, telefon yatayda kapanabilen pencereler.  Kullanım: node tools/sim/tests/50.1-touch-ui.mjs [--verbose]
 import { createChecks, openGame } from '../lib.mjs';
-import { launch, openTouch, SIZES } from '../touch.mjs';
+import { launch, openTouch, rest, until, SIZES } from '../touch.mjs';
 
 const { check, report } = createChecks();
 const errors = [];
@@ -25,9 +25,9 @@ const small = (page) => page.evaluate(() => {
 const device = async (viewport) => {
   const { context, page, errors: errs, touch } = await openTouch(browser, { viewport });
   const ev = (fn, arg) => page.evaluate(fn, arg);
-  const emit = async (event, arg) => { await ev(([e, a]) => game.events.emit(e, a), [event, arg]); await page.waitForTimeout(120); };
+  const emit = async (event, arg) => { await ev(([e, a]) => game.events.emit(e, a), [event, arg]); await rest(page, 120); };
   await ev(() => { game.state.time.paused = true; });
-  await page.waitForTimeout(700);
+  await rest(page, 700);
 
   // Rehber cihaza göre
   const rows = await ev(() => Math.round(document.querySelector('.hud.topbar').getBoundingClientRect().height));
@@ -102,14 +102,15 @@ const device = async (viewport) => {
   for (const [q, tipSel, open] of [['.settings-toggle', '.dock-tip', () => document.querySelector('#ui-layer').classList.contains('has-modal')], ['.hud-welfare', '.hover-tip', () => document.querySelector('#ui-layer').classList.contains('has-modal')]]) {
     const p = await center(q);
     await touch.down(p);
-    await page.waitForTimeout(700);
+    await until(page, (s) => !document.querySelector(s).hidden, tipSel);
     const shown = await ev((s) => { const t = document.querySelector(s); return t.hidden ? '' : t.textContent; }, tipSel);
     await touch.up();
-    await page.waitForTimeout(200);
+    await rest(page, 200);
     const after = await ev((s) => document.querySelector(s).hidden, tipSel);
     const ran = await ev(open);
     await touch.tap(p.x, p.y);
-    await page.waitForTimeout(450);
+    await until(page, open);
+    await rest(page, 450); // ipucunun gecikmesi geçsin: kısa dokunuşta çıkmamalı
     const tapped = await ev(open);
     const tipAfterTap = await ev(() => !document.querySelector('.dock-tip').hidden || !document.querySelector('.hover-tip').hidden);
     check(`${name(viewport)}: ${q} uzun basınca ipucu, kalkınca kaybolur, düğme çalışmaz; kısa dokunuş çalışır`, shown.length > 5 && !/\([A-Z]\)| · [A-Z]/.test(shown) && after && !ran && tapped && !tipAfterTap, J([shown.slice(0, 60), after, ran, tapped, tipAfterTap]));
@@ -122,7 +123,7 @@ const device = async (viewport) => {
       if (kind === 'sakin') await emit('ui:selectCharacter', await ev(() => game.state.characters[0].id));
       else await emit('ui:selectBuilding', await ev(() => game.state.buildings.find((b) => b.type === 'cabin').id));
       for (const t of ['Bir', 'İki', 'Depo doldu: odun, taş ve yiyecek fazlası boşa gidiyor; bir Kiler kur ya da fazlasını tüccara sat, yoksa emek boşa gider']) await emit('toast', { text: `${t} ${kind}`, tone: 'warn', icon: 'hammer' });
-      await page.waitForTimeout(300);
+      await rest(page, 300);
       const gap = await ev(() => document.querySelector('.ui-cards > .panel:not([hidden])').getBoundingClientRect().top - Math.max(...[...document.querySelectorAll('.toast')].map((t) => t.getBoundingClientRect().bottom)));
       check(`Bölüm 0: ${name(viewport)} bildirim açık ${kind} kartını örtmez`, gap >= 0, `${gap} px`);
       await emit(kind === 'sakin' ? 'ui:selectCharacter' : 'ui:selectBuilding', null);
@@ -147,7 +148,7 @@ const desktop = async () => {
     game.events.emit('relationship:partnered', { a: b, b: c });
     game.events.emit('ui:setTool', { tool: 'build' });
   });
-  await page.waitForTimeout(1300);
+  await rest(page, 1300);
   const d = await page.evaluate(() => {
     const top = (q) => document.querySelector(q).getBoundingClientRect();
     return { rows: top('.hud.topbar').height, gap: top('.ui-left').top - top('.hud-under').bottom, cards: document.querySelectorAll('.story-card').length, guide: document.querySelector('.guide-text').textContent, touch: document.documentElement.classList.contains('is-touch'), key: Boolean(document.querySelector('.dock kbd').offsetParent), hint: document.querySelector('.title-controls-hint').textContent, list: document.querySelectorAll('.settings-touch-list .settings-key').length, vh: document.querySelector('#game-root').getBoundingClientRect().height };

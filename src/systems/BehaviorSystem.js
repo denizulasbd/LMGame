@@ -764,7 +764,7 @@ export class BehaviorSystem {
     // (13. aşama) Güneş Saati Küresi üretim ve işleme yapılarında verimi artırır; (40.4) building.efficiency komşuluk sinerjisini taşır
     if (building.definition.processing) return this.process(building, amount * (building.efficiency ?? 1) * relicProductionMultiplier(this.state) * (building.type === 'mill' ? schemeBakeMultiplier(this.state) : 1), c);
     const production = productionOf(building); // (24. aşama) bahçede seçili mahsulün ürünü ve verimi
-    if (!production) return false;
+    if (!production || building.resting) return false; // (51) deposu dolan iş yerinde iş biter
     // Verim (oduncu için çevredeki ağaç sayısı) StructureSystem'de hesaplanır; Bereket Boynuzu yiyeceği artırır
     building.productionBuffer += (production.perHour / 60) * amount * building.efficiency * relicProductionMultiplier(this.state, production.resource);
     let whole = Math.floor(building.productionBuffer);

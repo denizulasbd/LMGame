@@ -30,7 +30,7 @@ export const UPKEEP = {
   },
 };
 
-// (44) Bakımın ALTIN kısmı kasabayla büyür (mal kısmı 43.1'deki gibi sabit): altın = taban altın × kademe çarpanı × (1 + ek sakin × perResident).
+// (44) Bakımın ALTIN kısmı kasabayla büyür (mal kısmı: UPKEEP_GOODS): altın = taban altın × kademe çarpanı × (1 + ek sakin × perResident).
 //   tier           : kademe çarpanı (Kasaba = 1; Gelişmiş Şehir daha pahalı)
 //   basePopulation : bu sakin sayısına kadar ek yok (Kasaba'nın nüfus koşulu); üstündeki her sakin için perResident eklenir
 //   maxFactor      : toplam çarpanın üst sınırı
@@ -40,6 +40,21 @@ export const UPKEEP_SCALE = {
   basePopulation: 20,
   perResident: 0.07,
   maxFactor: 10,
+};
+
+// (51) Bakımın MAL kısmı da kasabayla büyür, ama yalnızca dolu depodan: mal = taban × kademe çarpanı × nüfus eki (UPKEEP_SCALE.perResident)
+// × malın ağırlığı. Depo yarının altındayken eski taban (1) istenir; darda olan ya da hâlâ büyüyen kasabanın inşaatı yavaşlamaz.
+//   weight      : işlenmiş mallar (kumaş, şerbet) halkın da ihtiyacıdır, çok daha yavaş büyür
+//   surplusFrom : fazla, depo sınırının bu kadarının ve en pahalı yapı bedelinin (Upkeep.js DEAREST) üstünde başlar
+//   surplusShare: büyüyen kısım bir yapı için o fazlanın en çok bu kadarıdır (bakım hiçbir malı bitirmez)
+//   reserved    : kış payı olan mal; ödeme payın altına indirecekse o gün istenmez (TownDemand.winterReserve)
+export const UPKEEP_GOODS = {
+  tier: { 3: 3, 4: 15 },
+  maxFactor: 60,
+  weight: { cloth: 0.1, sherbet: 0.1 },
+  surplusFrom: 0.5,
+  surplusShare: 0.15,
+  reserved: ['wood'],
 };
 
 export const UPKEEP_TEXT = {

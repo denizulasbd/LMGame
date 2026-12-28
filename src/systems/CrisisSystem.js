@@ -25,7 +25,7 @@
 // doğrudan çağırabilir (startFire, warnRaid, resolveRaid, injure).
 import { CRISIS, FIRE, GUARD, BANDIT, INJURY, REPAIR, CRISIS_DIFFICULTY } from '../data/crisis.js';
 import { FATAL } from '../data/lifeStages.js';
-import { upkeepFactor } from './Upkeep.js'; // (40.3)
+import { upkeepFactor } from './UpkeepEffect.js'; // (40.3)
 import {
   emptyCrisis,
   crisisRate,

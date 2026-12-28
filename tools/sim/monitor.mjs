@@ -682,7 +682,7 @@ export async function installMonitor(page) {
             if (!b.functional || !b.definition.production || b.damaged) continue;
             const key = `${b.type}@${b.tileX},${b.tileY}`;
             const full = (s.resources[b.definition.production.resource] ?? 0) >= s.storageCapacity; // depo dolu: üretim boşa gider
-            if (m.worked.has(b.id) && b.producedToday === 0 && !full) m.idleWorkplaces[key] = (m.idleWorkplaces[key] ?? 0) + 1;
+            if (m.worked.has(b.id) && b.producedToday === 0 && !full && !b.resting) m.idleWorkplaces[key] = (m.idleWorkplaces[key] ?? 0) + 1;
             else delete m.idleWorkplaces[key];
           }
           m.worked.clear();

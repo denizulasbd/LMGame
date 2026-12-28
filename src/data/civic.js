@@ -38,6 +38,8 @@ export const PULSE_ARROWS = { up: '↑', flat: '→', down: '↓' };
 export const PULSE_ARROW_TEXT = { up: 'yükseliyor', flat: 'durgun', down: 'düşüyor' };
 export const RENOWN_ARROWS = { up: '▲', flat: '▬', down: '▼' };
 
+const signed = (n) => `${n < 0 ? '−' : '+'}${Math.abs(n)}`;
+
 export const CIVIC_TEXT = {
   title: 'Halk ve Krallık',
   chips: {
@@ -101,11 +103,18 @@ export const CIVIC_TEXT = {
     whyTitle: 'Neyden oluşuyor?',
     immTitle: 'Yeni sakin gelir mi?',
     avgBase: (avg) => `Sakinler ortalama %${avg} mutlu`,
-    extraBonus: (bonus) => `Süs, bonus ve yapılardan ${bonus > 0 ? '+' : '−'}${String(Math.abs(bonus)).replace('.', ',')}`,
-    aesthetic: (pct) => `Kasaba güzelliği: +%${pct}`,
+    // (51) Puanlı satırların toplamı ekrandaki refahtır; "İçinde" satırları bonusun ayrıntısıdır, ayrıca sayılmaz
+    extraBonus: (points, capped = false) => `Yapı ve olay bonusları: ${signed(points)}${capped ? ' (en çok bu kadarı sayılır)' : ''}`,
+    beautyName: 'Kasaba güzelliği',
+    goldenName: 'Altın Çağ',
+    inside: (names) => `İçinde: ${names.join(', ')}`,
+    aesthetic: (points, pct) => `Kasaba güzelliği: ${signed(points)} (%${pct})`,
+    golden: (points) => `Altın Çağ: ${signed(points)}`,
+    heart: (points, causes) => `Halkın gönlü: ${signed(points)} (${causes.length ? causes.join(', ') : points < 0 ? 'eski kırgınlıklar' : 'yönetimden memnun'})`,
+    top: (points) => (points > 0 ? `Eski hesaptan kalan, yavaşça azalıyor: ${signed(points)}` : `Zirveye yaklaştıkça zorlaşır: ${signed(points)}`),
     missingLuxury: (names, loss) => `Eksik lüks: ${names} (−${loss})`,
     expectation: (causes, pct) => `${causes} akışı aksıyor: kalıcı bonuslar %${pct}`,
-    buffHappiness: (name, delta) => `${name}: ${delta > 0 ? '+' : '−'}${Math.abs(delta)}`,
+    buffHappiness: (name, delta) => `İçinde: ${name} ${signed(delta)}`,
     advice: 'Süs, fener ve ağaç plakaları refahı yükseltir.',
   },
   pulse: {

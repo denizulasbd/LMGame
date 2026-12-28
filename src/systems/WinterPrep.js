@@ -2,6 +2,7 @@
 // zar çekmez). Sayılar data/winterPrep.js'te, uyarıyı yayınlayan HeatingSystem'dedir.
 //   daysToWinter(state)              : kışın ilk gününe kaç gün var (kışta 0)
 //   winterNeeds(state, woodPerDay)   : { toWinter, days, people, homes, wood, food, woodLimit, foodLimit, woodStock, foodStock, short }
+//   winterShare(state, woodPerDay)   : { wood, food } bugün ayrılması gereken kış payı (kış dışında tüm kış, kışta kalan günler)
 //   winterStage(toWinter)            : bu gün hangi uyarı aşaması (1: kışa 3-4 gün, 2: kışa 1 gün; yoksa 0)
 //   winterPrepLine(needs)            : tek satır metin
 import { getSeason, calendarOffsetOf, CALENDAR } from '../data/seasons.js';
@@ -20,6 +21,17 @@ export function daysToWinter(state) {
 export function winterStage(toWinter) {
   const hit = WINTER_PREP.stages.find((s) => toWinter >= s.minDays && toWinter <= s.maxDays);
   return hit ? hit.id : 0;
+}
+
+/** (51) Kış payı: bugünkü ev ve nüfusla sıradaki kışın (kıştaysak kalan günlerin) odunu ve yiyeceği. */
+export function winterShare(state, woodPerDay) {
+  const offset = calendarOffsetOf(state);
+  const today = state?.time?.day ?? 1;
+  let days = 0;
+  if (getSeason(today, offset).cold) while (days < CALENDAR.daysPerSeason && getSeason(today + days, offset).cold) days++;
+  else days = CALENDAR.daysPerSeason;
+  const people = (state.characters ?? []).filter((c) => !c.role).length;
+  return { wood: Math.ceil(woodPerDay * days), food: Math.ceil(people * WINTER_PREP.foodPerPersonPerDay * days) };
 }
 
 const roundTo = (value, step) => Math.round(value / step) * step;

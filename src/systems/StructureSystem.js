@@ -22,6 +22,8 @@ import { schemeGardenMultiplier } from './Exploration.js';
 import { wellGardenMultiplier } from './Crisis.js';
 import { scarecrowGardenMultiplier } from './TownDecor.js';
 import { storageLimit } from './Granary.js';
+import { storeRest } from './StoreRest.js';
+import { STORE_REST } from '../data/storeRest.js';
 import { luxuryHungry } from './Refinery.js';
 import { PASTURE } from '../data/herds.js';
 import { processingOf } from './Recipes.js';
@@ -231,6 +233,12 @@ export class StructureSystem {
       }
       building.frozen = Boolean(def.production?.seasonal) && building.efficiency <= 0;
       if (!def.crafting && !def.processing && !def.apothecary && !def.field) building.idle = false;
+      if (STORE_REST.types[building.type]) { // (51) deposu dolan ocak, maden, oduncu ve ağıl dinlenir
+        const { resting, reason } = storeRest(this.state, building, season.key);
+        building.resting = resting;
+        building.idle = resting;
+        building.processStatus = reason;
+      }
       if (def.processing) this.updateProcessing(building, processingOf(building, this.state.resources));
       if (def.apothecary) this.updateApothecary(building, def.apothecary);
       if (building.isBurning) {

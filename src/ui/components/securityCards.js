@@ -7,6 +7,7 @@ import { TOWN_TIERS } from '../../data/town.js';
 import { SECURITY_TEXT as T } from '../../data/security.js';
 import { securityState, recentEvents, calmText, raidReport } from '../../systems/Security.js';
 import { raidCard } from './crisisCards.js';
+import { touchWords } from '../../core/PointerMode.js'; // (51)
 
 const line = (text, cls = '') => el('div', { className: `civic-row ${cls}`.trim(), text });
 const iconLine = (icon, text) => el('div', { className: 'civic-row security-event' }, [el('img', { src: getAnyIconURL(icon), alt: '' }), el('span', { text })]);
@@ -28,7 +29,7 @@ export function buildSecurityDetail(state, { emit, close }) {
 
   const now = [];
   for (const b of s.burning) {
-    const row = button(T.burning(b.name, Math.round(b.fireProgress ?? 0)), '', () => { close(); emit('ui:selectBuilding', b.id); });
+    const row = button(touchWords(T.burning(b.name, Math.round(b.fireProgress ?? 0))), '', () => { close(); emit('ui:selectBuilding', b.id); });
     now.push(row);
   }
   if (s.raid) now.push(raidCard(state, emit));

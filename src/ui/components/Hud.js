@@ -66,6 +66,8 @@ import { DISCONTENT } from '../../data/loyalty.js';
 import { CIVIC_UI, CIVIC_TEXT, PULSE_LEVELS, DIRECTION_ICONS, PULSE_ARROW_TEXT } from '../../data/civic.js';
 import { civicSummary, hallOf } from '../../systems/Civic.js';
 import { TopbarFit } from '../topbarFit.js'; // (49.0)
+import { phoneShape } from '../../core/PointerMode.js';
+import { PHONE } from '../../data/touch.js'; // (51)
 
 /** (30.3) "≈ 2,4 gün" */
 export function formatDays(days) {
@@ -195,7 +197,7 @@ export class Hud {
     // (21. aşama) açık dilekçeler ve isyan
     const petitions = state.petitions?.list ?? [];
     const revoltNow = state.trust?.revolt ?? null;
-    const buffKey = `${state.valley}|${state.doctrine?.chosen}|${lateGameActive(state)}|${missingLuxuries(state).join(',')}|${buffs.map((b) => `${b.key}:${Math.ceil(b.minutesLeft / 60)}`).join('|')}|${heating}|${freezing}|${sick}|${away}|${storm?.kind}|${damaged}|${festival?.theme}:${festival?.stage}|${fairNow?.type}:${fairNow?.phase}|${guestNow?.type}:${guestNow?.guest.name}:${guestNow?.guest.leaving}|${rally}|${petitions.map((p) => `${p.id}${p.status}`).join(',')}|${revoltNow ? `${revoltNow.rioters.length}:${revoltNow.raids.length}:${revoltNow.leaderId ?? ''}` : ''}|${Math.min(50, Math.round(trustValue(state)))}|${state.tax?.rate}|${state.crown?.notice ? `${state.crown.notice.amount}:${Math.ceil((state.crown.nextLevyAt - state.totalMinutes) / 60)}:${levyPlan(state, state.crown.notice.amount).ok}` : ''}|${state.crown?.decree ? `${state.crown.decree.id}:${Math.ceil((state.crown.decree.deadline - state.totalMinutes) / 60)}` : ''}|${state.exodus?.active}|${burning.map((b) => `${b.id}:${Math.floor(b.fireProgress / 10)}`).join(',')}|${raidLeft}|${injured}|${state.buildings.filter((b) => b.damaged && (b.damageKind === 'fire' || b.damageKind === 'raid')).length}|${state.rites?.active ? `${state.rites.active.names.join()}:${state.rites.active.condolence}` : ''}|${Math.floor(state.totalMinutes / 60)}`;
+    const buffKey = `${this.phone ? PHONE.chips : CHIP_LIMIT}|${state.valley}|${state.doctrine?.chosen}|${lateGameActive(state)}|${missingLuxuries(state).join(',')}|${buffs.map((b) => `${b.key}:${Math.ceil(b.minutesLeft / 60)}`).join('|')}|${heating}|${freezing}|${sick}|${away}|${storm?.kind}|${damaged}|${festival?.theme}:${festival?.stage}|${fairNow?.type}:${fairNow?.phase}|${guestNow?.type}:${guestNow?.guest.name}:${guestNow?.guest.leaving}|${rally}|${petitions.map((p) => `${p.id}${p.status}`).join(',')}|${revoltNow ? `${revoltNow.rioters.length}:${revoltNow.raids.length}:${revoltNow.leaderId ?? ''}` : ''}|${Math.min(50, Math.round(trustValue(state)))}|${state.tax?.rate}|${state.crown?.notice ? `${state.crown.notice.amount}:${Math.ceil((state.crown.nextLevyAt - state.totalMinutes) / 60)}:${levyPlan(state, state.crown.notice.amount).ok}` : ''}|${state.crown?.decree ? `${state.crown.decree.id}:${Math.ceil((state.crown.decree.deadline - state.totalMinutes) / 60)}` : ''}|${state.exodus?.active}|${burning.map((b) => `${b.id}:${Math.floor(b.fireProgress / 10)}`).join(',')}|${raidLeft}|${injured}|${state.buildings.filter((b) => b.damaged && (b.damageKind === 'fire' || b.damageKind === 'raid')).length}|${state.rites?.active ? `${state.rites.active.names.join()}:${state.rites.active.condolence}` : ''}|${Math.floor(state.totalMinutes / 60)}`;
     const cases = caseChips(state); // (32.2) Adalet Sarayı'nın açık davaları
     const caseKey = cases.map((x) => `${x.id}${x.urgent ? '!' : ''}`).join(',');
     const griefKey = mourners * 10000 + shaken * 100 + (griefId % 97);
@@ -373,8 +375,9 @@ export class Hud {
       // (32.2) Dava · {suçlu}: kriz ve karar bekleyenlerden sonra (grup 1,5); tıklayınca dava dosyası açılır, oyun durmaz
       for (const ch of cases) add(1.5, 'scales', ch.text, ch.tip, ` is-case${ch.urgent ? ' is-short' : ''}`, () => ev.emit('ui:openCase', { id: ch.id }));
       list.sort((x, y) => x.group - y.group || x.seq - y.seq);
-      const shownChips = list.slice(0, CHIP_LIMIT);
-      const rest = list.slice(CHIP_LIMIT);
+      const limit = this.phone ? PHONE.chips : CHIP_LIMIT; // (51) telefonda iki önemli çip
+      const shownChips = list.slice(0, limit);
+      const rest = list.slice(limit);
       const make = (d) => {
         const bt = adoptTip(el('button', { className: `buff-chip is-action is-click${d.cls}`, type: 'button', tabIndex: -1 }, [el('img', { src: getAnyIconURL(d.icon), alt: '' }), d.text]), d.title); // (30.3) özel ipucu
         bt.addEventListener('mousedown', (e) => e.preventDefault());
@@ -388,7 +391,7 @@ export class Hud {
       this.moreList.replaceChildren(...rest.map(make));
       this.moreButton.hidden = rest.length === 0;
       this.moreCount.textContent = String(rest.length);
-      this.moreButton.title = chipTip({ what: `${rest.length} olay daha var.`, why: `Çubukta en çok ${CHIP_LIMIT} çip görünür (kriz, karar bekleyenler, süreli etkiler sırasıyla).`, left: 'Her olayın kendi süresi çipinde yazar.', effect: 'Tıkla: listeyi aç / kapat.' });
+      this.moreButton.title = chipTip({ what: `${rest.length} olay daha var.`, why: `Çubukta en çok ${limit} çip görünür (kriz, karar bekleyenler, süreli etkiler sırasıyla).`, left: 'Her olayın kendi süresi çipinde yazar.', effect: 'Tıkla: listeyi aç / kapat.' });
       if (!rest.length) this.setMoreOpen(false);
       this.chipList = list;
       this.buffs.hidden = chips.length === 0 && rest.length === 0;
@@ -729,6 +732,7 @@ export class Hud {
     if (now - this.welfareAt >= WELFARE_REFRESH_MS || game.state.townName !== this.lastTownName) {
       this.welfareAt = now;
       this.lastTownName = game.state.townName;
+      this.arrange();
       this.renderTitle(game.state);
       this.renderWelfare(game.state);
       this.renderResourceTips(game.state);
@@ -749,6 +753,20 @@ export class Hud {
     }
     this.renderWatch(game.state);
     this.fit.update(); // (49.0) sığmıyorsa önce etiketler gizlenir, sonra ikinci satıra geçilir
+  }
+
+  /** (51) Telefon dikey: sakin sayısı ve ses düğmesi kasaba adının satırına geçer, böylece üst çubuk üç satırda kalır. */
+  arrange() {
+    this.phone = phoneShape();
+    const portrait = this.phone === 'portrait';
+    if (portrait === Boolean(this.portrait)) return;
+    this.portrait = portrait;
+    const [town, time, res] = this.fit.zones;
+    if (portrait) town.append(this.populationWrap, this.muteButton);
+    else {
+      res.append(this.populationWrap);
+      time.append(this.muteButton);
+    }
   }
 
   /** (30.2) Yakından izlenen sakinlerin küçük portreleri: ruh hali işareti, ipucunda etkinlik; tıklayınca seçer. */

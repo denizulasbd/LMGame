@@ -20,7 +20,7 @@
 //               'resentful' etiketi (karalama). 'population:left' { reason: 'exile' }; sayaç justice.stats.court.exiled.
 import { COURT, SENTENCES, VERDICT_EFFECTS, REVEAL, EXILE, SHAME, COURT_TEXT, BANDS, BAND_REASONS, STATEMENTS, VICTIM_PLEAS, WITNESS_LINES, VICTIM_RELATION, CRIMES } from '../data/justice.js';
 import { engineOn } from './Engines.js';
-import { upkeepFactor } from './Upkeep.js'; // (40.3)
+import { upkeepFactor } from './UpkeepEffect.js'; // (40.3)
 import { addMemory } from './MemorySystem.js';
 import { getFriendship } from './RelationshipSystem.js';
 import { removeResident } from './DesertionSystem.js';

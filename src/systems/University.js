@@ -10,7 +10,7 @@ import { PROFESSIONS } from '../data/apprenticeship.js';
 import { SKILLS, SKILL_LEVELS } from '../data/skills.js';
 import { primarySkill } from './SkillSystem.js';
 import { engineOn } from './Engines.js';
-import { upkeepFactor } from './Upkeep.js'; // (40.3)
+import { upkeepFactor } from './UpkeepEffect.js'; // (40.3)
 import { AGING } from '../data/lifeStages.js';
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));

@@ -20,7 +20,7 @@ import { isWithinHours } from './StructureSystem.js';
 import { Boat } from '../entities/Boat.js';
 import { relicExportCapacity, relicExportValue } from './Luxury.js';
 import { cycleMultiplier } from './MarketCycle.js'; // (40.2)
-import { upkeepFactor } from './Upkeep.js'; // (40.3)
+import { upkeepFactor } from './UpkeepEffect.js'; // (40.3)
 import { traceExportMultiplier, traceCapacityMultiplier } from './StoryArcs.js'; // (40.5)
 import { emptyTradePost, portSale } from './TradePost.js'; // (44) Liman ve İskele aynı pazarı kullanır
 

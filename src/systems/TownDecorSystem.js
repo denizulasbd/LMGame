@@ -6,7 +6,7 @@
 import { CONFIG } from '../config.js';
 import { NOTICE_BOARD, BANDSTAND, HERO_STATUE } from '../data/townDecor.js';
 import { engineOn } from './Engines.js';
-import { upkeepFactor } from './Upkeep.js'; // (40.3)
+import { upkeepFactor } from './UpkeepEffect.js'; // (40.3)
 import { clamp } from '../utils/math.js';
 import {
   hasNoticeBoard,

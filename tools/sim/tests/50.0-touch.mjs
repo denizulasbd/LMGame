@@ -1,7 +1,7 @@
 // Aşama 50 (Bölüm 1) testi: gerçek dokunma olaylarıyla harita (kaydırma, kıstırma, seçme, uzun basma), araçlar (Kur / Vazgeç, Topla, Yık)
 // ve fare davranışının değişmediği.  Kullanım: node tools/sim/tests/50.0-touch.mjs [--verbose]
 import { createChecks } from '../lib.mjs';
-import { launch, openTouch, calm, SIZES } from '../touch.mjs';
+import { launch, openTouch, calm, frames, until, SIZES } from '../touch.mjs';
 
 const { check, report } = createChecks();
 const errors = [];
@@ -47,7 +47,8 @@ const tools = async () => {
   });
   const cabin = await ev(() => { const b = game.state.buildings.find((x) => x.type === 'cabin'); T.center(b.tileX, b.tileY + 1); return { id: b.id, ...T.screen(b.tileX, b.tileY + 1) }; });
   await touch.tap(cabin.x, cabin.y);
-  await page.waitForTimeout(500);
+  await until(page, () => clicks > 0 && document.documentElement.classList.contains('is-touch'));
+  await frames(page, 5); // gecikmeli gelebilecek ikinci (sahte) tıklama da işlensin
   let s = await ev(() => ({ sel: game.scenes.current.selectedBuildingId, clicks, touch: document.documentElement.classList.contains('is-touch') }));
   check('b) dokunuş yapıyı seçer ve yalnızca bir kez işlenir (sahte fare tıklaması yok)', s.sel === cabin.id && s.clicks === 1 && s.touch, J(s));
   // Takılan sayfa: parmak 50 ms basılıyken 700 ms donma; kısa dokunuş uzun basma sayılmaz (haritada ve düğmede)
@@ -57,11 +58,12 @@ const tools = async () => {
     window.freeze = true;
   });
   await touch.tap(cabin.x, cabin.y);
-  await page.waitForTimeout(400);
+  await until(page, (id) => game.scenes.current.selectedBuildingId === id, cabin.id);
+  await frames(page);
   const gear = await page.locator('.settings-toggle').boundingBox();
   s = await ev(() => ({ sel: game.scenes.current.selectedBuildingId }));
   await touch.tap(gear.x + gear.width / 2, gear.y + gear.height / 2);
-  await page.waitForTimeout(400);
+  await until(page, () => document.querySelector('#ui-layer').classList.contains('has-modal'));
   s.settings = await ev(() => { window.freeze = false; const open = document.querySelector('#ui-layer').classList.contains('has-modal'); game.ui.modals.closeCurrent(); return open; });
   check('b) sayfa takılsa da kısa dokunuş uzun basma sayılmaz (harita ve düğme)', s.sel === cabin.id && s.settings, J(s));
   await ev(() => game.events.emit('ui:selectBuilding', null));
@@ -75,9 +77,10 @@ const tools = async () => {
     return null;
   });
   if (who) await touch.tap(who.x, who.y);
+  if (who) await until(page, (id) => game.scenes.current.selectedId === id, who.id);
   check('b) dokunuş sakini seçer', who && (await ev(() => game.scenes.current.selectedId)) === who.id, J(who));
   await ev(() => { game.events.emit('ui:selectCharacter', null); window.clicks = 0; log.length = 0; });
-  await page.waitForTimeout(100);
+  await frames(page);
   const p1 = await ev(() => { const b = game.state.buildings.find((x) => x.type === 'cabin'); T.center(b.tileX, b.tileY + 1); return T.screen(b.tileX, b.tileY + 1); });
   await touch.drag(p1, { x: p1.x + 60, y: p1.y });
   s = await ev(() => ({ clicks, b: game.scenes.current.selectedBuildingId, c: game.scenes.current.selectedId }));
@@ -86,11 +89,12 @@ const tools = async () => {
   // Uzun basma: harita ipucu; parmak kalkınca kaybolur, seçim yapmaz
   const p2 = await ev(() => { const b = game.state.buildings.find((x) => x.type === 'cabin'); T.center(b.tileX, b.tileY + 1); return T.screen(b.tileX, b.tileY + 1); });
   await touch.down(p2);
-  await page.waitForTimeout(900);
+  await until(page, () => { const t = document.querySelector('.map-tooltip'); return !t.hidden && t.textContent.length > 5; });
   const tip = () => ev(() => { const t = document.querySelector('.map-tooltip'); const r = t.getBoundingClientRect(); return { hidden: t.hidden, text: t.textContent, bottom: r.bottom }; });
   const shown = await tip();
   await touch.up();
-  await page.waitForTimeout(150);
+  await until(page, () => document.querySelector('.map-tooltip').hidden);
+  await frames(page);
   const gone = await tip();
   s = await ev(() => ({ clicks, b: game.scenes.current.selectedBuildingId }));
   check('uzun basma harita ipucunu parmağın üstünde gösterir; kalkınca kaybolur, seçim yapmaz', !shown.hidden && shown.text.length > 5 && shown.bottom < p2.y && gone.hidden && s.clicks === 0 && s.b === null, J([shown, gone, s]));
@@ -118,7 +122,7 @@ const tools = async () => {
   const OK = '.touch-confirm-btn.is-ok';
   const NO = '.touch-confirm-btn.is-cancel';
   await ev(() => game.events.emit('ui:setTool', { tool: 'build', buildType: 'cabin' }));
-  await page.waitForTimeout(100);
+  await frames(page);
   const start = await bar();
   check('c) kurma aracı: çubuk çıkar, yer seçilmeden Kur kapalı', !start.hidden && start.off && start.ok === 'Kur', J(start));
   let spot = await spotOf('cabin');
@@ -150,7 +154,7 @@ const tools = async () => {
   await touch.tap(spot.at.x, spot.at.y);
   const road = await bar();
   const s2 = await snap();
-  await page.waitForTimeout(300);
+  await frames(page);
   await press(OK);
   check('c) yol üstüne: düğme "Yolu sök ve kur" der, ikinci dokunuş istemez', road.ok === 'Yolu sök ve kur' && /yol karosu/.test(road.text) && s2.sites === s1.sites && (await snap()).sites === s2.sites + 1, J(road));
 
@@ -202,7 +206,7 @@ const tools = async () => {
   await touch.down(row.a, other);
   for (let i = 1; i <= 8; i++) { await touch.move({ x: row.a.x + i * 8, y: row.a.y }, { x: other.x + i * 8, y: other.y }); await page.waitForTimeout(16); }
   await touch.up();
-  await page.waitForTimeout(100);
+  await frames(page);
   s = await ev(() => ({ jobs: T.jobs(), stroke: game.scenes.current.tools.stroke, phase: game.input.touch.phase, n: game.input.touch.pointers.size, held: game.input.mouse.leftHeld }));
   check('d) iki parmakla başlayan hareket hiç emir vermez, kamera kayar, basılı durum kalmaz', s.jobs === jobs && !s.stroke && s.phase === 'idle' && s.n === 0 && !s.held && Math.abs((c0.x - (await cam(page)).x) * c0.zoom - 64) < 3, J(s));
   row = await trees();
@@ -215,9 +219,9 @@ const tools = async () => {
   for (let i = 1; i <= 10; i++) { await touch.move({ x: f1.x + i * 10, y: f1.y }, { x: f2.x + i * 10, y: f2.y }); await page.waitForTimeout(16); }
   const mid = await ev(() => ({ jobs: T.jobs(), stroke: Boolean(game.scenes.current.tools.stroke) }));
   await touch.up({ x: f1.x + 100, y: f1.y }); // yalnızca ikinci parmak kalkar
-  await page.waitForTimeout(50);
+  await frames(page);
   await touch.up();
-  await page.waitForTimeout(80);
+  await frames(page);
   s = await ev(() => ({ jobs: T.jobs(), stroke: Boolean(game.scenes.current.tools.stroke), phase: game.input.touch.phase }));
   check('d) fırça sırasında ikinci parmak: emir verme durur, kamera kayar, sonra basılı durum kalmaz', mid.jobs === jobs && !mid.stroke && s.jobs === jobs && !s.stroke && s.phase === 'idle' && Math.abs((c1.x - (await cam(page)).x) * c1.zoom - 100) < 4, J([jobs, mid, s, c1, await cam(page)]));
   // pointercancel, sekme değişimi, döndürme
@@ -225,7 +229,7 @@ const tools = async () => {
     row = await trees();
     await touch.drag(row.a, row.b, { end: false });
     await end();
-    await page.waitForTimeout(120);
+    await frames(page);
     const r = await ev(() => ({ stroke: Boolean(game.scenes.current.tools.stroke), phase: game.input.touch.phase, n: game.input.touch.pointers.size }));
     await touch.cancel().catch(() => {});
     return !r.stroke && r.phase === 'idle' && r.n === 0;
@@ -262,10 +266,11 @@ const tools = async () => {
   const css = await ev(() => ({ canvas: getComputedStyle(document.querySelector('#game-canvas')).touchAction, root: getComputedStyle(document.documentElement).touchAction, over: getComputedStyle(document.body).overscrollBehaviorY }));
   check('sayfa kendisi kaymaz, büyümez, aşağı çekince yenilenmez', css.canvas === 'none' && css.root === 'pan-x pan-y' && css.over === 'none', J(css));
   await ev(() => game.events.emit('ui:toggleSettings'));
-  await page.waitForTimeout(150);
+  await frames(page);
+  await ev(() => Promise.all(document.querySelector('.modal-window:not([hidden])').getAnimations().map((a) => a.finished)));
   const list = await page.locator('.settings-panel').boundingBox();
   await touch.drag({ x: list.x + 30, y: list.y + list.height - 60 }, { x: list.x + 30, y: list.y + 80 });
-  await page.waitForTimeout(300);
+  await until(page, () => document.querySelector('.settings-panel').scrollTop > 50);
   check('pencerelerin içi parmakla kayar', (await ev(() => document.querySelector('.settings-panel').scrollTop)) > 50);
   await ev(() => game.events.emit('ui:toggleSettings'));
   errors.push(...errs);
@@ -288,7 +293,7 @@ const mouse = async () => {
     }
     return null;
   }, roads);
-  const wait = (ms = 120) => page.waitForTimeout(ms);
+  const wait = () => frames(page);
   await page.mouse.move(640, 300);
   await ev(() => game.events.emit('ui:setTool', { tool: 'build', buildType: 'cabin' }));
   let at = await find(false);
@@ -343,10 +348,12 @@ const mouse = async () => {
   at = await find(false);
   n = await ev(() => T.sites());
   await touch.tap(at.x, at.y);
-  await wait(500);
+  await until(page, () => !document.querySelector('.touch-confirm').hidden);
+  await wait();
   const finger = await ev(() => ({ n: T.sites(), bar: !document.querySelector('.touch-confirm').hidden }));
   await page.mouse.move(at.x + 5, at.y + 5);
   await page.mouse.move(at.x, at.y);
+  await until(page, () => document.querySelector('.touch-confirm').hidden);
   await wait();
   const back = await ev(() => document.querySelector('.touch-confirm').hidden);
   await page.mouse.click(at.x, at.y);

@@ -2,6 +2,17 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 51 — Kararın Bedeli (SAVE_VERSION 43 kalır; isteğe bağlı `town.heartAt`, dilekçede `scale`, yapıda `resting`)
+- Telefon: üst çubuk üç satır, en çok iki önemli çip (gerisi "Olaylar"da); "Anladım" ve bildirimler dock'un ya da birbirinin üstüne binmez; "Dokun:".
+- Refah (`data/welfare.js`, `Welfare.js`, `TownStatus.welfareBreakdown`): halkın gönlü (sadakat ortalaması) puan düşürür, Sakin ve üstünde düşüş yok; %85'in üstünü sakinlerin gerçekten iyi olması açar.
+- Düzeltme: güzellik, bonus ve Altın Çağ birlikte refahı ihtiyaç ortalamasının en çok 15 puan üstüne çıkarır (halk zordayken daralır, en az 5).
+- "Neyden oluşuyor?" yalnızca sayılan bonusu yazar, satırların toplamı refahtır; "Halkın gönlü" nedenlerini Nabız'dan alır. Eski kayıtta geçiş 2 gün sürer.
+- Bakımın mal kısmı (`UPKEEP_GOODS`): Kasaba ve Şehir'de, yalnızca yarısından dolu depodan ve en pahalı yapının bedelinin üstünden; odunda kış payı korunur.
+- Düzeltme (`data/storeRest.js`, `StoreRest.js`): ürettiği malların hepsi dolunca ocak, maden, oduncu ve koyun ağılı dinlenir; %90'ın altında yeniden başlar.
+- Kraliyet Fermanı ve alet / atölye dilekçesi (`data/townDemand.js`, `TownDemand.js`): mal ve ödül nüfusla aynı oranda büyür; açık istekler eski miktarıyla biter.
+- Testler: `51.0`, `51.1`, `51.2`; dokunma testleri sabit süre yerine oyun karesi ve beklenen durumu bekler (`touch.mjs` `frames`, `until`).
+- Ölçüm: `measure51.sh`, `summary51.mjs`, `--stock51`; `docs/playtest/51-olcum.md`, görüntüler `img51/`.
+
 ## Aşama 50 — Her Cihazda (SAVE_VERSION 43 kalır; oyun dengesi, kayıt ve fare / klavye davranışı değişmedi)
 - Bölüm 0: telefonda bildirim açık kartın adını örtmez; sol sütun olay çiplerinin altında biter, yer yoksa gizlenir.
 - Dokunmatik harita (`core/TouchInput.js`, `core/PointerMode.js`, `data/touch.js`): tek parmak kaydırır, dokunuş seçer, iki parmak her araçta kaydırır / yakınlaştırır, uzun basınca harita ipucu; son kullanılan girdi türü geçerli, sahte fare olayları yok sayılır.

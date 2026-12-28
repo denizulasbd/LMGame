@@ -20,6 +20,7 @@ import { researchLeft } from './Petitions.js';
 import { clamp } from '../utils/math.js';
 import { engineOn } from './Engines.js';
 import { RENOWN_EFFECTS } from '../data/renown.js';
+import { demandRatio, scaleNeed } from './TownDemand.js'; // (51)
 
 const PENALTY_BUFF = 'royalPenalty';
 
@@ -174,14 +175,16 @@ export class CrownSystem {
     const now = s.totalMinutes;
     // (32.3) Şüpheli kasabaya ferman kısa süreli gelir (3 gün yerine 2; para cezası değil)
     const span = engineOn('renown') && reputationLevel(cr.reputation).key === 'bad' ? RENOWN_EFFECTS.suspiciousDecreeMinutes : DECREE.deadlineMinutes;
+    const need = decreeNeed(s, kind);
+    const ratio = demandRatio(s, need); // (51) büyük kasabadan daha çok istenir, ödül aynı oranda artar
     cr.decree = {
       id: cr.nextDecreeId++,
       kind,
-      need: decreeNeed(s, kind),
+      need: scaleNeed(need, ratio),
       createdAt: now,
       deadline: now + span,
       baseline: { done: Object.keys(s.research?.done ?? {}).length },
-      reward: this.rewardFor(kind),
+      reward: this.rewardFor(kind, ratio),
       day: s.time.day,
     };
     cr.nextDecreeAt = now + this.rng.int(DECREE.intervalMinutes[0], DECREE.intervalMinutes[1]);
@@ -190,12 +193,12 @@ export class CrownSystem {
     return cr.decree;
   }
 
-  /** Fermanın ödülü: { gold, item, amount } (altın seviye ve itibarla ölçeklenir). */
-  rewardFor(kind) {
+  /** Fermanın ödülü: { gold, item, amount } (altın seviye ve itibarla ölçeklenir; (51) ratio: istenen malın büyüme oranı). */
+  rewardFor(kind, ratio = 1) {
     const def = DECREES[kind];
     const tier = Math.max(1, Math.min(4, this.state.town?.tier ?? 1));
     const mult = reputationLevel(this.crown.reputation).reward;
-    return { gold: Math.round(def.reward.goldPerTier * tier * mult), item: def.reward.item, amount: def.reward.amount };
+    return { gold: Math.round(def.reward.goldPerTier * tier * mult * ratio), item: def.reward.item, amount: def.reward.amount === undefined ? undefined : Math.round(def.reward.amount * ratio) };
   }
 
   /** Fermanı teslim eder. Dönüş: { ok, reason }. */
