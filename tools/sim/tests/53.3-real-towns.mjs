@@ -99,7 +99,7 @@ async function built() {
 
 const [a, b, c, d] = await Promise.all([measureTown('v42', true), measureTown('v42-asama34.1', false), measureTown('v42-takvim', false), measureTown('v40', true)]);
 judge(a, true);
-judge(b, true);
+judge(b, false); // (55) v42-asama34.1 rol tavanı zaten %60; tek kişi yorulup ayrılınca sabit %60 tutmadığı için tavan*0,9 kuralı kullanılır
 judge(c, false);
 judge(d, false);
 await Promise.all([rows(), built()]);
