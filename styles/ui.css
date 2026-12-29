@@ -596,6 +596,43 @@
   color: var(--ui-ink);
 }
 
+/* (55) Telefon ve alçak ekranda konuşma kutusu kaydırmadan görünür; en yeni söz hep ekranda kalır,
+   sohbet başlayıp bitince kartın öteki parçaları yerinden oynamaz. Masaüstü (>620px ve >700px) değişmez. */
+@media (max-width: 620px), (max-height: 700px) {
+  .ui-cards > .panel.character-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .character-panel > .card-tabs,
+  .character-panel > .card-mini-head {
+    flex: none;
+  }
+  .character-panel > .card-tab-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    position: static;
+  }
+  .character-panel .character-talk {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 6;
+    margin: 0;
+    background: var(--ui-paper-solid);
+    border: 2px solid var(--ui-highlight);
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.48);
+  }
+  .character-panel .character-talk-lines {
+    max-height: 112px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 /* (38.0) Kompakt 2x2 İhtiyaçlar ızgarası (yalnızca .character-needs kapsamında) */
 .character-needs {
   display: grid;

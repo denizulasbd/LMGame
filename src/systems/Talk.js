@@ -25,7 +25,17 @@ import { hasTag } from './Chemistry.js';
 import { feudCount } from './Grudge.js';
 import { primarySkill } from './SkillSystem.js';
 import { foodSupply } from './TownStatus.js';
-import { canSayLine, canUseTemplate, recordTemplate, clampSpeech, pickFreshLine } from './SpeechFilter.js';
+import {
+  canSayLine,
+  canUseTemplate,
+  recordTemplate,
+  clampSpeech,
+  pickFreshLine,
+  topicCountToday,
+  familyShareToday,
+  charTopicCountToday,
+  charNewsCountToday,
+} from './SpeechFilter.js';
 import { newsForPair, pairDiscussedRecently } from './TalkNews.js';
 
 const FLOWER_TYPES = new Set(['flowerBed', 'flowerFence', 'flowerCart', 'planter', 'royalRoseGarden']);
@@ -547,7 +557,7 @@ function evaluateTopic(topic, ctx) {
       const newcomer = !news ? chars.find((c) => c !== a && c !== b && !c.role && (c.memories ?? []).some((m) => m.kind === 'arrival' && m.text.includes('göçmen') && day - m.day <= 4)) : null;
       if (!news && !newcomer) return null;
       const whoName = news?.news?.a ?? newcomer.name;
-      return { weight: news?.learned ? 34 : 18, vars: { ...baseVars, who: whoName }, news };
+      return { weight: news?.learned ? 24 : 13, vars: { ...baseVars, who: whoName }, news };
     }
     case 'town_fire': {
       const news = newsMatch?.news?.k === 'fire' ? newsMatch : null;
@@ -557,7 +567,7 @@ function evaluateTopic(topic, ctx) {
       const variant = news ? (news.news.p === 'burned' ? 'burned' : 'out') : (fromLog?.outcome ?? 'out');
       const place = news?.news?.a ?? fromLog?.place ?? null;
       return {
-        weight: news?.learned ? 36 : 20,
+        weight: news?.learned ? 29 : 18,
         variant,
         vars: { ...baseVars, ...(place ? { place } : {}) },
         news,
@@ -579,7 +589,7 @@ function evaluateTopic(topic, ctx) {
       } else {
         variant = fromLog;
       }
-      return { weight: news?.learned ? 36 : 20, variant, vars: baseVars, news };
+      return { weight: news?.learned ? 29 : 18, variant, vars: baseVars, news };
     }
     case 'town_court': {
       const news = newsMatch?.news?.k === 'verdict' ? newsMatch : null;
@@ -589,14 +599,14 @@ function evaluateTopic(topic, ctx) {
       const variant = news ? mapCourtBand(news.news.p)
         : recentVerdict ? mapCourtBand(recentVerdict.verdict?.band)
           : 'open';
-      return { weight: news?.learned ? 34 : 19, variant, vars: baseVars, news };
+      return { weight: news?.learned ? 28 : 17, variant, vars: baseVars, news };
     }
     case 'town_building': {
       const news = newsMatch?.news?.k === 'built' ? newsMatch : null;
       const bldg = !news ? bldgs.find((x) => x.functional && !x.underConstruction && !x.starter && !x.definition?.brush && x.type !== 'berryBush') : null;
       if (!news && (!bldg || (state.stats?.buildingsCompleted ?? 0) <= 0)) return null;
       const place = news?.news?.a ?? bldg?.name ?? null;
-      return { weight: news?.learned ? 32 : 15, vars: { ...baseVars, ...(place ? { place } : {}) }, news };
+      return { weight: news?.learned ? 27 : 16, vars: { ...baseVars, ...(place ? { place } : {}) }, news };
     }
     case 'town_festival': {
       const news = newsMatch?.news?.k === 'festivalStar' ? newsMatch : null;
@@ -605,7 +615,7 @@ function evaluateTopic(topic, ctx) {
       if (!news && !past && !held) return null;
       const starName = news?.news?.a ?? past?.name ?? null;
       return {
-        weight: news?.learned ? 32 : 16,
+        weight: news?.learned ? 27 : 17,
         vars: { ...baseVars, ...(starName ? { who: starName } : {}) },
         news,
       };
@@ -620,7 +630,7 @@ function evaluateTopic(topic, ctx) {
         : (wish.st === 'done' ? 'done' : 'chosen');
       const item = yearWishLabel(wishKey);
       return {
-        weight: news?.learned ? 32 : 17,
+        weight: news?.learned ? 28 : 18,
         variant,
         vars: { ...baseVars, ...(item ? { item } : {}) },
         news,
@@ -632,7 +642,7 @@ function evaluateTopic(topic, ctx) {
       const recentCol = (state.tax?.collections ?? 0) > 0 && state.tax?.last && day - state.tax.last.day <= 2;
       if (!news && rate === 'standard' && !recentCol) return null;
       const effectiveRate = news?.news?.p ?? rate;
-      return { weight: news?.learned ? 34 : 18, variant: mapTaxRate(effectiveRate), vars: baseVars, news };
+      return { weight: news?.learned ? 28 : 17, variant: mapTaxRate(effectiveRate), vars: baseVars, news };
     }
     case 'town_petition': {
       const news = newsMatch?.news?.k === 'petition' ? newsMatch : null;
@@ -644,7 +654,7 @@ function evaluateTopic(topic, ctx) {
       const variant = mapPetitionOutcome(outcome);
       const whoName = news?.news?.a ?? (recentLog ? lastLog.name : state.petitions?.list?.[0]?.name) ?? null;
       return {
-        weight: news?.learned ? 32 : 17,
+        weight: news?.learned ? 27 : 17,
         variant,
         vars: { ...baseVars, ...(whoName ? { gen: genitive(whoName) } : {}) },
         news,
@@ -667,25 +677,25 @@ function evaluateTopic(topic, ctx) {
       } else {
         variant = 'merchant';
       }
-      return { weight: news?.learned ? 32 : 20, variant, vars: baseVars, news };
+      return { weight: news?.learned ? 28 : 18, variant, vars: baseVars, news };
     }
     case 'town_abundance': {
       const perHead = foodSupply(state) / Math.max(1, chars.length);
       const rich = Boolean(state.currentFeast) || (a.moodlets ?? []).some((m) => m.key === 'rich_table');
       if (perHead < 5 && !rich) return null;
-      return { weight: 15, vars: baseVars };
+      return { weight: 16, vars: baseVars };
     }
     case 'town_scarcity': {
       const perHead = foodSupply(state) / Math.max(1, chars.length);
       if (perHead >= 2.5 && !state.heating?.cold) return null;
-      return { weight: 22, vars: baseVars };
+      return { weight: 19, vars: baseVars };
     }
     case 'town_tier': {
       const news = newsMatch?.news?.k === 'tierUp' ? newsMatch : null;
       const tier = state.town?.tier ?? 1;
       if (!news && tier < 2) return null;
       const tierName = news?.news?.a ?? TOWN_TIERS[Math.min(tier - 1, TOWN_TIERS.length - 1)]?.name ?? 'Kasaba';
-      return { weight: news?.learned ? 34 : 15, vars: { ...baseVars, place: tierName }, news };
+      return { weight: news?.learned ? 28 : 16, vars: { ...baseVars, place: tierName }, news };
     }
 
     // --- Aile 4: Üçüncü kişi (gerçek, iyi niyetli) ---
@@ -798,21 +808,46 @@ function evaluateTopic(topic, ctx) {
   }
 }
 
-/** Verilen iki sakin için tüm uygun konuları puanlayıp sıralar (testlerde de kullanılır). */
+/** Verilen iki sakin için tüm uygun konuları puanlayıp sıralar (günlük çeşitlilik ve haber sınırlarıyla; zarsız). */
 export function eligibleTopicsFor(state, world, a, b, opts = {}) {
   const score = getFriendship(state, a, b);
   const pk = pairKey(a.id, b.id);
-  const newsMatch = newsForPair(state, a, b);
+  let newsMatch = newsForPair(state, a, b);
+  // Bir sakin aynı haberi aynı gün en çok 2 kişiye anlatır
+  if (!opts.onlyTopicId && newsMatch?.learned && charNewsCountToday(state, newsMatch.teller.id, newsMatch.news.id) >= 2) {
+    newsMatch = null;
+  }
+  const townShare = familyShareToday(state, 'town');
   const ctx = { state, world, a, b, score, newsMatch };
   const out = [];
   for (let i = 0; i < TALK_TOPIC_LIST.length; i++) {
     const topic = TALK_TOPIC_LIST[i];
     if (opts.onlyTopicId && topic.id !== opts.onlyTopicId) continue;
     if (!opts.ignoreHistory && pairDiscussedRecently(state, pk, topic.id)) continue;
+    // Aynı kişi gün boyu aynı konuyu herkesle konuşmasın (en çok 2 kez; 1'den sonra güçlü düşüş)
+    const ca = opts.onlyTopicId ? 0 : charTopicCountToday(state, a.id, topic.id);
+    const cb = opts.onlyTopicId ? 0 : charTopicCountToday(state, b.id, topic.id);
+    if (!opts.onlyTopicId && (ca >= 2 || cb >= 2)) continue;
+
     const hit = evaluateTopic(topic, ctx);
     if (!hit) continue;
+
+    let adj = hit.weight;
+    if (!opts.onlyTopicId) {
+      // Kasabada bugün bu konu kaç kez konuşulduysa ağırlığı kuralla düşer (tek konu ≤ %12, farklı konu artar)
+      const tc = topicCountToday(state, topic.id);
+      adj -= tc * 10;
+      if (tc >= 3 && townShare.total >= 8) adj -= 12;
+      if (ca >= 1 || cb >= 1) adj -= 14;
+      // Haber ailesi kasabada öne geçmesin (≤ %40)
+      if (topic.family === 'town' && townShare.total >= 3) {
+        const nextRatio = (townShare.count + 1) / (townShare.total + 1);
+        if (nextRatio > 0.36) adj -= 28;
+        else if (nextRatio > 0.30) adj -= 14;
+      }
+    }
     const tie = (deterministicIndex(state, a, b, i + (opts.salt ?? 0)) % 9);
-    out.push({ topic, ...hit, total: hit.weight + tie });
+    out.push({ topic, ...hit, total: adj + tie });
   }
   out.sort((x, y) => y.total - x.total || x.topic.id.localeCompare(y.topic.id));
   return out;
@@ -829,11 +864,14 @@ export function buildConversation(state, world, a, b, { kind = 'social', speed =
   const candidates = eligibleTopicsFor(state, world, a, b, { salt, onlyTopicId, ignoreHistory });
   if (candidates.length === 0) return null;
 
-  const targetLen = targetTurnsFor(speed, kind, a, b, Boolean(third), salt);
+  // 4x veya kısa sohbette 3. kişiye söz hakkı yoksa hiç eklenmez
+  const allowThird = speed < 4 ? third : null;
+  const targetLen = targetTurnsFor(speed, kind, a, b, Boolean(allowThird), salt);
+  const effectiveThird = targetLen >= 3 ? allowThird : null;
   const score = getFriendship(state, a, b);
 
   for (const cand of candidates) {
-    const built = realizeTopic(state, cand, a, b, third, targetLen, score, salt);
+    const built = realizeTopic(state, cand, a, b, effectiveThird, targetLen, score, salt);
     if (built) return built;
   }
   return null;
@@ -960,23 +998,28 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
       if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4.text, tone: 'gentle' });
     }
   } else {
-    // 3. Söz: gelişme (veya 3 kişilik sohbette üçüncünün katılımı)
+    // 3 kişilik sohbette üçüncü kişi 3. sözde konuşur ki erken kapanışta bile söz hakkı boşa gitmesin
+    let thirdAdded = false;
     if (targetLen >= 3) {
-      if (third && targetLen === 3) {
+      if (third) {
         const tv = listenerVoice(third);
-        const t3 = pickEntry(state, third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, env, { name: speaker.name }, idx + 2, null, usedThisChat);
-        if (t3) turns.push({ who: third.id, to: speaker.id, text: t3.text, tone: 'warm' });
-      } else {
+        const t3 = pickEntry(state, third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, env, { name: speaker.name }, idx + 2, null, usedThisChat)
+          ?? pickEntry(state, third, TALK_THIRD_CHIMES.default, env, { name: speaker.name }, idx + 2, null, usedThisChat);
+        if (t3) {
+          turns.push({ who: third.id, to: speaker.id, text: t3.text, tone: 'warm' });
+          thirdAdded = true;
+        }
+      }
+      if (!thirdAdded) {
         const t3 = pickEntry(state, speaker, block.follow, env, vSpeaker, idx + 2, openTag, usedThisChat);
         if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3.text, tone: topic.tone });
       }
     }
-    // 4. Söz: üçüncü kişi veya dinleyicinin devamı (çocuk dinleyici çocuk gibi konuşur!)
+    // 4. Söz: üçüncü kişi 3'te konuştuysa konuşanın devamı; değilse dinleyicinin devamı (çocuk çocuk gibi!)
     if (targetLen >= 4 && turns.length >= 3) {
-      if (third) {
-        const tv = listenerVoice(third);
-        const t4 = pickEntry(state, third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, env, { name: listener.name }, idx + 3, null, usedThisChat);
-        if (t4) turns.push({ who: third.id, to: listener.id, text: t4.text, tone: 'warm' });
+      if (thirdAdded) {
+        const t4 = pickEntry(state, speaker, block.follow, env, vSpeaker, idx + 3, openTag, usedThisChat);
+        if (t4) turns.push({ who: speaker.id, to: listener.id, text: t4.text, tone: topic.tone });
       } else if (listener.isChild) {
         const childPool = block.childReact
           ?? TALK_CHILD_REACT[topic.id === 'bond_family' ? 'family' : topic.family === 'town' ? 'town' : topic.tone]
@@ -988,21 +1031,30 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
         if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4.text, tone: replyTone });
       }
     }
-    // 5. Söz: kapanışa geçiş
+    // 5. Söz: üçüncü kişi eklendiyse dinleyicinin devamı, değilse kapanış
     if (targetLen >= 5 && turns.length >= 4) {
-      const closeVoice = closingVoiceOf(speaker);
-      const env5 = { ...env, listenerYounger: listener.lifeStage !== 'elder' };
-      const t5 = pickEntry(state, speaker, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env5, vSpeaker, idx + 4, null, usedThisChat);
-      if (t5) turns.push({ who: speaker.id, to: listener.id, text: t5.text, tone: 'wave' });
+      const nextWho = turns.at(-1)?.who === speaker.id ? listener : speaker;
+      const nextTo = nextWho === speaker ? listener : speaker;
+      const nextVars = nextWho === speaker ? vSpeaker : vListener;
+      const closeVoice = closingVoiceOf(nextWho);
+      const env5 = { ...env, listenerYounger: nextTo.lifeStage !== 'elder' };
+      const t5 = pickEntry(state, nextWho, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env5, nextVars, idx + 4, null, usedThisChat);
+      if (t5) turns.push({ who: nextWho.id, to: nextTo.id, text: t5.text, tone: 'wave' });
     }
     // 6. Söz: son karşılık kapanışı
     if (targetLen >= 6 && turns.length >= 5) {
-      const closeVoice = closingVoiceOf(listener);
-      const env6 = { ...env, listenerYounger: speaker.lifeStage !== 'elder' };
-      const t6 = pickEntry(state, listener, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env6, vListener, idx + 5, null, usedThisChat);
-      if (t6) turns.push({ who: listener.id, to: speaker.id, text: t6.text, tone: 'wave' });
+      const nextWho = turns.at(-1)?.who === speaker.id ? listener : speaker;
+      const nextTo = nextWho === speaker ? listener : speaker;
+      const nextVars = nextWho === speaker ? vSpeaker : vListener;
+      const closeVoice = closingVoiceOf(nextWho);
+      const env6 = { ...env, listenerYounger: nextTo.lifeStage !== 'elder' };
+      const t6 = pickEntry(state, nextWho, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env6, nextVars, idx + 5, null, usedThisChat);
+      if (t6) turns.push({ who: nextWho.id, to: nextTo.id, text: t6.text, tone: 'wave' });
     }
   }
+
+  // Söz hakkı olmayan üçüncü kişi sohbete hiç eklenmez
+  const actualThirdId = third && turns.some((t) => t.who === third.id) ? third.id : null;
 
   return {
     topicId: topic.id,
@@ -1014,7 +1066,7 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
     learnedBy: news?.learned ? listener.id : null,
     speakerId: speaker.id,
     listenerId: listener.id,
-    thirdId: third?.id ?? null,
+    thirdId: actualThirdId,
     turns,
   };
 }

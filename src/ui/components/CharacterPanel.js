@@ -500,7 +500,9 @@ export class CharacterPanel {
         el('span', { className: 'character-talk-text', text: line.text }),
       ])
     );
-    this.talkBox.replaceChildren(head, el('div', { className: 'character-talk-lines' }, rows));
+    const linesEl = el('div', { className: 'character-talk-lines' }, rows);
+    this.talkBox.replaceChildren(head, linesEl);
+    linesEl.scrollTop = linesEl.scrollHeight;
   }
 
   /** (29.9) Baskın ruh hali rozeti (Özet sekmesi): yalnızca ruh hali sürümü değişince yazılır. */

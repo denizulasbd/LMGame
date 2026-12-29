@@ -19,9 +19,9 @@ export const TALK_RULES = {
   passMaxTurns: 2,           // yolda karşılaşmada en çok 2 söz
 
   // Her sözün ekranda kalma ve iki söz arası nefes süresi (gerçek saniye)
-  turnSecondsBySpeed: { 1: 2.5, 2: 2.0, 4: 1.4 },
-  passTurnSecondsBySpeed: { 1: 1.5, 2: 1.1, 4: 0.8 },
-  gapSecondsBySpeed: { 1: 0.22, 2: 0.16, 4: 0.1 },
+  turnSecondsBySpeed: { 1: 2.5, 2: 1.9, 4: 1.0 },
+  passTurnSecondsBySpeed: { 1: 1.5, 2: 1.0, 4: 0.65 },
+  gapSecondsBySpeed: { 1: 0.22, 2: 0.14, 4: 0.08 },
 
   lingerMaxMinutes: 16,      // buluşma biterken söz yarıda kalmasın diye en çok bu kadar oyalanır
   nearPixels: 56,            // bank / iş arası / kuyruk / üçüncü kişi yakınlığı (3,5 karo)

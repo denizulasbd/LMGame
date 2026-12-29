@@ -205,7 +205,119 @@ check(
   !phoneRes.hidden && phoneRes.lineCount >= 3 && phoneRes.insideCard && phoneRes.insideViewport && phoneRes.noHorizScroll && phoneRes.readableHeight,
   JSON.stringify(phoneRes),
 );
-check('55.2: sayfa hatası yok', desk.errors.length === 0 && phone.errors.length === 0, [...desk.errors, ...phone.errors].join(' | '));
-
 await phone.browser.close();
-process.exit(report([...desk.errors, ...phone.errors]) ? 0 : 1);
+
+// 3) Telefon boyutu (390x664): kaydırmadan görünür, en yeni söz (4. söz) tamamen ekranda kalır, sohbet başlayıp bitince öteki parçalar zıplamaz
+const phone390 = await openGame({ seed: 42, viewport: { width: 390, height: 664 } });
+const phone390Res = await phone390.page.evaluate(async ({ raw }) => {
+  const { game } = window;
+  game.state.restore(raw);
+  game.scenes.switchTo('town');
+  const scene = game.scenes.current;
+  const talk = scene.talk;
+  const SpeechFilter = await import('/src/systems/SpeechFilter.js');
+
+  const adults = scene.world.characters.filter((c) => !c.isChild && !c.role && !c.illness && !c.isInjured && !c.mood?.grief);
+  const a = adults[0];
+  const b = adults[1];
+  for (const ch of [a, b]) {
+    ch.visible = true; ch.away = false; ch.isSleeping = false; ch.emigrating = false; ch.illness = null; ch.isInjured = false; ch.injuryTimer = 0;
+    ch.waypoints = null; ch.pose = 'stand'; ch.speech = null;
+    ch.task = { activity: 'fountain', phase: 'perform', elapsed: 0, duration: 120 };
+    ch.needs.hunger = 80; ch.needs.energy = 80; ch.needs.fun = 75;
+  }
+  a.x = 300; a.y = 300; b.x = 324; b.y = 300;
+  game.state.time.speed = 1; game.state.time.hour = 13; game.state.time.paused = false;
+  game.state.events.festival.active = false;
+  if (game.state.festivalScene) game.state.festivalScene.run = null;
+  if (game.state.trust) game.state.trust.revolt = false;
+  for (const bldg of game.state.buildings) { bldg.isBurning = false; bldg.fireProgress = 0; }
+  if (game.state.crisis) game.state.crisis.raid = null;
+
+  game.events.emit('ui:selectCharacter', a.id);
+  const panel = game.ui.components.find((c) => c.talkBox);
+  if (panel) panel.setTab('summary', false);
+  SpeechFilter.resetSpeechFilter(game.state);
+  game.ui.render(game);
+
+  const card = panel.element;
+  const measureAnchors = () => ({
+    headerTop: card.querySelector('.character-header')?.getBoundingClientRect().top ?? null,
+    statusTop: card.querySelector('.character-status')?.getBoundingClientRect().top ?? null,
+    needsTop: card.querySelector('.character-needs')?.getBoundingClientRect().top ?? null,
+  });
+  const before = measureAnchors();
+
+  let conv = null;
+  for (let tries = 0; tries < 8; tries++) {
+    conv = talk.startConversation(a, b, { kind: 'social', place: 'Meydan Çeşmesi', onlyTopicId: 'daily_weather', ignoreHistory: true });
+    if (conv && conv.turns.length >= 4) break;
+    if (conv) talk.finish(conv, false);
+  }
+  for (let i = 0; i < 900 && conv && conv.spoken.length < 4 && talk.active.includes(conv); i++) {
+    talk.update({ dtSeconds: 1 / 60, gameMinutes: 0.04, hour: 13 });
+  }
+  game.ui.render(game);
+  const during = measureAnchors();
+
+  const box = panel.talkBox;
+  const linesWrap = box.querySelector('.character-talk-lines');
+  const lineEls = [...box.querySelectorAll('.character-talk-line')];
+  const lastLine = lineEls.at(-1);
+  const cr = card.getBoundingClientRect();
+  const br = box.getBoundingClientRect();
+  const wr = linesWrap?.getBoundingClientRect();
+  const lr = lastLine?.getBoundingClientRect();
+
+  // Sohbet bitsin ve tutma süresi dolsun
+  for (let i = 0; i < 1200 && conv && talk.active.includes(conv); i++) {
+    talk.update({ dtSeconds: 1 / 60, gameMinutes: 0.04, hour: 13 });
+  }
+  for (let i = 0; i < 12 * 60 + 20; i++) {
+    talk.update({ dtSeconds: 1 / 60, gameMinutes: 0, hour: 13 });
+  }
+  game.ui.render(game);
+  const after = measureAnchors();
+
+  const maxJumpDuring = Math.max(
+    Math.abs((during.headerTop ?? 0) - (before.headerTop ?? 0)),
+    Math.abs((during.statusTop ?? 0) - (before.statusTop ?? 0)),
+    Math.abs((during.needsTop ?? 0) - (before.needsTop ?? 0)),
+  );
+  const maxJumpAfter = Math.max(
+    Math.abs((after.headerTop ?? 0) - (before.headerTop ?? 0)),
+    Math.abs((after.statusTop ?? 0) - (before.statusTop ?? 0)),
+    Math.abs((after.needsTop ?? 0) - (before.needsTop ?? 0)),
+  );
+
+  return {
+    hiddenDuring: false,
+    hiddenAfter: box.hidden,
+    lineCount: lineEls.length,
+    boxInsideCardVert: br.top >= cr.top - 1 && br.bottom <= cr.bottom + 1,
+    boxInsideViewport: br.left >= 0 && br.right <= window.innerWidth + 1 && br.top >= 0 && br.bottom <= window.innerHeight + 1,
+    newestVisibleInWrap: Boolean(lr && wr && lr.top >= wr.top - 1 && lr.bottom <= wr.bottom + 1),
+    newestVisibleInViewport: Boolean(lr && lr.top >= 0 && lr.bottom <= window.innerHeight + 1 && lr.bottom <= cr.bottom + 1),
+    maxJumpDuring: Math.round(maxJumpDuring * 10) / 10,
+    maxJumpAfter: Math.round(maxJumpAfter * 10) / 10,
+    cr: [Math.round(cr.top), Math.round(cr.bottom)],
+    br: [Math.round(br.top), Math.round(br.bottom)],
+    lr: lr ? [Math.round(lr.top), Math.round(lr.bottom)] : null,
+  };
+}, { raw: saveRaw });
+
+check(
+  '55.2 (telefon 390x664): konuşma kutusu kaydırmadan görünür ve en yeni söz tamamen görünür alanda kalır',
+  phone390Res.lineCount >= 4 && phone390Res.boxInsideCardVert && phone390Res.boxInsideViewport
+    && phone390Res.newestVisibleInWrap && phone390Res.newestVisibleInViewport && phone390Res.hiddenAfter,
+  JSON.stringify(phone390Res),
+);
+check(
+  '55.2 (telefon 390x664): sohbet başlayıp bitince kartın öteki parçaları zıplamaz',
+  phone390Res.maxJumpDuring <= 1 && phone390Res.maxJumpAfter <= 1,
+  JSON.stringify({ jumpDuring: phone390Res.maxJumpDuring, jumpAfter: phone390Res.maxJumpAfter }),
+);
+check('55.2: sayfa hatası yok', desk.errors.length === 0 && phone.errors.length === 0 && phone390.errors.length === 0, [...desk.errors, ...phone.errors, ...phone390.errors].join(' | '));
+
+await phone390.browser.close();
+process.exit(report([...desk.errors, ...phone.errors, ...phone390.errors]) ? 0 : 1);

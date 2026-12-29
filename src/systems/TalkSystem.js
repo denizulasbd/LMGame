@@ -8,10 +8,12 @@ import { isBedtime, isWorkHours } from '../ai/TraitProfile.js';
 import { clamp } from '../utils/math.js';
 import { pairKey } from './Friendship.js';
 import { addMemory } from './MemorySystem.js';
-import { recordLine, reserveLine, releaseLine, resetSpeechFilter } from './SpeechFilter.js';
+import { recordLine, reserveLine, releaseLine, resetSpeechFilter, recordTalkStart } from './SpeechFilter.js';
 import {
   isTownTalkSilenced,
   isCharacterSilenced,
+  isLowMood,
+  weatherBucket,
   buildConversation,
   gestureForTone,
   hurryClosingLine,
@@ -290,14 +292,15 @@ export class TalkSystem {
     }
     const [a, b] = members;
     // Yolda karşılaşmada ilk söz çıktıktan sonra hızlı karşılık uzaktan da yetişir; normal sohbette mesafe sınırı sürer
+    const spdNow = this.state.time?.speed >= 4 ? 4 : this.state.time?.speed >= 2 ? 2 : 1;
     if (conv.kind !== 'pass') {
       const maxDist = TALK_RULES.nearPixels * 2.4;
       if (Math.hypot(a.x - b.x, a.y - b.y) > maxDist) {
         this.finish(conv, conv.spoken.length >= 2);
         return;
       }
-    } else if (Math.hypot(a.x - b.x, a.y - b.y) > TALK_RULES.passPixels * 6.5) {
-      this.finish(conv, conv.spoken.length >= 2);
+    } else if (conv.spoken.length < 1 && Math.hypot(a.x - b.x, a.y - b.y) > TALK_RULES.passPixels * (spdNow >= 4 ? 14 : 8)) {
+      this.finish(conv, false);
       return;
     }
 
@@ -307,8 +310,9 @@ export class TalkSystem {
     }
 
     // Acil bir iş / uyku / açlık yüzünden görevi bitmek üzere olan varsa kısa kapanışla bitir (aynı kişi üst üste konuşmaz; sendOff yalnızca ayrılış sözünden sonra!)
+    const minBeforeHurry = conv.members.length >= 3 && conv.turns[2]?.who === conv.members[2] ? 3 : 2;
     const hurryReason = conv.kind !== 'pass' && !conv.hurrySet ? this.checkHurry(members, tick.hour) : null;
-    if (hurryReason && conv.stage === 'gap' && conv.spoken.length >= 2 && conv.index < conv.turns.length - 1) {
+    if (hurryReason && conv.stage === 'gap' && conv.spoken.length >= minBeforeHurry && conv.index < conv.turns.length - 1) {
       const lastWho = conv.spoken.at(-1)?.who;
       const leavingSpeaks = lastWho !== hurryReason.who.id;
       const speaker = leavingSpeaks ? hurryReason.who : hurryReason.other;
@@ -417,8 +421,9 @@ export class TalkSystem {
       const c = members[i];
       const other = members[i === 0 ? 1 : 0];
       if ((c.needs?.hunger ?? 100) < (c.profile?.thresholds?.hunger ?? 35) + 2) return { who: c, other, reason: 'hungry' };
-      if (isBedtime(c.profile, hour)) return { who: c, other, reason: 'bed' };
-      if (!c.isChild && !c.retired && isWorkHours(hour) && c.task && !c.task.onBreak && ACTIVITIES[c.task.activity]?.kind !== 'work') {
+      const taskSoon = !c.task || !Number.isFinite(c.task.duration) || (c.task.duration - c.task.elapsed <= 8);
+      if (taskSoon && isBedtime(c.profile, hour)) return { who: c, other, reason: 'bed' };
+      if (taskSoon && !c.isChild && !c.retired && isWorkHours(hour) && c.task && !c.task.onBreak && ACTIVITIES[c.task.activity]?.kind !== 'work') {
         return { who: c, other, reason: 'work' };
       }
     }
@@ -472,6 +477,7 @@ export class TalkSystem {
         hour: conv.startedHour,
         minute: conv.startedMinute,
         place: conv.place,
+        weather: conv.weather,
         kind: conv.kind,
         topicId: conv.topicId,
         family: conv.family,
@@ -561,6 +567,18 @@ export class TalkSystem {
     return this.game?.scenes?.current?.selectedId ?? null;
   }
 
+  /** Belirli hızda ve söz sayısında sohbetin karşılık bulması için gereken oyun dakikası. */
+  neededMinutes(speed, turns = 2, kind = 'social') {
+    const spd = speed >= 4 ? 4 : speed >= 2 ? 2 : 1;
+    const durTable = kind === 'pass' ? TALK_RULES.passTurnSecondsBySpeed : TALK_RULES.turnSecondsBySpeed;
+    const dur = durTable[spd] ?? 2.4;
+    const gap = TALK_RULES.gapSecondsBySpeed[spd] ?? 0.2;
+    const minPerSec = 4 * spd; // 1x'te 1 oyun saati = 15 gerçek sn -> 4 oyun dk/sn
+    // En az `turns` sözün söylenip kısa süre ekranda kalması için gereken süre
+    const secs = (turns - 1) * (dur + gap) + dur * 0.45;
+    return Math.ceil(secs * minPerSec) + 2;
+  }
+
   /** Bütçe duyarlı sohbet seçimi:
    * - Ekranda aynı anda en çok maxConcurrent sohbet yürür (her birinde tek kişi konuştuğu için cevap bütçeden düşmez!).
    * - Seçili sakin uygunsa her zaman önceliklidir.
@@ -573,18 +591,30 @@ export class TalkSystem {
 
     const now = this.state.totalMinutes;
     const hour = tick.hour ?? this.state.time.hour;
+    const speed = this.state.time?.speed ?? 1;
     const canJoin = (c) => {
       if (!c || c._inTalk || c.speech) return false;
       if (isCharacterSilenced(this.state, c)) return false;
       if ((this.charCooldown.get(c.id) ?? -1) > now && c.id !== selId) return false;
       return true;
     };
-    // Görevi 6 dakikadan az kalmış ve oyalanamayacak (mesai / uyku / acil ihtiyaç) sakinle yeni sohbet açma
-    const hasTimeForChat = (c) => {
+    // Hıza ve söz sayısına göre gereken süreyi hesapla; yetmiyorsa sohbeti hiç açma (4x'te görev uzatılmaz!)
+    const hasTimeForChat = (c, turns = 2, kind = 'social') => {
+      const need = this.neededMinutes(speed, turns, kind);
       const t = c.task;
+      const needBuf = speed >= 4 ? 8 : 3;
+      if ((c.needs?.hunger ?? 100) < (c.profile?.thresholds?.hunger ?? 35) + needBuf) return false;
+      if ((c.needs?.energy ?? 100) < (c.profile?.thresholds?.energy ?? 22) + needBuf) return false;
+      const endHour = (hour + need / 60) % 24;
+      if (speed >= 4 && (isBedtime(c.profile, hour) || isBedtime(c.profile, endHour))) return false;
       if (!t || t.phase !== 'perform' || !Number.isFinite(t.duration)) return true;
-      if (t.duration - t.elapsed >= 7) return true;
-      if (isBedtime(c.profile, hour)) return false;
+      const rem = t.duration - t.elapsed;
+      if (rem >= need) return true;
+      // 4x'te görev uzatılmaz: kalan süre yetmiyorsa hiç açma
+      if (speed >= 4) return false;
+      // 1x/2x'te en çok 7 dk oyalanma payı: iş / uyku / acil ihtiyaç aksamadan oyalanabiliyorsa izin ver
+      if (rem < Math.max(6, need - 7)) return false;
+      if (isBedtime(c.profile, hour) || isBedtime(c.profile, endHour)) return false;
       const act = ACTIVITIES[t.activity];
       if (!c.isChild && !c.retired && isWorkHours(hour) && !t.onBreak && act?.kind !== 'work') return false;
       if ((c.needs?.hunger ?? 100) < (c.profile?.thresholds?.hunger ?? 35) + 6) return false;
@@ -602,7 +632,7 @@ export class TalkSystem {
         this.workStep++;
         if (this.workStep % TALK_RULES.workChatChanceStep !== 0) continue;
       }
-      const eligible = group.members.filter((c) => canJoin(c) && hasTimeForChat(c));
+      const eligible = group.members.filter((c) => canJoin(c) && hasTimeForChat(c, 2, group.kind === 'work' ? 'work' : 'social'));
       if (eligible.length < 2) continue;
       eligible.sort((x, y) => (y.id === selId) - (x.id === selId) || x.id - y.id);
       const rLimit = group.kind === 'work' ? TALK_RULES.nearPixels : TALK_RULES.nearPixels * 1.45;
@@ -625,8 +655,19 @@ export class TalkSystem {
         usedInGroup.add(a.id);
         usedInGroup.add(b.id);
         let third = null;
-        if (group.kind !== 'work' && eligible.length - usedInGroup.size >= 1) {
-          third = eligible.find((o) => !usedInGroup.has(o.id) && Math.hypot(o.x - a.x, o.y - a.y) <= TALK_RULES.nearPixels) ?? null;
+        // Üçüncü kişi yalnızca söz hakkı olacaksa eklenir: 4x'te, düşük ruh hâlinde ve 3 sözlük vakit yoksa hiç eklenmez
+        const canThreeWay = speed < 4
+          && group.kind !== 'work'
+          && !isLowMood(a) && !isLowMood(b)
+          && hasTimeForChat(a, 3, 'social')
+          && hasTimeForChat(b, 3, 'social');
+        if (canThreeWay && eligible.length - usedInGroup.size >= 1) {
+          third = eligible.find((o) =>
+            !usedInGroup.has(o.id)
+            && !isLowMood(o)
+            && hasTimeForChat(o, 3, 'social')
+            && Math.hypot(o.x - a.x, o.y - a.y) <= TALK_RULES.nearPixels
+          ) ?? null;
           if (third) usedInGroup.add(third.id);
         }
         const place = this.placeNameOf(a, group);
@@ -639,7 +680,7 @@ export class TalkSystem {
     // 2) Bank, iş arası (onBreak), Pazar kuyruğu, ağaç gölgesi, oyun alanı: yakın duranlar
     const resters = [];
     for (const c of this.world.characters) {
-      if (!canJoin(c) || !hasTimeForChat(c)) continue;
+      if (!canJoin(c) || !hasTimeForChat(c, 2, 'rest')) continue;
       const t = c.task;
       if (!t || t.phase !== 'perform') continue;
       if (REST_VENUES.has(t.activity) || t.onBreak) resters.push(c);
@@ -657,12 +698,15 @@ export class TalkSystem {
       }
     }
 
-    // 3) Yolda karşılaşma (en çok 2 söz; yürürken; kapı eşiğine varmamış olanlar)
+    // 3) Yolda karşılaşma (en çok 2 söz; yürürken; kapı eşiğine varmadan karşılık yetişsin)
     if (candidates.length < limit) {
+      const minWaypoints = speed >= 4 ? 9 : speed >= 2 ? 5 : 3;
       const walkers = [];
       for (const c of this.world.characters) {
         if (!canJoin(c)) continue;
-        if (c.task?.phase === 'travel' && (c.waypoints?.length ?? 0) > 2) walkers.push(c);
+        if (c.task?.phase !== 'travel') continue;
+        if (c.task?.activity === 'sleep') continue;
+        if ((c.waypoints?.length ?? 0) >= minWaypoints) walkers.push(c);
       }
       for (let i = 0; i < walkers.length; i++) {
         const a = walkers[i];
@@ -729,11 +773,23 @@ export class TalkSystem {
       t.reserved = true;
     }
 
+    // Günlük konu/aile/haber doygunluğu (yolda selamlaşma hariç)
+    if (kind !== 'pass') {
+      recordTalkStart(this.state, {
+        topicId: plan.topicId,
+        family: plan.family,
+        speakerId: plan.speakerId,
+        listenerId: plan.listenerId,
+        newsId: plan.news?.id ?? null,
+      });
+    }
+
     const score = this.relationships ? Math.round(this.relationships.get(memberObjs[0], memberObjs[1])) : 0;
     const conv = {
       id: this.nextConvId++,
       kind,
       place: place ?? this.placeNameOf(memberObjs[0], null),
+      weather: weatherBucket(this.state),
       members,
       memberMeta: memberObjs.map((c) => ({
         id: c.id,

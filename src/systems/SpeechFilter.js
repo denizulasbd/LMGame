@@ -9,16 +9,34 @@ const stores = new WeakMap();
 const DAY_MINUTES = 1440;
 const TEMPLATE_MAX_PER_DAY = 3;
 
-/** Bu oyun durumunun söz hafızası (son 24 saat kasaba sayacı + kişi bazlı son gün + aktif rezervasyon + şablon sınırı + tek başına söz aralığı). */
+/** Bu oyun durumunun söz hafızası (son 24 saat kasaba sayacı + kişi bazlı son gün + aktif rezervasyon + şablon sınırı + günlük konu/haber çeşitliliği). */
 function storeOf(state) {
   let s = stores.get(state);
   const day = state?.time?.day ?? 1;
   if (!s) {
-    s = { day, town: new Map(), tpl: new Map(), reserved: new Map(), byChar: new Map(), soloAt: new Map(), soloSeq: 0 };
+    s = {
+      day,
+      town: new Map(),
+      tpl: new Map(),
+      reserved: new Map(),
+      byChar: new Map(),
+      soloAt: new Map(),
+      soloSeq: 0,
+      topicToday: new Map(),
+      familyToday: new Map(),
+      totalChatsToday: 0,
+      charTopicToday: new Map(),
+      charNewsToday: new Map(),
+    };
     stores.set(state, s);
   }
   if (s.day !== day) {
     s.day = day;
+    s.topicToday.clear();
+    s.familyToday.clear();
+    s.totalChatsToday = 0;
+    s.charTopicToday.clear();
+    s.charNewsToday.clear();
     const now = state?.totalMinutes ?? 0;
     const cutoff = now - DAY_MINUTES;
     for (const [text, times] of s.town) {
@@ -39,6 +57,47 @@ function storeOf(state) {
     }
   }
   return s;
+}
+
+/** Günlük konu/aile/kişi/haber çeşitlilik sayaçlarını işler (yalnızca yol dışı sohbetler). */
+export function recordTalkStart(state, { topicId, family, speakerId, listenerId, newsId = null } = {}) {
+  if (!state || !topicId) return;
+  const s = storeOf(state);
+  s.totalChatsToday++;
+  s.topicToday.set(topicId, (s.topicToday.get(topicId) ?? 0) + 1);
+  if (family) s.familyToday.set(family, (s.familyToday.get(family) ?? 0) + 1);
+  for (const cid of [speakerId, listenerId]) {
+    if (!Number.isInteger(cid)) continue;
+    let cm = s.charTopicToday.get(cid);
+    if (!cm) { cm = new Map(); s.charTopicToday.set(cid, cm); }
+    cm.set(topicId, (cm.get(topicId) ?? 0) + 1);
+  }
+  if (newsId && Number.isInteger(speakerId)) {
+    let nm = s.charNewsToday.get(speakerId);
+    if (!nm) { nm = new Map(); s.charNewsToday.set(speakerId, nm); }
+    nm.set(newsId, (nm.get(newsId) ?? 0) + 1);
+  }
+}
+
+export function topicCountToday(state, topicId) {
+  if (!state || !topicId) return 0;
+  return storeOf(state).topicToday.get(topicId) ?? 0;
+}
+
+export function familyShareToday(state, family) {
+  if (!state || !family) return { count: 0, total: 0 };
+  const s = storeOf(state);
+  return { count: s.familyToday.get(family) ?? 0, total: s.totalChatsToday };
+}
+
+export function charTopicCountToday(state, charId, topicId) {
+  if (!state || !Number.isInteger(charId) || !topicId) return 0;
+  return storeOf(state).charTopicToday.get(charId)?.get(topicId) ?? 0;
+}
+
+export function charNewsCountToday(state, charId, newsId) {
+  if (!state || !Number.isInteger(charId) || !newsId) return 0;
+  return storeOf(state).charNewsToday.get(charId)?.get(newsId) ?? 0;
 }
 
 /** Kayıt yüklenince ya da testte temizlemek için. */
