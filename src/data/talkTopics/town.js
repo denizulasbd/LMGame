@@ -37,7 +37,7 @@ export const TOWN_TOPICS = [
       grumpy: ['Eh, çalışan el lazım zaten buraya.', 'İyi bakalım, çabuk alışır inşallah.'],
       introvert: ['Uzaktan gördüm, nazik birine benziyor.', 'Zamanla kaynaşır, hoş gelmiş.'],
       cheerful: [
-        { t: 'Akşam handa bir hoş geldin diyelim!', req: 'inn' },
+        { t: 'Akşam handa bir hoş geldin diyelim!', req: ['inn', 'day'] },
         'Yeni dost demek, ne güzel şey!',
       ],
       glutton: [
@@ -851,10 +851,10 @@ export const TOWN_TOPICS = [
           grumpy: ['Hafiflettilerse helal olsun yönetime!', 'Böyle insaflı olunca çalışma şevki gelir.'],
           introvert: ['İnsanın içi rahatlıyor böyle olunca.', 'Kendi yağımızda rahatça kavruluruz.'],
           cheerful: [
-            { t: 'Vergi hafifledi, bu akşam şerbet benden!', req: 'sherbet' },
+            { t: 'Vergi hafifledi, bu akşam şerbet benden!', req: ['sherbet', 'day'] },
             'Yüzümüz güldü, hayırlı olsun hepimize!',
           ],
-          glutton: ['Kese rahatladıysa sofralar şenlenir!', 'Artık ağız tadıyla alış veriş yaparız!'],
+          glutton: ['Kese rahatladıysa sofralar şenlenir!', 'Artık ağız tadıyla alışveriş yaparız!'],
           ambitious: ['Düşük vergi girişimi canlandırır!', 'Böyle destekle üretim ikiye katlanır.'],
           natureLover: ['Huzurlu kasabada her şey güzel gelişir.', 'Gönüller ferah olunca iş de bereketli.'],
           elder: ['Halkını gözeten yönetim hep sevilir.', 'İyi karar övülür evlat, sağ olsunlar.'],
@@ -1110,7 +1110,7 @@ export const TOWN_TOPICS = [
     variants: {
       caravan: {
         open: [
-          'Tüccar kervanı gelmiş, gidip baktın mı?',
+          'Tüccar kervanı gelmiş, pazar şenlenmiş!',
           'Kervan çadır kurmuş, ortalık pek canlı!',
           'Kervanın getirdiği mallar herkesi sevindirdi.',
         ],
@@ -1276,7 +1276,7 @@ export const TOWN_TOPICS = [
     },
     follow: [
       { t: 'Çiftçilerin, fırıncıların hakkı büyük.', req: 'bakery' },
-      'Kış gelse de gözümüz arkada kalmaz.',
+      { t: 'Kış gelse de gözümüz arkada kalmaz.', req: 'noWinter' },
       'Bereketli sofralar hepimizin hakkı.',
     ],
     react: [
@@ -1299,7 +1299,7 @@ export const TOWN_TOPICS = [
       introvert: ['Biraz idareli gidersek toparlarız.', 'İnşallah yakında kiler yine dolar.'],
       cheerful: ['El birliğiyle doldururuz, sıkma canını!', 'Hep beraber çalışsak iki günde dolar!'],
       glutton: ['Eyvah! En korktuğum şey kuru tayın!', 'Yarın ilk iş erzağa yardıma giderim!'],
-      ambitious: ['Üretimi artırıp kileri doldurmalıyız!', 'Yeni tarla ya da balıkçı şart oldu.'],
+      ambitious: ['Üretimi artırıp kileri doldurmalıyız!', 'Tarlaya ya da balığa yüklenmek şart.'],
       natureLover: [
         { t: 'Böğürtlen, balık, bahçe... doğa cömerttir.', req: 'noWinter' },
         'Toprağa biraz daha özen gösterirsek verir.',

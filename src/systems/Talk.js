@@ -7,6 +7,7 @@ import {
   TALK_CLOSINGS,
   TALK_PASS_PAIRS,
   TALK_THIRD_CHIMES,
+  TALK_CHILD_REACT,
   LOW_MOOD_FEELS,
   LOW_MOOD_REPLIES,
   SILENT_ACTIVITIES,
@@ -906,8 +907,13 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
   let replyEntry = null;
   let replyTone = topic.tone;
   if (lowMood) {
-    const moodPool = (listener.needs?.energy ?? 50) < 28 ? LOW_MOOD_REPLIES.tired : LOW_MOOD_REPLIES.quiet;
-    replyEntry = pickEntry(state, listener, moodPool, env, vListener, idx + 1, openTag, usedThisChat);
+    let moodPool;
+    if (topic.id === 'bond_old_quarrel') moodPool = LOW_MOOD_REPLIES.apology;
+    else if (openEntry.text.includes('?')) moodPool = LOW_MOOD_REPLIES.question;
+    else if (topic.family === 'town') moodPool = LOW_MOOD_REPLIES.news;
+    else moodPool = (listener.needs?.energy ?? 50) < 28 ? LOW_MOOD_REPLIES.tired : LOW_MOOD_REPLIES.quiet;
+    replyEntry = pickEntry(state, listener, moodPool, env, vListener, idx + 1, openTag, usedThisChat)
+      ?? pickEntry(state, listener, LOW_MOOD_REPLIES.quiet, env, vListener, idx + 1, openTag, usedThisChat);
     replyTone = 'gentle';
   } else if (isHeardNews) {
     const group = listenerAlreadyKnew ? block.knownReply : block.unawareReply;
@@ -930,8 +936,9 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
     { who: listener.id, to: speaker.id, text: replyEntry.text, tone: replyTone },
   ];
 
-  // Ruh hâli düşük dinleyici + dost: dostu onu fark eder ve ilgilenir!
+  // Ruh hâli düşük dinleyici: dostu fark edip ilgilenir; tanışıklığı az olan da nazikçe kısa ilgi gösterip kapatır
   const friendNoticed = lowMood && score >= 25 && targetLen >= 3;
+  const politeEnd = lowMood && score < 25;
   if (friendNoticed) {
     const t3 = pickEntry(state, speaker, LOW_MOOD_REPLIES.friendNotice, env, vSpeaker, idx + 2, null, usedThisChat);
     if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3.text, tone: 'gentle' });
@@ -942,6 +949,15 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
     if (targetLen >= 5) {
       const t5 = pickEntry(state, speaker, LOW_MOOD_REPLIES.friendComfort, env, vSpeaker, idx + 4, null, usedThisChat);
       if (t5) turns.push({ who: speaker.id, to: listener.id, text: t5.text, tone: 'warm' });
+    }
+  } else if (politeEnd) {
+    if (targetLen >= 3) {
+      const t3 = pickEntry(state, speaker, LOW_MOOD_REPLIES.politeNotice, env, vSpeaker, idx + 2, null, usedThisChat);
+      if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3.text, tone: 'gentle' });
+    }
+    if (targetLen >= 4 && turns.length >= 3) {
+      const t4 = pickEntry(state, listener, LOW_MOOD_REPLIES.politeThanks, env, vListener, idx + 3, null, usedThisChat);
+      if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4.text, tone: 'gentle' });
     }
   } else {
     // 3. Söz: gelişme (veya 3 kişilik sohbette üçüncünün katılımı)
@@ -955,12 +971,18 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
         if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3.text, tone: topic.tone });
       }
     }
-    // 4. Söz: üçüncü kişi veya dinleyicinin devamı
+    // 4. Söz: üçüncü kişi veya dinleyicinin devamı (çocuk dinleyici çocuk gibi konuşur!)
     if (targetLen >= 4 && turns.length >= 3) {
       if (third) {
         const tv = listenerVoice(third);
         const t4 = pickEntry(state, third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, env, { name: listener.name }, idx + 3, null, usedThisChat);
         if (t4) turns.push({ who: third.id, to: listener.id, text: t4.text, tone: 'warm' });
+      } else if (listener.isChild) {
+        const childPool = block.childReact
+          ?? TALK_CHILD_REACT[topic.id === 'bond_family' ? 'family' : topic.family === 'town' ? 'town' : topic.tone]
+          ?? TALK_CHILD_REACT.warm;
+        const t4 = pickEntry(state, listener, childPool, env, vListener, idx + 3, openTag, usedThisChat);
+        if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4.text, tone: 'laugh' });
       } else {
         const t4 = pickEntry(state, listener, block.react, env, vListener, idx + 3, openTag, usedThisChat);
         if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4.text, tone: replyTone });
@@ -969,13 +991,15 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
     // 5. Söz: kapanışa geçiş
     if (targetLen >= 5 && turns.length >= 4) {
       const closeVoice = closingVoiceOf(speaker);
-      const t5 = pickEntry(state, speaker, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env, vSpeaker, idx + 4, null, usedThisChat);
+      const env5 = { ...env, listenerYounger: listener.lifeStage !== 'elder' };
+      const t5 = pickEntry(state, speaker, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env5, vSpeaker, idx + 4, null, usedThisChat);
       if (t5) turns.push({ who: speaker.id, to: listener.id, text: t5.text, tone: 'wave' });
     }
     // 6. Söz: son karşılık kapanışı
     if (targetLen >= 6 && turns.length >= 5) {
       const closeVoice = closingVoiceOf(listener);
-      const t6 = pickEntry(state, listener, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env, vListener, idx + 5, null, usedThisChat);
+      const env6 = { ...env, listenerYounger: speaker.lifeStage !== 'elder' };
+      const t6 = pickEntry(state, listener, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env6, vListener, idx + 5, null, usedThisChat);
       if (t6) turns.push({ who: listener.id, to: speaker.id, text: t6.text, tone: 'wave' });
     }
   }
@@ -1053,12 +1077,13 @@ export function buildPassBy(state, a, b, salt = 0) {
   return null;
 }
 
-/** Acele kapanış sözü (iş, uyku ya da açlık vakti gelince sohbet yarıda kalmasın). */
+/** Acele kapanış sözü (iş, uyku ya da açlık vakti gelince sohbet yarıda kalmasın; sendOff yalnızca ayrılış sözünden sonra). */
 export function hurryClosingLine(state, c, other, reason) {
   const pool = reason === 'work' ? TALK_CLOSINGS.workHurry
     : reason === 'bed' ? TALK_CLOSINGS.bedHurry
       : reason === 'sendOff' ? TALK_CLOSINGS.sendOff
-        : TALK_CLOSINGS.hungryHurry;
+        : reason === 'wrapUp' ? TALK_CLOSINGS.wrapUp
+          : TALK_CLOSINGS.hungryHurry;
   const idx = deterministicIndex(state, c, other, 97);
   return pickFreshLine(state, c, pool, idx, (s) => fillTemplate(s, { name: other?.name ?? '' }));
 }

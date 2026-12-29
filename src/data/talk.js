@@ -93,21 +93,39 @@ export const SILENT_ACTIVITIES = new Set([
 // Üzgün / yorgun / sarsılmış sakin (ruh hâli kişiliğin önüne geçer)
 export const LOW_MOOD_FEELS = new Set(['Kederli', 'Kırgın', 'Sarsılmış', 'Yorgun', 'Bıkkın', 'Tedirgin']);
 
-// Ruh hâli düşük dinleyicinin kısa cevabı ve dostunun fark edip ilgilenmesi
+// Ruh hâli düşük dinleyicinin açılışa uygun kısa cevabı ve dostunun / komşunun ilgilenmesi
 export const LOW_MOOD_REPLIES = {
   quiet: [
-    'Öyledir... kafam biraz dağınık.',
-    'Haklısın, pek tadım yok bugün.',
+    'Öyledir... kafam biraz dağınık bugün.',
+    'Kusura bakma, pek tadım yok bugün.',
     'Hımm... biraz sessizlik iyi gelir.',
-    'Olur öyle, dalmışım kusura bakma.',
-    'İyi demişsin, halim yok pek.',
+    'Dalmışım, kusura bakma bugün.',
     'Sesim çıkmıyor bugün, aldırma.',
+    'Aklım başka yerde, dinleyemedim pek.',
   ],
   tired: [
     'Gözlerim kapanıyor, zor dinliyorum.',
     'Sırtım ağrıyor, pek halim kalmadı.',
-    'İyi diyorsun da, dermanım yok.',
+    'Kusura bakma, hiç dermanım yok.',
     'Yorgunluktan lafı toplayamadım.',
+  ],
+  question: [
+    'Duymadım... kafam pek yerinde değil.',
+    'Bilmiyorum, pek halim yok bugün.',
+    'Fark etmedim, biraz dalgınım bugün.',
+    'Bakamadım henüz, durgunum bugün.',
+  ],
+  news: [
+    'Öyle mi... bugün pek tadım yok.',
+    'Anladım, kafam biraz dolu bugün.',
+    'Duymuştum galiba, dalgınım bugün.',
+    'İyi olmuş... biraz yorgunum bugün.',
+  ],
+  apology: [
+    'Sorun değil... bugün kafam dağınık.',
+    'Kırgın değilim, sadece yorgunum.',
+    'Boş ver, bugün pek halim yok zaten.',
+    'Geçti gitti, canım başka şeye sıkkın.',
   ],
   friendNotice: [
     'Neyin var {name}, durgunsun bugün?',
@@ -133,9 +151,55 @@ export const LOW_MOOD_REPLIES = {
     'Buradayım, aklında olsun.',
     'Senin yükün bizim de yükümüz.',
   ],
+  politeNotice: [
+    'Yorgun gibisin, tutmayayım seni.',
+    'Çok yormayayım, kolay gelsin komşu.',
+    'İyi değilsen biraz dinlen, görüşürüz.',
+    'Umarım tez toparlanırsın, geçmiş olsun.',
+  ],
+  politeThanks: [
+    'Sağ olasın, incelik ettin.',
+    'Teşekkür ederim, görüşürüz komşu.',
+    'Sağ ol, biraz dinlensem iyi olur.',
+  ],
 };
 
-// Kapanış sözleri (tür / huy / acele durumu)
+// Çocuk dinleyicilerin 4. sözde çocuk gibi konuşması için karşılık havuzu
+export const TALK_CHILD_REACT = {
+  warm: [
+    'Ne güzel! Sonra yine konuşalım mı?',
+    'Çok hoşuma gitti, ben de izlerim!',
+    'Tamam, bunu hiç unutmayacağım!',
+    'Oh ne iyi, içim sevindi!',
+  ],
+  cheer: [
+    'Yaşasın! Çok eğlenceliymiş!',
+    'Harika! Ben de herkese anlatayım!',
+    'Çok sevindim, yaşasın!',
+  ],
+  gentle: [
+    'Üzülme, ben de yanında dururum.',
+    'İyi olacaksın, merak etme!',
+    'Tamam, ben uslu uslu dinlerim.',
+  ],
+  think: [
+    'Hımm, büyüklerin işleri ne ilginç!',
+    'Ben de büyüyünce anlayacağım bunları!',
+    'Vay canına, hiç böyle düşünmemiştim!',
+  ],
+  family: [
+    'Tamam, ben de evde olacağım!',
+    'O zaman sonra birlikte otururuz!',
+    'Olur, eve gelince oyun oynayalım!',
+  ],
+  town: [
+    'Kasabamızda hep heyecanlı şeyler oluyor!',
+    'Ben de gidip bakabilir miyim sonra?',
+    'Vay be, bunu arkadaşlarıma söyleyeyim!',
+  ],
+};
+
+// Kapanış sözleri (tür / huy / acele durumu; sendOff YALNIZCA karşıdaki gideceğini söylediyse kullanılır)
 export const TALK_CLOSINGS = {
   warm: [
     'İyi geldi bu sohbet, görüşürüz!',
@@ -166,24 +230,25 @@ export const TALK_CLOSINGS = {
   ],
   cheerful: [
     'Güldük ettik, günüm güzelleşti!',
-    'Yarın yine anlatırsın, söz!',
+    'Keyfimiz yerine geldi, görüşürüz!',
     'Keyfin hep böyle olsun {name}!',
     'Şen kal {name}, yine buluşalım!',
     'Yüzümüz güldü, haydi kolay gelsin!',
-    'Bir dahaki sefere şerbet benden!',
+    { t: 'Bir dahaki sefere şerbet benden!', req: 'sherbet' },
   ],
   elder: [
-    'Sağlıcakla kal evlat, yolun açık.',
-    'Gençlerle konuşmak ömür uzatır.',
-    'Allah rahatlık versin, görüşürüz.',
-    'İyi bak kendine, kulak ver söze.',
+    { t: 'Sağlıcakla kal evlat, yolun açık.', req: 'listenerYounger' },
+    { t: 'Gençlerle konuşmak ömür uzatır.', req: 'listenerYounger' },
+    { t: 'Allah rahatlık versin, görüşürüz.', req: 'evening' },
+    'İyi bak kendine, hoşça kal.',
     'Yine uğra yanıma, kapım açık.',
+    'Sağlıcakla kal, yine görüşürüz.',
   ],
   child: [
     'Ben oyuna kaçıyorum, bay bay!',
-    'Birazdan yine sorarım tamam mı?',
+    'Birazdan yine konuşalım tamam mı?',
     'Koşmam lazım, arkadaş bekliyor!',
-    'Çok güzeldi, sonra yine anlat!',
+    'Çok güzeldi, ben koşuyorum!',
   ],
   workHurry: [
     'Vakit geldi, işe kaçayım ben!',
@@ -201,6 +266,12 @@ export const TALK_CLOSINGS = {
     'Karnım zil çalıyor, bir lokma yiyeyim.',
     'Yemek vakti, sonra devam ederiz.',
     'Mide konuşmaya başladı, görüşürüz!',
+  ],
+  wrapUp: [
+    'Neyse, sonra yine konuşuruz!',
+    'İyi oldu görüştük, hoşça kal!',
+    'Hadi kolay gelsin, sonra devam!',
+    'Güzel sohbetti, görüşürüz!',
   ],
   sendOff: [
     'Hadi tutmayayım seni, kolay gelsin!',

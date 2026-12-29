@@ -21,12 +21,19 @@ export const THIRD_TOPICS = [
         { t: 'Sıcak sıcak kaptım bir tane, enfesti!', tags: ['bread'] },
         'Bir de türkü mırıldanarak pişiriyormuş!',
       ],
-      glutton: ['İki dilim yedim, üçüncüyü zor tuttum!', 'Aklıma düşürdün, şimdi acıktım yine!'],
+      glutton: [
+        { t: 'İki dilim yedim, üçüncüyü zor tuttum!', tags: ['bread'] },
+        'Aklıma düşürdün, şimdi acıktım yine!',
+      ],
       ambitious: ['İşini böyle özenle yapan kazanır.', 'Kalite dediğin budur işte.'],
-      natureLover: ['Taze tahıl kokusu tarlayı hatırlatır.', 'Toprağın bereketi ellerinde can bulmuş.'],
+      natureLover: [
+        { t: 'Taze tahıl kokusu tarlayı hatırlatır.', tags: ['bread'] },
+        'Toprağın bereketi ellerinde can bulmuş.',
+      ],
       elder: [
-        'Ekmeğe sevgi katanın sofrası bereketli.',
+        { t: 'Ekmeğe sevgi katanın sofrası bereketli.', tags: ['bread'] },
         { t: 'Eskiden de böyle kokardı fırınlar.', req: 'bakery' },
+        'Yemeğe sevgi katanın sofrası bereketli.',
       ],
       child: [
         { t: 'Kenarından çıtır yerini bana verir mi?', tags: ['bread'] },
@@ -67,7 +74,7 @@ export const THIRD_TOPICS = [
       default: ['Gördüm, gerçekten harika olmuş.', 'Helal olsun, büyük yetenek var onda.'],
     },
     follow: [
-      'Kasaba Arşivi onunla daha da güzelleşti.',
+      'Kasabanın en gözde işi oldu bu eser.',
       'Kendisi de çok mütevazı, hiç böbürlenmiyor.',
       'Ustalarımızla gurur duyuyoruz doğrusu.',
     ],
@@ -222,24 +229,40 @@ export const THIRD_TOPICS = [
     family: 'third',
     tone: 'warm',
     open: [
-      '{who} yine {acc2} başından okşuyordu.',
-      '{other} hep {gen} peşinde dolanıyor.',
-      '{who} hayvanlara pek şefkatli davranıyor.',
+      { t: '{who} yine {acc2} başından okşuyordu.', tag: 'pet' },
+      { t: '{other} hep {gen} peşinde dolanıyor.', tag: 'pet' },
+      { t: '{who} hayvanlara pek şefkatli davranıyor.', tag: 'general' },
     ],
     reply: {
-      grumpy: ['İyi anlaşıyorlar, zararı yok kimseye.', 'Şımartıyor biraz ama tatlı görüntü.'],
+      grumpy: [
+        { t: 'İyi anlaşıyorlar, zararı yok kimseye.', tags: ['pet'] },
+        'Şımartıyor biraz ama tatlı görüntü.',
+      ],
       introvert: ['Hayvanlar iyi insanı hemen tanır.', 'Çok sıcak bir manzara gerçekten.'],
-      cheerful: ['İkisi ayrılmaz ikili oldu resmen!', 'Görenin yüzü hemen gülüyor valla!'],
-      glutton: ['Cebinde kesin lokma taşıyordur onun için!', 'Hayvan karnı doyuranın eli bereketli.'],
+      cheerful: [
+        { t: 'İkisi ayrılmaz ikili oldu resmen!', tags: ['pet'] },
+        'Görenin yüzü hemen gülüyor valla!',
+      ],
+      glutton: [
+        { t: 'Cebinde kesin lokma taşıyordur onun için!', tags: ['pet'] },
+        'Hayvan karnı doyuranın eli bereketli.',
+      ],
       ambitious: ['Merhametli kasaba her zaman büyür.', 'Küçük dostlarımıza iyi bakmak yakışır.'],
       natureLover: ['Doğayla gönül bağı kurmak budur işte.', 'Hayvanların huzuru sokağa da yansıyor.'],
       elder: ['Dilsiz cana merhamet büyük erdemdir.', 'Eskiden beri hayvanlı sokak bereketlidir.'],
-      child: ['Ben de gidip başını okşayabilir miyim?', 'Beni görünce de kuyruk sallıyor mu?'],
-      default: ['Çok hoşuma gidiyor onları öyle görmek.', 'Gönlü güzel biri gerçekten.'],
+      child: [
+        { t: 'Ben de gidip başını okşayabilir miyim?', tags: ['pet'] },
+        { t: 'Beni görünce de kuyruk sallıyor mu?', tags: ['pet'] },
+        'Hayvanları ben de çok seviyorum!',
+      ],
+      default: [
+        { t: 'Çok hoşuma gidiyor onları öyle görmek.', tags: ['pet'] },
+        'Gönlü güzel biri gerçekten.',
+      ],
     },
     follow: [
-      'Geçen gün kapısının önünde uyuyormuş.',
-      'Kasabanın maskotu oldu artık.',
+      { t: 'Geçen gün kapısının önünde uyuyormuş.', tags: ['pet'] },
+      { t: 'Kasabanın maskotu oldu artık.', tags: ['pet'] },
       'Böyle küçük şeyler günü güzelleştiriyor.',
     ],
     react: [

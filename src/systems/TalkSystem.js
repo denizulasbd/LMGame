@@ -306,19 +306,21 @@ export class TalkSystem {
       for (const c of members) this.maybeLinger(c, conv, tick.hour);
     }
 
-    // Acil bir iş / uyku / açlık yüzünden görevi bitmek üzere olan varsa kısa kapanışla bitir (aynı kişi üst üste konuşmaz)
-    const hurryReason = conv.kind !== 'pass' ? this.checkHurry(members, tick.hour) : null;
+    // Acil bir iş / uyku / açlık yüzünden görevi bitmek üzere olan varsa kısa kapanışla bitir (aynı kişi üst üste konuşmaz; sendOff yalnızca ayrılış sözünden sonra!)
+    const hurryReason = conv.kind !== 'pass' && !conv.hurrySet ? this.checkHurry(members, tick.hour) : null;
     if (hurryReason && conv.stage === 'gap' && conv.spoken.length >= 2 && conv.index < conv.turns.length - 1) {
       const lastWho = conv.spoken.at(-1)?.who;
-      const speaker = lastWho === hurryReason.who.id ? hurryReason.other : hurryReason.who;
-      const listener = speaker.id === hurryReason.who.id ? hurryReason.other : hurryReason.who;
-      const reason = speaker.id === hurryReason.who.id ? hurryReason.reason : 'sendOff';
+      const leavingSpeaks = lastWho !== hurryReason.who.id;
+      const speaker = leavingSpeaks ? hurryReason.who : hurryReason.other;
+      const listener = leavingSpeaks ? hurryReason.other : hurryReason.who;
+      const reason = leavingSpeaks ? hurryReason.reason : 'wrapUp';
       const closing = hurryClosingLine(this.state, speaker, listener, reason);
       if (closing) {
         this.releaseTurns(conv.turns, conv.index);
         conv.turns = conv.turns.slice(0, conv.index);
         reserveLine(this.state, closing);
         conv.turns.push({ who: speaker.id, to: listener.id, text: closing, tone: 'wave', reserved: true });
+        conv.hurrySet = true;
       }
     }
 

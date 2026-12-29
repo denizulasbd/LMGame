@@ -8,30 +8,41 @@ export const SELF_TOPICS = [
     family: 'self',
     tone: 'warm',
     open: [
-      'Bugün {job} işi hiç bitmedi valla.',
-      '{job} derken kollarım tutuldu bugün.',
-      'Bugün {job} işi pek iyi aktı ama.',
-      'Saatlerdir {job} peşinde koşturdum.',
+      { t: 'Bugün {job} işi hiç bitmedi valla.', tag: 'tired' },
+      { t: '{job} derken kollarım tutuldu bugün.', tag: 'tired' },
+      { t: 'Bugün {job} işi pek iyi aktı ama.', tag: 'smooth' },
+      { t: 'Saatlerdir {job} peşinde koşturdum.', tag: 'tired' },
     ],
     reply: {
-      grumpy: ['Hep şikâyet ama iyi iş çıkarmışsın.', 'Zor iş tabi, yine de eline sağlık.'],
+      grumpy: [
+        { t: 'Hep şikâyet ama iyi iş çıkarmışsın.', tags: ['tired'] },
+        'Zor iş tabi, yine de eline sağlık.',
+      ],
       introvert: ['Kolay gelsin, iyi dayanmışsın.', 'Emeğine sağlık, az dinlen.'],
-      cheerful: ['Sen olmasan kasaba yarım kalır!', 'Kolların güçlüdür, çaya gel hele!'],
+      cheerful: [
+        'Sen olmasan kasaba yarım kalır!',
+        { t: 'Yorulmuşsundur, gel bir çay içelim!', tags: ['tired'] },
+        { t: 'Bu tempo harika, çaya gel hele!', tags: ['smooth'] },
+      ],
       glutton: ['O kadar emeğe sıcak çorba şart!', 'Çalıştın madem, börek hak ettin.'],
       ambitious: ['Ben de bugün rekor kırdım sayılır.', 'Tempo iyi, ben de boş durmadım.'],
       natureLover: [
         'Biraz temiz hava al, omuzların açılır.',
-        { t: 'Ağaç gölgesi iyi gelir bu yorgunluğa.', req: ['trees', 'sunnyDay'] },
+        { t: 'Ağaç gölgesi iyi gelir bu yorgunluğa.', req: ['trees', 'sunnyDay'], tags: ['tired'] },
       ],
       elder: ['Alın teri kıymetlidir, acele etme.', 'Ustalık sabırla olur, yolun açık.'],
-      child: ['Büyüyünce ben de yapar mıyım?', 'Çok mu ağır, ben de tutayım mı?'],
+      child: [
+        'Büyüyünce ben de yapar mıyım?',
+        { t: 'Çok mu ağır, ben de tutayım mı?', tags: ['tired'] },
+        'Ne güzel çalışıyorsun, izleyeyim mi?',
+      ],
       default: ['Eline sağlık, kolay değil o iş.', 'İyi çalışmışsın, az soluklan bari.'],
     },
     follow: [
       'Yarın biraz daha erken başlarım belki.',
       'İşi bitirince gönlü rahatlıyor insanın.',
       'Aletler de alıştı artık elime.',
-      'İki satır konuşunca yorgunluk geçti.',
+      { t: 'İki satır konuşunca yorgunluk geçti.', tags: ['tired'] },
     ],
     react: [
       'Aynen öyle, yarın daha kolay olur.',
@@ -55,7 +66,7 @@ export const SELF_TOPICS = [
           introvert: ['Güzel ilerliyorsun, belli oluyor.', 'Sessizce öğrenmek en iyisi.'],
           cheerful: ['Yakında ustayı bile geçersin ha!', 'Atölyeden güzel sesler geliyor!'],
           glutton: [
-            { t: 'Mola verince fırından çörek kapın.', req: 'bakery' },
+            { t: 'Mola verince fırından çörek kap!', req: 'bakery' },
             'Zanaat aç karnına yürümez ama!',
           ],
           ambitious: ['Ben de kısa sürede usta olacağım.', 'Böyle çalışırsan zirve yakındır.'],
@@ -120,7 +131,7 @@ export const SELF_TOPICS = [
     reply: {
       grumpy: ['Abartma ama gerçekten temiz iş olmuş.', 'Baktım da, kusur bulamadım valla.'],
       introvert: ['Çok zarif olmuş, eline sağlık.', 'Sessizce izledim, hayran kaldım.'],
-      cheerful: ['Kasabanın gururu sensin be!', 'Sergide parlayacak, alkış sana!'],
+      cheerful: ['Kasabanın gururu sensin be!', 'Meydanda herkes konuşacak bunu!'],
       glutton: ['Bunun şerefine ziyafet verilir!', 'İnsanın baktıkça tatlı yiyesi gelir!'],
       ambitious: ['Helal olsun, ben de göz diktim buna!', 'Çıtayı yükselttin, yakalayacağım.'],
       natureLover: ['Yaprak damarı gibi ince işlemişsin.', 'Doğadan ilham almışsın belli ki.'],
@@ -136,7 +147,7 @@ export const SELF_TOPICS = [
     react: [
       'Merakla bekliyorum yenisini.',
       'Ellerin dert görmesin usta.',
-      'Arşivde yıllarca durur bu güzellik.',
+      'Yıllarca hayranlıkla bakılır bu esere.',
     ],
   },
   {
@@ -180,14 +191,21 @@ export const SELF_TOPICS = [
     tone: 'cheer',
     memorable: true,
     open: [
-      'Küçük {who} geldi, evimiz şenlendi!',
-      '{who} gülünce bütün yorgunluk uçuyor.',
-      'Minik {who} bütün gece uyutmadı ama değer.',
+      { t: 'Küçük {who} geldi, evimiz şenlendi!', tag: 'joy' },
+      { t: '{who} gülünce bütün yorgunluk uçuyor.', tag: 'smile' },
+      { t: 'Minik {who} bütün gece uyutmadı ama değer.', tag: 'sleepless' },
     ],
     reply: {
-      grumpy: ['Uykusuz kalmışsın ama yüzün gülüyor.', 'Allah bağışlasın, sesi gür çıksın.'],
+      grumpy: [
+        { t: 'Uykusuz kalmışsın ama yüzün gülüyor.', tags: ['sleepless'] },
+        'Allah bağışlasın, sesi gür çıksın.',
+        'İyi bakalım, sağlıklı büyüsün bari.',
+      ],
       introvert: ['Çok tatlı, uzun ömrü olsun.', 'Gözünüz aydın, huzurla büyüsün.'],
-      cheerful: ['Hoş geldi minik! Kasaba bayram eder!', 'Şimdiden gülücük dağıtıyormuş, maşallah!'],
+      cheerful: [
+        'Hoş geldi minik! Kasaba bayram eder!',
+        { t: 'Şimdiden gülücük dağıtıyormuş, maşallah!', tags: ['smile'] },
+      ],
       glutton: ['Bebek görmeye sıcak sütlaç şart!', 'Büyüsün de sofralar şenlensin!'],
       ambitious: ['İleride kasabanın yıldızı olur kesin!', 'Sağlam kuşak geliyor, ne güzel.'],
       natureLover: [
@@ -216,28 +234,40 @@ export const SELF_TOPICS = [
     variants: {
       young: {
         open: [
-          'Bizim {who} yerinde durmuyor bugün.',
-          '{who} her gün yeni bir soru buluyor.',
-          'Çocuk büyürken zaman nasıl da geçiyor.',
-          { t: '{who} okuldan heyecanla döndü bugün.', req: 'school' },
+          { t: 'Bizim {who} yerinde durmuyor bugün.', tag: 'active' },
+          { t: '{who} her gün yeni bir soru buluyor.', tag: 'curious' },
+          { t: 'Çocuk büyürken zaman nasıl da geçiyor.', tag: 'growing' },
+          { t: '{who} okuldan heyecanla döndü bugün.', req: 'school', tag: 'school' },
         ],
         reply: {
-          grumpy: ['Çocuk dediğin koşar, sen de peşinden.', 'Enerjisi bitmiyor onların, maşallah.'],
-          introvert: ['Meraklı olması çok güzel bir şey.', 'Sağlığı yerinde olsun, gerisi kolay.'],
+          grumpy: [
+            { t: 'Çocuk dediğin koşar, sen de peşinden.', tags: ['active'] },
+            'Enerjisi bitmiyor onların, maşallah.',
+          ],
+          introvert: [
+            { t: 'Meraklı olması çok güzel bir şey.', tags: ['curious', 'school'] },
+            'Sağlığı yerinde olsun, gerisi kolay.',
+          ],
           cheerful: ['Meydanda kahkahası yankılanıyor!', 'Böyle neşeli çocuk kasabaya can katar!'],
-          glutton: ['Koşmaktan çabuk acıkır, ekmek hazırla!', 'Büyüme çağında bol meyve yesin.'],
+          glutton: [
+            { t: 'Koşmaktan çabuk acıkır, ekmek hazırla!', tags: ['active'] },
+            'Büyüme çağında bol meyve yesin.',
+          ],
           ambitious: ['İleride çok becerikli bir usta olur.', 'Şimdiden gözleri parlıyor, zeki çocuk.'],
           natureLover: [
-            { t: 'Çiçeklerin arasında koşması ne hoş.', req: 'noWinter' },
+            { t: 'Çiçeklerin arasında koşması ne hoş.', req: 'noWinter', tags: ['active', 'growing'] },
             'Doğada büyüyen çocuk dinç olur.',
           ],
-          elder: ['Göz açıp kapayana kadar yetişkin olur.', 'Her sorusuna sabırla cevap ver evlat.'],
+          elder: [
+            'Göz açıp kapayana kadar yetişkin olur.',
+            { t: 'Her sorusuna sabırla cevap ver evlat.', tags: ['curious'] },
+          ],
           child: ['{who} ile yakalamaca oynayalım mı?', 'Bizim oyuna da gelecek mi bugün?'],
           default: ['Maşallah, çok sevimli büyüyor.', 'Çocuk sesi olunca kasaba canlı oluyor.'],
         },
         follow: [
           'Akşamları hikâye anlatmadan uyumuyor.',
-          'Bazen sorduğuna ben bile şaşırıyorum.',
+          { t: 'Bazen sorduğuna ben bile şaşırıyorum.', tags: ['curious', 'school'] },
           'İyi dostlar edinmiş meydanda.',
         ],
         react: [
@@ -250,7 +280,7 @@ export const SELF_TOPICS = [
         open: [
           'Bizim {who} artık kendi ayakları üstünde.',
           '{who} büyüyüp koskoca insan oldu valla.',
-          'Evladın {acc} çalışırken görmek gurur.',
+          '{acc} işinde gücünde görmek ne güzel.',
           '{who} hâlâ arada uğrayıp halimi sorar.',
         ],
         reply: {
@@ -282,15 +312,18 @@ export const SELF_TOPICS = [
     family: 'self',
     tone: 'warm',
     open: [
-      '{who} ile aynı sofraya oturmak güzel.',
-      'Evde {who} olunca akşam çabuk geliyor.',
-      '{who} bugün benim için yemek hazırlamış.',
-      'Eşimle omuz omuza olmak güç veriyor.',
+      { t: '{who} ile aynı sofraya oturmak güzel.', tag: 'named' },
+      { t: 'Evde {who} olunca akşam çabuk geliyor.', tag: 'named' },
+      { t: '{who} bugün benim için yemek hazırlamış.', tag: 'named' },
+      { t: 'Eşimle omuz omuza olmak güç veriyor.', tag: 'team' },
     ],
     reply: {
       grumpy: ['İyi geçinin de, kavga gürültü olmasın.', 'Ne güzel, nazar değmesin bari.'],
       introvert: ['Birbirinize çok yakışıyorsunuz.', 'Huzurunuz hep böyle sürsün.'],
-      cheerful: ['Gözlerin parlıyor adını anınca!', 'Örnek çiftsiniz vallahi, maşallah!'],
+      cheerful: [
+        { t: 'Gözlerin parlıyor adını anınca!', tags: ['named'] },
+        'Örnek çiftsiniz vallahi, maşallah!',
+      ],
       glutton: ['İki kişilik sofra daha tatlı olur!', 'Bir akşam yemeğine beni de çağırın ha!'],
       ambitious: ['Destek olan eş her işi kolaylaştırır.', 'İyi ortaklık her şeyden değerlidir.'],
       natureLover: [
@@ -302,7 +335,7 @@ export const SELF_TOPICS = [
       default: ['Mutluluğunuz daim olsun, ne hoş.', 'İkinizi böyle görmek içimi ısıtıyor.'],
     },
     follow: [
-      { t: 'Akşama çardakta biraz oturacağız.', req: 'gazebo' },
+      { t: 'Akşama çardakta biraz oturacağız.', req: ['gazebo', 'day'] },
       'Küçük şeyler bile birlikteyken güzel.',
       'İyi ki yollarımız burada kesişmiş.',
     ],
@@ -317,9 +350,9 @@ export const SELF_TOPICS = [
     family: 'self',
     tone: 'gentle',
     open: [
-      'Şükür toparlandım, ayaktayım artık.',
-      { t: 'Şifacının iksiri ilaç gibi geldi valla.', req: 'healer' },
-      'Birkaç gün halsizdim ama geçti çok şükür.',
+      { t: 'Şükür toparlandım, ayaktayım artık.', tag: 'general' },
+      { t: 'Şifacının iksiri ilaç gibi geldi valla.', req: 'healer', tag: 'potion' },
+      { t: 'Birkaç gün halsizdim ama geçti çok şükür.', tag: 'general' },
     ],
     reply: {
       grumpy: ['Dikkat et kendine, bir daha üşütme.', 'İyi bari, paltosuz çıkma bir daha.'],
@@ -328,17 +361,18 @@ export const SELF_TOPICS = [
       glutton: ['Sıcak çorba iç, hemen kuvvet gelir!', 'Şimdi güzel bir yemek yemen lazım.'],
       ambitious: ['Sağlık olunca bütün işler yetişir.', 'Toparlandığına göre tempo başlar!'],
       natureLover: [
-        'Şifalı otların gücü bambaşka işte.',
+        { t: 'Şifalı otların gücü bambaşka işte.', tags: ['potion'] },
         { t: 'Güneşli havada biraz yürümek iyi gelir.', req: 'sunnyDay' },
+        'Temiz hava alınca iyice açılırsın.',
       ],
       elder: ['Geçmiş olsun evlat, can sağlığı baş.', 'Sağlığın kıymeti iyileşince anlaşılır.'],
       child: [
-        { t: 'İksirin tadı acı mıydı peki?', req: 'healer' },
+        { t: 'İksirin tadı acı mıydı peki?', req: 'healer', tags: ['potion'] },
         'Artık iyileştin, oynayabilir misin?',
       ],
       default: [
         'Çok geçmiş olsun, iyi görünüyorsun.',
-        { t: 'Sevindim, şifacının da eline sağlık.', req: 'healer' },
+        { t: 'Sevindim, şifacının da eline sağlık.', req: 'healer', tags: ['potion'] },
       ],
     },
     follow: [
@@ -443,13 +477,13 @@ export const SELF_TOPICS = [
       default: ['Ne güzel, enerjin bana da geçti!', 'Böyle günler çoğalsın inşallah.'],
     },
     follow: [
-      'Güzel bir akşam da olsa tadından yenmez.',
+      { t: 'Güzel bir akşam da olsa tadından yenmez.', req: 'day' },
       'İnsanın komşularıyla arası iyiyken başka.',
       'İyi ki buradayız, huzurlu yerimiz var.',
     ],
     react: [
       'Kesinlikle, kıymetini bilelim.',
-      { t: 'Akşama ateş başında devam ederiz.', req: 'campfire' },
+      { t: 'Akşama ateş başında devam ederiz.', req: ['campfire', 'day'] },
       'Keyfin hiç eksik olmasın.',
     ],
   },
@@ -483,7 +517,7 @@ export const SELF_TOPICS = [
     follow: [
       'Sağ ol, iki kelam edince hafifledim.',
       'Dinleyen bir dost olunca yük azalıyor.',
-      'Akşam erken uyursam sabaha geçer.',
+      'Güzelce uyuyup dinlenirsem geçer.',
     ],
     react: [
       'Ne zaman istersen gel, buradayım.',
@@ -496,17 +530,23 @@ export const SELF_TOPICS = [
     family: 'self',
     tone: 'warm',
     open: [
-      'Boş vakitte uğraş bulunca gün güzelleşiyor.',
-      'Son zamanlarda kendi köşemde oyalanıyorum.',
-      'Akşamları melodi ya da kitap iyi geliyor.',
-      'Sevdiğin uğraş olunca zaman su gibi akıyor.',
+      { t: 'Boş vakitte uğraş bulunca gün güzelleşiyor.', tag: 'hobby' },
+      { t: 'Son zamanlarda kendi köşemde oyalanıyorum.', tag: 'corner' },
+      { t: 'Akşamları melodi ya da kitap iyi geliyor.', tag: 'art' },
+      { t: 'Sevdiğin uğraş olunca zaman su gibi akıyor.', tag: 'hobby' },
     ],
     reply: {
       grumpy: ['İşe güce engel olmasın da, ne âlâ.', 'Kafa dağıtmaya birebir, iyi etmişsin.'],
       introvert: ['Ben de sakin köşeleri çok severim.', 'En güzel dinlenme o aslında.'],
-      cheerful: ['Bir gün bana da göster, merak ettim!', 'Böyle renkli uğraşlara bayılırım!'],
+      cheerful: [
+        { t: 'Bir gün bana da göster, merak ettim!', tags: ['hobby', 'art'] },
+        'Böyle renkli uğraşlara bayılırım!',
+      ],
       glutton: ['Yanında çay ve çörek varsa mükemmel!', 'Uğraşırken atıştırmalık unutulmaz.'],
-      ambitious: ['İnsan her alanda kendini geliştirmeli.', 'Onu da ustalıkla yaparsın sen.'],
+      ambitious: [
+        'İnsan her alanda kendini geliştirmeli.',
+        { t: 'Onu da ustalıkla yaparsın sen.', tags: ['hobby', 'art'] },
+      ],
       natureLover: [
         { t: 'Açık havada yapılıyorsa tadı iki kat.', req: 'noRain' },
         { t: 'Ağaç altında vakit geçirmek gibisi yok.', req: ['trees', 'sunnyDay'] },

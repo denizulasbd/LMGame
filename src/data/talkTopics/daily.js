@@ -382,10 +382,15 @@ export const DAILY_TOPICS = [
         'Doğru, boğazdan kısmaya gelmez.',
       ],
       introvert: ['Evde sade bir öğün de huzurludur.', 'Sıcak ekmekle çay bana yeter.'],
-      cheerful: ['Gelin birlikte oturalım, sofra şenlensin!', 'Güzel yemek üstüne sohbet, harika!'],
+      cheerful: [
+        { t: 'Gelin birlikte oturalım, sofra şenlensin!', tags: ['inn', 'bread', 'variety'] },
+        { t: 'Gelin birlikte şerbet içelim o zaman!', tags: ['sherbet'] },
+        'Güzel tat üstüne sohbet, harika!',
+      ],
       glutton: [
-        'Benim konuma geldin! İki tabak yerim!',
-        { t: 'Fırından sıcak börek de olsa tam olur!', req: 'bakery' },
+        { t: 'Benim konuma geldin! İki tabak yerim!', tags: ['inn', 'bread', 'variety'] },
+        { t: 'Soğuk şerbetse iki bardak içerim!', tags: ['sherbet'] },
+        { t: 'Fırından sıcak börek de olsa tam olur!', req: 'bakery', tags: ['inn', 'bread', 'variety'] },
         'İştahımı açtın, hemen bir lokma bulmalı!',
       ],
       ambitious: [
@@ -398,17 +403,19 @@ export const DAILY_TOPICS = [
       ],
       elder: ['Eski tatları hâlâ bulmak büyük nimet.', 'Paylaşılan lokma daha tatlı olur evlat.'],
       child: [
-        { t: 'Tatlı çörek de pişirmişler mi bugün?', req: 'bakery' },
-        'Meyve yiyince daha mı hızlı büyürüm?',
+        { t: 'Tatlı çörek de pişirmişler mi bugün?', req: 'bakery', tags: ['inn', 'bread', 'variety'] },
+        'Benim de canım çekti şimdi!',
       ],
       default: [
         { t: 'Ağzım sulandı valla, sonra hana uğrayalım.', req: 'inn' },
-        'Gerçekten, sıcak yemek gibisi yok.',
+        { t: 'Gerçekten, sıcak yemek gibisi yok.', tags: ['inn', 'bread', 'variety'] },
+        'Benim de canım çekti şimdi valla!',
       ],
     },
     follow: [
-      { t: 'Aşçının da fırıncının da ellerine sağlık.', req: 'bakery' },
-      'Bir tas sıcak çorba bütün yorgunluğu alır.',
+      { t: 'Aşçının da fırıncının da ellerine sağlık.', req: 'bakery', tags: ['inn', 'bread', 'variety'] },
+      { t: 'Bir tas sıcak çorba bütün yorgunluğu alır.', tags: ['inn', 'bread', 'variety'] },
+      { t: 'Buz gibi içince ferahlar insan.', tags: ['sherbet'] },
       'Sofrada denk gelirsek beraber yeriz.',
     ],
     react: [
@@ -708,7 +715,10 @@ export const DAILY_TOPICS = [
             'Sabahın taze havası içimi açtı.',
           ],
           elder: ['Sabah bereketi başkadır evlat, hayırlı gün.', 'Güne huzurla başlamak en büyük nimet.'],
-          child: ['Bugün okuldan sonra oyun oynayalım mı?', 'Sabah hemen uyanıp dışarı koştum!'],
+          child: [
+            { t: 'Bugün okuldan sonra oyun oynayalım mı?', req: 'school' },
+            'Sabah hemen uyanıp dışarı koştum!',
+          ],
           default: ['Gerçekten çok ferah bir sabah.', 'Hayırlı, güzel bir gün olsun hepimize.'],
         },
         follow: [
