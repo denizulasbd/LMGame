@@ -43,7 +43,7 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 6. Gün 71, 14:45 — Demir Madeni · Hava: **Bulutlu** `[save-v42 · 1x]`
 - **Kişiler**: Defne Su (Çalışkan, Neşeli, huy: Müzisyen; ruh hâli: Dingin) · Toprak (Huysuz, Çalışkan, huy: Doğa Tutkunu; ruh hâli: Coşkulu) · **İlişki**: 90
 - **Konu**: Kendi yaşadığı (`self_masterwork`) · **Sonuç**: doğal kapanış
-  - **Defne Su**: "Demir heykel bittiğinde gözlerime inanamadım."
+  - **Defne Su**: "Son eserim içime çok sindi doğrusu."
   - **Toprak**: "Abartma ama gerçekten temiz iş olmuş."
   - **Defne Su**: "Sıradaki eser için aklımda fikir var."
 
@@ -253,7 +253,7 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 37. Gün 71, 23:40 — Kamp Ateşi · Hava: **Yağmurlu** `[save-v42 · 1x]`
 - **Kişiler**: Elif (Sosyal, Gece Kuşu, huy: Doğa Tutkunu; ruh hâli: İlhamlı) · Duru (Gece Kuşu, Sosyal, huy: Kitap Kurdu; ruh hâli: İlhamlı) · **İlişki**: 100
 - **Konu**: Üçüncü kişi (`third_pet_friend`) · **Sonuç**: doğal kapanış
-  - **Elif**: "Zeynep yine Tekir'i başından okşuyordu."
+  - **Elif**: "Zeynep yine Tekir'in başını okşuyordu."
   - **Duru**: "Görenin yüzü hemen gülüyor valla!"
   - **Elif**: "Böyle küçük şeyler günü güzelleştiriyor."
   - **Duru**: "Aynen öyle, hiç eksilmesin bu sıcaklık."
@@ -583,14 +583,14 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 - **Kişiler**: Levent (Uykucu, Hırslı, huy: Müzisyen; ruh hâli: Dengeli) · Zehra (Doğa Sever, Çalışkan, huy: Kitap Kurdu; ruh hâli: Coşkulu) · **İlişki**: 16
 - **Konu**: Gündelik (`daily_plan`) · **Sonuç**: doğal kapanış
   - **Levent**: "Yarınki işleri şimdiden kafamda dizdim."
-  - **Zehra**: "Açık havada biraz yürümek iyi gelir."
+  - **Zehra**: "Doğanın temposuna uymak en iyisi."
   - **Levent**: "Bakalım yarın neler getirecek bize."
   - **Zehra**: "Anlaştık, yarın haberleşiriz."
 
 ## 86. Gün 23, 10:38 — Süs Havuzu · Hava: **Karlı** `[save-v42-takvim · 1x]`
 - **Kişiler**: Deren (Gece Kuşu, Neşeli, huy: Doğa Tutkunu; ruh hâli: İlhamlı) · Aras (İçine Kapanık, Uykucu, huy: Kitap Kurdu; ruh hâli: İlhamlı) · **İlişki**: 45
 - **Konu**: Üçüncü kişi (`third_new_child`) · **Sonuç**: doğal kapanış
-  - **Deren**: "Nermin'i meydanda oynarken gördüm, neşeli."
+  - **Deren**: "Nermin büyüyüp kasabaya renk katıyor."
   - **Aras**: "Çok tatlı bir çocuk, gülüşü sıcak."
   - **Deren**: "Kasabada çocuklar güvendeyken içimiz rahat."
   - **Aras**: "Hep böyle neşeyle büyüsünler."
@@ -731,7 +731,7 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 106. Gün 23, 13:51 — Süs Havuzu · Hava: **Karlı** `[save-v42-takvim · 1x]`
 - **Kişiler**: Sude (Gece Kuşu, Sosyal, huy: Hayvansever; ruh hâli: Dingin) · Zehra (Doğa Sever, Çalışkan, huy: Kitap Kurdu; ruh hâli: Coşkulu) · **İlişki**: 100
 - **Konu**: Üçüncü kişi (`third_pet_friend`) · **Sonuç**: doğal kapanış
-  - **Sude**: "Duru yine Tekir'i başından okşuyordu."
+  - **Sude**: "Duru yine Tekir'in başını okşuyordu."
   - **Zehra**: "Doğayla gönül bağı kurmak budur işte."
   - **Sude**: "Böyle küçük şeyler günü güzelleştiriyor."
   - **Zehra**: "Hadi kolay gelsin, sonra devam!"
@@ -739,7 +739,7 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 107. Gün 23, 14:30 — Süs Havuzu · Hava: **Karlı** `[save-v42-takvim · 1x]`
 - **Kişiler**: Elif (Huysuz, Doğa Sever, huy: Doğa Tutkunu; ruh hâli: İlhamlı) · Sibel (Çalışkan, Doğa Sever, huy: Doğa Tutkunu; ruh hâli: Keyifli) · **İlişki**: 3
 - **Konu**: Kendi yaşadığı (`self_masterwork`) · **Sonuç**: doğal kapanış
-  - **Elif**: "Dokuma halı bittiğinde gözlerime inanamadım."
+  - **Elif**: "Böyle ince işçilik insanı dinlendiriyor."
   - **Sibel**: "Doğadan ilham almışsın belli ki."
   - **Elif**: "Sıradaki eser için aklımda fikir var."
 
@@ -824,7 +824,7 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 119. Gün 23, 16:34 — Süs Havuzu · Hava: **Karlı** `[save-v42-takvim · 1x]`
 - **Kişiler**: Nihat (Sosyal, Huysuz, huy: Kitap Kurdu; ruh hâli: Dengeli) · Dilan (Uykucu, Huysuz, huy: Kitap Kurdu; ruh hâli: Dingin) · **İlişki**: 14
 - **Konu**: Kendi yaşadığı (`self_work`) · **Sonuç**: doğal kapanış
-  - **Nihat**: "Bugün taşçılık işi pek iyi aktı ama."
+  - **Nihat**: "Bugün taşçılık işi pek güzel aktı."
   - **Dilan**: "Zor iş tabi, yine de eline sağlık."
   - **Nihat**: "Yarın biraz daha erken başlarım belki."
   - **Dilan**: "Kendini de fazla hırpalama ama."
@@ -922,7 +922,7 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 133. Gün 23, 17:56 — Kasaba Hanı · Hava: **Karlı** `[save-v42-takvim · 1x]`
 - **Kişiler**: Rabia (Neşeli, İçine Kapanık, huy: Hayvansever; ruh hâli: Coşkulu) · Yağmur (Çalışkan, Neşeli, huy: Müzisyen; ruh hâli: Coşkulu) · **İlişki**: 43
 - **Konu**: Üçüncü kişi (`third_new_child`) · **Sonuç**: doğal kapanış
-  - **Rabia**: "Nermin'i meydanda oynarken gördüm, neşeli."
+  - **Rabia**: "Nermin büyüyüp kasabaya renk katıyor."
   - **Yağmur**: "Kahkahası bütün meydanı dolduruyor!"
   - **Rabia**: "Kasabada çocuklar güvendeyken içimiz rahat."
   - **Yağmur**: "Hep böyle neşeyle büyüsünler."
@@ -1254,7 +1254,7 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 181. Gün 71, 21:24 — Kamp Ateşi · Hava: **Yağmurlu** `[save-v42 · yağmur 1x]`
 - **Kişiler**: Emre (Çalışkan, Sosyal, huy: Kitap Kurdu; ruh hâli: İlhamlı) · Defne Su (Çalışkan, Neşeli, huy: Müzisyen; ruh hâli: İlhamlı) · **İlişki**: 100
 - **Konu**: Kendi yaşadığı (`self_masterwork`) · **Sonuç**: doğal kapanış
-  - **Emre**: "Elimden öyle eser çıkınca içim açılıyor."
+  - **Emre**: "Böyle ince işçilik insanı dinlendiriyor."
   - **Defne Su**: "Meydanda herkes konuşacak bunu!"
   - **Emre**: "Günlerce uğraştım ama değdi doğrusu."
   - **Defne Su**: "Ellerin dert görmesin usta."
@@ -1262,13 +1262,13 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 182. Gün 71, 21:47 — Kasaba Hanı · Hava: **Yağmurlu** `[save-v42 · yağmur 1x]`
 - **Kişiler**: Toprak (Huysuz, Çalışkan, huy: Doğa Tutkunu; ruh hâli: İlhamlı) · Masal (Hırslı, Neşeli, huy: Kitap Kurdu; ruh hâli: Coşkulu) · **İlişki**: 100
 - **Konu**: Kendi yaşadığı (`self_work`) · **Sonuç**: doğal kapanış
-  - **Toprak**: "Bugün madencilik işi pek iyi aktı ama."
+  - **Toprak**: "Bugün madencilik işi pek güzel aktı."
   - **Masal**: "Tempo iyi, ben de boş durmadım."
 
 ## 183. Gün 71, 21:57 — Kasaba Hanı · Hava: **Yağmurlu** `[save-v42 · yağmur 1x]`
 - **Kişiler**: Defne (Doğa Sever, Sosyal, huy: Hayvansever; ruh hâli: İlhamlı) · Efe (Obur, Neşeli, Çalışkan, huy: Müzisyen; ruh hâli: Coşkulu) · **İlişki**: 100
 - **Konu**: Üçüncü kişi (`third_pet_friend`) · **Sonuç**: erken kesildi
-  - **Defne**: "Zeynep yine Tekir'i başından okşuyordu."
+  - **Defne**: "Zeynep yine Tekir'in başını okşuyordu."
 
 ## 184. Gün 71, 22:25 — Kamp Ateşi · Hava: **Yağmurlu** `[save-v42 · yağmur 1x]`
 - **Kişiler**: Elif (Sosyal, Gece Kuşu, huy: Doğa Tutkunu; ruh hâli: İlhamlı) · Duru (Gece Kuşu, Sosyal, huy: Kitap Kurdu; ruh hâli: İlhamlı) · **İlişki**: 100
@@ -1324,7 +1324,7 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 191. Gün 72, 06:11 — Dost Buluşması · Hava: **Yağmurlu** `[save-v42 · yağmur 1x]`
 - **Kişiler**: Leyla [Bilge] (Neşeli, Çalışkan, İçine Kapanık, huy: Müzisyen; ruh hâli: Coşkulu) · Efe (Obur, Neşeli, Çalışkan, huy: Müzisyen; ruh hâli: Coşkulu) · **İlişki**: 100
 - **Konu**: Kendi yaşadığı (`self_work`) · **Sonuç**: doğal kapanış
-  - **Leyla**: "Bugün odunculuk işi pek iyi aktı ama."
+  - **Leyla**: "Bugün odunculuk işi pek güzel aktı."
   - **Efe**: "Çalıştın madem, börek hak ettin."
   - **Leyla**: "İşi bitirince gönlü rahatlıyor insanın."
   - **Efe**: "İyi işin tadı dinlenince çıkar zaten."
@@ -1464,7 +1464,7 @@ Bu dosya elle hiçbir eleme yapılmadan, son kodla art arda kaydedilen sohbetler
 ## 210. Gün 71, 15:30 — Süs Havuzu · Hava: **Bulutlu** `[save-v42 · 4x]`
 - **Kişiler**: Ozan (Uykucu, Doğa Sever, huy: Kitap Kurdu; ruh hâli: Coşkulu) · Mira (Doğa Sever, Neşeli, huy: Hayvansever; ruh hâli: Dingin) · **İlişki**: 100
 - **Konu**: Kendi yaşadığı (`self_masterwork`) · **Sonuç**: doğal kapanış
-  - **Ozan**: "Elimden öyle eser çıkınca içim açılıyor."
+  - **Ozan**: "İşlemeli Yadigâr Sandık çok güzel oldu!"
   - **Mira**: "Doğadan ilham almışsın belli ki."
 
 ## 211. Gün 71, 15:46 — Derin Maden Ocağı · Hava: **Bulutlu** `[save-v42 · 4x]`
