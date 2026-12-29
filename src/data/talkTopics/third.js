@@ -58,7 +58,7 @@ export const THIRD_TOPICS = [
     family: 'third',
     tone: 'proud',
     open: [
-      { t: '{gen} {itemLower} eserini gördün mü?', req: 'hasItem' },
+      { t: '{item} herkesi hayran bıraktı!', req: 'hasItem' },
       '{who} şahane bir eser çıkarmış, duydun mu?',
       '{gen} el işçiliği herkesi hayran bıraktı.',
     ],
@@ -195,7 +195,7 @@ export const THIRD_TOPICS = [
     tone: 'warm',
     open: [
       'Küçük {who} ne çabuk boy attı öyle!',
-      '{acc} meydanda oynarken gördüm, neşeli.',
+      { t: '{acc} meydanda oynarken gördüm, neşeli.', req: 'noRain' },
       '{who} büyüyüp kasabaya renk katıyor.',
     ],
     reply: {
@@ -205,8 +205,8 @@ export const THIRD_TOPICS = [
       glutton: ['Elinde hep meyveyle koşturuyor, afiyet!', 'Sağlıklı besleniyor belli, maşallah.'],
       ambitious: ['İleride harika bir usta yetişecek!', 'Yeni kuşak çok parlak geliyor.'],
       natureLover: [
-        { t: 'Kelebek peşinde koşarken gördüm onu.', req: 'noWinter' },
-        { t: 'Çiçeklerin arasında ne güzel oynuyor.', req: 'noWinter' },
+        { t: 'Kelebek peşinde koşarken gördüm onu.', req: ['noWinter', 'noRain'] },
+        { t: 'Çiçeklerin arasında ne güzel oynuyor.', req: ['noWinter', 'noRain'] },
         'Doğada büyüyen çocuk hep dinç olur.',
       ],
       elder: ['Çocuk sesi olmayan yer soğuk olur.', 'Geleceğimiz onlar, gözümüz gibi bakalım.'],
@@ -229,7 +229,7 @@ export const THIRD_TOPICS = [
     family: 'third',
     tone: 'warm',
     open: [
-      { t: '{who} yine {acc2} başından okşuyordu.', tag: 'pet' },
+      { t: '{who} yine {gen2} başını okşuyordu.', tag: 'pet' },
       { t: '{other} hep {gen} peşinde dolanıyor.', tag: 'pet' },
       { t: '{who} hayvanlara pek şefkatli davranıyor.', tag: 'general' },
     ],

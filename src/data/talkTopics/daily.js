@@ -372,7 +372,7 @@ export const DAILY_TOPICS = [
     open: [
       { t: 'Bugün handa sıcak yemek varmış, duydun mu?', req: 'inn', tag: 'inn' },
       { t: 'Taze ekmek kokusu ta buraya kadar geldi.', req: 'bread', tag: 'bread' },
-      { t: 'Bugün canım soğuk bir şerbet çekti valla.', req: ['sherbet', 'noCold', 'dry'], tag: 'sherbet' },
+      { t: 'Bugün canım soğuk bir şerbet çekti valla.', req: ['sherbet', 'noCold', 'noRain'], tag: 'sherbet' },
       { t: 'Sofrada çeşit olunca insanın keyfi geliyor.', tag: 'variety' },
     ],
     reply: {
@@ -534,8 +534,9 @@ export const DAILY_TOPICS = [
       ],
       ambitious: ['Planlı insan her zaman öne geçer!', 'Benim de yarın için büyük hedeflerim var.'],
       natureLover: [
-        { t: 'Yarın nehir kıyısına da uğra mutlaka.', req: 'noWinter' },
-        'Açık havada biraz yürümek iyi gelir.',
+        { t: 'Yarın nehir kıyısına da uğra mutlaka.', req: ['noWinter', 'noRain'] },
+        { t: 'Açık havada biraz yürümek iyi gelir.', req: 'noRain' },
+        'Doğanın temposuna uymak en iyisi.',
       ],
       elder: [
         'Yarını planla ama bugünü de yaşa evlat.',
@@ -658,7 +659,7 @@ export const DAILY_TOPICS = [
         { t: 'Çamurdan kurtulduk ya, o bile yeter.', tags: ['roads'] },
       ],
       introvert: [
-        { t: 'Akşam yürüyüşü için harika oldu.', tags: ['lantern'] },
+        { t: 'Akşam yürüyüşü için harika oldu.', req: 'noRain', tags: ['lantern'] },
         'Gözü gönlü açılıyor insanın gerçekten.',
       ],
       cheerful: ['Kasabamız kartpostal gibi oldu valla!', 'Her köşesi ayrı güzel, bayılıyorum!'],

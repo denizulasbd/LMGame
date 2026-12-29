@@ -10,7 +10,7 @@ export const SELF_TOPICS = [
     open: [
       { t: 'Bugün {job} işi hiç bitmedi valla.', tag: 'tired' },
       { t: '{job} derken kollarım tutuldu bugün.', tag: 'tired' },
-      { t: 'Bugün {job} işi pek iyi aktı ama.', tag: 'smooth' },
+      { t: 'Bugün {job} işi pek güzel aktı.', tag: 'smooth' },
       { t: 'Saatlerdir {job} peşinde koşturdum.', tag: 'tired' },
     ],
     reply: {
@@ -124,9 +124,10 @@ export const SELF_TOPICS = [
     family: 'self',
     tone: 'cheer',
     open: [
-      { t: '{item} bittiğinde gözlerime inanamadım.', req: 'hasItem' },
+      { t: '{item} çok güzel oldu!', req: 'hasItem' },
       'Elimden öyle eser çıkınca içim açılıyor.',
-      { t: 'Son yaptığım {itemLower} içime çok sindi.', req: 'hasItem' },
+      'Böyle ince işçilik insanı dinlendiriyor.',
+      'Son eserim içime çok sindi doğrusu.',
     ],
     reply: {
       grumpy: ['Abartma ama gerçekten temiz iş olmuş.', 'Baktım da, kusur bulamadım valla.'],
@@ -328,14 +329,14 @@ export const SELF_TOPICS = [
       ambitious: ['Destek olan eş her işi kolaylaştırır.', 'İyi ortaklık her şeyden değerlidir.'],
       natureLover: [
         'İki ağaç gibi yan yana kök saldınız.',
-        { t: 'Birlikte çardakta oturmak pek hoştur.', req: 'gazebo' },
+        { t: 'Birlikte çardakta oturmak pek hoştur.', req: ['gazebo', 'noRain'] },
       ],
       elder: ['Bir yastıkta kocayın, diliniz tatlı olsun.', 'Sevgi emekle büyür, kıymetini bilin.'],
       child: ['Siz hiç kavga etmiyor musunuz?', 'Büyüyünce ben de evlenecek miyim?'],
       default: ['Mutluluğunuz daim olsun, ne hoş.', 'İkinizi böyle görmek içimi ısıtıyor.'],
     },
     follow: [
-      { t: 'Akşama çardakta biraz oturacağız.', req: ['gazebo', 'day'] },
+      { t: 'Akşama çardakta biraz oturacağız.', req: ['gazebo', 'day', 'noRain'] },
       'Küçük şeyler bile birlikteyken güzel.',
       'İyi ki yollarımız burada kesişmiş.',
     ],

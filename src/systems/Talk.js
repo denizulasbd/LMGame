@@ -102,16 +102,6 @@ const YEAR_WISH_SHORT = {
   warmWinter: 'hiç sönmeyen ocaklar',
 };
 
-// Her şaheser (src/data/masterpieces.js -> MASTERPIECES) için yalın hâlde ≤12 harflik düzgün ad (kırpılmış "Halısı" / "Ekmeği" oluşmaz)
-const MASTERPIECE_SHORT = {
-  carvedChest: 'Ahşap sandık',
-  stoneFigure: 'Taş figür',
-  ironStatue: 'Demir heykel',
-  royalLoaf: 'Özel ekmek',
-  townRug: 'Dokuma halı',
-  lifeElixir: 'Hayat iksiri',
-};
-
 const arePartners = (a, b) => a.partnerId !== null && a.partnerId === b.id && b.partnerId === a.id;
 const hasTrait = (c, t) => Array.isArray(c.traits) && c.traits.includes(t);
 const isUsable = (b) => b && b.functional && !b.underConstruction && !b.damaged;
@@ -277,14 +267,19 @@ export function gestureForTone(c, tone) {
   return null;
 }
 
-/** Şablondaki yer tutucuları ham olarak doldurur (kırpmadan). */
+/** Şablondaki yer tutucuları ham olarak doldurur (kırpmadan); yer tutucuyla başlayan cümlede ilk harfi Türkçe büyütür. */
 function rawFill(tpl, vars = {}) {
-  let out = String(tpl ?? '');
+  const src = String(tpl ?? '');
+  let out = src;
   for (const [k, v] of Object.entries(vars)) {
     if (v === undefined || v === null) continue;
     out = out.replaceAll(`{${k}}`, String(v));
   }
-  return out.trim();
+  out = out.trim();
+  if (out.length > 0 && /^\s*\{/.test(src)) {
+    out = out.charAt(0).toLocaleUpperCase('tr') + out.slice(1);
+  }
+  return out;
 }
 
 /** Şablondaki yer tutucuları doldurur ve 45 harf sınırına uyarlar. */
@@ -325,14 +320,6 @@ function wantDoneText(w) {
   const tpl = WANT_DONE_PHRASES[w.key];
   if (!tpl) return '';
   return tpl.replace('{who}', w.whoName ?? 'biri');
-}
-
-function shortItem(name, max = 16) {
-  const s = String(name ?? '').trim();
-  if (s.length <= max) return s;
-  const words = s.split(/\s+/);
-  const last = words[words.length - 1];
-  return words.length > 1 && last.length <= max ? last : s.slice(0, max);
 }
 
 function lowerTr(s) {
@@ -413,8 +400,8 @@ function evaluateTopic(topic, ctx) {
       const sk = primarySkill(a);
       const wp = a.workplaceId !== null ? bldgs.find((x) => x.id === a.workplaceId) : null;
       if (!sk && !wp) return null;
-      const job = sk ? lowerTr(sk.def.name) : lowerTr(wp?.name ?? 'atölye');
-      return { weight: 14 + (hasTrait(a, 'hardworking') ? 4 : 0), vars: { ...baseVars, job: shortItem(job, 12) } };
+      const job = sk ? lowerTr(sk.def.name) : (wp?.name && wp.name.length <= 14 ? lowerTr(wp.name) : 'atölye');
+      return { weight: 14 + (hasTrait(a, 'hardworking') ? 4 : 0), vars: { ...baseVars, job } };
     }
     case 'self_apprentice': {
       if (a.apprenticeship) {
@@ -433,7 +420,7 @@ function evaluateTopic(topic, ctx) {
       const piece = (state.masterworks?.items ?? []).find((i) => i.makerId === a.id);
       const mem = !piece ? (a.memories ?? []).find((m) => m.kind === 'masterwork') : null;
       if (!piece && !mem) return null;
-      const item = piece ? (MASTERPIECE_SHORT[piece.type] ?? null) : null;
+      const item = piece ? (MASTERPIECES[piece.type]?.name ?? piece.name ?? null) : null;
       return {
         weight: 20,
         vars: { ...baseVars, ...(item ? { item, itemLower: lowerTr(item) } : {}) },
@@ -724,10 +711,10 @@ function evaluateTopic(topic, ctx) {
       if (!item) return null;
       const maker = chars.find((c) => c.id === item.makerId);
       if (!maker) return null;
-      const short = MASTERPIECE_SHORT[item.type] ?? null;
+      const fullName = MASTERPIECES[item.type]?.name ?? item.name ?? null;
       return {
         weight: 17,
-        vars: { ...baseVars, ...personVars(maker), ...(short ? { item: short, itemLower: lowerTr(short) } : {}) },
+        vars: { ...baseVars, ...personVars(maker), ...(fullName ? { item: fullName, itemLower: lowerTr(fullName) } : {}) },
       };
     }
     case 'third_newlyweds': {
@@ -904,8 +891,8 @@ function pickEntry(state, who, pool, env, vars, start, openTag = null, usedSet =
     const raw = typeof item === 'string' ? item : item.t;
     if (!canUseTemplate(state, raw)) continue;
     const expanded = rawFill(raw, vars);
-    // Tam bina adı 45 harfe sığmıyorsa kırpmak yerine başka söz seç
-    if (raw.includes('{place}') && expanded.length > TALK_RULES.maxChars) continue;
+    // Tam yapı / eser / meslek / dilek adı 45 harfe sığmıyorsa kırpmak yerine adsız başka söz seç
+    if (expanded.length > TALK_RULES.maxChars && /\{(place|item|itemLower|job|want|wantDone)\}/.test(raw)) continue;
     const text = clampSpeech(expanded, TALK_RULES.maxChars);
     if (usedSet?.has(text)) continue;
     if (canSayLine(state, who, text)) {
@@ -1045,6 +1032,7 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
       || topic.id === 'town_raid'
       || topic.id === 'town_scarcity'
       || topic.id === 'self_mood_hard'
+      || topic.id === 'bond_old_quarrel'
       || (topic.id === 'town_petition' && variant === 'rejected')
       || (topic.id === 'town_court' && variant === 'harsh');
     const closePoolFor = (who) => {
