@@ -1,5 +1,5 @@
 // (55) "Söz Sözü Açar" SAF kural motoru: durum değiştirmez, zar çekmez.
-// Konu uygunluğu (yalnızca gerçek olaylar), puanlama, kişilik/ruh hâline göre karşılık seçimi,
+// Konu uygunluğu (yalnızca gerçek olaylar ve gerçek sistem alanları), puanlama, kişilik/ruh hâline göre karşılık seçimi,
 // hız uyumlu sohbet uzunluğu, yürüyüş selamları ve sessizlik koşulları burada hesaplanır.
 import {
   TALK_RULES,
@@ -12,9 +12,9 @@ import {
   SILENT_ACTIVITIES,
 } from '../data/talk.js';
 import { TALK_TOPIC_LIST } from '../data/talkTopics/index.js';
-import { SKILLS } from '../data/skills.js';
 import { WANTS } from '../data/wants.js';
-import { getSeason } from '../data/seasons.js';
+import { seasonOf } from '../data/seasons.js';
+import { fireflyIntensity } from '../data/weather.js';
 import { TOWN_TIERS } from '../data/town.js';
 import { YEAR_WISHES } from '../data/yearWishes.js';
 import { MASTERPIECES } from '../data/masterpieces.js';
@@ -24,19 +24,76 @@ import { hasTag } from './Chemistry.js';
 import { feudCount } from './Grudge.js';
 import { primarySkill } from './SkillSystem.js';
 import { foodSupply } from './TownStatus.js';
-import { canSayLine, clampSpeech, pickFreshLine } from './SpeechFilter.js';
+import { canSayLine, canUseTemplate, recordTemplate, clampSpeech, pickFreshLine } from './SpeechFilter.js';
 import { newsForPair, pairDiscussedRecently } from './TalkNews.js';
 
-const WEATHER_WORDS = {
-  sunny: 'güneşli',
-  cloudy: 'bulutlu',
-  rainy: 'yağmurlu',
-  mist: 'sisli',
-  thunderstorm: 'fırtınalı',
+const FLOWER_TYPES = new Set(['flowerBed', 'flowerFence', 'flowerCart', 'planter', 'royalRoseGarden']);
+const LANTERN_TYPES = new Set(['lantern', 'ironLantern', 'goldenLantern', 'ancientTorch']);
+const TREE_TYPES = new Set(['cherryTree', 'birchTree', 'oakTree', 'pineTree']);
+const SEATING_TYPES = new Set(['bench', 'logBench', 'parkBench', 'marbleDoubleBench', 'fountain', 'marbleFountain', 'peaceFountain', 'gazebo', 'vinePergola']);
+const FOUNTAIN_TYPES = new Set(['fountain', 'marbleFountain', 'peaceFountain', 'ancientFountain']);
+const PEN_TYPES = new Set(['sheepFarm', 'chickenCoop', 'goatPen', 'cowBarn']);
+
+// Her dilek türü (src/data/wants.js -> WANTS) için yarıda kesilmeyen, özel adları koruyan kısa söz parçaları
+const WANT_OPEN_PHRASES = {
+  see_pupil_master: '{who} ustalaşsın',
+  pass_heirloom: 'yadigârımı devretmek',
+  see_grandchild: 'bir torun sevmek',
+  get_married: '{who} ile evlenmek',
+  have_child: 'bir evladımız olması',
+  find_love: 'gönlüme göre bir eş',
+  craft_masterwork: 'usta işi eser yapmak',
+  level_up_skill: 'mesleğimde ilerlemek',
+  chat_kindred: '{who} ile dertleşmek',
+  make_friend: 'yeni bir dost edinmek',
+  reconcile: '{who} ile barışmak',
+  sherbet_with_spouse: '{who} ile şerbet içmek',
+  family_dinner: 'ailece sofraya oturmak',
+  feast_meal: 'güzel bir ziyafet',
+  quiet_day: 'biraz kafamı dinlemek',
+  treat_self: 'kendime bir şey almak',
+  go_expedition: 'keşif seferine çıkmak',
+  be_heard: 'dilekçemin duyulması',
+};
+
+const WANT_DONE_PHRASES = {
+  see_pupil_master: '{who} ustalaştı',
+  pass_heirloom: 'yadigârımı devrettim',
+  see_grandchild: 'torun sevdim',
+  get_married: '{who} ile evlendik',
+  have_child: 'evlat sahibi olduk',
+  find_love: 'gönlüme göre eş buldum',
+  craft_masterwork: 'usta işi eser yaptım',
+  level_up_skill: 'mesleğimde ilerledim',
+  chat_kindred: '{who} ile dertleştik',
+  make_friend: 'yeni bir dost edindim',
+  reconcile: '{who} ile barıştık',
+  sherbet_with_spouse: '{who} ile şerbet içtik',
+  family_dinner: 'ailece sofraya oturduk',
+  feast_meal: 'ağız tadıyla doyduk',
+  quiet_day: 'kafamı dinledim',
+  treat_self: 'kendime hediye aldım',
+  go_expedition: 'sefere çıkıp döndüm',
+  be_heard: 'dilekçem kabul gördü',
+};
+
+// Her yıl dileği (src/data/yearWishes.js -> YEAR_WISHES) için 45 harfe rahat sığan kısa ad
+const YEAR_WISH_SHORT = {
+  fountain: 'çeşmeye yeni taşlar',
+  woodpile: 'yaşlılara odun yığını',
+  ploughs: 'yeni saban demirleri',
+  scarves: 'herkese yün atkı',
+  caravan: 'komşu köye ekmek',
+  banners: 'meydana renkli örtü',
+  heard: 'üç dileğin duyulması',
+  wedding: 'bu yıl bir düğün',
+  flowers: 'sokakların süslenmesi',
+  warmWinter: 'hiç sönmeyen ocaklar',
 };
 
 const arePartners = (a, b) => a.partnerId !== null && a.partnerId === b.id && b.partnerId === a.id;
 const hasTrait = (c, t) => Array.isArray(c.traits) && c.traits.includes(t);
+const isUsable = (b) => b && b.functional && !b.underConstruction && !b.damaged;
 
 /** Zarsız deterministik döndürme dizini: gün, saat, kimlikler ve sayaçla doğal dağılım. */
 export function deterministicIndex(state, a, b, salt = 0) {
@@ -44,6 +101,89 @@ export function deterministicIndex(state, a, b, salt = 0) {
   const slot = Math.floor((state?.totalMinutes ?? 0) / 10);
   const h = ((day * 73 + slot * 31 + a.id * 17 + (b?.id ?? 0) * 13 + salt * 41) >>> 0);
   return h;
+}
+
+/** Gerçek hava, mevsim ve saate göre hava kanalı (güneşli, açık gece, bulutlu, yağmurlu, fırtınalı, sisli, karlı, soğuk). */
+export function weatherBucket(state) {
+  const season = seasonOf(state);
+  const wt = state?.weather?.type ?? 'sunny';
+  const hour = state?.time?.hour ?? 12;
+  const cold = Boolean(state?.heating?.cold || season.cold);
+  if (wt === 'thunderstorm') return 'storm';
+  if (wt === 'rainy') return season.cold ? 'snow' : 'rain';
+  if (wt === 'mist') return 'mist';
+  if (cold) return 'cold';
+  if (wt === 'cloudy') return 'cloudy';
+  if (hour >= 20 || hour < 6) return 'clearNight';
+  return 'sunny';
+}
+
+/** Kasabadaki gerçek yapılar, hava, mevsim, saat ve konu değişkenlerinden doğruluk bayrakları üretir. */
+export function buildEnv(state, a, b, vars = {}, extra = {}) {
+  const season = seasonOf(state);
+  const wb = weatherBucket(state);
+  const hour = state?.time?.hour ?? 12;
+  const bldgs = state?.buildings ?? [];
+  const chars = state?.characters ?? [];
+  const hasAny = (pred) => bldgs.some((x) => isUsable(x) && pred(x));
+
+  const isRainOrStorm = wb === 'rain' || wb === 'storm' || wb === 'snow';
+  const isSunnyDay = wb === 'sunny' && hour >= 6 && hour < 19;
+  const isClearSky = wb === 'sunny' || wb === 'clearNight';
+  const isCold = Boolean(state?.heating?.cold || season.cold);
+  const hasHealerBldg = hasAny((x) => x.type === 'healerHut');
+  const hasHealerChar = chars.some((c) => !c.role && !c.isChild && (c.skills?.herbalism ?? 0) >= 480);
+
+  return {
+    sunny: wb === 'sunny',
+    sunnyDay: isSunnyDay,
+    clearSky: isClearSky,
+    noRain: !isRainOrStorm,
+    noCold: !isCold,
+    noWinter: !season.cold,
+    day: hour >= 6 && hour < 18,
+    morning: hour >= 5 && hour <= 10,
+    afternoon: hour >= 13 && hour <= 20,
+    evening: hour >= 17 || hour < 6,
+    fireflies: Boolean(season.fireflies > 0 && fireflyIntensity(state?.weather, hour) > 0.05),
+
+    inn: hasAny((x) => x.type === 'inn'),
+    bakery: hasAny((x) => x.type === 'mill' || x.type === 'bakery'),
+    tower: hasAny((x) => x.type === 'guardTower'),
+    well: hasAny((x) => x.type === 'well'),
+    healer: hasHealerBldg || hasHealerChar,
+    campfire: hasAny((x) => x.type === 'campfire'),
+    gazebo: hasAny((x) => x.type === 'gazebo' || x.type === 'vinePergola'),
+    school: hasAny((x) => x.type === 'academy'),
+    market: hasAny((x) => x.type === 'market'),
+    courthouse: hasAny((x) => x.type === 'courthouse'),
+    fountain: hasAny((x) => FOUNTAIN_TYPES.has(x.type)),
+    flowers: hasAny((x) => FLOWER_TYPES.has(x.type)),
+    lantern: hasAny((x) => LANTERN_TYPES.has(x.type)),
+    trees: hasAny((x) => TREE_TYPES.has(x.type)),
+    roads: (state?.landscape?.roadsPainted ?? 0) > 0,
+    seating: hasAny((x) => SEATING_TYPES.has(x.type)),
+    landscape: (state?.landscape?.score ?? 0) > 0,
+    pen: hasAny((x) => PEN_TYPES.has(x.type)),
+    pet: (state?.animals ?? []).some((x) => typeof x.name === 'string' && x.name),
+    bread: (state?.resources?.bread ?? 0) > 0,
+    sherbet: (state?.resources?.sherbet ?? 0) > 0,
+
+    married: Boolean(a?.married && a?.partnerId !== null),
+    hasPlace: Boolean(vars.place),
+    hasWho: Boolean(vars.who),
+    hasGen: Boolean(vars.gen),
+    hasItem: Boolean(vars.item),
+    hasWantDone: Boolean(vars.wantDone),
+    ...extra,
+  };
+}
+
+/** Bir sözün tüm önkoşulları (req) bu oyun durumunda sağlanıyor mu? */
+export function checkReq(req, env) {
+  if (!req) return true;
+  if (Array.isArray(req)) return req.every((k) => Boolean(env[k]));
+  return Boolean(env[req]);
 }
 
 /** Kasaba genelinde sohbet düzeni susmalı mı (şenlik sahnesi, yangın, isyan/baskın)? */
@@ -95,11 +235,9 @@ export function targetTurnsFor(speed, kind, a, b, hasThird, salt = 0) {
   const [lo, hi] = TALK_RULES.turnsBySpeed[spd] ?? [2, 3];
   if (lo === hi) return lo;
   if (spd === 2) {
-    // 2x: içine kapanık/huysuz/iş arası 2, dost/neşeli 3
     if (kind === 'work' || hasTrait(a, 'introvert') || hasTrait(b, 'introvert')) return 2;
     return hasThird || hasTrait(a, 'socialButterfly') || hasTrait(b, 'cheerful') ? 3 : (salt % 2 === 0 ? 3 : 2);
   }
-  // 1x: 3–6 söz
   if (kind === 'work') return 3;
   let n = 4;
   if (hasTrait(a, 'introvert') || hasTrait(b, 'introvert') || hasTrait(a, 'grumpy')) n -= 1;
@@ -118,14 +256,19 @@ export function gestureForTone(c, tone) {
   return null;
 }
 
-/** Şablondaki yer tutucuları doldurur ve 45 harf sınırına uyarlar. */
-export function fillTemplate(tpl, vars = {}) {
+/** Şablondaki yer tutucuları ham olarak doldurur (kırpmadan). */
+function rawFill(tpl, vars = {}) {
   let out = String(tpl ?? '');
   for (const [k, v] of Object.entries(vars)) {
     if (v === undefined || v === null) continue;
     out = out.replaceAll(`{${k}}`, String(v));
   }
-  return clampSpeech(out, TALK_RULES.maxChars);
+  return out.trim();
+}
+
+/** Şablondaki yer tutucuları doldurur ve 45 harf sınırına uyarlar. */
+export function fillTemplate(tpl, vars = {}) {
+  return clampSpeech(rawFill(tpl, vars), TALK_RULES.maxChars);
 }
 
 /** İsim değişkenlerini turkish.js ekleriyle üretir. */
@@ -146,24 +289,88 @@ function personVars(who, other = null) {
   return vars;
 }
 
-function shortWantText(w) {
+function wantOpenText(w) {
   if (!w) return '';
+  const tpl = WANT_OPEN_PHRASES[w.key];
+  if (tpl) return tpl.replace('{who}', w.whoName ?? 'biri');
   const def = WANTS[w.key];
   if (!def) return '';
   const txt = def.name.replace('{who}', w.whoName ?? 'biri');
-  if (txt.length <= 20) return txt.toLocaleLowerCase('tr');
-  const cut = txt.slice(0, 20);
-  const sp = cut.lastIndexOf(' ');
-  return (sp > 10 ? cut.slice(0, sp) : cut).toLocaleLowerCase('tr');
+  return txt.charAt(0).toLocaleLowerCase('tr') + txt.slice(1);
 }
 
-function shortItem(name, max = 14) {
+function wantDoneText(w) {
+  if (!w || !w.key) return '';
+  const tpl = WANT_DONE_PHRASES[w.key];
+  if (!tpl) return '';
+  return tpl.replace('{who}', w.whoName ?? 'biri');
+}
+
+function shortItem(name, max = 16) {
   const s = String(name ?? '').trim();
   if (s.length <= max) return s;
   const words = s.split(/\s+/);
-  // Türkçede tamlamanın adı sondadır ("İşlemeli Kadeh" -> "Kadeh", "Kusursuz Zırh" -> "Zırh")
   const last = words[words.length - 1];
   return words.length > 1 && last.length <= max ? last : s.slice(0, max);
+}
+
+function lowerTr(s) {
+  return String(s ?? '').toLocaleLowerCase('tr');
+}
+
+function extractFireFromLog(state, day) {
+  const log = state.crisis?.log ?? [];
+  for (let i = log.length - 1; i >= 0; i--) {
+    const e = log[i];
+    if (!e || day - (e.day ?? 0) > 5) continue;
+    if (e.kind === 'fireOut' || e.kind === 'burned') {
+      const text = String(e.text ?? '');
+      const name = text.replace(/\s+(yangını söndürüldü|yanıp hasar gördü).*$/, '').trim();
+      return { outcome: e.kind === 'burned' ? 'burned' : 'out', place: name || null };
+    }
+  }
+  return null;
+}
+
+function extractRaidFromLog(state, day) {
+  const log = state.crisis?.log ?? [];
+  for (let i = log.length - 1; i >= 0; i--) {
+    const e = log[i];
+    if (!e || day - (e.day ?? 0) > 5) continue;
+    if (e.kind === 'raid') {
+      const txt = String(e.text ?? '');
+      if (/haraç/i.test(txt)) return 'tribute';
+      if (/hazırlıksız|çalındı/i.test(txt)) return 'caught';
+      return 'defend';
+    }
+  }
+  return null;
+}
+
+function mapCourtBand(band) {
+  if (band === 'harsh' || band === 'cruel') return 'harsh';
+  if (band === 'lenient' || band === 'lax') return 'lenient';
+  return 'fair';
+}
+
+function mapTaxRate(rate) {
+  if (rate === 'exempt' || rate === 'low') return 'low';
+  if (rate === 'heavy') return 'heavy';
+  return 'standard';
+}
+
+function mapPetitionOutcome(outcome) {
+  if (outcome === 'fulfilled') return 'fulfilled';
+  if (outcome === 'rejected' || outcome === 'expired') return 'rejected';
+  return 'open';
+}
+
+function yearWishLabel(wishKey) {
+  if (!wishKey) return null;
+  if (YEAR_WISH_SHORT[wishKey]) return YEAR_WISH_SHORT[wishKey];
+  const full = YEAR_WISHES[wishKey]?.name;
+  if (full) return lowerTr(full);
+  return null;
 }
 
 // -----------------------------------------------------------------------------
@@ -171,7 +378,7 @@ function shortItem(name, max = 14) {
 // -----------------------------------------------------------------------------
 
 function evaluateTopic(topic, ctx) {
-  const { state, world, a, b, score, newsMatch } = ctx;
+  const { state, a, b, score, newsMatch } = ctx;
   const day = state.time?.day ?? 1;
   const hour = state.time?.hour ?? 12;
   const chars = state.characters ?? [];
@@ -185,7 +392,7 @@ function evaluateTopic(topic, ctx) {
       const sk = primarySkill(a);
       const wp = a.workplaceId !== null ? bldgs.find((x) => x.id === a.workplaceId) : null;
       if (!sk && !wp) return null;
-      const job = sk ? sk.def.name.toLocaleLowerCase('tr') : (wp?.name?.toLocaleLowerCase('tr') ?? 'atölye');
+      const job = sk ? lowerTr(sk.def.name) : lowerTr(wp?.name ?? 'atölye');
       return { weight: 14 + (hasTrait(a, 'hardworking') ? 4 : 0), vars: { ...baseVars, job: shortItem(job, 12) } };
     }
     case 'self_apprentice': {
@@ -193,23 +400,23 @@ function evaluateTopic(topic, ctx) {
         const master = chars.find((x) => x.id === a.apprenticeship.masterId);
         return {
           weight: 22,
-          vars: { ...baseVars, ...(master ? personVars(master) : { who: 'ustam' }) },
-          openIdx: [0, 1, ...(master ? [3] : [])],
+          variant: 'pupil',
+          vars: { ...baseVars, ...(master ? personVars(master) : {}) },
         };
       }
       const pupil = chars.find((x) => x.apprenticeship?.masterId === a.id);
       if (!pupil) return null;
-      return { weight: 22, vars: { ...baseVars, ...personVars(pupil) }, openIdx: [0, 2, 3] };
+      return { weight: 22, variant: 'master', vars: { ...baseVars, ...personVars(pupil) } };
     }
     case 'self_masterwork': {
       const piece = (state.masterworks?.items ?? []).find((i) => i.makerId === a.id);
       const mem = !piece ? (a.memories ?? []).find((m) => m.kind === 'masterwork') : null;
       if (!piece && !mem) return null;
       const pieceName = piece ? (MASTERPIECES[piece.type]?.name ?? piece.name ?? null) : null;
+      const item = pieceName ? shortItem(pieceName, 14) : null;
       return {
         weight: 20,
-        vars: { ...baseVars, item: shortItem(pieceName ?? 'Usta işi eser', 14) },
-        openIdx: pieceName ? [0, 1, 2] : [1, 2],
+        vars: { ...baseVars, ...(item ? { item, itemLower: lowerTr(item) } : {}) },
       };
     }
     case 'self_new_home': {
@@ -220,7 +427,7 @@ function evaluateTopic(topic, ctx) {
       const recentArr = (a.memories ?? []).some((m) => m.kind === 'arrival' && day - m.day <= 4);
       const stone = Boolean(home.upgraded);
       if (!stone && !recentWed && !recentArr) return null;
-      return { weight: 16, vars: baseVars, openIdx: stone ? [0, 1, 2, 3] : [0, 2, 3] };
+      return { weight: 16, vars: baseVars, envExtra: { stone } };
     }
     case 'self_birth': {
       const baby = chars.find((c) => c.parentIds?.includes(a.id) && c.isChild && (c.ageInDays ?? 99) <= 5);
@@ -230,7 +437,11 @@ function evaluateTopic(topic, ctx) {
     case 'self_child': {
       const kid = chars.find((c) => c.parentIds?.includes(a.id) && c.id !== b.id);
       if (!kid) return null;
-      return { weight: 18, vars: { ...baseVars, ...personVars(kid) } };
+      return {
+        weight: 18,
+        variant: kid.isChild ? 'young' : 'adult',
+        vars: { ...baseVars, ...personVars(kid) },
+      };
     }
     case 'self_marriage': {
       if (!a.married || a.partnerId === null || a.partnerId === b.id) return null;
@@ -246,14 +457,14 @@ function evaluateTopic(topic, ctx) {
     }
     case 'self_want_done': {
       const m = (a.moodlets ?? []).find((x) => x.key === 'wish_come_true');
-      const w = (a.wantLog ?? []).find((x) => x.outcome === 'fulfilled' && day - x.day <= 2);
+      const w = [...(a.wantLog ?? [])].reverse().find((x) => x.outcome === 'fulfilled' && day - x.day <= 2);
       if (!m && !w) return null;
-      return { weight: 19, vars: baseVars };
+      const wantDone = wantDoneText(w);
+      return { weight: 19, vars: { ...baseVars, ...(wantDone ? { wantDone } : {}) } };
     }
     case 'self_want_open': {
       if (a.isChild || !(a.wants?.length > 0)) return null;
-      const w = a.wants[0];
-      const want = shortWantText(w);
+      const want = wantOpenText(a.wants[0]);
       if (!want) return null;
       return { weight: 17, vars: { ...baseVars, want } };
     }
@@ -268,7 +479,7 @@ function evaluateTopic(topic, ctx) {
       return { weight: 20, vars: baseVars };
     }
     case 'self_hobby': {
-      if (a.isChild || (!a.quirk && !a.club && !a.university)) return null;
+      if (a.isChild || (!a.quirk && !a.club && !a.graduate && !a.higherStudy)) return null;
       return { weight: 15, vars: baseVars };
     }
 
@@ -279,10 +490,12 @@ function evaluateTopic(topic, ctx) {
       return { weight: activeMeet ? 20 : 14, vars: baseVars };
     }
     case 'bond_gift': {
-      const hasGift = (state.stall?.gifts ?? []).some((g) => g[0] === a.id || g[0] === b.id);
+      // Gerçek ikiliye ait hediye/kutlama kanıtı (stall.gifts'te g[1] eşya anahtarıdır, kişi değildir; eski 55.1 sentetik [a,b] için yalnızca tamsayıysa kabul)
+      const pairStallGift = (state.stall?.gifts ?? []).some((g) => Number.isInteger(g[1]) && ((g[0] === a.id && g[1] === b.id) || (g[0] === b.id && g[1] === a.id)));
+      const pairOwe = (state.stall?.open?.owe ?? []).some((r) => (r[0] === a.id && r[1] === b.id) || (r[0] === b.id && r[1] === a.id));
       const celebrated = (a.moodlets ?? []).some((m) => m.key === 'celebrated' && m.whoId === b.id);
-      const treat = hasTag(a, b.id, 'grateful') || hasTag(b, a.id, 'grateful');
-      if (!hasGift && !celebrated && !treat) return null;
+      const giftMem = (a.memories ?? []).some((m) => m.whoId === b.id && /hediye|armağan|kutladı|ikram/i.test(m.text ?? ''));
+      if (!pairStallGift && !pairOwe && !celebrated && !giftMem) return null;
       return { weight: 20, vars: baseVars };
     }
     case 'bond_old_quarrel': {
@@ -337,29 +550,52 @@ function evaluateTopic(topic, ctx) {
     }
     case 'town_fire': {
       const news = newsMatch?.news?.k === 'fire' ? newsMatch : null;
-      const recent = (state.crisis?.fires ?? 0) > 0 && state.crisis?.lastFireDay !== null && day - state.crisis.lastFireDay <= 5;
-      if (!news && !recent) return null;
-      return { weight: news?.learned ? 36 : 20, vars: { ...baseVars, place: shortItem(news?.news?.a ?? 'Atölye', 11) }, news };
+      const fromLog = !news ? extractFireFromLog(state, day) : null;
+      const recent = !news && !fromLog && (state.crisis?.fires ?? 0) > 0 && state.crisis?.lastFireDay !== null && day - state.crisis.lastFireDay <= 5;
+      if (!news && !fromLog && !recent) return null;
+      const variant = news ? (news.news.p === 'burned' ? 'burned' : 'out') : (fromLog?.outcome ?? 'out');
+      const place = news?.news?.a ?? fromLog?.place ?? null;
+      return {
+        weight: news?.learned ? 36 : 20,
+        variant,
+        vars: { ...baseVars, ...(place ? { place } : {}) },
+        news,
+      };
     }
     case 'town_raid': {
-      const news = newsMatch?.news?.k === 'raid' ? newsMatch : null;
-      const recent = Boolean(state.crisis?.raid) || (state.crisis?.log ?? []).some((l) => day - l.day <= 5 && /haydut|baskın/i.test(l.text ?? ''));
-      if (!news && !recent) return null;
-      return { weight: news?.learned ? 36 : 20, vars: baseVars, news };
+      const activeWarn = Boolean(state.crisis?.raid);
+      let news = newsMatch?.news?.k === 'raid' ? newsMatch : null;
+      // Baskın artık bittiyse eski 'warn' haberini konuşma
+      if (news && news.news.p === 'warn' && !activeWarn) news = null;
+      const fromLog = !news && !activeWarn ? extractRaidFromLog(state, day) : null;
+      if (!news && !activeWarn && !fromLog) return null;
+      let variant = 'defend';
+      if (activeWarn) {
+        variant = 'warn';
+      } else if (news) {
+        const p = news.news.p;
+        variant = p === 'tribute' ? 'tribute' : p === 'caught' ? 'caught' : p === 'warn' ? 'warn' : 'defend';
+      } else {
+        variant = fromLog;
+      }
+      return { weight: news?.learned ? 36 : 20, variant, vars: baseVars, news };
     }
     case 'town_court': {
       const news = newsMatch?.news?.k === 'verdict' ? newsMatch : null;
-      const recentCase = (state.justice?.cases?.length ?? 0) > 0 || (state.justice?.log ?? []).some((l) => day - (l.day ?? 0) <= 5);
-      if (!news && !recentCase) return null;
-      const harsh = news?.news?.p === 'harsh' || news?.news?.p === 'cruel';
-      return { weight: news?.learned ? 34 : 19, vars: baseVars, news, openIdx: harsh ? [0, 1, 3] : [0, 1, 2] };
+      const recentVerdict = !news ? [...(state.justice?.log ?? [])].reverse().find((l) => l?.verdict && day - (l.closedDay ?? l.day ?? 0) <= 5) : null;
+      const hasOpenCase = (state.justice?.cases?.length ?? 0) > 0;
+      if (!news && !recentVerdict && !hasOpenCase) return null;
+      const variant = news ? mapCourtBand(news.news.p)
+        : recentVerdict ? mapCourtBand(recentVerdict.verdict?.band)
+          : 'open';
+      return { weight: news?.learned ? 34 : 19, variant, vars: baseVars, news };
     }
     case 'town_building': {
       const news = newsMatch?.news?.k === 'built' ? newsMatch : null;
       const bldg = !news ? bldgs.find((x) => x.functional && !x.underConstruction && !x.starter && !x.definition?.brush && x.type !== 'berryBush') : null;
       if (!news && (!bldg || (state.stats?.buildingsCompleted ?? 0) <= 0)) return null;
-      const place = shortItem(news?.news?.a ?? bldg?.name ?? 'yapı', 13);
-      return { weight: news?.learned ? 32 : 15, vars: { ...baseVars, place }, news };
+      const place = news?.news?.a ?? bldg?.name ?? null;
+      return { weight: news?.learned ? 32 : 15, vars: { ...baseVars, ...(place ? { place } : {}) }, news };
     }
     case 'town_festival': {
       const news = newsMatch?.news?.k === 'festivalStar' ? newsMatch : null;
@@ -371,24 +607,31 @@ function evaluateTopic(topic, ctx) {
         weight: news?.learned ? 32 : 16,
         vars: { ...baseVars, ...(starName ? { who: starName } : {}) },
         news,
-        openIdx: starName ? [0, 1, 2] : [0, 2],
       };
     }
     case 'town_year_wish': {
       const news = newsMatch?.news?.k === 'yearWish' ? newsMatch : null;
-      const chosen = state.yearbook?.wish?.chosen ?? null;
-      if (!news && !chosen) return null;
-      const wishKey = news?.news?.a ?? chosen;
-      const wishLabel = shortItem(YEAR_WISHES[wishKey]?.name ?? wishKey ?? 'dilek', 16);
-      return { weight: news?.learned ? 32 : 17, vars: { ...baseVars, item: wishLabel }, news };
+      const wish = state.yearbook?.wish ?? null;
+      const wishActive = wish && (wish.st === 'active' || wish.st === 'done') && wish.k;
+      if (!news && !wishActive) return null;
+      const wishKey = news?.news?.a ?? wish?.k ?? null;
+      const variant = news ? (news.news.p === 'done' ? 'done' : 'chosen')
+        : (wish.st === 'done' ? 'done' : 'chosen');
+      const item = yearWishLabel(wishKey);
+      return {
+        weight: news?.learned ? 32 : 17,
+        variant,
+        vars: { ...baseVars, ...(item ? { item } : {}) },
+        news,
+      };
     }
     case 'town_tax': {
       const news = newsMatch?.news?.k === 'tax' ? newsMatch : null;
       const rate = state.tax?.rate ?? 'standard';
       const recentCol = (state.tax?.collections ?? 0) > 0 && state.tax?.last && day - state.tax.last.day <= 2;
       if (!news && rate === 'standard' && !recentCol) return null;
-      const openIdx = rate === 'heavy' ? [0, 1, 3] : (rate === 'exempt' || rate === 'low') ? [0, 2] : [0, 1];
-      return { weight: news?.learned ? 34 : 18, vars: baseVars, news, openIdx };
+      const effectiveRate = news?.news?.p ?? rate;
+      return { weight: news?.learned ? 34 : 18, variant: mapTaxRate(effectiveRate), vars: baseVars, news };
     }
     case 'town_petition': {
       const news = newsMatch?.news?.k === 'petition' ? newsMatch : null;
@@ -396,16 +639,34 @@ function evaluateTopic(topic, ctx) {
       const lastLog = (state.petitions?.log ?? []).at(-1);
       const recentLog = lastLog && day - (lastLog.day ?? 0) <= 3;
       if (!news && !hasOpen && !recentLog) return null;
-      const outcome = news?.news?.p ?? lastLog?.outcome ?? null;
-      const openIdx = outcome === 'fulfilled' ? [0, 1] : (outcome === 'rejected' || outcome === 'expired') ? [0, 2] : [0];
-      const whoName = news?.news?.a ?? lastLog?.name ?? state.petitions?.list?.[0]?.name ?? 'komşu';
-      return { weight: news?.learned ? 32 : 17, vars: { ...baseVars, gen: genitive(whoName) }, news, openIdx };
+      const outcome = news?.news?.p ?? (recentLog ? lastLog.outcome : 'open');
+      const variant = mapPetitionOutcome(outcome);
+      const whoName = news?.news?.a ?? (recentLog ? lastLog.name : state.petitions?.list?.[0]?.name) ?? null;
+      return {
+        weight: news?.learned ? 32 : 17,
+        variant,
+        vars: { ...baseVars, ...(whoName ? { gen: genitive(whoName) } : {}) },
+        news,
+      };
     }
     case 'town_caravan': {
       const news = newsMatch?.news?.k === 'caravan' ? newsMatch : null;
-      const live = Boolean(state.tradePost?.ship || state.events?.merchant?.present || state.trade?.boat);
-      if (!news && !live) return null;
-      return { weight: news?.learned ? 32 : 20, vars: baseVars, news };
+      const ship = state.tradePost?.ship ?? null;
+      const boat = state.trade?.boat ?? null;
+      const merchant = Boolean(state.events?.merchant?.present);
+      if (!news && !ship && !boat && !merchant) return null;
+      let variant = 'caravan';
+      if (news) {
+        const p = news.news.p;
+        variant = p === 'boat' || p === 'ship' ? 'boat' : p === 'merchant' ? 'merchant' : 'caravan';
+      } else if (ship) {
+        variant = ship.mode === 'caravan' ? 'caravan' : 'boat';
+      } else if (boat) {
+        variant = 'boat';
+      } else {
+        variant = 'merchant';
+      }
+      return { weight: news?.learned ? 32 : 20, variant, vars: baseVars, news };
     }
     case 'town_abundance': {
       const perHead = foodSupply(state) / Math.max(1, chars.length);
@@ -433,7 +694,7 @@ function evaluateTopic(topic, ctx) {
         const wp = c.workplaceId !== null ? bldgs.find((x) => x.id === c.workplaceId) : null;
         if (wp && (wp.type === 'mill' || wp.type === 'bakery' || wp.type === 'inn')) return true;
         const sk = primarySkill(c);
-        return sk && (sk.key === 'baking' || sk.key === 'cooking') && sk.level.level >= 2;
+        return sk && (sk.skill === 'baking' || sk.skill === 'cooking') && sk.level.level >= 2;
       });
       if (!who) return null;
       return { weight: 17, vars: { ...baseVars, ...personVars(who) } };
@@ -443,15 +704,20 @@ function evaluateTopic(topic, ctx) {
       if (!item) return null;
       const maker = chars.find((c) => c.id === item.makerId);
       if (!maker) return null;
-      const pieceName = MASTERPIECES[item.type]?.name ?? item.name ?? 'usta işi';
-      return { weight: 17, vars: { ...baseVars, ...personVars(maker), item: shortItem(pieceName, 14) } };
+      const pieceName = MASTERPIECES[item.type]?.name ?? item.name ?? null;
+      const short = pieceName ? shortItem(pieceName, 14) : null;
+      return {
+        weight: 17,
+        vars: { ...baseVars, ...personVars(maker), ...(short ? { item: short, itemLower: lowerTr(short) } : {}) },
+      };
     }
     case 'third_newlyweds': {
       const c1 = chars.find((c) => c !== a && c !== b && !c.role && c.married && c.partnerId !== null && c.partnerId !== a.id && c.partnerId !== b.id);
       if (!c1) return null;
       const c2 = chars.find((c) => c.id === c1.partnerId);
       if (!c2) return null;
-      return { weight: 16, vars: { ...baseVars, ...personVars(c1, c2) } };
+      const recentWed = Number.isFinite(c1.marriedAt) && (state.totalMinutes - c1.marriedAt) < 10 * 1440;
+      return { weight: 16, vars: { ...baseVars, ...personVars(c1, c2) }, envExtra: { recentWed } };
     }
     case 'third_healer': {
       const healer = chars.find((c) => {
@@ -468,7 +734,7 @@ function evaluateTopic(topic, ctx) {
       return { weight: 16, vars: { ...baseVars, ...personVars(elder) } };
     }
     case 'third_new_child': {
-      const kid = chars.find((c) => c !== a && c !== b && !c.role && c.isChild);
+      const kid = chars.find((c) => c !== a && c !== b && !c.role && c.isChild && (c.age ?? 0) < 16);
       if (!kid) return null;
       return { weight: 16, vars: { ...baseVars, ...personVars(kid) } };
     }
@@ -481,31 +747,23 @@ function evaluateTopic(topic, ctx) {
 
     // --- Aile 5: Gündelik ---
     case 'daily_weather': {
-      const w = WEATHER_WORDS[state.weather?.type ?? 'sunny'] ?? 'açık';
-      return { weight: 14 + (state.weather?.type !== 'sunny' ? 4 : 0), vars: { ...baseVars, weather: w } };
+      const wb = weatherBucket(state);
+      return { weight: 14, variant: wb, vars: baseVars };
     }
     case 'daily_season': {
-      const s = getSeason(day).name.toLocaleLowerCase('tr');
-      return { weight: 14, vars: { ...baseVars, season: s } };
+      const s = seasonOf(state);
+      return { weight: 14, variant: s.key, vars: { ...baseVars, season: lowerTr(s.name) } };
     }
     case 'daily_food': {
-      const hasInn = bldgs.some((x) => x.functional && x.type === 'inn');
-      const hasBread = (state.resources?.bread ?? 0) > 0;
-      const hasSherbet = (state.resources?.sherbet ?? 0) > 0;
-      const openIdx = [3];
-      if (hasInn) openIdx.unshift(0);
-      if (hasBread) openIdx.push(1);
-      if (hasSherbet) openIdx.push(2);
-      return { weight: 14 + (hasTrait(a, 'glutton') ? 6 : 0), vars: baseVars, openIdx };
+      return { weight: 14 + (hasTrait(a, 'glutton') ? 6 : 0), vars: baseVars };
     }
     case 'daily_animals': {
       const pet = (state.animals ?? []).find((x) => typeof x.name === 'string' && x.name);
-      const hasPen = bldgs.some((x) => x.functional && ['sheepPen', 'chickenCoop', 'goatPen', 'cowBarn'].includes(x.type));
+      const hasPen = bldgs.some((x) => isUsable(x) && PEN_TYPES.has(x.type));
       if (!pet && !hasPen) return null;
       return {
         weight: 15 + (a.quirk === 'animalLover' ? 6 : 0),
-        vars: { ...baseVars, pet: pet?.name ?? 'kedi' },
-        openIdx: pet ? [0, 1, 2, ...(hasPen ? [3] : [])] : [2, 3],
+        vars: { ...baseVars, ...(pet ? { pet: pet.name } : {}) },
       };
     }
     case 'daily_tired': {
@@ -525,14 +783,14 @@ function evaluateTopic(topic, ctx) {
       return { weight: 25, vars: baseVars };
     }
     case 'daily_craft_nature': {
-      const hasDecor = (state.landscape?.score ?? 0) > 0 || bldgs.some((x) => x.functional && ['lantern', 'bench', 'tree', 'fountain', 'gazebo'].includes(x.type));
-      if (!hasDecor) return null;
+      const env = buildEnv(state, a, b, baseVars);
+      const anyOpen = (topic.open ?? []).some((e) => checkReq(typeof e === 'string' ? null : e.req, env));
+      if (!anyOpen) return null;
       return { weight: 14 + (hasTrait(a, 'natureLover') ? 5 : 0), vars: baseVars };
     }
     case 'daily_evening': {
       if (hour > 10 && hour < 17) return null;
-      const openIdx = hour <= 10 ? [2, 3] : [0, 1, 3];
-      return { weight: 14, vars: baseVars, openIdx };
+      return { weight: 14, variant: hour <= 10 ? 'morning' : 'evening', vars: baseVars };
     }
     default:
       return null;
@@ -552,7 +810,6 @@ export function eligibleTopicsFor(state, world, a, b, opts = {}) {
     if (!opts.ignoreHistory && pairDiscussedRecently(state, pk, topic.id)) continue;
     const hit = evaluateTopic(topic, ctx);
     if (!hit) continue;
-    // Zarsız çeşitlilik kayması: farklı çiftler farklı konuları öne çıkarır
     const tie = (deterministicIndex(state, a, b, i + (opts.salt ?? 0)) % 9);
     out.push({ topic, ...hit, total: hit.weight + tie });
   }
@@ -581,14 +838,42 @@ export function buildConversation(state, world, a, b, { kind = 'social', speed =
   return null;
 }
 
-function pickFromIndices(state, who, arr, allowedIdx, vars, start) {
-  const pool = Array.isArray(allowedIdx) && allowedIdx.length ? allowedIdx.map((i) => arr[i]).filter(Boolean) : arr;
-  return pickFreshLine(state, who, pool, start, (s) => fillTemplate(s, vars));
+/** Havuzdan req ve openTag'e uyan, 45 harfe sığan (bina adını kesmeden!) ve tekrar süzgecinden geçen ilk sözü seçer. */
+function pickEntry(state, who, pool, env, vars, start, openTag = null, usedSet = null) {
+  if (!Array.isArray(pool) || pool.length === 0) return null;
+  const filtered = [];
+  for (const item of pool) {
+    const req = typeof item === 'string' ? null : item?.req;
+    const tags = typeof item === 'string' ? null : item?.tags;
+    if (!checkReq(req, env)) continue;
+    if (tags && (!openTag || !tags.includes(openTag))) continue;
+    filtered.push(item);
+  }
+  if (filtered.length === 0) return null;
+  const n = filtered.length;
+  const base = ((Math.floor(start) % n) + n) % n;
+  for (let i = 0; i < n; i++) {
+    const item = filtered[(base + i) % n];
+    const raw = typeof item === 'string' ? item : item.t;
+    if (!canUseTemplate(state, raw)) continue;
+    const expanded = rawFill(raw, vars);
+    // Tam bina adı 45 harfe sığmıyorsa kırpmak yerine başka söz seç
+    if (raw.includes('{place}') && expanded.length > TALK_RULES.maxChars) continue;
+    const text = clampSpeech(expanded, TALK_RULES.maxChars);
+    if (usedSet?.has(text)) continue;
+    if (canSayLine(state, who, text)) {
+      recordTemplate(state, raw);
+      if (usedSet) usedSet.add(text);
+      return { text, tag: typeof item === 'string' ? null : (item.tag ?? null), raw };
+    }
+  }
+  return null;
 }
 
 function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
-  const { topic, vars, news, openIdx } = cand;
-  // Haber paylaşımında bilenden bilmeyene konuşma yönünü hizala
+  const { topic, vars, news, variant, envExtra } = cand;
+  const block = (variant && topic.variants?.[variant]) ? topic.variants[variant] : topic;
+
   let speaker = a;
   let listener = b;
   let isHeardNews = false;
@@ -605,107 +890,100 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
   }
   const vSpeaker = { ...vars, name: listener.name };
   const vListener = { ...vars, name: speaker.name };
+  const env = buildEnv(state, speaker, listener, vSpeaker, envExtra);
   const idx = deterministicIndex(state, speaker, listener, salt + topic.id.length);
+  const usedThisChat = new Set();
 
   // 1. Söz: açılış + konu
-  const openPool = isHeardNews && topic.heardOpen?.length ? topic.heardOpen : topic.open;
-  const openText = pickFromIndices(state, speaker, openPool, isHeardNews ? null : openIdx, vSpeaker, idx);
-  if (!openText) return null;
+  const openPool = isHeardNews && block.heardOpen?.length ? block.heardOpen : block.open;
+  const openEntry = pickEntry(state, speaker, openPool, env, vSpeaker, idx, null, usedThisChat);
+  if (!openEntry) return null;
+  const openTag = openEntry.tag;
 
   // 2. Söz: dinleyicinin ruh hâli ya da kişiliğine göre karşılık
   const lowMood = !isHeardNews && isLowMood(listener);
   const voice = listenerVoice(listener);
-  let replyText = null;
+  let replyEntry = null;
   let replyTone = topic.tone;
   if (lowMood) {
     const moodPool = (listener.needs?.energy ?? 50) < 28 ? LOW_MOOD_REPLIES.tired : LOW_MOOD_REPLIES.quiet;
-    replyText = pickFreshLine(state, listener, moodPool, idx + 1, (s) => fillTemplate(s, vListener));
+    replyEntry = pickEntry(state, listener, moodPool, env, vListener, idx + 1, openTag, usedThisChat);
     replyTone = 'gentle';
   } else if (isHeardNews) {
-    const group = listenerAlreadyKnew ? topic.knownReply : topic.unawareReply;
-    const pool = group?.[voice] ?? group?.default ?? topic.reply?.[voice] ?? topic.reply?.default;
-    replyText = pickFreshLine(state, listener, pool, idx + 1, (s) => fillTemplate(s, vListener));
+    const group = listenerAlreadyKnew ? block.knownReply : block.unawareReply;
+    const pool = group?.[voice] ?? group?.default ?? block.reply?.[voice] ?? block.reply?.default;
+    replyEntry = pickEntry(state, listener, pool, env, vListener, idx + 1, openTag, usedThisChat)
+      ?? pickEntry(state, listener, block.reply?.default, env, vListener, idx + 1, openTag, usedThisChat);
     replyTone = listenerAlreadyKnew ? 'think' : 'cheer';
   } else {
-    const pool = topic.reply?.[voice] ?? topic.reply?.default ?? [];
-    replyText = pickFreshLine(state, listener, pool, idx + 1, (s) => fillTemplate(s, vListener));
+    const pool = block.reply?.[voice] ?? block.reply?.default ?? [];
+    replyEntry = pickEntry(state, listener, pool, env, vListener, idx + 1, openTag, usedThisChat)
+      ?? pickEntry(state, listener, block.reply?.default, env, vListener, idx + 1, openTag, usedThisChat);
     if (voice === 'grumpy') replyTone = 'sulk';
     else if (voice === 'cheerful' || voice === 'child') replyTone = 'laugh';
     else if (voice === 'elder') replyTone = 'gentle';
   }
-  if (!replyText) return null;
+  if (!replyEntry) return null;
 
   const turns = [
-    { who: speaker.id, to: listener.id, text: openText, tone: topic.tone },
-    { who: listener.id, to: speaker.id, text: replyText, tone: replyTone },
+    { who: speaker.id, to: listener.id, text: openEntry.text, tone: topic.tone },
+    { who: listener.id, to: speaker.id, text: replyEntry.text, tone: replyTone },
   ];
-  const usedThisChat = new Set([openText, replyText]);
-  const freshNotDup = (who, pool, v, s0) => {
-    if (!pool?.length) return null;
-    for (let k = 0; k < pool.length; k++) {
-      const raw = pool[(s0 + k) % pool.length];
-      const txt = fillTemplate(raw, v);
-      if (!usedThisChat.has(txt) && canSayLine(state, who, txt)) {
-        usedThisChat.add(txt);
-        return txt;
-      }
-    }
-    return null;
-  };
 
   // Ruh hâli düşük dinleyici + dost: dostu onu fark eder ve ilgilenir!
   const friendNoticed = lowMood && score >= 25 && targetLen >= 3;
   if (friendNoticed) {
-    const t3 = freshNotDup(speaker, LOW_MOOD_REPLIES.friendNotice, vSpeaker, idx + 2);
-    if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3, tone: 'gentle' });
+    const t3 = pickEntry(state, speaker, LOW_MOOD_REPLIES.friendNotice, env, vSpeaker, idx + 2, null, usedThisChat);
+    if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3.text, tone: 'gentle' });
     if (targetLen >= 4) {
-      const t4 = freshNotDup(listener, LOW_MOOD_REPLIES.confideBack, vListener, idx + 3);
-      if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4, tone: 'gentle' });
+      const t4 = pickEntry(state, listener, LOW_MOOD_REPLIES.confideBack, env, vListener, idx + 3, null, usedThisChat);
+      if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4.text, tone: 'gentle' });
     }
     if (targetLen >= 5) {
-      const t5 = freshNotDup(speaker, LOW_MOOD_REPLIES.friendComfort, vSpeaker, idx + 4);
-      if (t5) turns.push({ who: speaker.id, to: listener.id, text: t5, tone: 'warm' });
+      const t5 = pickEntry(state, speaker, LOW_MOOD_REPLIES.friendComfort, env, vSpeaker, idx + 4, null, usedThisChat);
+      if (t5) turns.push({ who: speaker.id, to: listener.id, text: t5.text, tone: 'warm' });
     }
   } else {
     // 3. Söz: gelişme (veya 3 kişilik sohbette üçüncünün katılımı)
     if (targetLen >= 3) {
       if (third && targetLen === 3) {
         const tv = listenerVoice(third);
-        const t3 = freshNotDup(third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, { name: speaker.name }, idx + 2);
-        if (t3) turns.push({ who: third.id, to: speaker.id, text: t3, tone: 'warm' });
+        const t3 = pickEntry(state, third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, env, { name: speaker.name }, idx + 2, null, usedThisChat);
+        if (t3) turns.push({ who: third.id, to: speaker.id, text: t3.text, tone: 'warm' });
       } else {
-        const t3 = freshNotDup(speaker, topic.follow, vSpeaker, idx + 2);
-        if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3, tone: topic.tone });
+        const t3 = pickEntry(state, speaker, block.follow, env, vSpeaker, idx + 2, openTag, usedThisChat);
+        if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3.text, tone: topic.tone });
       }
     }
     // 4. Söz: üçüncü kişi veya dinleyicinin devamı
     if (targetLen >= 4 && turns.length >= 3) {
       if (third) {
         const tv = listenerVoice(third);
-        const t4 = freshNotDup(third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, { name: listener.name }, idx + 3);
-        if (t4) turns.push({ who: third.id, to: listener.id, text: t4, tone: 'warm' });
+        const t4 = pickEntry(state, third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, env, { name: listener.name }, idx + 3, null, usedThisChat);
+        if (t4) turns.push({ who: third.id, to: listener.id, text: t4.text, tone: 'warm' });
       } else {
-        const t4 = freshNotDup(listener, topic.react, vListener, idx + 3);
-        if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4, tone: replyTone });
+        const t4 = pickEntry(state, listener, block.react, env, vListener, idx + 3, openTag, usedThisChat);
+        if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4.text, tone: replyTone });
       }
     }
     // 5. Söz: kapanışa geçiş
     if (targetLen >= 5 && turns.length >= 4) {
       const closeVoice = closingVoiceOf(speaker);
-      const t5 = freshNotDup(speaker, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, vSpeaker, idx + 4);
-      if (t5) turns.push({ who: speaker.id, to: listener.id, text: t5, tone: 'wave' });
+      const t5 = pickEntry(state, speaker, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env, vSpeaker, idx + 4, null, usedThisChat);
+      if (t5) turns.push({ who: speaker.id, to: listener.id, text: t5.text, tone: 'wave' });
     }
     // 6. Söz: son karşılık kapanışı
     if (targetLen >= 6 && turns.length >= 5) {
       const closeVoice = closingVoiceOf(listener);
-      const t6 = freshNotDup(listener, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, vListener, idx + 5);
-      if (t6) turns.push({ who: listener.id, to: speaker.id, text: t6, tone: 'wave' });
+      const t6 = pickEntry(state, listener, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env, vListener, idx + 5, null, usedThisChat);
+      if (t6) turns.push({ who: listener.id, to: speaker.id, text: t6.text, tone: 'wave' });
     }
   }
 
   return {
     topicId: topic.id,
     family: topic.family,
+    variant: variant ?? null,
     tone: friendNoticed ? 'confide' : topic.tone,
     memorable: Boolean(topic.memorable || friendNoticed),
     news: news?.news ?? null,
@@ -726,20 +1004,29 @@ export function closingVoiceOf(c) {
   return 'warm';
 }
 
-/** Yolda karşılaşma: en çok 2 söz (açılış + kısa karşılık). */
+/** Yolda karşılaşma: en çok 2 söz (açılış + kısa karşılık); gerçek hava/saat/yapı kurallarına uyar. */
 export function buildPassBy(state, a, b, salt = 0) {
   const score = getFriendship(state, a, b);
+  const wb = weatherBucket(state);
+  const env = buildEnv(state, a, b);
+
   let bucket = 'acquaintance';
   if (arePartners(a, b)) bucket = 'partner';
   else if (a.isChild && b.isChild) bucket = 'childPeer';
   else if (a.isChild && !b.isChild) bucket = 'child';
+  else if (wb === 'storm') bucket = 'storm';
+  else if (wb === 'snow') bucket = 'snow';
+  else if (wb === 'rain') bucket = 'rain';
+  else if (wb === 'mist') bucket = 'mist';
+  else if (wb === 'cold') bucket = 'cold';
   else if (a.lifeStage === 'elder') bucket = 'elder';
-  else if (state.weather?.type === 'rainy' || state.weather?.type === 'thunderstorm') bucket = 'rain';
-  else if (state.heating?.cold || getSeason(state.time?.day ?? 1).cold) bucket = 'cold';
   else if (hasTrait(a, 'grumpy')) bucket = 'grumpy';
   else if (score >= 40) bucket = 'friend';
 
-  const pool = TALK_PASS_PAIRS[bucket] ?? TALK_PASS_PAIRS.acquaintance;
+  const rawPool = TALK_PASS_PAIRS[bucket] ?? TALK_PASS_PAIRS.acquaintance;
+  const pool = rawPool.filter((pair) => checkReq(pair[2], env));
+  if (pool.length === 0) return null;
+
   const base = deterministicIndex(state, a, b, salt + 19);
   for (let i = 0; i < pool.length; i++) {
     const [rawA, rawB] = pool[(base + i) % pool.length];
@@ -770,8 +1057,8 @@ export function buildPassBy(state, a, b, salt = 0) {
 export function hurryClosingLine(state, c, other, reason) {
   const pool = reason === 'work' ? TALK_CLOSINGS.workHurry
     : reason === 'bed' ? TALK_CLOSINGS.bedHurry
-    : reason === 'sendOff' ? TALK_CLOSINGS.sendOff
-    : TALK_CLOSINGS.hungryHurry;
+      : reason === 'sendOff' ? TALK_CLOSINGS.sendOff
+        : TALK_CLOSINGS.hungryHurry;
   const idx = deterministicIndex(state, c, other, 97);
   return pickFreshLine(state, c, pool, idx, (s) => fillTemplate(s, { name: other?.name ?? '' }));
 }

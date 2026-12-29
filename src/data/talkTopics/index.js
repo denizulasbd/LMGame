@@ -26,14 +26,28 @@ export const TALK_TOPICS = Object.fromEntries(TALK_TOPIC_LIST.map((t) => [t.id, 
 /** Bir konudaki bütün benzersiz şablon sözleri döndürür (ölçüm ve test için). */
 export function topicLinesOf(topic) {
   const set = new Set();
-  const add = (arr) => { if (Array.isArray(arr)) for (const s of arr) set.add(s); };
-  add(topic.open);
-  add(topic.heardOpen);
-  add(topic.follow);
-  add(topic.react);
-  for (const group of [topic.reply, topic.unawareReply, topic.knownReply]) {
-    if (!group) continue;
-    for (const arr of Object.values(group)) add(arr);
+  const add = (arr) => {
+    if (!Array.isArray(arr)) return;
+    for (const s of arr) {
+      const txt = typeof s === 'string' ? s : s?.t;
+      if (txt) set.add(txt);
+    }
+  };
+  const scanBlock = (blk) => {
+    if (!blk) return;
+    add(blk.open);
+    add(blk.heardOpen);
+    add(blk.follow);
+    add(blk.react);
+    add(blk.childReact);
+    for (const group of [blk.reply, blk.unawareReply, blk.knownReply]) {
+      if (!group) continue;
+      for (const arr of Object.values(group)) add(arr);
+    }
+  };
+  scanBlock(topic);
+  if (topic.variants) {
+    for (const v of Object.values(topic.variants)) scanBlock(v);
   }
   return [...set];
 }

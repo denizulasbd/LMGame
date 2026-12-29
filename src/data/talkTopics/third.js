@@ -7,25 +7,38 @@ export const THIRD_TOPICS = [
     family: 'third',
     tone: 'warm',
     open: [
-      '{gen} ekmeği bugün bir başkaydı.',
-      '{who} bugün mutfakta harika iş çıkarmış.',
-      '{gen} pişirdiği koku bütün sokağı sardı.',
+      { t: '{gen} ekmeği bugün bir başkaydı.', req: 'bakery', tag: 'bread' },
+      { t: '{who} bugün mutfakta harika iş çıkarmış.', tag: 'cook' },
+      { t: '{gen} pişirdiği koku bütün sokağı sardı.', tag: 'smell' },
     ],
     reply: {
-      grumpy: ['Doğruya doğru, elinin lezzeti var.', 'Pek övmem ama ekmeği güzel olmuş.'],
+      grumpy: [
+        'Doğruya doğru, elinin lezzeti var.',
+        { t: 'Pek övmem ama ekmeği güzel olmuş.', tags: ['bread'] },
+      ],
       introvert: ['Ben de kokusunu aldım, çok hoştu.', 'Eline sağlık, herkes memnun kalmış.'],
-      cheerful: ['Sıcak sıcak kaptım bir tane, enfesti!', 'Bir de türkü mırıldanarak pişiriyormuş!'],
+      cheerful: [
+        { t: 'Sıcak sıcak kaptım bir tane, enfesti!', tags: ['bread'] },
+        'Bir de türkü mırıldanarak pişiriyormuş!',
+      ],
       glutton: ['İki dilim yedim, üçüncüyü zor tuttum!', 'Aklıma düşürdün, şimdi acıktım yine!'],
       ambitious: ['İşini böyle özenle yapan kazanır.', 'Kalite dediğin budur işte.'],
       natureLover: ['Taze tahıl kokusu tarlayı hatırlatır.', 'Toprağın bereketi ellerinde can bulmuş.'],
-      elder: ['Ekmeğe sevgi katanın sofrası bereketli.', 'Eskiden de böyle kokardı fırınlar.'],
-      child: ['Kenarından çıtır yerini bana verir mi?', 'Fırın çok mu sıcak oluyor içinde?'],
+      elder: [
+        'Ekmeğe sevgi katanın sofrası bereketli.',
+        { t: 'Eskiden de böyle kokardı fırınlar.', req: 'bakery' },
+      ],
+      child: [
+        { t: 'Kenarından çıtır yerini bana verir mi?', tags: ['bread'] },
+        { t: 'Fırın çok mu sıcak oluyor içinde?', req: 'bakery' },
+        'Tadı çok mu güzelmiş, ben de yer miyim?',
+      ],
       default: ['Gerçekten öyle, herkes çok beğendi.', 'Ellerine sağlık, kasabamız şanslı.'],
     },
     follow: [
       'Yarın görünce teşekkür edeceğim kendisine.',
       'Böyle ustalar olunca sofralar şenleniyor.',
-      'İnsanın morali taze ekmekle bile düzelir.',
+      'İnsanın morali taze yemekle bile düzelir.',
     ],
     react: [
       'Benim selamımı da söyle mutlaka.',
@@ -38,7 +51,7 @@ export const THIRD_TOPICS = [
     family: 'third',
     tone: 'proud',
     open: [
-      '{gen} {item} eserini gördün mü?',
+      { t: '{gen} {itemLower} eserini gördün mü?', req: 'hasItem' },
       '{who} şahane bir eser çıkarmış, duydun mu?',
       '{gen} el işçiliği herkesi hayran bıraktı.',
     ],
@@ -50,7 +63,7 @@ export const THIRD_TOPICS = [
       ambitious: ['Müthiş iş, bana da ilham verdi!', 'Bizim atölyeden de böyle işler çıkmalı.'],
       natureLover: ['Doğal çizgileri var, göze çok hoş.', 'İnce işçilik çiçek yaprağı gibi duruyor.'],
       elder: ['Zanaat ölmedi, böyle ellerde yaşıyor.', 'Gençlere güzel örnek oldu ne mutlu.'],
-      child: ['O eseri vitrinde görebilir miyim?', 'Çok mu uzun sürmüş yapması?'],
+      child: ['O eseri yakından görebilir miyim?', 'Çok mu uzun sürmüş yapması?'],
       default: ['Gördüm, gerçekten harika olmuş.', 'Helal olsun, büyük yetenek var onda.'],
     },
     follow: [
@@ -74,14 +87,26 @@ export const THIRD_TOPICS = [
       '{who} ile {gen2} yuvası pek huzurluymuş.',
     ],
     reply: {
-      grumpy: ['İyi geçinsinler de, nazar değmesin.', 'Gözüme battılar ama iyi çocuklar.'],
+      grumpy: ['İyi geçinsinler de, nazar değmesin.', 'Örnek oldular herkese, iyi insanlar.'],
       introvert: ['Çok uyumlular, sevindim onlara.', 'Huzurlu bir çift olmuşlar gerçekten.'],
-      cheerful: ['Düğünleri de şenlik gibiydi zaten!', 'Her gördüğümde yüzüm gülüyor!'],
-      glutton: ['Evinin önünden hep güzel yemek kokuyor!', 'Düğün sofrasının tadı hâlâ damağımda.'],
+      cheerful: [
+        { t: 'Düğünleri de şenlik gibiydi zaten!', req: 'recentWed' },
+        'Her gördüğümde yüzüm gülüyor!',
+      ],
+      glutton: [
+        'Evinin önünden hep güzel yemek kokuyor!',
+        { t: 'Düğün sofrasının tadı hâlâ damağımda.', req: 'recentWed' },
+      ],
       ambitious: ['İki güçlü insan birleşince ev büyür.', 'Birlikte çok güzel işler başarırlar.'],
-      natureLover: ['Çardakta otururken tabloya benziyorlar.', 'İki kumru gibi, pek hoş bir görüntü.'],
-      elder: ['Ömür boyu el ele yürüsünler inşallah.', 'Gençlerin yuvası kasabanın geleceğidir.'],
-      child: ['Onların da bebekleri olacak mı?', 'Konfeti atmıştık, çok güzeldi!'],
+      natureLover: [
+        { t: 'Çardakta otururken tabloya benziyorlar.', req: 'gazebo' },
+        'İki kumru gibi, pek hoş bir görüntü.',
+      ],
+      elder: ['Ömür boyu el ele yürüsünler inşallah.', 'Sağlam yuvalar kasabanın geleceğidir.'],
+      child: [
+        'Onların da bebekleri olacak mı?',
+        { t: 'Düğünde konfeti atmıştık, çok güzeldi!', req: 'recentWed' },
+      ],
       default: ['Mutlulukları daim olsun, çok tatlılar.', 'İkisi de iyi insanlar, hak ettiler.'],
     },
     follow: [
@@ -100,9 +125,9 @@ export const THIRD_TOPICS = [
     family: 'third',
     tone: 'gentle',
     open: [
-      '{who} şifacı kulübesinde çok koşturuyor.',
+      { t: '{who} şifacı kulübesinde çok koşturuyor.', req: 'healer' },
       '{gen} otları herkesi hemen toparlıyor.',
-      '{who} olmasa kışın hâlimiz ne olurdu.',
+      '{who} olmasa hastalıkta hâlimiz zordu.',
     ],
     reply: {
       grumpy: ['İksiri acı ama işini iyi biliyor.', 'Hakkı ödenmez, lafım yok ona.'],
@@ -147,7 +172,7 @@ export const THIRD_TOPICS = [
       default: ['Çok kıymetli biri, uzun ömürlü olsun.', 'Saygı duyuyorum, her sözü yerinde.'],
     },
     follow: [
-      'Akşam ateş başında denk gelirsek dinleriz.',
+      { t: 'Akşam ateş başında denk gelirsek dinleriz.', req: 'campfire' },
       'Büyükler olunca kasaba daha köklü duruyor.',
       'Hal hatır sormayı eksik etmeyelim.',
     ],
@@ -172,7 +197,11 @@ export const THIRD_TOPICS = [
       cheerful: ['Kahkahası bütün meydanı dolduruyor!', 'Yakında hepimizi koşuda geçer o!'],
       glutton: ['Elinde hep meyveyle koşturuyor, afiyet!', 'Sağlıklı besleniyor belli, maşallah.'],
       ambitious: ['İleride harika bir usta yetişecek!', 'Yeni kuşak çok parlak geliyor.'],
-      natureLover: ['Kelebek peşinde koşarken gördüm onu.', 'Çiçeklerin arasında ne güzel oynuyor.'],
+      natureLover: [
+        { t: 'Kelebek peşinde koşarken gördüm onu.', req: 'noWinter' },
+        { t: 'Çiçeklerin arasında ne güzel oynuyor.', req: 'noWinter' },
+        'Doğada büyüyen çocuk hep dinç olur.',
+      ],
       elder: ['Çocuk sesi olmayan yer soğuk olur.', 'Geleceğimiz onlar, gözümüz gibi bakalım.'],
       child: ['{who} benim arkadaşım, hep oynarız!', 'Az önce yakalamaca oynadık onunla!'],
       default: ['Maşallah, çok sevimli büyüyor.', 'Ailesinin de gözü aydın, ne güzel.'],

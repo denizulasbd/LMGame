@@ -107,9 +107,13 @@ export class TalkSystem {
       on('crisis:burnedDown', ({ building } = {}) => {
         if (building) this.noteNews('fire', building.name, null, 'burned', this.witnessesNear(building.center?.x, building.center?.y));
       }),
+      on('crisis:raidWarning', () => {
+        const plaza = this.plazaPoint();
+        this.noteNews('raid', null, null, 'warn', this.witnessesNear(plaza.x, plaza.y));
+      }),
       on('crisis:raidResolved', ({ choice } = {}) => {
         const plaza = this.plazaPoint();
-        this.noteNews('raid', null, null, choice ?? 'defend', this.witnessesNear(plaza.x, plaza.y));
+        this.noteNews('raid', null, null, choice ?? 'defend', this.witnessesNear(plaza.x, plaza.y), 'warn');
       }),
       on('court:verdict', ({ character, band } = {}) => {
         const plaza = this.plazaPoint();
@@ -128,15 +132,15 @@ export class TalkSystem {
       }),
       on('yearWish:chosen', ({ key, wish } = {}) => {
         const plaza = this.plazaPoint();
-        this.noteNews('yearWish', key ?? wish?.key ?? null, null, 'chosen', this.witnessesNear(plaza.x, plaza.y));
+        this.noteNews('yearWish', wish?.k ?? key ?? wish?.key ?? null, null, 'chosen', this.witnessesNear(plaza.x, plaza.y), true);
       }),
       on('yearWish:done', ({ key, wish } = {}) => {
         const plaza = this.plazaPoint();
-        this.noteNews('yearWish', key ?? wish?.key ?? null, null, 'done', this.witnessesNear(plaza.x, plaza.y));
+        this.noteNews('yearWish', wish?.k ?? key ?? wish?.key ?? null, null, 'done', this.witnessesNear(plaza.x, plaza.y), true);
       }),
       on('tax:rateChanged', ({ rate } = {}) => {
         const plaza = this.plazaPoint();
-        this.noteNews('tax', null, null, rate ?? 'standard', this.witnessesNear(plaza.x, plaza.y));
+        this.noteNews('tax', null, null, rate ?? 'standard', this.witnessesNear(plaza.x, plaza.y), true);
       }),
       on('petition:resolved', ({ petition, outcome, character } = {}) => {
         if (petition) {
@@ -146,7 +150,12 @@ export class TalkSystem {
       }),
       on('trade:shipArrived', ({ ship } = {}) => {
         const plaza = this.plazaPoint();
-        this.noteNews('caravan', null, null, ship?.mode ?? 'caravan', this.witnessesNear(plaza.x, plaza.y));
+        const mode = ship?.mode === 'caravan' ? 'caravan' : 'boat';
+        this.noteNews('caravan', null, null, mode, this.witnessesNear(plaza.x, plaza.y));
+      }),
+      on('harbor:boatDocked', ({ building } = {}) => {
+        const p = building?.center ?? this.plazaPoint();
+        this.noteNews('caravan', null, null, 'boat', this.witnessesNear(p.x, p.y));
       }),
       on('merchant:arrived', ({ name } = {}) => {
         const plaza = this.plazaPoint();
@@ -201,8 +210,8 @@ export class TalkSystem {
     return [...out];
   }
 
-  noteNews(k, a, b, p, witnesses) {
-    return pushNews(this.state, { k, a, b, p, witnesses });
+  noteNews(k, a, b, p, witnesses, supersede = null) {
+    return pushNews(this.state, { k, a, b, p, witnesses, supersede });
   }
 
   // ---------------------------------------------------------------------------

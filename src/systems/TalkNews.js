@@ -93,12 +93,16 @@ export function pruneTalkForSave(talk, characters, currentDay) {
 }
 
 /** Yeni bir haber ekler (aynı gün aynı tür ve aynı konu yinelenmez). */
-export function pushNews(state, { k, a = null, b = null, p = null, witnesses = [] }) {
+export function pushNews(state, { k, a = null, b = null, p = null, witnesses = [], supersede = null } = {}) {
   if (!state || !NEWS_KINDS.has(k)) return null;
   const store = (state.talk ??= emptyTalkState());
   const d = state.time?.day ?? 1;
   const h = state.time?.hour ?? 0;
-  // Aynı gün aynı tür + aynı özne zaten eklendiyse yenileme
+  // Eski durumu geçersiz kılan haber (örn. baskın uyarısı -> baskın sonucu, eski vergi -> yeni vergi, seçilen dilek -> gerçekleşen dilek)
+  if (supersede) {
+    store.news = store.news.filter((n) => !(n.k === k && (supersede === true || n.p === supersede)));
+  }
+  // Aynı gün aynı tür + aynı özne + aynı sonuç zaten eklendiyse yenileme
   const dup = store.news.find((n) => n.k === k && n.d === d && (n.a ?? null) === (a ?? null) && (n.p ?? null) === (p ?? null));
   if (dup) {
     for (const id of witnesses) if (Number.isInteger(id) && !dup.seen.includes(id)) dup.seen.push(id);

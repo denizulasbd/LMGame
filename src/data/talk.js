@@ -210,7 +210,7 @@ export const TALK_CLOSINGS = {
   ],
 };
 
-// Yolda karşılaşma (en çok 2 söz: açılış + karşılık)
+// Yolda karşılaşma (en çok 2 söz: açılış + karşılık; üçüncü öğe varsa req koşulu)
 export const TALK_PASS_PAIRS = {
   partner: [
     ['Kolay gelsin canım, evde görüşürüz.', 'Sana da canım, evde beklerim.'],
@@ -220,28 +220,47 @@ export const TALK_PASS_PAIRS = {
   ],
   friend: [
     ['Selam {name}, nereye böyle?', 'Selam, ufak bir işim var!'],
-    ['Ooo {name}, günün nasıl geçiyor?', 'İyi sayılır, sonra hana uğra!'],
+    ['Ooo {name}, günün nasıl geçiyor?', 'İyi sayılır, sonra hana uğra!', 'inn'],
+    ['Ooo {name}, günün nasıl geçiyor?', 'İyi gidiyor, akşama görüşürüz!'],
     ['Kolay gelsin {name}!', 'Sağ olasın, sana da kolay gelsin!'],
-    ['Yüzün gülüyor bugün {name}!', 'Hava güzel, keyfim yerinde!'],
-    ['Hey {name}, ateş başında buluşalım mı?', 'Elbette, yerimi tut!'],
+    ['Yüzün gülüyor bugün {name}!', 'Hava güzel, keyfim yerinde!', 'sunnyDay'],
+    ['Yüzün gülüyor bugün {name}!', 'Keyfim yerinde, gün iyi geçiyor!'],
+    ['Hey {name}, ateş başında buluşalım mı?', 'Elbette, yerimi tut!', 'campfire'],
     ['İyi gidiyor mu işler {name}?', 'Tıkırında, sonra anlatırım!'],
   ],
   acquaintance: [
     ['Merhaba {name}, kolay gelsin.', 'Merhaba, sana da kolay gelsin.'],
-    ['Hayırlı günler {name}.', 'Hayırlı günler, sağ olasın.'],
+    ['Hayırlı günler {name}.', 'Hayırlı günler, sağ olasın.', 'day'],
+    ['İyi akşamlar {name}.', 'İyi akşamlar, sağ olasın.', 'evening'],
     ['İşin rast gitsin komşu.', 'Teşekkürler, senin de!'],
     ['Selam, acelem var sonra konuşuruz.', 'Olur, kolaylıklar dilerim!'],
     ['Yolun açık olsun komşu.', 'Sağ ol komşu, görüşürüz.'],
-    ['Bugün hava tam yürüyüşlük.', 'Öyle valla, iyi gezmeler!'],
+    ['Bugün hava tam yürüyüşlük.', 'Öyle valla, iyi gezmeler!', 'sunnyDay'],
+  ],
+  storm: [
+    ['Fırtına bastırdı, çabuk içeri!', 'Koş koş, şimşek yakında çakıyor!'],
+    ['Gök yarıldı sanki, ıslanmadan kaç!', 'Doğru saçak altına, dikkat et!'],
+    ['Ne sert fırtına bu böyle {name}!', 'Sığınacak yere koşalım hemen!'],
   ],
   rain: [
     ['Sırılsıklam olmadan eve!', 'Koş koş, ben de kaçıyorum!'],
     ['Bu yağmur dinmeyecek gibi.', 'Saçak altına sığınalım bari.'],
     ['Toprak sevindi ama biz ıslandık.', 'Olsun, bereket yağsın!'],
   ],
+  snow: [
+    ['Kar iyice bastırdı, kayma sakın!', 'Adım adım gidiyorum, sağ ol!'],
+    ['Bembeyaz oldu her yer {name}!', 'Güzel ama ayazı fena, koşalım!'],
+    ['Lapa lapa yağıyor, sıkı sarın!', 'Doğru ocağın başına kaçıyorum!'],
+  ],
+  mist: [
+    ['Sis göz gözü görmüyor bugün!', 'Yavaş yürü, adımlar belli olmuyor!'],
+    ['Ne yoğun sis çökmüş vadiye {name}.', 'Sabah güneşi açınca dağılır elbet.'],
+    ['Sisin içinden zor seçtim seni!', 'Ben de yaklaşınca tanıdım valla!'],
+  ],
   cold: [
     ['Brr, ayaz kesiyor bugün!', 'Sıkı giyin, üşütme sakın!'],
     ['Soğuk iliğime işledi {name}.', 'Doğru ocağın başına koşalım!'],
+    ['Ellerim dondu, çabuk ısınmalı!', 'Sıcak çay ilaç gibi gelir şimdi!'],
   ],
   grumpy: [
     ['Yol ver de geçeyim, işim var.', 'Tamam tamam, kolay gelsin.'],
@@ -250,11 +269,12 @@ export const TALK_PASS_PAIRS = {
   ],
   elder: [
     ['Yavaş yürü evlat, düşeceksin.', 'Merak etme, dikkatliyim!'],
-    ['Hayırlı günler, keyfin nasıl?', 'Çok şükür, hürmetler büyük!'],
+    ['Hayırlı günler, keyfin nasıl?', 'Çok şükür, hürmetler büyük!', 'day'],
+    ['İyi akşamlar evlat, keyfin nasıl?', 'Çok şükür, hürmetler büyük!', 'evening'],
   ],
   child: [
     ['Bak ne hızlı koşuyorum!', 'Aferin ama önüne bak!'],
-    ['Nereye gidiyorsun {name}?', 'İşe gidiyorum ufaklık, iyi oyunlar!'],
+    ['Nereye gidiyorsun {name}?', 'İşime gidiyorum ufaklık, iyi oyunlar!'],
   ],
   childPeer: [
     ['Yarışalım mı {name}?', 'Olur, yakala bakalım!'],
