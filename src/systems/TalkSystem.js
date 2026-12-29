@@ -498,13 +498,13 @@ export class TalkSystem {
     let fun = TALK_RULES.effectFunWarm;
     if (conv.kind === 'pass') {
       rel = TALK_RULES.effectRelPass;
-      fun = 0.4;
+      fun = 0.08;
     } else if (conv.tone === 'confide') {
       rel = TALK_RULES.effectRelConfide;
       fun = TALK_RULES.effectFunConfide;
     } else if (conv.news) {
       rel = TALK_RULES.effectRelNews;
-      fun = 0.8;
+      fun = 0.15;
     }
     this.relationships?.add(a, b, rel);
     a.needs.fun = clamp(a.needs.fun + fun, 0, 100);

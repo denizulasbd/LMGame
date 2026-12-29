@@ -102,6 +102,16 @@ const YEAR_WISH_SHORT = {
   warmWinter: 'hiç sönmeyen ocaklar',
 };
 
+// Her şaheser (src/data/masterpieces.js -> MASTERPIECES) için yalın hâlde ≤12 harflik düzgün ad (kırpılmış "Halısı" / "Ekmeği" oluşmaz)
+const MASTERPIECE_SHORT = {
+  carvedChest: 'Ahşap sandık',
+  stoneFigure: 'Taş figür',
+  ironStatue: 'Demir heykel',
+  royalLoaf: 'Özel ekmek',
+  townRug: 'Dokuma halı',
+  lifeElixir: 'Hayat iksiri',
+};
+
 const arePartners = (a, b) => a.partnerId !== null && a.partnerId === b.id && b.partnerId === a.id;
 const hasTrait = (c, t) => Array.isArray(c.traits) && c.traits.includes(t);
 const isUsable = (b) => b && b.functional && !b.underConstruction && !b.damaged;
@@ -200,7 +210,7 @@ export function checkReq(req, env) {
 /** Kasaba genelinde sohbet düzeni susmalı mı (şenlik sahnesi, yangın, isyan/baskın)? */
 export function isTownTalkSilenced(state) {
   if (!state) return true;
-  if (state.events?.festival?.active && state.festivalScene?.run) return true;
+  if (state.festivalScene?.run || state.events?.festival?.active || state.seasonFestival?.stage === 'active') return true;
   if (state.trust?.revolt) return true;
   if (state.buildings?.some((b) => b.isBurning)) return true;
   const raid = state.crisis?.raid;
@@ -423,8 +433,7 @@ function evaluateTopic(topic, ctx) {
       const piece = (state.masterworks?.items ?? []).find((i) => i.makerId === a.id);
       const mem = !piece ? (a.memories ?? []).find((m) => m.kind === 'masterwork') : null;
       if (!piece && !mem) return null;
-      const pieceName = piece ? (MASTERPIECES[piece.type]?.name ?? piece.name ?? null) : null;
-      const item = pieceName ? shortItem(pieceName, 14) : null;
+      const item = piece ? (MASTERPIECE_SHORT[piece.type] ?? null) : null;
       return {
         weight: 20,
         vars: { ...baseVars, ...(item ? { item, itemLower: lowerTr(item) } : {}) },
@@ -715,8 +724,7 @@ function evaluateTopic(topic, ctx) {
       if (!item) return null;
       const maker = chars.find((c) => c.id === item.makerId);
       if (!maker) return null;
-      const pieceName = MASTERPIECES[item.type]?.name ?? item.name ?? null;
-      const short = pieceName ? shortItem(pieceName, 14) : null;
+      const short = MASTERPIECE_SHORT[item.type] ?? null;
       return {
         weight: 17,
         vars: { ...baseVars, ...personVars(maker), ...(short ? { item: short, itemLower: lowerTr(short) } : {}) },
@@ -1031,14 +1039,26 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
         if (t4) turns.push({ who: listener.id, to: speaker.id, text: t4.text, tone: replyTone });
       }
     }
+    const isSeriousTopic = topic.tone === 'worried'
+      || topic.tone === 'confide'
+      || topic.id === 'town_fire'
+      || topic.id === 'town_raid'
+      || topic.id === 'town_scarcity'
+      || topic.id === 'self_mood_hard'
+      || (topic.id === 'town_petition' && variant === 'rejected')
+      || (topic.id === 'town_court' && variant === 'harsh');
+    const closePoolFor = (who) => {
+      if (isSeriousTopic && !who.isChild) return TALK_CLOSINGS.serious;
+      const cv = closingVoiceOf(who);
+      return TALK_CLOSINGS[cv] ?? TALK_CLOSINGS.warm;
+    };
     // 5. Söz: üçüncü kişi eklendiyse dinleyicinin devamı, değilse kapanış
     if (targetLen >= 5 && turns.length >= 4) {
       const nextWho = turns.at(-1)?.who === speaker.id ? listener : speaker;
       const nextTo = nextWho === speaker ? listener : speaker;
       const nextVars = nextWho === speaker ? vSpeaker : vListener;
-      const closeVoice = closingVoiceOf(nextWho);
       const env5 = { ...env, listenerYounger: nextTo.lifeStage !== 'elder' };
-      const t5 = pickEntry(state, nextWho, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env5, nextVars, idx + 4, null, usedThisChat);
+      const t5 = pickEntry(state, nextWho, closePoolFor(nextWho), env5, nextVars, idx + 4, null, usedThisChat);
       if (t5) turns.push({ who: nextWho.id, to: nextTo.id, text: t5.text, tone: 'wave' });
     }
     // 6. Söz: son karşılık kapanışı
@@ -1046,9 +1066,8 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
       const nextWho = turns.at(-1)?.who === speaker.id ? listener : speaker;
       const nextTo = nextWho === speaker ? listener : speaker;
       const nextVars = nextWho === speaker ? vSpeaker : vListener;
-      const closeVoice = closingVoiceOf(nextWho);
       const env6 = { ...env, listenerYounger: nextTo.lifeStage !== 'elder' };
-      const t6 = pickEntry(state, nextWho, TALK_CLOSINGS[closeVoice] ?? TALK_CLOSINGS.warm, env6, nextVars, idx + 5, null, usedThisChat);
+      const t6 = pickEntry(state, nextWho, closePoolFor(nextWho), env6, nextVars, idx + 5, null, usedThisChat);
       if (t6) turns.push({ who: nextWho.id, to: nextTo.id, text: t6.text, tone: 'wave' });
     }
   }

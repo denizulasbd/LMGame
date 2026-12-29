@@ -43,13 +43,13 @@ export const TALK_RULES = {
   cardHoldSeconds: 10,       // sohbet bitince kartta bu kadar gerçek saniye daha kalır
   cardMaxLines: 4,
 
-  // Etkiler (Bölüm 4 — küçük ve gerçek, bugünkü ilişki toplamını en çok %10 etkiler)
-  effectRelWarm: 0.16,
-  effectRelConfide: 0.25,
-  effectRelNews: 0.12,
-  effectRelPass: 0.05,
-  effectFunWarm: 0.8,
-  effectFunConfide: 1.5,
+  // Etkiler (Bölüm 4 — küçük ve gerçek, bugünkü ilişki ve oyun dengesini en çok %10 etkiler)
+  effectRelWarm: 0.05,
+  effectRelConfide: 0.09,
+  effectRelNews: 0.03,
+  effectRelPass: 0.015,
+  effectFunWarm: 0.2,
+  effectFunConfide: 0.45,
   memoryCooldownDays: 7,     // aynı ikiliyle unutulmaz sohbet anısı arası
   memoryTownCooldownMinutes: 360, // kasabada unutulmaz sohbet anısı arada bir (en çok 6 saatte bir)
   workChatChanceStep: 3,     // yan yana çalışanlar daha seyrek sohbet açar (her 3. kontrolde bir)
@@ -236,6 +236,14 @@ export const TALK_CLOSINGS = {
     'Yüzümüz güldü, haydi kolay gelsin!',
     { t: 'Bir dahaki sefere şerbet benden!', req: 'sherbet' },
   ],
+  serious: [
+    'Kendine iyi bak, yine konuşuruz.',
+    'İyi bak kendine, dikkatli ol.',
+    'Hadi bakalım, haberleşiriz.',
+    'Sağlıcakla kal, görüşürüz.',
+    'Bir şey olursa haber edersin.',
+    'Kolay gelsin, dikkatli olalım.',
+  ],
   elder: [
     { t: 'Sağlıcakla kal evlat, yolun açık.', req: 'listenerYounger' },
     { t: 'Gençlerle konuşmak ömür uzatır.', req: 'listenerYounger' },
@@ -380,7 +388,7 @@ export const TALK_THIRD_CHIMES = {
   ],
   ambitious: [
     'Doğru planlarsak daha da iyisi olur.',
-    'Benim de bir fikrim var aslında.',
+    'İyi konuştunuz, ben de katılıyorum!',
     'Hedefi büyük tutmak gerek.',
   ],
   natureLover: [

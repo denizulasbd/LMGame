@@ -264,7 +264,7 @@ export const BOND_TOPICS = [
     },
     follow: [
       { t: 'Evde uzun uzun anlatırsın.', tags: ['howDay'] },
-      { t: 'Çardakta biraz daha oturalım mı?', req: 'gazebo' },
+      { t: 'Çardakta biraz daha oturalım mı?', req: ['gazebo', 'dry'] },
       'Her gün seninle başka güzel.',
       'İyi ki aynı yolda yürüyoruz.',
     ],

@@ -772,7 +772,7 @@ export const TOWN_TOPICS = [
           'El birliğiyle yılın dileğini başardık!',
         ],
         heardOpen: [
-          { t: 'Duydun mu? {item} gerçekleşmiş!', req: 'hasItem' },
+          { t: 'Duydun mu, {item} tamamlanmış!', req: 'hasItem' },
           'Duydun mu? Yılın dileği gerçekleşmiş!',
         ],
         unawareReply: {

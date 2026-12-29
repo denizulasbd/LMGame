@@ -372,7 +372,7 @@ export const DAILY_TOPICS = [
     open: [
       { t: 'Bugün handa sıcak yemek varmış, duydun mu?', req: 'inn', tag: 'inn' },
       { t: 'Taze ekmek kokusu ta buraya kadar geldi.', req: 'bread', tag: 'bread' },
-      { t: 'Bugün canım soğuk bir şerbet çekti valla.', req: ['sherbet', 'noCold'], tag: 'sherbet' },
+      { t: 'Bugün canım soğuk bir şerbet çekti valla.', req: ['sherbet', 'noCold', 'dry'], tag: 'sherbet' },
       { t: 'Sofrada çeşit olunca insanın keyfi geliyor.', tag: 'variety' },
     ],
     reply: {
