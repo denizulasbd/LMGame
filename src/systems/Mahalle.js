@@ -1,0 +1,439 @@
+// (56) Mahalle Hayatı SAF kural motoru: durum değiştirmez, zar çekmez.
+// Sahne şartları, boş zaman hesabı, kurala dayalı seçim, görünür yer bulma ve kayıt temizliği (≤ 0,5 KB).
+import { MAHALLE_RULES as R, MAHALLE_SCENES, FREE_LEISURE_ACTIVITIES, BENCH_BUILDING_TYPES } from '../data/mahalle.js';
+import { NEEDS, WORK_HOURS } from '../data/characters.js';
+import { seasonOf } from '../data/seasons.js';
+import { isRainActive } from '../data/weather.js';
+import { isBedtime, isWorkHours } from '../ai/TraitProfile.js';
+import { boxOf, isOpen } from './StageLayout.js';
+import { getFriendship } from './Friendship.js';
+
+const hasTrait = (c, t) => Array.isArray(c?.traits) && c.traits.includes(t);
+const isUsable = (b) => b && b.functional && !b.underConstruction && !b.damaged && !b.isBurning;
+
+/** Oyun hızı kademesi (1 | 2 | 4). */
+export function speedTier(speed) {
+  return speed >= 4 ? 4 : speed >= 2 ? 2 : 1;
+}
+
+/** Bu hızda bir sahnenin toplanma + asıl olay + kapanış için gereken toplam oyun dakikası. */
+export function neededGameMinutes(speed) {
+  const spd = speedTier(speed);
+  const minPerSec = 4 * spd; // 1x'te 1 saat = 15 sn -> 4 oyun dk/sn
+  const gatherSec = R.gatherMaxSeconds[spd] ?? 4.5;
+  const mainSec = R.mainSeconds[spd] ?? 11.5;
+  const closeSec = R.closeSeconds[spd] ?? 2.6;
+  return Math.ceil((gatherSec * 0.5 + mainSec + closeSec) * minPerSec) + R.freeBufferMinutes;
+}
+
+/** Kasabada mahalle sahnesi açılmaması gereken bir durum (şenlik, kriz, toplanma zili, kutlama) var mı? */
+export function isTownMahalleSilenced(state) {
+  if (!state) return true;
+  if (state.festivalScene?.run || state.events?.festival?.active || state.currentFestival || state.seasonFestival?.stage === 'active' || state.seasonFestival?.stage === 'announced') return true;
+  if (state.trust?.revolt) return true;
+  if (state.buildings?.some((b) => b.isBurning)) return true;
+  const raid = state.crisis?.raid;
+  if (raid && Number.isFinite(raid.arriveAt) && state.totalMinutes >= raid.arriveAt - 30) return true;
+  if (state.rally && state.totalMinutes < state.rally.until) return true;
+  if (state.social?.party && state.totalMinutes < state.social.party.until) return true;
+  if (state.goldenAge?.celebration && state.totalMinutes < state.goldenAge.celebration.until) return true;
+  return false;
+}
+
+/** Sakinin şu an acil ihtiyaç, uyku ya da mesai başlamadan önce sahip olduğu tahmini boş oyun dakikası. */
+export function freeMinutesOf(c, hour) {
+  if (!c || !c.profile) return 0;
+  if (isBedtime(c.profile, hour)) return 0;
+
+  // Uyku saatine kalan dakika
+  const wake = c.profile.schedule?.wake ?? 6.5;
+  const bed = c.profile.schedule?.bedtime ?? 22;
+  const hNorm = hour < wake ? hour + 24 : hour;
+  const bedNorm = bed < wake ? bed + 24 : bed;
+  const toBed = Math.max(0, (bedNorm - hNorm) * 60);
+
+  // Mesai saatine kalan dakika (çocuk ve emekli mesaiye tabi değil; çalışan yaştaki yetişkin mesai saatinde sahneye çekilmez)
+  let toWork = Infinity;
+  if (!c.isChild && !c.retired) {
+    if (isWorkHours(hour)) {
+      toWork = 0;
+    } else if (hour < WORK_HOURS.start) {
+      toWork = (WORK_HOURS.start - hour) * 60;
+    } else {
+      toWork = (24 - hour + WORK_HOURS.start) * 60;
+    }
+  }
+
+  // Acil açlık / enerji eşiğine kadar tahmini dakika (Brain.hasUrgentNeed threshold - 5'te keser)
+  const hUrgent = (c.profile.thresholds?.hunger ?? 35) - 5;
+  const hRate = (NEEDS.hunger.decayPerHour * (c.profile.decay?.hunger ?? 1)) / 60;
+  const toHunger = Math.max(0, ((c.needs?.hunger ?? 100) - (hUrgent + R.needBufferPoints)) / Math.max(0.01, hRate));
+
+  const eUrgent = (c.profile.thresholds?.energy ?? 22) - 5;
+  const eRate = (NEEDS.energy.decayPerHour * (c.profile.decay?.energy ?? 1)) / 60;
+  const toEnergy = Math.max(0, ((c.needs?.energy ?? 100) - (eUrgent + R.needBufferPoints)) / Math.max(0.01, eRate));
+
+  return Math.min(toBed, toWork, toHunger, toEnergy);
+}
+
+/** Sakin şu an bir mahalle sahnesine katılabilir mi (yalnızca boş zamanda; iş/uyku/yemek/tedavi/yas/sefer/kriz bölünmez)? */
+export function isEligibleForMahalle(state, c, hour, needMin, personCountToday = 0) {
+  if (!c || c.role || !c.visible || c.away || c.isSleeping || c.emigrating) return false;
+  if (c.illness || c.isInjured || c.mood?.grief) return false;
+  if (c.carrying || c.newcomer || c.relocating || c.crimePlan || c.sentence?.exile) return false;
+  if (c._inMahalle || c._inTalk) return false;
+  if (personCountToday >= R.maxPerPersonPerDay) return false;
+  if (c.task) {
+    if (!FREE_LEISURE_ACTIVITIES.has(c.task.activity)) return false;
+    if (c.task.dateWithId !== undefined || c.task.meetWithId !== undefined || c.task.meetup) return false;
+    if (c.task.grieve || c.task.act || c.task.mahalleId) return false;
+  }
+  return freeMinutesOf(c, hour) >= needMin;
+}
+
+/** Sakinin sahnedeki kişilik rolü (Bölüm 5). */
+export function personalityTagOf(c) {
+  if (!c) return 'default';
+  if (c.isChild) return 'child';
+  if (hasTrait(c, 'introvert')) return 'introvert';
+  if (hasTrait(c, 'grumpy')) return 'grumpy';
+  if (hasTrait(c, 'socialButterfly')) return 'socialButterfly';
+  if (hasTrait(c, 'glutton')) return 'glutton';
+  return 'default';
+}
+
+/** Sakinin keyfi düşük mü? */
+export function isLowFun(c) {
+  if (!c || c.isChild) return false;
+  return (c.needs?.fun ?? 60) < 42 || c.mood?.tone === 'negative';
+}
+
+/** Hava / mevsim / saat özeti (saf hesap). */
+export function sceneContext(state, lastRainAt = -Infinity) {
+  const season = seasonOf(state);
+  const wt = state?.weather?.type ?? 'sunny';
+  const raining = isRainActive(state?.weather);
+  const storm = wt === 'thunderstorm';
+  const snow = raining && Boolean(season.cold);
+  const cold = Boolean(state?.heating?.cold || season.cold);
+  const hour = state?.time?.hour ?? 12;
+  const now = state?.totalMinutes ?? 0;
+  const afterRain = !snow && !cold && (
+    (raining && !storm)
+    || (Number.isFinite(lastRainAt) && now >= lastRainAt && now - lastRainAt <= R.puddleAfterRainMinutes)
+  );
+  const clearNight = (hour >= 20 || hour < 5) && !raining && !storm && wt !== 'mist' && (state?.weather?.cloud ?? 0) < 0.45;
+  return {
+    season: season.key,
+    winter: season.key === 'winter',
+    cold,
+    wt,
+    raining,
+    rainOnly: raining && !season.cold,
+    storm,
+    snow,
+    noRain: !raining && !storm,
+    afterRain,
+    clearNight,
+    hour,
+    day: state?.time?.day ?? 1,
+    now,
+  };
+}
+
+/**
+ * Bir yapının önündeki görünür ve yolu tıkamayan sahne karolarını seçer.
+ * cover: Map "x,y" -> 0..1 (CoverMap), usedTiles: Set "x,y", doorTiles: Set "x,y".
+ */
+export function pickVisibleCluster(world, center, count, { cover, usedTiles, doorTiles, maxCover = R.coverThreshold, radius = 4, preferFrontOf = null } = {}) {
+  const candidates = [];
+  const cx = center.x;
+  const cy = center.y;
+  for (let y = cy - radius; y <= cy + radius; y++) {
+    for (let x = cx - radius; x <= cx + radius; x++) {
+      if (!isOpen(world, x, y)) continue;
+      const k = `${x},${y}`;
+      if (usedTiles?.has(k) || world.isReserved(x, y)) continue;
+      const cov = cover?.get(k) ?? 0;
+      if (cov >= maxCover) continue;
+      // Dar geçitleri tıkama: en az 2 açık komşusu olsun
+      let openN = 0;
+      if (isOpen(world, x + 1, y)) openN++;
+      if (isOpen(world, x - 1, y)) openN++;
+      if (isOpen(world, x, y + 1)) openN++;
+      if (isOpen(world, x, y - 1)) openN++;
+      if (openN < 2) continue;
+
+      const isDoor = doorTiles?.has(k) ? 1 : 0;
+      const dist = Math.hypot(x - cx, y - cy);
+      let score = dist * 1.1 + cov * 12 + isDoor * 3.5;
+      if (preferFrontOf) {
+        const box = boxOf(preferFrontOf);
+        if (y < box.y + box.h) score += 5; // yapının arkasına değil önüne
+      }
+      candidates.push({ x, y, k, cov, dist, score });
+    }
+  }
+  if (candidates.length < count) return null;
+  candidates.sort((a, b) => a.score - b.score || a.y - b.y || a.x - b.x);
+
+  // İlk karodan itibaren birbirine 1..3 karo yakın (dağılmamış ama üst üste binmeyen) küme seç
+  const anchor = candidates[0];
+  const picked = [anchor];
+  const pickedSet = new Set([anchor.k]);
+  for (let i = 1; i < candidates.length && picked.length < count; i++) {
+    const t = candidates[i];
+    if (pickedSet.has(t.k)) continue;
+    const dAnchor = Math.hypot(t.x - anchor.x, t.y - anchor.y);
+    if (dAnchor > 3.6) continue;
+    picked.push(t);
+    pickedSet.add(t.k);
+  }
+  if (picked.length < count) return null;
+  return { anchor: { x: anchor.x, y: anchor.y }, spots: picked.map((t) => ({ x: t.x, y: t.y })) };
+}
+
+/** İki sahne merkezi birbirinden yeterince uzak mı? */
+export function farFromActive(anchor, activeScenes) {
+  for (const s of activeScenes) {
+    if (!s.anchor) continue;
+    if (Math.hypot(anchor.x - s.anchor.x, anchor.y - s.anchor.y) < R.minSceneGapTiles) return false;
+  }
+  return true;
+}
+
+/** Merkez noktasına en yakın, mesafe içindeki adayları sıralar (kuralla, zarsız). */
+export function sortNearby(list, anchor, scorer = null) {
+  return [...list]
+    .map((c) => {
+      const d = Math.hypot(c.tileX - anchor.x, c.tileY - anchor.y);
+      const bonus = scorer ? scorer(c) : 0;
+      return { c, d, rank: d - bonus };
+    })
+    .filter((x) => x.d <= R.recruitRadiusTiles)
+    .sort((a, b) => a.rank - b.rank || a.c.id - b.c.id)
+    .map((x) => x.c);
+}
+
+/** Aday sahnenin öncelik puanı: en uzun süredir görülmeyen + kişilere uygunluk (zarsız). */
+export function scoreCandidate(sceneId, { lastSeenDay, day, typeCountToday, fitBonus = 0, rareBonus = 0, salt = 0 }) {
+  const unseenDays = lastSeenDay === undefined || lastSeenDay === null ? 99 : Math.max(0, day - lastSeenDay);
+  const unseenScore = Math.min(30, unseenDays) * 10;
+  const repeatPenalty = typeCountToday * 35;
+  // Eşitlikleri kararlı, zar olmadan kır
+  const tie = ((salt * 13 + sceneId.length * 7) % 11) * 0.1;
+  return unseenScore - repeatPenalty + fitBonus + rareBonus + tie;
+}
+
+/**
+ * Tek bir sahne türünün şu anki oyun durumunda açılıp açılamayacağını değerlendirir.
+ * Şartı uymuyorsa null; uyuyorsa { id, anchor, building?, animal?, extra?, members: [{ c, role }], fitBonus } döndürür.
+ */
+export function evaluateMahalleScene(sceneId, env) {
+  const def = MAHALLE_SCENES[sceneId];
+  if (!def) return null;
+  const { state, world, ctx, free, activeScenes, cover, usedTiles, doorTiles } = env;
+  const adults = free.filter((c) => !c.isChild);
+  const kids = free.filter((c) => c.isChild);
+
+  // Yardımcı: bir bina listesinden aktif sahnelere uzak, önünde görünür küme bulunan ilk uygun yeri seç
+  const pickAtBuilding = (buildings, minP, maxP, pool, roleFn, scorerFn, anchorOffset = (b) => ({ x: b.tileX + Math.floor((b.definition?.size?.w ?? 1) / 2), y: b.tileY + (b.definition?.size?.h ?? 1) })) => {
+    for (const b of buildings) {
+      if (!isUsable(b)) continue;
+      const pt = anchorOffset(b);
+      if (!farFromActive(pt, activeScenes)) continue;
+      const near = sortNearby(pool, pt, scorerFn);
+      if (near.length < minP) continue;
+      const chosen = near.slice(0, maxP);
+      const cluster = pickVisibleCluster(world, pt, chosen.length, { cover, usedTiles, doorTiles, preferFrontOf: b });
+      if (!cluster || !farFromActive(cluster.anchor, activeScenes)) continue;
+      return {
+        id: sceneId,
+        anchor: cluster.anchor,
+        spots: cluster.spots,
+        building: b,
+        members: chosen.map((c, idx) => ({ c, role: roleFn(c, idx, b) })),
+        fitBonus: chosen.reduce((s, c) => s + (scorerFn ? Math.max(0, scorerFn(c)) : 0), 0),
+      };
+    }
+    return null;
+  };
+
+  // Yardımcı: açık meydan / kasaba köşesinde sahne kur
+  const pickOpenSpot = (minP, maxP, pool, roleFn, scorerFn, extraAnchors = []) => {
+    const plaza = world.landmarks?.plaza;
+    const anchors = [...extraAnchors];
+    if (plaza) {
+      anchors.push(
+        { x: plaza.centerX, y: plaza.centerY + 2 },
+        { x: plaza.centerX + 4, y: plaza.centerY },
+        { x: plaza.centerX - 4, y: plaza.centerY },
+        { x: plaza.centerX, y: plaza.centerY - 3 },
+      );
+    }
+    // Katılımcıların yoğun olduğu bölgeleri de aday yap
+    for (const c of pool.slice(0, 6)) anchors.push({ x: c.tileX, y: c.tileY });
+
+    for (const pt of anchors) {
+      if (!farFromActive(pt, activeScenes)) continue;
+      const near = sortNearby(pool, pt, scorerFn);
+      if (near.length < minP) continue;
+      const chosen = near.slice(0, maxP);
+      const cluster = pickVisibleCluster(world, pt, chosen.length, { cover, usedTiles, doorTiles, radius: 5 });
+      if (!cluster || !farFromActive(cluster.anchor, activeScenes)) continue;
+      return {
+        id: sceneId,
+        anchor: cluster.anchor,
+        spots: cluster.spots,
+        members: chosen.map((c, idx) => ({ c, role: roleFn(c, idx) })),
+        fitBonus: chosen.reduce((s, c) => s + (scorerFn ? Math.max(0, scorerFn(c)) : 0), 0),
+      };
+    }
+    return null;
+  };
+
+  switch (sceneId) {
+    case 'neigh_porch_tea': {
+      if (!ctx.noRain || ctx.hour < 7 || ctx.hour >= 21 || adults.length < 2) return null;
+      const cabins = world.getCompleted('cabin').filter((b) => isUsable(b));
+      // Ev sahibi boşta olan evler öne geçsin
+      const ordered = [...cabins].sort((a, b) => {
+        const ha = adults.some((c) => c.homeId === a.id) ? 0 : 1;
+        const hb = adults.some((c) => c.homeId === b.id) ? 0 : 1;
+        return ha - hb || ((a.id + ctx.day * 7) % 19) - ((b.id + ctx.day * 7) % 19);
+      });
+      return pickAtBuilding(
+        ordered,
+        def.minPeople,
+        def.maxPeople,
+        adults,
+        (c, i, b) => (i === 0 || c.homeId === b.id ? 'host' : hasTrait(c, 'introvert') ? 'introvert' : 'guest'),
+        (c) => (hasTrait(c, 'socialButterfly') ? 4 : hasTrait(c, 'glutton') ? 3 : hasTrait(c, 'cheerful') ? 2 : 0),
+      );
+    }
+
+    case 'neigh_sweep': {
+      if (!ctx.noRain || ctx.hour < 7 || ctx.hour >= 19 || adults.length < 2) return null;
+      const targets = [...world.getCompleted('cabin'), ...world.getCompleted('inn'), ...world.getCompleted('fountain')].filter(isUsable);
+      const ordered = targets.sort((a, b) => ((a.id * 5 + ctx.day * 11) % 23) - ((b.id * 5 + ctx.day * 11) % 23));
+      return pickAtBuilding(
+        ordered,
+        def.minPeople,
+        def.maxPeople,
+        adults,
+        (c, i) => (i === 0 ? 'lead' : hasTrait(c, 'grumpy') ? 'grumpy' : 'helper'),
+        (c) => (hasTrait(c, 'hardworking') ? 4 : hasTrait(c, 'grumpy') ? 2 : 0),
+      );
+    }
+
+    default:
+      return null;
+  }
+}
+
+/** Olası tüm sahneler arasından kuralla en iyi adayı seçer (zar çekmez). */
+export function selectBestMahalleScene(sceneIds, env) {
+  const { state, ctx, typeCountToday, lastSeenByType, salt = 0 } = env;
+  let best = null;
+  let bestScore = -Infinity;
+  for (const id of sceneIds) {
+    const def = MAHALLE_SCENES[id];
+    if (!def) continue;
+    const todayCount = typeCountToday.get(id) ?? 0;
+    if (todayCount >= R.maxPerTypePerDay) continue;
+    const cand = evaluateMahalleScene(id, env);
+    if (!cand) continue;
+    const lastSeenDay = lastSeenByType[id] ?? state.mahalle?.last?.[id] ?? null;
+    const sc = scoreCandidate(id, {
+      lastSeenDay,
+      day: ctx.day,
+      typeCountToday: todayCount,
+      fitBonus: cand.fitBonus ?? 0,
+      rareBonus: def.rare ? 18 : 0,
+      salt,
+    });
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = cand;
+    }
+  }
+  return best;
+}
+
+/** İki kişinin arkadaşlık puanını güvenli okur. */
+export function bondBetween(state, a, b) {
+  return getFriendship(state, a, b);
+}
+
+/** Kayıttan gelen state.mahalle verisini temizler (eski kayıtlarda null). */
+export function sanitizeMahalle(data, aliveIds = null, currentDay = null) {
+  if (!data || typeof data !== 'object') return null;
+  const hasAlive = aliveIds instanceof Set;
+  const last = {};
+  if (data.last && typeof data.last === 'object') {
+    for (const [k, d] of Object.entries(data.last)) {
+      if (!MAHALLE_SCENES[k]) continue;
+      const dn = Math.floor(Number(d));
+      if (dn >= 1) last[k] = dn;
+    }
+  }
+  const recent = [];
+  if (Array.isArray(data.recent)) {
+    for (const r of data.recent) {
+      if (!r || typeof r !== 'object' || !MAHALLE_SCENES[r.k]) continue;
+      const d = Math.floor(Number(r.d));
+      const h = Math.max(0, Math.min(23, Math.floor(Number(r.h) || 0)));
+      if (!(d >= 1)) continue;
+      if (Number.isFinite(currentDay) && currentDay - d > R.recentExpireDays) continue;
+      const who = Array.isArray(r.who)
+        ? [...new Set(r.who.map(Number).filter((id) => Number.isInteger(id) && id > 0 && (!hasAlive || aliveIds.has(id))))].slice(0, 6)
+        : [];
+      const seen = Array.isArray(r.seen)
+        ? [...new Set(r.seen.map(Number).filter((id) => Number.isInteger(id) && id > 0 && (!hasAlive || aliveIds.has(id))))].slice(0, 12)
+        : [];
+      const names = Array.isArray(r.names)
+        ? r.names.filter((n) => typeof n === 'string' && n).map((n) => n.slice(0, 18)).slice(0, 3)
+        : [];
+      const entry = { k: r.k, d, h, who, seen, names };
+      if (typeof r.extra === 'string' && r.extra) entry.extra = r.extra.slice(0, 22);
+      recent.push(entry);
+    }
+  }
+  return fitMahalleBytes({ last, recent: recent.slice(-R.recentKeep) });
+}
+
+/** Kayıt boyutunu R.saveMaxBytes (≤ 0,5 KB) altında tutar; boşsa null. */
+export function fitMahalleBytes(store) {
+  if (!store) return null;
+  const copy = {
+    last: { ...(store.last ?? {}) },
+    recent: (store.recent ?? []).slice(-R.recentKeep).map((r) => ({ ...r, who: [...(r.who ?? [])], seen: [...(r.seen ?? [])], names: [...(r.names ?? [])] })),
+  };
+  const hasAny = () => Object.keys(copy.last).length > 0 || copy.recent.length > 0;
+  if (!hasAny()) return null;
+  const sizeOf = () => JSON.stringify(copy).length;
+  while (sizeOf() > R.saveMaxBytes && copy.recent.length > 0) {
+    // Önce tanık listesini kırp, sonra en eski kaydı at
+    const oldest = copy.recent[0];
+    if (oldest.seen.length > 4) oldest.seen = oldest.seen.slice(0, 4);
+    else copy.recent.shift();
+  }
+  if (sizeOf() > R.saveMaxBytes) {
+    const entries = Object.entries(copy.last).sort((a, b) => b[1] - a[1]);
+    while (entries.length > 0 && sizeOf() > R.saveMaxBytes) {
+      const [k] = entries.pop();
+      delete copy.last[k];
+    }
+  }
+  return hasAny() ? copy : null;
+}
+
+/** Kayda yazmadan önce temiz ve ≤ 0,5 KB kopya döndürür. */
+export function pruneMahalleForSave(mahalle, characters, currentDay) {
+  if (!mahalle) return null;
+  const alive = new Set((characters ?? []).map((c) => c.id));
+  return sanitizeMahalle(mahalle, alive, currentDay);
+}
+
+/** Oturma yapıları listesi (dışa aktarım). */
+export { BENCH_BUILDING_TYPES };

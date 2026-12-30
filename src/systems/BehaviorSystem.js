@@ -603,8 +603,8 @@ export class BehaviorSystem {
     if (activity.kind === 'social' || activity.kind === 'festival') bubbles = this.performSocial(c, task, activity, minutes);
     // Şenlikte ritimle sağa sola döner; (53) hareketi varsa (halay, dans, alkış) döndürmeye gerek yok
     if ((activity.dance && !c.gesture) || (c.quirk === 'festive' && task.activity === 'fountain')) c.facing = Math.floor((c.animTime + c.id * 0.3) / 0.6) % 2 === 0 ? 'left' : 'right';
-    // (53) sahnedeki sakinin yönünü, durum yazısını ve balonunu FestivalSceneSystem belirler (kazançlar yukarıda aynen işler)
-    if (task.act) {
+    // (53, 56) sahnedeki sakinin yönünü, durum yazısını ve balonunu sahne sistemi belirler (kazançlar yukarıda aynen işler)
+    if (task.act || task.mahalleId) {
       c.facing = facing;
       c.activityLabel = activityLabel;
       bubbles = null;
@@ -1019,6 +1019,7 @@ export class BehaviorSystem {
     c.tool = null;
     c.workEffect = null;
     c.gesture = c.prop = null; // (53)
+    c._inMahalle = null; // (56)
     c.hurry = 1;
     // Oturan karakter bir sonraki planda kalkana kadar oturur (bankın üstünde dikilmesin)
     if (c.pose !== 'hidden' && c.pose !== 'sit') c.pose = 'stand';

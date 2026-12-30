@@ -1,0 +1,123 @@
+// (56) Mahalle Hayatı: sıradan günlerde kasabada kendiliğinden yaşanan küçük, sıcak sahnelerin sabitleri ve kataloğu.
+// Saf kurallar src/systems/Mahalle.js'te, durum ve yürütme src/systems/MahalleSystem.js'te, söz havuzu src/data/mahalleLines.js'tedir.
+
+export const MAHALLE_RULES = {
+  maxConcurrent: 3,           // aynı anda kasabada en çok 3 sahne
+  maxPerTypePerDay: 2,        // aynı sahne türü günde en çok 2 kez
+  maxPerPersonPerDay: 2,      // aynı sakin günde en çok 2 sahnede yer alabilir
+  minSceneGapTiles: 8,        // iki sahne arasında en az 8 karo uzaklık
+  scanMinutes: 3,             // yeni sahne tarama aralığı (oyun dakikası; adım maliyetini düşük tutar)
+  maxSpeechChars: 45,         // sahne sözleri en çok 45 harf
+  coverThreshold: 0.15,       // CoverMap örtülme eşiği (< %15: bina/ağaç arkasında değil)
+  hideCoverThreshold: 0.28,   // saklambaçta bile görünür kalma eşiği
+  recruitRadiusTiles: 22,     // aday sakinlerin sahne yerine en çok bu kadar karo uzaklıktan çağrılması
+
+  // Hıza göre gerçek saniye süreleri (1x: 1 oyun saati = 15 sn; 4x: 3,75 sn)
+  // Asıl olay 1x'te >= 10 gerçek sn, 4x'te >= 4 gerçek sn izlenebilir.
+  gatherMaxSeconds: { 1: 4.0, 2: 2.2, 4: 1.2 },
+  mainSeconds: { 1: 11.0, 2: 6.5, 4: 4.25 },
+  closeSeconds: { 1: 2.4, 2: 1.4, 4: 0.85 },
+
+  // Sahne içi söz zamanlaması (gerçek saniye; aynı sahnede aynı anda tek kişi konuşur)
+  speechSeconds: { 1: 2.6, 2: 1.8, 4: 1.1 },
+  speechGapSeconds: { 1: 0.65, 2: 0.45, 4: 0.25 },
+
+  // Süre güvenliği: sahne açmak için gereken boş zaman payı (ekstra oyun dakikası)
+  freeBufferMinutes: 6,
+  needBufferPoints: 6,        // açlık / enerji acil eşiğinin üstünde bırakılacak pay
+
+  // Yağmur sonrası su birikintisi penceresi (oyun dakikası)
+  puddleAfterRainMinutes: 360,
+
+  // Etkiler (küçük ve gerçek: oyun dengesini bozmaz, keyfi düşük olanı toparlar)
+  funGainBase: 0.45,
+  funGainLowMood: 3.5,
+  relGainBase: 0.12,
+  relGainWarm: 0.22,
+  maxMemoriesPerDay: 2,
+  maxJournalPerDay: 2,
+  maxStoryCardsPerDay: 1,
+
+  // Kayıt sınırı (state.mahalle isteğe bağlı, SAVE_VERSION 43 kalır, <= 0,5 KB)
+  saveMaxBytes: 480,
+  recentKeep: 4,
+  recentExpireDays: 2,
+};
+
+// Yalnızca sıradan boş zaman etkinliklerindeki sakinler sahneye çağrılır.
+// İş, uyku, yemek, tedavi, yas, sefer, kriz, şenlik, randevu, kulüp, okul ve dava bölünmez.
+export const FREE_LEISURE_ACTIVITIES = new Set([
+  'wait', 'stroll', 'bench', 'shade', 'river', 'flowers', 'monument',
+  'ancientSpring', 'campRest', 'play', 'fountain', 'campfire', 'gazebo',
+  'inn', 'picnicTable', 'marbleDoubleBench', 'teaGarden', 'koiPond',
+  'craftExhibit', 'observatoryTerrace', 'viewpoint', 'readBench',
+  'petAnimal', 'music',
+]);
+
+// Oturma yapı türleri (aynı banka oturma sahnesi için)
+export const BENCH_BUILDING_TYPES = new Set([
+  'bench', 'logBench', 'parkBench', 'marbleDoubleBench',
+]);
+
+// Sahne kataloğu: Bölüm 1'de temel komşuluk sahneleriyle açılır; Bölüm 2, 3, 4'te tüm sahneler eklenir.
+// Her sahne:
+//   id       : benzersiz anahtar
+//   category : 'kids' | 'neighbor' | 'mishap'
+//   name     : kısa ad (kart, günlük, log)
+//   icon     : BUBBLE_ICONS anahtarı (var olan ikon balonu diliyle)
+//   minPeople, maxPeople : 2..6
+//   label    : katılımcının "Ne yapıyor" satırı (rol bazlı override olabilir)
+//   travelLabel : toplanırken "Ne yapıyor" satırı
+//   rare     : true ise nadir/özel (hikâye kartı adayı, günde en çok 1)
+//   memorable: true ise anı yazabilir (günde en çok 2)
+//   journal  : true ise günlüğe yazılabilir (günde en çok 2)
+export const MAHALLE_SCENES = {
+  // Bölüm 1 temel komşuluk sahneleri (Bölüm 3'te tam komşuluk setine genişler)
+  neigh_porch_tea: {
+    id: 'neigh_porch_tea',
+    category: 'neighbor',
+    name: 'Kapı önü çay sohbeti',
+    icon: 'chat',
+    minPeople: 2,
+    maxPeople: 4,
+    travelLabel: 'Kapı önü çayına gidiyor',
+    label: 'Kapı önünde çay içip sohbet ediyor',
+    roleLabels: {
+      host: 'Kapı önünde komşularına çay ikram ediyor',
+      guest: 'Kapı önünde çay içip sohbet ediyor',
+      introvert: 'Kapı önündeki sohbeti kenardan dinliyor',
+    },
+    journal: false,
+    memorable: false,
+    rare: false,
+  },
+  neigh_sweep: {
+    id: 'neigh_sweep',
+    category: 'neighbor',
+    name: 'Birlikte kapı önü süpürme',
+    icon: 'sparkle',
+    minPeople: 2,
+    maxPeople: 3,
+    travelLabel: 'Kapı önünü süpürmeye gidiyor',
+    label: 'Komşularıyla kapı önünü süpürüyor',
+    roleLabels: {
+      lead: 'Komşularıyla kapı önünü süpürüyor',
+      helper: 'Kapı önünü süpürmeye yardım ediyor',
+      grumpy: 'Söylene söylene kapı önünü süpürüyor',
+    },
+    journal: false,
+    memorable: false,
+    rare: false,
+  },
+};
+
+export const MAHALLE_SCENE_IDS = Object.keys(MAHALLE_SCENES);
+
+// Kişilik davranışı eşlemesi (Bölüm 5'te derinleştirilir, temel kural Bölüm 1'de hazır)
+export const PERSONALITY_STYLE = {
+  introvert: { edge: true, gesture: 'think' },
+  grumpy: { initialGesture: 'sulk', laterGesture: 'clap' },
+  socialButterfly: { gesture: 'wave', callsOthers: true },
+  glutton: { nearTreat: true, gesture: 'sip' },
+  child: { gesture: 'cheer', curious: true },
+};

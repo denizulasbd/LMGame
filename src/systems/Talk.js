@@ -214,7 +214,7 @@ export function isCharacterSilenced(state, c) {
   if (c.mood?.grief || c.task?.grieve) return true;
   if (c.illness || c.isInjured) return true;
   if (c.task?.activity && SILENT_ACTIVITIES.has(c.task.activity)) return true;
-  if (c.task?.act) return true; // şenlik sahnesinde
+  if (c.task?.act || c._inMahalle) return true; // şenlik ya da mahalle sahnesinde
   return false;
 }
 

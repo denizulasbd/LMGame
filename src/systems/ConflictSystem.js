@@ -100,7 +100,7 @@ export class ConflictSystem {
   /** Dar bir yerde (aynı karoda / yan yana) karşılaşan zıt kişilikliler. */
   checkEncounters(grouped, minutes) {
     const radiusSq = CONFLICT.encounterRadius * CONFLICT.encounterRadius;
-    const walkers = this.world.characters.filter((c) => c.visible && !c.isChild && !grouped.has(c.id) && c.task?.activity !== 'festival');
+    const walkers = this.world.characters.filter((c) => c.visible && !c.isChild && !grouped.has(c.id) && c.task?.activity !== 'festival' && !c._inMahalle);
     this.forPairs(walkers, (a, b) => {
       const dx = a.x - b.x;
       const dy = a.y - b.y;

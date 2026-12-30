@@ -240,7 +240,7 @@ export function pickFreshLine(state, character, lines, startIdx = 0, fill = null
  */
 export function speakSolo(state, c, textOrLines, duration, { start = 0, fill = null, thin = true, urgent = false, extra = null, target = 'speech' } = {}) {
   if (!state || !c || !c.visible || c.away || c.isSleeping) return false;
-  if (target === 'speech' && (c.speech || c._inTalk)) return false;
+  if (target === 'speech' && (c.speech || c._inTalk || c._inMahalle)) return false;
   if (target === 'grumble' && c.grumble) return false;
   if (!urgent && state.events?.festival?.active && state.festivalScene?.run) return false;
   const s = storeOf(state);
