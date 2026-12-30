@@ -53,15 +53,21 @@ export class MahalleSystem {
     this.day = this.state.time?.day ?? 1;
     this.typeCountToday = new Map(); // sceneId -> bugün açılma sayısı
     this.personCountToday = new Map(); // charId -> bugün katıldığı sahne sayısı
+    this.spotUsageToday = [];        // bugün kullanılan sahne merkezleri [{ x, y }]
+    this.plazaToday = 0;             // bugün meydanda açılan sahne sayısı
+    this.startedToday = 0;           // bugün toplam açılan sahne sayısı
     this.lastSeenByType = { ...(this.state.mahalle?.last ?? {}) };
+    this.lastCatDayById = {};        // kedi kimliği -> son yüksekte kaldığı gün (haftada en çok 1)
+    this.shownMasterworkIds = new Set(); // gösterilmiş eser kimlikleri (her eser bir kez gösterilir)
     this.memoriesToday = 0;
     this.journalToday = 0;
     this.storyCardsToday = 0;
     this.lastRainAt = isRainActive(this.state.weather) ? (this.state.totalMinutes ?? 0) : -Infinity;
 
-    // Görünürlük önbelleği (CoverMap): yalnızca yapı ya da mevsim değişince yenilenir
+    // Görünürlük önbelleği (CoverMap) ve nehir kıyısı adayları
     this.cover = null;
     this.doorTiles = null;
+    this.riverAnchors = [];
 
     // Ölçüm ve playtest günlüğü (kaydedilmez)
     this.log = [];
@@ -72,15 +78,20 @@ export class MahalleSystem {
       byType: {},
       visibleChecks: 0,
       visibleOk: 0,
+      mainStarts: 0,
+      mainAllArrived: 0,
+      plazaStarted: 0,
     };
 
     // Kayıt yüklemeden temiz başla: yarım kalmış mahalle görevi takılı kalmaz
     for (const c of this.world.characters) {
       c._inMahalle = null;
+      c._mahalleBareHead = false;
       if (c.task?.activity === 'mahalle' || c.task?.mahalleId) {
         c.task = null;
         c.gesture = null;
         c.prop = null;
+        c.tool = null;
         c.hurry = 1;
         c.clearPath?.();
         if (c.pose !== 'hidden') c.pose = 'stand';
@@ -89,6 +100,7 @@ export class MahalleSystem {
     }
     for (const a of this.state.animals ?? []) {
       if (a._mahalleId) a._mahalleId = null;
+      if (a._mahalleYOffset) a._mahalleYOffset = 0;
     }
 
     const invalidateCover = () => {
@@ -132,6 +144,9 @@ export class MahalleSystem {
     this.day = this.state.time?.day ?? (this.day + 1);
     this.typeCountToday.clear();
     this.personCountToday.clear();
+    this.spotUsageToday = [];
+    this.plazaToday = 0;
+    this.startedToday = 0;
     this.memoriesToday = 0;
     this.journalToday = 0;
     this.storyCardsToday = 0;
@@ -157,7 +172,7 @@ export class MahalleSystem {
     }
   }
 
-  /** CoverMap ve kapı karolarını kasaba bazında tembel önbellekle (adım maliyetini düşük tutar). */
+  /** CoverMap, kapı karoları ve nehir kıyısı noktalarını kasaba bazında tembel önbellekle. */
   ensureCover() {
     const season = getSeason(this.state.time?.day ?? 1).key;
     if (this.cover && this.cover.season === season) return this.cover.map;
@@ -165,6 +180,7 @@ export class MahalleSystem {
     const tiles = [];
     const seen = new Set();
     const doors = new Set();
+    const rivers = [];
     const addTile = (x, y) => {
       const k = `${x},${y}`;
       if (seen.has(k) || !isOpen(this.world, x, y)) return;
@@ -174,8 +190,8 @@ export class MahalleSystem {
 
     const plaza = this.world.landmarks?.plaza;
     if (plaza) {
-      for (let y = plaza.centerY - 12; y <= plaza.centerY + 12; y++) {
-        for (let x = plaza.centerX - 12; x <= plaza.centerX + 12; x++) addTile(x, y);
+      for (let y = plaza.centerY - 14; y <= plaza.centerY + 14; y++) {
+        for (let x = plaza.centerX - 14; x <= plaza.centerX + 14; x++) addTile(x, y);
       }
     }
     for (const b of this.world.buildings) {
@@ -183,14 +199,34 @@ export class MahalleSystem {
       for (const sp of this.world.getSpots(b)) doors.add(`${sp.x},${sp.y}`);
       const w = b.definition?.size?.w ?? 1;
       const h = b.definition?.size?.h ?? 1;
-      for (let y = b.tileY - 2; y <= b.tileY + h + 3; y++) {
-        for (let x = b.tileX - 2; x <= b.tileX + w + 2; x++) addTile(x, y);
+      for (let y = b.tileY - 3; y <= b.tileY + h + 5; y++) {
+        for (let x = b.tileX - 3; x <= b.tileX + w + 4; x++) addTile(x, y);
       }
     }
-    const map = tiles.length ? coverMap(this.world, tiles, season, []) : new Map();
-    this.cover = { season, map };
+    // Nehir kıyısı açık karolarını topla (kasaba çevresinde, yürünebilir suya komşu noktalar)
+    const map = this.world.map;
+    const ob = map.openBounds;
+    const cx = plaza?.centerX ?? Math.floor((ob.x0 + ob.x1) / 2);
+    const cy = plaza?.centerY ?? Math.floor((ob.y0 + ob.y1) / 2);
+    for (let y = Math.max(ob.y0 + 2, cy - 24); y <= Math.min(ob.y1 - 3, cy + 24); y += 2) {
+      for (let x = Math.max(ob.x0 + 2, cx - 24); x <= Math.min(ob.x1 - 3, cx + 24); x += 2) {
+        if (!isOpen(this.world, x, y)) continue;
+        const nearWater = map.get(x + 1, y) === 'water' || map.get(x - 1, y) === 'water'
+          || map.get(x, y + 1) === 'water' || map.get(x, y - 1) === 'water'
+          || map.get(x + 2, y) === 'water' || map.get(x - 2, y) === 'water';
+        if (nearWater) {
+          rivers.push({ x, y });
+          for (let dy = -3; dy <= 3; dy++) {
+            for (let dx = -3; dx <= 3; dx++) addTile(x + dx, y + dy);
+          }
+        }
+      }
+    }
+    const cmap = tiles.length ? coverMap(this.world, tiles, season, []) : new Map();
+    this.cover = { season, map: cmap };
     this.doorTiles = doors;
-    return map;
+    this.riverAnchors = rivers;
+    return cmap;
   }
 
   /** Kullanımdaki tüm sahne karoları. */
@@ -264,6 +300,13 @@ export class MahalleSystem {
       doorTiles: this.doorTiles,
       typeCountToday: this.typeCountToday,
       lastSeenByType: this.lastSeenByType,
+      spotUsageToday: this.spotUsageToday,
+      plazaToday: this.plazaToday,
+      startedToday: this.startedToday,
+      riverAnchors: this.riverAnchors,
+      shownMasterworkIds: this.shownMasterworkIds,
+      lastCatDayById: this.lastCatDayById,
+      forceScene: Boolean(onlySceneId),
       salt: this.salt++,
     };
 
@@ -274,30 +317,31 @@ export class MahalleSystem {
     return this.startScene(cand, ctx);
   }
 
-  /** Seçilen adayı canlı sahne olarak başlatır. */
+  /** Seçilen adayı canlı sahne olarak başlatır (MAHALLE_FORMATIONS rol-karo eşleşmesi korunur). */
   startScene(cand, ctx) {
     const def = MAHALLE_SCENES[cand.id];
     if (!def || !cand.members?.length) return null;
     const id = this.nextId++;
 
-    // Kişilik yerleşimi (Bölüm 5): içine kapanık kenardan izler, obur ikramın yanından ayrılmaz
-    const byDist = [...cand.spots].sort((a, b) => Math.hypot(a.x - cand.anchor.x, a.y - cand.anchor.y) - Math.hypot(b.x - cand.anchor.x, b.y - cand.anchor.y));
-    const availableSpots = [...byDist];
-    const assignedSpots = new Array(cand.members.length).fill(null);
-    // Önce oburlar (ikram varsa en yakın karo), sonra içine kapanıklar (en uzak karo), sonra kalanlar
-    if (def.hasTreat) {
-      cand.members.forEach((m, idx) => {
-        if (personalityTagOf(m.c) === 'glutton' && availableSpots.length) assignedSpots[idx] = availableSpots.shift();
-      });
-    }
-    cand.members.forEach((m, idx) => {
-      if (!assignedSpots[idx] && (m.role === 'introvert' || personalityTagOf(m.c) === 'introvert') && availableSpots.length) {
-        assignedSpots[idx] = availableSpots.pop();
+    // Rol sırası diziliş karolarıyla birebir eşleşir (çalgıcı önde, arabulucu arkada, atlayan ortada).
+    // Yalnızca izleyici/konuk/dinleyici roller kendi aralarında içine kapanığı en dış karoya alır.
+    const assignedSpots = cand.members.map((_m, idx) => cand.spots[idx] ?? cand.anchor);
+    const flexRoles = new Set(['guest', 'listener', 'admirer', 'gazer', 'introvert', 'watcher', 'helper']);
+    const flexIndices = cand.members
+      .map((m, idx) => (flexRoles.has(m.role) ? idx : -1))
+      .filter((idx) => idx >= 0);
+    if (flexIndices.length >= 2) {
+      const flexSpots = flexIndices
+        .map((idx) => assignedSpots[idx])
+        .sort((a, b) => Math.hypot(a.x - cand.anchor.x, a.y - cand.anchor.y) - Math.hypot(b.x - cand.anchor.x, b.y - cand.anchor.y));
+      const introIdx = flexIndices.find((idx) => cand.members[idx].role === 'introvert' || personalityTagOf(cand.members[idx].c) === 'introvert');
+      if (introIdx !== undefined) {
+        assignedSpots[introIdx] = flexSpots.pop();
+        for (const idx of flexIndices) {
+          if (idx !== introIdx) assignedSpots[idx] = flexSpots.shift();
+        }
       }
-    });
-    cand.members.forEach((_m, idx) => {
-      if (!assignedSpots[idx]) assignedSpots[idx] = availableSpots.shift() ?? cand.anchor;
-    });
+    }
 
     const members = cand.members.map((m, idx) => {
       const spot = assignedSpots[idx] ?? cand.anchor;
@@ -322,13 +366,18 @@ export class MahalleSystem {
       category: def.category,
       icon: def.icon,
       anchor: { x: cand.anchor.x, y: cand.anchor.y },
-      spots: cand.spots.map((s) => ({ x: s.x, y: s.y })),
+      spots: assignedSpots.map((s) => ({ x: s.x, y: s.y })),
+      isPlaza: Boolean(cand.isPlaza),
       buildingId: cand.building?.id ?? null,
-      placeName: cand.building?.name ?? 'Kasaba Meydanı',
+      placeName: cand.placeName ?? cand.building?.name ?? (cand.isPlaza ? 'Kasaba Meydanı' : 'Sokak Arası'),
       extra: cand.extra ?? null,
       targetCharId: cand.targetCharId ?? null,
+      masterworkId: cand.masterworkId ?? null,
+      perchHeight: cand.perchHeight ?? 26,
       animalId: cand.animal?.id ?? null,
       flockRef: cand.flockRef ?? null,
+      escapePath: cand.escapePath ?? null,
+      escapeGate: cand.escapeGate ?? null,
       members,
       memberMeta: cand.members.map((m) => ({
         id: m.c.id,
@@ -349,6 +398,7 @@ export class MahalleSystem {
       season: ctx.season,
       speechTimer: 0.3,
       speechIdx: 0,
+      usedLines: new Set(),
       steps: [`Toplanma (${def.name})`],
       lines: [],
       effectsApplied: false,
@@ -356,6 +406,7 @@ export class MahalleSystem {
       propState: {},
       visSamples: 0,
       visOk: 0,
+      allArrivedAtMain: false,
     };
 
     // Katılımcıları sahneye al (boş zaman görevleri temizlenir)
@@ -368,7 +419,8 @@ export class MahalleSystem {
       c.prop = null;
       c.tool = null;
       c.workEffect = null;
-      c.hurry = 1.15;
+      c._mahalleBareHead = false;
+      c.hurry = 1.4;
       if (c.pose !== 'hidden') c.pose = 'stand';
       c.task = {
         activity: 'mahalle',
@@ -383,21 +435,31 @@ export class MahalleSystem {
       this.personCountToday.set(c.id, (this.personCountToday.get(c.id) ?? 0) + 1);
     }
 
-    // Hayvan kilitli sahne varsa gerçek hayvanı sahneye bağla
+    // Hayvan kilitli sahne varsa gerçek hayvanı sahneye bağla (ışınlama yok!)
     if (cand.animal) {
       cand.animal._mahalleId = id;
       cand.animal._mahalleHome = { x: cand.animal.x, y: cand.animal.y };
+      cand.animal._mahalleYOffset = 0;
       cand.animal.clearPath?.();
+      this.lastCatDayById[cand.animal.id] = ctx.day;
     }
     if (cand.flockRef) {
       cand.flockRef.animal._mahalleEscaped = true;
-      scene.propState.animalX = cand.anchor.x * T + 8;
-      scene.propState.animalY = cand.anchor.y * T + 10;
+      const startTile = cand.escapeGate ?? cand.anchor;
+      scene.propState.animalX = startTile.x * T + 8;
+      scene.propState.animalY = startTile.y * T + 10;
       scene.propState.animalFacing = 'right';
+      scene.propState.escapeIdx = 0;
     }
 
     this.active.push(scene);
     this.typeCountToday.set(cand.id, (this.typeCountToday.get(cand.id) ?? 0) + 1);
+    this.spotUsageToday.push({ x: cand.anchor.x, y: cand.anchor.y });
+    this.startedToday++;
+    if (cand.isPlaza) {
+      this.plazaToday++;
+      this.stats.plazaStarted++;
+    }
     this.lastSeenByType[cand.id] = ctx.day;
     this.stats.started++;
     this.stats.byType[cand.id] = (this.stats.byType[cand.id] ?? 0) + 1;
@@ -424,6 +486,7 @@ export class MahalleSystem {
       if (stillIn) alive.push({ m, c });
       else if (c && c._inMahalle === scene.id) {
         c._inMahalle = null;
+        c._mahalleBareHead = false;
         if (c.speech?.mahalle === scene.id) c.speech = null;
       }
     }
@@ -433,11 +496,11 @@ export class MahalleSystem {
       return;
     }
 
-    // 1) TOPLANMA
+    // 1) TOPLANMA: rolü olan HERKES yerine varınca asıl olay başlar (tek kişi vardı diye başlamaz!)
     if (scene.phase === 'gather') {
       let arrivedCount = 0;
       for (const { m, c } of alive) {
-        c.hurry = 1.4;
+        c.hurry = 1.45;
         c.activityLabel = def.travelLabel ?? def.label;
         if (this.walkToTile(c, m, m.spot)) {
           m.arrived = true;
@@ -447,16 +510,56 @@ export class MahalleSystem {
           c.gesture = m.personality === 'socialButterfly' ? 'wave' : null;
         }
       }
-      const gatherMax = R.gatherMaxSeconds[spd] ?? 6.5;
-      if (arrivedCount >= alive.length || (arrivedCount >= 2 && scene.phaseReal >= gatherMax * 0.55) || scene.phaseReal >= gatherMax) {
-        const nearAny = arrivedCount >= 1 || alive.some(({ c }) => Math.hypot(c.tileX - scene.anchor.x, c.tileY - scene.anchor.y) <= 4);
-        if (!nearAny) {
+      // Kedi sahnesinde kedi de ışınlanmadan çatının/ağacın dibine yürür
+      let catReady = true;
+      if (scene.key === 'mishap_cat_stuck' && scene.animalId) {
+        const cat = (this.state.animals ?? []).find((a) => a.id === scene.animalId);
+        if (cat) {
+          const b = scene.buildingId ? this.world.getBuilding(scene.buildingId) : null;
+          const tx = b ? (b.tileX + (b.definition?.size?.w ?? 1) / 2) * T : scene.anchor.x * T + 8;
+          const ty = b ? (b.tileY + (b.definition?.size?.h ?? 1)) * T - 2 : scene.anchor.y * T + 6;
+          const dx = tx - cat.x;
+          const dy = ty - cat.y;
+          const d = Math.hypot(dx, dy);
+          const step = Math.max(1.2, (tick.simDt ?? dt) * 42);
+          if (d > step) {
+            cat.x += (dx / d) * step;
+            cat.y += (dy / d) * step;
+            cat.pose = 'walk';
+            if (Math.abs(dx) > 0.3) cat.facing = dx < 0 ? 'left' : 'right';
+            catReady = false;
+          } else {
+            cat.x = tx;
+            cat.y = ty;
+            cat.pose = 'sit';
+          }
+        }
+      }
+
+      const gatherMax = R.gatherMaxSeconds[spd] ?? 9.0;
+      const allArrived = arrivedCount >= alive.length && catReady;
+      if (allArrived) {
+        scene.phase = 'main';
+        scene.phaseReal = 0;
+        scene.speechTimer = 0.2;
+        scene.allArrivedAtMain = true;
+        this.stats.mainStarts++;
+        this.stats.mainAllArrived++;
+        scene.steps.push(`Asıl olay (${def.name})`);
+        this.sampleVisibility(scene, alive);
+      } else if (scene.phaseReal >= gatherMax) {
+        // Süre dolduysa rolü olanlar (ör. küsler, çalgıcı, anlatan) yerindeyse başlayabilir, yoksa düzgünce dağıl
+        const criticalMissing = alive.some(({ m }) => !m.arrived && !['watcher', 'grumpy', 'helper', 'listener', 'admirer', 'gazer', 'introvert'].includes(m.role));
+        if (arrivedCount < Math.min(2, alive.length) || criticalMissing) {
           this.finishScene(scene, false, 'toplanamadı');
           return;
         }
         scene.phase = 'main';
         scene.phaseReal = 0;
-        scene.speechTimer = 0.25;
+        scene.speechTimer = 0.2;
+        scene.allArrivedAtMain = arrivedCount >= alive.length;
+        this.stats.mainStarts++;
+        if (scene.allArrivedAtMain) this.stats.mainAllArrived++;
         scene.steps.push(`Asıl olay (${def.name})`);
         this.sampleVisibility(scene, alive);
       } else {
@@ -701,11 +804,18 @@ export class MahalleSystem {
         }
 
         case 'neigh_sweep': {
-          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
-          c.facing = FACE(cx - c.x, cy - c.y);
-          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
-          c.pose = 'gather';
-          c.gesture = m.personality === 'grumpy' && progress < 0.3 ? 'sulk' : 'brush';
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; c.tool = null; break; }
+          c.facing = 'down';
+          if (m.personality === 'grumpy' && progress < 0.25) {
+            c.pose = 'gather';
+            c.tool = null;
+            c.gesture = 'sulk';
+          } else {
+            // Gerçek süpürge aleti (kamu hizmetindeki c.tool = 'broom')
+            c.pose = 'work';
+            c.tool = 'broom';
+            c.gesture = null;
+          }
           break;
         }
 
@@ -715,7 +825,8 @@ export class MahalleSystem {
           if (Math.hypot(cx - c.x, cy - c.y) < 3 && m.role !== 'musician') c.facing = 'down';
           c.pose = 'gather';
           if (m.role === 'musician') {
-            c.gesture = 'sway';
+            c.prop = 'lute';
+            c.gesture = 'hold';
           } else if (m.role === 'introvert') {
             c.gesture = 'think';
           } else if (m.role === 'grumpy') {
@@ -728,8 +839,7 @@ export class MahalleSystem {
 
         case 'neigh_bread_gift': {
           if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
-          c.facing = FACE(cx - c.x, cy - c.y);
-          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
+          c.facing = m.role === 'giver' ? 'right' : m.role === 'newcomer' ? 'left' : FACE(cx - c.x, cy - c.y);
           c.pose = 'gather';
           if (m.role === 'giver') {
             c.prop = 'bread';
@@ -748,8 +858,8 @@ export class MahalleSystem {
           c.facing = 'up'; // hasta komşunun kapısına dönük
           c.pose = 'gather';
           if (m.role === 'carrier') {
-            c.prop = progress < 0.7 ? 'cup' : null;
-            c.gesture = progress < 0.45 ? 'hold' : progress < 0.75 ? 'give' : 'bow';
+            c.prop = progress < 0.55 ? 'soupPot' : null;
+            c.gesture = progress < 0.4 ? 'hold' : progress < 0.7 ? 'give' : 'bow';
           } else {
             c.gesture = progress < 0.5 ? 'wave' : 'bow';
           }
@@ -775,7 +885,7 @@ export class MahalleSystem {
         case 'neigh_stargaze': {
           if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
           c.pose = 'gather';
-          c.facing = 'up'; // hep birlikte gece gökyüzüne bakarlar
+          c.facing = 'up';
           if (m.role === 'spotter') {
             c.gesture = progress < 0.5 ? 'wave' : 'think';
           } else if (m.role === 'introvert') {
@@ -788,30 +898,30 @@ export class MahalleSystem {
 
         case 'neigh_reconcile': {
           if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
-          c.facing = FACE(cx - c.x, cy - c.y);
-          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
+          // İki küs yan yana birbirine dönük, arabulucu aralarında bir adım geride aşağı dönük
+          c.facing = m.role === 'sideA' ? 'right' : m.role === 'sideB' ? 'left' : 'down';
           c.pose = 'gather';
           if (m.role === 'mediator') {
             c.gesture = progress < 0.55 ? 'wave' : 'clap';
           } else {
             c.gesture = progress < 0.55 ? 'sulk' : 'bow';
           }
-          // Asıl olayın ikinci yarısında var olan barışma sistemini çalıştır (yeni hesap yazma)
+          // Barışma ancak iki küs de yerindeyken var olan ConflictSystem.reconcile ile yapılır
           if (!scene.reconciledDone && progress >= 0.55 && this.conflicts) {
-            const sideA = alive.find((x) => x.m.role === 'sideA')?.c;
-            const sideB = alive.find((x) => x.m.role === 'sideB')?.c;
-            if (sideA && sideB && this.conflicts.canReconcile(sideA, sideB)) {
-              this.conflicts.reconcile(sideA, sideB, 'chat');
+            const pairA = alive.find((x) => x.m.role === 'sideA');
+            const pairB = alive.find((x) => x.m.role === 'sideB');
+            if (pairA?.m.arrived && pairB?.m.arrived && this.conflicts.canReconcile(pairA.c, pairB.c)) {
+              this.conflicts.reconcile(pairA.c, pairB.c, 'chat');
               scene.reconciledDone = true;
-              scene.steps.push(`${sideA.name} ile ${sideB.name} el sıkışıp barıştı`);
+              scene.steps.push(`${pairA.c.name} ile ${pairB.c.name} el sıkışıp barıştı`);
             }
           }
           break;
         }
 
-        // --- Bölüm 4: Küçük aksilikler ---
+        // --- Küçük aksilikler ---
         case 'mishap_spill': {
-          scene.propState.itemsLeft = Math.max(0, 4 - Math.floor(progress * 4.4));
+          scene.propState.itemsLeft = Math.max(0, 5 - Math.floor(progress * 5.2));
           if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
           c.facing = FACE(cx - c.x, cy - c.y);
           if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
@@ -820,7 +930,7 @@ export class MahalleSystem {
             c.prop = progress >= 0.45 ? 'basket' : null;
             c.gesture = progress < 0.18 ? 'tumble' : progress < 0.7 ? 'bend' : 'cheer';
           } else {
-            c.prop = progress >= 0.55 && progress < 0.85 ? 'apple' : null;
+            c.prop = progress >= 0.5 && progress < 0.85 ? 'apple' : null;
             c.gesture = m.role === 'grumpy' && progress < 0.25 ? 'sulk' : progress < 0.72 ? 'bend' : 'give';
           }
           break;
@@ -829,16 +939,22 @@ export class MahalleSystem {
         case 'mishap_cat_stuck': {
           const cat = scene.animalId ? (this.state.animals ?? []).find((a) => a.id === scene.animalId) : null;
           if (cat) {
-            cat.x = cx;
-            cat.y = cy - 4;
+            const b = scene.buildingId ? this.world.getBuilding(scene.buildingId) : null;
+            const bx = b ? (b.tileX + (b.definition?.size?.w ?? 1) / 2) * T : cx;
+            const by = b ? (b.tileY + (b.definition?.size?.h ?? 1)) * T - 2 : cy - 4;
+            const hTop = scene.perchHeight ?? 28;
+            cat.x = bx;
+            cat.y = by;
             cat.pose = 'sit';
             cat.facing = progress < 0.6 ? 'right' : 'left';
-            // İlk yarı çatıda/ağaçta yüksekte, 0.5..0.8 arası usulca iner, sonunda yerde sevinir
-            if (progress < 0.5) {
-              cat._mahalleYOffset = 18;
-            } else if (progress < 0.8) {
-              const u = (progress - 0.5) / 0.3;
-              cat._mahalleYOffset = Math.round(18 * (1 - u));
+            // İlk %12 yukarı çıkar, %12..%60 çatı/ağaç tepesinde kalır, %60..%85 usulca iner, sonunda yerde sevinir
+            if (progress < 0.12) {
+              cat._mahalleYOffset = Math.round(hTop * (progress / 0.12));
+            } else if (progress < 0.6) {
+              cat._mahalleYOffset = hTop;
+            } else if (progress < 0.85) {
+              const u = (progress - 0.6) / 0.25;
+              cat._mahalleYOffset = Math.round(hTop * (1 - u));
             } else {
               cat._mahalleYOffset = 0;
               if (!scene.propState.catCheered) {
@@ -851,38 +967,42 @@ export class MahalleSystem {
           c.facing = 'up';
           c.pose = 'gather';
           if (m.role === 'rescuer') {
-            c.gesture = progress < 0.5 ? 'wave' : progress < 0.8 ? 'pull' : 'cheer';
+            c.gesture = progress < 0.55 ? 'wave' : progress < 0.85 ? 'pull' : 'cheer';
           } else if (m.role === 'grumpy') {
-            c.gesture = progress < 0.4 ? 'sulk' : progress < 0.8 ? 'wave' : 'clap';
+            c.gesture = progress < 0.4 ? 'sulk' : progress < 0.82 ? 'wave' : 'clap';
           } else {
-            c.gesture = progress < 0.75 ? 'wave' : 'clap';
+            c.gesture = progress < 0.78 ? 'wave' : 'clap';
           }
           break;
         }
 
         case 'mishap_escape_animal': {
-          const spots = scene.spots.length >= 2 ? scene.spots : [scene.anchor];
-          const phaseSlot = Math.floor(progress * 4.5);
-          const animalSpot = spots[phaseSlot % spots.length];
-          const targetX = animalSpot.x * T + 8;
-          const targetY = animalSpot.y * T + 10;
-          const curX = scene.propState.animalX ?? cx;
-          const curY = scene.propState.animalY ?? cy;
-          const step = Math.min(1, (tick.dtSeconds ?? 0.016) * 4.5);
-          const nx = curX + (targetX - curX) * step;
-          const ny = curY + (targetY - curY) * step;
-          if (Math.abs(targetX - curX) > 0.5) scene.propState.animalFacing = targetX < curX ? 'left' : 'right';
+          // Yalnızca gerçek yürünebilir escapePath karoları boyunca ilerler; sonunda ağıl kapısından içeri yürür
+          const ep = scene.escapePath && scene.escapePath.length >= 2 ? scene.escapePath : [scene.anchor];
+          const segCount = Math.max(1, ep.length - 1);
+          const uPath = clamp(progress / 0.92, 0, 1) * segCount;
+          const sIdx = Math.min(segCount - 1, Math.floor(uPath));
+          const frac = clamp(uPath - sIdx, 0, 1);
+          const tA = ep[sIdx];
+          const tB = ep[Math.min(ep.length - 1, sIdx + 1)];
+          const nx = (tA.x + (tB.x - tA.x) * frac) * T + 8;
+          const ny = (tA.y + (tB.y - tA.y) * frac) * T + 10;
+          const prevX = scene.propState.animalX ?? nx;
+          if (Math.abs(nx - prevX) > 0.2) scene.propState.animalFacing = nx < prevX ? 'left' : 'right';
           scene.propState.animalX = nx;
           scene.propState.animalY = ny;
+          scene.propState.animalTileX = Math.floor(nx / T);
+          scene.propState.animalTileY = Math.floor(ny / T);
 
-          const chaseSlot = spots[(phaseSlot + idx) % spots.length];
-          c.hurry = 1.4;
-          if (!this.walkToTile(c, m, progress > 0.82 ? m.spot : chaseSlot)) {
+          // Kovalayanlar da yalnızca yürünebilir karolarda peşinden koşar
+          const chaseTile = ep[Math.max(0, Math.min(ep.length - 1, sIdx - idx))];
+          c.hurry = 1.42;
+          if (!this.walkToTile(c, m, progress > 0.84 ? m.spot : chaseTile)) {
             c.gesture = null;
           } else {
             c.pose = 'gather';
             c.facing = FACE(nx - c.x, ny - c.y);
-            c.gesture = progress > 0.82 ? 'laugh' : 'wave';
+            c.gesture = progress > 0.84 ? 'laugh' : 'wave';
           }
           break;
         }
@@ -901,22 +1021,28 @@ export class MahalleSystem {
 
         case 'mishap_wind_hat': {
           const spots = scene.spots.length >= 2 ? scene.spots : [scene.anchor];
-          const s0 = spots[0];
-          const s1 = spots[spots.length - 1];
-          const flight = clamp(progress / 0.68, 0, 1);
-          scene.propState.hatVisible = progress < 0.82;
+          const s0 = spots[0]; // owner (-2,0)
+          const s1 = spots[1]; // catcher (2,0)
+          const flight = clamp(progress / 0.74, 0, 1);
+          scene.propState.hatVisible = progress < 0.84;
           scene.propState.hatX = (s0.x + (s1.x - s0.x) * flight) * T + 8;
-          scene.propState.hatY = (s0.y + (s1.y - s0.y) * flight) * T + 10 - Math.sin(flight * Math.PI * 2) * 4;
+          scene.propState.hatY = (s0.y + (s1.y - s0.y) * flight) * T + 8 - Math.abs(Math.sin(flight * Math.PI * 2.5)) * 7;
 
           c.hurry = 1.38;
           if (m.role === 'owner') {
-            if (!this.walkToTile(c, m, progress < 0.7 ? s1 : m.spot)) { c.gesture = null; break; }
+            // Şapka havadayken sahibi başında şapka taşımaz
+            c._mahalleBareHead = progress < 0.84;
+            const chaseMid = { x: Math.round((s0.x + s1.x) / 2), y: s0.y };
+            if (!this.walkToTile(c, m, progress < 0.72 ? chaseMid : m.spot)) { c.gesture = null; break; }
             c.pose = 'gather';
-            c.gesture = progress < 0.7 ? 'wave' : 'laugh';
+            c.facing = 'right';
+            c.gesture = progress < 0.72 ? 'wave' : 'laugh';
           } else if (m.role === 'catcher') {
             if (!this.walkToTile(c, m, s1)) { c.gesture = null; break; }
             c.pose = 'gather';
-            c.gesture = progress < 0.62 ? 'bend' : progress < 0.85 ? 'give' : 'laugh';
+            c.facing = 'left';
+            c.prop = progress >= 0.74 && progress < 0.86 ? 'strawHat' : null;
+            c.gesture = progress < 0.65 ? 'bend' : progress < 0.86 ? 'give' : 'laugh';
           } else {
             if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
             c.pose = 'gather';
@@ -928,10 +1054,9 @@ export class MahalleSystem {
 
         case 'mishap_same_bench': {
           if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
-          c.facing = FACE(cx - c.x, cy - c.y);
-          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
           if (progress < 0.42) {
             c.pose = 'gather';
+            c.facing = m.role === 'first' ? 'right' : 'left';
             c.gesture = m.role === 'first' ? 'wave' : 'laugh';
           } else {
             c.pose = 'sit';
@@ -1108,6 +1233,7 @@ export class MahalleSystem {
       const c = this.world.getCharacter(m.id);
       if (!c) continue;
       if (c._inMahalle === scene.id) c._inMahalle = null;
+      c._mahalleBareHead = false;
       if (c.task?.mahalleId === scene.id) {
         this.world.releaseAll(c.id);
         c.clearPath();
@@ -1139,12 +1265,25 @@ export class MahalleSystem {
       }
     }
     if (scene.flockRef?.animal) {
+      // Ağıl kapısından içeri yürüyerek girmiş gibi kapı kenarına bırak
+      const pen = scene.buildingId ? this.world.getBuilding(scene.buildingId) : null;
+      if (pen?.flock?.art?.pen) {
+        const area = pen.flock.art.pen;
+        scene.flockRef.animal.x = (area.left + area.right) * 0.5;
+        scene.flockRef.animal.y = area.bottom - 1;
+        scene.flockRef.animal.tx = scene.flockRef.animal.x;
+        scene.flockRef.animal.ty = area.top + (area.bottom - area.top) * 0.5;
+        scene.flockRef.animal.state = 'walk';
+      }
       scene.flockRef.animal._mahalleEscaped = false;
     }
 
     let journalText = null;
     if (completed) {
       this.stats.completed++;
+      if (scene.masterworkId !== null && scene.masterworkId !== undefined) {
+        this.shownMasterworkIds.add(scene.masterworkId);
+      }
       this.applyCompletionEffects(scene, participants);
       this.recordHistory(scene, participants);
       const def = MAHALLE_SCENES[scene.key];
@@ -1179,12 +1318,15 @@ export class MahalleSystem {
       weather: scene.weather,
       season: scene.season,
       place: scene.placeName,
+      isPlaza: scene.isPlaza,
       anchor: scene.anchor,
+      spots: scene.spots,
       members: scene.memberMeta,
       steps: scene.steps,
       lines: scene.lines,
       completed,
       reason,
+      allArrivedAtMain: scene.allArrivedAtMain,
       mainRealSeconds: Math.round(scene.mainReal * 10) / 10,
       visibleRatio: Math.round(visRatio * 100) / 100,
     });
@@ -1286,16 +1428,26 @@ export class MahalleSystem {
     }
   }
 
-  /** Sahnenin üstünde var olan ikon balonu diliyle küçük bir işaret çizer (oyuncu hemen fark etsin). */
+  /** Sahnenin üstünde var olan ikon balonu diliyle küçük bir işaret çizer (kimsenin yüzünü ya da sözünü kapatmaz). */
   drawOverlay(renderer, time) {
     if (!this.active.length) return;
     for (const scene of this.active) {
       if (scene.phase === 'gather' && scene.phaseReal < 0.3) continue;
+      // Sahnede o an konuşan varsa ikon balonu sözü kapatmasın diye gizlenir
+      let someoneSpeaking = false;
+      let minY = scene.anchor.y * T;
+      for (const m of scene.members) {
+        const c = this.world.getCharacter(m.id);
+        if (!c || !c.visible) continue;
+        if (c.speech && c.speech.mahalle === scene.id) { someoneSpeaking = true; break; }
+        if (c.y < minY) minY = c.y;
+      }
+      if (someoneSpeaking) continue;
       const sprite = getBubbleSprite(scene.icon ?? 'sparkle');
       if (!sprite) continue;
       const bob = Math.round(Math.sin(time * 2.4 + scene.id) * 1.2);
       const sx = Math.round(scene.anchor.x * T + 8 - BUBBLE_WIDTH / 2);
-      const sy = Math.round(scene.anchor.y * T - 18 - BUBBLE_HEIGHT + bob);
+      const sy = Math.round(minY - 30 - BUBBLE_HEIGHT + bob);
       renderer.drawImage(sprite, sx, sy);
     }
   }
@@ -1310,6 +1462,8 @@ export class MahalleSystem {
       dissolved: this.stats.dissolved,
       completionRate: finished > 0 ? this.stats.completed / finished : 1,
       visibleRate: this.stats.visibleChecks > 0 ? this.stats.visibleOk / this.stats.visibleChecks : 1,
+      arrivalRate: this.stats.mainStarts > 0 ? this.stats.mainAllArrived / this.stats.mainStarts : 1,
+      plazaShare: this.stats.started > 0 ? this.stats.plazaStarted / this.stats.started : 0,
       distinctTypes: Object.keys(this.stats.byType).length,
       byType: { ...this.stats.byType },
     };

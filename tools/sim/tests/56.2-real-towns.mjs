@@ -141,7 +141,7 @@ const simRes = await page.evaluate(({ v42, takvim, sph }) => {
     game.update(1 / 60);
   }
   sc1x.mahalle.dissolveAll('reset');
-  sc1x.mahalle.stats = { started: 0, completed: 0, dissolved: 0, byType: {}, visibleChecks: 0, visibleOk: 0 };
+  sc1x.mahalle.stats = { started: 0, completed: 0, dissolved: 0, byType: {}, visibleChecks: 0, visibleOk: 0, mainStarts: 0, mainAllArrived: 0, plazaStarted: 0 };
   game.state.time.speed = 1;
   for (let i = 0; i < Math.round(6.5 * sph * 4); i++) {
     if (game.state.time.paused) game.state.time.paused = false;

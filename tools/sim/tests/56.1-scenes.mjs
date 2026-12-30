@@ -104,13 +104,15 @@ const kidsRes = await page.evaluate(({ raw, stepsPerHour }) => {
 
   // Masal saati + çocuk hareketi: güneşli yaz akşamüstü (17:15)
   const scStory = resetToDaytime({ weather: 'sunny', winter: false });
-  for (let i = 0; i < Math.round(1.8 * stepsPerHour); i++) {
+  for (let i = 0; i < Math.round(2.6 * stepsPerHour); i++) {
     if (game.state.time.paused) game.state.time.paused = false;
     game.update(1 / 60);
   }
   scStory.mahalle.dissolveAll('setup');
   scStory.mahalle.typeCountToday.clear();
   scStory.mahalle.personCountToday.clear();
+  for (const c of scStory.world.characters) c._inTalk = false;
+  if (scStory.talk?.active) scStory.talk.active.length = 0;
   const sStory = scStory.mahalle.tryStartScene({ hour: game.state.time.hour }, 'kids_story');
   results.kids_story_ok = Boolean(sStory && sStory.members.some((m) => m.role === 'teller') && sStory.members.some((m) => m.role === 'kid'));
 
@@ -215,14 +217,6 @@ const neighRes = await page.evaluate(async ({ takvim, noKids, stepsPerHour }) =>
   const scOld = setupEvening(noKids, { offset: 0, hours: 5.2, weather: 'sunny' });
   out.bread_blocked_no_newcomer = !tryOne(scOld, 'neigh_bread_gift');
 
-  // Usta işi eser gösterimi: gerçek eserin ustası boşta -> açılmalı; eser yokken açılmamalı
-  const sMw = tryOne(scEv, 'neigh_masterwork');
-  out.masterwork_ok = Boolean(sMw && sMw.extra);
-  const savedItems = game.state.masterworks.items;
-  game.state.masterworks.items = [];
-  out.masterwork_blocked_none = !tryOne(scEv, 'neigh_masterwork');
-  game.state.masterworks.items = savedItems;
-
   // Hastaya çorba: kimse hasta değilken AÇILMAMALI; gerçek HealthSystem.fallIll ile hasta olunca kapısında AÇILMALI ve hasta sahneye çekilmemeli
   for (const c of scEv.world.characters) { c.illness = null; c.isInjured = false; }
   out.soup_blocked_healthy = !tryOne(scEv, 'neigh_soup_sick');
@@ -230,9 +224,38 @@ const neighRes = await page.evaluate(async ({ takvim, noKids, stepsPerHour }) =>
   scEv.health.fallIll(patient);
   const sSoup = tryOne(scEv, 'neigh_soup_sick');
   out.soup_ok = Boolean(sSoup && sSoup.targetCharId === patient.id && !sSoup.members.some((m) => m.id === patient.id));
+  patient.illness = null;
 
-  // Yıldız izleme: gündüz AÇILMAMALI; şenliksiz açık gecede (~22:35, gece kuşları uyanık) AÇILMALI; yağmurlu gecede AÇILMAMALI
+  // Yıldız izleme: gündüz AÇILMAMALI
   out.stargaze_blocked_day = !tryOne(scEv, 'neigh_stargaze');
+
+  // Usta işi eser gösterimi: 3 günden eski eser AÇILMAMALI; son 3 günde yapılmış eser 1 kez açılmalı, ikinci kez açılmamalı, esersiz açılmamalı
+  const savedItems = game.state.masterworks.items;
+  game.state.masterworks.items = savedItems.map((it) => ({ ...it, day: Math.max(1, game.state.time.day - 5) }));
+  out.masterwork_blocked_old = !tryOne(scEv, 'neigh_masterwork');
+  const { isEligibleForMahalle: isEligMw, neededGameMinutes: needMinMw } = await import('/src/systems/Mahalle.js');
+  for (const c of scEv.world.characters) c._inTalk = false;
+  if (scEv.talk?.active) scEv.talk.active.length = 0;
+  const freeMaker = scEv.world.characters.find((c) => !c.isChild && isEligMw(game.state, c, game.state.time.hour, needMinMw(game.state.time.speed), 0));
+  const recentItem = savedItems.length
+    ? { ...savedItems[0], id: 99956, day: game.state.time.day, makerId: freeMaker?.id ?? savedItems[0].makerId }
+    : { id: 99956, type: 'stoneFigure', day: game.state.time.day, makerId: freeMaker?.id ?? 1 };
+  game.state.masterworks.items = [recentItem, ...savedItems.map((it) => ({ ...it, day: Math.max(1, game.state.time.day - 5) }))];
+  const sMw = tryOne(scEv, 'neigh_masterwork');
+  out.masterwork_ok = Boolean(sMw && sMw.extra && sMw.masterworkId === recentItem.id);
+  if (sMw) {
+    for (let i = 0; i < 650; i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+      if (!scEv.mahalle.active.includes(sMw)) break;
+    }
+  }
+  out.masterwork_blocked_repeat = !tryOne(scEv, 'neigh_masterwork');
+  game.state.masterworks.items = [];
+  out.masterwork_blocked_none = !tryOne(scEv, 'neigh_masterwork');
+  game.state.masterworks.items = savedItems;
+
+  // Yıldız izleme: şenliksiz açık gecede (~22:35, gece kuşları uyanık) AÇILMALI; yağmurlu gecede AÇILMAMALI
   const scNight = setupEvening(takvim, { offset: 14, hours: 20.0, weather: 'sunny' });
   out.stargaze_ok = Boolean(tryOne(scNight, 'neigh_stargaze'));
   scNight.weather.force('rainy');
@@ -291,8 +314,8 @@ const neighRes = await page.evaluate(async ({ takvim, noKids, stepsPerHour }) =>
 check('56.1 (Bölüm 3): çay, süpürme, çalgıcı, ekmek, çorba, eser ve yıldız gerçek şartıyla açılır',
   neighRes.porch_ok && neighRes.sweep_ok && neighRes.musician_ok && neighRes.bread_ok && neighRes.masterwork_ok && neighRes.soup_ok && neighRes.stargaze_ok,
   JSON.stringify(neighRes));
-check('56.1 (Bölüm 3): şartı yokken komşuluk sahneleri açılmaz (yağmurda çalgıcı/yıldız, ekmeksiz/yeni gelensiz, esersiz, hastasız, gündüz yıldız)',
-  neighRes.musician_blocked_rain && neighRes.bread_blocked_empty && neighRes.bread_blocked_no_newcomer && neighRes.masterwork_blocked_none && neighRes.soup_blocked_healthy && neighRes.stargaze_blocked_day && neighRes.stargaze_blocked_rain,
+check('56.1 (Bölüm 3): şartı yokken komşuluk sahneleri açılmaz (yağmurda çalgıcı/yıldız, ekmeksiz/yeni gelensiz, esersiz/eski/tekrar eser, hastasız, gündüz yıldız)',
+  neighRes.musician_blocked_rain && neighRes.bread_blocked_empty && neighRes.bread_blocked_no_newcomer && neighRes.masterwork_blocked_old && neighRes.masterwork_blocked_repeat && neighRes.masterwork_blocked_none && neighRes.soup_blocked_healthy && neighRes.stargaze_blocked_day && neighRes.stargaze_blocked_rain,
   JSON.stringify(neighRes));
 check('56.1 (Bölüm 3): barışma sahnesi yalnızca küs varken açılır ve var olan ConflictSystem.reconcile ile barıştırır',
   neighRes.reconcile_blocked_peace && neighRes.reconcile_opened && neighRes.reconcile_event && neighRes.reconcile_stats_inc && neighRes.reconcile_score_up,

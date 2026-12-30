@@ -259,6 +259,11 @@ const PROPS = {
   badge: { rows: ['.KKK.', 'KPPPK', 'KPoPK', 'KPPPK', '.KKK.'], grip: [2, 3] },
   apple: { rows: ['.KKK.', 'KuooK', 'KoooK', '.KoK.', '..x..', '..E..', '..x..'], grip: [2, 6] },
   star: { rows: ['..P..P..P...', '.PyPPyPPyP..', '.vPvPvPvPv..'], grip: [6, 2] }, // Çiçek Yıldızı'nın altın tacı
+  // (56) Mahalle Hayatı elde tutulan eşyalar: lavta/saz, sıcak çorba tenceresi, çaydanlık, hasır şapka
+  lute: { rows: ['......KK.', '.....KXK.', '....KwK..', '...KwK...', '.KKKK....', 'KXEEXK...', 'KEKKEK...', 'KXEEXK...', '.KKKK....'], grip: [4, 5] },
+  soupPot: { rows: ['..u..u..', '.KKKKKK.', 'KqqqqqqK', 'KqYYYYqK', 'KqqqqqqK', '.KKKKKK.'], grip: [3, 4] },
+  teaPot: { rows: ['..KKK...', '.KPPPK..', 'KPPPPPqK', 'KPPPPPK.', '.KKKKK..'], grip: [3, 3] },
+  strawHat: { rows: ['..KKKKK..', '.KPPPPPK.', '.KoooooK.', 'KPPPPPPPK', '.KKKKKKK.'], grip: [4, 3] },
 };
 /** { sprite, x, y }: x, y elin görsel içindeki yeri. Bilinmeyen ad: null. */
 const propCache = new Map();

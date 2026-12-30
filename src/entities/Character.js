@@ -490,7 +490,13 @@ export class Character extends Entity {
     const offset = gesture ? gestureFrame(gesture, this.id) : computeBodyOffset(this, kind);
     const facing = displayFacing(this, kind);
     const frame = gesture ? offset.frame : this.currentFrame();
-    const sprite = getCharacterSprite(this.appearance, frame.startsWith('sit') ? 'down' : facing, frame, this.look);
+    const spriteApp = this._mahalleBareHead && this.appearance?.hairStyle === 'hat'
+      ? { ...this.appearance, hairStyle: 'short' }
+      : this.appearance;
+    const drawLook = this._mahalleBareHead
+      ? { ...this.look, outfit: null, wear: null }
+      : this.look;
+    const sprite = getCharacterSprite(spriteApp, frame.startsWith('sit') ? 'down' : facing, frame, drawLook);
     const x = Math.round(this.x) + offset.x;
     const y = Math.round(this.y) + offset.y;
     // (25.2) Çırak ustasının yanında küçük bir taburede oturur

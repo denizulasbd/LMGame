@@ -5,16 +5,21 @@ export const MAHALLE_RULES = {
   maxConcurrent: 3,           // aynı anda kasabada en çok 3 sahne
   maxPerTypePerDay: 2,        // aynı sahne türü günde en çok 2 kez
   maxPerPersonPerDay: 2,      // aynı sakin günde en çok 2 sahnede yer alabilir
+  maxPerSpotPerDay: 2,        // aynı karo/köşe günde en çok 2 sahnede kullanılır
+  maxPlazaShare: 0.4,         // meydan sahnelerinin gün içi payı en çok %40
+  plazaRadiusTiles: 7,        // meydan sayılan yarıçap (karo)
   minSceneGapTiles: 8,        // iki sahne arasında en az 8 karo uzaklık
   scanMinutes: 3,             // yeni sahne tarama aralığı (oyun dakikası; adım maliyetini düşük tutar)
   maxSpeechChars: 45,         // sahne sözleri en çok 45 harf
   coverThreshold: 0.15,       // CoverMap örtülme eşiği (< %15: bina/ağaç arkasında değil)
   hideCoverThreshold: 0.28,   // saklambaçta bile görünür kalma eşiği
-  recruitRadiusTiles: 16,     // aday sakinlerin sahne yerine en çok bu kadar karo uzaklıktan çağrılması
+  recruitRadiusTiles: 12,     // aday sakinlerin sahne yerine en çok bu kadar karo uzaklıktan çağrılması
+  maxPathTiles: 14,           // gerçek yürüyüş yolu üst sınırı (toplanmada herkes yetişsin)
+  catNearRadiusTiles: 12,     // kediyi ışınlama yok: kedi sahne yerine bu kadar yakınken açılır
 
   // Hıza göre gerçek saniye süreleri (1x: 1 oyun saati = 15 sn; 4x: 3,75 sn)
   // Asıl olay 1x'te >= 10 gerçek sn, 4x'te >= 4 gerçek sn izlenebilir.
-  gatherMaxSeconds: { 1: 6.5, 2: 3.6, 4: 2.0 },
+  gatherMaxSeconds: { 1: 11.0, 2: 6.0, 4: 3.2 },
   mainSeconds: { 1: 10.8, 2: 6.2, 4: 4.15 },
   closeSeconds: { 1: 2.2, 2: 1.3, 4: 0.75 },
 
@@ -488,11 +493,122 @@ export const MAHALLE_SCENES = {
 
 export const MAHALLE_SCENE_IDS = Object.keys(MAHALLE_SCENES);
 
-// Kişilik davranışı eşlemesi (Bölüm 5'te derinleştirilir, temel kural Bölüm 1'de hazır)
+// Kişilik davranışı eşlemesi
 export const PERSONALITY_STYLE = {
   introvert: { edge: true, gesture: 'think' },
   grumpy: { initialGesture: 'sulk', laterGesture: 'clap' },
   socialButterfly: { gesture: 'wave', callsOthers: true },
   glutton: { nearTreat: true, gesture: 'sip' },
   child: { gesture: 'cheer', curious: true },
+};
+
+// Her sahnenin kendi dizilişi (karo kaydırmaları [dx, dy]):
+//   slots        : rol sırasına göre katılımcı karoları (hiçbir iki kişi aynı x sütununda |dy| <= 1 üst üste binmez!)
+//   requireEmpty : açık ve boş olması gereken ön/orta karolar (ör. çalgıcının önü, seksek karesi, uçan şapka yolu)
+export const MAHALLE_FORMATIONS = {
+  // Çocuk oyunları
+  kids_hopscotch: {
+    slots: [[-1, 0], [1, 0], [-2, 1], [2, 1]],
+    requireEmpty: [[0, 0], [0, 1]],
+  },
+  kids_hide: {
+    slots: [[0, 0], [-3, 0], [3, 0], [-2, 2], [2, 2]],
+    requireEmpty: [[0, 1]],
+  },
+  kids_tag: {
+    slots: [[-2, 0], [2, 0], [-1, 2], [1, 2], [3, 1]],
+    requireEmpty: [[0, 0], [0, 1]],
+  },
+  // İp atlama: iki çeviren iki uçta aynı hizada (y=0), atlayan tam ortada (0,0), ip hep görünür
+  kids_jumprope: {
+    slots: [[0, 0], [-2, 0], [2, 0], [-1, 2], [1, 2]],
+    requireEmpty: [[-1, 0], [1, 0], [0, 1]],
+  },
+  kids_kite: {
+    slots: [[-1, 0], [2, 0], [-2, 2], [1, 2]],
+    requireEmpty: [[0, 0], [1, 0]],
+  },
+  kids_puddles: {
+    slots: [[-1, 0], [1, 0], [-2, 1], [2, 1]],
+    requireEmpty: [[0, 0], [0, 1]],
+  },
+  kids_snow: {
+    slots: [[-2, 0], [2, 0], [-1, 2], [1, 2], [3, 1]],
+    requireEmpty: [[0, 0]],
+  },
+  // Masal: anlatan taburede ortada (0,0), çocuklar önünde yarım halka (anlatanın ön sütunu x=0 boş!)
+  kids_story: {
+    slots: [[0, 0], [-2, 1], [-1, 2], [1, 2], [2, 1], [3, 0]],
+    requireEmpty: [[0, 1]],
+  },
+
+  // Komşuluk sahneleri
+  // Çay: evin kapısının önünde, tabureler iki yanda, ortada çay masası/demlik görünür
+  neigh_porch_tea: {
+    slots: [[-1, 0], [1, 0], [-2, 1], [2, 1]],
+    requireEmpty: [[0, 0]],
+  },
+  // Süpürme: yan yana kapının önünde (aynı yatay hizada, üst üste binmez)
+  neigh_sweep: {
+    slots: [[-1, 0], [1, 0], [2, 0]],
+    requireEmpty: [[0, 0]],
+  },
+  // Çalgıcı: çalgıcı önde yüzü bize dönük (0,0), önü (0,1) boş, dinleyenler yarım halka
+  neigh_musician: {
+    slots: [[0, 0], [-2, 1], [-1, 2], [1, 2], [2, 1]],
+    requireEmpty: [[0, 1]],
+  },
+  // Yeni gelene ekmek: kapı önünde yüz yüze
+  neigh_bread_gift: {
+    slots: [[-1, 0], [1, 0], [2, 1]],
+    requireEmpty: [[0, 0]],
+  },
+  // Hastaya çorba: hastanın kapısının tam önünde, ortada sıcak çorba tenceresi
+  neigh_soup_sick: {
+    slots: [[-1, 0], [1, 0], [2, 1]],
+    requireEmpty: [[0, 0]],
+  },
+  // Eser gösterme: usta ve eser ortada, bakanlar iki yanda
+  neigh_masterwork: {
+    slots: [[0, 0], [-2, 1], [2, 1], [1, 2]],
+    requireEmpty: [[0, 1], [1, 0]],
+  },
+  // Gece yıldız izleme: yan yana açık gökyüzüne bakış
+  neigh_stargaze: {
+    slots: [[-2, 0], [0, 0], [2, 0], [1, 2]],
+    requireEmpty: [[0, 1]],
+  },
+  // Barışma: iki küs yan yana birbirine dönük (-1,1 ve 1,1), arabulucu aralarında bir adım geride (0,0)
+  neigh_reconcile: {
+    slots: [[-1, 1], [1, 1], [0, 0]],
+    requireEmpty: [[0, 1]],
+  },
+
+  // Küçük aksilikler
+  mishap_spill: {
+    slots: [[-1, 0], [1, 0], [-2, 1], [2, 1]],
+    requireEmpty: [[0, 0]],
+  },
+  mishap_cat_stuck: {
+    slots: [[-1, 0], [1, 0], [2, 1]],
+    requireEmpty: [[0, 0]],
+  },
+  mishap_escape_animal: {
+    slots: [[-2, 0], [2, 0], [1, 2]],
+    requireEmpty: [[0, 0]],
+  },
+  mishap_laundry_rain: {
+    slots: [[-2, 0], [2, 0], [1, 1]],
+    requireEmpty: [[-1, 0], [0, 0], [1, 0]],
+  },
+  // Uçan şapka: yatay koridor (-2,0 -> 2,0) boyunca uçuş
+  mishap_wind_hat: {
+    slots: [[-2, 0], [2, 0], [0, 2]],
+    requireEmpty: [[-1, 0], [0, 0], [1, 0]],
+  },
+  // Aynı banka oturma: bankın hemen önünde yan yana
+  mishap_same_bench: {
+    slots: [[-1, 0], [1, 0]],
+    requireEmpty: [[0, 0]],
+  },
 };
