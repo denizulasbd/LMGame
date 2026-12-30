@@ -387,6 +387,13 @@ export function sortReachable(world, list, anchor, scorer = null, maxCount = 6, 
   return reachable;
 }
 
+/** Bankta yan yana iki oturma noktası (dünya pikseli). */
+export function benchSeats(b) {
+  if (b.definition?.seats?.length >= 2) return b.definition.seats.slice(0, 2).map((s) => ({ x: b.x + s.x, y: b.y + s.y }));
+  const s = b.seatPoint;
+  return [{ x: s.x - 7, y: s.y }, { x: s.x + 7, y: s.y }];
+}
+
 /** Kaçan tavuk / keçi için ağıl kapısından başlayıp yalnızca yürünebilir karolarda dönen gerçek rota üretir. */
 export function buildEscapePath(world, pen, anchor) {
   const w = pen.definition?.size?.w ?? 2;
@@ -1100,17 +1107,32 @@ export function evaluateMahalleScene(sceneId, env) {
 
     case 'mishap_same_bench': {
       if (ctx.raining || ctx.storm || ctx.hour < 7 || ctx.hour >= 22 || adults.length < 2) return null;
-      const benches = world.buildings.filter((b) => BENCH_BUILDING_TYPES.has(b.type) && isUsable(b) && (b.occupants?.size ?? 0) === 0);
+      // Bank boş olabilir ya da boştaki bir sakin oturuyordur (o zaman yanına biri daha gelir).
+      // Oturanlar rahat görünmeli: ağaç / çatı arkasında kalan bank seçilmez.
+      const benches = world.buildings.filter((b) => BENCH_BUILDING_TYPES.has(b.type) && isUsable(b) && (env.benchCover?.(b) ?? 0) < 0.15);
       if (!benches.length) return null;
       const ordered = benches.sort((a, b) => ((a.id * 7 + ctx.day * 5 + salt) % 23) - ((b.id * 7 + ctx.day * 5 + salt) % 23));
       for (const b of ordered) {
-        const pt = { x: b.tileX, y: b.tileY + (b.definition?.size?.h ?? 1) };
-        if (!farFromActive(pt, activeScenes)) continue;
-        const near = sortReachable(world, adults, pt, (c) => (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') ? 3 : 0), 2, recRad, recPath);
-        if (near.length < 2) continue;
-        const chosen = near.slice(0, 2);
-        const form = pickFormation(world, pt, sceneId, 2, fOpts({ preferFrontOf: b, radius: 1 }));
-        if (!form) continue;
+        const owners = world.getSpots(b).map((s) => world.reservations.get(world.spotKey(s.x, s.y))).filter((id) => id !== undefined);
+        const sitter = owners.length ? adults.find((c) => c.id === owners[0]) : null;
+        if (owners.length && !sitter) continue;
+        // İki yaklaşma karosu: önü, yanları ya da arkası (ikisi de oturunca bankın üstüne geçer)
+        const w = b.definition?.size?.w ?? 1;
+        const h = b.definition?.size?.h ?? 1;
+        const open = [[0, h], [-1, 0], [w, 0], [0, -1], [1, h]]
+          .map(([dx, dy]) => ({ x: b.tileX + dx, y: b.tileY + dy }))
+          .filter((t) => world.map.isWalkable(t.x, t.y) && world.isReachable(t.x, t.y) && !usedTiles?.has(`${t.x},${t.y}`));
+        const pt = open[0];
+        const other = open.find((t) => pt && !hasVerticalOcclusion([pt, t]) && t !== pt);
+        if (!pt || !other || !farFromActive(pt, activeScenes)) continue;
+        const inPlaza = isPlazaTile(world, pt.x, pt.y);
+        if (inPlaza && !plazaAllowedToday(plazaToday, startedToday, forceScene)) continue;
+        if (!forceScene && spotUsesToday(pt.x, pt.y, spotUsageToday) >= R.maxPerSpotPerDay) continue;
+        const near = sortReachable(world, adults.filter((c) => c !== sitter), pt,
+          (c) => (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') ? 3 : 0), 2, recRad, recPath);
+        const chosen = (sitter ? [sitter, ...near] : near).slice(0, 2);
+        if (chosen.length < 2) continue;
+        const form = { anchor: pt, spots: [pt, other], isPlaza: inPlaza };
         return {
           id: sceneId,
           anchor: form.anchor,
@@ -1118,6 +1140,7 @@ export function evaluateMahalleScene(sceneId, env) {
           isPlaza: form.isPlaza,
           building: b,
           placeName: b.name,
+          seats: benchSeats(b),
           members: chosen.map((c, idx) => ({ c, role: idx === 0 ? 'first' : 'second' })),
           fitBonus: chosen.reduce((s, c) => s + (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') ? 3 : 0), 0) + (form.isPlaza ? 0 : 3),
         };

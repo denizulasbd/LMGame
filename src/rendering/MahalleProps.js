@@ -44,13 +44,7 @@ export function queueMahalleProps(queue, world, scene, env) {
   }
 
   if (scene.key === 'kids_hide' && scene.phase !== 'gather') {
-    // Sobe çemberi (tebeşir) + ebenin üstünde küçük "?" arayış işareti
-    queue.addCall(ay - 12, (r) => {
-      r.fillRect(ax - 6, ay - 4, 12, 1, 'rgba(255, 250, 232, 0.85)');
-      r.fillRect(ax - 6, ay + 4, 12, 1, 'rgba(255, 250, 232, 0.85)');
-      r.fillRect(ax - 7, ay - 3, 1, 7, 'rgba(255, 250, 232, 0.85)');
-      r.fillRect(ax + 6, ay - 3, 1, 7, 'rgba(255, 250, 232, 0.85)');
-    });
+    // Ebenin üstünde küçük "?" arayış işareti
     const seekerM = scene.members.find((m) => m.role === 'seeker');
     const seeker = seekerM ? world.getCharacter(seekerM.id) : null;
     if (seeker) {
@@ -163,27 +157,27 @@ export function queueMahalleProps(queue, world, scene, env) {
   }
 
   if (scene.key === 'kids_puddles') {
-    // Geniş, parlak su birikintisi (oynayan çocuğun altında kaybolmasın)
+    // Yassı, geniş su birikintisi ayakların altında kalır; sıçrayan damlalar çocuğun önünde uçar
     queue.addCall(ay - 12, (r) => {
-      r.fillRect(ax - 12, ay - 3, 24, 10, 'rgba(40, 105, 165, 0.52)');
-      r.fillRect(ax - 10, ay - 5, 20, 14, 'rgba(68, 152, 218, 0.65)');
-      r.fillRect(ax - 8, ay - 3, 16, 10, 'rgba(116, 198, 245, 0.6)');
-      r.fillRect(ax - 6, ay - 2, 8, 2, 'rgba(238, 250, 255, 0.85)');
-      r.fillRect(ax + 3, ay + 2, 5, 1, 'rgba(238, 250, 255, 0.75)');
-      if (scene.phase === 'main') {
+      r.fillRect(ax - 9, ay - 3, 18, 8, 'rgba(40, 105, 165, 0.6)');
+      r.fillRect(ax - 13, ay - 1, 26, 4, 'rgba(40, 105, 165, 0.6)');
+      r.fillRect(ax - 11, ay - 1, 22, 4, 'rgba(100, 180, 235, 0.75)');
+      r.fillRect(ax - 8, ay - 2, 16, 6, 'rgba(100, 180, 235, 0.6)');
+      r.fillRect(ax - 9, ay, 5, 1, 'rgba(238, 250, 255, 0.85)');
+      r.fillRect(ax + 4, ay + 2, 5, 1, 'rgba(238, 250, 255, 0.75)');
+    });
+    if (scene.phase === 'main') {
+      queue.addCall(ay + 2, (r) => {
         const u = (time * 3.0 + scene.id) % 1;
-        const alpha = (0.95 * (1 - u)).toFixed(2);
-        const col = `rgba(225, 246, 255, ${alpha})`;
-        const ringR = Math.round(3 + u * 8);
-        r.fillRect(ax - ringR, ay + 1, ringR * 2, 1, `rgba(255, 255, 255, ${(0.7 * (1 - u)).toFixed(2)})`);
+        const col = `rgba(225, 246, 255, ${(0.95 * (1 - u)).toFixed(2)})`;
         for (let i = 0; i < 6; i++) {
           const dir = i % 2 === 0 ? -1 : 1;
-          const dx = Math.round(dir * (4 + u * 10 + (i >> 1) * 3));
-          const dy = Math.round(-Math.sin(u * Math.PI) * 11 - (i >> 1) * 2);
+          const dx = Math.round(dir * (7 + u * 8 + (i >> 1) * 3));
+          const dy = Math.round(-Math.sin(u * Math.PI) * 8 - (i >> 1) * 2);
           r.fillRect(ax + dx, ay + dy, 2, 2, col);
         }
-      }
-    });
+      });
+    }
     return;
   }
 
@@ -211,7 +205,7 @@ export function queueMahalleProps(queue, world, scene, env) {
     const teller = tellerM ? world.getCharacter(tellerM.id) : null;
     if (teller) {
       // Anlatanın altında sıcak kilim ve tabure
-      queue.addCall(teller.sortY - 10, (r) => {
+      queue.addCall(teller.y - 40, (r) => {
         const rx = Math.round(teller.x) - 10;
         const ry = Math.round(teller.y) - 4;
         r.fillRect(rx - 1, ry - 1, 22, 11, '#5c2c24');
@@ -221,17 +215,15 @@ export function queueMahalleProps(queue, world, scene, env) {
       if (teller.pose === 'sit') {
         queue.addImage(teller.sortY - 0.1, getStoolSprite(), Math.round(teller.x) - 4, Math.round(teller.y) - 4);
       }
-      // Belirgin açık masal kitabı
+      // Elindeki küçük açık masal kitabı (yüzünü ve gövdesini kapatmaz)
       queue.addCall(teller.sortY + 0.5, (r) => {
-        const bx = Math.round(teller.x) - 6;
-        const by = Math.round(teller.y) - 7;
-        r.fillRect(bx - 1, by - 1, 14, 8, '#3d2415');
-        r.fillRect(bx, by, 6, 6, '#fffdf5');
-        r.fillRect(bx + 6, by, 6, 6, '#f5e7c6');
-        r.fillRect(bx + 6, by, 1, 6, '#7a5230');
-        r.fillRect(bx + 1, by + 2, 4, 1, '#9c8369');
-        r.fillRect(bx + 8, by + 2, 3, 1, '#9c8369');
-        r.fillRect(bx + 1, by + 4, 4, 1, '#9c8369');
+        const bx = Math.round(teller.x) - 4;
+        const by = Math.round(teller.y) - 5;
+        r.fillRect(bx - 1, by - 1, 10, 5, '#3d2415');
+        r.fillRect(bx, by, 4, 3, '#fffdf5');
+        r.fillRect(bx + 4, by, 4, 3, '#f5e7c6');
+        r.fillRect(bx + 1, by + 1, 2, 1, '#9c8369');
+        r.fillRect(bx + 5, by + 1, 2, 1, '#9c8369');
       });
     }
     return;
@@ -519,9 +511,11 @@ export function queueMahalleProps(queue, world, scene, env) {
 
   if (scene.key === 'mishap_same_bench' && scene.phase !== 'gather') {
     // Bankı paylaşan iki komşunun ortasında sıcak küçük parıltı
-    const mx = ax + 8;
-    const my = ay - 16;
-    queue.addCall(ay + 12, (r) => {
+    const [s0, s1] = scene.seats ?? [];
+    if (!s0 || !s1) return;
+    const mx = Math.round((s0.x + s1.x) / 2);
+    const my = Math.round(s0.y) - 22;
+    queue.addCall(s0.y + 2, (r) => {
       const p = Math.sin(time * 4 + scene.id) > 0 ? 1 : 0;
       r.fillRect(mx - 1, my - p, 2, 2, '#ffd166');
       r.fillRect(mx - 3, my + 2 - p, 1, 1, '#fff8e7');

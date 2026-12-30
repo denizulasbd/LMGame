@@ -362,6 +362,13 @@ const mishapRes = await page.evaluate(({ takvim, noKids, stepsPerHour }) => {
   // Güneşli yaz akşamüstü (17:35) — save-v42-takvim (kediler, tavuk kümesi, keçi ağılı, banklar var)
   const scSun = setup(takvim, { offset: 14, hours: 15, weather: 'sunny' });
   out.hat_ok = Boolean(tryOne(scSun, 'mishap_wind_hat'));
+  // Sahnenin gerçek şartı boş (ya da yanında yer olan) bir bank: bankta oturanlar / banka yürüyenler kalkar
+  for (const c of scSun.world.characters.filter((x) => x.task?.activity === 'bench')) {
+    scSun.world.releaseAll(c.id);
+    c.clearPath();
+    c.task = null;
+    c.pose = 'stand';
+  }
   out.bench_ok = Boolean(tryOne(scSun, 'mishap_same_bench'));
 
   // Yağmurda çamaşır toplama: güneşlide AÇILMAMALI; yaz yağmurunda AÇILMALI; kış karında AÇILMAMALI

@@ -176,6 +176,15 @@ export class MahalleSystem {
   }
 
   /** CoverMap, kapı karoları ve nehir kıyısı noktalarını kasaba bazında tembel önbellekle. */
+  /** Bankta oturan birinin ne kadarı örtülür? (Bankın kendisi sayılmaz; öndeki çatı ve ağaçlar sayılır.) */
+  benchCover(bench) {
+    const season = getSeason(this.state.time?.day ?? 1).key;
+    const world = { map: this.world.map, buildings: this.world.buildings.filter((b) => b !== bench) };
+    const tiles = Array.from({ length: bench.definition?.size?.w ?? 1 }, (_v, i) => ({ x: bench.tileX + i, y: bench.tileY }));
+    const map = coverMap(world, tiles, season, []);
+    return Math.max(0, ...map.values());
+  }
+
   ensureCover() {
     const season = getSeason(this.state.time?.day ?? 1).key;
     if (this.cover && this.cover.season === season) return this.cover.map;
@@ -300,6 +309,7 @@ export class MahalleSystem {
       free,
       activeScenes: this.active,
       cover,
+      benchCover: (b) => this.benchCover(b),
       usedTiles: this.usedTilesSet(),
       doorTiles: this.doorTiles,
       typeCountToday: this.typeCountToday,
@@ -382,6 +392,7 @@ export class MahalleSystem {
       flockRef: cand.flockRef ?? null,
       escapePath: cand.escapePath ?? null,
       escapeGate: cand.escapeGate ?? null,
+      seats: cand.seats ?? null,
       members,
       memberMeta: cand.members.map((m) => ({
         id: m.c.id,
@@ -439,6 +450,11 @@ export class MahalleSystem {
       c._inMahalle = id;
       c.activityLabel = def.travelLabel ?? def.label;
       this.personCountToday.set(c.id, (this.personCountToday.get(c.id) ?? 0) + 1);
+    }
+
+    // Bank sahnesinde bank ayrılır (bu sırada başkası oturmaya gelmesin)
+    if (cand.seats && cand.building) {
+      for (const sp of this.world.getSpots(cand.building)) this.world.reserve(sp.x, sp.y, members[0].id);
     }
 
     // Hayvan kilitli sahne varsa gerçek hayvanı sahneye bağla (ışınlama yok!)
@@ -1062,16 +1078,18 @@ export class MahalleSystem {
         }
 
         case 'mishap_same_bench': {
-          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
-          if (progress < 0.42) {
-            c.pose = 'gather';
-            c.facing = m.role === 'first' ? 'right' : 'left';
-            c.gesture = m.role === 'first' ? 'wave' : 'laugh';
-          } else {
-            c.pose = 'sit';
-            c.facing = 'down';
-            c.gesture = progress > 0.7 ? 'sitclap' : null;
+          const seat = scene.seats?.[scene.members.indexOf(m)];
+          if (!m.seated) {
+            if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+            m.seated = Boolean(seat);
           }
+          if (seat) {
+            c.x = seat.x;
+            c.y = seat.y;
+          }
+          c.pose = 'sit';
+          c.facing = 'down';
+          c.gesture = progress > 0.7 ? 'sitclap' : null;
           break;
         }
 
@@ -1321,6 +1339,7 @@ export class MahalleSystem {
         c.prop = null;
         c.tool = null;
         c.hurry = 1;
+        if (m.seated) Object.assign(c, this.world.standPoint(m.spot.x, m.spot.y)); // banktan kalkar
         if (c.pose !== 'hidden') c.pose = 'stand';
       }
       if (!completed && c.speech?.mahalle === scene.id) c.speech = null;
