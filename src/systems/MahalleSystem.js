@@ -394,6 +394,7 @@ export class MahalleSystem {
       escapeGate: cand.escapeGate ?? null,
       seats: cand.seats ?? null,
       tale: 1 + ((this.day + id) % MAHALLE_TALE_COUNT),
+      variant: this.nextVariant(cand.id),
       members,
       memberMeta: cand.members.map((m) => ({
         id: m.c.id,
@@ -599,7 +600,9 @@ export class MahalleSystem {
       this.playMainPhase(scene, alive, def, tick);
       this.maybeSpeak(scene, alive, 'main', dt, spd);
       const mainTarget = R.mainSeconds[spd] ?? 11.5;
-      if (scene.phaseReal >= mainTarget) {
+      // Sorulan soru cevapsız kalmasın: cevap gelene kadar asıl olay kısa bir süre uzar
+      const waiting = scene.awaitingReply && scene.phaseReal < mainTarget + 2 * (R.speechSeconds[spd] ?? 2.4);
+      if (scene.phaseReal >= mainTarget && !waiting) {
         this.sampleVisibility(scene, alive);
         scene.phase = 'close';
         scene.phaseReal = 0;
@@ -1163,6 +1166,8 @@ export class MahalleSystem {
     scene.lastSpeakerId = pick.c.id;
     scene.phaseBeat++;
     scene.speechIdx++;
+    if (step === 0) scene.openerN = chosen.n;
+    scene.awaitingReply = step === 0 && scene.members.length > 1;
     scene.lines.push({
       who: pick.c.id,
       name: pick.c.name,
@@ -1204,15 +1209,16 @@ export class MahalleSystem {
         for (const pick of cands) {
           if (!lineMatchesContext(entry, pick.m.role, ctx, scene)) continue;
           if (!canSayLine(this.state, pick.c, text)) continue;
-          return { pick, text, raw: entry.t, step: entry.step ?? null };
+          return { pick, text, raw: entry.t, step: entry.step ?? null, n: entry.n };
         }
       }
       return null;
     };
 
-    const seedOff = this.day * 7 + scene.id * 5 + scene.speechIdx * 3;
+    const seedOff = scene.variant + scene.speechIdx * 2; // aynı türün her sahnesi sıradaki sözle başlar
     const phaseEntries = Array.isArray(bank[phase]) ? bank[phase] : [];
-    const atStep = (n) => phaseEntries.filter((e) => (e.step ?? 0) === n);
+    // Cevap, sorulan soruyla aynı sıradaki (n) sözden başlar
+    const atStep = (s) => phaseEntries.filter((e) => (e.step ?? 0) === s);
     const maxStep = Math.max(0, ...phaseEntries.map((e) => e.step ?? 0));
 
     // 1) Kapanışta keyfi düşük katılımcı biraz toparlandığını söyleyebilir
@@ -1224,7 +1230,9 @@ export class MahalleSystem {
 
     // 2) Sıradaki adım (açan söz ya da ona cevap), yoksa daha sonraki adımlar
     for (let n = Math.min(beat, maxStep); n <= maxStep; n++) {
-      const res = tryPool(atStep(n), orderedCands, seedOff);
+      const list = atStep(n);
+      const answer = n === 1 && beat > 0 ? list.find((e) => e.n === scene.openerN) : null;
+      const res = (answer && tryPool([answer], orderedCands)) || tryPool(list, orderedCands, seedOff);
       if (res) return res;
       if (beat === 0) return null; // açan kişi henüz hazır değilse bekle
     }
@@ -1245,6 +1253,14 @@ export class MahalleSystem {
 
     // 4) Sohbet sürerse ilk adım dışındaki sözler (açan söz yeniden söylenmez)
     return tryPool(phaseEntries.filter((e) => (e.step ?? 0) > 0), orderedCands, seedOff);
+  }
+
+  /** Bu türden kaçıncı sahne olduğu (kayda girmez; günden başlar ki her açılışta aynı sözle başlamasın). */
+  nextVariant(key) {
+    this.variants ??= new Map();
+    const v = this.variants.get(key) ?? this.day;
+    this.variants.set(key, v + 1);
+    return v;
   }
 
   /** Görünürlük örneklemesi (CoverMap ile ölçülür). */
