@@ -1172,7 +1172,9 @@ export class MahalleSystem {
     scene.phaseBeat++;
     scene.speechIdx++;
     if (step === 0) scene.openerN = chosen.n;
-    scene.awaitingReply = step === 0 && scene.members.length > 1;
+    // Açan söz, soru ve masalda çocuğun merakı cevap bekler
+    const asks = step === 0 || text.endsWith('?') || (scene.key === 'kids_story' && phase === 'main' && step === 1);
+    scene.awaitingReply = asks && phase === 'main' && scene.members.length > 1;
     scene.lines.push({
       who: pick.c.id,
       name: pick.c.name,
@@ -1209,6 +1211,7 @@ export class MahalleSystem {
       for (let i = 0; i < n; i++) {
         const entry = entries[(base + i) % n];
         if (!entry || !canUseTemplate(this.state, entry.t)) continue;
+        if (phase === 'close' && entry.t.endsWith('?')) continue; // vedalaşırken cevapsız kalacak soru sorulmaz
         const text = renderSceneLine(entry.t, vars, R.maxSpeechChars);
         if (!text || scene.usedLines.has(text)) continue;
         for (const pick of cands) {
