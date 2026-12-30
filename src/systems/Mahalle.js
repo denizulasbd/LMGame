@@ -616,6 +616,121 @@ export function evaluateMahalleScene(sceneId, env) {
       return null;
     }
 
+    // --- Bölüm 4: Küçük aksilikler (6 sahne) ---
+    case 'mishap_spill': {
+      if (ctx.storm || ctx.hour < 7 || ctx.hour >= 21 || free.length < 2) return null;
+      const extraAnchors = [...world.getCompleted('market'), ...world.getCompleted('bakery')]
+        .filter(isUsable)
+        .map((b) => ({ x: b.tileX + 1, y: b.tileY + (b.definition?.size?.h ?? 1) }));
+      return pickOpenSpot(
+        def.minPeople,
+        def.maxPeople,
+        free,
+        (c, i) => (i === 0 ? 'carrier' : hasTrait(c, 'grumpy') ? 'grumpy' : 'helper'),
+        (c) => (hasTrait(c, 'cheerful') || hasTrait(c, 'hardworking') ? 3 : 0),
+        extraAnchors,
+      );
+    }
+
+    case 'mishap_cat_stuck': {
+      if (ctx.storm || ctx.hour < 7 || ctx.hour >= 21 || adults.length < 2) return null;
+      const cats = (state.animals ?? []).filter((a) => a.kind === 'cat' && a.visible && !a._mahalleId);
+      if (!cats.length) return null;
+      const cat = cats[(ctx.day + Math.floor(ctx.hour)) % cats.length];
+      const perches = [...world.getCompleted('cabin'), ...world.getCompleted('oakTree'), ...world.getCompleted('pineTree'), ...world.getCompleted('cypressTree')]
+        .filter(isUsable)
+        .sort((a, b) => Math.hypot(a.tileX - cat.tileX, a.tileY - cat.tileY) - Math.hypot(b.tileX - cat.tileX, b.tileY - cat.tileY));
+      for (const b of perches.slice(0, 6)) {
+        const pt = { x: b.tileX + Math.floor((b.definition?.size?.w ?? 1) / 2), y: b.tileY + (b.definition?.size?.h ?? 1) };
+        if (!farFromActive(pt, activeScenes)) continue;
+        const near = sortNearby(adults, pt, (c) => (hasTrait(c, 'natureLover') || hasTrait(c, 'cheerful') ? 4 : 0));
+        if (near.length < 2) continue;
+        const chosen = near.slice(0, def.maxPeople);
+        const cluster = pickVisibleCluster(world, pt, chosen.length, { cover, usedTiles, doorTiles, preferFrontOf: b, radius: 4 });
+        if (!cluster || !farFromActive(cluster.anchor, activeScenes)) continue;
+        return {
+          id: sceneId,
+          anchor: cluster.anchor,
+          spots: cluster.spots,
+          building: b,
+          animal: cat,
+          extra: cat.name || 'Tekir',
+          members: chosen.map((c, i) => ({ c, role: i === 0 ? 'rescuer' : hasTrait(c, 'grumpy') ? 'grumpy' : 'helper' })),
+          fitBonus: 9,
+        };
+      }
+      return null;
+    }
+
+    case 'mishap_escape_animal': {
+      if (ctx.storm || ctx.hour < 7 || ctx.hour >= 19 || free.length < 2) return null;
+      const pens = [...world.getCompleted('chickenCoop'), ...world.getCompleted('goatPen')].filter((b) => isUsable(b) && b.flock?.animals?.length > 0);
+      if (!pens.length) return null;
+      for (const pen of pens) {
+        const animal = pen.flock.animals.find((s) => s.state !== 'inside' && !s._mahalleEscaped);
+        if (!animal) continue;
+        const pt = { x: pen.tileX + Math.floor((pen.definition?.size?.w ?? 2) / 2), y: pen.tileY + (pen.definition?.size?.h ?? 2) };
+        if (!farFromActive(pt, activeScenes)) continue;
+        const near = sortNearby(free, pt, (c) => (c.isChild ? 4 : hasTrait(c, 'cheerful') ? 3 : 0));
+        if (near.length < 2) continue;
+        const chosen = near.slice(0, def.maxPeople);
+        const cluster = pickVisibleCluster(world, pt, Math.max(3, chosen.length), { cover, usedTiles, doorTiles, preferFrontOf: pen, radius: 5 });
+        if (!cluster || !farFromActive(cluster.anchor, activeScenes)) continue;
+        const label = pen.type === 'chickenCoop' ? 'tavuk' : 'keçi';
+        return {
+          id: sceneId,
+          anchor: cluster.anchor,
+          spots: cluster.spots,
+          building: pen,
+          flockRef: { buildingId: pen.id, speciesKey: pen.flock.speciesKey, animal },
+          extra: label,
+          members: chosen.map((c, i) => ({ c, role: i === 0 ? 'chaser' : 'helper' })),
+          fitBonus: 8,
+        };
+      }
+      return null;
+    }
+
+    case 'mishap_laundry_rain': {
+      if (!ctx.rainOnly || ctx.storm || ctx.hour < 7 || ctx.hour >= 21 || adults.length < 2) return null;
+      const cabins = world.getCompleted('cabin').filter(isUsable);
+      const ordered = [...cabins].sort((a, b) => ((a.id * 3 + ctx.day * 7) % 19) - ((b.id * 3 + ctx.day * 7) % 19));
+      return pickAtBuilding(
+        ordered,
+        def.minPeople,
+        def.maxPeople,
+        adults,
+        (c, i) => (i === 0 ? 'owner' : hasTrait(c, 'grumpy') ? 'grumpy' : 'helper'),
+        (c) => (hasTrait(c, 'hardworking') ? 4 : hasTrait(c, 'cheerful') ? 2 : 0),
+      );
+    }
+
+    case 'mishap_wind_hat': {
+      if (ctx.storm || ctx.hour < 7 || ctx.hour >= 21 || free.length < 2) return null;
+      return pickOpenSpot(
+        def.minPeople,
+        def.maxPeople,
+        free,
+        (c, i) => (i === 0 ? 'owner' : i === 1 ? 'catcher' : 'watcher'),
+        (c) => (hasTrait(c, 'cheerful') ? 3 : 0),
+      );
+    }
+
+    case 'mishap_same_bench': {
+      if (ctx.raining || ctx.storm || ctx.hour < 7 || ctx.hour >= 22 || adults.length < 2) return null;
+      const benches = world.buildings.filter((b) => BENCH_BUILDING_TYPES.has(b.type) && isUsable(b) && (b.occupants?.size ?? 0) === 0);
+      if (!benches.length) return null;
+      const ordered = benches.sort((a, b) => ((a.id * 7 + ctx.day * 5) % 23) - ((b.id * 7 + ctx.day * 5) % 23));
+      return pickAtBuilding(
+        ordered,
+        2,
+        2,
+        adults,
+        (_c, i) => (i === 0 ? 'first' : 'second'),
+        (c) => (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') ? 3 : 0),
+      );
+    }
+
     default:
       return null;
   }

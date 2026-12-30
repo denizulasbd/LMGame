@@ -69,8 +69,9 @@ export class Animal extends Entity {
     const x = Math.round(this.x - sprite.width / 2);
     // Sevinçle iki kez zıplar
     const hop = this.cheer > 0 ? Math.round(Math.abs(Math.sin(((CHEER_TIME - this.cheer) / CHEER_TIME) * Math.PI * 2)) * 4) : 0;
-    const y = Math.round(this.y - sprite.height + 1) - hop;
-    queue.addImage(this.y, sprite, x, y);
+    const lift = Math.round(this._mahalleYOffset ?? 0);
+    const y = Math.round(this.y - sprite.height + 1) - hop - lift;
+    queue.addImage(this.y + (lift > 0 ? 12 : 0), sprite, x, y);
   }
 
   /** Dünya pikselindeki nokta bu hayvanın üstünde mi? (tıklayıp sevmek için; yalnızca kedi ve köpek) */

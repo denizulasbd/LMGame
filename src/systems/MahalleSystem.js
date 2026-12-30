@@ -789,6 +789,138 @@ export class MahalleSystem {
           break;
         }
 
+        // --- Bölüm 4: Küçük aksilikler ---
+        case 'mishap_spill': {
+          scene.propState.itemsLeft = Math.max(0, 4 - Math.floor(progress * 4.4));
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
+          c.pose = 'gather';
+          if (m.role === 'carrier') {
+            c.prop = progress >= 0.45 ? 'basket' : null;
+            c.gesture = progress < 0.18 ? 'tumble' : progress < 0.7 ? 'bend' : 'cheer';
+          } else {
+            c.prop = progress >= 0.55 && progress < 0.85 ? 'apple' : null;
+            c.gesture = m.role === 'grumpy' && progress < 0.25 ? 'sulk' : progress < 0.72 ? 'bend' : 'give';
+          }
+          break;
+        }
+
+        case 'mishap_cat_stuck': {
+          const cat = scene.animalId ? (this.state.animals ?? []).find((a) => a.id === scene.animalId) : null;
+          if (cat) {
+            cat.x = cx;
+            cat.y = cy - 4;
+            cat.pose = 'sit';
+            cat.facing = progress < 0.6 ? 'right' : 'left';
+            // İlk yarı çatıda/ağaçta yüksekte, 0.5..0.8 arası usulca iner, sonunda yerde sevinir
+            if (progress < 0.5) {
+              cat._mahalleYOffset = 18;
+            } else if (progress < 0.8) {
+              const u = (progress - 0.5) / 0.3;
+              cat._mahalleYOffset = Math.round(18 * (1 - u));
+            } else {
+              cat._mahalleYOffset = 0;
+              if (!scene.propState.catCheered) {
+                cat.cheer = 1.2;
+                scene.propState.catCheered = true;
+              }
+            }
+          }
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = 'up';
+          c.pose = 'gather';
+          if (m.role === 'rescuer') {
+            c.gesture = progress < 0.5 ? 'wave' : progress < 0.8 ? 'pull' : 'cheer';
+          } else if (m.role === 'grumpy') {
+            c.gesture = progress < 0.4 ? 'sulk' : progress < 0.8 ? 'wave' : 'clap';
+          } else {
+            c.gesture = progress < 0.75 ? 'wave' : 'clap';
+          }
+          break;
+        }
+
+        case 'mishap_escape_animal': {
+          const spots = scene.spots.length >= 2 ? scene.spots : [scene.anchor];
+          const phaseSlot = Math.floor(progress * 4.5);
+          const animalSpot = spots[phaseSlot % spots.length];
+          const targetX = animalSpot.x * T + 8;
+          const targetY = animalSpot.y * T + 10;
+          const curX = scene.propState.animalX ?? cx;
+          const curY = scene.propState.animalY ?? cy;
+          const step = Math.min(1, (tick.dtSeconds ?? 0.016) * 4.5);
+          const nx = curX + (targetX - curX) * step;
+          const ny = curY + (targetY - curY) * step;
+          if (Math.abs(targetX - curX) > 0.5) scene.propState.animalFacing = targetX < curX ? 'left' : 'right';
+          scene.propState.animalX = nx;
+          scene.propState.animalY = ny;
+
+          const chaseSlot = spots[(phaseSlot + idx) % spots.length];
+          c.hurry = 1.4;
+          if (!this.walkToTile(c, m, progress > 0.82 ? m.spot : chaseSlot)) {
+            c.gesture = null;
+          } else {
+            c.pose = 'gather';
+            c.facing = FACE(nx - c.x, ny - c.y);
+            c.gesture = progress > 0.82 ? 'laugh' : 'wave';
+          }
+          break;
+        }
+
+        case 'mishap_laundry_rain': {
+          scene.propState.laundryLeft = Math.max(0, 3 - Math.floor(progress * 3.5));
+          c.hurry = 1.38;
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
+          c.pose = 'gather';
+          c.prop = progress > 0.6 ? 'basket' : null;
+          c.gesture = m.role === 'grumpy' && progress < 0.25 ? 'sulk' : progress < 0.72 ? 'pull' : 'cheer';
+          break;
+        }
+
+        case 'mishap_wind_hat': {
+          const spots = scene.spots.length >= 2 ? scene.spots : [scene.anchor];
+          const s0 = spots[0];
+          const s1 = spots[spots.length - 1];
+          const flight = clamp(progress / 0.68, 0, 1);
+          scene.propState.hatVisible = progress < 0.82;
+          scene.propState.hatX = (s0.x + (s1.x - s0.x) * flight) * T + 8;
+          scene.propState.hatY = (s0.y + (s1.y - s0.y) * flight) * T + 10 - Math.sin(flight * Math.PI * 2) * 4;
+
+          c.hurry = 1.38;
+          if (m.role === 'owner') {
+            if (!this.walkToTile(c, m, progress < 0.7 ? s1 : m.spot)) { c.gesture = null; break; }
+            c.pose = 'gather';
+            c.gesture = progress < 0.7 ? 'wave' : 'laugh';
+          } else if (m.role === 'catcher') {
+            if (!this.walkToTile(c, m, s1)) { c.gesture = null; break; }
+            c.pose = 'gather';
+            c.gesture = progress < 0.62 ? 'bend' : progress < 0.85 ? 'give' : 'laugh';
+          } else {
+            if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+            c.pose = 'gather';
+            c.facing = FACE(cx - c.x, cy - c.y);
+            c.gesture = 'laugh';
+          }
+          break;
+        }
+
+        case 'mishap_same_bench': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
+          if (progress < 0.42) {
+            c.pose = 'gather';
+            c.gesture = m.role === 'first' ? 'wave' : 'laugh';
+          } else {
+            c.pose = 'sit';
+            c.facing = 'down';
+            c.gesture = progress > 0.7 ? 'sitclap' : null;
+          }
+          break;
+        }
+
         default: {
           if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
           c.facing = FACE(cx - c.x, cy - c.y);

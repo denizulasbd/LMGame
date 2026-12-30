@@ -438,6 +438,151 @@ export const MAHALLE_LINES = {
     ],
   },
 
+  mishap_spill: {
+    gather: [
+      'Eyvah! Sepetim devrildi, her yer dağıldı!',
+      'Aman, takıldım! Elmalar hep yuvarlandı!',
+      'Dur komşu, hemen yetişiyoruz toplamaya!',
+      'Telaş etme, iki dakikada hepsini toplarız!',
+    ],
+    main: [
+      'Şu köşeye yuvarlananı yakaladım, al!',
+      'İyi ki buradan geçiyordunuz, çok sağ olun!',
+      'Ezilmemiş hiçbiri, tertemiz duruyorlar.',
+      'Bir elin nesi var, sepet hemen doldu!',
+      'Şu sonuncusu da benden, tamamdır!',
+      'Sakarlığım tuttu bugün, kusura bakmayın.',
+    ],
+    close: [
+      'Hepsi tamam, tek bir tanesi bile ziyan yok!',
+      'Çok sağ olun komşular, hızır gibi yetiştiniz.',
+      'Ne demek komşu, dikkatli yürü bundan sonra!',
+      'Gülüp geçtik, iyi ki varsınız valla.',
+    ],
+    grumpy: [
+      'Önüne baksana... ver şunu sepete koyayım.',
+      'Hep yolun ortasında dökülür zaten, tut al.',
+    ],
+  },
+  mishap_cat_stuck: {
+    gather: [
+      'Eyvah, {extra} yine yükseğe tırmanmış!',
+      'Bakın yukarı, {extra} aşağı inemiyor!',
+      'Korkma {extra}, şimdi indiriyoruz seni!',
+      'Gel yardım et, şunu usulca alalım aşağı.',
+    ],
+    main: [
+      'Pisi pisi {extra}, yavaşça uzan bakalım!',
+      'Kımıldama ufaklık, yakaladım seni işte!',
+      'Nasıl çıktın oraya kadar yaramaz kedi!',
+      'İndi iniyor, aşağıda dikkatle tutalım!',
+      'Hah! Sağ salim kucağımda, mırlıyor bile!',
+      'Bir daha bu kadar yükseğe çıkma olur mu?',
+    ],
+    close: [
+      'Şükür indi aşağı, pek de keyfi yerinde!',
+      'Yine kurtardık {extra} yaramazını, haha!',
+      'Eline sağlık, kedimiz sağ salim yerde.',
+      'Patilerini sallayıp yürüyüp gidiyor bile!',
+    ],
+    grumpy: [
+      'Her hafta aynı huy... gel in bakalım inatçı.',
+      'Tırmanmayı biliyor da inmeyi bilmiyor işte.',
+    ],
+  },
+  mishap_escape_animal: {
+    gather: [
+      'Amanın! Ağıldan bir {extra} kaçmış!',
+      'Tutun şu {extra} yaramazını, koşun!',
+      'Sen sağdan çevir, ben soldan keseyim!',
+      'Hızlı kaçıyor ama nereye gidecek, haydi!',
+    ],
+    main: [
+      'Dur bakalım {extra}, kapı bu tarafta!',
+      'Haha, az kalsın elimden sıyrılıyordu!',
+      'Yavaş, ürkütmeden ağıla doğru sürelim!',
+      'Şimdi köşeye sıkıştı, usulca dönüyor!',
+      'Aferin, kendi kapısına doğru yöneldi!',
+      'Ne koşturdu bizi bugün, nefesim kesildi!',
+    ],
+    close: [
+      'Tamamdır, sağ salim ağılına geri döndü!',
+      'Mandalı da sıkıladık, bir daha kaçamaz!',
+      'İyi spor oldu valla, çok güldük!',
+      'Yardımın için sağ olasın, tez yakaladık.',
+    ],
+  },
+  mishap_laundry_rain: {
+    gather: [
+      'Yağmur bastırdı! Çamaşırlar ipte kaldı!',
+      'Koşun komşular, ıslanmadan toplayalım!',
+      'Mandalı bırak, kucağına topla çabuk!',
+      'Dur yardım edeyim, tek başına yetişmez!',
+    ],
+    main: [
+      'Şu gömleği aldım, sıradakini uzat!',
+      'Tam zamanında yetiştik, hâlâ kupkuru!',
+      'Yağmur da ne ansızın bastırdı öyle!',
+      'Son parça da indi, sepeti kaptım!',
+      'Az daha sırılsıklam olacaktı hepsi!',
+      'İki el daha olunca şipşak bitti valla!',
+    ],
+    close: [
+      'Kurtardık hepsini, eline sağlık komşu!',
+      'Kuru kuru topladık, haydi saçağın altına!',
+      'Komşuluk böyle günde belli olur, sağ ol!',
+      'Çok şükür tek damla ziyan olmadan aldık.',
+    ],
+    grumpy: [
+      'Bulutlar kapkaraydı zaten... al şunları tut.',
+      'İpte unutulur mu bu havada! Ver çabuk.',
+    ],
+  },
+  mishap_wind_hat: {
+    gather: [
+      'Eyvah, rüzgâr şapkamı uçurdu, tutun!',
+      'Uçuyor! Dur şapka, nereye gidiyorsun?!',
+      'Ben önündeyim, yakalıyorum şimdi!',
+      'Esinti de ne sertmiş, kaptı götürdü!',
+    ],
+    main: [
+      'Az kaldı tutuyordum, yine havalandı!',
+      'Haha, sanki yarışıyor bizimle şapka!',
+      'Hah! Bastım üstüne değil, havada kaptım!',
+      'Buyur komşu, şapkan tek parça burada!',
+      'Ne refleksmiş be, tam ucundan yakaladın!',
+      'Bir daha sıkı geçiririm başıma valla!',
+    ],
+    close: [
+      'Çok sağ olasın, en sevdiğim şapkamdı!',
+      'İyi güldük ama, rüzgâra kaptırmadık!',
+      'Rica ederim, esinti dinene kadar sıkı tut!',
+      'Mahallede şapka bile kaybolmaz, helal!',
+    ],
+  },
+  mishap_same_bench: {
+    gather: [
+      'Oh, boş bank buldum... aa, sen de mi?',
+      'Tam aynı anda geldik banka valla!',
+      'Buyur komşu, önce sen otur lütfen.',
+      'Olur mu hiç, ikimize de yer var burada!',
+    ],
+    main: [
+      'Haha, aynı anda oturmaya yeltendik!',
+      'İyi ki denk geldik, tek oturmak sıkıcıydı.',
+      'Biraz yana kayayım, rahat rahat sığarız.',
+      'Bank paylaşılınca sohbet de bedava geldi!',
+      'Güneş tam bu köşeye güzel vuruyor zaten.',
+      'Ne kibar komşularız, birbirimize yer verdik.',
+    ],
+    close: [
+      'İyi ki aynı anda gelmişiz, güzel dinlendik!',
+      'Bir dahakine yine bu bankta buluşalım.',
+      'Keyifli mola oldu, kolay gelsin komşu.',
+      'Yüzümüz güldü, haydi işimize bakalım.',
+    ],
+  },
+
   // Kişiliğe göre sahne içi tepkiler (her sahnede uygun yerde kullanılabilir)
   personality: {
     introvert: [
@@ -500,4 +645,6 @@ export const MAHALLE_JOURNAL = {
   neigh_soup_sick: (a, b, extra) => `${a} ile ${b}, hasta olan ${extra || 'komşuları'} için kapısına sıcak çorba bıraktı.`,
   neigh_masterwork: (a, _b, extra) => `${a} yeni eseri ${extra || 'usta işi yapıtı'}nı komşularına gösterdi.`,
   neigh_reconcile: (a, b, extra) => `${extra || 'Ortak dostları'} araya girdi; ${a} ile ${b} kırgınlığı geride bırakıp barıştı.`,
+  mishap_cat_stuck: (a, _b, extra) => `${a} yüksekte kalan ${extra || 'kediyi'} sağ salim aşağı indirdi.`,
+  mishap_escape_animal: (a, b, extra) => `${a} ile ${b} ağıldan kaçan ${extra || 'hayvanı'} gülüşerek yerine döndürdü.`,
 };

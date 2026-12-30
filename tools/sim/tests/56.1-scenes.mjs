@@ -291,6 +291,117 @@ check('56.1 (Bölüm 3): şartı yokken komşuluk sahneleri açılmaz (yağmurda
 check('56.1 (Bölüm 3): barışma sahnesi yalnızca küs varken açılır ve var olan ConflictSystem.reconcile ile barıştırır',
   neighRes.reconcile_blocked_peace && neighRes.reconcile_opened && neighRes.reconcile_event && neighRes.reconcile_stats_inc && neighRes.reconcile_score_up,
   JSON.stringify(neighRes));
+
+// 4) Bölüm 4 — Küçük aksilikler (6 sahne): gerçek şartla açılır, hayvan yerine döner, mal kaybı/yaralanma/suç yok
+const mishapRes = await page.evaluate(({ takvim, noKids, stepsPerHour }) => {
+  const { game } = window;
+  const out = {};
+
+  const setup = (raw, { offset = 14, hours = 15, weather = 'sunny' } = {}) => {
+    game.state.restore(raw);
+    if (offset) game.state.calendar = { offset };
+    game.scenes.switchTo('town');
+    const sc = game.scenes.current;
+    game.state.time.speed = 4;
+    game.state.time.paused = false;
+    for (let i = 0; i < Math.round(hours * stepsPerHour); i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+    }
+    sc.weather.force(weather);
+    game.state.weather.rain = weather === 'rainy' ? 0.8 : 0;
+    game.state.weather.cloud = weather === 'sunny' ? 0 : 0.9;
+    sc.mahalle.dissolveAll('setup');
+    sc.mahalle.typeCountToday.clear();
+    sc.mahalle.personCountToday.clear();
+    return sc;
+  };
+  const tryOne = (sc, id) => {
+    sc.mahalle.dissolveAll('setup');
+    sc.mahalle.typeCountToday.clear();
+    sc.mahalle.personCountToday.clear();
+    return sc.mahalle.tryStartScene({ hour: game.state.time.hour }, id);
+  };
+  const runUntilDone = (sc, scene) => {
+    for (let i = 0; i < 650; i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+      if (!sc.mahalle.active.includes(scene)) break;
+    }
+  };
+
+  // Güneşli yaz akşamüstü (17:35) — save-v42-takvim (kediler, tavuk kümesi, keçi ağılı, banklar var)
+  const scSun = setup(takvim, { offset: 14, hours: 15, weather: 'sunny' });
+  out.hat_ok = Boolean(tryOne(scSun, 'mishap_wind_hat'));
+  out.bench_ok = Boolean(tryOne(scSun, 'mishap_same_bench'));
+
+  // Yağmurda çamaşır toplama: güneşlide AÇILMAMALI; yaz yağmurunda AÇILMALI; kış karında AÇILMAMALI
+  out.laundry_blocked_sunny = !tryOne(scSun, 'mishap_laundry_rain');
+  scSun.weather.force('rainy');
+  game.state.weather.rain = 0.8;
+  out.laundry_ok = Boolean(tryOne(scSun, 'mishap_laundry_rain'));
+  out.bench_blocked_rain = !tryOne(scSun, 'mishap_same_bench');
+
+  // Yük dökülmesi sonuna kadar oynanır: mal kaybı, yaralanma, suç yok
+  scSun.weather.force('sunny');
+  game.state.weather.rain = 0;
+  const resBefore = JSON.stringify(game.state.resources);
+  const crimesBefore = game.state.stats?.crimes ?? 0;
+  const injBefore = scSun.world.characters.filter((c) => c.isInjured).length;
+  const sSpill = tryOne(scSun, 'mishap_spill');
+  out.spill_ok = Boolean(sSpill);
+  if (sSpill) runUntilDone(scSun, sSpill);
+  out.zero_loss_injury_crime = (game.state.stats?.crimes ?? 0) === crimesBefore
+    && scSun.world.characters.filter((c) => c.isInjured).length === injBefore
+    && JSON.parse(resBefore).wood <= game.state.resources.wood
+    && JSON.parse(resBefore).food <= game.state.resources.food + 15; // normal yemek tüketimi hariç mal kaybı yok
+
+  const scWinterRain = setup(takvim, { offset: 0, hours: 15, weather: 'rainy' });
+  out.laundry_blocked_winter = !tryOne(scWinterRain, 'mishap_laundry_rain');
+
+  // Kedi yüksekte kaldı: gerçek kediyle oynanır ve sonunda yürünür yere döner; kedi yokken açılmaz
+  const scCat = setup(takvim, { offset: 14, hours: 15, weather: 'sunny' });
+  const sCat = tryOne(scCat, 'mishap_cat_stuck');
+  out.cat_ok = Boolean(sCat && sCat.animalId);
+  let catLifted = false;
+  if (sCat) {
+    const cat = game.state.animals.find((a) => a.id === sCat.animalId);
+    for (let i = 0; i < 650; i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+      if ((cat?._mahalleYOffset ?? 0) > 0) catLifted = true;
+      if (!scCat.mahalle.active.includes(sCat)) break;
+    }
+    out.cat_lifted_and_returned = catLifted && cat && !cat._mahalleId && (cat._mahalleYOffset ?? 0) === 0 && scCat.world.map.isWalkable(cat.tileX, cat.tileY);
+  }
+  const savedAnimals = game.state.animals;
+  game.state.animals = savedAnimals.filter((a) => a.kind !== 'cat');
+  out.cat_blocked_no_cat = !tryOne(scCat, 'mishap_cat_stuck');
+  game.state.animals = savedAnimals;
+
+  // Kaçan tavuk / keçi: kümesi/ağılı olan kasabada (save-v42-takvim) açılır ve hayvan ağılına döner; olmayan kasabada (save-v42) açılmaz
+  const scEsc = setup(takvim, { offset: 14, hours: 15, weather: 'sunny' });
+  const sEsc = tryOne(scEsc, 'mishap_escape_animal');
+  out.escape_ok = Boolean(sEsc && sEsc.flockRef?.animal?._mahalleEscaped === true);
+  if (sEsc) {
+    runUntilDone(scEsc, sEsc);
+    out.escape_returned = sEsc.flockRef.animal._mahalleEscaped === false;
+  }
+  const scNoCoop = setup(noKids, { offset: 0, hours: 5.2, weather: 'sunny' });
+  out.escape_blocked_no_pen = !tryOne(scNoCoop, 'mishap_escape_animal');
+
+  return out;
+}, { takvim: takvimRaw, noKids: noKidsRaw, stepsPerHour: STEPS_PER_HOUR });
+
+check('56.1 (Bölüm 4): yük dökülmesi, kedi kurtarma, kaçan hayvan, yağmurda çamaşır, uçan şapka ve aynı bank gerçek şartıyla açılır',
+  mishapRes.spill_ok && mishapRes.cat_ok && mishapRes.escape_ok && mishapRes.laundry_ok && mishapRes.hat_ok && mishapRes.bench_ok,
+  JSON.stringify(mishapRes));
+check('56.1 (Bölüm 4): aksilik şartı yokken açılmaz (güneş/kışta çamaşır, yağmurda bank, kedisiz kedi, kümes/keçisiz kaçış)',
+  mishapRes.laundry_blocked_sunny && mishapRes.laundry_blocked_winter && mishapRes.bench_blocked_rain && mishapRes.cat_blocked_no_cat && mishapRes.escape_blocked_no_pen,
+  JSON.stringify(mishapRes));
+check('56.1 (Bölüm 4): gerçek hayvanlar sahne sonunda yerine döner; mal kaybı, yaralanma ve suç yoktur',
+  mishapRes.cat_lifted_and_returned && mishapRes.escape_returned && mishapRes.zero_loss_injury_crime,
+  JSON.stringify(mishapRes));
 check('56.1: sayfa hatası yok', errors.length === 0, errors.join('; '));
 
 await browser.close();
