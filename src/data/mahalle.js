@@ -19,7 +19,7 @@ export const MAHALLE_RULES = {
 
   // Hıza göre gerçek saniye süreleri (1x: 1 oyun saati = 15 sn; 4x: 3,75 sn)
   // Asıl olay 1x'te >= 10 gerçek sn, 4x'te >= 4 gerçek sn izlenebilir.
-  gatherMaxSeconds: { 1: 11.0, 2: 6.0, 4: 3.2 },
+  gatherMaxSeconds: { 1: 14.0, 2: 7.5, 4: 3.8 },
   mainSeconds: { 1: 10.8, 2: 6.2, 4: 4.15 },
   closeSeconds: { 1: 2.2, 2: 1.3, 4: 0.75 },
 

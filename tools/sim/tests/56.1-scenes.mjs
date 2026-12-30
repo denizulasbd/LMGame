@@ -117,22 +117,20 @@ const kidsRes = await page.evaluate(({ raw, stepsPerHour }) => {
   results.kids_story_ok = Boolean(sStory && sStory.members.some((m) => m.role === 'teller') && sStory.members.some((m) => m.role === 'kid'));
 
   // Çocukların sahne içinde gerçekten hareket ettiğini doğrula (yakalamaca: toplam yürüyüş mesafesi)
-  scStory.mahalle.dissolveAll('setup');
-  scStory.mahalle.typeCountToday.clear();
-  scStory.mahalle.personCountToday.clear();
+  const scTag = resetToDaytime({ weather: 'sunny', winter: false });
   game.state.time.speed = 1;
-  const tagScene = scStory.mahalle.tryStartScene({ hour: game.state.time.hour }, 'kids_tag');
+  const tagScene = scTag.mahalle.tryStartScene({ hour: game.state.time.hour }, 'kids_tag');
   let movedDist = 0;
   if (tagScene) {
     const prevPos = new Map(tagScene.members.map((m) => {
-      const c = scStory.world.getCharacter(m.id);
+      const c = scTag.world.getCharacter(m.id);
       return [m.id, { x: c.x, y: c.y }];
     }));
     for (let i = 0; i < 420; i++) {
       if (game.state.time.paused) game.state.time.paused = false;
       game.update(1 / 60);
       for (const m of tagScene.members) {
-        const c = scStory.world.getCharacter(m.id);
+        const c = scTag.world.getCharacter(m.id);
         const p = prevPos.get(m.id);
         if (c && p) {
           movedDist += Math.hypot(c.x - p.x, c.y - p.y);
@@ -433,6 +431,302 @@ check('56.1 (Bölüm 4): aksilik şartı yokken açılmaz (güneş/kışta çama
 check('56.1 (Bölüm 4): gerçek hayvanlar sahne sonunda yerine döner; mal kaybı, yaralanma ve suç yoktur',
   mishapRes.cat_lifted_and_returned && mishapRes.escape_returned && mishapRes.zero_loss_injury_crime,
   JSON.stringify(mishapRes));
+
+// 5) Bölüm A/B/C — Diziliş, örtüşmeme, eşyalar, kaçan hayvan yürünür yolu, rol/şart söz uyumu, Türkçe ekler ve yaklaşan şenlik koruması
+const polishRes = await page.evaluate(async ({ takvim, stepsPerHour }) => {
+  const { game } = window;
+  const linesMod = await import('/src/data/mahalleLines.js');
+  const { MAHALLE_LINES, MAHALLE_JOURNAL } = linesMod;
+  const out = {
+    occlusionCount: 0,
+    formationOk: {},
+    propsOk: {},
+    escapePathTiles: 0,
+    escapeUnwalkable: 0,
+    lineChecks: 0,
+    roleViolations: [],
+    condViolations: [],
+    truncatedLines: 0,
+    duplicateInScene: 0,
+    grammarOk: false,
+    imminentFestBlocked: false,
+  };
+
+  const hasOcclusion = (spots) => {
+    for (let i = 0; i < spots.length; i++) {
+      for (let j = i + 1; j < spots.length; j++) {
+        if (spots[i].x === spots[j].x && Math.abs(spots[i].y - spots[j].y) <= 1) return true;
+      }
+    }
+    return false;
+  };
+
+  const setup = (hours, weather = 'sunny', winter = false) => {
+    game.state.restore(takvim);
+    if (!winter) game.state.calendar = { offset: 14 };
+    game.scenes.switchTo('town');
+    const sc = game.scenes.current;
+    game.state.time.speed = 4;
+    game.state.time.paused = false;
+    for (let i = 0; i < Math.round(hours * stepsPerHour); i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+    }
+    sc.weather.force(weather);
+    game.state.weather.rain = weather === 'rainy' ? 0.8 : 0;
+    game.state.weather.cloud = weather === 'sunny' ? 0 : 0.85;
+    sc.mahalle.dissolveAll('setup');
+    sc.mahalle.typeCountToday.clear();
+    sc.mahalle.personCountToday.clear();
+    for (const c of sc.world.characters) c._inTalk = false;
+    if (sc.talk?.active) sc.talk.active.length = 0;
+    return sc;
+  };
+
+  const checkSceneLines = (sceneLog, weatherState) => {
+    const bank = MAHALLE_LINES[sceneLog.key] ?? {};
+    const seenInScene = new Set();
+    const allEntries = [];
+    for (const [k, arr] of Object.entries(bank)) {
+      if (Array.isArray(arr)) for (const e of arr) allEntries.push(typeof e === 'string' ? { t: e, _pool: k } : e);
+    }
+    const persBank = MAHALLE_LINES.personality ?? {};
+    for (const arr of Object.values(persBank)) {
+      if (Array.isArray(arr)) for (const e of arr) allEntries.push(typeof e === 'string' ? { t: e } : e);
+    }
+
+    for (const ln of sceneLog.lines ?? []) {
+      out.lineChecks++;
+      const txt = ln.text ?? '';
+      if (txt.includes('…') || txt.length > 45) out.truncatedLines++;
+      if (seenInScene.has(txt)) out.duplicateInScene++;
+      seenInScene.add(txt);
+
+      // Veride rol listesi varsa tam eşleşme şartı
+      const matched = allEntries.find((e) => {
+        if (e.t === txt) return true;
+        if (!e.t.includes('{')) return false;
+        const re = new RegExp('^' + e.t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{[a-zA-Z]+\\\}/g, '.+') + '$');
+        return re.test(txt);
+      });
+      if (!matched || !Array.isArray(matched.roles)) {
+        // Eski string-dizili veri (2679e9f) ya da rolü olmayan söz
+        const isPers = matched && (matched.allow || Object.values(persBank).some((arr) => arr.includes(matched) || arr.includes(txt)));
+        if (!isPers) out.roleViolations.push(`noRoleMeta:${sceneLog.key}:${ln.role}:${txt}`);
+      } else if (!matched.roles.includes(ln.role)) {
+        out.roleViolations.push(`wrongRole:${sceneLog.key}:${ln.role}:${txt}`);
+      }
+
+      // Bilinen yanlış-rol ve hava/mevsim ihlalleri (eski kodda doğrudan yakalanır)
+      if (/Sakarlığım tuttu/i.test(txt) && ln.role !== 'carrier') out.roleViolations.push(`spillRole:${ln.role}:${txt}`);
+      if (/küs kalmasın|El sıkışın/i.test(txt) && ln.role !== 'mediator') out.roleViolations.push(`recRole:${ln.role}:${txt}`);
+      if (/ustanın yeni işi çıkmış/i.test(txt) && ln.role === 'maker') out.roleViolations.push(`mwRole:${ln.role}:${txt}`);
+      if (/Neredesiniz, az kaldı/i.test(txt) && ln.role !== 'seeker') out.roleViolations.push(`hideRole:${ln.role}:${txt}`);
+      if (/müzik sesi geliyor/i.test(txt) && ln.role === 'musician') out.roleViolations.push(`musRole:${ln.role}:${txt}`);
+      if (/Ben önündeyim, yakalıyorum/i.test(txt) && ln.role !== 'catcher') out.roleViolations.push(`hatRole:${ln.role}:${txt}`);
+
+      const isSunny = (ln.sunnyDay !== undefined) ? ln.sunnyDay : (weatherState.weather === 'sunny' && !weatherState.raining);
+      const isWinter = (ln.season ?? sceneLog.season) === 'winter';
+      const isRaining = (ln.raining !== undefined) ? ln.raining : weatherState.raining;
+      if (/Güneş tam|Güneşe değecek|güneşte pırıl/i.test(txt) && !isSunny) out.condViolations.push(`sunIn:${weatherState.weather}:${txt}`);
+      if (/Yapraklar birikmiş/i.test(txt) && isWinter) out.condViolations.push(`leavesInWinter:${txt}`);
+      if (/Yağmur dindi/i.test(txt) && isRaining) out.condViolations.push(`rainStoppedWhileRaining:${txt}`);
+    }
+  };
+
+  // A) Diziliş ve eşyalar (gerçek kasaba sahneleri — her sahne kendi temiz saatinde açılır ki 19:00 şenliğine taşmasın)
+  const runScene = (scRef, s, onTick = null) => {
+    for (let i = 0; i < 650; i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+      if (onTick) onTick(i);
+      if (!scRef.mahalle.active.includes(s)) break;
+    }
+    return scRef.mahalle.log.find((l) => l.id === s.id);
+  };
+  const spotOf = (s, role) => s.members.find((m) => m.role === role)?.spot ?? null;
+
+  // 1) Masal: anlatan ortada (anchor), çocuklar önünde yarım halka (y > anchor.y), ön orta (0,1) boş
+  const scStoryF = setup(14.5, 'sunny', false);
+  const sStory = scStoryF.mahalle.tryStartScene({ hour: game.state.time.hour }, 'kids_story');
+  if (sStory) {
+    const spots = sStory.members.map((m) => m.spot);
+    if (hasOcclusion(spots)) out.occlusionCount++;
+    const tSp = spotOf(sStory, 'teller');
+    const kidSpots = sStory.members.filter((m) => m.role === 'kid').map((m) => m.spot);
+    const frontClear = !spots.some((p) => p.x === sStory.anchor.x && p.y === sStory.anchor.y + 1);
+    out.formationOk.kids_story = Boolean(tSp && tSp.x === sStory.anchor.x && tSp.y === sStory.anchor.y && frontClear && kidSpots.every((k) => k.y > tSp.y));
+    const lg = runScene(scStoryF, sStory);
+    if (lg) checkSceneLines(lg, { weather: 'sunny', raining: false });
+  }
+
+  // 2) Çalgıcı: çalgıcı önde (anchor), önü (0,1) boş, elinde lute, dinleyenler yarım halka
+  const scMusF = setup(14.5, 'sunny', false);
+  const sMus = scMusF.mahalle.tryStartScene({ hour: game.state.time.hour }, 'neigh_musician');
+  if (sMus) {
+    const spots = sMus.members.map((m) => m.spot);
+    if (hasOcclusion(spots)) out.occlusionCount++;
+    const mSp = spotOf(sMus, 'musician');
+    const frontClear = !spots.some((p) => p.x === sMus.anchor.x && p.y === sMus.anchor.y + 1);
+    out.formationOk.neigh_musician = Boolean(mSp && mSp.x === sMus.anchor.x && mSp.y === sMus.anchor.y && frontClear);
+    let sawLute = false;
+    const musChar = scMusF.world.getCharacter(sMus.members.find((m) => m.role === 'musician')?.id);
+    const lg = runScene(scMusF, sMus, () => { if (sMus.phase === 'main' && musChar?.prop === 'lute') sawLute = true; });
+    out.propsOk.lute = sawLute;
+    if (lg) checkSceneLines(lg, { weather: 'sunny', raining: false });
+  }
+
+  // 3) Süpürme: yan yana ve gerçek c.tool === 'broom'
+  const scSwF = setup(14.5, 'sunny', false);
+  const sSweep = scSwF.mahalle.tryStartScene({ hour: game.state.time.hour }, 'neigh_sweep');
+  if (sSweep) {
+    const spots = sSweep.members.map((m) => m.spot);
+    if (hasOcclusion(spots)) out.occlusionCount++;
+    out.formationOk.neigh_sweep = spots.length >= 2 && spots[0].y === spots[1].y && spots[0].x !== spots[1].x;
+    let sawBroom = false;
+    const lg = runScene(scSwF, sSweep, () => {
+      if (sSweep.phase === 'main' && sSweep.members.some((m) => scSwF.world.getCharacter(m.id)?.tool === 'broom')) sawBroom = true;
+    });
+    out.propsOk.broom = sawBroom;
+    if (lg) checkSceneLines(lg, { weather: 'sunny', raining: false });
+  }
+
+  // 4) İp atlama: iki çeviren aynı yatay satırda, atlayan ortada (okul sonrası 15:20)
+  const scKids = setup(12.8, 'sunny', false);
+  const sJump = scKids.mahalle.tryStartScene({ hour: game.state.time.hour }, 'kids_jumprope');
+  if (sJump) {
+    const spots = sJump.members.map((m) => m.spot);
+    if (hasOcclusion(spots)) out.occlusionCount++;
+    const turners = sJump.members.filter((m) => m.role === 'turner').map((m) => m.spot);
+    const jSp = spotOf(sJump, 'jumper');
+    out.formationOk.kids_jumprope = Boolean(
+      jSp && turners.length >= 2 && turners[0].y === turners[1].y && turners[0].y === jSp.y
+      && Math.min(turners[0].x, turners[1].x) < jSp.x && jSp.x < Math.max(turners[0].x, turners[1].x),
+    );
+  }
+
+  // 5) Barışma: iki küs yan yana birbirine dönük, arabulucu bir adım geride ortada
+  const scRec = setup(14.5, 'sunny', false);
+  const { isEligibleForMahalle, neededGameMinutes } = await import('/src/systems/Mahalle.js');
+  const adultsRec = scRec.world.characters.filter((c) => !c.isChild && isEligibleForMahalle(game.state, c, game.state.time.hour, neededGameMinutes(4), 0));
+  if (adultsRec.length >= 3) {
+    const a = adultsRec[0];
+    const [b, med] = adultsRec.slice(1).sort((x, y) => Math.hypot(x.tileX - a.tileX, x.tileY - a.tileY) - Math.hypot(y.tileX - a.tileX, y.tileY - a.tileY));
+    scRec.relationships.set(a, b, -28);
+    scRec.relationships.set(med, a, 35);
+    scRec.relationships.set(med, b, 35);
+    const sRec = scRec.mahalle.tryStartScene({ hour: game.state.time.hour }, 'neigh_reconcile');
+    if (sRec) {
+      const spots = sRec.members.map((m) => m.spot);
+      if (hasOcclusion(spots)) out.occlusionCount++;
+      const sa = spotOf(sRec, 'sideA');
+      const sb = spotOf(sRec, 'sideB');
+      const sm = spotOf(sRec, 'mediator');
+      out.formationOk.neigh_reconcile = Boolean(
+        sa && sb && sm && sa.y === sb.y && Math.abs(sa.x - sb.x) >= 2
+        && sm.y < sa.y && sm.x > Math.min(sa.x, sb.x) && sm.x < Math.max(sa.x, sb.x),
+      );
+      const lg = runScene(scRec, sRec);
+      if (lg) checkSceneLines(lg, { weather: 'sunny', raining: false });
+    }
+  }
+
+  // 6) Yük dökülmesi, uçan şapka (_mahalleBareHead), aynı bank, bulutlu çay ve kış süpürme söz denetimi
+  for (const key of ['mishap_spill', 'mishap_wind_hat', 'mishap_same_bench']) {
+    const scLines = setup(14.5, 'sunny', false);
+    const s = scLines.mahalle.tryStartScene({ hour: game.state.time.hour }, key);
+    if (!s) continue;
+    if (hasOcclusion(s.members.map((m) => m.spot))) out.occlusionCount++;
+    let bareHeadSeen = false;
+    const ownerChar = key === 'mishap_wind_hat' ? scLines.world.getCharacter(s.members.find((m) => m.role === 'owner')?.id) : null;
+    const lg = runScene(scLines, s, () => {
+      if (ownerChar && s.phase === 'main' && s.propState?.hatVisible && ownerChar._mahalleBareHead) bareHeadSeen = true;
+    });
+    if (key === 'mishap_wind_hat') out.propsOk.bareHead = bareHeadSeen;
+    if (lg) checkSceneLines(lg, { weather: 'sunny', raining: false });
+  }
+
+  // Bulutlu havada kapı önü çayı ("Güneş tam kapı önüne vuruyor" söylenmemeli)
+  const scCloudy = setup(14.5, 'cloudy', false);
+  const sTea = scCloudy.mahalle.tryStartScene({ hour: game.state.time.hour }, 'neigh_porch_tea');
+  if (sTea) {
+    if (hasOcclusion(sTea.members.map((m) => m.spot))) out.occlusionCount++;
+    for (let i = 0; i < 650; i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+      if (!scCloudy.mahalle.active.includes(sTea)) break;
+    }
+    const lg = scCloudy.mahalle.log.find((l) => l.id === sTea.id);
+    if (lg) checkSceneLines(lg, { weather: 'cloudy', raining: false });
+  }
+
+  // Kışın süpürme ("Yapraklar birikmiş" söylenmemeli)
+  const scWin = setup(14.5, 'sunny', true);
+  const sWinSw = scWin.mahalle.tryStartScene({ hour: game.state.time.hour }, 'neigh_sweep');
+  if (sWinSw) {
+    for (let i = 0; i < 650; i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+      if (!scWin.mahalle.active.includes(sWinSw)) break;
+    }
+    const lg = scWin.mahalle.log.find((l) => l.id === sWinSw.id);
+    if (lg) checkSceneLines(lg, { weather: 'sunny', raining: false });
+  }
+
+  // 7) Kaçan hayvan yürünmez karoya (bina/çit/su) ASLA girmez
+  const scEsc2 = setup(14.5, 'sunny', false);
+  const sEsc2 = scEsc2.mahalle.tryStartScene({ hour: game.state.time.hour }, 'mishap_escape_animal');
+  if (sEsc2) {
+    const ep = sEsc2.escapePath ?? [];
+    out.escapePathTiles = ep.length;
+    for (const pt of ep) {
+      if (!scEsc2.world.map.isWalkable(pt.x, pt.y) || scEsc2.world.map.getOccupant(pt.x, pt.y) !== 0) out.escapeUnwalkable++;
+    }
+    for (let i = 0; i < 650; i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+      if (sEsc2.phase === 'main' && Number.isFinite(sEsc2.propState?.animalX)) {
+        const tx = Math.floor(sEsc2.propState.animalX / 16);
+        const ty = Math.floor(sEsc2.propState.animalY / 16);
+        if (!scEsc2.world.map.isWalkable(tx, ty) || scEsc2.world.map.getOccupant(tx, ty) !== 0) out.escapeUnwalkable++;
+      }
+      if (!scEsc2.mahalle.active.includes(sEsc2)) break;
+    }
+  }
+
+  // 8) Türkçe ekler ve anı cümleleri
+  const jMw1 = MAHALLE_JOURNAL.neigh_masterwork('Ozan', 'Ali', 'Görkemli Taş Figür');
+  const jMw2 = MAHALLE_JOURNAL.neigh_masterwork('Ozan', 'Ali', 'Kusursuz Demir Heykel');
+  const jEsc = MAHALLE_JOURNAL.mishap_escape_animal('Ozan', 'Ali', 'keçi');
+  const mCat = linesMod.MAHALLE_MEMORIES?.mishap_cat_stuck?.('Ozan', 'Tekir', 'Kulübe çatısı') ?? '';
+  out.grammarOk = !/Figürnı|Heykelnı/.test(jMw1 + jMw2)
+    && jMw1.includes("Figür'ü") && jMw2.includes("Heykel'i")
+    && jEsc.includes('kaçan keçiyi')
+    && mCat.includes("Tekir'i indirdi");
+
+  // 9) Yaklaşan şenlik (18:30, 19:00'da şenlik var) varken yeni sahne açılmaz
+  const scImm = setup(16.0, 'sunny', false); // 02:35 + 16h = 18:35 (19:00 şenliğine 25 dk var)
+  out.imminentFestBlocked = scImm.mahalle.tryStartScene({ hour: game.state.time.hour }) === null;
+
+  return out;
+}, { takvim: takvimRaw, stepsPerHour: STEPS_PER_HOUR });
+
+check('56.1 (Bölüm A): her sahne kendi dizilişiyle açılır, kimse kimseyi örtmez ve eşyalar (lavta, süpürge, şapkasız baş) görünür',
+  polishRes.occlusionCount === 0
+  && polishRes.formationOk.kids_story && polishRes.formationOk.neigh_musician && polishRes.formationOk.neigh_sweep
+  && polishRes.formationOk.kids_jumprope && polishRes.formationOk.neigh_reconcile
+  && polishRes.propsOk.lute && polishRes.propsOk.broom && polishRes.propsOk.bareHead,
+  JSON.stringify({ occ: polishRes.occlusionCount, form: polishRes.formationOk, props: polishRes.propsOk }));
+check('56.1 (Bölüm A): kaçan hayvan gerçek yürünebilir rota izler, yürünmez karoya/binaya girmez',
+  polishRes.escapePathTiles >= 3 && polishRes.escapeUnwalkable === 0,
+  `pathTiles=${polishRes.escapePathTiles}, unwalkable=${polishRes.escapeUnwalkable}`);
+check('56.1 (Bölüm B): her sahnede her sözün rolü ve hava/mevsim şartı doğru, kesik söz 0, sahne içi tekrar 0 ve Türkçe ekler düzgün',
+  polishRes.lineChecks >= 10 && polishRes.roleViolations.length === 0 && polishRes.condViolations.length === 0
+  && polishRes.truncatedLines === 0 && polishRes.duplicateInScene === 0 && polishRes.grammarOk,
+  JSON.stringify({ checks: polishRes.lineChecks, roleV: polishRes.roleViolations, condV: polishRes.condViolations, trunc: polishRes.truncatedLines, dup: polishRes.duplicateInScene, gram: polishRes.grammarOk }));
+check('56.1 (Bölüm C): yaklaşan akşam şenliği öncesinde yetişmeyecek mahalle sahnesi açılmaz',
+  polishRes.imminentFestBlocked,
+  `imminentFestBlocked=${polishRes.imminentFestBlocked}`);
 check('56.1: sayfa hatası yok', errors.length === 0, errors.join('; '));
 
 await browser.close();

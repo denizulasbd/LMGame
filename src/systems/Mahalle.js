@@ -29,7 +29,7 @@ export function neededGameMinutes(speed) {
   const gatherSec = R.gatherMaxSeconds[spd] ?? 9.0;
   const mainSec = R.mainSeconds[spd] ?? 10.8;
   const closeSec = R.closeSeconds[spd] ?? 2.2;
-  return Math.ceil((gatherSec * 0.4 + mainSec + closeSec) * minPerSec) + R.freeBufferMinutes;
+  return Math.ceil((gatherSec * 0.35 + mainSec + closeSec) * minPerSec) + R.freeBufferMinutes;
 }
 
 /** Kasabada mahalle sahnesi açılmaması gereken bir durum (şenlik, kriz, toplanma zili, kutlama) var mı? */
