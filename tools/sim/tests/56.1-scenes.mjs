@@ -154,6 +154,143 @@ check('56.1 (Bölüm 2): şartı yokken açılmaz (yağmurda uçurtma/seksek, ku
   kidsRes.kids_kite_blocked_rain && kidsRes.kids_hopscotch_blocked_rain && kidsRes.kids_puddles_blocked_dry && kidsRes.kids_snow_blocked_summer,
   JSON.stringify(kidsRes));
 check('56.1 (Bölüm 2): çocuklar sahnede gerçekten hareket eder', kidsRes.kids_actually_move, `movedDist=${kidsRes.movedDist}px`);
+
+// 3) Bölüm 3 — Komşuluk (8 sahne, barışma dahil): gerçek şartıyla açılır, şartı yokken açılmaz
+const neighRes = await page.evaluate(({ takvim, noKids, stepsPerHour }) => {
+  const { game } = window;
+  const out = {};
+
+  // save-v42-takvim yaz akşamüstü (~17:30): yetişkinler mesai sonrası boş zamanda
+  const setupEvening = (raw, { offset = 14, hours = 15, weather = 'sunny' } = {}) => {
+    game.state.restore(raw);
+    if (offset) game.state.calendar = { offset };
+    game.scenes.switchTo('town');
+    const sc = game.scenes.current;
+    game.state.time.speed = 4;
+    game.state.time.paused = false;
+    for (let i = 0; i < Math.round(hours * stepsPerHour); i++) {
+      if (game.state.time.paused) game.state.time.paused = false;
+      game.update(1 / 60);
+    }
+    sc.weather.force(weather);
+    game.state.weather.rain = weather === 'rainy' ? 0.8 : 0;
+    game.state.weather.cloud = weather === 'sunny' ? 0 : 0.9;
+    sc.mahalle.dissolveAll('setup');
+    sc.mahalle.typeCountToday.clear();
+    sc.mahalle.personCountToday.clear();
+    return sc;
+  };
+
+  // Kapı önü çay, süpürme, çalgıcı, yeni gelene ekmek, usta işi eser
+  const scEv = setupEvening(takvim, { offset: 14, hours: 15, weather: 'sunny' });
+  const tryOne = (sc, id) => {
+    sc.mahalle.dissolveAll('setup');
+    sc.mahalle.typeCountToday.clear();
+    sc.mahalle.personCountToday.clear();
+    return sc.mahalle.tryStartScene({ hour: game.state.time.hour }, id);
+  };
+
+  out.porch_ok = Boolean(tryOne(scEv, 'neigh_porch_tea'));
+  out.sweep_ok = Boolean(tryOne(scEv, 'neigh_sweep'));
+  const sMus = tryOne(scEv, 'neigh_musician');
+  out.musician_ok = Boolean(sMus && sMus.members.some((m) => m.role === 'musician' && scEv.world.getCharacter(m.id)?.quirk === 'musician'));
+  // Yağmurda çalgıcı açılmamalı
+  scEv.weather.force('rainy');
+  game.state.weather.rain = 0.8;
+  out.musician_blocked_rain = !tryOne(scEv, 'neigh_musician');
+  scEv.weather.force('sunny');
+  game.state.weather.rain = 0;
+
+  // Yeni gelene ekmek: save-v42-takvim'de son 14 günde gelenler + ekmek var -> açılmalı; ekmek yokken açılmamalı
+  const sBread = tryOne(scEv, 'neigh_bread_gift');
+  out.bread_ok = Boolean(sBread && sBread.members.some((m) => m.role === 'newcomer'));
+  const savedBread = game.state.resources.bread;
+  game.state.resources.bread = 0;
+  out.bread_blocked_empty = !tryOne(scEv, 'neigh_bread_gift');
+  game.state.resources.bread = savedBread;
+
+  // Yeni geleni olmayan eski kasabada (save-v42, son göç 61 gün önce) yeni gelene ekmek AÇILMAMALI
+  const scOld = setupEvening(noKids, { offset: 0, hours: 5.2, weather: 'sunny' });
+  out.bread_blocked_no_newcomer = !tryOne(scOld, 'neigh_bread_gift');
+
+  // Usta işi eser gösterimi: gerçek eserin ustası boşta -> açılmalı; eser yokken açılmamalı
+  const sMw = tryOne(scEv, 'neigh_masterwork');
+  out.masterwork_ok = Boolean(sMw && sMw.extra);
+  const savedItems = game.state.masterworks.items;
+  game.state.masterworks.items = [];
+  out.masterwork_blocked_none = !tryOne(scEv, 'neigh_masterwork');
+  game.state.masterworks.items = savedItems;
+
+  // Hastaya çorba: kimse hasta değilken AÇILMAMALI; gerçek HealthSystem.fallIll ile hasta olunca kapısında AÇILMALI ve hasta sahneye çekilmemeli
+  for (const c of scEv.world.characters) { c.illness = null; c.isInjured = false; }
+  out.soup_blocked_healthy = !tryOne(scEv, 'neigh_soup_sick');
+  const patient = scEv.world.characters.find((c) => !c.isChild && !c.role && !c.away && c.homeId !== null);
+  scEv.health.fallIll(patient);
+  const sSoup = tryOne(scEv, 'neigh_soup_sick');
+  out.soup_ok = Boolean(sSoup && sSoup.targetCharId === patient.id && !sSoup.members.some((m) => m.id === patient.id));
+
+  // Yıldız izleme: gündüz AÇILMAMALI; şenliksiz açık gecede (~22:35, gece kuşları uyanık) AÇILMALI; yağmurlu gecede AÇILMAMALI
+  out.stargaze_blocked_day = !tryOne(scEv, 'neigh_stargaze');
+  const scNight = setupEvening(takvim, { offset: 14, hours: 20.0, weather: 'sunny' });
+  out.stargaze_ok = Boolean(tryOne(scNight, 'neigh_stargaze'));
+  scNight.weather.force('rainy');
+  game.state.weather.rain = 0.8;
+  out.stargaze_blocked_rain = !tryOne(scNight, 'neigh_stargaze');
+
+  // Barışma sahnesi: küs kimse yokken AÇILMAMALI; gerçek küs çift + arabulucu varken açılıp var olan ConflictSystem.reconcile'ı çalıştırmalı
+  const scRec = setupEvening(takvim, { offset: 14, hours: 15, weather: 'sunny' });
+  // Mevcut tüm küs / kırgın çiftleri oyunun kendi reconcile metoduyla barıştır ki kasaba barış içinde olsun
+  const adults = scRec.world.characters.filter((c) => !c.isChild && !c.role && !c.away);
+  for (let i = 0; i < adults.length; i++) {
+    for (let j = i + 1; j < adults.length; j++) {
+      if (scRec.conflicts.canReconcile(adults[i], adults[j])) {
+        scRec.conflicts.reconcile(adults[i], adults[j], 'chat');
+      }
+      if (scRec.relationships.get(adults[i], adults[j]) < 0) scRec.relationships.set(adults[i], adults[j], 5);
+    }
+  }
+  out.reconcile_blocked_peace = !tryOne(scRec, 'neigh_reconcile');
+
+  // Boş iki yetişkini gerçek RelationshipSystem ile küs yap, üçüncü boş yetişkini ortak dost yap
+  const freeAdults = adults.filter((c) => !c.illness && !c.isInjured && !c.isSleeping && !c._inTalk && (!c.task || ['wait', 'stroll', 'bench', 'shade', 'river', 'flowers', 'fountain', 'campfire', 'gazebo', 'inn'].includes(c.task.activity)));
+  if (freeAdults.length >= 3) {
+    const [a, b, med] = freeAdults;
+    scRec.relationships.set(a, b, -28);
+    scRec.relationships.set(med, a, 35);
+    scRec.relationships.set(med, b, 35);
+    let reconciledEvent = false;
+    const off = game.events.on('relationship:reconciled', ({ a: ra, b: rb }) => {
+      if ((ra.id === a.id && rb.id === b.id) || (ra.id === b.id && rb.id === a.id)) reconciledEvent = true;
+    });
+    const beforeCount = game.state.stats.reconciliations ?? 0;
+    const beforeScore = scRec.relationships.get(a, b);
+    const sRec = tryOne(scRec, 'neigh_reconcile');
+    out.reconcile_opened = Boolean(sRec);
+    if (sRec) {
+      for (let i = 0; i < 650; i++) {
+        if (game.state.time.paused) game.state.time.paused = false;
+        game.update(1 / 60);
+        if (!scRec.mahalle.active.includes(sRec)) break;
+      }
+    }
+    off();
+    out.reconcile_event = reconciledEvent;
+    out.reconcile_stats_inc = (game.state.stats.reconciliations ?? 0) > beforeCount;
+    out.reconcile_score_up = scRec.relationships.get(a, b) > beforeScore;
+  }
+
+  return out;
+}, { takvim: takvimRaw, noKids: noKidsRaw, stepsPerHour: STEPS_PER_HOUR });
+
+check('56.1 (Bölüm 3): çay, süpürme, çalgıcı, ekmek, çorba, eser ve yıldız gerçek şartıyla açılır',
+  neighRes.porch_ok && neighRes.sweep_ok && neighRes.musician_ok && neighRes.bread_ok && neighRes.masterwork_ok && neighRes.soup_ok && neighRes.stargaze_ok,
+  JSON.stringify(neighRes));
+check('56.1 (Bölüm 3): şartı yokken komşuluk sahneleri açılmaz (yağmurda çalgıcı/yıldız, ekmeksiz/yeni gelensiz, esersiz, hastasız, gündüz yıldız)',
+  neighRes.musician_blocked_rain && neighRes.bread_blocked_empty && neighRes.bread_blocked_no_newcomer && neighRes.masterwork_blocked_none && neighRes.soup_blocked_healthy && neighRes.stargaze_blocked_day && neighRes.stargaze_blocked_rain,
+  JSON.stringify(neighRes));
+check('56.1 (Bölüm 3): barışma sahnesi yalnızca küs varken açılır ve var olan ConflictSystem.reconcile ile barıştırır',
+  neighRes.reconcile_blocked_peace && neighRes.reconcile_opened && neighRes.reconcile_event && neighRes.reconcile_stats_inc && neighRes.reconcile_score_up,
+  JSON.stringify(neighRes));
 check('56.1: sayfa hatası yok', errors.length === 0, errors.join('; '));
 
 await browser.close();

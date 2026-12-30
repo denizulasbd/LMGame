@@ -1,6 +1,7 @@
 // (56) Mahalle Hayatı SAF kural motoru: durum değiştirmez, zar çekmez.
 // Sahne şartları, boş zaman hesabı, kurala dayalı seçim, görünür yer bulma ve kayıt temizliği (≤ 0,5 KB).
 import { MAHALLE_RULES as R, MAHALLE_SCENES, FREE_LEISURE_ACTIVITIES, BENCH_BUILDING_TYPES } from '../data/mahalle.js';
+import { MASTERPIECES } from '../data/masterpieces.js';
 import { NEEDS, WORK_HOURS } from '../data/characters.js';
 import { seasonOf } from '../data/seasons.js';
 import { isRainActive } from '../data/weather.js';
@@ -426,6 +427,193 @@ export function evaluateMahalleScene(sceneId, env) {
         (c, i) => (i === 0 ? 'lead' : hasTrait(c, 'grumpy') ? 'grumpy' : 'helper'),
         (c) => (hasTrait(c, 'hardworking') ? 4 : hasTrait(c, 'grumpy') ? 2 : 0),
       );
+    }
+
+    case 'neigh_musician': {
+      if (!ctx.noRain || ctx.hour < 8 || ctx.hour >= 22 || free.length < 2) return null;
+      const musicians = adults.filter((a) => a.quirk === 'musician');
+      if (!musicians.length) return null;
+      const mus = [...musicians].sort((a, b) => ((a.id * 7 + ctx.day * 3) % 17) - ((b.id * 7 + ctx.day * 3) % 17))[0];
+      const others = free.filter((c) => c.id !== mus.id);
+      const near = sortNearby(others, { x: mus.tileX, y: mus.tileY }, (c) => (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') ? 4 : c.isChild ? 3 : 0));
+      if (near.length < 1) return null;
+      const chosen = [mus, ...near.slice(0, def.maxPeople - 1)];
+      const anchors = [{ x: mus.tileX, y: mus.tileY }];
+      const plaza = world.landmarks?.plaza;
+      if (plaza) anchors.push({ x: plaza.centerX, y: plaza.centerY + 2 });
+      for (const b of [...world.getCompleted('fountain'), ...world.getCompleted('gazebo'), ...world.getCompleted('inn')].filter(isUsable)) {
+        anchors.push({ x: b.tileX + 1, y: b.tileY + (b.definition?.size?.h ?? 1) });
+      }
+      for (const pt of anchors) {
+        if (!farFromActive(pt, activeScenes)) continue;
+        const cluster = pickVisibleCluster(world, pt, chosen.length, { cover, usedTiles, doorTiles, radius: 5 });
+        if (!cluster || !farFromActive(cluster.anchor, activeScenes)) continue;
+        return {
+          id: sceneId,
+          anchor: cluster.anchor,
+          spots: cluster.spots,
+          members: chosen.map((c, i) => ({
+            c,
+            role: i === 0 ? 'musician' : hasTrait(c, 'introvert') ? 'introvert' : hasTrait(c, 'grumpy') ? 'grumpy' : 'listener',
+          })),
+          fitBonus: 6 + chosen.length * 2,
+        };
+      }
+      return null;
+    }
+
+    case 'neigh_bread_gift': {
+      if ((state.resources?.bread ?? 0) <= 0 || ctx.storm || ctx.hour < 7 || ctx.hour >= 21 || adults.length < 2) return null;
+      // Gerçek yeni gelen: son 14 gün içinde kasabaya göçmen olarak katılmış boş yetişkin
+      const newcomers = adults.filter((c) => {
+        const arr = (c.memories ?? []).find((m) => m.kind === 'arrival' && !/ilk sakin/.test(m.text ?? ''));
+        return arr && ctx.day - arr.day >= 0 && ctx.day - arr.day <= 14;
+      });
+      if (!newcomers.length) return null;
+      const target = newcomers.sort((a, b) => a.id - b.id)[0];
+      const home = target.homeId ? world.getBuilding(target.homeId) : null;
+      const pt = home && isUsable(home)
+        ? { x: home.tileX + Math.floor((home.definition?.size?.w ?? 1) / 2), y: home.tileY + (home.definition?.size?.h ?? 1) }
+        : { x: target.tileX, y: target.tileY };
+      if (!farFromActive(pt, activeScenes)) return null;
+      const givers = sortNearby(
+        adults.filter((c) => c.id !== target.id),
+        pt,
+        (c) => (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') || hasTrait(c, 'glutton') ? 4 : 0),
+      );
+      if (givers.length < 1) return null;
+      const chosen = [givers[0], target, ...givers.slice(1, def.maxPeople - 1)];
+      const cluster = pickVisibleCluster(world, pt, chosen.length, { cover, usedTiles, doorTiles, preferFrontOf: home && isUsable(home) ? home : null, radius: 5 });
+      if (!cluster || !farFromActive(cluster.anchor, activeScenes)) return null;
+      return {
+        id: sceneId,
+        anchor: cluster.anchor,
+        spots: cluster.spots,
+        building: home && isUsable(home) ? home : null,
+        extra: target.name,
+        members: chosen.map((c, i) => ({ c, role: i === 0 ? 'giver' : i === 1 ? 'newcomer' : 'helper' })),
+        fitBonus: 8,
+      };
+    }
+
+    case 'neigh_soup_sick': {
+      if (ctx.storm || ctx.hour < 7 || ctx.hour >= 21 || adults.length < 2) return null;
+      // Gerçek hasta ya da hafif yaralı sakin (evinde/tedavide; sahneye çekilmez, kapısına gidilir)
+      const sickList = world.characters.filter((c) => !c.role && !c.away && (c.illness || c.isInjured) && c.homeId !== null);
+      for (const sick of sickList) {
+        const home = world.getBuilding(sick.homeId);
+        if (!home || !isUsable(home)) continue;
+        const pt = { x: home.tileX + Math.floor((home.definition?.size?.w ?? 1) / 2), y: home.tileY + (home.definition?.size?.h ?? 1) };
+        if (!farFromActive(pt, activeScenes)) continue;
+        const carers = sortNearby(
+          adults.filter((c) => c.id !== sick.id),
+          pt,
+          (c) => (getFriendship(state, c, sick) >= 20 ? 5 : hasTrait(c, 'cheerful') || c.lifeStage === 'elder' ? 3 : 0),
+        );
+        if (carers.length < 2) continue;
+        const chosen = carers.slice(0, def.maxPeople);
+        const cluster = pickVisibleCluster(world, pt, chosen.length, { cover, usedTiles, doorTiles, preferFrontOf: home, radius: 4 });
+        if (!cluster || !farFromActive(cluster.anchor, activeScenes)) continue;
+        return {
+          id: sceneId,
+          anchor: cluster.anchor,
+          spots: cluster.spots,
+          building: home,
+          extra: sick.name,
+          targetCharId: sick.id,
+          members: chosen.map((c, i) => ({ c, role: i === 0 ? 'carrier' : 'helper' })),
+          fitBonus: 9,
+        };
+      }
+      return null;
+    }
+
+    case 'neigh_masterwork': {
+      if (ctx.storm || ctx.hour < 8 || ctx.hour >= 21 || free.length < 2) return null;
+      const items = state.masterworks?.items ?? [];
+      if (!items.length) return null;
+      const freeById = new Map(adults.map((c) => [c.id, c]));
+      const sorted = [...items].sort((a, b) => (b.day ?? 0) - (a.day ?? 0) || (b.id ?? 0) - (a.id ?? 0));
+      for (const item of sorted) {
+        const maker = freeById.get(item.makerId);
+        if (!maker) continue;
+        const pt = { x: maker.tileX, y: maker.tileY };
+        const near = sortNearby(free.filter((c) => c.id !== maker.id), pt, (c) => (hasTrait(c, 'ambitious') || hasTrait(c, 'cheerful') ? 3 : 0));
+        if (near.length < 1) continue;
+        const chosen = [maker, ...near.slice(0, def.maxPeople - 1)];
+        const cluster = pickVisibleCluster(world, pt, chosen.length, { cover, usedTiles, doorTiles, radius: 5 })
+          ?? (world.landmarks?.plaza ? pickVisibleCluster(world, { x: world.landmarks.plaza.centerX, y: world.landmarks.plaza.centerY + 2 }, chosen.length, { cover, usedTiles, doorTiles, radius: 5 }) : null);
+        if (!cluster || !farFromActive(cluster.anchor, activeScenes)) continue;
+        const pieceName = MASTERPIECES[item.type]?.name ?? 'usta işi eser';
+        return {
+          id: sceneId,
+          anchor: cluster.anchor,
+          spots: cluster.spots,
+          extra: pieceName,
+          members: chosen.map((c, i) => ({ c, role: i === 0 ? 'maker' : hasTrait(c, 'introvert') ? 'introvert' : 'admirer' })),
+          fitBonus: 7 + chosen.length,
+        };
+      }
+      return null;
+    }
+
+    case 'neigh_stargaze': {
+      if (!ctx.clearNight || adults.length < 2) return null;
+      const extraAnchors = [...world.getCompleted('observatoryTerrace'), ...world.getCompleted('viewpoint')]
+        .filter(isUsable)
+        .map((b) => ({ x: b.tileX + 1, y: b.tileY + (b.definition?.size?.h ?? 1) }));
+      return pickOpenSpot(
+        def.minPeople,
+        def.maxPeople,
+        adults,
+        (c, i) => (i === 0 ? 'spotter' : hasTrait(c, 'introvert') ? 'introvert' : 'gazer'),
+        (c) => (hasTrait(c, 'natureLover') || c.quirk === 'stargazer' ? 5 : hasTrait(c, 'introvert') ? 3 : 0),
+        extraAnchors,
+      );
+    }
+
+    case 'neigh_reconcile': {
+      if (ctx.storm || ctx.hour < 8 || ctx.hour >= 22 || adults.length < 3 || !env.conflicts) return null;
+      // Gerçekten küs/kırgın iki yetişkin + ortak dost ya da yaşlı arabulucu
+      for (let i = 0; i < adults.length; i++) {
+        for (let j = i + 1; j < adults.length; j++) {
+          const a = adults[i];
+          const b = adults[j];
+          if (!env.conflicts.canReconcile(a, b)) continue;
+          const mediators = adults.filter((m) => m.id !== a.id && m.id !== b.id && (
+            m.lifeStage === 'elder'
+            || (getFriendship(state, m, a) >= 15 && getFriendship(state, m, b) >= 15)
+          ));
+          if (!mediators.length) continue;
+          const med = [...mediators].sort((x, y) => {
+            const sx = (x.lifeStage === 'elder' ? 10 : 0) + getFriendship(state, x, a) + getFriendship(state, x, b);
+            const sy = (y.lifeStage === 'elder' ? 10 : 0) + getFriendship(state, y, a) + getFriendship(state, y, b);
+            return sy - sx || x.id - y.id;
+          })[0];
+          const mid = { x: Math.round((a.tileX + b.tileX) / 2), y: Math.round((a.tileY + b.tileY) / 2) };
+          const anchors = [mid, { x: med.tileX, y: med.tileY }];
+          const plaza = world.landmarks?.plaza;
+          if (plaza) anchors.push({ x: plaza.centerX, y: plaza.centerY + 2 });
+          for (const pt of anchors) {
+            if (!farFromActive(pt, activeScenes)) continue;
+            const cluster = pickVisibleCluster(world, pt, 3, { cover, usedTiles, doorTiles, radius: 5 });
+            if (!cluster || !farFromActive(cluster.anchor, activeScenes)) continue;
+            return {
+              id: sceneId,
+              anchor: cluster.anchor,
+              spots: cluster.spots,
+              extra: med.name,
+              members: [
+                { c: a, role: 'sideA' },
+                { c: b, role: 'sideB' },
+                { c: med, role: 'mediator' },
+              ],
+              fitBonus: 14,
+            };
+          }
+        }
+      }
+      return null;
     }
 
     default:

@@ -301,6 +301,143 @@ export const MAHALLE_LINES = {
     ],
   },
 
+  neigh_musician: {
+    gather: [
+      'Teller akortlu, gelin bir ezgi çalayım!',
+      'Meydandan müzik sesi geliyor, koşun!',
+      'Şöyle oturun bakalım, eski bir türkü var.',
+      'Biraz nefeslenelim, tatlı bir melodi!',
+    ],
+    main: [
+      'Ne güzel çalıyor, eline koluna sağlık!',
+      'Bu ezgiyi duyunca insanın içi açılıyor.',
+      'Ritim tutalım komşular, harika gidiyor!',
+      'Şu nağmeye bak, bütün sokak durdu!',
+      'Bir kuple daha çal, çok iyi geldi!',
+      'İnsanın yorgunluğu uçup gidiyor valla.',
+    ],
+    close: [
+      'Alkışlar sana, ne güzel dinlendik!',
+      'Yüreğine sağlık, yarın da bekleriz!',
+      'Sokak şenlendi, sağ olasın çalgıcı!',
+      'Ne güzel anı oldu, eline sağlık.',
+    ],
+    grumpy: [
+      'Sesi biraz kısık çal... neyse güzelmiş.',
+      'Başıma iş açtın ama ayağım ritim tuttu.',
+    ],
+  },
+  neigh_bread_gift: {
+    gather: [
+      'Yeni komşumuza sıcak ekmek götürelim!',
+      'Fırından yeni çıktı, hoş geldin diyelim.',
+      'Buyur komşu, kasabamıza hoş geldin!',
+      'Kapıyı çaldık, sıcak ekmek getirdik.',
+    ],
+    main: [
+      'Aaa, ne zahmet ettiniz, çok sağ olun!',
+      'Kokusuna bak, mis gibi sıcacık ekmek!',
+      'Yabancılık çekme, ne gerekirse buradayız.',
+      'Komşuluk böyle başlar, afiyet olsun!',
+      'İyi ki geldiniz, hemen ısındım buraya.',
+      'İlk ekmek bizden, çayı da sonra içeriz.',
+    ],
+    close: [
+      'Ellerinize sağlık, çok mutlu oldum!',
+      'Tekrar hoş geldin, kapımız hep açık.',
+      'Afiyetle ye komşu, yarın görüşürüz!',
+      'Böyle karşılanmak paha biçilmez valla.',
+    ],
+  },
+  neigh_soup_sick: {
+    gather: [
+      '{extra} hastaymış, sıcak çorba yaptık.',
+      'Kapısına kadar götürelim, yorulmasın.',
+      'Sessiz olalım da dinlenmesini bölmeyelim.',
+      'Dumanı üstünde, hemen kapıya bırakalım.',
+    ],
+    main: [
+      'Kapının önüne bıraktık, şifa olsun!',
+      'Bir kâse sıcak çorba hemen toparlar.',
+      'Geçmiş olsun {extra}, tez vakte iyileş!',
+      'Rahat rahat dinlensin, işini düşünmesin.',
+      'Nane limon da kattım, boğazına iyi gelir.',
+      'Komşuluk kara günde belli olur işte.',
+    ],
+    close: [
+      'Allah şifa versin, yarın yine uğrarız.',
+      'İçini ısıtsın, tez zamanda ayağa kalksın.',
+      'Gidelim de güzelce uyuyup dinlensin.',
+      'Böyle el verince herkes çabuk toparlar.',
+    ],
+  },
+  neigh_masterwork: {
+    gather: [
+      'Komşular, yeni eserim bitti, bir bakın!',
+      'Vay, ustanın yeni işi çıkmış, koşun!',
+      'Günlerdir uğraşıyordum, sonunda tamam.',
+      'Gelin yakından görün, ince işçilik!',
+    ],
+    main: [
+      'Aman Allahım, bu {extra} şahane olmuş!',
+      'Şu detaya bak, eline emeğine sağlık!',
+      'Böyle ince işçilik her yerde görülmez.',
+      'Kasabamızın gururu oldu bu eser valla!',
+      'Her çizgisinde ayrı bir emek var, helal!',
+      'Beğendiyseniz bütün yorgunluğuma değdi.',
+    ],
+    close: [
+      'Ellerin dert görmesin usta, harika!',
+      'Gözümüz gönlümüz açıldı, tebrikler!',
+      'Sağ olun komşular, beğendiniz ya yeter.',
+      'Nice böyle güzel eserlere inşallah!',
+    ],
+  },
+  neigh_stargaze: {
+    gather: [
+      'Gökyüzü pırıl pırıl, yıldızlara bakalım.',
+      'Bu gece hiç bulut yok, tam seyirlik.',
+      'Şöyle başımızı kaldırıp nefes alalım.',
+      'Gecenin serinliği ne hoş, gelin hele.',
+    ],
+    main: [
+      'Bak şu parlak yıldız her gece orada.',
+      'Şu üçlü kepçeye benziyor, gördün mü?',
+      'Geceleri kasaba ne kadar huzurlu oluyor.',
+      'Yıldızlar sanki el uzatsak değecek gibi.',
+      'Kayan bir yıldız gördüm sanki, dilek tut!',
+      'Şu sessizlikte gökyüzünü izlemek şifa.',
+    ],
+    close: [
+      'Güzel seyrettik, artık uyku vakti.',
+      'İyi geceler komşular, tatlı rüyalar.',
+      'Yıldızlar altında içimiz ferahladı.',
+      'Hava açtıkça yine çıkıp bakalım.',
+    ],
+  },
+  neigh_reconcile: {
+    gather: [
+      'Gelin hele ikiniz, şu kırgınlık bitsin.',
+      'İki güzel insan küs kalmasın artık.',
+      'Bir soluklanıp yüz yüze konuşalım bari.',
+      'Benim hatırıma şu dargınlığı kapatalım.',
+    ],
+    main: [
+      'Aslında o gün biraz sert çıktım, kusura bakma.',
+      'Ben de alttan alabilirdim, haklısın.',
+      'İşte böyle, kırgınlık büyütmeye değmez!',
+      'Aynı mahalledeyiz, birbirimize lazım oluruz.',
+      'El sıkışın bakalım, eski defter kapansın!',
+      'Oh be, üstümden koca bir yük kalktı.',
+    ],
+    close: [
+      'Helalleştik ya, artık gönlümüz rahat!',
+      'İyi ki araya girdin, çok sağ olasın.',
+      'Bundan sonra selamımız hiç eksilmesin.',
+      'Mahalle barışıyla güzel, yüzünüz gülsün!',
+    ],
+  },
+
   // Kişiliğe göre sahne içi tepkiler (her sahnede uygun yerde kullanılabilir)
   personality: {
     introvert: [
@@ -358,4 +495,9 @@ export const MAHALLE_JOURNAL = {
   kids_story: (a) => `${a} çocukları çevresine toplayıp eski bir masal anlattı.`,
   neigh_porch_tea: (a, b) => `${a} ile ${b} kapı önünde çay demleyip komşularla sohbet etti.`,
   neigh_sweep: (a, b) => `${a} ve ${b} el birliğiyle kapı önünü süpürüp pırıl pırıl yaptı.`,
+  neigh_musician: (a) => `${a} meydanda ezgi çaldı; komşular çevresinde toplanıp alkış tuttu.`,
+  neigh_bread_gift: (a, b) => `${a} yeni komşu ${b} için kapısına sıcak ekmek götürdü.`,
+  neigh_soup_sick: (a, b, extra) => `${a} ile ${b}, hasta olan ${extra || 'komşuları'} için kapısına sıcak çorba bıraktı.`,
+  neigh_masterwork: (a, _b, extra) => `${a} yeni eseri ${extra || 'usta işi yapıtı'}nı komşularına gösterdi.`,
+  neigh_reconcile: (a, b, extra) => `${extra || 'Ortak dostları'} araya girdi; ${a} ile ${b} kırgınlığı geride bırakıp barıştı.`,
 };

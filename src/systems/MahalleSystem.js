@@ -307,6 +307,7 @@ export class MahalleSystem {
       buildingId: cand.building?.id ?? null,
       placeName: cand.building?.name ?? 'Kasaba Meydanı',
       extra: cand.extra ?? null,
+      targetCharId: cand.targetCharId ?? null,
       animalId: cand.animal?.id ?? null,
       flockRef: cand.flockRef ?? null,
       members,
@@ -688,6 +689,106 @@ export class MahalleSystem {
           break;
         }
 
+        case 'neigh_musician': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = m.role === 'musician' ? 'down' : FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3 && m.role !== 'musician') c.facing = 'down';
+          c.pose = 'gather';
+          if (m.role === 'musician') {
+            c.gesture = 'sway';
+          } else if (m.role === 'introvert') {
+            c.gesture = 'think';
+          } else if (m.role === 'grumpy') {
+            c.gesture = progress < 0.45 ? 'sulk' : 'clap';
+          } else {
+            c.gesture = progress > 0.55 && m.personality === 'socialButterfly' ? 'dance' : (progress > 0.4 ? 'clap' : 'sway');
+          }
+          break;
+        }
+
+        case 'neigh_bread_gift': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
+          c.pose = 'gather';
+          if (m.role === 'giver') {
+            c.prop = 'bread';
+            c.gesture = progress < 0.45 ? 'hold' : 'give';
+          } else if (m.role === 'newcomer') {
+            c.prop = progress >= 0.6 ? 'bread' : null;
+            c.gesture = progress < 0.5 ? 'wave' : 'cheer';
+          } else {
+            c.gesture = m.personality === 'glutton' ? 'sip' : 'clap';
+          }
+          break;
+        }
+
+        case 'neigh_soup_sick': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = 'up'; // hasta komşunun kapısına dönük
+          c.pose = 'gather';
+          if (m.role === 'carrier') {
+            c.prop = progress < 0.7 ? 'cup' : null;
+            c.gesture = progress < 0.45 ? 'hold' : progress < 0.75 ? 'give' : 'bow';
+          } else {
+            c.gesture = progress < 0.5 ? 'wave' : 'bow';
+          }
+          break;
+        }
+
+        case 'neigh_masterwork': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = m.role === 'maker' ? 'down' : FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3 && m.role !== 'maker') c.facing = 'down';
+          c.pose = 'gather';
+          if (m.role === 'maker') {
+            c.prop = 'rosette';
+            c.gesture = progress < 0.5 ? 'wave' : 'bow';
+          } else if (m.role === 'introvert') {
+            c.gesture = 'think';
+          } else {
+            c.gesture = progress < 0.45 ? 'think' : 'clap';
+          }
+          break;
+        }
+
+        case 'neigh_stargaze': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.pose = 'gather';
+          c.facing = 'up'; // hep birlikte gece gökyüzüne bakarlar
+          if (m.role === 'spotter') {
+            c.gesture = progress < 0.5 ? 'wave' : 'think';
+          } else if (m.role === 'introvert') {
+            c.gesture = 'think';
+          } else {
+            c.gesture = progress > 0.6 ? 'cheer' : 'think';
+          }
+          break;
+        }
+
+        case 'neigh_reconcile': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
+          c.pose = 'gather';
+          if (m.role === 'mediator') {
+            c.gesture = progress < 0.55 ? 'wave' : 'clap';
+          } else {
+            c.gesture = progress < 0.55 ? 'sulk' : 'bow';
+          }
+          // Asıl olayın ikinci yarısında var olan barışma sistemini çalıştır (yeni hesap yazma)
+          if (!scene.reconciledDone && progress >= 0.55 && this.conflicts) {
+            const sideA = alive.find((x) => x.m.role === 'sideA')?.c;
+            const sideB = alive.find((x) => x.m.role === 'sideB')?.c;
+            if (sideA && sideB && this.conflicts.canReconcile(sideA, sideB)) {
+              this.conflicts.reconcile(sideA, sideB, 'chat');
+              scene.reconciledDone = true;
+              scene.steps.push(`${sideA.name} ile ${sideB.name} el sıkışıp barıştı`);
+            }
+          }
+          break;
+        }
+
         default: {
           if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
           c.facing = FACE(cx - c.x, cy - c.y);
@@ -756,8 +857,10 @@ export class MahalleSystem {
   }
 
   pickSceneLine(scene, m, c, phase) {
+    const def = MAHALLE_SCENES[scene.key];
     const bank = MAHALLE_LINES[scene.key] ?? {};
     const persBank = MAHALLE_LINES.personality ?? {};
+    const allowPers = m.personality !== 'glutton' || Boolean(def?.hasTreat);
     const pools = [];
     if (phase === 'close' && m.lowFunAtStart && persBank.lowMoodRecover) {
       pools.push(persBank.lowMoodRecover);
@@ -765,11 +868,11 @@ export class MahalleSystem {
     if ((m.role === 'watcher' || m.role === 'grumpy') && bank[m.role]) {
       pools.push(bank[m.role]);
     }
-    if (phase === 'main' && scene.speechIdx % 2 === 0 && persBank[m.personality] && m.role !== 'teller') {
+    if (phase === 'main' && scene.speechIdx % 2 === 0 && allowPers && persBank[m.personality] && m.role !== 'teller' && scene.key !== 'neigh_reconcile') {
       pools.push(persBank[m.personality]);
     }
     if (bank[phase]) pools.push(bank[phase]);
-    if (persBank[m.personality]) pools.push(persBank[m.personality]);
+    if (allowPers && persBank[m.personality]) pools.push(persBank[m.personality]);
 
     const vars = {
       place: scene.placeName,
@@ -929,6 +1032,10 @@ export class MahalleSystem {
     for (const { m, c } of participants) {
       const gain = m.lowFunAtStart ? R.funGainLowMood : R.funGainBase;
       c.needs.fun = clamp((c.needs.fun ?? 50) + gain, 0, 100);
+    }
+    if (scene.key === 'neigh_soup_sick' && scene.targetCharId) {
+      const target = this.world.getCharacter(scene.targetCharId);
+      if (target) target.needs.fun = clamp((target.needs.fun ?? 50) + 3, 0, 100);
     }
     for (let i = 0; i < participants.length; i++) {
       for (let j = i + 1; j < participants.length; j++) {
