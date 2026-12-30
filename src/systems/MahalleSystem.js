@@ -17,6 +17,7 @@ import {
   speedTier,
   neededGameMinutes,
   isTownMahalleSilenced,
+  isTownEventImminent,
   isEligibleForMahalle,
   personalityTagOf,
   isLowFun,
@@ -282,6 +283,7 @@ export class MahalleSystem {
     const hour = tick?.hour ?? this.state.time?.hour ?? 12;
     const speed = this.state.time?.speed ?? 1;
     const needMin = neededGameMinutes(speed);
+    if (!onlySceneId && isTownEventImminent(this.state, this.world, needMin)) return null;
     const free = this.world.characters.filter((c) =>
       isEligibleForMahalle(this.state, c, hour, needMin, this.personCountToday.get(c.id) ?? 0)
     );

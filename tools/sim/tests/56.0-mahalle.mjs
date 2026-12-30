@@ -42,6 +42,7 @@ const runRes = await page.evaluate(({ raw, stepsPerHour }) => {
   }
 
   // 17:00 -> 20:00 akşam boş zamanı (1x): sahneler 1x'te >= 10 gerçek sn izlenebilmeli
+  mahalle.dissolveAll('test');
   scene.weather.force('sunny');
   const before1x = mahalle.log.length;
   game.state.time.speed = 1;

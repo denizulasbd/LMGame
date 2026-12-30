@@ -4,9 +4,13 @@
 import { MAHALLE_RULES as R, MAHALLE_SCENES, MAHALLE_FORMATIONS, FREE_LEISURE_ACTIVITIES, BENCH_BUILDING_TYPES } from '../data/mahalle.js';
 import { MASTERPIECES } from '../data/masterpieces.js';
 import { NEEDS, WORK_HOURS } from '../data/characters.js';
-import { seasonOf } from '../data/seasons.js';
+import { FESTIVAL } from '../data/town.js';
+import { SEASON_FESTIVAL } from '../data/festivals.js';
+import { FAIR } from '../data/fair.js';
+import { getSeason, seasonOf } from '../data/seasons.js';
 import { isRainActive } from '../data/weather.js';
 import { isBedtime, isWorkHours } from '../ai/TraitProfile.js';
+import { townFun } from './TownStatus.js';
 import { boxOf, isOpen } from './StageLayout.js';
 import { getFriendship } from './Friendship.js';
 
@@ -42,6 +46,54 @@ export function isTownMahalleSilenced(state) {
   return false;
 }
 
+/**
+ * Akşam şenliği, mevsim festivali, panayır ya da bilinen bir baskın/toplanma yakınsa
+ * ve sahne başlamadan önce bitmeyecekse true döner (sahne hiç açılmaz, yarıda dağılmaz).
+ */
+export function isTownEventImminent(state, world, needMin) {
+  if (!state) return true;
+  const hour = state.time?.hour ?? 12;
+  const day = state.time?.day ?? 1;
+  // Gerçek beklenen sahne süresi (toplanma + asıl olay + kapanış; fazla şişirip 17:00'yi tamamen kapatmaz)
+  const margin = Math.max(45, needMin - 8);
+
+  // 1) Akşam şenliği (FESTIVAL.startHour = 19): koşullar uygunsa başlamadan önce yeni sahne açma
+  const fest = state.events?.festival;
+  if (!fest?.active && day - (fest?.lastDay ?? -99) >= FESTIVAL.minDaysBetween
+    && (state.characters?.length ?? 0) >= FESTIVAL.minPopulation
+    && !isRainActive(state.weather)
+    && townFun(state) >= FESTIVAL.minFun - 5) {
+    const hasVenue = !world?.getCompleted || FESTIVAL.venues.some((t) => (world.getCompleted(t)?.length ?? 0) > 0);
+    if (hasVenue && hour < FESTIVAL.startHour && (FESTIVAL.startHour - hour) * 60 < margin) {
+      return true;
+    }
+  }
+
+  // 2) Mevsim kapanış festivali (SEASON_FESTIVAL.startHour = 15)
+  const sInfo = getSeason(day);
+  const fairToday = Boolean(state.currentFestival && state.currentFestival.day === day);
+  if (!fairToday && (sInfo.dayOfSeason === sInfo.daysInSeason || state.seasonFestival?.stage === 'announced')) {
+    if (hour < SEASON_FESTIVAL.startHour && (SEASON_FESTIVAL.startHour - hour) * 60 < margin) {
+      return true;
+    }
+  }
+
+  // 3) Mevsimlik panayır şenlik saati (FAIR.partyHour = 18)
+  if (fairToday && state.currentFestival.phase === 'prep') {
+    if (hour < FAIR.partyHour && (FAIR.partyHour - hour) * 60 < margin) {
+      return true;
+    }
+  }
+
+  // 4) Yaklaşan haydut baskını
+  const raid = state.crisis?.raid;
+  if (raid && Number.isFinite(raid.arriveAt) && (state.totalMinutes ?? 0) >= raid.arriveAt - margin) {
+    return true;
+  }
+
+  return false;
+}
+
 /** Sakinin şu an acil ihtiyaç, uyku ya da mesai başlamadan önce sahip olduğu tahmini boş oyun dakikası. */
 export function freeMinutesOf(c, hour, cold = false) {
   if (!c || !c.profile) return 0;
@@ -56,7 +108,8 @@ export function freeMinutesOf(c, hour, cold = false) {
   let toWork = Infinity;
   if (!c.isChild && !c.retired) {
     if (isWorkHours(hour)) {
-      toWork = 0;
+      // Öğle saatlerinde (11:00-16:00) yalnızca Brain'in gerçekten molaya çıkardığı (onBreak) sakin katılabilir; iş ASLA bölünmez.
+      toWork = hour >= 11 && hour < 16 && c.task?.onBreak && FREE_LEISURE_ACTIVITIES.has(c.task.activity) ? Infinity : 0;
     } else if (hour < WORK_HOURS.start) {
       toWork = (WORK_HOURS.start - hour) * 60;
     } else {
