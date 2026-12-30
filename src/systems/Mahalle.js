@@ -220,6 +220,8 @@ export function lineMatchesContext(entry, role, ctx, scene) {
   if (Array.isArray(entry.roles) && entry.roles.length > 0 && !entry.roles.includes(role)) return false;
   if (Array.isArray(entry.allow) && entry.allow.length > 0 && !entry.allow.includes(scene?.key)) return false;
   if (Array.isArray(entry.deny) && entry.deny.includes(scene?.key)) return false;
+  // Masal sözleri yalnızca anlatılan masala ait olabilir (çocuğun sorusu masala uyar)
+  if (entry.tale !== undefined && entry.tale !== scene?.tale) return false;
   if (Array.isArray(entry.req)) {
     for (const r of entry.req) {
       if (r === 'sunnyDay' && !ctx?.sunnyDay) return false;

@@ -1,7 +1,7 @@
 // (56) Mahalle Hayatı sahne yöneticisi: sıradan günlerde kasabada 2-6 kişilik, üç adımlı (toplanma, asıl olay, kapanış)
 // sıcak mahalle sahnelerini yürütür. Kurallar src/systems/Mahalle.js'te, metinler src/data/mahalle*.js'tedir. Zar çekmez.
 import { MAHALLE_RULES as R, MAHALLE_SCENES, MAHALLE_SCENE_IDS } from '../data/mahalle.js';
-import { MAHALLE_LINES, MAHALLE_JOURNAL, MAHALLE_MEMORIES } from '../data/mahalleLines.js';
+import { MAHALLE_TALE_COUNT, MAHALLE_LINES, MAHALLE_JOURNAL, MAHALLE_MEMORIES } from '../data/mahalleLines.js';
 import { getSeason } from '../data/seasons.js';
 import { isRainActive } from '../data/weather.js';
 import { coverMap } from '../rendering/CoverMap.js';
@@ -393,6 +393,7 @@ export class MahalleSystem {
       escapePath: cand.escapePath ?? null,
       escapeGate: cand.escapeGate ?? null,
       seats: cand.seats ?? null,
+      tale: 1 + ((this.day + id) % MAHALLE_TALE_COUNT),
       members,
       memberMeta: cand.members.map((m) => ({
         id: m.c.id,
@@ -1185,12 +1186,11 @@ export class MahalleSystem {
     const vars = { place: scene.placeName, extra: scene.extra ?? '' };
     const beat = scene.phaseBeat ?? 0;
 
-    // Son konuşmayan adayları öne al ki sahnede karşılıklı akış olsun
-    const orderedCands = [...candidates].sort((a, b) => {
-      const la = a.c.id === scene.lastSpeakerId ? 1 : 0;
-      const lb = b.c.id === scene.lastSpeakerId ? 1 : 0;
-      return la - lb || a.c.id - b.c.id;
-    });
+    // Karşılıklı akış: ilk adımdan sonra son konuşan susar, sıra ötekilere geçer (soru ve ikram karşılıksız kalmasın)
+    const orderedCands = candidates
+      .filter(({ c }) => beat === 0 || c.id !== scene.lastSpeakerId)
+      .sort((a, b) => a.c.id - b.c.id);
+    if (!orderedCands.length) return null;
 
     const tryPool = (entries, cands, startOffset = 0) => {
       if (!Array.isArray(entries) || !entries.length) return null;
@@ -1211,58 +1211,40 @@ export class MahalleSystem {
     };
 
     const seedOff = this.day * 7 + scene.id * 5 + scene.speechIdx * 3;
+    const phaseEntries = Array.isArray(bank[phase]) ? bank[phase] : [];
+    const atStep = (n) => phaseEntries.filter((e) => (e.step ?? 0) === n);
+    const maxStep = Math.max(0, ...phaseEntries.map((e) => e.step ?? 0));
 
     // 1) Kapanışta keyfi düşük katılımcı biraz toparlandığını söyleyebilir
     if (phase === 'close' && beat === 1 && persBank.lowMoodRecover) {
       const lowCands = orderedCands.filter(({ m }) => m.lowFunAtStart);
-      if (lowCands.length) {
-        const res = tryPool(persBank.lowMoodRecover, lowCands, seedOff);
+      const res = lowCands.length ? tryPool(persBank.lowMoodRecover, lowCands, seedOff) : null;
+      if (res) return res;
+    }
+
+    // 2) Sıradaki adım (açan söz ya da ona cevap), yoksa daha sonraki adımlar
+    for (let n = Math.min(beat, maxStep); n <= maxStep; n++) {
+      const res = tryPool(atStep(n), orderedCands, seedOff);
+      if (res) return res;
+      if (beat === 0) return null; // açan kişi henüz hazır değilse bekle
+    }
+
+    // 3) Asıl olayda cevaplardan sonra izleyici / huysuz ya da kişilik tepkisi
+    if (phase === 'main') {
+      for (const wc of orderedCands.filter(({ m }) => (m.role === 'watcher' || m.role === 'grumpy') && bank[m.role])) {
+        const res = tryPool(bank[wc.m.role], [wc], seedOff + wc.c.id);
+        if (res) return res;
+      }
+      const persRolesBlocked = new Set(['teller', 'musician', 'sideA', 'sideB', 'mediator']);
+      for (const pc of orderedCands) {
+        const pPool = persRolesBlocked.has(pc.m.role) ? null : persBank[pc.m.personality];
+        const res = pPool ? tryPool(pPool, [pc], seedOff + pc.c.id) : null;
         if (res) return res;
       }
     }
 
-    // 2) Asıl olayda (beat >= 1) izleyici / huysuz rol veya uygun kişilik tepkisi (sıralı ana cümlelerden sonra)
-    const phaseEntries = Array.isArray(bank[phase]) ? bank[phase] : [];
-    const exactBeat = phaseEntries.filter((e) => (e.step ?? 0) === beat);
-    const nextBeats = phaseEntries.filter((e) => (e.step ?? 0) > beat).sort((a, b) => (a.step ?? 0) - (b.step ?? 0));
-    const anyPhase = phaseEntries;
-
-    // Önce tam sıradaki (step === beat) olay / tepki sözü
-    const resExact = tryPool(exactBeat, orderedCands, seedOff);
-    if (resExact) return resExact;
-
-    // Asıl olayda izleyici / huysuz veya sahneye uygun kişilik tepkisi (beat >= 1)
-    if (phase === 'main' && beat >= 1) {
-      const watchCands = orderedCands.filter(({ m }) => (m.role === 'watcher' || m.role === 'grumpy') && bank[m.role]);
-      for (const wc of watchCands) {
-        const resW = tryPool(bank[wc.m.role], [wc], seedOff + wc.c.id);
-        if (resW) return resW;
-      }
-      const persRolesBlocked = new Set(['teller', 'musician', 'sideA', 'sideB', 'mediator']);
-      for (const pc of orderedCands) {
-        if (persRolesBlocked.has(pc.m.role)) continue;
-        const pPool = persBank[pc.m.personality];
-        if (!pPool) continue;
-        const resP = tryPool(pPool, [pc], seedOff + pc.c.id);
-        if (resP) return resP;
-      }
-    }
-
-    // Sıradaki sonraki adım (step > beat), sonra aynı evrenin kalan sözleri
-    const resNext = tryPool(nextBeats, orderedCands, seedOff);
-    if (resNext) return resNext;
-    const resAny = tryPool(anyPhase, orderedCands, seedOff);
-    if (resAny) return resAny;
-
-    // Son yedek: kapanışta keyfi toparlanan varsa
-    if (phase === 'close' && persBank.lowMoodRecover) {
-      const lowCands = orderedCands.filter(({ m }) => m.lowFunAtStart);
-      if (lowCands.length) {
-        const resL = tryPool(persBank.lowMoodRecover, lowCands, seedOff);
-        if (resL) return resL;
-      }
-    }
-    return null;
+    // 4) Sohbet sürerse ilk adım dışındaki sözler (açan söz yeniden söylenmez)
+    return tryPool(phaseEntries.filter((e) => (e.step ?? 0) > 0), orderedCands, seedOff);
   }
 
   /** Görünürlük örneklemesi (CoverMap ile ölçülür). */
