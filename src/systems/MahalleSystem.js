@@ -179,10 +179,15 @@ export class MahalleSystem {
   /** Bankta oturan birinin ne kadarı örtülür? (Bankın kendisi sayılmaz; öndeki çatı ve ağaçlar sayılır.) */
   benchCover(bench) {
     const season = getSeason(this.state.time?.day ?? 1).key;
+    // Örtü önbelleği yenilenince (bina / mevsim değişimi) bu da yenilenir
+    this.ensureCover();
+    const cached = (this.cover.benches ??= new Map()).get(bench.id);
+    if (cached !== undefined) return cached;
     const world = { map: this.world.map, buildings: this.world.buildings.filter((b) => b !== bench) };
     const tiles = Array.from({ length: bench.definition?.size?.w ?? 1 }, (_v, i) => ({ x: bench.tileX + i, y: bench.tileY }));
-    const map = coverMap(world, tiles, season, []);
-    return Math.max(0, ...map.values());
+    const value = Math.max(0, ...coverMap(world, tiles, season, []).values());
+    this.cover.benches.set(bench.id, value);
+    return value;
   }
 
   ensureCover() {
