@@ -35,6 +35,7 @@ import {
 } from './Wants.js';
 import { addMemory } from './MemorySystem.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 
 const DAY = 1440;
 const isParentOf = (p, kid) => kid.parentIds.includes(p.id) || (kid.parents ?? []).includes(p.id);
@@ -268,10 +269,10 @@ export class WantSystem {
   say(c, lines, entry, icon) {
     if (!c.visible || c.away) return;
     c.showBubble(icon, WANT_RULES.bubbleSeconds);
-    if (c.speech || !lines || lines.length === 0) return;
+    if (c.speech || c._inTalk || !lines || lines.length === 0) return;
     if (this.rng.next() >= WANT_RULES.speechChance) return;
-    const text = lines[Math.floor(this.rng.next() * lines.length)];
-    c.speech = { text: text.replace('{who}', entry.whoName ?? ''), at: -1, duration: WANT_RULES.speechSeconds };
+    const start = Math.floor(this.rng.next() * lines.length);
+    speakSolo(this.state, c, lines, WANT_RULES.speechSeconds, { start, fill: (s) => s.replace('{who}', entry.whoName ?? ''), thin: true });
   }
 
   // -------------------------------------------------------------------------------------------------------------------

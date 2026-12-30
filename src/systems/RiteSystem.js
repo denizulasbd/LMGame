@@ -20,6 +20,7 @@ import { RITE_RULES as R, SPECIAL_RULES as S, FAREWELL_LINES, CELEBRATE_LINES } 
 import { LOYALTY_SOURCES } from '../data/loyalty.js';
 import { MOODLETS } from '../data/moodlets.js';
 import { engineOn } from './Engines.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 import {
   emptyRites,
   riteVenue,
@@ -100,8 +101,8 @@ export class RiteSystem {
 
   say(c, lines, who) {
     if (!c || !c.visible || c.away || c.speech || !lines?.length) return;
-    const text = lines[Math.floor(this.rng.next() * lines.length)];
-    c.speech = { text: text.replace('{who}', who ?? ''), at: -1, duration: 3.4 };
+    const start = Math.floor(this.rng.next() * lines.length);
+    speakSolo(this.state, c, lines, 3.4, { start, fill: (s) => s.replace('{who}', who ?? ''), thin: false, urgent: true });
   }
 
   // -------------------------------------------------------------------------------------------------------------------

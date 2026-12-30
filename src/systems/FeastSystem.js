@@ -22,6 +22,7 @@ import { planFeast } from './Feast.js';
 import { palateUntil } from './Refinery.js';
 import { currentFair } from './Fair.js';
 import { storageLimit } from './Granary.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 
 export class FeastSystem {
   /**
@@ -178,13 +179,14 @@ export class FeastSystem {
   }
 
   maybeSpeak(c, feast, minutes) {
-    if (!c.visible || c.speech) return;
+    if (!c.visible || c.speech || c._inTalk) return;
     const quirk = QUIRK_LINES[c.quirk];
     const mul = c.quirk === 'festive' ? FEAST.festiveSpeechMul : c.quirk === 'craftsman' ? FEAST.craftsmanSpeechMul : c.quirk === 'entrepreneur' ? FEAST.entrepreneurSpeechMul : 1;
     if (this.rng.next() >= FEAST.speechPerMinute * mul * minutes) return;
     // Huya özgü söz çoğunlukla; yoksa genel kadeh / lokma sözü
     const lines = quirk && this.rng.next() < 0.7 ? quirk : TOAST_LINES[feast.tier];
-    c.speech = { text: this.rng.pick(lines), at: -1, duration: FEAST.speechSeconds };
+    const start = Math.floor(this.rng.next() * lines.length);
+    speakSolo(this.state, c, lines, FEAST.speechSeconds, { start, thin: true });
   }
 }
 

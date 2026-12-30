@@ -91,6 +91,7 @@ import { CraftsmanshipSystem } from '../systems/CraftsmanshipSystem.js';
 import { ExpeditionSystem } from '../systems/ExpeditionSystem.js';
 import { LandscapeSystem } from '../systems/LandscapeSystem.js';
 import { SocialSystem } from '../systems/SocialSystem.js';
+import { TalkSystem } from '../systems/TalkSystem.js'; // (55)
 import { WeddingConfetti } from '../rendering/WeddingConfetti.js';
 import { GoldenAgeSystem } from '../systems/GoldenAgeSystem.js';
 import { ChimeWaves } from '../rendering/ChimeWaves.js';
@@ -263,6 +264,7 @@ export class TownScene extends Scene {
     this.discontent = new DiscontentSystem(this.game, this.world, speech41, { economy: this.economy });
     this.rites = new RiteSystem(this.game, this.world, speech41, { economy: this.economy, relationships: this.relationships, loyalty: this.loyalty });
     this.social = new SocialSystem(this.game, this.world, new Random(life + 19), { relationships: this.relationships });
+    this.talk = new TalkSystem(this.game, this.world, { relationships: this.relationships, moodlets: this.moodlets }); // (55)
     this.crafting = new CraftingSystem(this.game, this.world, this.economy);
     this.equipmentWear = new EquipmentWearSystem(this.game, this.world, { attract: this.attract }); // (40.1)
     this.marketCycle = new MarketCycleSystem(this.game, { attract: this.attract }); // (40.2)
@@ -436,6 +438,7 @@ export class TownScene extends Scene {
       this.fairSystem,
       this.stall, // (54.1) şenlik tezgâhı: sahneden hemen önce
       this.festivalScene, // (53) şenlik perdeleri: davranış ve şenlik sistemlerinden sonra
+      this.talk, // (55) karşılıklı sohbetler (şenlik sahnesinden sonra: sahne varken susar)
       this.feastSystem,
       this.guestSystem,
       this.hire, // (39.0)
@@ -488,6 +491,7 @@ export class TownScene extends Scene {
       this.rites,
       this.family,
       this.social,
+      this.talk, // (55)
       this.crafting,
       this.equipmentWear, // (40.1)
       this.marketCycle, // (40.2)
@@ -1357,6 +1361,7 @@ export class TownScene extends Scene {
       // (29.8) balon sınırı 12: öncelik seçili sakin (konuşma, düşünce), sonra konuşmalar, sonra düşünceler
       const budget = this.expression.beginFrame(renderer);
       const sel = this.selectedId;
+      budget.priorityIds = sel !== null ? this.talk.partnersOf(sel) : null; // (55) seçili sakin ve konuştuğu kişi öncelikli
       const minutes = this.game.state.totalMinutes;
       drawSpeechBubbles(renderer, this.camera, this.world.characters, budget, sel, 1);
       drawThoughtBubbles(renderer, this.camera, this.world.characters, minutes, budget, sel, 1);

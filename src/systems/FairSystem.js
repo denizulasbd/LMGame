@@ -24,6 +24,7 @@ import { clamp } from '../utils/math.js';
 import { addMemory } from './MemorySystem.js';
 import { sceneMemory } from './FestivalScene.js'; // (53)
 import { isFairDay, fairOpen, fairVenue } from './Fair.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 
 export class FairSystem {
   /**
@@ -193,7 +194,8 @@ export class FairSystem {
     const mul = c.isElder ? FAIR.elderSpeechMul : festiveGen2 ? FAIR.festiveSpeechMul : 1;
     if (this.rng.next() >= FAIR.speechPerMinute * mul * minutes) return;
     const lines = c.isElder ? ELDER_LINES : festiveGen2 ? FESTIVE_DANCER_LINES : fair.cheers;
-    c.speech = { text: this.rng.pick(lines), at: -1, duration: FAIR.speechSeconds };
+    const start = Math.floor(this.rng.next() * lines.length);
+    speakSolo(this.state, c, lines, FAIR.speechSeconds, { start, thin: true });
   }
 }
 

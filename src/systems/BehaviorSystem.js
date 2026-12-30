@@ -676,8 +676,10 @@ export class BehaviorSystem {
     if (task.sherbet) gain *= INN_SHERBET.multiplier; // (24.2) fıçı şerbetiyle sohbet iki kat
     c.needs.social = clamp(c.needs.social + gain * minutes, 0, 100);
     if (partner) {
-      if (activity.faceBuilding) c.faceToward(building.center.x, building.center.y);
-      else c.faceToward(partner.x, partner.y);
+      if (!c._inTalk) {
+        if (activity.faceBuilding) c.faceToward(building.center.x, building.center.y);
+        else c.faceToward(partner.x, partner.y);
+      }
       // (19. aşama) randevudaki çift: handa aynı masayı paylaşır, çardakta baş başa oturur
       const dating = task.dateWithId === partner.id && activity.dateLabel;
       const label = (dating ? activity.dateLabel : task.pairLabel ?? activity.partnerLabel).replace('{partner}', this.partnerName(c, partner));

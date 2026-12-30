@@ -21,6 +21,7 @@ import { addMemory } from './MemorySystem.js';
 import { ablative } from '../utils/turkish.js';
 import { clamp } from '../utils/math.js';
 import { developmentOpen, GENERATION_PETITIONS } from './Temperament.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 
 export class TemperamentSystem {
   /**
@@ -157,7 +158,7 @@ export class TemperamentSystem {
     if (n) this.state.temperament.auraMinutes += minutes;
   }
 
-  say(c, text) {
-    c.speech = { text, at: -1, duration: TEMPERAMENT.speechSeconds };
+  say(c, textOrLines) {
+    speakSolo(this.state, c, textOrLines, TEMPERAMENT.speechSeconds, { thin: true });
   }
 }

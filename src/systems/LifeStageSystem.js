@@ -18,6 +18,7 @@ import { retirementPlan, isResident } from './LifeStages.js';
 import { addMemory } from './MemorySystem.js';
 import { clamp } from '../utils/math.js';
 import { TEMPERAMENT } from '../data/temperament.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 
 const ADVICE_BUBBLE_PER_MINUTE = 0.02; // nasihat veren bilgenin başında ara sıra bir söz (metin baloncuğu)
 
@@ -74,7 +75,7 @@ export class LifeStageSystem {
       this.events.emit('toast', { text: line, tone: 'success', icon: LIFE_STAGES.elder.icon });
       addMemory(this.state, c, `${c.age} yaşında Kıdemli Bilge unvanını aldı; artık gençlere yol gösteriyor`, 'book', { kind: 'elder' });
       // (25.2) Söz ikon balonu yerine metin katmanında: ikon balonu davranış sisteminin balon zarını (ana üreteç) etkilerdi
-      c.speech = { text: 'Yılların birikimi artık gençlerin!', at: -1, duration: 3.5 };
+      speakSolo(this.state, c, ['Yılların birikimi artık gençlerin!'], 3.5, { thin: false, urgent: true });
       c.celebrate();
       // Emekliliği sessizce başlar; çekirdek sakin kuralı yüzünden çalışmaya devam ediyorsa günlüğe gönüllü olarak düşer
       c.retired = retirementPlan(this.state).retired.has(c.id);
@@ -117,7 +118,10 @@ export class LifeStageSystem {
     this.state.lifeStages.adviceMinutes += minutes;
     // (25.2) Nasihat sözleri metin katmanında (ikon balonu ana üretecin balon zarını değiştirirdi)
     for (const s of sages) {
-      if (!s.speech && this.rng.next() < ADVICE_BUBBLE_PER_MINUTE * minutes) s.speech = { text: this.rng.pick(ELDER_ADVICE), at: -1, duration: 3.4 };
+      if (!s.speech && !s._inTalk && this.rng.next() < ADVICE_BUBBLE_PER_MINUTE * minutes) {
+        const start = Math.floor(this.rng.next() * ELDER_ADVICE.length);
+        speakSolo(this.state, s, ELDER_ADVICE, 3.4, { start, thin: true });
+      }
     }
   }
 

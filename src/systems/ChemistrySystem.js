@@ -43,6 +43,7 @@ import { clamp } from '../utils/math.js';
 import { engineOn } from './Engines.js';
 import { DEBT_RULES, DEBT_MEMORIES } from '../data/loyalty.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 
 // Selamda öne çıkan etiket (ilk bulunan söylenir)
 const GREETING_ORDER = ['resentful', 'jealous', 'grateful', 'admiration', 'kindred'];
@@ -381,7 +382,7 @@ export class ChemistrySystem {
     giver.needs.fun = clamp(giver.needs.fun + EMOTION_RULES.treatGiverFun, 0, 100);
     if (giver.visible) {
       giver.showBubble('heart', 2.2);
-      this.say(giver, this.line(TREAT_LINES, giver, taker));
+      this.sayFrom(giver, TREAT_LINES, taker);
     }
     this.state.stats.treats = (this.state.stats.treats ?? 0) + 1;
     this.events.emit('chemistry:treat', { from: giver, to: taker });
@@ -425,7 +426,11 @@ export class ChemistrySystem {
     }
     if (tagA) this.greet(a, b, tagA, spark);
     if (tagB) this.greet(b, a, tagB, spark);
-    if (spark && !tagA && !tagB) this.say(a.id < b.id ? a : b, this.line(SPARK_GREETINGS, a, b));
+    if (spark && !tagA && !tagB) {
+      const first = a.id < b.id ? a : b;
+      const other = first === a ? b : a;
+      this.sayFrom(first, SPARK_GREETINGS, other);
+    }
     return true;
   }
 
@@ -436,19 +441,27 @@ export class ChemistrySystem {
   }
 
   greet(c, other, tag, spark) {
-    this.say(c, this.line(TAG_GREETINGS[tag], c, other));
+    this.sayFrom(c, TAG_GREETINGS[tag], other);
     if (!spark) c.showBubble(TAG_BUBBLES[tag], 2.2);
     this.state.stats.tagGreetings = (this.state.stats.tagGreetings ?? 0) + 1;
   }
 
+  /** Rastgelelik tüketmeden söz dizini: kimliklerden ve oyun saatinden. */
+  lineIndex(lines, c, other) {
+    return (c.id * 31 + other.id * 17 + Math.floor(this.state.totalMinutes / 60)) % lines.length;
+  }
+
   /** Rastgelelik tüketmeden söz seçer: kimliklerden ve oyun saatinden. */
   line(lines, c, other) {
-    const index = (c.id * 31 + other.id * 17 + Math.floor(this.state.totalMinutes / 60)) % lines.length;
-    return lines[index].replace('{name}', other.name);
+    return lines[this.lineIndex(lines, c, other)].replace('{name}', other.name);
+  }
+
+  sayFrom(c, lines, other) {
+    const start = this.lineIndex(lines, c, other);
+    speakSolo(this.state, c, lines, EMOTION_RULES.speechSeconds, { start, fill: (s) => s.replace('{name}', other.name), thin: true });
   }
 
   say(c, text) {
-    if (c.speech) return; // süren bir sözün (usta / çırak, mizaç) üstüne yazmaz
-    c.speech = { text, at: -1, duration: EMOTION_RULES.speechSeconds };
+    speakSolo(this.state, c, text, EMOTION_RULES.speechSeconds, { thin: true });
   }
 }

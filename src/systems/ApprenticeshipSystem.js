@@ -23,6 +23,7 @@
 import { PROFESSIONS, APPRENTICE, PROUD_MASTER, APPRENTICE_CRAFT, GRADUATION, FAMILY_TRADITION } from '../data/apprenticeship.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { grandmasterTitle } from './Grandmaster.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 import { ITEMS } from '../data/citizens.js';
 import { WORK_SESSION } from '../data/jobs.js';
 import {
@@ -291,7 +292,7 @@ export class ApprenticeshipSystem {
   }
 
   say(c, text) {
-    c.speech = { text, at: -1, duration: APPRENTICE.speechSeconds }; // ilk çizimde gerçek zamanla başlar
+    speakSolo(this.state, c, text, APPRENTICE.speechSeconds, { thin: true });
   }
 
   /** Ustanın çalışmasına çırağın getir-götür katkısı (çarpan; çırak yoksa tam olarak 1). */

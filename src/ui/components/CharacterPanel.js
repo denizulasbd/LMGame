@@ -78,6 +78,7 @@ import { grandmasterTitle as gmTitleOf } from '../../systems/Grandmaster.js';
 import { engineOn } from '../../systems/Engines.js';
 import { lifeSeedOf } from '../../utils/lifeSeed.js';
 import { CARD_UI, CARD_TEXT } from '../../data/cardUi.js';
+import { TALK_UI } from '../../data/talk.js'; // (55)
 import { buildCompactNeeds, updateNeeds, renderLifeStageRow, buildSummaryBody } from './cardSummary.js';
 import { CardPersonalitySection } from './cardPersonality.js';
 import { CardInnerSection } from './cardInner.js';
@@ -208,6 +209,7 @@ export class CharacterPanel {
     this.equipmentList = el('div', { className: 'equipment-slots' });
     this.skillsList = el('div', { className: 'relations-list skills-list' });
     this.conditions = el('div', { className: 'character-conditions' });
+    this.talkBox = el('div', { className: 'character-talk', hidden: true }); // (55)
     this.socialList = el('div', { className: 'social-life' });
     this.purseBox = el('div', { className: 'purse-box' });
     this.apprenticeBox = el('div', { className: 'apprentice-box' });
@@ -417,6 +419,7 @@ export class CharacterPanel {
     this.lastDesire = null;
     this.lastStory = null;
     this.lastBondTop = null;
+    this.lastTalkKey = null;
     this.miniHead?.reset();
     this.innerView?.reset();
   }
@@ -447,6 +450,7 @@ export class CharacterPanel {
       updateNeeds(this.needRows, character, this.lastNeeds);
       this.renderMoodBadge(character);
       this.renderSummaryLine(character, state);
+      this.renderTalk(character, game);
       this.renderDesire(character, state);
       this.renderBadge(character);
       this.renderConditions(character, state);
@@ -470,6 +474,35 @@ export class CharacterPanel {
       this.renderEquipment(character);
       this.renderPurse(character, state);
     }
+  }
+
+  /** (55) Özet sekmesi: seçili sakin konuşuyorsa karşısındakinin adı ve son 3-4 söz alt alta. */
+  renderTalk(character, game) {
+    const view = game.scenes?.current?.talk?.cardView?.(character.id) ?? null;
+    const key = view && view.lines?.length ? `${character.id}:${view.convId}:${view.version}` : `${character.id}:none`;
+    if (key === this.lastTalkKey) return;
+    this.lastTalkKey = key;
+    if (!view || !view.lines?.length) {
+      this.talkBox.hidden = true;
+      return;
+    }
+    this.talkBox.hidden = false;
+    this.talkBox.classList.toggle('is-recent', !view.active);
+    const title = view.active ? TALK_UI.nowTitle : TALK_UI.recentTitle;
+    const who = view.thirdName ? TALK_UI.withTwo(view.partnerName, view.thirdName) : TALK_UI.withOne(view.partnerName);
+    const head = el('div', { className: 'character-talk-head' }, [
+      el('span', { className: 'character-talk-title', text: title }),
+      el('span', { className: 'character-talk-who', text: who }),
+    ]);
+    const rows = view.lines.map((line) =>
+      el('div', { className: `character-talk-line${line.who === character.id ? ' is-self' : ''}` }, [
+        el('span', { className: 'character-talk-speaker', text: `${line.name}:` }),
+        el('span', { className: 'character-talk-text', text: line.text }),
+      ])
+    );
+    const linesEl = el('div', { className: 'character-talk-lines' }, rows);
+    this.talkBox.replaceChildren(head, linesEl);
+    linesEl.scrollTop = linesEl.scrollHeight;
   }
 
   /** (29.9) Baskın ruh hali rozeti (Özet sekmesi): yalnızca ruh hali sürümü değişince yazılır. */

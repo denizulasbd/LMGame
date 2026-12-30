@@ -20,6 +20,7 @@ import { satisfactionTier, recomputeDrive } from './Wants.js';
 import { recomputeMood } from './Moodlets.js';
 import { refreshChemistry } from './Chemistry.js';
 import { addMemory } from './MemorySystem.js';
+import { speakSolo } from './SpeechFilter.js'; // (55)
 
 const S = EVOLUTION_SOURCES;
 const capFirst = (text) => (text ? text.charAt(0).toLocaleUpperCase('tr') + text.slice(1) : text);
@@ -239,6 +240,7 @@ export class EvolutionSystem {
     const lines = EVOLUTION_LINES[shift.kind]?.[shift.to];
     if (!lines || lines.length === 0) return;
     if (this.rng.next() >= EVOLUTION_RULES.speechChance) return;
-    c.speech = { text: lines[Math.floor(this.rng.next() * lines.length)], at: -1, duration: EVOLUTION_RULES.speechSeconds };
+    const start = Math.floor(this.rng.next() * lines.length);
+    speakSolo(this.state, c, lines, EVOLUTION_RULES.speechSeconds, { start, thin: false, urgent: true });
   }
 }

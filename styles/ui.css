@@ -529,6 +529,110 @@
   display: none;
 }
 
+/* (55) Seçili sakinin süren ya da az önce biten sohbeti (Özet sekmesi) */
+.character-talk {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-frame);
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.character-talk[hidden] {
+  display: none;
+}
+
+.character-talk.is-recent {
+  opacity: 0.82;
+}
+
+.character-talk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  font-size: 11px;
+  color: var(--ui-ink-soft);
+}
+
+.character-talk-title {
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+
+.character-talk-who {
+  font-weight: 600;
+}
+
+.character-talk-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.character-talk-line {
+  display: block;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.character-talk-speaker {
+  font-weight: 700;
+  margin-right: 4px;
+  color: var(--ui-ink);
+}
+
+.character-talk-line.is-self .character-talk-speaker {
+  color: var(--ui-accent-ink, var(--ui-ink));
+}
+
+.character-talk-text {
+  color: var(--ui-ink);
+}
+
+/* (55) Telefon ve alçak ekranda konuşma kutusu kaydırmadan görünür; en yeni söz hep ekranda kalır,
+   sohbet başlayıp bitince kartın öteki parçaları yerinden oynamaz. Masaüstü (>620px ve >700px) değişmez. */
+@media (max-width: 620px), (max-height: 700px) {
+  .ui-cards > .panel.character-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .character-panel > .card-tabs,
+  .character-panel > .card-mini-head {
+    flex: none;
+  }
+  .character-panel > .card-tab-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    position: static;
+  }
+  .character-panel .character-talk {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 6;
+    margin: 0;
+    background: var(--ui-paper-solid);
+    border: 2px solid var(--ui-highlight);
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.48);
+  }
+  .character-panel .character-talk-lines {
+    max-height: 112px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 /* (38.0) Kompakt 2x2 İhtiyaçlar ızgarası (yalnızca .character-needs kapsamında) */
 .character-needs {
   display: grid;
