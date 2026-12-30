@@ -1,7 +1,7 @@
 // (56) Mahalle Hayatı sahne yöneticisi: sıradan günlerde kasabada 2-6 kişilik, üç adımlı (toplanma, asıl olay, kapanış)
 // sıcak mahalle sahnelerini yürütür. Kurallar src/systems/Mahalle.js'te, metinler src/data/mahalle*.js'tedir. Zar çekmez.
 import { MAHALLE_RULES as R, MAHALLE_SCENES, MAHALLE_SCENE_IDS } from '../data/mahalle.js';
-import { MAHALLE_LINES, MAHALLE_JOURNAL } from '../data/mahalleLines.js';
+import { MAHALLE_LINES, MAHALLE_JOURNAL, MAHALLE_MEMORIES } from '../data/mahalleLines.js';
 import { getSeason } from '../data/seasons.js';
 import { isRainActive } from '../data/weather.js';
 import { coverMap } from '../rendering/CoverMap.js';
@@ -11,7 +11,7 @@ import { queueMahalleProps } from '../rendering/MahalleProps.js';
 import { clamp } from '../utils/math.js';
 import { isOpen } from './StageLayout.js';
 import { FACE } from './scenes/common.js';
-import { pickFreshLine, recordLine, clampSpeech } from './SpeechFilter.js';
+import { canSayLine, canUseTemplate, recordTemplate, recordLine } from './SpeechFilter.js';
 import { addMemory } from './MemorySystem.js';
 import {
   speedTier,
@@ -24,6 +24,8 @@ import {
   selectBestMahalleScene,
   evaluateMahalleScene,
   fitMahalleBytes,
+  lineMatchesContext,
+  renderSceneLine,
 } from './Mahalle.js';
 
 const T = 16;
@@ -398,6 +400,8 @@ export class MahalleSystem {
       season: ctx.season,
       speechTimer: 0.3,
       speechIdx: 0,
+      phaseBeat: 0,
+      lastSpeakerId: null,
       usedLines: new Set(),
       steps: [`Toplanma (${def.name})`],
       lines: [],
@@ -541,6 +545,7 @@ export class MahalleSystem {
       if (allArrived) {
         scene.phase = 'main';
         scene.phaseReal = 0;
+        scene.phaseBeat = 0;
         scene.speechTimer = 0.2;
         scene.allArrivedAtMain = true;
         this.stats.mainStarts++;
@@ -556,6 +561,7 @@ export class MahalleSystem {
         }
         scene.phase = 'main';
         scene.phaseReal = 0;
+        scene.phaseBeat = 0;
         scene.speechTimer = 0.2;
         scene.allArrivedAtMain = arrivedCount >= alive.length;
         this.stats.mainStarts++;
@@ -578,6 +584,7 @@ export class MahalleSystem {
         this.sampleVisibility(scene, alive);
         scene.phase = 'close';
         scene.phaseReal = 0;
+        scene.phaseBeat = 0;
         scene.speechTimer = 0.2;
         scene.steps.push('Kapanış ve vedalaşma');
       }
@@ -1105,7 +1112,7 @@ export class MahalleSystem {
     return progress < 0.5 ? 'wave' : 'clap';
   }
 
-  /** Sahne içi söz: aynı sahnede tek kişi konuşur, ortak SpeechFilter'dan geçer, ≤ 45 harf. */
+  /** Sahne içi söz: rolüne ve duruma uyan, sırayla ilerleyen (olay -> tepki -> kapanış), tekrarsız ve kesilmemiş (<=45 harf). */
   maybeSpeak(scene, alive, phase, dt, spd) {
     for (const { c } of alive) {
       if (c.speech && c.speech.mahalle === scene.id) return;
@@ -1113,57 +1120,127 @@ export class MahalleSystem {
     scene.speechTimer -= dt;
     if (scene.speechTimer > 0) return;
 
-    const candidates = alive.filter(({ m, c }) => !c.speech && (phase === 'gather' || m.arrived || scene.phaseReal > 1.2));
+    const candidates = alive.filter(({ m, c }) => !c.speech && (phase === 'gather' || m.arrived || scene.phaseReal > 1.0));
     if (!candidates.length) {
       scene.speechTimer = 0.5;
       return;
     }
-    const pick = candidates[scene.speechIdx % candidates.length];
-    scene.speechIdx++;
 
-    const line = this.pickSceneLine(scene, pick.m, pick.c, phase);
-    if (!line) {
+    const ctx = sceneContext(this.state, this.lastRainAt);
+    const chosen = this.pickSceneTurn(scene, candidates, phase, ctx);
+    if (!chosen) {
       scene.speechTimer = 0.8;
       return;
     }
+
+    const { pick, text, raw, step } = chosen;
     const dur = R.speechSeconds[spd] ?? 2.4;
-    pick.c.speech = { text: line, at: -1, duration: dur, scene: true, mahalle: scene.id };
-    recordLine(this.state, pick.c, line);
-    scene.lines.push({ who: pick.c.id, name: pick.c.name, role: pick.m.role, phase, text: line });
+    pick.c.speech = { text, at: -1, duration: dur, scene: true, mahalle: scene.id };
+    recordTemplate(this.state, raw);
+    recordLine(this.state, pick.c, text);
+    scene.usedLines.add(text);
+    scene.lastSpeakerId = pick.c.id;
+    scene.phaseBeat++;
+    scene.speechIdx++;
+    scene.lines.push({
+      who: pick.c.id,
+      name: pick.c.name,
+      role: pick.m.role,
+      phase,
+      step: step ?? null,
+      text,
+      weather: ctx.wt,
+      season: ctx.season,
+      sunnyDay: ctx.sunnyDay,
+      raining: ctx.raining,
+      isPlaza: scene.isPlaza,
+    });
     scene.speechTimer = dur + (R.speechGapSeconds[spd] ?? 0.5);
   }
 
-  pickSceneLine(scene, m, c, phase) {
-    const def = MAHALLE_SCENES[scene.key];
+  /** Verilen evrede rolüne, sırasına (phaseBeat) ve hava/yer şartına uyan ilk taze (kişi, söz) çiftini seçer. */
+  pickSceneTurn(scene, candidates, phase, ctx) {
     const bank = MAHALLE_LINES[scene.key] ?? {};
     const persBank = MAHALLE_LINES.personality ?? {};
-    const allowPers = m.personality !== 'glutton' || Boolean(def?.hasTreat);
-    const pools = [];
-    if (phase === 'close' && m.lowFunAtStart && persBank.lowMoodRecover) {
-      pools.push(persBank.lowMoodRecover);
-    }
-    if ((m.role === 'watcher' || m.role === 'grumpy') && bank[m.role]) {
-      pools.push(bank[m.role]);
-    }
-    if (phase === 'main' && scene.speechIdx % 2 === 0 && allowPers && persBank[m.personality] && m.role !== 'teller' && scene.key !== 'neigh_reconcile') {
-      pools.push(persBank[m.personality]);
-    }
-    if (bank[phase]) pools.push(bank[phase]);
-    if (allowPers && persBank[m.personality]) pools.push(persBank[m.personality]);
+    const vars = { place: scene.placeName, extra: scene.extra ?? '' };
+    const beat = scene.phaseBeat ?? 0;
 
-    const vars = {
-      place: scene.placeName,
-      extra: scene.extra ?? '',
+    // Son konuşmayan adayları öne al ki sahnede karşılıklı akış olsun
+    const orderedCands = [...candidates].sort((a, b) => {
+      const la = a.c.id === scene.lastSpeakerId ? 1 : 0;
+      const lb = b.c.id === scene.lastSpeakerId ? 1 : 0;
+      return la - lb || a.c.id - b.c.id;
+    });
+
+    const tryPool = (entries, cands, startOffset = 0) => {
+      if (!Array.isArray(entries) || !entries.length) return null;
+      const n = entries.length;
+      const base = ((Math.floor(startOffset) % n) + n) % n;
+      for (let i = 0; i < n; i++) {
+        const entry = entries[(base + i) % n];
+        if (!entry || !canUseTemplate(this.state, entry.t)) continue;
+        const text = renderSceneLine(entry.t, vars, R.maxSpeechChars);
+        if (!text || scene.usedLines.has(text)) continue;
+        for (const pick of cands) {
+          if (!lineMatchesContext(entry, pick.m.role, ctx, scene)) continue;
+          if (!canSayLine(this.state, pick.c, text)) continue;
+          return { pick, text, raw: entry.t, step: entry.step ?? null };
+        }
+      }
+      return null;
     };
-    const fill = (raw) => {
-      let out = raw;
-      for (const [k, v] of Object.entries(vars)) if (v) out = out.replaceAll(`{${k}}`, v);
-      return clampSpeech(out, R.maxSpeechChars);
-    };
-    const startIdx = this.day * 7 + scene.id * 5 + c.id * 3 + scene.speechIdx;
-    for (const pool of pools) {
-      const chosen = pickFreshLine(this.state, c, pool, startIdx, fill);
-      if (chosen) return chosen;
+
+    const seedOff = this.day * 7 + scene.id * 5 + scene.speechIdx * 3;
+
+    // 1) Kapanışta keyfi düşük katılımcı biraz toparlandığını söyleyebilir
+    if (phase === 'close' && beat === 1 && persBank.lowMoodRecover) {
+      const lowCands = orderedCands.filter(({ m }) => m.lowFunAtStart);
+      if (lowCands.length) {
+        const res = tryPool(persBank.lowMoodRecover, lowCands, seedOff);
+        if (res) return res;
+      }
+    }
+
+    // 2) Asıl olayda (beat >= 1) izleyici / huysuz rol veya uygun kişilik tepkisi (sıralı ana cümlelerden sonra)
+    const phaseEntries = Array.isArray(bank[phase]) ? bank[phase] : [];
+    const exactBeat = phaseEntries.filter((e) => (e.step ?? 0) === beat);
+    const nextBeats = phaseEntries.filter((e) => (e.step ?? 0) > beat).sort((a, b) => (a.step ?? 0) - (b.step ?? 0));
+    const anyPhase = phaseEntries;
+
+    // Önce tam sıradaki (step === beat) olay / tepki sözü
+    const resExact = tryPool(exactBeat, orderedCands, seedOff);
+    if (resExact) return resExact;
+
+    // Asıl olayda izleyici / huysuz veya sahneye uygun kişilik tepkisi (beat >= 1)
+    if (phase === 'main' && beat >= 1) {
+      const watchCands = orderedCands.filter(({ m }) => (m.role === 'watcher' || m.role === 'grumpy') && bank[m.role]);
+      for (const wc of watchCands) {
+        const resW = tryPool(bank[wc.m.role], [wc], seedOff + wc.c.id);
+        if (resW) return resW;
+      }
+      const persRolesBlocked = new Set(['teller', 'musician', 'sideA', 'sideB', 'mediator']);
+      for (const pc of orderedCands) {
+        if (persRolesBlocked.has(pc.m.role)) continue;
+        const pPool = persBank[pc.m.personality];
+        if (!pPool) continue;
+        const resP = tryPool(pPool, [pc], seedOff + pc.c.id);
+        if (resP) return resP;
+      }
+    }
+
+    // Sıradaki sonraki adım (step > beat), sonra aynı evrenin kalan sözleri
+    const resNext = tryPool(nextBeats, orderedCands, seedOff);
+    if (resNext) return resNext;
+    const resAny = tryPool(anyPhase, orderedCands, seedOff);
+    if (resAny) return resAny;
+
+    // Son yedek: kapanışta keyfi toparlanan varsa
+    if (phase === 'close' && persBank.lowMoodRecover) {
+      const lowCands = orderedCands.filter(({ m }) => m.lowFunAtStart);
+      if (lowCands.length) {
+        const resL = tryPool(persBank.lowMoodRecover, lowCands, seedOff);
+        if (resL) return resL;
+      }
     }
     return null;
   }
@@ -1289,7 +1366,7 @@ export class MahalleSystem {
       const def = MAHALLE_SCENES[scene.key];
       const names = participants.map((p) => p.c.name);
       const tmpl = MAHALLE_JOURNAL[scene.key];
-      const formatted = tmpl ? tmpl(names[0] ?? 'Bir sakin', names[1] ?? 'komşusu', scene.extra ?? '') : null;
+      const formatted = tmpl ? tmpl(names[0] ?? 'Bir sakin', names[1] ?? 'komşusu', scene.extra ?? '', scene.placeName ?? '') : null;
       if (def?.journal && formatted && this.journalToday < R.maxJournalPerDay) {
         this.journalToday++;
         journalText = formatted;
@@ -1361,10 +1438,13 @@ export class MahalleSystem {
         this.relationships?.add(a, b, def?.rare ? R.relGainWarm : R.relGainBase);
       }
     }
-    // Anı: yalnızca özel sahnelerde, günde en çok 2 anı
+    // Anı: yalnızca özel sahnelerde, günde en çok 2 anı (her sahne için düzgün Türkçe cümle)
     if (def?.memorable && this.memoriesToday < R.maxMemoriesPerDay && participants.length >= 2) {
       const [first, second] = participants;
-      const text = `${second.c.name} ile ${def.name.toLocaleLowerCase('tr')} yaşadı`;
+      const memTmpl = MAHALLE_MEMORIES[scene.key];
+      const text = memTmpl
+        ? memTmpl(second.c.name, scene.extra ?? '', scene.placeName ?? '')
+        : `${second.c.name} ile mahallede güzel bir an paylaştı`;
       addMemory(this.state, first.c, text, def.icon ?? 'heart', { kind: 'life', fond: true, whoId: second.c.id });
       this.memoriesToday++;
     }

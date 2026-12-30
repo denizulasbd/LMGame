@@ -263,7 +263,7 @@ const neighRes = await page.evaluate(async ({ takvim, noKids, stepsPerHour }) =>
   out.stargaze_blocked_rain = !tryOne(scNight, 'neigh_stargaze');
 
   // Barışma sahnesi: küs kimse yokken AÇILMAMALI; gerçek küs çift + arabulucu varken açılıp var olan ConflictSystem.reconcile'ı çalıştırmalı
-  const scRec = setupEvening(takvim, { offset: 14, hours: 15, weather: 'sunny' });
+  const scRec = setupEvening(takvim, { offset: 14, hours: 14.5, weather: 'sunny' });
   // Mevcut tüm küs / kırgın çiftleri oyunun kendi reconcile metoduyla barıştır ki kasaba barış içinde olsun
   const adults = scRec.world.characters.filter((c) => !c.isChild && !c.role && !c.away);
   for (let i = 0; i < adults.length; i++) {
@@ -283,7 +283,9 @@ const neighRes = await page.evaluate(async ({ takvim, noKids, stepsPerHour }) =>
   if (scRec.talk?.active) scRec.talk.active.length = 0;
   const freeAdults = adults.filter((c) => isEligibleForMahalle(game.state, c, game.state.time.hour, needMin, 0));
   if (freeAdults.length >= 3) {
-    const [a, b, med] = freeAdults;
+    const a = freeAdults[0];
+    const byDist = freeAdults.slice(1).sort((x, y) => Math.hypot(x.tileX - a.tileX, x.tileY - a.tileY) - Math.hypot(y.tileX - a.tileX, y.tileY - a.tileY));
+    const [b, med] = byDist;
     scRec.relationships.set(a, b, -28);
     scRec.relationships.set(med, a, 35);
     scRec.relationships.set(med, b, 35);

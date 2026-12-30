@@ -156,6 +156,44 @@ export function hasVerticalOcclusion(spots) {
   return false;
 }
 
+/**
+ * Bir söz şablonunun verilen rol, hava/mevsim/saat ve sahne konumuna uyup uymadığını (saf kural) denetler.
+ * Rolü uymayan, şartı tutmayan ya da sahneye yakışmayan hiçbir söz seçilmez.
+ */
+export function lineMatchesContext(entry, role, ctx, scene) {
+  if (!entry || typeof entry.t !== 'string') return false;
+  if (Array.isArray(entry.roles) && entry.roles.length > 0 && !entry.roles.includes(role)) return false;
+  if (Array.isArray(entry.allow) && entry.allow.length > 0 && !entry.allow.includes(scene?.key)) return false;
+  if (Array.isArray(entry.deny) && entry.deny.includes(scene?.key)) return false;
+  if (Array.isArray(entry.req)) {
+    for (const r of entry.req) {
+      if (r === 'sunnyDay' && !ctx?.sunnyDay) return false;
+      if (r === 'noWinter' && ctx?.winter) return false;
+      if (r === 'noRain' && !ctx?.noRain) return false;
+      if (r === 'plaza' && !scene?.isPlaza) return false;
+      if (r === 'roof' && !(scene?.placeName && /çatısı/i.test(scene.placeName))) return false;
+      if (r === 'tree' && !(scene?.placeName && /tepesi/i.test(scene.placeName))) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Yer tutucuları doldurur; 45 harfe sığmıyorsa ya da doldurulmamış yer tutucu kalırsa null döner (ASLA "…" ile kesmez).
+ */
+export function renderSceneLine(raw, vars, maxChars = R.maxSpeechChars) {
+  if (!raw || typeof raw !== 'string') return null;
+  let out = raw;
+  for (const [k, v] of Object.entries(vars ?? {})) {
+    if (v) out = out.replaceAll(`{${k}}`, String(v));
+  }
+  out = out.trim();
+  if (!out || out.length > maxChars) return null;
+  if (/\{[a-zA-Z]+\}/.test(out)) return null;
+  if (out.includes('…')) return null;
+  return out;
+}
+
 /** Verilen karo Kasaba Meydanı yarıçapı içinde mi? */
 export function isPlazaTile(world, x, y) {
   const plaza = world?.landmarks?.plaza;
