@@ -1,7 +1,9 @@
 // (56) Mahalle Hayatı sahnelerinin piksel görselleri (yalnızca çizim, durum yazmaz).
-// Oyunun normal yakınlığında ilk bakışta seçilebilecek netlikte: seksek kareleri, ip, yüksek uçurtma,
-// geniş su birikintisi, kardan adam, masal taburesi + açık kitap, çay masası + demlik/bardak, süpürge tozu,
-// yükselen notalar, çorba tenceresi, eser sergisi, dökülen elma + sepet, kaçan sürü hayvanı, çamaşır ipi, uçan hasır şapka.
+// Oyunun normal yakınlığında ilk bakışta seçilebilecek netlikte: seksek kareleri, saklambaç sobe çemberi + "?",
+// yakalamaca koşu tozları, ip, yüksek uçurtma, geniş su birikintisi, kardan adam + kartopu, masal halısı + açık kitap,
+// çay masası + demlik/bardak, süpürge yaprak/toz öbeği, yükselen notalar, ekmek sepeti, kapı önü çorba tenceresi,
+// eser sergisi, yıldız battaniyesi + takımyıldız, barışma kalbi, dökülen elma + sepet, çatıda kedi uyarısı,
+// kaçan sürü hayvanı, çamaşır ipi, belirgin uçan hasır şapka ve aynı bank parıltısı.
 import { getStoolSprite } from '../art/ui/index.js';
 import { getFestivalDecorSprite, getFestivalProp } from '../art/sprites/index.js';
 import { getHerdAnimalSprite } from '../art/sprites/structuresHerds.js';
@@ -37,6 +39,54 @@ export function queueMahalleProps(queue, world, scene, env) {
       const sy = hopStep === 0 ? ay - 6 : hopStep === 3 ? ay + 8 : ay + 1;
       r.fillRect(sx - 1, sy - 1, 4, 4, '#2a2832');
       r.fillRect(sx, sy, 2, 2, '#d8c3a5');
+    });
+    return;
+  }
+
+  if (scene.key === 'kids_hide' && scene.phase !== 'gather') {
+    // Sobe çemberi (tebeşir) + ebenin üstünde küçük "?" arayış işareti
+    queue.addCall(ay - 12, (r) => {
+      r.fillRect(ax - 6, ay - 4, 12, 1, 'rgba(255, 250, 232, 0.85)');
+      r.fillRect(ax - 6, ay + 4, 12, 1, 'rgba(255, 250, 232, 0.85)');
+      r.fillRect(ax - 7, ay - 3, 1, 7, 'rgba(255, 250, 232, 0.85)');
+      r.fillRect(ax + 6, ay - 3, 1, 7, 'rgba(255, 250, 232, 0.85)');
+    });
+    const seekerM = scene.members.find((m) => m.role === 'seeker');
+    const seeker = seekerM ? world.getCharacter(seekerM.id) : null;
+    if (seeker) {
+      queue.addCall(seeker.y + 14, (r) => {
+        const qx = Math.round(seeker.x) + 7;
+        const qy = Math.round(seeker.y) - 20 + Math.round(Math.sin(time * 5) * 1.2);
+        r.fillRect(qx - 1, qy - 1, 6, 9, '#1b1423');
+        r.fillRect(qx, qy, 4, 1, '#ffd166');
+        r.fillRect(qx + 3, qy + 1, 1, 2, '#ffd166');
+        r.fillRect(qx + 1, qy + 3, 2, 1, '#ffd166');
+        r.fillRect(qx + 1, qy + 4, 1, 1, '#ffd166');
+        r.fillRect(qx + 1, qy + 6, 1, 1, '#ffd166');
+      });
+    }
+    return;
+  }
+
+  if (scene.key === 'kids_tag' && scene.phase !== 'gather') {
+    // Koşuşturma toz bulutları ve hız çizgileri (yakalamaca ilk bakışta belli olsun)
+    queue.addCall(ay + 12, (r) => {
+      for (let i = 0; i < scene.members.length; i++) {
+        const m = scene.members[i];
+        if (m.role === 'watcher' || m.role === 'grumpy') continue;
+        const c = world.getCharacter(m.id);
+        if (!c) continue;
+        const dir = c.facing === 'left' ? 1 : -1;
+        const u = (time * 4.2 + i * 0.37) % 1;
+        const bx = Math.round(c.x + dir * (6 + u * 6));
+        const by = Math.round(c.y - 1);
+        // Toz bulutu
+        r.fillRect(bx - 1, by - 2, 4, 3, `rgba(245, 236, 210, ${(0.85 * (1 - u)).toFixed(2)})`);
+        r.fillRect(bx + dir * 3, by - 1, 3, 2, `rgba(245, 236, 210, ${(0.65 * (1 - u)).toFixed(2)})`);
+        // Hız çizgileri
+        r.fillRect(Math.round(c.x + dir * 7), Math.round(c.y - 10), 4, 1, 'rgba(255, 250, 235, 0.85)');
+        r.fillRect(Math.round(c.x + dir * 9), Math.round(c.y - 7), 3, 1, 'rgba(255, 250, 235, 0.7)');
+      }
     });
     return;
   }
@@ -120,7 +170,6 @@ export function queueMahalleProps(queue, world, scene, env) {
       r.fillRect(ax - 8, ay - 3, 16, 10, 'rgba(116, 198, 245, 0.6)');
       r.fillRect(ax - 6, ay - 2, 8, 2, 'rgba(238, 250, 255, 0.85)');
       r.fillRect(ax + 3, ay + 2, 5, 1, 'rgba(238, 250, 255, 0.75)');
-      // Su halkaları ve sıçrayan damlalar
       if (scene.phase === 'main') {
         const u = (time * 3.0 + scene.id) % 1;
         const alpha = (0.95 * (1 - u)).toFixed(2);
@@ -161,17 +210,28 @@ export function queueMahalleProps(queue, world, scene, env) {
     const tellerM = scene.members.find((m) => m.role === 'teller');
     const teller = tellerM ? world.getCharacter(tellerM.id) : null;
     if (teller) {
+      // Anlatanın altında sıcak kilim ve tabure
+      queue.addCall(teller.sortY - 10, (r) => {
+        const rx = Math.round(teller.x) - 10;
+        const ry = Math.round(teller.y) - 4;
+        r.fillRect(rx - 1, ry - 1, 22, 11, '#5c2c24');
+        r.fillRect(rx, ry, 20, 9, '#b84b39');
+        r.fillRect(rx + 2, ry + 2, 16, 5, '#e8a84b');
+      });
       if (teller.pose === 'sit') {
         queue.addImage(teller.sortY - 0.1, getStoolSprite(), Math.round(teller.x) - 4, Math.round(teller.y) - 4);
       }
-      // Açık masal kitabı (anlatanın kucağında/önünde belirgin)
-      queue.addCall(teller.sortY + 0.2, (r) => {
-        const bx = Math.round(teller.x) - 4;
-        const by = Math.round(teller.y) - 8;
-        r.fillRect(bx - 1, by - 1, 10, 6, '#5c3a21');
-        r.fillRect(bx, by, 4, 4, '#fff8e7');
-        r.fillRect(bx + 4, by, 4, 4, '#f3e5c3');
-        r.fillRect(bx + 4, by, 1, 4, '#8d6e63');
+      // Belirgin açık masal kitabı
+      queue.addCall(teller.sortY + 0.5, (r) => {
+        const bx = Math.round(teller.x) - 6;
+        const by = Math.round(teller.y) - 7;
+        r.fillRect(bx - 1, by - 1, 14, 8, '#3d2415');
+        r.fillRect(bx, by, 6, 6, '#fffdf5');
+        r.fillRect(bx + 6, by, 6, 6, '#f5e7c6');
+        r.fillRect(bx + 6, by, 1, 6, '#7a5230');
+        r.fillRect(bx + 1, by + 2, 4, 1, '#9c8369');
+        r.fillRect(bx + 8, by + 2, 3, 1, '#9c8369');
+        r.fillRect(bx + 1, by + 4, 4, 1, '#9c8369');
       });
     }
     return;
@@ -186,16 +246,15 @@ export function queueMahalleProps(queue, world, scene, env) {
         queue.addImage(c.sortY - 0.1, stool, Math.round(c.x) - 4, Math.round(c.y) - 4);
       }
     }
-    // Ortada küçük ahşap çay sehpası + demlik + 2 fincan + yükselen buhar
+    // Ortada ahşap çay sehpası + demlik + fincan + yükselen buhar
     queue.addCall(ay + 1, (r) => {
       r.fillRect(ax - 7, ay - 4, 14, 5, '#5c3a21');
       r.fillRect(ax - 6, ay - 3, 12, 3, '#a97449');
       r.fillRect(ax - 6, ay + 1, 2, 3, '#4a2e19');
       r.fillRect(ax + 4, ay + 1, 2, 3, '#4a2e19');
-      // Buhar kıvrımı
       const st = Math.floor(time * 3) % 2;
-      r.fillRect(ax - 2 + st, ay - 11, 1, 2, 'rgba(255, 250, 240, 0.75)');
-      r.fillRect(ax + 2 - st, ay - 10, 1, 2, 'rgba(255, 250, 240, 0.65)');
+      r.fillRect(ax - 2 + st, ay - 11, 1, 2, 'rgba(255, 250, 240, 0.85)');
+      r.fillRect(ax + 2 - st, ay - 10, 1, 2, 'rgba(255, 250, 240, 0.75)');
     });
     const pot = getFestivalProp('teaPot');
     const cup = getFestivalProp('cup');
@@ -206,16 +265,18 @@ export function queueMahalleProps(queue, world, scene, env) {
 
   if (scene.key === 'neigh_sweep' && scene.phase === 'main') {
     const t = (time * 2.5 + scene.id) % 1;
-    queue.addCall(ay + 0.5, (r) => {
-      const alpha = (0.75 * (1 - t)).toFixed(2);
-      // Süpürülen toz bulutları
-      r.fillRect(Math.round(ax - 5 + t * 6), Math.round(ay - 2 - t * 4), 3, 2, `rgba(233, 214, 170, ${alpha})`);
-      r.fillRect(Math.round(ax + 3 - t * 5), Math.round(ay - 1 - t * 3), 3, 2, `rgba(233, 214, 170, ${alpha})`);
-      // Kış değilse yerde birkaç kuru yaprak
+    queue.addCall(ay + 1, (r) => {
+      // Ortada toplanan belirgin yaprak / çöp öbeği + süpürme toz bulutları
+      const alpha = (0.9 * (1 - t * 0.7)).toFixed(2);
       if (scene.season !== 'winter') {
-        r.fillRect(ax - 2, ay + 1, 2, 1, '#c87f32');
-        r.fillRect(ax + 3, ay + 2, 2, 1, '#a86424');
+        r.fillRect(ax - 6, ay - 1, 12, 5, 'rgba(42, 30, 18, 0.35)');
+        r.fillRect(ax - 5, ay - 2, 4, 2, '#d97724');
+        r.fillRect(ax - 1, ay, 5, 2, '#c8601c');
+        r.fillRect(ax + 2, ay - 2, 4, 2, '#e39a32');
+        r.fillRect(ax - 3, ay + 1, 3, 2, '#a84d1a');
       }
+      r.fillRect(Math.round(ax - 8 + t * 8), Math.round(ay - 3 - t * 4), 4, 3, `rgba(248, 236, 200, ${alpha})`);
+      r.fillRect(Math.round(ax + 5 - t * 7), Math.round(ay - 2 - t * 3), 4, 3, `rgba(248, 236, 200, ${alpha})`);
     });
     return;
   }
@@ -224,15 +285,14 @@ export function queueMahalleProps(queue, world, scene, env) {
     const musM = scene.members.find((m) => m.role === 'musician') ?? scene.members[0];
     const mus = musM ? world.getCharacter(musM.id) : null;
     if (mus) {
-      // Yükselen belirgin nota işaretleri (ses yok, yalnızca nota görseli)
       queue.addCall(mus.y + 12, (r) => {
         for (let i = 0; i < 4; i++) {
           const u = (time * 0.85 + i * 0.25) % 1;
-          const nx = Math.round(mus.x + Math.sin(u * 5 + i) * 9 + (i - 1.5) * 4);
+          const nx = Math.round(mus.x + Math.sin(u * 5 + i) * 9 + (i - 1.5) * 5);
           const ny = Math.round(mus.y - 18 - u * 16);
-          const a = (0.95 * (1 - u)).toFixed(2);
+          const a = (0.98 * (1 - u * 0.85)).toFixed(2);
           const col = i % 2 === 0 ? `rgba(255, 224, 102, ${a})` : `rgba(155, 225, 255, ${a})`;
-          r.fillRect(nx - 1, ny - 1, 4, 4, `rgba(27, 20, 35, ${(0.55 * (1 - u)).toFixed(2)})`);
+          r.fillRect(nx - 1, ny - 5, 5, 8, `rgba(27, 20, 35, ${(0.65 * (1 - u * 0.8)).toFixed(2)})`);
           r.fillRect(nx, ny, 2, 2, col);
           r.fillRect(nx + 1, ny - 4, 1, 4, col);
           r.fillRect(nx + 1, ny - 4, 3, 1, col);
@@ -242,48 +302,123 @@ export function queueMahalleProps(queue, world, scene, env) {
     return;
   }
 
+  if (scene.key === 'neigh_bread_gift' && scene.phase !== 'gather') {
+    // İki komşunun arasında belirgin hasır ekmek sepeti + altın somun + sıcak buhar
+    queue.addCall(ay + 1, (r) => {
+      // Hasır sepet + sıcak somun (koyu çerçeveli)
+      r.fillRect(ax - 7, ay - 5, 14, 7, '#1b1423');
+      r.fillRect(ax - 6, ay - 2, 12, 3, '#a97449');
+      r.fillRect(ax - 6, ay - 1, 12, 1, '#7c4e2a');
+      // Sıcak altın somun ekmek
+      r.fillRect(ax - 5, ay - 5, 10, 4, '#e69f45');
+      r.fillRect(ax - 4, ay - 6, 8, 2, '#f5c26b');
+      r.fillRect(ax - 2, ay - 5, 1, 2, '#b86820');
+      r.fillRect(ax + 1, ay - 5, 1, 2, '#b86820');
+      // Yükselen sıcak ekmek buharı
+      const s = Math.sin(time * 4 + scene.id) * 1.2;
+      r.fillRect(Math.round(ax - 2 + s), ay - 10, 1, 3, 'rgba(255, 250, 235, 0.9)');
+      r.fillRect(Math.round(ax + 2 - s), ay - 11, 1, 3, 'rgba(255, 250, 235, 0.8)');
+    });
+    return;
+  }
+
   if (scene.key === 'neigh_soup_sick' && scene.phase !== 'gather') {
-    // Kapı önünde sıcak çorba tenceresi + buhar
-    const pot = getFestivalProp('soupPot');
-    if (pot) {
-      queue.addImage(ay + 1, pot.sprite, Math.round(ax - pot.sprite.width / 2), Math.round(ay - pot.sprite.height));
-    }
-    queue.addCall(ay + 2, (r) => {
-      const s = Math.sin(time * 4 + scene.id) * 1.5;
-      r.fillRect(Math.round(ax - 2 + s), ay - 9, 1, 3, 'rgba(255, 252, 240, 0.85)');
-      r.fillRect(Math.round(ax + 2 - s), ay - 11, 1, 3, 'rgba(255, 252, 240, 0.75)');
+    // Hasta komşunun kapı önünde belirgin bakır çorba tenceresi + kepçe + bol buhar
+    queue.addCall(ay + 1.5, (r) => {
+      // Koyu konturlu bakır tencere (12x9)
+      r.fillRect(ax - 6, ay - 8, 12, 8, '#1b1423');
+      r.fillRect(ax - 7, ay - 6, 2, 2, '#1b1423');
+      r.fillRect(ax + 5, ay - 6, 2, 2, '#1b1423');
+      r.fillRect(ax - 5, ay - 6, 10, 5, '#c86432');
+      r.fillRect(ax - 4, ay - 5, 8, 2, '#e88d4f');
+      // Altın çorba yüzeyi + tahta kepçe sapı
+      r.fillRect(ax - 4, ay - 7, 8, 2, '#f4c95d');
+      r.fillRect(ax + 2, ay - 11, 2, 5, '#6b3e1f');
+      // Yükselen sıcak buhar
+      const s = Math.sin(time * 4.2 + scene.id) * 1.5;
+      r.fillRect(Math.round(ax - 3 + s), ay - 13, 2, 3, 'rgba(255, 252, 240, 0.9)');
+      r.fillRect(Math.round(ax + 1 - s), ay - 15, 2, 4, 'rgba(255, 252, 240, 0.85)');
     });
     return;
   }
 
   if (scene.key === 'neigh_masterwork' && scene.phase !== 'gather') {
-    // Ortada küçük sergi sehpası üzerinde parlayan usta işi eser
-    const mx = ax + 8;
-    const my = ay;
+    // Garantili boş ön karoda (anchor.x, anchor.y + 1) kırmızı örtülü sergi sehpası + parlayan eser
+    const mx = ax;
+    const my = (scene.anchor.y + 1) * T + 10;
     queue.addCall(my + 0.5, (r) => {
-      r.fillRect(mx - 5, my - 5, 10, 6, '#5c3a21');
-      r.fillRect(mx - 4, my - 4, 8, 4, '#c58b52');
-      r.fillRect(mx - 5, my - 4, 10, 1, '#e63946');
+      // Ahşap sehpa + kırmızı kadife örtü
+      r.fillRect(mx - 7, my - 7, 14, 9, '#1b1423');
+      r.fillRect(mx - 6, my - 6, 12, 7, '#6b3e22');
+      r.fillRect(mx - 6, my - 6, 12, 4, '#c9323f');
+      r.fillRect(mx - 5, my - 5, 10, 1, '#f4c95d');
+      // Üstte parlayan altın/mermer heykelcik
+      r.fillRect(mx - 4, my - 13, 8, 8, '#1b1423');
+      r.fillRect(mx - 3, my - 12, 6, 6, '#e8d8b0');
+      r.fillRect(mx - 2, my - 11, 4, 4, '#fff4cc');
+      r.fillRect(mx - 1, my - 10, 2, 2, '#ffd166');
     });
-    const badge = getFestivalProp('rosette') ?? getFestivalProp('badge');
-    if (badge) {
-      queue.addImage(my + 1.2, badge.sprite, Math.round(mx - badge.sprite.width / 2), Math.round(my - 11));
-    }
     queue.addCall(my + 3, (r) => {
-      const p = Math.sin(time * 4 + scene.id) > 0 ? 1 : 0;
-      r.fillRect(mx - 6 + p, my - 13, 2, 2, '#ffe066');
-      r.fillRect(mx + 5 - p, my - 10, 2, 2, '#fff8e7');
+      const p = Math.sin(time * 4.5 + scene.id) > 0 ? 1 : 0;
+      r.fillRect(mx - 7 + p, my - 15, 2, 2, '#ffe066');
+      r.fillRect(mx + 6 - p, my - 12, 2, 2, '#fff8e7');
+      r.fillRect(mx, my - 16 - p, 2, 2, '#ffd166');
     });
     return;
   }
 
   if (scene.key === 'neigh_stargaze' && scene.phase !== 'gather') {
-    queue.addCall(ay + 14, (r) => {
-      const pts = [[-16, -34], [-5, -39], [7, -33], [16, -38]];
+    // Gece battaniyesi + fener + üstlerinde parlayan takımyıldız ve kayan yıldız
+    queue.addCall(ay - 10, (r) => {
+      r.fillRect(ax - 16, ay - 3, 32, 9, '#1b2440');
+      r.fillRect(ax - 15, ay - 2, 30, 7, '#344c7a');
+      r.fillRect(ax - 13, ay, 26, 3, '#4c6fa8');
+      // Küçük sıcak gece feneri
+      r.fillRect(ax - 2, ay - 5, 4, 5, '#1b1423');
+      r.fillRect(ax - 1, ay - 4, 2, 3, '#ffd166');
+    });
+    queue.addCall(ay + 24, (r) => {
+      const pts = [[-18, -32], [-7, -38], [6, -34], [17, -39], [0, -29]];
       for (let i = 0; i < pts.length; i++) {
         const [ox, oy] = pts[i];
-        const tw = Math.sin(time * 3 + i * 1.7 + scene.id) > 0;
-        r.fillRect(ax + ox, ay + oy, tw ? 3 : 2, tw ? 3 : 2, tw ? '#fff8d6' : '#c8e4ff');
+        const tw = Math.sin(time * 3.4 + i * 1.6 + scene.id) > 0;
+        const sz = tw ? 3 : 2;
+        r.fillRect(ax + ox - 1, ay + oy - 1, sz + 2, sz + 2, 'rgba(255, 240, 170, 0.3)');
+        r.fillRect(ax + ox, ay + oy, sz, sz, tw ? '#fff9d6' : '#cfe8ff');
+      }
+      // Kayan yıldız izi
+      const u = (time * 0.7 + scene.id) % 1;
+      const sx = Math.round(ax - 14 + u * 28);
+      const sy = Math.round(ay - 42 + u * 8);
+      r.fillRect(sx - 5, sy - 1, 5, 1, 'rgba(255, 248, 210, 0.55)');
+      r.fillRect(sx, sy, 2, 2, '#fffef0');
+    });
+    return;
+  }
+
+  if (scene.key === 'neigh_reconcile' && scene.phase !== 'gather') {
+    // İki küs komşunun arasındaki boş karoda barışma görseli (el sıkışma / sıcak kalp parıltısı)
+    const cx = ax;
+    const cy = (scene.anchor.y + 1) * T + 4;
+    const mainTarget = 10.8;
+    const p = Math.min(1, scene.phaseReal / mainTarget);
+    queue.addCall(cy + 14, (r) => {
+      const bob = Math.round(Math.sin(time * 4) * 1.5);
+      if (p >= 0.45) {
+        // Sıcak altın çerçeveli barışma kalbi (el sıkışma ve yumuşama anı)
+        const hx = cx - 4;
+        const hy = cy - 12 + bob;
+        r.fillRect(hx, hy, 3, 2, '#1b1423');
+        r.fillRect(hx + 5, hy, 3, 2, '#1b1423');
+        r.fillRect(hx - 1, hy + 1, 10, 4, '#1b1423');
+        r.fillRect(hx + 1, hy + 5, 6, 2, '#1b1423');
+        r.fillRect(hx + 3, hy + 7, 2, 1, '#1b1423');
+        r.fillRect(hx + 1, hy + 1, 2, 3, '#e63946');
+        r.fillRect(hx + 5, hy + 1, 2, 3, '#e63946');
+        r.fillRect(hx + 2, hy + 2, 4, 3, '#ff6b6b');
+        r.fillRect(hx + 3, hy + 5, 2, 2, '#e63946');
+        r.fillRect(hx - 3, hy - 1, 2, 2, '#ffe066');
+        r.fillRect(hx + 9, hy - 1, 2, 2, '#ffe066');
       }
     });
     return;
@@ -292,7 +427,6 @@ export function queueMahalleProps(queue, world, scene, env) {
   // --- Küçük aksilikler ---
   if (scene.key === 'mishap_spill' && scene.phase !== 'gather') {
     const left = scene.propState.itemsLeft ?? 5;
-    // Devrilmiş hasır sepet (her zaman görünür)
     const basket = getFestivalProp('basket');
     if (basket) {
       queue.addImage(ay - 1, basket.sprite, Math.round(ax - 11), Math.round(ay - 5));
@@ -302,7 +436,6 @@ export function queueMahalleProps(queue, world, scene, env) {
       queue.addCall(ay + 0.5, (r) => {
         for (let i = 0; i < left && i < offsets.length; i++) {
           const [ox, oy] = offsets[i];
-          // Parlak kırmızı elma / altın ekmek (koyu çerçeveli: normal yakınlıkta hemen seçilir)
           r.fillRect(ax + ox - 1, ay + oy - 1, 5, 4, '#1b1423');
           r.fillRect(ax + ox, ay + oy, 3, 2, i % 2 === 0 ? '#e63946' : '#f4a261');
           r.fillRect(ax + ox + 1, ay + oy - 1, 1, 1, '#52b788');
@@ -315,13 +448,14 @@ export function queueMahalleProps(queue, world, scene, env) {
   if (scene.key === 'mishap_cat_stuck' && scene.phase !== 'gather') {
     const cat = scene.animalId ? (world.state?.animals ?? []).find((a) => a.id === scene.animalId) : null;
     if (cat && (cat._mahalleYOffset ?? 0) > 4) {
-      // Yüksekteki kedinin üstünde küçük dikkat/pati parıltısı (ilk bakışta çatıda/ağaçta seçilsin)
-      queue.addCall(cat.y + 18, (r) => {
-        const cx = Math.round(cat.x);
-        const cy = Math.round(cat.y - (cat._mahalleYOffset ?? 0) - 16);
+      // Yüksekteki kedinin hemen yanında (üstünü kapatmadan) parlak "!" işareti
+      queue.addCall(cat.y + 24, (r) => {
+        const cx = Math.round(cat.x) + 10;
+        const cy = Math.round(cat.y - (cat._mahalleYOffset ?? 0) - 10);
         const pulse = Math.sin(time * 6) > 0 ? 1 : 0;
-        r.fillRect(cx - 1, cy - pulse, 2, 4, '#ffd166');
-        r.fillRect(cx - 1, cy + 5 - pulse, 2, 2, '#ffd166');
+        r.fillRect(cx - 1, cy - 1 - pulse, 4, 10, '#1b1423');
+        r.fillRect(cx, cy - pulse, 2, 5, '#ffd166');
+        r.fillRect(cx, cy + 6 - pulse, 2, 2, '#ffd166');
       });
     }
     return;
@@ -335,11 +469,10 @@ export function queueMahalleProps(queue, world, scene, env) {
     const sprite = getHerdAnimalSprite(species, pose, scene.propState.animalFacing ?? 'right', false, 0);
     if (sprite) {
       queue.addImage(ey, sprite, Math.round(ex - sprite.width / 2), Math.round(ey - sprite.height + 1));
-      // Koşarken arkasından ufak toz tanecikleri
       queue.addCall(ey - 0.5, (r) => {
         const dir = scene.propState.animalFacing === 'left' ? 5 : -5;
         const u = (time * 5) % 1;
-        r.fillRect(Math.round(ex + dir + dir * u * 0.4), Math.round(ey - 1 - u * 3), 2, 2, 'rgba(235, 222, 188, 0.75)');
+        r.fillRect(Math.round(ex + dir + dir * u * 0.4), Math.round(ey - 1 - u * 3), 2, 2, 'rgba(235, 222, 188, 0.85)');
       });
     }
     return;
@@ -348,7 +481,6 @@ export function queueMahalleProps(queue, world, scene, env) {
   if (scene.key === 'mishap_laundry_rain') {
     const left = scene.propState.laundryLeft ?? 3;
     queue.addCall(ay + 1, (r) => {
-      // İki ahşap direk ve gergin çamaşır ipi
       r.fillRect(ax - 15, ay - 16, 2, 16, '#5c3a21');
       r.fillRect(ax + 13, ay - 16, 2, 16, '#5c3a21');
       r.fillRect(ax - 13, ay - 14, 26, 1, '#fff8e7');
@@ -364,16 +496,36 @@ export function queueMahalleProps(queue, world, scene, env) {
   }
 
   if (scene.key === 'mishap_wind_hat' && scene.propState.hatVisible) {
+    // Havada belirgin büyük hasır şapka + kırmızı kurdele + yer gölgesi + parlak rüzgâr çizgileri
     const hx = Math.round(scene.propState.hatX ?? ax);
-    const hy = Math.round(scene.propState.hatY ?? ay);
-    const hat = getFestivalProp('strawHat');
-    if (hat) {
-      queue.addImage(hy + 2, hat.sprite, hx - Math.round(hat.sprite.width / 2), hy - Math.round(hat.sprite.height / 2));
-    }
-    // Rüzgâr çizgisi (şapkanın uçtuğu hemen anlaşılsın)
-    queue.addCall(hy + 1, (r) => {
-      r.fillRect(hx - 11, hy - 1, 5, 1, 'rgba(240, 248, 255, 0.8)');
-      r.fillRect(hx - 14, hy + 2, 6, 1, 'rgba(240, 248, 255, 0.65)');
+    const hy = Math.round((scene.propState.hatY ?? ay) - 10);
+    queue.addCall(ay + 16, (r) => {
+      // Yer gölgesi (havada uçtuğu hemen anlaşılsın)
+      r.fillRect(hx - 4, Math.round(scene.propState.hatY ?? ay) + 4, 8, 2, 'rgba(20, 18, 28, 0.35)');
+      // Rüzgâr çizgileri (koyu gölgeli parlak beyaz)
+      r.fillRect(hx - 15, hy - 2, 8, 2, 'rgba(27, 20, 35, 0.35)');
+      r.fillRect(hx - 15, hy - 2, 8, 1, 'rgba(255, 255, 255, 0.92)');
+      r.fillRect(hx - 19, hy + 2, 10, 2, 'rgba(27, 20, 35, 0.35)');
+      r.fillRect(hx - 19, hy + 2, 10, 1, 'rgba(240, 248, 255, 0.85)');
+      // Belirgin hasır şapka (14x7, koyu konturlu, kırmızı kurdeleli)
+      r.fillRect(hx - 7, hy + 1, 14, 3, '#1b1423');
+      r.fillRect(hx - 5, hy - 4, 10, 6, '#1b1423');
+      r.fillRect(hx - 6, hy + 2, 12, 1, '#f4d35e');
+      r.fillRect(hx - 4, hy - 3, 8, 4, '#f7dc79');
+      r.fillRect(hx - 4, hy, 8, 1, '#e63946');
+    });
+    return;
+  }
+
+  if (scene.key === 'mishap_same_bench' && scene.phase !== 'gather') {
+    // Bankı paylaşan iki komşunun ortasında sıcak küçük parıltı
+    const mx = ax + 8;
+    const my = ay - 16;
+    queue.addCall(ay + 12, (r) => {
+      const p = Math.sin(time * 4 + scene.id) > 0 ? 1 : 0;
+      r.fillRect(mx - 1, my - p, 2, 2, '#ffd166');
+      r.fillRect(mx - 3, my + 2 - p, 1, 1, '#fff8e7');
+      r.fillRect(mx + 2, my + 2 - p, 1, 1, '#fff8e7');
     });
   }
 }

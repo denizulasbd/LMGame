@@ -328,10 +328,10 @@ export function pickFormation(world, center, sceneId, count, {
     const inPlaza = isPlazaTile(world, ax, ay);
     if (inPlaza && !plazaAllowedToday(plazaToday, startedToday, forceScene)) continue;
 
-    // Boş kalması gereken orta / ön karolar açık ve görünür olmalı
+    // Boş kalması gereken orta / ön karolar açık ve görünür olmalı (eşyalar ağaç arkasında kalmasın)
     let ok = true;
     for (const [rx, ry] of reqEmpty) {
-      if (!isTileClear(ax + rx, ay + ry, maxCover + 0.08)) {
+      if (!isTileClear(ax + rx, ay + ry, Math.min(maxCover, 0.05))) {
         ok = false;
         break;
       }
@@ -1027,7 +1027,7 @@ export function evaluateMahalleScene(sceneId, env) {
             building: b,
             placeName: isTree ? `${b.name} tepesi` : `${b.name} çatısı`,
             animal: cat,
-            perchHeight: isTree ? 26 : 28,
+            perchHeight: isTree ? 26 : 32,
             extra: cat.name || 'Tekir',
             members: chosen.map((c, i) => ({ c, role: i === 0 ? 'rescuer' : hasTrait(c, 'grumpy') ? 'grumpy' : 'helper' })),
             fitBonus: 9,
@@ -1101,15 +1101,26 @@ export function evaluateMahalleScene(sceneId, env) {
       const benches = world.buildings.filter((b) => BENCH_BUILDING_TYPES.has(b.type) && isUsable(b) && (b.occupants?.size ?? 0) === 0);
       if (!benches.length) return null;
       const ordered = benches.sort((a, b) => ((a.id * 7 + ctx.day * 5 + salt) % 23) - ((b.id * 7 + ctx.day * 5 + salt) % 23));
-      return pickAtBuilding(
-        ordered,
-        2,
-        2,
-        adults,
-        (_c, i) => (i === 0 ? 'first' : 'second'),
-        (c) => (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') ? 3 : 0),
-        (b) => ({ x: b.tileX + Math.floor((b.definition?.size?.w ?? 1) / 2), y: b.tileY + (b.definition?.size?.h ?? 1) }),
-      );
+      for (const b of ordered) {
+        const pt = { x: b.tileX, y: b.tileY + (b.definition?.size?.h ?? 1) };
+        if (!farFromActive(pt, activeScenes)) continue;
+        const near = sortReachable(world, adults, pt, (c) => (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') ? 3 : 0), 2, recRad, recPath);
+        if (near.length < 2) continue;
+        const chosen = near.slice(0, 2);
+        const form = pickFormation(world, pt, sceneId, 2, fOpts({ preferFrontOf: b, radius: 1 }));
+        if (!form) continue;
+        return {
+          id: sceneId,
+          anchor: form.anchor,
+          spots: form.spots,
+          isPlaza: form.isPlaza,
+          building: b,
+          placeName: b.name,
+          members: chosen.map((c, idx) => ({ c, role: idx === 0 ? 'first' : 'second' })),
+          fitBonus: chosen.reduce((s, c) => s + (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') ? 3 : 0), 0) + (form.isPlaza ? 0 : 3),
+        };
+      }
+      return null;
     }
 
     default:

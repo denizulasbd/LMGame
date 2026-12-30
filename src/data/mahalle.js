@@ -606,9 +606,9 @@ export const MAHALLE_FORMATIONS = {
     slots: [[-2, 0], [2, 0], [0, 2]],
     requireEmpty: [[-1, 0], [0, 0], [1, 0]],
   },
-  // Aynı banka oturma: bankın hemen önünde yan yana
+  // Aynı banka oturma: bankın hemen önünde yan yana omuz omuza
   mishap_same_bench: {
-    slots: [[-1, 0], [1, 0]],
-    requireEmpty: [[0, 0]],
+    slots: [[0, 0], [1, 0]],
+    requireEmpty: [],
   },
 };

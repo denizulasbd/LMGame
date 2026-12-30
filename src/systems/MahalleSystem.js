@@ -1529,7 +1529,8 @@ export class MahalleSystem {
       if (!sprite) continue;
       const bob = Math.round(Math.sin(time * 2.4 + scene.id) * 1.2);
       const sx = Math.round(scene.anchor.x * T + 8 - BUBBLE_WIDTH / 2);
-      const sy = Math.round(minY - 30 - BUBBLE_HEIGHT + bob);
+      const extraLift = scene.key === 'mishap_cat_stuck' && scene.phase !== 'gather' ? (scene.perchHeight ?? 32) + 12 : 0;
+      const sy = Math.round(minY - 30 - extraLift - BUBBLE_HEIGHT + bob);
       renderer.drawImage(sprite, sx, sy);
     }
   }
