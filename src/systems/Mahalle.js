@@ -21,10 +21,10 @@ export function speedTier(speed) {
 export function neededGameMinutes(speed) {
   const spd = speedTier(speed);
   const minPerSec = 4 * spd; // 1x'te 1 saat = 15 sn -> 4 oyun dk/sn
-  const gatherSec = R.gatherMaxSeconds[spd] ?? 4.5;
-  const mainSec = R.mainSeconds[spd] ?? 11.5;
-  const closeSec = R.closeSeconds[spd] ?? 2.6;
-  return Math.ceil((gatherSec * 0.5 + mainSec + closeSec) * minPerSec) + R.freeBufferMinutes;
+  const gatherSec = R.gatherMaxSeconds[spd] ?? 6.5;
+  const mainSec = R.mainSeconds[spd] ?? 10.8;
+  const closeSec = R.closeSeconds[spd] ?? 2.2;
+  return Math.ceil((gatherSec * 0.65 + mainSec + closeSec) * minPerSec) + R.freeBufferMinutes;
 }
 
 /** Kasabada mahalle sahnesi açılmaması gereken bir durum (şenlik, kriz, toplanma zili, kutlama) var mı? */
@@ -42,7 +42,7 @@ export function isTownMahalleSilenced(state) {
 }
 
 /** Sakinin şu an acil ihtiyaç, uyku ya da mesai başlamadan önce sahip olduğu tahmini boş oyun dakikası. */
-export function freeMinutesOf(c, hour) {
+export function freeMinutesOf(c, hour, cold = false) {
   if (!c || !c.profile) return 0;
   if (isBedtime(c.profile, hour)) return 0;
 
@@ -65,13 +65,13 @@ export function freeMinutesOf(c, hour) {
     }
   }
 
-  // Acil açlık / enerji eşiğine kadar tahmini dakika (Brain.hasUrgentNeed threshold - 5'te keser)
+  // Acil açlık / enerji eşiğine kadar tahmini dakika (Brain.hasUrgentNeed threshold - 5'te keser; kışın soğukta enerji 1.5x hızla iner)
   const hUrgent = (c.profile.thresholds?.hunger ?? 35) - 5;
   const hRate = (NEEDS.hunger.decayPerHour * (c.profile.decay?.hunger ?? 1)) / 60;
   const toHunger = Math.max(0, ((c.needs?.hunger ?? 100) - (hUrgent + R.needBufferPoints)) / Math.max(0.01, hRate));
 
   const eUrgent = (c.profile.thresholds?.energy ?? 22) - 5;
-  const eRate = (NEEDS.energy.decayPerHour * (c.profile.decay?.energy ?? 1)) / 60;
+  const eRate = (NEEDS.energy.decayPerHour * (c.profile.decay?.energy ?? 1) * (cold ? 1.5 : 1)) / 60;
   const toEnergy = Math.max(0, ((c.needs?.energy ?? 100) - (eUrgent + R.needBufferPoints)) / Math.max(0.01, eRate));
 
   return Math.min(toBed, toWork, toHunger, toEnergy);
@@ -89,7 +89,8 @@ export function isEligibleForMahalle(state, c, hour, needMin, personCountToday =
     if (c.task.dateWithId !== undefined || c.task.meetWithId !== undefined || c.task.meetup) return false;
     if (c.task.grieve || c.task.act || c.task.mahalleId) return false;
   }
-  return freeMinutesOf(c, hour) >= needMin;
+  const cold = Boolean(state?.heating?.cold || seasonOf(state).cold);
+  return freeMinutesOf(c, hour, cold) >= needMin;
 }
 
 /** Sakinin sahnedeki kişilik rolü (Bölüm 5). */

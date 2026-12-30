@@ -69,6 +69,8 @@ const kidsRes = await page.evaluate(({ raw, stepsPerHour }) => {
     sc.mahalle.dissolveAll('setup');
     sc.mahalle.typeCountToday.clear();
     sc.mahalle.personCountToday.clear();
+    for (const c of sc.world.characters) c._inTalk = false;
+    if (sc.talk?.active) sc.talk.active.length = 0;
     return sc;
   };
 
@@ -156,7 +158,7 @@ check('56.1 (Bölüm 2): şartı yokken açılmaz (yağmurda uçurtma/seksek, ku
 check('56.1 (Bölüm 2): çocuklar sahnede gerçekten hareket eder', kidsRes.kids_actually_move, `movedDist=${kidsRes.movedDist}px`);
 
 // 3) Bölüm 3 — Komşuluk (8 sahne, barışma dahil): gerçek şartıyla açılır, şartı yokken açılmaz
-const neighRes = await page.evaluate(({ takvim, noKids, stepsPerHour }) => {
+const neighRes = await page.evaluate(async ({ takvim, noKids, stepsPerHour }) => {
   const { game } = window;
   const out = {};
 
@@ -252,7 +254,11 @@ const neighRes = await page.evaluate(({ takvim, noKids, stepsPerHour }) => {
   out.reconcile_blocked_peace = !tryOne(scRec, 'neigh_reconcile');
 
   // Boş iki yetişkini gerçek RelationshipSystem ile küs yap, üçüncü boş yetişkini ortak dost yap
-  const freeAdults = adults.filter((c) => !c.illness && !c.isInjured && !c.isSleeping && !c._inTalk && (!c.task || ['wait', 'stroll', 'bench', 'shade', 'river', 'flowers', 'fountain', 'campfire', 'gazebo', 'inn'].includes(c.task.activity)));
+  const { isEligibleForMahalle, neededGameMinutes } = await import('/src/systems/Mahalle.js');
+  const needMin = neededGameMinutes(game.state.time.speed);
+  for (const c of scRec.world.characters) c._inTalk = false;
+  if (scRec.talk?.active) scRec.talk.active.length = 0;
+  const freeAdults = adults.filter((c) => isEligibleForMahalle(game.state, c, game.state.time.hour, needMin, 0));
   if (freeAdults.length >= 3) {
     const [a, b, med] = freeAdults;
     scRec.relationships.set(a, b, -28);

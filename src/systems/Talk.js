@@ -693,6 +693,30 @@ function evaluateTopic(topic, ctx) {
       const tierName = news?.news?.a ?? TOWN_TIERS[Math.min(tier - 1, TOWN_TIERS.length - 1)]?.name ?? 'Kasaba';
       return { weight: news?.learned ? 28 : 16, vars: { ...baseVars, place: tierName }, news };
     }
+    case 'town_mahalle': {
+      const recent = state.mahalle?.recent ?? [];
+      if (!recent.length) return null;
+      // Yalnızca gerçekten yaşanmış ve konuşmacının bizzat gördüğü / katıldığı son 2 günlük sahneler
+      const match = [...recent].reverse().find((r) => (
+        r && day - (r.d ?? 0) <= 2
+        && ((r.seen ?? []).includes(a.id) || (r.who ?? []).includes(a.id))
+      ));
+      if (!match) return null;
+      const variant = match.k === 'neigh_musician' ? 'musician'
+        : match.k === 'neigh_reconcile' ? 'reconcile'
+          : match.k.startsWith('kids_') ? 'kids'
+            : match.k.startsWith('mishap_') ? 'mishap'
+              : 'neighbor';
+      // Gerçek katılımcılardan birinin adını seç (tercihen a ve b dışında)
+      const whoId = (match.who ?? []).find((id) => id !== a.id && id !== b.id) ?? (match.who ?? [])[0];
+      const whoChar = whoId ? chars.find((c) => c.id === whoId) : null;
+      const whoName = whoChar?.name ?? (match.names ?? []).find((n) => n !== a.name && n !== b.name) ?? match.names?.[0] ?? null;
+      return {
+        weight: 22,
+        variant,
+        vars: { ...baseVars, ...(whoName ? { who: whoName } : {}) },
+      };
+    }
 
     // --- Aile 4: Üçüncü kişi (gerçek, iyi niyetli) ---
     case 'third_baker_cook': {

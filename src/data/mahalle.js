@@ -10,21 +10,21 @@ export const MAHALLE_RULES = {
   maxSpeechChars: 45,         // sahne sözleri en çok 45 harf
   coverThreshold: 0.15,       // CoverMap örtülme eşiği (< %15: bina/ağaç arkasında değil)
   hideCoverThreshold: 0.28,   // saklambaçta bile görünür kalma eşiği
-  recruitRadiusTiles: 22,     // aday sakinlerin sahne yerine en çok bu kadar karo uzaklıktan çağrılması
+  recruitRadiusTiles: 16,     // aday sakinlerin sahne yerine en çok bu kadar karo uzaklıktan çağrılması
 
   // Hıza göre gerçek saniye süreleri (1x: 1 oyun saati = 15 sn; 4x: 3,75 sn)
   // Asıl olay 1x'te >= 10 gerçek sn, 4x'te >= 4 gerçek sn izlenebilir.
-  gatherMaxSeconds: { 1: 4.0, 2: 2.2, 4: 1.2 },
-  mainSeconds: { 1: 11.0, 2: 6.5, 4: 4.25 },
-  closeSeconds: { 1: 2.4, 2: 1.4, 4: 0.85 },
+  gatherMaxSeconds: { 1: 6.5, 2: 3.6, 4: 2.0 },
+  mainSeconds: { 1: 10.8, 2: 6.2, 4: 4.15 },
+  closeSeconds: { 1: 2.2, 2: 1.3, 4: 0.75 },
 
   // Sahne içi söz zamanlaması (gerçek saniye; aynı sahnede aynı anda tek kişi konuşur)
   speechSeconds: { 1: 2.6, 2: 1.8, 4: 1.1 },
   speechGapSeconds: { 1: 0.65, 2: 0.45, 4: 0.25 },
 
   // Süre güvenliği: sahne açmak için gereken boş zaman payı (ekstra oyun dakikası)
-  freeBufferMinutes: 6,
-  needBufferPoints: 2,        // açlık / enerji acil eşiğinin üstünde bırakılacak pay (~24 dk)
+  freeBufferMinutes: 12,
+  needBufferPoints: 3,        // açlık / enerji acil eşiğinin üstünde bırakılacak pay (~36 dk)
 
   // Yağmur sonrası su birikintisi penceresi (oyun dakikası)
   puddleAfterRainMinutes: 360,

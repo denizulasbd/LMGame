@@ -29,6 +29,7 @@ const EVENTS = [
   'yearbook:ready', // (52)
   'festival:started', // (54.3)
   'stall:opened', // (54.1)
+  'mahalle:special', // (56) nadir ve özel mahalle sahnesi (günde en çok 1)
 ];
 
 export class StoryDirector {

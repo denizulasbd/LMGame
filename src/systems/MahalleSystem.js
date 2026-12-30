@@ -280,8 +280,27 @@ export class MahalleSystem {
     if (!def || !cand.members?.length) return null;
     const id = this.nextId++;
 
+    // Kişilik yerleşimi (Bölüm 5): içine kapanık kenardan izler, obur ikramın yanından ayrılmaz
+    const byDist = [...cand.spots].sort((a, b) => Math.hypot(a.x - cand.anchor.x, a.y - cand.anchor.y) - Math.hypot(b.x - cand.anchor.x, b.y - cand.anchor.y));
+    const availableSpots = [...byDist];
+    const assignedSpots = new Array(cand.members.length).fill(null);
+    // Önce oburlar (ikram varsa en yakın karo), sonra içine kapanıklar (en uzak karo), sonra kalanlar
+    if (def.hasTreat) {
+      cand.members.forEach((m, idx) => {
+        if (personalityTagOf(m.c) === 'glutton' && availableSpots.length) assignedSpots[idx] = availableSpots.shift();
+      });
+    }
+    cand.members.forEach((m, idx) => {
+      if (!assignedSpots[idx] && (m.role === 'introvert' || personalityTagOf(m.c) === 'introvert') && availableSpots.length) {
+        assignedSpots[idx] = availableSpots.pop();
+      }
+    });
+    cand.members.forEach((_m, idx) => {
+      if (!assignedSpots[idx]) assignedSpots[idx] = availableSpots.shift() ?? cand.anchor;
+    });
+
     const members = cand.members.map((m, idx) => {
-      const spot = cand.spots[idx] ?? cand.anchor;
+      const spot = assignedSpots[idx] ?? cand.anchor;
       return {
         id: m.c.id,
         role: m.role,
@@ -418,7 +437,7 @@ export class MahalleSystem {
     if (scene.phase === 'gather') {
       let arrivedCount = 0;
       for (const { m, c } of alive) {
-        c.hurry = 1.25;
+        c.hurry = 1.4;
         c.activityLabel = def.travelLabel ?? def.label;
         if (this.walkToTile(c, m, m.spot)) {
           m.arrived = true;
@@ -428,9 +447,10 @@ export class MahalleSystem {
           c.gesture = m.personality === 'socialButterfly' ? 'wave' : null;
         }
       }
-      const gatherMax = R.gatherMaxSeconds[spd] ?? 4.5;
-      if (arrivedCount >= alive.length || (arrivedCount >= 2 && scene.phaseReal >= gatherMax * 0.65) || scene.phaseReal >= gatherMax) {
-        if (arrivedCount < 1) {
+      const gatherMax = R.gatherMaxSeconds[spd] ?? 6.5;
+      if (arrivedCount >= alive.length || (arrivedCount >= 2 && scene.phaseReal >= gatherMax * 0.55) || scene.phaseReal >= gatherMax) {
+        const nearAny = arrivedCount >= 1 || alive.some(({ c }) => Math.hypot(c.tileX - scene.anchor.x, c.tileY - scene.anchor.y) <= 4);
+        if (!nearAny) {
           this.finishScene(scene, false, 'toplanamadı');
           return;
         }
@@ -1122,10 +1142,27 @@ export class MahalleSystem {
       scene.flockRef.animal._mahalleEscaped = false;
     }
 
+    let journalText = null;
     if (completed) {
       this.stats.completed++;
       this.applyCompletionEffects(scene, participants);
       this.recordHistory(scene, participants);
+      const def = MAHALLE_SCENES[scene.key];
+      const names = participants.map((p) => p.c.name);
+      const tmpl = MAHALLE_JOURNAL[scene.key];
+      const formatted = tmpl ? tmpl(names[0] ?? 'Bir sakin', names[1] ?? 'komşusu', scene.extra ?? '') : null;
+      if (def?.journal && formatted && this.journalToday < R.maxJournalPerDay) {
+        this.journalToday++;
+        journalText = formatted;
+      }
+      if (def?.rare && formatted && this.storyCardsToday < R.maxStoryCardsPerDay) {
+        this.storyCardsToday++;
+        this.events.emit('mahalle:special', {
+          scene,
+          text: formatted,
+          people: participants.map((p) => p.c).slice(0, 3),
+        });
+      }
     } else {
       this.stats.dissolved++;
     }
@@ -1153,7 +1190,13 @@ export class MahalleSystem {
     });
     if (this.log.length > MAX_LOG) this.log.splice(0, this.log.length - MAX_LOG);
 
-    this.events.emit('mahalle:ended', { scene, completed, participants: participants.map((p) => p.c) });
+    this.events.emit('mahalle:ended', {
+      scene,
+      completed,
+      participants: participants.map((p) => p.c),
+      journalText,
+      icon: scene.icon,
+    });
   }
 
   /** Küçük ve gerçek etkiler: yalnızca var olan keyif, ilişki ve anı sistemleriyle. */
