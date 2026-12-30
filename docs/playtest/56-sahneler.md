@@ -23,8 +23,8 @@
 - **Olanlar:** Toplanma (Masal saati) → Asıl olay (Masal saati) → Kapanış ve vedalaşma
 - **Sözler:**
   - *Mehmet* (gather): "Kim masal dinlemek ister bakalım?"
-  - *Mehmet* (main): "Bir tilki, karlı tepeyi aşmak istemiş."
-  - *Emir* (main): "Peki tilki tepeyi aşabilmiş mi?"
+  - *Mehmet* (main): "Küçük bir tilki yola çıkmış bir gün."
+  - *Emir* (main): "Tilki üşümemiş mi o karda?"
   - *Mehmet* (main): "Fenerini yakıp sabaha aşmış tepeyi."
 
 ### 3. Kediyi yüksekten indirme (`mishap_cat_stuck`) — Tamamlandı
@@ -235,7 +235,7 @@
 - **Kişiler:** Gül (giver; Doğa Sever, Neşeli) — Yeni komşuya sıcak ekmek uzatıyor · Yağmur (newcomer; Çalışkan, Neşeli) — Komşuların getirdiği ekmeğe seviniyor
 - **Olanlar:** Toplanma (Yeni gelene ekmek götürme) → Asıl olay (Yeni gelene ekmek götürme) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Gül* (main): "Kasabayı nasıl buldun bakalım?"
+  - *Gül* (main): "Sıcakken bölelim, tadına bakar mısın?"
   - *Yağmur* (main): "Mmm, mis gibi! Bu tadı unutmuşum."
   - *Yağmur* (close): "Ellerinize sağlık, çok mutlu oldum!"
 
@@ -409,8 +409,8 @@
 - **Olanlar:** Toplanma (Masal saati) → Asıl olay (Masal saati) → Kapanış ve vedalaşma
 - **Sözler:**
   - *Deniz* (gather): "Gelin çocuklar, size masal anlatayım."
-  - *Deniz* (main): "Bir kaplumbağa denizi görmeye gitmiş."
-  - *Hazal* (main): "Kaplumbağa denize varabilmiş mi?"
+  - *Deniz* (main): "Yaşlı kaplumbağa yola koyulmuş."
+  - *Hazal* (main): "Yolda hiç yorulmamış mı?"
   - *Deniz* (main): "Ağır ağır gitmiş ama denizi görmüş."
 
 ### 39. Yeni gelene ekmek götürme (`neigh_bread_gift`) — Tamamlandı
@@ -684,8 +684,8 @@
 - **Olanlar:** Toplanma (Masal saati) → Asıl olay (Masal saati) → Kapanış ve vedalaşma
 - **Sözler:**
   - *Leyla* (gather): "Kim masal dinlemek ister bakalım?"
-  - *Leyla* (main): "Bir değirmenci ayı kuyuya düşürmüş."
-  - *Jale* (main): "Ay kuyudan nasıl çıkmış peki?"
+  - *Leyla* (main): "Kuyuya ay düşmüş sanan bir usta varmış."
+  - *Jale* (main): "Usta ayı yakalayabilmiş mi?"
   - *Leyla* (main): "Kova sallamış, ay göğe geri dönmüş."
 
 ### 24. Birlikte kapı önü süpürme (`neigh_sweep`) — Tamamlandı
@@ -739,8 +739,8 @@
 - **Olanlar:** Toplanma (Aynı banka oturma) → Asıl olay (Aynı banka oturma) → Kapanış ve vedalaşma
 - **Sözler:**
   - *Poyraz* (gather): "Tam oturacaktım, komşu da geldi."
-  - *Poyraz* (main): "Sen de yorulmuşsun, geç şöyle otur."
-  - *Kuzey* (main): "Sağ ol, biraz kayarsan sığışırız."
+  - *Poyraz* (main): "Buyur komşu, önce sen otur lütfen."
+  - *Kuzey* (main): "Olur mu hiç, ikimize de yer var!"
   - *Poyraz* (close): "Aynı anda gelmemiz iyi olmuş, dinlendik!"
 
 ### 29. Sokak çalgıcısı (`neigh_musician`) — Tamamlandı
@@ -824,8 +824,8 @@
 - **Kişiler:** Leyla (teller; Neşeli, Çalışkan, İçine Kapanık) — Çocuklara eski bir masal anlatıyor · Müge (kid; Çalışkan, İçine Kapanık) — Büyüğün çevresinde masal dinliyor
 - **Olanlar:** Toplanma (Masal saati) → Asıl olay (Masal saati)
 - **Sözler:**
-  - *Leyla* (main): "Bir tilki, karlı tepeyi aşmak istemiş."
-  - *Müge* (main): "Peki tilki tepeyi aşabilmiş mi?"
+  - *Leyla* (main): "Küçük bir tilki yola çıkmış bir gün."
+  - *Müge* (main): "Tilki üşümemiş mi o karda?"
 
 ### 37. İp atlama (`kids_jumprope`) — Tamamlandı
 - **Zaman & hava:** 74. gün 15:00 · Sonbahar, Bulutlu
@@ -867,6 +867,6 @@
 - **Olanlar:** Toplanma (Saklambaç) → Asıl olay (Saklambaç) → Kapanış ve vedalaşma
 - **Sözler:**
   - *Merve* (gather): "Saklambaç oynayalım, ben sayıyorum!"
-  - *Merve* (main): "Kıkırdamayın, sesinizi duyuyorum!"
-  - *Müge* (main): "Kımıldamayayım da görmesin beni!"
+  - *Merve* (main): "Saklanan saklandı, geliyorum!"
+  - *Müge* (main): "Ara bakalım, ipucu vermem!"
   - *Merve* (close): "En iyi sen saklandın, zor buldum!"

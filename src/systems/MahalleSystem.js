@@ -1240,7 +1240,12 @@ export class MahalleSystem {
     for (let n = Math.min(beat, maxStep); n <= maxStep; n++) {
       const list = atStep(n);
       const answer = n === 1 && beat > 0 ? list.find((e) => e.n === scene.openerN) : null;
-      const res = (answer && tryPool([answer], orderedCands)) || tryPool(list, orderedCands, seedOff);
+      // Açan soru, karşısındakinin cevabını şimdi söyleyebileceği sorulardan seçilir (yoksa bütün havuz)
+      const opening = phase === 'main' && n === 0 && beat === 0 ? list.filter((q) => {
+        const reply = atStep(1).find((e) => e.n === q.n);
+        return !reply || tryPool([reply], orderedCands);
+      }) : null;
+      const res = (answer && tryPool([answer], orderedCands)) || (opening && tryPool(opening, orderedCands, seedOff)) || tryPool(list, orderedCands, seedOff);
       if (res) return res;
       if (beat === 0) return null; // açan kişi henüz hazır değilse bekle
     }
