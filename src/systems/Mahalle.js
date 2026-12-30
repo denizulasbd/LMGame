@@ -292,7 +292,109 @@ export function evaluateMahalleScene(sceneId, env) {
     return null;
   };
 
+  // Yardımcı: çocuk oyununa isteğe bağlı bir izleyici yetişkin ekle (gülebilir ya da huysuzsa söylenebilir)
+  const withWatcher = (cand) => {
+    if (!cand || cand.members.length >= def.maxPeople) return cand;
+    const usedIds = new Set(cand.members.map((m) => m.c.id));
+    const watcher = sortNearby(
+      adults.filter((a) => !usedIds.has(a.id)),
+      cand.anchor,
+      (a) => (a.lifeStage === 'elder' ? 5 : hasTrait(a, 'cheerful') ? 3 : hasTrait(a, 'grumpy') ? 2 : 0),
+    )[0];
+    if (!watcher) return cand;
+    const extraCluster = pickVisibleCluster(world, cand.anchor, cand.members.length + 1, { cover, usedTiles, doorTiles, radius: 5 });
+    if (!extraCluster) return cand;
+    return {
+      ...cand,
+      spots: extraCluster.spots,
+      members: [...cand.members, { c: watcher, role: hasTrait(watcher, 'grumpy') ? 'grumpy' : 'watcher' }],
+      fitBonus: (cand.fitBonus ?? 0) + 2,
+    };
+  };
+
   switch (sceneId) {
+    // --- Bölüm 2: Çocuklar ve oyunlar (kasabada çocuk yoksa hiçbiri açılmaz) ---
+    case 'kids_hopscotch': {
+      if (kids.length < 2 || !ctx.noRain || ctx.cold || ctx.hour < 7 || ctx.hour >= 19) return null;
+      const cand = pickOpenSpot(2, Math.min(3, kids.length), kids, (c, i) => (i === 0 ? 'hopper' : 'kid'), () => 4);
+      return withWatcher(cand);
+    }
+
+    case 'kids_hide': {
+      if (kids.length < 2 || ctx.storm || ctx.hour < 7 || ctx.hour >= 19) return null;
+      const cand = pickOpenSpot(2, Math.min(4, kids.length), kids, (c, i) => (i === 0 ? 'seeker' : 'hider'), () => 4);
+      if (!cand) return null;
+      // Saklanma karoları: merkezden 2-4 karo uzakta, hâlâ görünür (CoverMap < 0.28)
+      const hideCluster = pickVisibleCluster(world, cand.anchor, cand.members.length, { cover, usedTiles, doorTiles, maxCover: R.hideCoverThreshold, radius: 5 });
+      if (hideCluster) cand.spots = hideCluster.spots;
+      return withWatcher(cand);
+    }
+
+    case 'kids_tag': {
+      if (kids.length < 2 || ctx.storm || ctx.hour < 7 || ctx.hour >= 19) return null;
+      const cand = pickOpenSpot(2, Math.min(4, kids.length), kids, (c, i) => (i === 0 ? 'chaser' : 'runner'), () => 4);
+      return withWatcher(cand);
+    }
+
+    case 'kids_jumprope': {
+      if (kids.length < 2 || !ctx.noRain || ctx.cold || ctx.hour < 7 || ctx.hour >= 19) return null;
+      // 3+ çocuk, ya da 2 çocuk + yakındaki boş yetişkin (yoksa 2 çocuk sırayla atlar)
+      const pool = kids.length >= 3 ? kids : [...kids, ...adults];
+      const cand = pickOpenSpot(2, Math.min(4, pool.length), pool, (c, i) => (i === 0 ? 'jumper' : i === 1 ? 'turner' : i === 2 ? 'turner' : 'kid'), (c) => (c.isChild ? 8 : hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') || c.lifeStage === 'elder' ? 3 : 0));
+      if (!cand || cand.members.filter((m) => m.c.isChild).length < 2) return null;
+      return withWatcher(cand);
+    }
+
+    case 'kids_kite': {
+      if (kids.length < 1 || !ctx.noRain || ctx.hour < 8 || ctx.hour >= 18) return null;
+      const pool = kids.length >= 2 ? kids : [...kids, ...adults.filter((a) => hasTrait(a, 'natureLover') || hasTrait(a, 'cheerful') || a.lifeStage === 'elder')];
+      if (pool.length < 2) return null;
+      const cand = pickOpenSpot(2, Math.min(3, pool.length), pool, (c, i) => (i === 0 ? 'flyer' : c.isChild ? 'kid' : 'watcher'), (c) => (c.isChild ? 6 : 2));
+      if (!cand || !cand.members.some((m) => m.c.isChild)) return null;
+      // İlk rol her zaman bir çocuk olsun
+      if (!cand.members[0].c.isChild) {
+        const ki = cand.members.findIndex((m) => m.c.isChild);
+        if (ki > 0) {
+          cand.members[0].role = 'watcher';
+          cand.members[ki].role = 'flyer';
+        }
+      }
+      return withWatcher(cand);
+    }
+
+    case 'kids_puddles': {
+      if (kids.length < 2 || !ctx.afterRain || ctx.cold || ctx.hour < 7 || ctx.hour >= 19) return null;
+      const cand = pickOpenSpot(2, Math.min(3, kids.length), kids, (c, i) => (i === 0 ? 'splasher' : 'kid'), () => 5);
+      return withWatcher(cand);
+    }
+
+    case 'kids_snow': {
+      if (kids.length < 2 || !ctx.winter || ctx.storm || ctx.hour < 8 || ctx.hour >= 18) return null;
+      const cand = pickOpenSpot(2, Math.min(4, kids.length), kids, (c, i) => (i < 2 ? 'builder' : 'kid'), () => 6);
+      return withWatcher(cand);
+    }
+
+    case 'kids_story': {
+      if (kids.length < 1 || ctx.storm || ctx.hour < 8 || ctx.hour >= 20) return null;
+      const tellers = adults.filter((a) => a.lifeStage === 'elder' || a.quirk === 'bookworm' || hasTrait(a, 'cheerful'));
+      if (tellers.length < 1) return null;
+      const teller = [...tellers].sort((a, b) => (b.lifeStage === 'elder' ? 1 : 0) - (a.lifeStage === 'elder' ? 1 : 0) || a.id - b.id)[0];
+      const nearKids = sortNearby(kids, { x: teller.tileX, y: teller.tileY });
+      if (nearKids.length < 1) return null;
+      const chosenKids = nearKids.slice(0, 4);
+      const allMembers = [{ c: teller, role: 'teller' }, ...chosenKids.map((k) => ({ c: k, role: 'kid' }))];
+      const cluster = pickVisibleCluster(world, { x: teller.tileX, y: teller.tileY }, allMembers.length, { cover, usedTiles, doorTiles, radius: 5 })
+        ?? (world.landmarks?.plaza ? pickVisibleCluster(world, { x: world.landmarks.plaza.centerX, y: world.landmarks.plaza.centerY + 2 }, allMembers.length, { cover, usedTiles, doorTiles, radius: 5 }) : null);
+      if (!cluster || !farFromActive(cluster.anchor, activeScenes)) return null;
+      return withWatcher({
+        id: sceneId,
+        anchor: cluster.anchor,
+        spots: cluster.spots,
+        members: allMembers,
+        fitBonus: 5 + chosenKids.length * 2 + (teller.lifeStage === 'elder' ? 4 : 0),
+      });
+    }
+
     case 'neigh_porch_tea': {
       if (!ctx.noRain || ctx.hour < 7 || ctx.hour >= 21 || adults.length < 2) return null;
       const cabins = world.getCompleted('cabin').filter((b) => isUsable(b));

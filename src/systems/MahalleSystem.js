@@ -6,9 +6,8 @@ import { getSeason } from '../data/seasons.js';
 import { isRainActive } from '../data/weather.js';
 import { coverMap } from '../rendering/CoverMap.js';
 import { gestureClock } from '../rendering/Gestures.js';
-import { getBubbleSprite, getStoolSprite, BUBBLE_WIDTH, BUBBLE_HEIGHT } from '../art/ui/index.js';
-import { getFestivalDecorSprite, getFestivalProp } from '../art/sprites/index.js';
-import { getHerdAnimalSprite } from '../art/sprites/structuresHerds.js';
+import { getBubbleSprite, BUBBLE_WIDTH, BUBBLE_HEIGHT } from '../art/ui/index.js';
+import { queueMahalleProps } from '../rendering/MahalleProps.js';
 import { clamp } from '../utils/math.js';
 import { isOpen } from './StageLayout.js';
 import { FACE } from './scenes/common.js';
@@ -477,44 +476,222 @@ export class MahalleSystem {
     const mainTarget = R.mainSeconds[speedTier(this.state.time?.speed ?? 1)] ?? 11.5;
     const progress = clamp(scene.phaseReal / Math.max(0.1, mainTarget), 0, 1);
 
-    for (const { m, c } of alive) {
-      c.hurry = 1.1;
+    // Kardan adam ve kartopu aşamalarını ilerlet
+    if (scene.key === 'kids_snow') {
+      scene.propState.snowStage = progress < 0.25 ? 0 : progress < 0.55 ? 1 : 2;
+      scene.propState.snowballActive = progress >= 0.55;
+    }
+
+    // Çocuk listesini sırayla oynama için ayır
+    const kidsInScene = alive.filter(({ c }) => c.isChild);
+    const activeKidIdx = kidsInScene.length ? Math.floor(progress * Math.max(2, kidsInScene.length * 2)) % kidsInScene.length : 0;
+
+    for (let idx = 0; idx < alive.length; idx++) {
+      const { m, c } = alive[idx];
+      c.hurry = 1.15;
       c.prop = null;
       c.activityLabel = def.roleLabels?.[m.role] ?? def.label;
 
-      if (!this.walkToTile(c, m, m.spot)) {
-        c.gesture = null;
+      // İzleyici yetişkinler kenardan izler (güler ya da huysuzsa söylenir)
+      if (m.role === 'watcher' || m.role === 'grumpy') {
+        if (!this.walkToTile(c, m, m.spot)) {
+          c.gesture = null;
+          continue;
+        }
+        c.pose = 'gather';
+        c.facing = FACE(cx - c.x, cy - c.y);
+        c.gesture = m.role === 'grumpy' ? (progress < 0.65 ? 'sulk' : 'clap') : (progress > 0.5 ? 'laugh' : 'clap');
         continue;
       }
 
-      c.facing = FACE(cx - c.x, cy - c.y);
-      if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
-
       switch (scene.key) {
-        case 'neigh_porch_tea': {
-          if (m.role === 'introvert') {
-            c.pose = 'stand';
-            c.gesture = 'think';
-          } else {
-            c.pose = 'sit';
-            c.gesture = progress > 0.65 ? 'sitclap' : null;
-            if (m.personality === 'grumpy' && progress < 0.45) {
-              c.pose = 'stand';
-              c.gesture = 'sulk';
-            } else if (m.role === 'host') {
-              c.pose = 'gather';
-              c.gesture = progress < 0.35 ? 'give' : 'sip';
-              c.prop = 'cup';
+        case 'kids_hopscotch': {
+          const kIdx = kidsInScene.findIndex((x) => x.c.id === c.id);
+          const myTurn = kIdx === activeKidIdx;
+          const targetTile = myTurn ? scene.anchor : m.spot;
+          c.hurry = myTurn ? 1.35 : 1.1;
+          c.activityLabel = myTurn ? def.roleLabels.hopper : def.roleLabels.kid;
+          if (!this.walkToTile(c, m, targetTile)) { c.gesture = null; break; }
+          c.pose = 'gather';
+          c.facing = myTurn ? 'down' : FACE(cx - c.x, cy - c.y);
+          c.gesture = myTurn ? (Math.floor(gestureClock.t * 3) % 2 === 0 ? 'stomp' : 'cheer') : 'clap';
+          break;
+        }
+
+        case 'kids_hide': {
+          if (m.role === 'seeker') {
+            if (progress < 0.32) {
+              // Gözlerini kapayıp sayıyor
+              if (this.walkToTile(c, m, scene.anchor)) {
+                c.pose = 'gather';
+                c.facing = 'up';
+                c.gesture = 'peek';
+              }
+            } else {
+              // Saklananları tek tek bulmaya koşuyor
+              const hiders = alive.filter((x) => x.m.role === 'hider');
+              const hIdx = hiders.length ? Math.min(hiders.length - 1, Math.floor(((progress - 0.32) / 0.68) * hiders.length)) : 0;
+              const target = hiders[hIdx]?.m.spot ?? scene.anchor;
+              c.hurry = 1.38;
+              if (this.walkToTile(c, m, target)) {
+                c.pose = 'gather';
+                c.gesture = 'cheer';
+                if (hiders[hIdx]) hiders[hIdx].m.found = true;
+              } else {
+                c.gesture = null;
+              }
             }
+          } else {
+            // Saklananlar: köşelerinde çömelip kıkırdar, bulununca güler
+            c.hurry = 1.35;
+            if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+            c.pose = 'gather';
+            c.facing = FACE(cx - c.x, cy - c.y);
+            c.gesture = m.found ? 'laugh' : 'peek';
           }
           break;
         }
+
+        case 'kids_tag': {
+          // Çocuklar görünür karolar arasında gerçekten koşuşur, yarıda ebe değişir
+          const spots = scene.spots.length >= 2 ? scene.spots : [scene.anchor];
+          const phaseSlot = Math.floor(scene.phaseReal / Math.max(0.8, mainTarget / 5));
+          const chaserIdx = progress < 0.5 ? 0 : Math.min(1, kidsInScene.length - 1);
+          const kIdx = kidsInScene.findIndex((x) => x.c.id === c.id);
+          const isChaser = kIdx === chaserIdx;
+          c.activityLabel = isChaser ? def.roleLabels.chaser : def.roleLabels.runner;
+          c.hurry = isChaser ? 1.48 : 1.4;
+          const slot = (phaseSlot + (isChaser ? 0 : kIdx + 1)) % spots.length;
+          if (!this.walkToTile(c, m, spots[slot])) {
+            c.gesture = null;
+          } else {
+            c.pose = 'gather';
+            c.gesture = isChaser ? 'wave' : 'laugh';
+          }
+          break;
+        }
+
+        case 'kids_jumprope': {
+          const jumperTurn = progress < 0.5 ? 'jumper' : 'kid';
+          const hasAlt = alive.some((x) => x.m.role === 'kid');
+          const isJumping = m.role === (hasAlt ? jumperTurn : 'jumper');
+          if (m.role === 'turner') {
+            if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+            c.pose = 'gather';
+            c.facing = FACE(cx - c.x, cy - c.y);
+            c.gesture = 'pull';
+          } else if (isJumping) {
+            c.activityLabel = def.roleLabels.jumper;
+            if (!this.walkToTile(c, m, scene.anchor)) { c.gesture = null; break; }
+            c.pose = 'gather';
+            c.facing = 'down';
+            c.gesture = Math.floor(gestureClock.t * 3.5) % 2 === 0 ? 'stomp' : 'cheer';
+          } else {
+            c.activityLabel = def.roleLabels.kid;
+            if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+            c.pose = 'gather';
+            c.facing = FACE(cx - c.x, cy - c.y);
+            c.gesture = 'clap';
+          }
+          break;
+        }
+
+        case 'kids_kite': {
+          if (m.role === 'flyer') {
+            const spots = scene.spots.length >= 2 ? scene.spots : [scene.anchor];
+            const leg = Math.floor(progress * 4) % Math.min(2, spots.length);
+            c.hurry = 1.32;
+            if (!this.walkToTile(c, m, spots[leg])) {
+              c.gesture = null;
+            } else {
+              c.pose = 'gather';
+              c.facing = 'up';
+              c.gesture = 'cheer';
+            }
+          } else {
+            if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+            c.pose = 'gather';
+            c.facing = FACE(cx - c.x, cy - c.y);
+            c.gesture = progress > 0.4 ? 'cheer' : 'wave';
+          }
+          break;
+        }
+
+        case 'kids_puddles': {
+          const kIdx = kidsInScene.findIndex((x) => x.c.id === c.id);
+          const myTurn = kIdx === activeKidIdx;
+          const targetTile = myTurn ? scene.anchor : m.spot;
+          c.hurry = myTurn ? 1.35 : 1.1;
+          c.activityLabel = myTurn ? def.roleLabels.splasher : def.roleLabels.kid;
+          if (!this.walkToTile(c, m, targetTile)) { c.gesture = null; break; }
+          c.pose = 'gather';
+          c.facing = myTurn ? 'down' : FACE(cx - c.x, cy - c.y);
+          c.gesture = myTurn ? 'splash' : 'laugh';
+          break;
+        }
+
+        case 'kids_snow': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.pose = 'gather';
+          c.facing = FACE(cx - c.x, cy - c.y);
+          if (progress < 0.55) {
+            c.gesture = 'roll';
+            c.prop = 'snowball';
+          } else {
+            c.gesture = idx % 2 === 0 ? 'throw' : 'laugh';
+            c.prop = idx % 2 === 0 ? 'snowball' : null;
+          }
+          break;
+        }
+
+        case 'kids_story': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          if (m.role === 'teller') {
+            c.pose = 'sit';
+            c.facing = 'down';
+            c.gesture = progress > 0.5 ? 'sitclap' : null;
+          } else {
+            c.pose = 'gather';
+            c.facing = FACE(cx - c.x, cy - c.y);
+            c.gesture = progress < 0.4 ? 'think' : progress < 0.8 ? 'cheer' : 'laugh';
+          }
+          break;
+        }
+
+        case 'neigh_porch_tea': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
+          if (m.role === 'introvert') {
+            c.pose = 'stand';
+            c.gesture = 'think';
+          } else if (m.personality === 'grumpy' && progress < 0.45) {
+            c.pose = 'stand';
+            c.gesture = 'sulk';
+          } else if (m.role === 'host') {
+            c.pose = 'gather';
+            c.gesture = progress < 0.35 ? 'give' : 'sip';
+            c.prop = 'cup';
+          } else {
+            c.pose = 'sit';
+            c.gesture = progress > 0.65 ? 'sitclap' : null;
+          }
+          break;
+        }
+
         case 'neigh_sweep': {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
           c.pose = 'gather';
           c.gesture = m.personality === 'grumpy' && progress < 0.3 ? 'sulk' : 'brush';
           break;
         }
+
         default: {
+          if (!this.walkToTile(c, m, m.spot)) { c.gesture = null; break; }
+          c.facing = FACE(cx - c.x, cy - c.y);
+          if (Math.hypot(cx - c.x, cy - c.y) < 3) c.facing = 'down';
           c.pose = 'gather';
           c.gesture = this.defaultGestureFor(m, progress);
           break;
@@ -552,14 +729,13 @@ export class MahalleSystem {
 
   /** Sahne içi söz: aynı sahnede tek kişi konuşur, ortak SpeechFilter'dan geçer, ≤ 45 harf. */
   maybeSpeak(scene, alive, phase, dt, spd) {
-    // Sahnede hâlâ konuşan biri varsa bekle
     for (const { c } of alive) {
       if (c.speech && c.speech.mahalle === scene.id) return;
     }
     scene.speechTimer -= dt;
     if (scene.speechTimer > 0) return;
 
-    const candidates = alive.filter(({ m, c }) => !c.speech && (phase === 'gather' || m.arrived));
+    const candidates = alive.filter(({ m, c }) => !c.speech && (phase === 'gather' || m.arrived || scene.phaseReal > 1.2));
     if (!candidates.length) {
       scene.speechTimer = 0.5;
       return;
@@ -583,11 +759,13 @@ export class MahalleSystem {
     const bank = MAHALLE_LINES[scene.key] ?? {};
     const persBank = MAHALLE_LINES.personality ?? {};
     const pools = [];
-    // Kişilik satırını asıl olayda ya da kapanışta araya serpiştir
     if (phase === 'close' && m.lowFunAtStart && persBank.lowMoodRecover) {
       pools.push(persBank.lowMoodRecover);
     }
-    if (phase === 'main' && scene.speechIdx % 2 === 0 && persBank[m.personality]) {
+    if ((m.role === 'watcher' || m.role === 'grumpy') && bank[m.role]) {
+      pools.push(bank[m.role]);
+    }
+    if (phase === 'main' && scene.speechIdx % 2 === 0 && persBank[m.personality] && m.role !== 'teller') {
       pools.push(persBank[m.personality]);
     }
     if (bank[phase]) pools.push(bank[phase]);
@@ -822,30 +1000,7 @@ export class MahalleSystem {
   queueDraw(queue, env) {
     if (!this.active.length) return;
     for (const scene of this.active) {
-      const ax = scene.anchor.x * T + 8;
-      const ay = scene.anchor.y * T + 12;
-
-      if (scene.key === 'neigh_porch_tea' && scene.phase !== 'gather') {
-        const stool = getStoolSprite();
-        for (const m of scene.members) {
-          const c = this.world.getCharacter(m.id);
-          if (c && c.pose === 'sit') {
-            queue.addImage(c.sortY - 0.1, stool, Math.round(c.x) - 4, Math.round(c.y) - 4);
-          }
-        }
-        const cup = getFestivalProp('cup');
-        if (cup) queue.addImage(ay + 1, cup.sprite, Math.round(ax - cup.sprite.width / 2), Math.round(ay - cup.sprite.height));
-      }
-
-      if (scene.key === 'neigh_sweep' && scene.phase === 'main') {
-        // Süpürme toz bulutçuğu
-        const t = (env.time * 2.5 + scene.id) % 1;
-        queue.addCall(ay + 0.5, (renderer) => {
-          const alpha = (0.65 * (1 - t)).toFixed(2);
-          renderer.fillRect(Math.round(ax - 3 + t * 5), Math.round(ay - 2 - t * 4), 2, 2, `rgba(233, 214, 170, ${alpha})`);
-          renderer.fillRect(Math.round(ax + 2 - t * 4), Math.round(ay - 1 - t * 3), 2, 2, `rgba(233, 214, 170, ${alpha})`);
-        });
-      }
+      queueMahalleProps(queue, this.world, scene, env);
     }
   }
 
@@ -854,7 +1009,6 @@ export class MahalleSystem {
     if (!this.active.length) return;
     for (const scene of this.active) {
       if (scene.phase === 'gather' && scene.phaseReal < 0.3) continue;
-      // Sahneden biri şu an konuşma balonu gösteriyorsa çakışmaması için işareti hafif yana/yukarı al
       const sprite = getBubbleSprite(scene.icon ?? 'sparkle');
       if (!sprite) continue;
       const bob = Math.round(Math.sin(time * 2.4 + scene.id) * 1.2);
@@ -879,5 +1033,3 @@ export class MahalleSystem {
     };
   }
 }
-
-export { getFestivalDecorSprite, getHerdAnimalSprite };
