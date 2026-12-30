@@ -593,6 +593,15 @@ const polishRes = await page.evaluate(async ({ takvim, stepsPerHour }) => {
 
   // 4) İp atlama: iki çeviren aynı yatay satırda, atlayan ortada (okul sonrası 15:20)
   const scKids = setup(12.8, 'sunny', false);
+  // İp atlamanın gerçek şartı: dışarıda ve boş en az iki çocuk. Önceki sahnelerin akışı o an kimin aç ya da
+  // içeride olduğunu değiştirdiğinden, dışarıdaki çocuklar burada tok ve dinlenmiş (boş zaman) olarak hazırlanır.
+  for (const k of scKids.world.characters.filter((c) => c.isChild && c.visible && (c.insideBuildingId ?? null) === null)) {
+    k.needs.hunger = 100;
+    k.needs.energy = 100;
+    scKids.world.releaseAll(k.id);
+    k.clearPath();
+    k.task = null;
+  }
   const sJump = scKids.mahalle.tryStartScene({ hour: game.state.time.hour }, 'kids_jumprope');
   if (sJump) {
     const spots = sJump.members.map((m) => m.spot);

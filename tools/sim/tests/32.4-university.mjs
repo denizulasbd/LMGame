@@ -370,8 +370,8 @@ const errors = [];
 // (33.1) Kadro rastgele olduğundan bu ölçüm belirli bir kadroya sabitlenir (36.2: 7 -> 3; 39.1: rollImmigrantAge sırası kaydığından hayat tohumu 3 -> 7; 45.2: atışma temel çarpanı life 7'de mola sırasını kaydırdığından 7 -> 2):
 // kontrollü mesai gününde telafi ±%3'te. Başka kadrolarda sonuç ±%15 oynuyor (ustanın tezgâh saatleri ve molalar kadroya bağlı);
 // ölçümün amacı mekaniğin (ders dakikası telafisi) çalıştığını göstermek.
-async function apprenticeDay(student) {
-  const { browser, page } = await openGame({ seed: 5, life: 2 });
+async function apprenticeDay(student, life) {
+  const { browser, page } = await openGame({ seed: 5, life });
   page.on('pageerror', (e) => errors.push(String(e)));
   const r = await page.evaluate(async (student) => {
     window.__perAge = (await import('/src/data/lifeStages.js')).AGING.daysPerAge; // (42.0)
@@ -399,11 +399,20 @@ async function apprenticeDay(student) {
   await browser.close();
   return r;
 }
+// (56) Tek kadro tek güne bağlıydı (kim ne zaman mola verirse sonuç ±%15 oynuyor): ölçüm artık üç hayat tohumunun toplamıdır
+// (2, 3, 7: bu ölçümün geçmişte sabitlendiği tohumlar). Sınır %3 aynı kalır.
+const LIVES = [2, 3, 7];
 {
-  const plain = await apprenticeDay(false);
-  const stud = await apprenticeDay(true);
-  const ratio = stud.gain / plain.gain;
-  results.push({ name: 'ölçüm: aynı tohumda öğrenci çırak, öğrenci olmayan çıraktan en çok %3 geride / önde (bir mesai günü, ders 90 dk alındı)', ok: plain.gain > 0 && stud.student && stud.lectured >= 60 && Math.abs(ratio - 1) <= 0.03, detail: `${stud.gain.toFixed(2)} / ${plain.gain.toFixed(2)} = ${ratio.toFixed(3)} · ders ${stud.lectured} dk` });
+  const runs = [];
+  for (const life of LIVES) runs.push({ life, plain: await apprenticeDay(false, life), stud: await apprenticeDay(true, life) });
+  const sum = (k) => runs.reduce((t, r) => t + r[k].gain, 0);
+  const ratio = sum('stud') / sum('plain');
+  const each = runs.map((r) => `life ${r.life}: ${r.stud.gain.toFixed(2)} / ${r.plain.gain.toFixed(2)}`).join(', ');
+  results.push({
+    name: 'ölçüm: üç hayat tohumunun toplamında öğrenci çırak, öğrenci olmayan çıraktan en çok %3 geride / önde (bir mesai günü, ders 90 dk alındı)',
+    ok: runs.every((r) => r.plain.gain > 0 && r.stud.student && r.stud.lectured >= 60) && Math.abs(ratio - 1) <= 0.03,
+    detail: `${sum('stud').toFixed(2)} / ${sum('plain').toFixed(2)} = ${ratio.toFixed(3)} · ${each} · ders ${runs.map((r) => r.stud.lectured).join('/')} dk`,
+  });
 }
 
 const ok = report(errors);

@@ -108,8 +108,10 @@ export function freeMinutesOf(c, hour, cold = false) {
   let toWork = Infinity;
   if (!c.isChild && !c.retired) {
     if (isWorkHours(hour)) {
-      // Öğle saatlerinde (11:00-16:00) yalnızca Brain'in gerçekten molaya çıkardığı (onBreak) sakin katılabilir; iş ASLA bölünmez.
-      toWork = hour >= 11 && hour < 16 && c.task?.onBreak && FREE_LEISURE_ACTIVITIES.has(c.task.activity) ? Infinity : 0;
+      // Bir sahne mola süresinden çok daha uzun sürer (4x'te ~2 oyun saati): mesaide yalnızca bir işyeri ya da çıraklığı
+      // OLMAYAN, Brain'in boşa çıkardığı (onBreak) sakin katılabilir. İş ASLA bölünmez, mola da uzatılmaz.
+      const idle = !c.workplaceId && !c.apprenticeship;
+      toWork = idle && hour >= 11 && hour < 16 && c.task?.onBreak && FREE_LEISURE_ACTIVITIES.has(c.task.activity) ? Infinity : 0;
     } else if (hour < WORK_HOURS.start) {
       toWork = (WORK_HOURS.start - hour) * 60;
     } else {
