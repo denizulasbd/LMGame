@@ -368,7 +368,7 @@ const errors = [];
 }
 
 // ---- D. çırak telafisi: üç hayat tohumunda mekanik çalışıyor mu (kabul, ders, iki çırağın da ilerlemesi, kaba oran)
-// Tek tohumda oran 0,93–1,29 arası oynar (ustanın tezgâh saatleri ve molalar kadroya bağlı): üç tohum ±%3'ü ölçemez, burada ±%15 bakılır.
+// Tek tohumda oran 0,80–1,38 arası oynar (ustanın tezgâh saatleri ve molalar kadroya bağlı): üç tohum ±%3'ü ölçemez, burada ±%15 bakılır.
 // ±%3 sınırı --full kapısında 1-26 tohumlarının toplamıyla ölçülür: tools/sim/apprentice-ratio.mjs.
 {
   const m = await measureApprentices([2, 3, 7], errors);
