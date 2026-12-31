@@ -9,6 +9,8 @@ Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 sat�
 - Sohbet: `town_decision` konusu (`data/echoTalk.js`); kararı yaşayanlar, beğenip beğenmediğine göre konuşur. Dönüşten sonra dönüşü konuşurlar.
 - Dönüş günde en çok bir; açık karar, büyük şenlik, baskın, yangın ve fırtınada ertelenir (akşam dönüşü şenlik akşamında da), konusu kalmayan iptal olur. 8 dönüş ikinci bir seçim sorar (`kind: 'echo'`). Günlük ve Yıllık karar ile dönüşü birlikte yazar.
 - Hızlı kapı: geniş senaryo dizileri ve denge ölçümleri `--full`'da (`FULL`, lib.mjs); refah dakikada bir, süs etkisi tek geçişte hesaplanır; `findLast` kalktı.
+- Düzeltme turu: beş akşam kararı (`crowd`: panayır, gösteri, tiyatro, şölen, usta sofrası) meydana en çok 8 karoda kurulur; 16:30-20:00 arası boştaki sakinler kişiliğine göre toplanır, boşalan yer yeniden dolar, o akşam şenlik varsa yolcular ona katılır (`EchoCrowd.js`). Seferberliğe nüfusun en az dörtte biri gelir (kova zinciri, meşaleli kollar).
+- Kayıp Çocuk 18:00'de açılır (`dilemma.dusk`), çocuk bulunana dek görünmez (`away.lost`, `LostChild.js`). Kuraklık yağmurda ve ardından iki gün açılmaz (`weather.rainedAt`), izi durdukça yağmur gelmez. Aynı parantezdeki sözler bağlıdır; genç yoksa ustanın dönüşü değişir.
 - Testler `57.0`–`57.2` (ortak `scene57.mjs`); günlük `docs/playtest/57-kararlar.md` (`echo-log.mjs`), görüntüler `img57/` (`shots57.mjs`).
 
 ## Aşama 56 — Mahalle Hayatı (SAVE_VERSION 43 kalır; isteğe bağlı `state.mahalle` ≤ 0,5 KB)
