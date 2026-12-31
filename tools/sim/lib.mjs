@@ -14,6 +14,9 @@ export const STEPS_PER_HOUR = 225;
 /** Ayrıntılı çıktı: --verbose bayrağı ya da LMGAME_VERBOSE=1 (varsayılan: sessiz). */
 export const VERBOSE = process.argv.includes('--verbose') || process.env.LMGAME_VERBOSE === '1';
 
+/** (57) Uzun ölçümler ve geniş senaryo dizileri yalnızca tam kapıda (gate.mjs --full) ya da testi --full ile elle koşunca çalışır; işlev denetimi hızlı kapıda kalır. */
+export const FULL = process.env.LMGAME_FULL === '1' || process.argv.includes('--full');
+
 /** Komut satırı: konum argümanları ve --anahtar değer seçenekleri. */
 export function parseArgs(argv = process.argv.slice(2)) {
   const positional = [];

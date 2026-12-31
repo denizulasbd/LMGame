@@ -361,7 +361,7 @@ export class EchoSystem {
       const real = Math.random; // Character kurucusu nefes ve balon zamanı için zar çeker: sakinlerin üreteci kaymasın
       Math.random = () => 0.37 + (i % 5) * 0.11;
       let c;
-      try { c = new Character({ id: nextGuestId++, name: '', age: look.age, traits: [], appearance: look.app, x: 0, y: 0, growsUpAt: look.child ? 1e9 : null, lifeStage: look.age >= 65 ? 'elder' : null }); } finally { Math.random = real; }
+      try { c = new Character({ id: nextGuestId++, name: look.name, age: look.age, traits: [], appearance: look.app, x: 0, y: 0, growsUpAt: look.child ? 1e9 : null, lifeStage: look.age >= 65 ? 'elder' : null }); } finally { Math.random = real; }
       c.role = 'traveler';
       c.isTraveler = true;
       const tile = { x: scene.x + g.s[0], y: scene.y + g.s[1] };
@@ -679,7 +679,7 @@ export class EchoSystem {
     if (text && text.length <= R.speechChars) {
       c.speech = { text, at: -1, duration: R.scene.speech[speedTier(this.state.time.speed)] ?? 2.4, scene: true, mahalle: scene.id };
       scene.speaking = c;
-      scene.lines.push({ who: c.name || ECHO_LOOKS[scene.guests[key[1]]?.l] && scene.guests[key[1]].l, key, text });
+      scene.lines.push({ who: c.name, key, text });
       if (!c.isTraveler) recordLine(this.state, c, text);
     }
     if (++scene.turn >= talk.length) { scene.turn = 0; scene.say++; }

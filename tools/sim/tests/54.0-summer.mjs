@@ -1,7 +1,7 @@
 // Aşama 54.0 testi: yaz şenliği (Güneş ve Nehir Panayırı / Yaz Güneşi Şenliği). Balık yarışı, halat çekme, gün batımında fener anı, horon;
 // huysuzların halaya sonradan katılması ve akşam sahnesinin ışığı.
 // Kullanım: node tools/sim/tests/54.0-summer.mjs [--verbose]   Eski kodda perde denetimleri düşer: LMGAME_URL=<eski sunucu> ...
-import { createChecks } from '../lib.mjs';
+import { createChecks, FULL } from '../lib.mjs';
 import { festivalTown, openTownPage } from '../scene53.mjs';
 import { playFestival, crowds, judgeRun, needsDiff, reloads, mourn } from '../scene54.mjs';
 
@@ -77,7 +77,7 @@ async function grumpy() {
 const jobs = [
   ...runs, rules, grumpy,
   async () => { const r = await reloads({ people: 24, venue: 'fishingPier', season }, [0.15, 0.33, 0.39, 0.52, 0.8]); all.push(...r.errors); check('54.0: perdenin ortasında kaydet / yükle: aynı perde sürer; galip, sözler ve balıklar yinelenmez', r.ok, JSON.stringify(r)); },
-  ...[false, true].map((golden) => async () => { const r = await needsDiff({ people: 24, venue: golden ? 'fountain' : 'fishingPier', golden, season }); all.push(...r.errors); check(`54.0: ${golden ? 'panayır' : 'mevsim şenliği'} sonunda ortalama ihtiyaçlar eskisinden en çok 5 puan farklı`, Object.values(r.diff).every((v) => Math.abs(v) <= 5), JSON.stringify(r.diff)); }),
+  ...(FULL ? [false, true] : []).map((golden) => async () => { const r = await needsDiff({ people: 24, venue: golden ? 'fountain' : 'fishingPier', golden, season }); all.push(...r.errors); check(`54.0: ${golden ? 'panayır' : 'mevsim şenliği'} sonunda ortalama ihtiyaçlar eskisinden en çok 5 puan farklı`, Object.values(r.diff).every((v) => Math.abs(v) <= 5), JSON.stringify(r.diff)); }),
 ];
 await Promise.all(Array.from({ length: 2 }, async () => { while (jobs.length) await jobs.shift()(); }));
 process.exit(report(all) ? 0 : 1);

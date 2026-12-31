@@ -7,6 +7,8 @@ import path from 'path';
 import { openGame, parseArgs } from './lib.mjs';
 import { readSave, installEcho } from './scene57.mjs';
 
+const ACT_NAMES = { cairn: 'kurdeleli taş yığını', luggage: 'kapıda bohça', tracks: 'tekerlek izleri', doll: 'düşen bez bebek', bunting: 'renkli flamalar', sazRest: 'unutulan saz', songSheet: 'nota levhası', petals: 'çiçek yaprakları ve notalar', anvil: 'örs', planks: 'kalas yığını', weathercock: 'rüzgâr horozu', branches: 'kırık dallar', tiles: 'düşen kiremitler', dogBed: 'köpek minderi', campfire: 'küçük ateş', paws: 'pati izleri', plaque: 'usta levhası', tableClean: 'çiçekli masa', toolRack: 'asılı aletler', fold: 'araya çekilmiş ip', stool: 'boş tabure', wet: 'sulanmış toprak', buckets: 'kovalar', sacks: 'çuvallar', cracked: 'çatlak toprak', scarecrow: 'korkuluk', royalBanner: 'krallık bayrağı', receipt: 'damgalı makbuz', decree: 'yırtık ferman', sign: 'levha', herbRack: 'kuruyan otlar', soup: 'kapıda çorba tası', stageBoards: 'sahne tahtaları', costumeBox: 'kostüm sandığı', puppetBox: 'sandık tiyatrosu', torchPost: 'yanan meşale', sheaf: 'başak demetleri', basket: 'sepetler', crates: 'boş kasalar', seat: 'yeni oturma sırası', sapling: 'fidan', easel: 'resim sehpası', barrel: 'yağmur fıçısı', washStand: 'el yıkama yeri', giftBox: 'hediye paketi', 'kuşak:iron': 'demir kuşaklı yapılar', 'kuşak:plank': 'kalas çakılmış yapılar', 'yükselen çit': 'yükseltilmiş ağıl çiti' };
+
 const { options } = parseArgs();
 if (options.merge) await merge(options.merge, options.md);
 else await play();
@@ -122,7 +124,6 @@ async function play() {
   await browser.close();
 }
 
-const ACT_NAMES = { cairn: 'kurdeleli taş yığını', luggage: 'kapıda bohça', tracks: 'tekerlek izleri', doll: 'düşen bez bebek', bunting: 'renkli flamalar', sazRest: 'unutulan saz', songSheet: 'nota levhası', petals: 'çiçek yaprakları ve notalar', anvil: 'örs', planks: 'kalas yığını', weathercock: 'rüzgâr horozu', branches: 'kırık dallar', tiles: 'düşen kiremitler', dogBed: 'köpek minderi', campfire: 'küçük ateş', paws: 'pati izleri', plaque: 'usta levhası', tableClean: 'çiçekli masa', toolRack: 'asılı aletler', fold: 'araya çekilmiş ip', stool: 'boş tabure', wet: 'sulanmış toprak', buckets: 'kovalar', sacks: 'çuvallar', cracked: 'çatlak toprak', scarecrow: 'korkuluk', royalBanner: 'krallık bayrağı', receipt: 'damgalı makbuz', decree: 'yırtık ferman', sign: 'levha', herbRack: 'kuruyan otlar', soup: 'kapıda çorba tası', stageBoards: 'sahne tahtaları', costumeBox: 'kostüm sandığı', puppetBox: 'sandık tiyatrosu', torchPost: 'yanan meşale', sheaf: 'başak demetleri', basket: 'sepetler', crates: 'boş kasalar', seat: 'yeni oturma sırası', sapling: 'fidan', easel: 'resim sehpası', barrel: 'yağmur fıçısı', washStand: 'el yıkama yeri', giftBox: 'hediye paketi', 'kuşak:iron': 'demir kuşaklı yapılar', 'kuşak:plank': 'kalas çakılmış yapılar', 'yükselen çit': 'yükseltilmiş ağıl çiti' };
 
 async function merge(dir, md) {
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
@@ -161,8 +162,8 @@ async function merge(dir, md) {
     const clock = (m) => (m === null || m === undefined ? '?' : `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`);
     if (d) {
       const S = ECHO_SCENES[key];
-      doc.push('', `**Aynı gün (${clock(d.playAt)}–${clock(d.endAt)}):** ${S.guests.length ? `${S.guests.length} yolcu` : 'yalnızca sakinler'}, en çok ${r.peak} kişi bir arada.${S.props.length ? ` Haritada: ${S.props.map((p) => ({ cauldron: 'kaynayan kazan', smallStage: 'küçük sahne', stage: 'perdeli tiyatro sahnesi', watchFire: 'nöbet ateşi', table: 'sofra', longTable: 'uzun sofra', desk: 'memurun masası', barrier: 'kapalı kapı engeli' }[p[0]] ?? ACT_NAMES[p[0]] ?? p[0])).filter((x, n, a) => a.indexOf(x) === n).join(', ')}.` : ' Arabalarıyla gelip geçerler.'}`);
-      for (const l of d.lines) doc.push(`- ${/^g/.test(l.key) ? 'Yolcu' : l.who}: "${l.text}"`);
+      doc.push('', `**Aynı gün (${clock(d.playAt)}–${clock(d.endAt)}):** ${S.guests.length ? `${S.guests.length} yolcu` : 'yalnızca sakinler'}, en çok ${r.peak} kişi bir arada.${S.props.length ? ` Haritada: ${S.props.map((p) => ({ cauldron: 'kaynayan kazan', smallStage: 'küçük sahne', stage: 'perdeli tiyatro sahnesi', watchFire: 'nöbet ateşi', table: 'sofra', longTable: 'uzun sofra', desk: 'memurun masası', barrier: 'kapalı kapı engeli' }[p[0]] ?? ACT_NAMES[p[0]] ?? p[0])).filter((x, n, a) => a.indexOf(x) === n).join(', ')}.` : ' Arabalarıyla gelip geçerler ya da kapıda vedalaşırlar.'}`);
+      for (const l of d.lines) doc.push(`- ${/^g/.test(l.key) ? `*${l.who}*` : l.who}: "${l.text}"`);
     }
     const kinds = [...new Set(r.traces.filter((t) => !r.returned || t.day + r.day <= r.returned.day).flatMap((t) => t.kinds))];
     doc.push('', `**İz (${r.traces.filter((t) => t.n && (!r.returned || t.day + r.day <= r.returned.day)).length} gün):** ${kinds.map((x) => ACT_NAMES[x] ?? x).join(', ')}`);
@@ -172,7 +173,7 @@ async function merge(dir, md) {
     if (r.ask) { doc.push('', `**Dönüş (${r.returned ? r.returned.day - r.day : '?'} gün sonra) · ${r.ask.title}:** ${r.ask.text}`); for (const x of r.ask.options) doc.push(`- ${x.label} (${x.detail})`); doc.push(`- *Seçilen:* ${r.answer}`); }
     if (r.returned) doc.push('', `**Dönüş kartı (${r.returned.day - r.day} gün sonra, ${String(r.returned.hour).padStart(2, '0')}:00):** ${r.returned.text}`);
     else doc.push('', `**Dönüş:** ${r.cancel ? `iptal (${r.cancel})` : 'gelmedi'}`);
-    for (const l of r.backScene?.lines ?? []) doc.push(`- ${/^g/.test(l.key) ? 'Yolcu' : l.who}: "${l.text}"`);
+    for (const l of r.backScene?.lines ?? []) doc.push(`- ${/^g/.test(l.key) ? `*${l.who}*` : l.who}: "${l.text}"`);
     if (r.returned?.short) doc.push(`- *Yıllık:* ${r.returned.short}`);
     doc.push('');
   });

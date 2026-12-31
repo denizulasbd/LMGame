@@ -1,7 +1,7 @@
 // Aşama 53.2 testi: Çiçek Şenliği'nin beş perdesi, yarışın galibi, çiçek ve barışma, kayıt, anı ve yıllık, yıldan yıla değişim, denge.
 // Kullanım: node tools/sim/tests/53.2-blossom.mjs [--verbose]
 // Eski kodda (b) düşer: LMGAME_URL=<eski kodun sunucusu> node tools/sim/tests/53.2-blossom.mjs --only b
-import { createChecks, parseArgs } from '../lib.mjs';
+import { createChecks, parseArgs, FULL } from '../lib.mjs';
 import { festivalTown, openTownPage } from '../scene53.mjs';
 
 const { options } = parseArgs();
@@ -213,7 +213,7 @@ async function balance() {
   }
 }
 
-const parts = { b: () => Promise.all([acts(false), acts(true)]), d: async () => { await saves(); await saves(true); }, story, others, h: balance };
+const parts = { b: () => Promise.all([acts(false), acts(true)]), d: async () => { await saves(); await saves(true); }, story, others, ...(FULL || options.only === 'h' ? { h: balance } : {}) }; // (57) sahneli / sahnesiz denge ölçümü tam kapıda
 const run = Object.entries(parts).filter(([k]) => !options.only || k === options.only);
 await Promise.all([run.filter((_, i) => i % 2 === 0), run.filter((_, i) => i % 2 === 1)].map(async (list) => { for (const [, fn] of list) await fn(); }));
 const ok = report(all);

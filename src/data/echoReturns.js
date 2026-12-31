@@ -387,15 +387,15 @@ export const ECHO_RETURNS = {
   },
   'travelingTheater.refuse': {
     was: 'seyyar tiyatroyu geri çevirmiştin',
-    now: 'Çocuklar beklemekten sıkılıp kendi tiyatrosunu kurdu; en öndeki yer sana ayrılmış.',
+    now: '{Kids} beklemekten sıkılıp kendi tiyatrosunu kurdu; en öndeki yer sana ayrılmış.',
     need: ['kid'],
     fx: {},
     ask: {
       title: 'Sandık Tiyatrosu', icon: 'note',
-      text: 'Perde bir çarşaf, kral bir tahta kaşık, tavuk gerçekten tavuk. Çocuklar seni ön sıraya çağırıyor; bir tek perdeleri kısa kalmış.',
+      text: 'Perde bir çarşaf, kral bir tahta kaşık, tavuk gerçekten tavuk. {Kids} seni ön sıraya çağırıyor; bir tek perdeleri kısa kalmış.',
       options: [
         { id: 'wool', label: 'Perdelik yün ver', cost: { wool: 4 }, fx: { fun: 4 }, result: 'Perde artık yere değiyor. Kral kaşık üç kez selam verdi, tavuk bir kez.', act: 'show' },
-        { id: 'clap', label: 'Ayakta alkışla', fx: { fun: 2 }, result: 'En uzun alkışı tavuk aldı. Çocuklar yarın yine oynayacaklarını ilan etti.', default: true },
+        { id: 'clap', label: 'Ayakta alkışla', fx: { fun: 2 }, result: 'En uzun alkışı tavuk aldı. {Kids} yarın yine oynayacaklarını ilan etti.', default: true },
       ],
     },
     scene: {

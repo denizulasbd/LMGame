@@ -102,7 +102,7 @@ function run(job) {
 
 // (54.1) Kapının kendi sunucusu (server.mjs); LMGAME_URL verilmişse o adres kullanılır
 const server = process.env.LMGAME_URL ? null : await serve(root);
-const env = { ...process.env, LMGAME_URL: server?.url ?? process.env.LMGAME_URL };
+const env = { ...process.env, ...(full ? { LMGAME_FULL: '1' } : {}), LMGAME_URL: server?.url ?? process.env.LMGAME_URL };
 
 const t0 = Date.now();
 // En uzun işler önce başlasın (daha iyi paketleme); hepsi tek kuyrukta

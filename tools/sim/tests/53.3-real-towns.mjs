@@ -1,7 +1,7 @@
 // Aşama 53.3 testi (düzeltme turu): Çiçek Şenliği gerçek, dolu kasabalarda (fixtures). Halay, çiçek verme ve dans oranları, görünürlük, tek
 // bakışta görülme, yer yokluğundan kenarda kalan; dizi halayı; şenlik sürerken kurulan yapı.
 // Kullanım: node tools/sim/tests/53.3-real-towns.mjs [--verbose]
-import { createChecks } from '../lib.mjs';
+import { createChecks, FULL } from '../lib.mjs';
 import { festivalTown, openTownPage } from '../scene53.mjs';
 import { measureTown, openTown, share, sum } from '../festival-probe.mjs';
 
@@ -97,11 +97,12 @@ async function built() {
   check('53.3: şenlik sırasında halayın üstüne ev kurulursa sahne yeniden yerleşir, halay sürer, kimse yapıda kalmaz', r.site && r.fresh && r.worst === 0 && !r.clash && r.act === 'halay' && r.after >= r.before * 0.85, JSON.stringify(r));
 }
 
-const [a, b, c, d] = await Promise.all([measureTown('v42', true), measureTown('v42-asama34.1', false), measureTown('v42-takvim', false), measureTown('v40', true)]);
+// (57) hızlı kapıda iki kasaba (biri panayır, biri mevsim şenliği); öteki ikisi tam kapıda. v40'ın dizi halayı rows() ile her zaman denetlenir
+const [a, c, b, d] = await Promise.all([measureTown('v42', true), measureTown('v42-takvim', false), ...(FULL ? [measureTown('v42-asama34.1', false), measureTown('v40', true)] : [])]);
 judge(a, true);
-judge(b, false); // (55) v42-asama34.1 rol tavanı zaten %60; tek kişi yorulup ayrılınca sabit %60 tutmadığı için tavan*0,9 kuralı kullanılır
+if (b) judge(b, false); // (55) v42-asama34.1 rol tavanı zaten %60; tek kişi yorulup ayrılınca sabit %60 tutmadığı için tavan*0,9 kuralı kullanılır
 judge(c, false);
-judge(d, false);
+if (d) judge(d, false);
 await Promise.all([rows(), built()]);
 const ok = report(all);
 process.exit(ok ? 0 : 1);

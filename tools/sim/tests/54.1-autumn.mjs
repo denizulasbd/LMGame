@@ -1,6 +1,6 @@
 // Aşama 54.1 testi: güz şenliği (Büyük Hasat Bayramı / Hasat Bayramı). Yılın Kabağı, harman dansı, uzun sofra (vefat edenler için susulan an).
 // Kullanım: node tools/sim/tests/54.1-autumn.mjs [--verbose]
-import { createChecks } from '../lib.mjs';
+import { createChecks, FULL } from '../lib.mjs';
 import { festivalTown, openTownPage } from '../scene53.mjs';
 import { playFestival, crowds, judgeRun, needsDiff, reloads, mourn } from '../scene54.mjs';
 
@@ -55,7 +55,7 @@ async function table() {
 const jobs = [
   ...runs, table,
   async () => { const r = await reloads({ people: 24, season }, [0.2, 0.32, 0.5, 0.85]); all.push(...r.errors); check('54.1: perdenin ortasında kaydet / yükle: aynı perde sürer; galip ve sözler yinelenmez', r.ok, JSON.stringify(r)); },
-  ...[false, true].map((golden) => async () => { const r = await needsDiff({ people: 24, golden, season }); all.push(...r.errors); check(`54.1: ${golden ? 'panayır' : 'mevsim şenliği'} sonunda ortalama ihtiyaçlar eskisinden en çok 5 puan farklı`, Object.values(r.diff).every((v) => Math.abs(v) <= 5), JSON.stringify(r.diff)); }),
+  ...(FULL ? [false, true] : []).map((golden) => async () => { const r = await needsDiff({ people: 24, golden, season }); all.push(...r.errors); check(`54.1: ${golden ? 'panayır' : 'mevsim şenliği'} sonunda ortalama ihtiyaçlar eskisinden en çok 5 puan farklı`, Object.values(r.diff).every((v) => Math.abs(v) <= 5), JSON.stringify(r.diff)); }),
 ];
 await Promise.all(Array.from({ length: 2 }, async () => { while (jobs.length) await jobs.shift()(); }));
 process.exit(report(all) ? 0 : 1);

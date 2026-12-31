@@ -11,7 +11,7 @@ export const ECHO_TALK = {
     ['Taşlardan küçük bir işaret bırakmışlar.'], ['Kafiledeki baba tohumla dönmüş, duydun mu?', 'Bir kazan çorba, bir çuval tohum etti!'], ['İyilik yolunu buluyormuş demek.', 'O tohumu en güzel köşeye ekelim.']),
   'refugees.recruit': t(
     ['{who} iyi ki kaldı, eli iş tutuyor.', 'Kafileden yeni bir komşumuz oldu!'], ['Bir kişiyi aldık, ötekiler yola düştü.', 'En ustasını seçmek biraz ayıp olmadı mı?'],
-    ['Selamı da güzel, işi de.', 'Çabuk ısındı buraya, sevindim.'], ['Güzel de, gidenler aklımda kaldı.', 'Hele bir kışı görsün, sonra konuşuruz.'],
+    ['Selamı da güzel, işi de.', 'Çabuk ısındı buraya, sevindim.'], ['Güzel de, gidenler aklımda kaldı.', 'Hele bir alışsın, sonra konuşuruz.'],
     ['Benim de içim buruldu doğrusu.', 'Arabanın arkasından uzun baktım.'], ['Hepsine yer yoktu, birine olsun oldu.', 'Kendisi istedi kalmayı, zorlayan yok.'],
     ['Bohçasını hâlâ tam açmamış.'], ['{who:gen} eski yoldaşları gelmiş, ne güzel!', 'Yol arkadaşları {who:acc} unutmamış.'], ['Elleri boş da gelmemişler üstelik.', 'Demek geride kırgınlık kalmamış.']),
   'refugees.decline': t(

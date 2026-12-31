@@ -240,7 +240,7 @@ export const ECHO_SCENES = {
     trace: { d: 5, props: [['herbRack', 0, 0]] },
   },
   'plagueRumor.ignore': {
-    at: 'home:sick', till: 16, props: [['soup', 0, 0], ['washStand', 2, 0]],
+    at: 'home:sick', till: 16, props: [['soup', 0, 0]],
     guests: [{ l: 'healer', s: [1, 1], a: ['think^', 'hold:jar^', 'bow^'] }],
     folk: [{ s: [-1, 1], a: ['hold:soupPot^', 'bow^', 'think^'] }, { s: [-2, 0], a: ['think>', 'think^', 'wave^'] }],
     say: [[['g0', 'Üç gün yatak, bol çorba. Telaş yok.'], ['f0', 'Çorbayı kapıya koydum, soğutmasın.']]],

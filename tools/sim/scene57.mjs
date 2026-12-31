@@ -11,6 +11,7 @@ export async function installEcho(page) {
     const { ECHO } = await import('/src/data/echoes.js');
     const { DILEMMAS } = await import('/src/data/dilemmas.js');
     const E = await import('/src/systems/Echoes.js');
+    const { CONFIG } = await import('/src/config.js');
     const st = () => game.state;
     const sc = () => game.scenes.current;
     let held = null; // denenen kararın açık penceresi
@@ -31,7 +32,7 @@ export async function installEcho(page) {
         const data = structuredClone(raw);
         if (season && !season.includes(S.getSeason(data.time.day, data.calendar?.offset ?? 0).key)) {
           let offset = data.calendar?.offset ?? 0;
-          for (let i = 0; i < 120 && !(season.includes(S.getSeason(data.time.day + 1, offset).key) && season.includes(S.getSeason(data.time.day + 9, offset).key)); i++) offset++;
+          for (let i = 0; i < 120 && !(season.includes(S.getSeason(data.time.day, offset).key) && season.includes(S.getSeason(data.time.day + 2, offset).key)); i++) offset++;
           data.calendar = { offset };
         }
         st().restore(data);
@@ -45,10 +46,11 @@ export async function installEcho(page) {
         const did = [];
         const { requires: r = {} } = DILEMMAS[k];
         const have = (t) => sc().world.getCompleted(t).length;
-        const place = (t) => { sim.give({ wood: 900, stone: 900 }); if (sim.place(t)) did.push(`${t} kuruldu`); };
+        const place = (t) => { sim.give({ wood: 900, stone: 900 }); if (sim.place(t)) did.push(`${sc().world.getCompleted(t)[0]?.name ?? t} kuruldu`); };
         delete st().dilemma.history[k];
+        if (r.minDay > st().time.day) { while (st().time.day < r.minDay) to(0); did.push(`${r.minDay}. güne kadar oynandı`); }
         const res = st().resources;
-        for (const [name, v] of Object.entries({ food: 160, wood: 120, stone: 80, iron: 60, gold: 320, bread: 60, wool: 60 })) if ((res[name] ?? 0) < v) { sc().economy.add(name, v - (res[name] ?? 0)); if ((res[name] ?? 0) < v) res[name] = v; did.push(`${name} tamamlandı`); }
+        for (const [name, v] of Object.entries({ food: 160, wood: 120, stone: 80, iron: 60, gold: 320, bread: 60, wool: 60 })) if ((res[name] ?? 0) < v) { sc().economy.add(name, v - (res[name] ?? 0)); if ((res[name] ?? 0) < v) res[name] = v; did.push(`${{ food: 'yiyecek', wood: 'odun', stone: 'taş', iron: 'demir', gold: 'altın', bread: 'ekmek', wool: 'yün' }[name]} tamamlandı`); }
         if (r.building && !have(r.building)) place(r.building);
         for (const [t, n] of Object.entries(r.buildingsMin ?? {})) for (let i = 0; have(t) < n && i < 3; i++) place(t);
         if (r.foodRatio) while ((res.food ?? 0) < sc().economy.limit('food') * r.foodRatio + 40) { res.food = Math.ceil(sc().economy.limit('food') * r.foodRatio + 60); did.push('kiler dolduruldu'); }
@@ -77,6 +79,29 @@ export async function installEcho(page) {
         const done = !st().dilemma.active;
         if (done) st().dilemma.nextDay = 1e6;
         return done;
+      },
+      /** Günleri gerçek gün dönümleriyle, aradaki saatleri oynatmadan geçirir (kısa testler için). */
+      nights(n) {
+        for (let i = 0; i < n; i++) {
+          Object.assign(st().time, { hour: 23, minute: 58 });
+          const d = st().time.day;
+          for (let g = 0; st().time.day === d && g < 60; g++) tick();
+          for (const c of st().characters) Object.assign(c.needs, { hunger: 90, energy: 90, fun: 70, social: 70 });
+        }
+      },
+      /** Saate atlar; o saatin olayı oyunun kendi saat olayıyla gelir. */
+      at(hour) {
+        Object.assign(st().time, { hour: hour - 1, minute: 58 });
+        for (let g = 0; st().time.hour !== hour && g < 60; g++) tick();
+      },
+      snapshot: () => JSON.parse(JSON.stringify({ ...sc().saves.snapshot(), version: CONFIG.SAVE_VERSION, savedAt: Date.now() })),
+      saveLoad(change = null) {
+        const data = h.snapshot();
+        change?.(data);
+        st().restore(data);
+        game.scenes.switchTo('town');
+        held = st().dilemma.active;
+        return data;
       },
       echo: () => st().echoes?.q.at(-1) ?? null,
       scene: (kind) => sc().echoes.scenes.find((s) => s.kind === kind) ?? null,

@@ -159,6 +159,8 @@ export function varsOf(state, echo) {
     who2: byId(state, echo.w2)?.name ?? echo.n?.[1] ?? null,
     dog: echo.n?.[2] ?? null,
     town: state.townName,
+    // Aradan geçen günlerde büyümüş olabilirler
+    ...(state.characters.some((c) => c.isChild) ? { kids: 'çocuklar', Kids: 'Çocuklar' } : { kids: 'gençler', Kids: 'Gençler' }),
   };
 }
 
@@ -206,7 +208,7 @@ export function blockedBy(state, world, echo) {
     if (need === 'who2' && (!who2 || who2.emigrating)) return 'kişi yok';
     if (need === 'gone' && (who || !echo.m)) return 'gitmedi';
     if (need === 'dog' && !(state.animals ?? []).some((a) => a.kind === 'dog' && a.name === echo.n?.[2])) return 'köpek yok';
-    if (need === 'kid' && !state.characters.some((c) => c.isChild && !c.away)) return 'çocuk yok';
+    if (need === 'kid' && !state.characters.some((c) => (c.isChild || c.lifeStage === 'youth') && !c.away)) return 'çocuk yok';
     if (need === 'parent' && !parentsOf(state, who).length) return 'aile yok';
     if (need === 'soupFor' && !soupTarget(state, echo)) return 'komşu yok';
   }
@@ -273,8 +275,9 @@ export function talkEcho(state, a, b) {
   for (let i = list.length - 1; i >= 0; i--) {
     const e = list[i];
     if (!knows(a, e) || !knows(b, e)) continue;
+    if (day <= e.d) continue; // olan biten daha sürüyor; ertesi gün konuşulur
     const back = Number.isFinite(e.r) && !e.x;
-    if (back ? day - e.r > R.backTalkDays : day - e.d > R.talkDays) continue;
+    if (back ? day <= e.r || day - e.r > R.backTalkDays : day - e.d > R.talkDays) continue;
     if (state.dilemma?.storm && e.k === state.dilemma.storm.kind && !back) continue; // sonucu belli olmadan hüküm verilmez
     const gone = keyOf(e) === 'masterOffer.release';
     if (gone && byId(state, e.w)) continue; // daha yolda
