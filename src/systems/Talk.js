@@ -390,7 +390,7 @@ function yearWishLabel(wishKey) {
 }
 
 // -----------------------------------------------------------------------------
-// 53 konunun gerçek durum koşulları ve ağırlıkları (koşulu olmayan konu çıkmaz!)
+// 54 konunun gerçek durum koşulları ve ağırlıkları (koşulu olmayan konu çıkmaz!)
 // -----------------------------------------------------------------------------
 
 function evaluateTopic(topic, ctx) {

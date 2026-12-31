@@ -70,6 +70,8 @@ export async function installEcho(page) {
         return did;
       },
       open(k) {
+        const other = st().dilemma.active; // aynı sabah açılan hikâye zinciri bölümü önce kapanır
+        if (other) game.events.emit('ui:chooseDilemma', { optionId: other.defaultId });
         const ok = sc().dilemmas.maybeStart(k);
         held = st().dilemma.active;
         return ok;

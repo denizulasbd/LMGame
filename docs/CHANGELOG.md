@@ -2,6 +2,15 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 57 — Sözün Ağırlığı (SAVE_VERSION 43 kalır; isteğe bağlı `state.echoes` ≤ 1 KB, açık pencerede `views`)
+- 12 kararın 36 seçeneği dört adım yaşar: görüş, aynı gün haritada görülen an, 2-5 günlük iz, 4-8. günde (en geç 12) seçime göre dönüş. Zar yok; kurallar `Echoes.js`, yer `EchoPlaces.js`, yürütme `EchoSystem.js`, çizim `EchoProps.js` + `sprites/echoProps.js`.
+- "Sakinler ne diyor?" (`data/echoViews.js`): en çok 3 sakin, en az 2 farklı istek; dinlenen +3, dinlenmeyen -2 sadakat ve anı. Telefonda (390x664) kaydırmadan okunur.
+- Dışarıdan gelenler `world.travelers`'ta (nüfusa, konuta, işe sayılmaz). Sakin yalnızca boşken ya da iki işin arasında katılır; enerji bedelli seferberlikte işten de çağrılır. Kartın "Git" düğmesi kamerayı yere götürür (`ui:focusPlace`).
+- Sohbet: `town_decision` konusu (`data/echoTalk.js`); kararı yaşayanlar, beğenip beğenmediğine göre konuşur. Dönüşten sonra dönüşü konuşurlar.
+- Dönüş günde en çok bir; açık karar, büyük şenlik, baskın, yangın ve fırtınada ertelenir, konusu kalmayan iptal olur. 8 dönüş ikinci bir seçim sorar (`kind: 'echo'`). Günlük ve Yıllık karar ile dönüşü birlikte yazar.
+- Hızlı kapı: geniş senaryo dizileri ve denge ölçümleri `--full`'da (`FULL`, lib.mjs); refah dakikada bir, süs etkisi tek geçişte hesaplanır; `findLast` kalktı.
+- Testler `57.0`–`57.2` (ortak `scene57.mjs`); günlük `docs/playtest/57-kararlar.md` (`echo-log.mjs`), görüntüler `img57/` (`shots57.mjs`).
+
 ## Aşama 56 — Mahalle Hayatı (SAVE_VERSION 43 kalır; isteğe bağlı `state.mahalle` ≤ 0,5 KB)
 - Boş zamanda kendiliğinden kurulan 22 küçük sahne (`MahalleSystem.js`, saf kurallar `Mahalle.js`, veriler `data/mahalle*.js`): 8 çocuk oyunu, 8 komşuluk anı, 6 küçük aksilik; her birinin dizilişi, eşyası ve rolü var.
 - Karşılıklı konuşma: rol + sıra + hava/mevsim/yer şartlı ≈950 söz (≤ 45 harf), soru–cevap eşleşir, aynı kişi art arda konuşmaz, 5 ayrı masal.

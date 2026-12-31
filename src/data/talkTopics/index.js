@@ -1,4 +1,4 @@
-// (55) Tüm sohbet konularının tek dizini: 5 aile, 53 konu, 650+ benzersiz söz.
+// (55) Tüm sohbet konularının tek dizini: 5 aile, 54 konu.
 import { SELF_TOPICS } from './self.js';
 import { BOND_TOPICS } from './bond.js';
 import { TOWN_TOPICS as TOWN_NEWS } from './town.js';

@@ -75,7 +75,8 @@ export class EchoSystem {
     on('time:hour', (hour) => this.onHour(hour));
     on('festival:started', ({ festival, fair } = {}) => this.onFestival(Boolean(festival || fair)));
     for (const name of ['crisis:fireStarted', 'revolt:started', 'rally:rung']) on(name, () => this.scenes.slice().forEach((s) => this.releaseFolk(s)));
-    on('building:placed', () => (this.gate = null));
+    on('building:placed', () => this.onGround());
+    on('map:parcelOpened', () => (this.gate = null));
     on('building:removed', () => { this.gate = null; this.buildTraces(); });
     on('building:moved', () => { this.gate = null; this.buildTraces(); });
     on('population:left', ({ character } = {}) => this.drop(character?.id));
@@ -336,7 +337,7 @@ export class EchoSystem {
     const till = def.till ? Math.floor(now / 1440) * 1440 + def.till * 60 : null;
     const scene = {
       id, echo, kind, def, x: spot.x, y: spot.y, seen: spot.seen, phase: 'come', born: now, playAt: null, endAt: until, till,
-      guests: [], folk: (def.folk ?? []).map((f, i) => ({ ...f, i, c: null, m: null, since: 0 })), tiles: need.must.concat(need.nice).map(([x, y]) => [spot.x + x, spot.y + y]),
+      guests: [], folk: (def.folk ?? []).map((f, i) => ({ ...f, i, c: null, m: null, since: 0 })), tiles: need.must.concat(need.nice).map(([x, y]) => [spot.x + x, spot.y + y]).filter(([x, y]) => world.map.isWalkable(x, y)),
       props: (def.props ?? []).map(([name, x, y]) => ({ kind: name, x: (spot.x + x) * T + 8, y: (spot.y + y) * T + 14 })), lines: [], say: 0, turn: 0, wait: 0, speaking: null, joined: new Set(), vis: { n: 0, ok: 0 },
     };
     // İz ve kayıt: aynı gün anının yeri kararın yeridir; dönüşünki ayrı yazılır
@@ -474,6 +475,15 @@ export class EchoSystem {
 
   releaseFolk(scene) {
     for (const slot of scene.folk) if (slot.c) this.free(slot);
+  }
+
+  /** Yapı kuruldu: yollar yeniden hesaplanır; anın üstüne kurulduysa an nazikçe dağılır. */
+  onGround() {
+    this.gate = null;
+    for (const s of this.scenes.slice()) {
+      for (const r of [...s.guests, ...s.folk]) if (r.c && r.m) { r.m.goal = null; if (!r.m.arrived) r.c.clearPath(); }
+      if (s.phase !== 'go' && s.tiles.some(([x, y]) => this.world.map.inBounds(x, y) && this.world.map.getOccupant(x, y) !== 0 && !this.world.map.isWalkable(x, y)) && !s.blocked) { s.blocked = true; if (s.kind === 'back' && !Number.isFinite(s.echo.r)) this.fire(s); this.leave(s); }
+    }
   }
 
   drop(id) {
