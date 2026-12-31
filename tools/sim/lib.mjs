@@ -36,7 +36,8 @@ export function parseArgs(argv = process.argv.slice(2)) {
 }
 
 /** (54.1) Test tarayıcısının ayarı: çizim ayrı bir işlem yerine sayfanınkinde yapılır (ekran kartı yok; dört iş yan yana koşarken ~%12 daha az işlemci). */
-export const LAUNCH = { args: ['--in-process-gpu'] };
+// (57) Kapıda (LMGAME_GATE) kod derleyici ve çöp toplayıcı ayrı iş parçacığı açmaz: test başına bir çekirdek, toplam işlemci ~%15 daha az; dört iş yan yana koşar
+export const LAUNCH = { args: ['--in-process-gpu', ...(process.env.LMGAME_GATE ? ['--js-flags=--single-threaded'] : [])] };
 
 /** (54.1) Canlı döngülü sayfada saniyedeki kare sınırı (sayfa açılmadan önce çağrılır). */
 export const capFrames = (page, fps) => page.addInitScript((gap) => {

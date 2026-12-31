@@ -113,7 +113,7 @@ for (const people of [3, 12, 37, 60]) ['fountain', 'campfire', 'inn'].forEach((v
 // Dolu kasabalardaki gibi dar meydan (bank, saksı, 3-4 karo ötede evler)
 for (const people of [12, 37, 60]) cases.push({ people, venue: 'fountain', golden: people === 37, cramped: true });
 // (57) hızlı kapıda her kalabalık, her yer ve sıkışık meydan birer kez; 15 birleşimin tümü tam kapıda
-const QUICK = ['3 fountain', '12 campfire', '37 inn', '60 fountain', '37 fountain dar'];
+const QUICK = ['3 fountain', '12 campfire', '37 inn', '60 fountain dar'];
 const queue = cases.filter((c) => FULL || QUICK.includes(`${c.people} ${c.venue}${c.cramped ? ' dar' : ''}`)).sort((a, b) => b.people - a.people);
 await Promise.all(Array.from({ length: 4 }, async () => {
   while (queue.length) {
