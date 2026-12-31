@@ -2,8 +2,7 @@
 
 Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçenek için oyuncunun gördüğü her şey sırayla yazar. İkinci seçim soran dönüşlerde araç seçeneklerden birini seçti.
 
-- save-v42-takvim: 36 seçenek · sorunlu 0 · görünür 280/280 (%100) · ilk görünme en geç 240 dk · iz en az 3 gün · dönüş 36 (4-8. gün) · iptal yok · sohbet 245 (36 seçenekte)
-- save-v42: 36 seçenek · sorunlu 0 · görünür 274/274 (%100) · ilk görünme en geç 165 dk · iz en az 3 gün · dönüş 36 (4-9. gün) · iptal yok · sohbet 233 (36 seçenekte)
+- save-v42-takvim: 36 seçenek · sorunlu 0 · görünür 293/293 (%100) · ilk görünme en geç 240 dk · iz en az 3 gün · dönüş 36 (4-9. gün) · iptal yok · sohbet 238 (36 seçenekte)
 
 ## Sığınmacı Kafilesi
 
@@ -42,29 +41,30 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 ### Seçim: En yeteneklisini kasabaya al
 
-*save-v42 · Gün 72 · 39 sakin · hazırlık: parseller açıldı, Taş Ev kuruldu*
+*save-v42-takvim · Gün 23 · 38 sakin · hazırlık: odun tamamlandı, parseller açıldı, Taş Ev kuruldu*
 
 **Sakinler ne diyor?**
-- Ege (yetişkin): "Kiler dolu, bir kazan çorba kimseyi aç bırakmaz. Doyuralım!" → Doyur ve misafir et
-- Elif (yetişkin): "İşler birikti; elinden iş gelen birini alalım derim." → En yeteneklisini kasabaya al
-- Leyla (yaşlı): "Kalabalık başımı ağrıtır. Yol gösterelim, gitsinler." → Kibarca geri çevir
+- Gül (yetişkin): "Kiler dolu, bir kazan çorba kimseyi aç bırakmaz. Doyuralım!" → Doyur ve misafir et
+- Nilay (yetişkin): "İşler birikti; elinden iş gelen birini alalım derim." → En yeteneklisini kasabaya al
+- Doğa (yetişkin): "Kalabalık başımı ağrıtır. Yol gösterelim, gitsinler." → Kibarca geri çevir
 
 **Seçim:** En yeteneklisini kasabaya al (Bir meslekte usta biri boş bir yatağa yerleşir)
 **Sonuç kartı:** Kafilenin en becerikli üyesi kasabada kalmaya karar verdi.
-**Görüşü sorulanlar:** Ege kırgın, Elif memnun, Leyla kırgın
+**Görüşü sorulanlar:** Gül kırgın, Nilay memnun, Doğa kırgın
 
-**Aynı gün (12:45–15:00):** 3 yolcu, en çok 6 kişi bir arada. Arabalarıyla gelip geçerler ya da kapıda vedalaşırlar.
+**Aynı gün (12:45–15:00):** 3 yolcu, en çok 5 kişi bir arada. Arabalarıyla gelip geçerler ya da kapıda vedalaşırlar.
 - *yaşlı kadın*: "Elin değer bilsin, gönlün rahat olsun."
 - *kafileden baba*: "Ona iyi bakın, en iyi ustamızdır."
+- Deniz: "Gözünüz arkada kalmasın."
 - *kafiledeki oğlan*: "Bize mektup yazsın ama!"
 
 **İz (3 gün):** kapıda bohça
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Defne Su: "Kafileden yeni bir komşumuz oldu!" — Alper: "Hele bir alışsın, sonra konuşuruz."
-- Gün 74: Mert: "Kafileden yeni bir komşumuz oldu!" — Atlas: "Hele bir alışsın, sonra konuşuruz."
+- Gün 24: Onur: "Bir kişiyi aldık, ötekiler yola düştü." — Ege: "Benim de içim buruldu doğrusu."
+- Gün 25: Duru: "Kemal iyi ki kaldı, eli iş tutuyor." — Pelin: "Güzel de, gidenler aklımda kaldı."
 
-**Dönüş kartı (8 gün sonra, 12:00):** 8 gün önce kafileden Kemal'i kasabaya almıştın. Eski yol arkadaşları bugün Kemal'i görmeye geldi; elleri de boş değildi.
+**Dönüş kartı (7 gün sonra, 12:00):** 7 gün önce kafileden Kemal'i kasabaya almıştın. Eski yol arkadaşları bugün Kemal'i görmeye geldi; elleri de boş değildi.
 - *yaşlı kadın*: "Yüzüne renk gelmiş, belli ki yiyorsun."
 - Kemal: "Hem yiyorum hem çalışıyorum nine!"
 - *kafileden baba*: "Bizim oralarda seni hâlâ anlatıyorlar."
@@ -91,8 +91,8 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **İz (4 gün):** tekerlek izleri, düşen bez bebek
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Nihat: "Kapıda bir bez bebek kalmış, gördün mü?" — Yağmur: "Bir tas çorba verseydik keşke."
-- Gün 25: Levent: "Kafilenin arkasından bakakaldım o gün." — Özlem: "Gördüm. Kimse yerinden kaldıramadı."
+- Gün 24: Ege: "Kafilenin arkasından bakakaldım o gün." — Sibel: "Gördüm. Kimse yerinden kaldıramadı."
+- Gün 25: Hande: "Kafileyi geri çevirdik ama kiler korundu." — Esra: "Anladım, kafam biraz dolu bugün."
 
 **Dönüş (8 gün sonra) · Komşu Köyden Selam:** 8 gün önce sığınmacı kafilesini geri çevirmiştin. Komşu köyden gelen tüccar çayını içerken lafı kibarca açtı: "Hani sizin yer bulamadığınız kafile vardı ya... Bizde iyiler, merak eden olursa."
 - Azık ve selam gönder (Bedel: yiyecek 12 · Etki: herkes sadakat +1)
@@ -101,6 +101,7 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 **Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce sığınmacı kafilesini geri çevirmiştin. Tüccar başını salladı. İyi olduklarını duymak, bazı akşamlar bir tas çorba kadar iyi gelir.
 - *kervancı*: "O küçük oğlan şimdi kazları güdüyor."
+- Deniz: "Bebeğini de bulmuş muydu?"
 - *Yıllık:* kafile geri çevrildi, komşu köy yanına aldı
 
 ## Gezgin Ozanlar
@@ -109,31 +110,32 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 ### Seçim: Büyük Panayır kur
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Elif (yetişkin): "Böyle bir panayır her gün kapıya gelmez. Kuralım gitsin!" → Büyük Panayır kur
-- Leyla (yaşlı): "Yarın iş var. Bir akşam dinleyelim, yeter de artar." → Bir akşamlık gösteri
-- Can (yetişkin): "Bu ara dinlenmek isterim. Başka sefere gelsinler." → Teşekkür edip uğurla
+- Nilay (yetişkin): "İçim sıkılıyor bu aralar. Koca bir panayır iyi gelir." → Büyük Panayır kur
+- Doğa (yetişkin): "Köşeden dinlerim, kalabalık istemem. Kısacık bir gösteri." → Bir akşamlık gösteri
+- Mehmet (yaşlı): "Bu ara dinlenmek isterim. Başka sefere gelsinler." → Teşekkür edip uğurla
 
 **Seçim:** Büyük Panayır kur (2 gün: keyif çok yavaş düşer, arkadaşlık 1,6 kat hızlı, refah +4; hemen keyif +20)
 **Sonuç kartı:** Meydanda fenerler asıldı, sazlar çalındı: Büyük Panayır başladı!
-**Görüşü sorulanlar:** Elif memnun, Leyla kırgın, Can kırgın
+**Görüşü sorulanlar:** Nilay memnun, Doğa kırgın, Mehmet kırgın
 
-**Aynı gün (10:39–20:00):** 3 yolcu, en çok 5 kişi bir arada. Haritada: küçük sahne, renkli flamalar.
+**Aynı gün (11:21–20:00):** 3 yolcu, en çok 6 kişi bir arada. Haritada: küçük sahne, renkli flamalar.
 - *ozan*: "Fenerler asıldı, teller akort edildi!"
+- *ozanbaşı*: "Bu meydan oynamaya değer, yalan yok!"
+- Deniz: "Çal usta, ayağım kendi oynuyor!"
 - *dansçı*: "Bu kasabaya bir türkü borçluyuz."
 
 **İz (4 gün):** renkli flamalar, unutulan saz
-- Akşamüstü: Çağla: "Ben ozan oldum, sen davulcusun!" / Merve: "Davulum yok ki, tencere çalarım."
-- Akşamüstü: Müge: "Ben ozan oldum, sen davulcusun!" / Osman: "Davulum yok ki, tencere çalarım."
-- Akşamüstü: Merve: "Ben ozan oldum, sen davulcusun!" / Müge: "Davulum yok ki, tencere çalarım."
+- Akşamüstü: Hazal: "Ben ozan oldum, sen davulcusun!" / Reyhan: "Davulum yok ki, tencere çalarım."
+- Akşamüstü: Emir: "Ben ozan oldum, sen davulcusun!" / Hazal: "Davulum yok ki, tencere çalarım."
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Nilay: "O kadar ekmek bir panayıra gitti ya..." — Kuzey: "Ekmek yine pişer, o akşam pişmez."
-- Gün 74: Yağmur: "O kadar ekmek bir panayıra gitti ya..." — Efe: "Ekmek yine pişer, o akşam pişmez."
+- Gün 24: Mehmet: "O kadar ekmek bir panayıra gitti ya..." — İsmail: "Bir gün yeterdi, ben de öyle derim."
+- Gün 25: Pelin: "Panayırın gürültüsü hâlâ başımda dönüyor." — Esra: "Pencereyi kapattım, saz yine girdi."
 
-**Dönüş kartı (9 gün sonra, 17:00):** 9 gün önce ozanlara büyük panayır kurdurmuştun. Ozanlardan ikisi bu akşam geri geldi; Dutluca için yazdıkları türküyü ilk kez burada söylüyorlar.
+**Dönüş kartı (8 gün sonra, 17:00):** 8 gün önce ozanlara büyük panayır kurdurmuştun. Ozanlardan ikisi bu akşam geri geldi; Dutluca için yazdıkları türküyü ilk kez burada söylüyorlar.
 - *ozan*: "Bir kasaba bildim, feneri sönmez..."
 - *dansçı*: "Halayı uzun olur, gönlü dönmez!"
 - *ozan*: "Borcumuzdu bu türkü. Artık sizin."
@@ -152,53 +154,51 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **Sonuç kartı:** Ozanlar meydanda bir akşam türküler söyledi.
 **Görüşü sorulanlar:** Nilay kırgın, Doğa memnun, Mehmet kırgın
 
-**Aynı gün (11:17–20:00):** 2 yolcu, en çok 6 kişi bir arada. Haritada: küçük ateş.
+**Aynı gün (11:17–20:00):** 2 yolcu, en çok 5 kişi bir arada. Haritada: küçük ateş.
 - *ozan*: "Bir akşamlık yeriniz, bir türkülük yolumuz."
 - *dansçı*: "Bilen varsa nakarata katılsın!"
 - Deniz: "Sesim kötü ama katılırım."
 - *ozan*: "Güzel dinlediniz. Dinlemek de ustalıktır."
 
 **İz (3 gün):** nota levhası, çiçek yaprakları ve notalar
-- Akşamüstü: Emir: "Nakaratı hatırlıyor musun?" / Reyhan: "La la la kısmını biliyorum."
-- Akşamüstü: Reyhan: "Nakaratı hatırlıyor musun?" / Hazal: "La la la kısmını biliyorum."
+- Akşamüstü: Emir: "Nakaratı hatırlıyor musun?" / Hazal: "La la la kısmını biliyorum."
+- Akşamüstü: Hazal: "Nakaratı hatırlıyor musun?" / Emir: "La la la kısmını biliyorum."
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Sude: "Ateş başında türkü gibisi yok." — Onur: "Öyle mi... bugün pek tadım yok."
-- Gün 25: Yağmur: "Bir akşam yetmedi, tadı damağımda kaldı." — Esra: "Azı karar, çoğu baş ağrısı."
+- Gün 24: Yağmur: "Ozanlar gelmişken panayır kurulurdu ya." — Esra: "Ertesi gün iş vardı, iyi oldu."
+- Gün 25: Zehra: "Ateş başında türkü gibisi yok." — Esra: "Son türküde gözüm doldu, duman sandılar."
 
 **Dönüş kartı (4 gün sonra, 12:00):** 4 gün önce ozanlara bir akşamlık yer açmıştın. Ozanlardan biri unuttuğu mızrabı almaya geldi; giderken yerine kısacık bir ninni bıraktı.
 - *ozan*: "Mızrabım burada mı? O olmadan elim dilsiz."
 - *ozan*: "Uyu kasaba uyu, yıldızlar da nöbette..."
-- Hazal: "Uykum yoktu, şimdi geldi."
 - *Yıllık:* bir akşam çalındı, geriye ninni kaldı
 
 ### Seçim: Teşekkür edip uğurla
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Elif (yetişkin): "Böyle bir panayır her gün kapıya gelmez. Kuralım gitsin!" → Büyük Panayır kur
-- Leyla (yaşlı): "Yarın iş var. Bir akşam dinleyelim, yeter de artar." → Bir akşamlık gösteri
-- Can (yetişkin): "Bu ara dinlenmek isterim. Başka sefere gelsinler." → Teşekkür edip uğurla
+- Nilay (yetişkin): "İçim sıkılıyor bu aralar. Koca bir panayır iyi gelir." → Büyük Panayır kur
+- Doğa (yetişkin): "Köşeden dinlerim, kalabalık istemem. Kısacık bir gösteri." → Bir akşamlık gösteri
+- Mehmet (yaşlı): "Bu ara dinlenmek isterim. Başka sefere gelsinler." → Teşekkür edip uğurla
 
 **Seçim:** Teşekkür edip uğurla (Bedeli yok)
 **Sonuç kartı:** Ozanlar el sallayıp bir sonraki kasabaya yollandı.
-**Görüşü sorulanlar:** Elif kırgın, Leyla kırgın, Can memnun
+**Görüşü sorulanlar:** Nilay kırgın, Doğa kırgın, Mehmet memnun
 
-**Aynı gün (10:37–11:57):** 3 yolcu, en çok 3 kişi bir arada. Arabalarıyla gelip geçerler ya da kapıda vedalaşırlar.
+**Aynı gün (10:44–12:04):** 3 yolcu, en çok 4 kişi bir arada. Arabalarıyla gelip geçerler ya da kapıda vedalaşırlar.
 - *ozanbaşı*: "Olsun! Yol da bir seyircidir."
 - *ozan*: "Kısa bir nağme bizden, bedava."
 
-**İz (4 gün):** çiçek yaprakları ve notalar, tekerlek izleri
+**İz (3 gün):** çiçek yaprakları ve notalar, tekerlek izleri
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Emre: "Bir türkü dinleseydik ne olurdu sanki?" — Nehir: "Yine gelirler, ozan yol unutmaz."
-- Gün 74: Toprak: "Ozanları yolladık ya, akşamlar pek sessiz." — Poyraz: "Arabaları da ne güzeldi, değil mi?"
+- Gün 24: Yağmur: "Ozanları yolladık ya, akşamlar pek sessiz." — Esra: "Yol onların evi, üzülme."
+- Gün 25: Yağmur: "Bir türkü dinleseydik ne olurdu sanki?" — Ege: "Fark etmedim, biraz dalgınım bugün."
 
-**Dönüş kartı (9 gün sonra, 12:00):** 9 gün önce ozanları teşekkür edip uğurlamıştın. Yoldan geçen çerçi, ozanların kasaba için yazdığı takılmalı dörtlüğü okudu. Kimse alınmadı, herkes ezberledi.
+**Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce ozanları teşekkür edip uğurlamıştın. Yoldan geçen çerçi, ozanların kasaba için yazdığı takılmalı dörtlüğü okudu. Kimse alınmadı, herkes ezberledi.
 - *gezgin tüccar*: "Vardık bir kapıya, kapı pek nazik..."
 - *gezgin tüccar*: "Çay verdi içtik, meydan pek kazık!"
-- Ege: "Biz çay bile vermemiştik ki!"
 - *Yıllık:* ozanlar uğurlandı, takılmalı bir dörtlük yolladı
 
 ## Kar Fırtınası Uyarısı
@@ -226,39 +226,40 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **İz (5 gün):** demir kuşaklı yapılar, örs
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Gül: "Taşla da olurdu, demire kıydık." — Ege: "Ben de sayarken elim titredi."
-- Gün 25: Mehmet: "O kadar demir dama gitti, içim gitti." — Ege: "Maden ocağında ter döken bilir."
+- Gün 24: Sibel: "Kuşakları çaktık ya, rüzgâr düşünsün." — Gülşen: "Duymuştum galiba, dalgınım bugün."
+- Gün 25: Yağmur: "O kadar demir dama gitti, içim gitti." — Esra: "Anladım, kafam biraz dolu bugün."
 
 **Dönüş kartı (7 gün sonra, 12:00):** 7 gün önce damları demir kuşakla bağlatmıştın. Fırtına eli boş dönmüştü. Haberi getiren çoban sapasağlam damları görünce bir teker peynir bıraktı.
 - *çoban*: "Benim ağıl uçtu, sizinkiler taş gibi."
-- Reyhan: "Demirden kalan var, seninkini de bağlarız."
+- Gülşen: "Demirden kalan var, seninkini de bağlarız."
 - *Yıllık:* damlar demirle bağlandı, çoban peynir getirdi
 
 ### Seçim: Taş ve kalasla güçlendir
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Leyla (yaşlı): "Demir pazarda para eder. Taş ve kalas işi görür." → Taş ve kalasla güçlendir
-- Emre (yetişkin): "Demir varken demir kullanılır. Kuşakları geçirelim!" → Demir kuşaklarla güçlendir
-- Can (yetişkin): "Bulut dediğin geçer. Malzemeyi harcamayalım." → Şansına güven
+- Mehmet (yaşlı): "Demir pazarda para eder. Taş ve kalas işi görür." → Taş ve kalasla güçlendir
+- Sultan (yetişkin): "Demir varken demir kullanılır. Kuşakları geçirelim!" → Demir kuşaklarla güçlendir
+- Doğa (yetişkin): "Rüzgârı severim ben. Belki de yanımızdan geçer." → Şansına güven
 
 **Seçim:** Taş ve kalasla güçlendir (Fırtına hasarsız atlatılır)
 **Sonuç kartı:** Damlar taşla bastırıldı, kapılar kalaslarla desteklendi.
-**Görüşü sorulanlar:** Leyla memnun, Emre kırgın, Can kırgın
+**Görüşü sorulanlar:** Mehmet memnun, Sultan kırgın, Doğa kırgın
 
-**Aynı gün (11:19–16:00):** 1 yolcu, en çok 2 kişi bir arada. Haritada: kalas yığını.
+**Aynı gün (11:05–16:00):** 1 yolcu, en çok 3 kişi bir arada. Haritada: kalas yığını.
+- *çoban*: "Kalası çapraz çakın, düz tutmaz."
+- Deniz: "Parmağıma değil, çiviye vur ama!"
 - *çoban*: "Üstüne de taş. Rüzgâr taşla kavga etmez."
 
 **İz (5 gün):** kalas çakılmış yapılar, kalas yığını
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Ece: "Evler yamalı bohçaya döndü bu kalaslarla." — Atlas: "Uçmuş damdan yamalısı iyidir."
-- Gün 74: Yağmur: "Kalas çakarken parmağımı da çaktım." — Nehir: "Bence de biraz süslü olabilirdi."
+- Gün 24: Tuğba: "Evler yamalı bohçaya döndü bu kalaslarla." — Doğa: "Benim başparmak da hâlâ mor."
+- Gün 25: Ahmet: "Evler yamalı bohçaya döndü bu kalaslarla." — Ege: "Benim başparmak da hâlâ mor."
 
-**Dönüş kartı (6 gün sonra, 11:00):** 6 gün önce damları taş ve kalasla bastırmıştın. Sökülen kalaslar boşa gitmedi: çoban onlardan bir oturma sırası çaktı, ilk oturan da kendisi oldu.
+**Dönüş kartı (4 gün sonra, 12:00):** 4 gün önce damları taş ve kalasla bastırmıştın. Sökülen kalaslar boşa gitmedi: çoban onlardan bir oturma sırası çaktı, ilk oturan da kendisi oldu.
 - *çoban*: "Fırtına tahtası yorgundur, oturmayı sever."
-- Su: "Biraz sallanıyor ama güzel."
 - *Yıllık:* damlar kalasla tutuldu, kalastan sıra çıktı
 
 ### Seçim: Şansına güven
@@ -282,12 +283,12 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **İz (5 gün):** kırık dallar, düşen kiremitler
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Levent: "Bir iki kalas çakıverseydik keşke." — Ege: "Çobanı dinlemek lazımdı."
-- Gün 25: İsmail: "Hazırlık yapmadık, malzeme elimizde kaldı." — Esra: "Şans da cesareti severmiş."
+- Gün 24: Elif: "Bulutlardan korksak evden çıkmazdık." — Esra: "Odunumuz bize kaldı, o da bir şey."
+- Gün 25: Onur: "Fırtınaya hazırlıksız durmak bana göre değil." — Deren: "Olan oldu, gerisine bakarız."
 
 **Dönüş kartı (7 gün sonra, 11:00):** 7 gün önce fırtınada şansına güvenmiştin. Çoban hasarı duymuş, omzunda bir yük kerestelikle geldi: "Söyledim demeyeceğim. Ama söyledim."
 - *çoban*: "Bu düğümün adı kocakarı düğümü. Çözülmez."
-- Aras: "Çözülmedi de, parmağım içinde kaldı!"
+- Mehmet: "Çözülmedi de, parmağım içinde kaldı!"
 - *Yıllık:* şansa güvenildi, çoban yardıma geldi
 
 ## Kurt Sürüsü
@@ -296,28 +297,31 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 ### Seçim: Ağıl çitini yükselt
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Elif Naz (yetişkin): "Koyunlarım gece titriyor. Çiti yükseltelim, uyuyalım." → Ağıl çitini yükselt
-- Leyla (yaşlı): "Köpekler nöbete bayılır! Kemikleri benden." → Köpekleri nöbete koy
-- Lina (yetişkin): "Kurt da geçinip gidiyor. Bırakalım, yoluna gider." → Önlem alma
+- Doğa (yetişkin): "Koyunlarım gece titriyor. Çiti yükseltelim, uyuyalım." → Ağıl çitini yükselt
+- Nilay (yetişkin): "Bir iki uluma için bunca telaş mı? Dokunmayalım." → Önlem alma
+- Mehmet (yaşlı): "Köpekler nöbete bayılır! Kemikleri benden." → Köpekleri nöbete koy
 
 **Seçim:** Ağıl çitini yükselt (Kurtlar ağıla giremez)
 **Sonuç kartı:** Ağılın çiti yükseltildi, kapıya demir sürgü takıldı.
-**Görüşü sorulanlar:** Elif Naz memnun, Leyla kırgın, Lina kırgın
+**Görüşü sorulanlar:** Doğa memnun, Nilay kırgın, Mehmet kırgın
 
-**Aynı gün (11:18–16:00):** 1 yolcu, en çok 2 kişi bir arada. Haritada: kalas yığını.
+**Aynı gün (11:21–16:00):** 1 yolcu, en çok 3 kişi bir arada. Haritada: kalas yığını.
+- *çoban*: "Kurt iki adam boyu atlar, çiti ona göre."
+- Deniz: "O zaman üç adam boyu yapalım!"
 - *çoban*: "Sürgü de tamam. Koyunlar rahat uyur."
 
-**İz (6 gün):** yükseltilmiş ağıl çiti
+**İz (5 gün):** yükseltilmiş ağıl çiti
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Can: "Ağılın çiti boyumu geçti, oh be." — Ece: "Koyunlar da rahat, ben de."
-- Gün 73: Nehir: "Ağılın çiti boyumu geçti, oh be." — Elif Naz: "Koyunlar da rahat, ben de."
+- Gün 24: Süleyman: "Çit güzel de manzarayı kapattı." — Gülşen: "Manzarayı kurt da görmüyor, fena mı?"
+- Gün 25: Aras: "Ağılın çiti boyumu geçti, oh be." — Doğa: "Koyunlar da rahat, ben de."
 
-**Dönüş kartı (6 gün sonra, 12:00):** 6 gün önce ağılın çitini yükselttirmiştin. Kurtlar çite bakıp dönmüş. Çoban, rahat uyuyan koyunların yününden bir çuval ayırdı.
+**Dönüş kartı (4 gün sonra, 12:00):** 4 gün önce ağılın çitini yükselttirmiştin. Kurtlar çite bakıp dönmüş. Çoban, rahat uyuyan koyunların yününden bir çuval ayırdı.
 - *çoban*: "Rahat uyuyan koyunun yünü kabarık olur."
+- Hande: "Ben de rahat uyudum, saçım kabardı."
 - *Yıllık:* çit yükseldi, koyunlar yün verdi
 
 ### Seçim: Köpekleri nöbete koy
@@ -339,43 +343,47 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 - *çoban*: "Nöbetten önce değil, uykusu gelir."
 
 **İz (3 gün):** köpek minderi, küçük ateş
-- Akşamüstü: Emir: "Nöbetçi, rapor ver bakalım!"
-- Akşamüstü: Emir: "Nöbetçi, rapor ver bakalım!"
+- Akşamüstü: Nermin: "Nöbetçi, rapor ver bakalım!"
+- Akşamüstü: Hazal: "Nöbetçi, rapor ver bakalım!"
 - Akşamüstü: Hazal: "Nöbetçi, rapor ver bakalım!"
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Sultan: "Köpek de korkar kurttan, çit lazımdı." — Gül: "Kulakları benden iyi duyuyor, güven."
-- Gün 25: Zehra: "Köpekler nöbette, ben yatakta. Güzel düzen." — Esra: "Kemik parasına çalışan bekçi, bulunmaz."
+- Gün 24: Ahmet: "Köpek de korkar kurttan, çit lazımdı." — Sibel: "Kulakları benden iyi duyuyor, güven."
+- Gün 25: Ege: "Koca sürüyü köpeklere bıraktık, ne bileyim." — Sibel: "Sen o dişleri görmedin galiba."
 
 **Dönüş kartı (7 gün sonra, 12:00):** 7 gün önce ağılın nöbetini köpeklere vermiştin. Kasabalılar Karabaş için kırmızı bir tasma ördü; bugün küçük bir törenle takıldı.
 - *çoban*: "Nöbetin hakkı kemik, şanı tasmadır."
+- Hazal: "Dur kıpırdama, tören bu!"
+- Gülşen: "Kuyruğuna söyle, o dinlemiyor."
 - *Yıllık:* Karabaş nöbet tuttu, tasmasını hak etti
 
 ### Seçim: Önlem alma
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Elif Naz (yetişkin): "Koyunlarım gece titriyor. Çiti yükseltelim, uyuyalım." → Ağıl çitini yükselt
-- Leyla (yaşlı): "Köpekler nöbete bayılır! Kemikleri benden." → Köpekleri nöbete koy
-- Lina (yetişkin): "Kurt da geçinip gidiyor. Bırakalım, yoluna gider." → Önlem alma
+- Doğa (yetişkin): "Koyunlarım gece titriyor. Çiti yükseltelim, uyuyalım." → Ağıl çitini yükselt
+- Nilay (yetişkin): "Bir iki uluma için bunca telaş mı? Dokunmayalım." → Önlem alma
+- Mehmet (yaşlı): "Köpekler nöbete bayılır! Kemikleri benden." → Köpekleri nöbete koy
 
 **Seçim:** Önlem alma (Bedeli yok; kurtlar ağıla dalarsa ağıl hasar alır, kasaba korkar (keyif −6))
 **Sonuç kartı:** Kasaba kurtların uzak duracağını umdu.
-**Görüşü sorulanlar:** Elif Naz kırgın, Leyla kırgın, Lina memnun
+**Görüşü sorulanlar:** Doğa kırgın, Nilay memnun, Mehmet kırgın
 
-**Aynı gün (11:04–15:00):** 1 yolcu, en çok 2 kişi bir arada. Haritada: pati izleri.
+**Aynı gün (11:21–15:00):** 1 yolcu, en çok 3 kişi bir arada. Haritada: pati izleri.
+- *çoban*: "İz taze. Pençesi avucum kadar."
+- Deniz: "Belki koca bir köpektir?"
 - *çoban*: "Köpek gece uluyup ormana dönmez."
 
-**İz (5 gün):** pati izleri, kırık dallar
+**İz (4 gün):** pati izleri, kırık dallar
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Zeynep: "Ağılın orada iz gördüm, içim ürperdi." — Elif: "İzden korkma, iz ısırmaz."
-- Gün 74: Toprak: "Ağılın orada iz gördüm, içim ürperdi." — Ada: "Ben de kapıyı iki kez kilitliyorum."
+- Gün 24: Tuğba: "Kurda karşı bir çit bile çekmedik ya!" — Sibel: "Olur böyle şeyler, toparlanırız."
+- Gün 25: Yağmur: "Kurda karşı bir çit bile çekmedik ya!" — Esra: "Olur böyle şeyler, toparlanırız."
 
-**Dönüş kartı (6 gün sonra, 12:00):** 6 gün önce kurtlara karşı önlem almamıştın. Kurtların dağıttığı sürüden kaybolan kuzuyu komşu çoban bugün kucağında getirdi.
+**Dönüş kartı (4 gün sonra, 12:00):** 4 gün önce kurtlara karşı önlem almamıştın. Kurtların dağıttığı sürüden kaybolan kuzuyu komşu çoban bugün kucağında getirdi.
 - *çoban*: "Koyun sayarken bir eksik uyuyamadım."
-- Leyla: "Buna borcumuz bir çay, bir de çit."
+- Zafer: "Buna borcumuz bir çay, bir de çit."
 - *Yıllık:* önlem alınmadı, komşu çoban el uzattı
 
 ## Şehirden İş Teklifi
@@ -395,7 +403,7 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **Sonuç kartı:** Duru için maaş zammı yapıldı; gözü kasabadan başka yere kaymadı.
 **Görüşü sorulanlar:** Elif memnun, Gül kırgın, Doğa kırgın
 
-**Aynı gün (12:45–16:00):** 1 yolcu, en çok 3 kişi bir arada. Haritada: usta levhası.
+**Aynı gün (12:45–16:00):** 1 yolcu, en çok 4 kişi bir arada. Haritada: usta levhası.
 - *lonca ustası*: "Teklifim cazipti ama sizinki de tatlıymış."
 - Duru: "Alıştığım tezgâhı bırakamazdım zaten."
 - *lonca ustası*: "Yine de adresim cebinde dursun."
@@ -404,36 +412,43 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 **Sonraki günlerin sohbeti:**
 - Gün 24: Yağmur: "Duru kaldı ya, tezgâh boş kalmadı." — Esra: "Usta gidince iş yarım kalırdı."
-- Gün 25: Yağmur: "Emeğin karşılığı verildi, helal olsun." — Zehra: "İyi ustanın kıymeti bilinmeli."
+- Gün 25: İsmail: "Duru kaldı ya, tezgâh boş kalmadı." — Zehra: "Usta gidince iş yarım kalırdı."
 
-**Dönüş kartı (8 gün sonra, 17:00):** 8 gün önce Duru'nun maaşını artırmıştın. Duru artan parasıyla bir takım alet alıp kasabanın gençlerine armağan etti: "Usta dediğin çoğalır."
+**Dönüş kartı (9 gün sonra, 17:00):** 9 gün önce Duru'nun maaşını artırmıştın. Duru artan parasıyla bir takım alet alıp kasabanın gençlerine armağan etti: "Usta dediğin çoğalır."
 - *gezgin tüccar*: "Bu keserler şehirde kapış kapış gidiyor."
+- Duru: "Al, bu senin. Kırma demem, öğren derim."
+- Mehmet: "Kırarsam da öğrenmiş sayılır mıyım?"
 - *Yıllık:* Duru zam aldı, gençlere alet dağıttı
 
 ### Seçim: Onuruna sofra kur
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Zeynep (yetişkin): "Yağmur gitmesin! Maaşını verelim, yeri dolmaz." → Maaş ver
-- Ege (yetişkin): "Bir sofra kuralım, Yağmur değerini görsün. Çorbası benden!" → Onuruna sofra kur
-- Leyla (yaşlı): "Şehri hep merak ederdi. Tutmayalım, yolu açık olsun." → Yolun açık olsun
+- Elif (yetişkin): "Duru gitmesin! Maaşını verelim, yeri dolmaz." → Maaş ver
+- Gül (yetişkin): "Bir sofra kuralım, Duru değerini görsün. Çorbası benden!" → Onuruna sofra kur
+- Doğa (yetişkin): "Şehri hep merak ederdi. Tutmayalım, yolu açık olsun." → Yolun açık olsun
 
-**Seçim:** Onuruna sofra kur (Bedel: yiyecek 39 · Etki: Yağmur sadakat +8, herkes keyif +5)
-**Sonuç kartı:** Meydanda Yağmur için sofra kuruldu; herkes ustasıyla gurur duydu.
-**Görüşü sorulanlar:** Zeynep kırgın, Ege memnun, Leyla kırgın
+**Seçim:** Onuruna sofra kur (Bedel: yiyecek 30 · Etki: Duru sadakat +8, herkes keyif +5)
+**Sonuç kartı:** Meydanda Duru için sofra kuruldu; herkes ustasıyla gurur duydu.
+**Görüşü sorulanlar:** Elif kırgın, Gül memnun, Doğa kırgın
 
-**Aynı gün (11:32–17:00):** 1 yolcu, en çok 4 kişi bir arada. Haritada: uzun sofra.
+**Aynı gün (12:45–17:00):** 1 yolcu, en çok 4 kişi bir arada. Haritada: uzun sofra.
+- *lonca ustası*: "Bu kokuya hangi lonca dayanır ki?"
+- *lonca ustası*: "Şehirde böyle sofra yok, itiraf edeyim."
+- Deniz: "Bir tabak daha al, belki sen kalırsın!"
 
 **İz (3 gün):** çiçekli masa
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Emre: "Sofra güzel de, zam olsa kalırdı bence." — Lina: "Alkış karın doyurmaz, doğru."
-- Gün 74: Ayşe: "Bir övgüyle ne kadar oyalanır ki?" — Toprak: "Hatır da bir yere kadar."
+- Gün 24: Yağmur: "Sofra güzel de, zam olsa kalırdı bence." — Ege: "Alkış karın doyurmaz, doğru."
+- Gün 25: Tuğba: "Sofra güzel de, zam olsa kalırdı bence." — Sibel: "Alkış karın doyurmaz, doğru."
 
-**Dönüş kartı (4 gün sonra, 18:00):** 4 gün önce Yağmur onuruna sofra kurmuştun. Bu kez sofrayı Yağmur kurdu: "Sıra bende." Tencerenin dibi yine göründü.
+**Dönüş kartı (9 gün sonra, 17:00):** 9 gün önce Duru onuruna sofra kurmuştun. Bu kez sofrayı Duru kurdu: "Sıra bende." Tencerenin dibi yine göründü.
 - *yaşlı yolcu*: "Kokuyu takip ettim, buraya çıktı."
-- *Yıllık:* Yağmur için sofra kuruldu, karşılığı da sofra oldu
+- Duru: "Şehre gitseydim bunu kim yerdi?"
+- Mehmet: "Ben yerdim, yine yerdim."
+- *Yıllık:* Duru için sofra kuruldu, karşılığı da sofra oldu
 
 ### Seçim: Yolun açık olsun
 
@@ -448,7 +463,7 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **Sonuç kartı:** Duru bohçasını toplayıp şehre doğru yola çıktı. Dostları ardından uzun uzun baktı.
 **Görüşü sorulanlar:** Elif kırgın, Gül kırgın, Doğa memnun
 
-**Aynı gün (10:45–16:00):** 1 yolcu, en çok 3 kişi bir arada. Haritada: kapıda bohça.
+**Aynı gün (10:45–16:00):** 1 yolcu, en çok 4 kişi bir arada. Haritada: kapıda bohça.
 - *lonca ustası*: "Yolda anlatırım, şehir büyüktür ama iyidir."
 - Deniz: "Arada bir satır yazsın, yeter."
 - *lonca ustası*: "Yazdırırım, söz."
@@ -456,59 +471,56 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **İz (4 gün):** asılı aletler
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Mehmet: "Duru gidince sokak eksik kaldı." — Tolga: "Selam verecek biri eksildi."
-- Gün 25: Mehmet: "Tutsaydık kalırdı, gözü bizdeydi." — Süleyman: "Tezgâhına bakamıyorum bile."
+- Gün 24: Esra: "Gitmek isteyeni tutmadık, doğrusu bu." — Ege: "İyi dedik ama yerine kim geçecek?"
+- Gün 25: Yağmur: "Duru gidince sokak eksik kaldı." — Esra: "Anladım, kafam biraz dolu bugün."
 
 **Dönüş (8 gün sonra) · Şehirden Mektup:** 8 gün önce Duru'yu şehre uğurlamıştın. "Şehir büyük, ama sabahları kimse adımla seslenmiyor," diye yazmış Duru. Hediye paketinin altına da küçücük eklemiş: "Yerim duruyor mu?"
 - Yatağı hazır, dönsün (Boş yatağa yerleşir)
 - Selam yolla, yolu açık olsun (Bedel: — · Etki: herkes sadakat +1)
 - *Seçilen:* Selam yolla, yolu açık olsun
 
-**Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce Duru'yu şehre uğurlamıştın. Ulak selamları heybesine doldurdu. Duru'nun mektubu han duvarına asıldı.
+**Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce Duru'yu şehre uğurlamıştın. Ulak selamları heybesine doldurdu. Duru'nun mektubu meydandaki direğe asıldı.
 - *kumpanya ustası*: "Mektup var! Mührü bal kokuyor."
-- Sibel: "Sesli oku, hepimiz merak ettik."
+- Deniz: "Sesli oku, hepimiz merak ettik."
 - *Yıllık:* Duru şehre gitti, mektubu geldi
 
 ## Komşu Husumeti
 
-> Zeynep ile Ozan arasındaki husumet büyüdü. Bahçe çitinden başlayan laf, artık sokakta herkesin ağzında.
+> Sude ile Elif arasındaki husumet büyüdü. Bahçe çitinden başlayan laf, artık sokakta herkesin ağzında.
 
-### Seçim: Haklı bul: Zeynep
+### Seçim: Haklı bul: Sude
 
-*save-v42 · Gün 72 · 37 sakin · hazırlık: Zeynep ile Ozan küstü*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı, Sude ile Elif küstü*
 
 **Sakinler ne diyor?**
-- Elif (yetişkin): "O çiti ben de gördüm: Zeynep haklı, açıkça söyleyelim." → Haklı bul: Zeynep
-- Can (yetişkin): "Ozan kötü biri değil. Haksız çıkarmak yerine barıştırın." → Meydanda barıştır
-- Leyla (yaşlı): "Koca insanlar! İkisi de bir güzel azar işitsin." → İkisini de azarla
+- Nilay (yetişkin): "O çiti ben de gördüm: Sude haklı, açıkça söyleyelim." → Haklı bul: Sude
+- Doğa (yetişkin): "Elif kötü biri değil. Haksız çıkarmak yerine barıştırın." → Meydanda barıştır
+- Mehmet (yaşlı): "Koca insanlar! İkisi de bir güzel azar işitsin." → İkisini de azarla
 
-**Seçim:** Haklı bul: Zeynep (Bedel: Ozan sadakat −12, Ozan kırgın olur)
-**Sonuç kartı:** Zeynep haklı bulundu; Ozan kırgın ve gönülsüz döndü.
-**Görüşü sorulanlar:** Elif memnun, Can kırgın, Leyla kırgın
+**Seçim:** Haklı bul: Sude (Bedel: Elif sadakat −12, Elif kırgın olur)
+**Sonuç kartı:** Sude haklı bulundu; Elif kırgın ve gönülsüz döndü.
+**Görüşü sorulanlar:** Nilay memnun, Doğa kırgın, Mehmet kırgın
 
-**Aynı gün (11:01–12:37):** yalnızca sakinler, en çok 2 kişi bir arada. Haritada: araya çekilmiş ip.
-- Zeynep: "Çit nerede bitiyormuş, gördünüz işte."
-- Ozan: "Beni dinleyen olmadı, not ettim."
+**Aynı gün (12:48–14:24):** yalnızca sakinler, en çok 4 kişi bir arada. Haritada: araya çekilmiş ip.
+- Sude: "Çit nerede bitiyormuş, gördünüz işte."
+- Elif: "Beni dinleyen olmadı, not ettim."
 
 **İz (4 gün):** araya çekilmiş ip, boş tabure
-- Akşamüstü: Ozan: "Bir özür çok mu zor?"
-- Akşamüstü: Ozan: "Bir özür çok mu zor?"
-- Akşamüstü: Ozan: "Bir özür çok mu zor?"
-- Akşamüstü: Ozan: "Bir özür çok mu zor?"
+- Akşamüstü: Elif: "Bir özür çok mu zor?"
+- Akşamüstü: Elif: "Bir özür çok mu zor?"
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Ayşe: "Zeynep haklıydı, açık konuşuldu." — Poyraz: "Lafı dolandırmamak iyi oldu."
-- Gün 74: Tolga: "Birini haklı, birini küs ettik." — Ada: "Bir özür çok şeyi düzeltirdi."
+- Gün 24: Yağmur: "Birini haklı, birini küs ettik." — Zehra: "Kırgınlık geçer, çit yerinde durur."
+- Gün 25: İsmail: "Çit meselesi bitti, haklı belli oldu." — Esra: "Duymuştum galiba, dalgınım bugün."
 
-**Dönüş (7 gün sonra) · Bekleyen Özür:** 7 gün önce Zeynep'i haklı bulmuştun. Ozan meydanda, söyleyecekken susan birinin duruşuyla bekliyor. Haklı bulduğun Zeynep bile uzaktan "Git de konuş," der gibi bakıyor.
-- Gönlünü al (Bedel: yiyecek 8 · Etki: Ozan sadakat +9, ilişki +5)
-- Kararının arkasında dur (Bedel: Ozan sadakat −1 · Etki: Zeynep sadakat +2)
-- *Seçilen:* Kararının arkasında dur
+**Dönüş (9 gün sonra) · Bekleyen Özür:** 9 gün önce Sude'yi haklı bulmuştun. Elif meydanda, söyleyecekken susan birinin duruşuyla bekliyor. Haklı bulduğun Sude bile uzaktan "Git de konuş," der gibi bakıyor.
+- Gönlünü al (Bedel: yiyecek 8 · Etki: Elif sadakat +9, ilişki +5)
+- Kararının arkasında dur (Bedel: Elif sadakat −1 · Etki: Sude sadakat +2)
+- *Seçilen:* Gönlünü al
 
-**Dönüş kartı (7 gün sonra, 18:00):** 7 gün önce Zeynep'i haklı bulmuştun. Ozan başını salladı: "En azından yüzüme söyledin." Kırgın ama dik yürüdü.
+**Dönüş kartı (9 gün sonra, 17:00):** 9 gün önce Sude'yi haklı bulmuştun. Bir tabak börek ve bir "haklısın, dinlemedim" yetti. Elif böreğin yarısını geri uzattı.
 - *yaşlı kadın*: "Yolcuyum ama bu yüzü tanırım: kırgınlık."
-- Ozan: "Bir çift söz bekliyorum, o kadar."
-- *Yıllık:* Zeynep haklı bulundu, Ozan söz bekledi
+- *Yıllık:* Sude haklı bulundu, Elif söz bekledi
 
 ### Seçim: İkisini de azarla
 
@@ -523,50 +535,51 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **Sonuç kartı:** İkisi de azar işitti; kızgın ama suskun, aralarındaki ip biraz gevşedi.
 **Görüşü sorulanlar:** Nilay kırgın, Doğa kırgın, Mehmet memnun
 
-**Aynı gün (12:45–14:21):** yalnızca sakinler, en çok 3 kişi bir arada. Haritada: boş tabure.
+**Aynı gün (12:28–14:04):** yalnızca sakinler, en çok 3 kişi bir arada. Haritada: boş tabure.
 - Sude: "Bu yaşta azar işittik senin yüzünden."
 - Elif: "Benim mi? Çiti eğri çakan sensin!"
-- Deniz: "En azından konuşuyorlar."
+- Mehmet: "En azından konuşuyorlar."
 
 **İz (3 gün):** boş tabure
-- Akşamüstü: Sude: "Hava da güzel bugün." / Elif: "Hı. Fena değil."
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Pelin: "İkisini birden azarlamak kolay iş oldu." — Zehra: "Haklısı da vardı aslında arada."
-- Gün 25: Yağmur: "Azar işitince ikisi de küstü bak." — Esra: "Sofra kurulsa çoktan gülerlerdi."
+- Gün 24: Pelin: "Azar işitince ikisi de küstü bak." — Esra: "Sofra kurulsa çoktan gülerlerdi."
+- Gün 25: Hande: "Koca insanlara azar iyi geldi vallahi." — Zehra: "Bir tatlı söz daha iyi gelirdi."
 
-**Dönüş kartı (8 gün sonra, 18:00):** 8 gün önce Sude ile Elif'i birlikte azarlamıştın. İkisi eğri çiti sessizce onardı. Konuştukları tek konu sendin, ama konuştular.
+**Dönüş kartı (9 gün sonra, 18:00):** 9 gün önce Sude ile Elif'i birlikte azarlamıştın. İkisi eğri çiti sessizce onardı. Konuştukları tek konu sendin, ama konuştular.
 - *yaşlı yolcu*: "Bir çit iki kişiyle iki kat düzgün olur."
 - *Yıllık:* Sude ile Elif azar işitti, çiti onardı
 
 ### Seçim: Meydanda barıştır
 
-*save-v42 · Gün 72 · 37 sakin · hazırlık: Zeynep ile Ozan küstü*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı, Sude ile Elif küstü*
 
 **Sakinler ne diyor?**
-- Elif (yetişkin): "O çiti ben de gördüm: Zeynep haklı, açıkça söyleyelim." → Haklı bul: Zeynep
-- Can (yetişkin): "Ozan kötü biri değil. Haksız çıkarmak yerine barıştırın." → Meydanda barıştır
-- Leyla (yaşlı): "Koca insanlar! İkisi de bir güzel azar işitsin." → İkisini de azarla
+- Nilay (yetişkin): "O çiti ben de gördüm: Sude haklı, açıkça söyleyelim." → Haklı bul: Sude
+- Doğa (yetişkin): "Elif kötü biri değil. Haksız çıkarmak yerine barıştırın." → Meydanda barıştır
+- Mehmet (yaşlı): "Koca insanlar! İkisi de bir güzel azar işitsin." → İkisini de azarla
 
-**Seçim:** Meydanda barıştır (Bedel: altın 26, yiyecek 20 · Etki: ilişki +25, ruh hali etkisi)
-**Sonuç kartı:** Meydanda ortak bir sofra kuruldu; Zeynep ile Ozan el sıkıştı.
-**Görüşü sorulanlar:** Elif kırgın, Can memnun, Leyla kırgın
+**Seçim:** Meydanda barıştır (Bedel: altın 20, yiyecek 15 · Etki: ilişki +25, ruh hali etkisi)
+**Sonuç kartı:** Meydanda ortak bir sofra kuruldu; Sude ile Elif el sıkıştı.
+**Görüşü sorulanlar:** Nilay kırgın, Doğa memnun, Mehmet kırgın
 
-**Aynı gün (11:24–13:00):** yalnızca sakinler, en çok 3 kişi bir arada. Haritada: sofra.
-- Zeynep: "Çit senin olsun, komşuluk kalsın."
-- Ozan: "Çiti de paylaşırız, ekmeği de."
+**Aynı gün (12:04–13:40):** yalnızca sakinler, en çok 4 kişi bir arada. Haritada: sofra.
+- Sude: "Çit senin olsun, komşuluk kalsın."
+- Elif: "Çiti de paylaşırız, ekmeği de."
+- Deniz: "Oh be, sokak rahat bir nefes aldı."
 
 **İz (4 gün):** çiçekli masa
+- Akşamüstü: Sude: "Çayı sen demledin, belli. Güzel." / Elif: "Yarın da sen demle bakalım."
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Toprak: "Haklı kimdi, onu konuşan olmadı." — Poyraz: "Çit eğri olsun, komşu doğru olsun."
-- Gün 74: Elif: "Haklı kimdi, onu konuşan olmadı." — Duru: "Halının altı doldu biraz."
+- Gün 24: Nihat: "Barıştılar da çit hâlâ eğri duruyor." — Sibel: "Ben de onu merak ediyorum."
+- Gün 25: Yağmur: "Barıştılar da çit hâlâ eğri duruyor." — Esra: "İyi olmuş... biraz yorgunum bugün."
 
-**Dönüş kartı (7 gün sonra, 18:00):** 7 gün önce Zeynep ile Ozan'ı meydanda barıştırmıştın. İkisi çitin yerine birlikte bir fidan dikti; sulama sırasını da kavgasız paylaştı.
+**Dönüş kartı (9 gün sonra, 17:00):** 9 gün önce Sude ile Elif'i meydanda barıştırmıştın. İkisi çitin yerine birlikte bir fidan dikti; sulama sırasını da kavgasız paylaştı.
 - *yaşlı kadın*: "Çit gölge vermez, ağaç verir. Aferin."
-- Zeynep: "Çift günler sen sula, tek günler ben."
-- Ozan: "Ya yağmur yağarsa? O zaman çay içeriz."
-- *Yıllık:* Zeynep ile Ozan barıştı, fidan dikti
+- Sude: "Çift günler sen sula, tek günler ben."
+- Elif: "Ya yağmur yağarsa? O zaman çay içeriz."
+- *Yıllık:* Sude ile Elif barıştı, fidan dikti
 
 ## Kuraklık
 
@@ -598,36 +611,37 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 - Gün 25: Nihat: "Kovaları taşıdık da, izin veren olmadı." — Deniz: "Erken yatmak hakkımızdı bence."
 
 **Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce kuyudan bahçeye kova zinciri kurdurmuştun. Zincirin suladığı bahçeden ilk karpuzlar geldi; herkes kendi kovasını övdü.
-- *gezgin tüccar*: "Bu sıcakta bu karpuz? Sırrı nedir?"
+- *gezgin tüccar*: "Kuraklıktan sonra bu karpuz? Sırrı ne?"
+- Mehmet: "Yirmi kova, kırk kol, bir de inat."
 - *Yıllık:* kova zinciri kuruldu, karpuz çıktı
 
 ### Seçim: Dışarıdan erzak al
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Duru (yetişkin): "Fidelerim susuzluktan büküldü. Kovaları alıp koşalım!" → Kuyudan sulama seferberliği
-- Leyla (yaşlı): "Kolum kalkmıyor bu sıcakta. Erzağı kervandan alalım." → Dışarıdan erzak al
-- Can (yetişkin): "Bulutlar toplanıyor sanki. Bekleyelim, yağar." → Bekle
+- Onur (yetişkin): "Fidelerim susuzluktan büküldü. Kovaları alıp koşalım!" → Kuyudan sulama seferberliği
+- Doğa (yetişkin): "İşimiz başımızdan aşkın. Dışarıdan almak daha akıllıca." → Dışarıdan erzak al
+- Mehmet (yaşlı): "Bulutlar toplanıyor sanki. Bekleyelim, yağar." → Bekle
 
-**Seçim:** Dışarıdan erzak al (Bedel: altın 104 · Etki: yiyecek +60)
+**Seçim:** Dışarıdan erzak al (Bedel: altın 80 · Etki: yiyecek +60)
 **Sonuç kartı:** Bir kervancıdan pahalıya erzak alındı; kiler idare edecek.
-**Görüşü sorulanlar:** Duru kırgın, Leyla memnun, Can kırgın
+**Görüşü sorulanlar:** Onur kırgın, Doğa memnun, Mehmet kırgın
 
-**Aynı gün (10:32–16:00):** 2 yolcu, en çok 4 kişi bir arada. Haritada: çuvallar.
+**Aynı gün (10:45–16:00):** 2 yolcu, en çok 4 kişi bir arada. Haritada: çuvallar.
 - *gezgin tüccar*: "Kuraklıkta un altın eder, kusura bakmayın."
-- Leyla: "Bakıyoruz ama alıyoruz da."
+- Mehmet: "Bakıyoruz ama alıyoruz da."
 - *kervancı*: "Son çuval! Belime de bir şey verin."
 
 **İz (3 gün):** çuvallar, tekerlek izleri
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Leyla: "Kervan tam vaktinde yetişti." — Efe: "Çuvalları görünce rahatladım."
-- Gün 74: Arda: "Kervan tam vaktinde yetişti." — Defne Su: "Vaktinde de, biraz pahalıya."
+- Gün 24: Sultan: "O unun fiyatını duyunca oturdum." — Ahmet: "Ben de iki kez sordum, doğruymuş."
+- Gün 25: Mehmet: "Kervancı kuraklığı iyi değerlendirdi." — Pelin: "Pazarlık yapacak hâlimiz yoktu."
 
-**Dönüş kartı (6 gün sonra, 11:00):** 6 gün önce kuraklıkta kervandan erzak almıştın. Aynı kervancı geri geldi: "O gün biraz pahalı mı sattım, içime dert oldu." İki çuval daha indirdi.
+**Dönüş kartı (4 gün sonra, 11:00):** 4 gün önce kuraklıkta kervandan erzak almıştın. Aynı kervancı geri geldi: "O gün biraz pahalı mı sattım, içime dert oldu." İki çuval daha indirdi.
 - *gezgin tüccar*: "Vicdan ağır yük, araba çekmiyor."
-- Leyla: "İndir o zaman, biz taşırız!"
+- Zafer: "İndir o zaman, biz taşırız!"
 - *Yıllık:* erzak alındı, kervancı vicdan yaptı
 
 ### Seçim: Bekle
@@ -660,7 +674,7 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 **Dönüş kartı (8 gün sonra, 12:00):** 8 gün önce kuraklıkta beklemeyi seçmiştin. Çizim katlanıp cebe girdi. "Fıçı bekler," dediler, "biz de bekleriz."
 - *yaşlı yolcu*: "Bizim köyde her damın altında fıçı var."
-- İsmail: "Bizde de olsa fena olmaz hani."
+- Gülşen: "Bizde de olsa fena olmaz hani."
 - *Yıllık:* beklendi, yağmur fıçısı akla geldi
 
 ## Kraliyet Sayımı
@@ -669,30 +683,31 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 ### Seçim: Gönüllüleri azıklandır
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 24 · 36 sakin · hazırlık: 24. güne kadar oynandı, odun tamamlandı, altın tamamlandı*
 
 **Sakinler ne diyor?**
-- Leyla (yaşlı): "Söz sözdür. Gönüllüleri azıksız yollamayalım yeter." → Gönüllüleri azıklandır
-- Can (yetişkin): "Altın geri gelir, insan zor gelir. Ödeyelim bitsin." → Bedelini öde
-- Elif (yetişkin): "Bizim gençler bizimle kalsın. Hayır demek de bir cevap." → Reddet
+- Elif (yetişkin): "Kapımıza gelip insan istiyor! Geri çevirelim." → Reddet
+- İsmail (yetişkin): "Söz sözdür. Gönüllüleri azıksız yollamayalım yeter." → Gönüllüleri azıklandır
+- Özlem (yetişkin): "Altın geri gelir, insan zor gelir. Ödeyelim bitsin." → Bedelini öde
 
-**Seçim:** Gönüllüleri azıklandır (Bedel: altın 78, yiyecek 39, herkes enerji −15 · Etki: krallık itibarı +8)
+**Seçim:** Gönüllüleri azıklandır (Bedel: altın 60, yiyecek 30, herkes enerji −15 · Etki: krallık itibarı +8)
 **Sonuç kartı:** Kasaba gönüllüleri azıkla yolcu etti; krallıkta adın iyiye çıktı.
-**Görüşü sorulanlar:** Leyla memnun, Can kırgın, Elif kırgın
+**Görüşü sorulanlar:** Elif kırgın, İsmail memnun, Özlem kırgın
 
-**Aynı gün (11:06–13:30):** 3 yolcu, en çok 5 kişi bir arada. Haritada: krallık bayrağı.
+**Aynı gün (11:06–13:30):** 3 yolcu, en çok 6 kişi bir arada. Haritada: krallık bayrağı.
 - *sayım memuru*: "Gönüllüler defterde. Güzel yazılı isimler."
+- Yaren: "Azığın hepsini ilk gün yemeyin!"
+- *gönüllü*: "Söz veremem, börek kokuyor."
 - *öteki gönüllü*: "Dönüşte uğrarız, torbayı da getiririz!"
 
 **İz (3 gün):** krallık bayrağı
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Ozan: "Gençler giderken boğazım düğümlendi." — Kuzey: "El sallarken gözüme toz kaçtı."
-- Gün 74: Zeynep: "Gönüllülere azık verdik, yüzleri güldü." — Ada: "Börekleri sınırı görmez, söyleyeyim."
+- Gün 25: Duru: "Gönüllülere azık verdik, yüzleri güldü." — Esra: "Börekleri sınırı görmez, söyleyeyim."
+- Gün 25: Sude: "O azıkla bir hafta yerdik biz." — Onur: "Anneleri düşünüyorum, ne zor."
 
-**Dönüş kartı (6 gün sonra, 11:00):** 6 gün önce sayım gönüllülerini azıkla yolcu etmiştin. Gönüllüler dönüş yolunda uğradı. Azık torbasını yıkayıp getirmişler; içinde de bir krallık nişanı var.
+**Dönüş kartı (7 gün sonra, 12:00):** 7 gün önce sayım gönüllülerini azıkla yolcu etmiştin. Gönüllüler dönüş yolunda uğradı. Azık torbasını yıkayıp getirmişler; içinde de bir krallık nişanı var.
 - *öteki gönüllü*: "Börekler sınırı görmeden bitti, itiraf."
-- Ege: "Biliyorduk. İkinci torba hazır."
 - *gönüllü*: "Bu nişan sizin sofranıza ait."
 - *Yıllık:* gönüllüler uğurlandı, nişanla döndü
 
@@ -717,44 +732,46 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **İz (3 gün):** damgalı makbuz
 
 **Sonraki günlerin sohbeti:**
-- Gün 25: Ege: "Memurun kesesi bizden dolgun gitti." — Sibel: "Sayarken elim cebime gitti."
-- Gün 26: Sultan: "O altınla iki dam onarılırdı." — Rabia: "Kimsenin canı yanmadı, buna bak."
+- Gün 25: Özlem: "Altın gitti ama herkes sofrada." — Süleyman: "Sofra dolu da kasa boş kaldı."
+- Gün 26: Yağmur: "O altınla iki dam onarılırdı." — Esra: "Bir de makbuz bıraktı, süs gibi."
 
 **Dönüş kartı (7 gün sonra, 11:00):** 7 gün önce sayım memuruna bedel ödemiştin. Memur hesabı üç kez yapmış, fazla aldığını fark etmiş; aradaki farkı keseyle geri getirdi.
 - *sayım memuru*: "On iki altın fazla. Üç gece uyuyamadım."
-- Aras: "Çay iç, bu gece uyursun."
+- Mehmet: "Çay iç, bu gece uyursun."
 - *Yıllık:* bedel ödendi, fazlası geri geldi
 
 ### Seçim: Reddet
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 24 · 36 sakin · hazırlık: 24. güne kadar oynandı, odun tamamlandı, altın tamamlandı*
 
 **Sakinler ne diyor?**
-- Leyla (yaşlı): "Söz sözdür. Gönüllüleri azıksız yollamayalım yeter." → Gönüllüleri azıklandır
-- Can (yetişkin): "Altın geri gelir, insan zor gelir. Ödeyelim bitsin." → Bedelini öde
-- Elif (yetişkin): "Bizim gençler bizimle kalsın. Hayır demek de bir cevap." → Reddet
+- Elif (yetişkin): "Kapımıza gelip insan istiyor! Geri çevirelim." → Reddet
+- İsmail (yetişkin): "Söz sözdür. Gönüllüleri azıksız yollamayalım yeter." → Gönüllüleri azıklandır
+- Özlem (yetişkin): "Altın geri gelir, insan zor gelir. Ödeyelim bitsin." → Bedelini öde
 
 **Seçim:** Reddet (Bedel: krallık itibarı −10 · Etki: herkes sadakat +3)
 **Sonuç kartı:** Memur kasvetle ayrıldı. Sakinler seninle gurur duydu, krallık ise kaşını çattı.
-**Görüşü sorulanlar:** Leyla kırgın, Can kırgın, Elif memnun
+**Görüşü sorulanlar:** Elif memnun, İsmail kırgın, Özlem kırgın
 
-**Aynı gün (11:10–14:00):** 1 yolcu, en çok 3 kişi bir arada. Haritada: yırtık ferman.
+**Aynı gün (11:08–14:00):** 1 yolcu, en çok 4 kişi bir arada. Haritada: yırtık ferman.
+- *sayım memuru*: "Bunu deftere büyük harfle yazacağım!"
+- Deniz: "Mürekkebiniz bol olsun efendim."
 - *sayım memuru*: "Hıh. Yolda bir ayran bile vermediler."
 
 **İz (4 gün):** yırtık ferman
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Yağmur: "Krallığa hayır demek hayra çıkmaz." — Nehir: "Kral bizi değil, biz bizi düşündük."
-- Gün 74: Elif: "Gençlerimiz burada, hayır dedik." — Nilay: "Hayır dedik ama nazikçe olabilirdi."
+- Gün 25: Tolga: "Gençlerimiz burada, hayır dedik." — Ege: "Hayır dedik ama nazikçe olabilirdi."
+- Gün 26: Duru: "Memurun yüzü sirke gibiydi giderken." — Esra: "Sirke de lazım, turşu kurarız."
 
-**Dönüş (6 gün sonra) · Memurun İkinci Ziyareti:** 6 gün önce sayım memurunu geri çevirmiştin. Sayım memuru bu kez kendi çayıyla gelmiş. "Asker istemiyorum, kapı sayacağım. Geçen sefer ayran bile vermediniz," diyor, yarı kırgın.
+**Dönüş (7 gün sonra) · Memurun İkinci Ziyareti:** 7 gün önce sayım memurunu geri çevirmiştin. Sayım memuru bu kez kendi çayıyla gelmiş. "Asker istemiyorum, kapı sayacağım. Geçen sefer ayran bile vermediniz," diyor, yarı kırgın.
 - Buyur say, sofra da kur (Bedel: yiyecek 8 · Etki: krallık itibarı +4)
 - Kapıdan selam ver (Bedel: krallık itibarı −1 · Etki: herkes sadakat +1)
 - *Seçilen:* Kapıdan selam ver
 
-**Dönüş kartı (6 gün sonra, 11:00):** 6 gün önce sayım memurunu geri çevirmiştin. Memur omuz silkti: "Kapıları uzaktan da sayarım." Sakinler gülmemek için zor durdu.
+**Dönüş kartı (7 gün sonra, 11:00):** 7 gün önce sayım memurunu geri çevirmiştin. Memur omuz silkti: "Kapıları uzaktan da sayarım." Sakinler gülmemek için zor durdu.
 - *sayım memuru*: "Bir kapı, iki kapı... Şu kümes de kapı mı?"
-- Leyla: "Horoza sor, ev sahibi o."
+- Süleyman: "Horoza sor, ev sahibi o."
 - *Yıllık:* memur geri çevrildi, kendi çayıyla döndü
 
 ## Salgın Söylentisi
@@ -782,39 +799,42 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **İz (3 gün):** levha
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Elif: "Çerçiyi kapıdan çevirdik, ayıp oldu." — Süleyman: "İyi olmuş... biraz yorgunum bugün."
-- Gün 25: İsmail: "Bir söylentiye kapı kapatılır mı?" — Esra: "Bir gün daha sürse sıkılırdım."
+- Gün 24: Duru: "Kapılar kapandı, o gün rahat uyudum." — Yağmur: "Huzur da, pazar bomboştu."
+- Gün 25: Gül: "Çerçiyi kapıdan çevirdik, ayıp oldu." — Ege: "Bari ekmek uzattık, o da bir şey."
 
 **Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce salgın lafı yüzünden kapıları kapatmıştın. Kapıdan dönen çerçi yine geldi. Söylenti meğer sıradan bir nezleymiş; herkese birer kalıp sabun bıraktı.
 - *gezgin tüccar*: "Bu sefer hapşırmadan geldim, bakın!"
+- Doğa: "Gel gel, bu sefer kapı da güleç."
 - *gezgin tüccar*: "Sabun lavantalı, yemeyin."
 - *Yıllık:* kapılar kapandı, meğer nezleymiş
 
 ### Seçim: Şifalı ot stokla
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Leyla (yaşlı): "Bir gün kimse gelmese ölmeyiz. Hatta hoşuma bile gider." → Kapıları kapat
-- Lina (yetişkin): "Rafta ot olursa korku olmaz. Şimdiden alalım." → Şifalı ot stokla
-- Can (yetişkin): "Bir hapşırıktan destan çıkardılar. Kulak asmayın." → Kulak asma
+- Doğa (yetişkin): "Bir gün kimse gelmese ölmeyiz. Hatta hoşuma bile gider." → Kapıları kapat
+- Nilay (yetişkin): "Hem kapı açık kalır hem şifa hazır olur. Ot alalım." → Şifalı ot stokla
+- Mehmet (yaşlı): "Bir hapşırıktan destan çıkardılar. Kulak asmayın." → Kulak asma
 
-**Seçim:** Şifalı ot stokla (Bedel: altın 65)
+**Seçim:** Şifalı ot stokla (Bedel: altın 50)
 **Sonuç kartı:** Şifacılara ot alındı; salgın kasabanın kapısından geri döndü.
-**Görüşü sorulanlar:** Leyla kırgın, Lina memnun, Can kırgın
+**Görüşü sorulanlar:** Doğa kırgın, Nilay memnun, Mehmet kırgın
 
-**Aynı gün (11:04–17:00):** 1 yolcu, en çok 2 kişi bir arada. Haritada: kaynayan kazan, kuruyan otlar.
+**Aynı gün (10:51–17:00):** 1 yolcu, en çok 3 kişi bir arada. Haritada: kaynayan kazan, kuruyan otlar.
+- *şifacı kadın*: "Üç kaynat, bir süz. Acıysa iyidir."
+- Deniz: "O hâlde çok iyi bu."
 - *şifacı kadın*: "Gerisini gölgede asın, güneşe değil."
 
-**İz (4 gün):** kuruyan otlar
+**İz (5 gün):** kuruyan otlar
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Ayşe: "Kapılar açık, şifa hazır. Akıllıca oldu." — Toprak: "Akıllıca ama biraz pahalı oldu."
-- Gün 74: Ece: "Raflar ot dolu, içim ferah." — Ada: "Kokusu bile iyi geliyor."
+- Gün 24: Rabia: "O ot çorbası hâlâ dilimde, öğh." — Gül: "Lazım olunca ararsın, bulursun."
+- Gün 25: Yaren: "Raflar ot dolu, içim ferah." — Deren: "Ferah da, tadı berbat."
 
-**Dönüş kartı (4 gün sonra, 12:00):** 4 gün önce şifalı ot stoklamıştın. Otların fazlası komşu köye de yetmiş. Şifacıları bir küp balla teşekküre geldi.
+**Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce şifalı ot stoklamıştın. Otların fazlası komşu köye de yetmiş. Şifacıları bir küp balla teşekküre geldi.
 - *şifacı kadın*: "Ot acıydı, bal ondan. Denge şart."
-- Leyla: "Dengeyi kaşıkla mı kuruyoruz?"
+- İsmail: "Dengeyi kaşıkla mı kuruyoruz?"
 - *Yıllık:* ot alındı, karşılığı bal oldu
 
 ### Seçim: Kulak asma
@@ -837,8 +857,8 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **İz (3 gün):** kapıda çorba tası
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Nihat: "Üç komşumuz yatağa düştü, ihmal bu." — Zehra: "Olan oldu, şimdi bakmak lazım."
-- Gün 25: Yağmur: "Üç komşumuz yatağa düştü, ihmal bu." — Esra: "Olan oldu, şimdi bakmak lazım."
+- Gün 24: Nihat: "Bir avuç ot alsaydık böyle olmazdı." — Ege: "Öksürük duyunca içim gidiyor."
+- Gün 25: Yağmur: "Bir avuç ot alsaydık böyle olmazdı." — Esra: "Kimse bilerek yapmadı komşu."
 
 **Dönüş (8 gün sonra) · Meydana Bir Leğen:** 8 gün önce salgın söylentisine kulak asmamıştın. O günlerde yatağa düşenler, ellerinde bir leğen ve bir kalıp sabunla geldi. "Söylentiye kızmıyoruz," diyorlar, "ama ellerimizi yıkasak?"
 - El yıkama yeri kur (Bedel: odun 12 · Etki: herkes sadakat +1)
@@ -847,7 +867,7 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 **Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce salgın söylentisine kulak asmamıştın. Leğen eve döndü. Yine de o gün herkes ellerine biraz daha uzun baktı.
 - *şifacı kadın*: "Şifanın yarısı sudur, öbür yarısı sabun."
-- Dilan: "Peki çorba kaçta kaçı?"
+- Gülşen: "Peki çorba kaçta kaçı?"
 - *Yıllık:* kulak asılmadı, meydana leğen istendi
 
 ## Seyyar Tiyatro
@@ -856,35 +876,31 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 ### Seçim: Parasını ver
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Ege (yetişkin): "Aç oyuncu ağlatır, tok oyuncu güldürür. Doyuralım!" → Erzakla ağırla
-- Leyla (yaşlı): "Gerçek sahne, gerçek perde! Paralarını verelim, lütfen!" → Parasını ver
-- Can (yetişkin): "Gürültüyü üç sokak öteden duyarım ben. Başka yere." → Geri çevir
+- Gül (yetişkin): "Aç oyuncu ağlatır, tok oyuncu güldürür. Doyuralım!" → Erzakla ağırla
+- Nilay (yetişkin): "Kasada altın var, kasabada kahkaha az. Verelim." → Parasını ver
+- Doğa (yetişkin): "Gürültüyü üç sokak öteden duyarım ben. Başka yere." → Geri çevir
 
-**Seçim:** Parasını ver (Bedel: altın 52 · Etki: herkes doyum +3, herkes keyif +15)
+**Seçim:** Parasını ver (Bedel: altın 40 · Etki: herkes doyum +3, herkes keyif +15)
 **Sonuç kartı:** Meydanda fenerler yandı; oyun herkesi güldürüp düşündürdü.
-**Görüşü sorulanlar:** Ege kırgın, Leyla memnun, Can kırgın
+**Görüşü sorulanlar:** Gül kırgın, Nilay memnun, Doğa kırgın
 
-**Aynı gün (11:04–21:00):** 3 yolcu, en çok 7 kişi bir arada. Haritada: perdeli tiyatro sahnesi.
+**Aynı gün (11:23–21:00):** 3 yolcu, en çok 7 kişi bir arada. Haritada: perdeli tiyatro sahnesi.
 - *oyuncu*: "Ey halk! Kral tacını çorbaya düşürdü!"
 - *soytarı*: "Düşürmedim, tadına bakıyordu!"
 - *oyuncu*: "Perde kapanır, tencere kaynar. Sağ olun!"
 
 **İz (4 gün):** sahne tahtaları
-- Akşamüstü: Jale: "Ben kralım, tacımı bulun!" / Su: "Çorbada efendimiz, yine çorbada!"
-- Akşamüstü: Jale: "Ben kralım, tacımı bulun!" / Merve: "Çorbada efendimiz, yine çorbada!"
-- Akşamüstü: Merve: "Ben kralım, tacımı bulun!" / Jale: "Çorbada efendimiz, yine çorbada!"
-- Akşamüstü: Osman: "Ben kralım, tacımı bulun!" / Su: "Çorbada efendimiz, yine çorbada!"
+- Akşamüstü: Nermin: "Ben kralım, tacımı bulun!" / Emir: "Çorbada efendimiz, yine çorbada!"
+- Akşamüstü: Emir: "Ben kralım, tacımı bulun!" / Hazal: "Çorbada efendimiz, yine çorbada!"
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Toprak: "Oyun güzeldi de, altın da güzeldi." — Poyraz: "Gülmenin fiyatı olmaz komşu."
-- Gün 74: Yağmur: "O gece kahkahadan uyuyamadım, sizden." — Efe: "Çocukların yüzünü görmedin mi?"
+- Gün 24: Duru: "Gerçek sahne gördük, unutulur mu?" — Yağmur: "Duymadım... kafam pek yerinde değil."
+- Gün 25: Deniz: "Oyun güzeldi de, altın da güzeldi." — Süleyman: "Ben de yastıkla kulak kapattım."
 
-**Dönüş kartı (6 gün sonra, 12:00):** 6 gün önce seyyar tiyatroya sahne parası vermiştin. Kumpanyanın bir oyuncusu uğradı: yeni oyunun ikinci perdesi Dutluca meydanında geçiyormuş.
-- *oyuncu*: "İkinci perde: kral bu meydanda kaybolur!"
-- Leyla: "Meydan küçük, nasıl kaybolmuş?"
+**Dönüş kartı (4 gün sonra, 12:00):** 4 gün önce seyyar tiyatroya sahne parası vermiştin. Kumpanyanın bir oyuncusu uğradı: yeni oyunun ikinci perdesi Dutluca meydanında geçiyormuş.
 - *oyuncu*: "Çorbaya bakarken. Hep çorbaya bakarken."
 - *Yıllık:* sahne kuruldu, kasaba oyuna girdi
 
@@ -907,53 +923,54 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 - *oyuncu*: "Küçük sofraya küçük oyun, büyük alkış!"
 
 **İz (3 gün):** kostüm sandığı
-- Akşamüstü: Hazal: "Bu şapka bana kral diyor." / Emir: "Bana da soytarı diyor, oldu mu?"
-- Akşamüstü: Hazal: "Bu şapka bana kral diyor." / Emir: "Bana da soytarı diyor, oldu mu?"
+- Akşamüstü: Nermin: "Bu şapka bana kral diyor." / Emir: "Bana da soytarı diyor, oldu mu?"
+- Akşamüstü: Emir: "Bu şapka bana kral diyor." / Reyhan: "Bana da soytarı diyor, oldu mu?"
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Gül: "Oyuncular doydu, biz güldük. Denk oldu." — Gülşen: "Güldük de, tam sahne olsa başkaydı."
-- Gün 25: Esra: "Perdesiz tiyatro mu olurmuş?" — Ege: "Ben tam oturmuştum, bitti."
+- Gün 24: Mehmet: "Perdesiz tiyatro mu olurmuş?" — İsmail: "Ben tam oturmuştum, bitti."
+- Gün 25: Rabia: "Perdesiz tiyatro mu olurmuş?" — Doğa: "Ben tam oturmuştum, bitti."
 
 **Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce tiyatro kumpanyasını erzakla ağırlamıştın. Kumpanyanın soytarısı boş tencereyi geri getirdi; içinden üç şaka, bir de kavanoz reçel çıktı.
 - *soytarı*: "Tencere boş dönmez, bizde töredir."
-- Tuğba: "Şakaları da mı içine koydun?"
+- Deniz: "Şakaları da mı içine koydun?"
 - *soytarı*: "Kapağı açınca kaçtılar, yakalayın!"
 - *Yıllık:* kumpanya doydu, tencere reçelle döndü
 
 ### Seçim: Geri çevir
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Ege (yetişkin): "Aç oyuncu ağlatır, tok oyuncu güldürür. Doyuralım!" → Erzakla ağırla
-- Leyla (yaşlı): "Gerçek sahne, gerçek perde! Paralarını verelim, lütfen!" → Parasını ver
-- Can (yetişkin): "Gürültüyü üç sokak öteden duyarım ben. Başka yere." → Geri çevir
+- Gül (yetişkin): "Aç oyuncu ağlatır, tok oyuncu güldürür. Doyuralım!" → Erzakla ağırla
+- Nilay (yetişkin): "Kasada altın var, kasabada kahkaha az. Verelim." → Parasını ver
+- Doğa (yetişkin): "Gürültüyü üç sokak öteden duyarım ben. Başka yere." → Geri çevir
 
 **Seçim:** Geri çevir (Bedel: herkes sadakat −2, herkes keyif −3)
 **Sonuç kartı:** Kumpanya arabalarını çevirip yola koyuldu; çocuklar kapıdan baktı.
-**Görüşü sorulanlar:** Ege kırgın, Leyla kırgın, Can memnun
+**Görüşü sorulanlar:** Gül kırgın, Nilay kırgın, Doğa memnun
 
-**Aynı gün (10:37–11:57):** 3 yolcu, en çok 3 kişi bir arada. Arabalarıyla gelip geçerler ya da kapıda vedalaşırlar.
+**Aynı gün (10:44–12:04):** 3 yolcu, en çok 5 kişi bir arada. Arabalarıyla gelip geçerler ya da kapıda vedalaşırlar.
 - *kumpanya ustası*: "Seyircisiz oyun olmaz, yolsuz da kumpanya."
+- Hazal: "Azıcık oynasalardı ya..."
 
-**İz (5 gün):** sandık tiyatrosu
-- Akşamüstü: Su: "Bu kukla kral, bu da tavuğu." / Osman: "Tavuk niye kraldan akıllı?"
-- Akşamüstü: Müge: "Bu kukla kral, bu da tavuğu." / Su: "Tavuk niye kraldan akıllı?"
+**İz (4 gün):** sandık tiyatrosu
+- Akşamüstü: Emir: "Bu kukla kral, bu da tavuğu." / Reyhan: "Tavuk niye kraldan akıllı?"
+- Akşamüstü: Hazal: "Bu kukla kral, bu da tavuğu." / Emir: "Tavuk niye kraldan akıllı?"
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Elif: "Tiyatroyu çevirdik, çocuklar pek üzüldü." — Defne: "Kapıdan nasıl baktılar, gördüm."
-- Gün 74: Efe: "O gece sessizdi, güzel uyudum." — Toprak: "Uyku güzel, ama kahkaha da güzel."
+- Gün 24: Mehmet: "Bir gece gülsek kıyamet mi kopardı?" — Esra: "Çocuklar oyunu kendileri buluyor."
+- Gün 25: Özlem: "Bir gece gülsek kıyamet mi kopardı?" — Ege: "Arabaları ne kadar renkliydi..."
 
-**Dönüş (9 gün sonra) · Sandık Tiyatrosu:** 9 gün önce seyyar tiyatroyu geri çevirmiştin. Perde bir çarşaf, kral bir tahta kaşık, tavuk gerçekten tavuk. Çocuklar seni ön sıraya çağırıyor; bir tek perdeleri kısa kalmış.
+**Dönüş (8 gün sonra) · Sandık Tiyatrosu:** 8 gün önce seyyar tiyatroyu geri çevirmiştin. Perde bir çarşaf, kral bir tahta kaşık, tavuk gerçekten tavuk. Gençler seni ön sıraya çağırıyor; bir tek perdeleri kısa kalmış.
 - Perdelik yün ver (Bedel: yün 4 · Etki: herkes keyif +4)
 - Ayakta alkışla (Bedel: — · Etki: herkes keyif +2)
-- *Seçilen:* Ayakta alkışla
+- *Seçilen:* Perdelik yün ver
 
-**Dönüş kartı (9 gün sonra, 12:00):** 9 gün önce seyyar tiyatroyu geri çevirmiştin. En uzun alkışı tavuk aldı. Çocuklar yarın yine oynayacaklarını ilan etti.
+**Dönüş kartı (8 gün sonra, 12:00):** 8 gün önce seyyar tiyatroyu geri çevirmiştin. Perde artık yere değiyor. Kral kaşık üç kez selam verdi, tavuk bir kez.
 - *yaşlı yolcu*: "Yolumu değiştirdim, bu oyun kaçmaz."
-- Jale: "Kralım, tavuk tahtınıza oturdu!"
-- Osman: "Otursun, yumurtası altından!"
-- *Yıllık:* kumpanya gitti, çocuklar kendi oyununu kurdu
+- Zafer: "Kralım, tavuk tahtınıza oturdu!"
+- Mehmet: "Otursun, yumurtası altından!"
+- *Yıllık:* kumpanya gitti, gençler kendi oyununu kurdu
 
 ## Kayıp Çocuk
 
@@ -974,13 +991,12 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 **Aynı gün (14:00–16:12):** yalnızca sakinler, en çok 4 kişi bir arada. Haritada: yanan meşale.
 - Reyhan: "Sincabı takip ettim, o da beni takip etti."
-- Ege: "Kasabanın yarısı burada, çorbayı kim yaktı?"
 
 **İz (3 gün):** yanan meşale, kurdeleli taş yığını
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Ege: "Herkesi ormana döktük, işler kaldı." — Zafer: "Bacaklarım bana küstü."
-- Gün 25: Mehmet: "Herkesi ormana döktük, işler kaldı." — Tolga: "Bacaklarım bana küstü."
+- Gün 24: Ahmet: "Herkesi ormana döktük, işler kaldı." — Sibel: "Bacaklarım bana küstü."
+- Gün 25: Mehmet: "O geceden beri ayaklarım sızlıyor." — Esra: "Yarımızı yollasak da olurdu."
 
 **Dönüş kartı (8 gün sonra, 12:00):** 8 gün önce Reyhan'ı aramaya herkesi çağırmıştın. Reyhan kendisini arayanlardan Nihat'a bir resim yaptı: herkes var, meşaleler güneş kadar büyük.
 - *yaşlı kadın*: "Şu ortadaki sincap mı, belediye mi?"
@@ -989,33 +1005,32 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 ### Seçim: Bekçiler arasın
 
-*save-v42 · Gün 72 · 37 sakin · hazırlık: bir çocuk dünyaya geldi*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı, Gözcü Kulesi kuruldu, altın tamamlandı*
 
 **Sakinler ne diyor?**
-- Zeynep (yetişkin): "İrem benim canım! Yalvarırım herkesi çağırın." → Herkes arasın
-- Elif (yetişkin): "Ormanı bekçiler bilir. Kalabalık izi bozar." → Bekçiler arasın
-- Leyla (yaşlı): "Karanlıkta herkes kaybolur. Gün ağarsın, bakarız." → Sabahı bekle
+- Duru (yetişkin): "Reyhan benim canım! Yalvarırım herkesi çağırın." → Herkes arasın
+- Nilay (yetişkin): "Ormanı bekçiler bilir. Kalabalık izi bozar." → Bekçiler arasın
+- Doğa (yetişkin): "Karanlıkta herkes kaybolur. Gün ağarsın, bakarız." → Sabahı bekle
 
-**Seçim:** Bekçiler arasın (Bedel: altın 26 · Etki: ebeveynler sadakat +6)
-**Sonuç kartı:** Bekçiler gece boyunca aradı; İrem sabaha karşı bulundu.
-**Görüşü sorulanlar:** Zeynep kırgın, Elif memnun, Leyla kırgın
+**Seçim:** Bekçiler arasın (Bedel: altın 20 · Etki: ebeveynler sadakat +6)
+**Sonuç kartı:** Bekçiler gece boyunca aradı; Reyhan sabaha karşı bulundu.
+**Görüşü sorulanlar:** Duru kırgın, Nilay memnun, Doğa kırgın
 
-**Aynı gün (12:45–15:00):** 2 yolcu, en çok 4 kişi bir arada. Haritada: yanan meşale.
+**Aynı gün (12:45–15:00):** 2 yolcu, en çok 5 kişi bir arada. Haritada: yanan meşale.
 - *bekçi*: "İşte burada. Üşümemiş, acıkmış."
-- İrem: "Azıcık üşüdüm de."
+- Reyhan: "Azıcık üşüdüm de."
 - *ikinci bekçi*: "Rapor: bir çocuk, bir sincap, sıfır korku."
 
 **İz (3 gün):** yanan meşale, levha
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Ayşe: "Bekçiler İrem'i buldu, işin ehli." — Ada: "İzi takip etmek de sanat."
-- Gün 74: Defne: "Hepimiz çıksak daha çabuk bulunurdu." — Mira: "Meşale bile yakmıştım, kaldı."
+- Gün 24: Mehmet: "Bekçiler ararken elim kolum bağlıydı." — Yağmur: "Kalabalık izi bozar, onlar bilir."
+- Gün 25: Nihat: "Bekçiler ararken elim kolum bağlıydı." — Sultan: "Anladım, kafam biraz dolu bugün."
 
-**Dönüş kartı (9 gün sonra, 13:00):** 9 gün önce İrem'i bekçilere aratmıştın. Bekçiler İrem'e bir düdük getirdi: "Kaybolursan iki kere çal." Düdüğün ilk denemesinde yarım kasaba koşup geldi.
+**Dönüş kartı (8 gün sonra, 13:00):** 8 gün önce Reyhan'ı bekçilere aratmıştın. Bekçiler Reyhan'a bir düdük getirdi: "Kaybolursan iki kere çal." Düdüğün ilk denemesinde yarım kasaba koşup geldi.
 - *bekçi*: "İki kere çal, koşarız."
-- İrem: "Ya yalnızca canım sıkılırsa?"
 - *ikinci bekçi*: "O zaman bir kere çal, yürürüz."
-- *Yıllık:* bekçiler İrem'i buldu, düdük verdi
+- *Yıllık:* bekçiler Reyhan'ı buldu, düdük verdi
 
 ### Seçim: Sabahı bekle
 
@@ -1037,16 +1052,17 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **İz (4 gün):** yanan meşale
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Yağmur: "Reyhan'ın ailesi hâlâ kırgın." — Esra: "Zaman lazım, biraz da çay."
-- Gün 25: Elif: "Reyhan'ın ailesi hâlâ kırgın." — Rabia: "Benim de içimde kaldı o gece."
+- Gün 24: Ege: "O gece kimse kapıya çıkmadı, ayıp." — Sibel: "Kötü niyet yoktu, onlar da anlar."
+- Gün 25: Yağmur: "Reyhan'ın ailesi hâlâ kırgın." — Esra: "Zaman lazım, biraz da çay."
 
 **Dönüş (4 gün sonra) · Kapıdaki Fener:** 4 gün önce Reyhan için sabahı beklemeyi seçmiştin. Reyhan çoktan yeni sincapların peşinde, ama ailesinin kapısındaki fener gündüz de yanıyor. Kapı aralık; içeriden çay kokusu geliyor.
 - Kapıyı çal, özür dile (Bedel: yiyecek 8 · Etki: ebeveynler sadakat +8)
 - Zamana bırak (Bedel: — · Etki: ebeveynler sadakat +1)
 - *Seçilen:* Zamana bırak
 
-**Dönüş kartı (4 gün sonra, 12:00):** 4 gün önce Reyhan için sabahı beklemeyi seçmiştin. Fener bu gece de yanacak, ama dünkünden biraz daha kısık. Bazı şeyler yavaş söner.
+**Dönüş kartı (4 gün sonra, 13:00):** 4 gün önce Reyhan için sabahı beklemeyi seçmiştin. Fener bu gece de yanacak, ama dünkünden biraz daha kısık. Bazı şeyler yavaş söner.
 - *yaşlı kadın*: "Gündüz vakti fener mi yakılır?"
+- Elif: "Bizim gecemiz biraz uzun sürdü."
 - *Yıllık:* Reyhan sabah döndü, ailesi feneri yaktı
 
 ## Bereketli Hasat
@@ -1055,29 +1071,31 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 ### Seçim: Hasat şöleni
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Duru (yetişkin): "Emeğimizin karşılığını görelim. Satalım derim." → Kervana sat
-- Ege (yetişkin): "Bu kabaklar kendini yemez. Şölen, hem de bu akşam!" → Hasat şöleni
-- Leyla (yaşlı): "Sofrası eksik komşular var. Önce onlara dağıtalım." → Yoksula dağıt
+- Gül (yetişkin): "Bu kabaklar kendini yemez. Şölen, hem de bu akşam!" → Hasat şöleni
+- Onur (yetişkin): "Emeğimizin karşılığını görelim. Satalım derim." → Kervana sat
+- Doğa (yetişkin): "Sofrası eksik komşular var. Önce onlara dağıtalım." → Yoksula dağıt
 
-**Seçim:** Hasat şöleni (Bedel: yiyecek 52 · Etki: herkes sadakat +4, herkes keyif +10)
+**Seçim:** Hasat şöleni (Bedel: yiyecek 40 · Etki: herkes sadakat +4, herkes keyif +10)
 **Sonuç kartı:** Meydanda hasat şöleni kuruldu; herkes doyasıya yedi, türküler söylendi.
-**Görüşü sorulanlar:** Duru kırgın, Ege memnun, Leyla kırgın
+**Görüşü sorulanlar:** Gül memnun, Onur kırgın, Doğa kırgın
 
-**Aynı gün (11:16–20:00):** 2 yolcu, en çok 5 kişi bir arada. Haritada: uzun sofra, başak demetleri.
+**Aynı gün (11:24–20:00):** 2 yolcu, en çok 5 kişi bir arada. Haritada: uzun sofra, başak demetleri.
+- *yaşlı yolcu*: "Yoldan geçiyordum, kokuya takıldım."
+- Mehmet: "Doğru yere takılmışsın, otur!"
 - *ozanbaşı*: "Kabak dolmasına bir türkü yazdım!"
 
 **İz (3 gün):** başak demetleri, sepetler
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Emre: "Şölen bitti, tencereler bana kaldı." — Poyraz: "Altın o gece türkü söylemezdi."
-- Gün 74: Ayşe: "O dolmayı kim yaptı, bilen var mı?" — Nehir: "Bir kısmını saklasaydık keşke."
+- Gün 24: Ahmet: "Şölen bitti, tencereler bana kaldı." — Sibel: "Yıkadım yıkadım bitmedi."
+- Gün 25: Duru: "O kadarını satsak altın olurdu." — Sultan: "Kervan da tam geçiyordu hani."
 
-**Dönüş kartı (4 gün sonra, 12:00):** 4 gün önce bereketli hasadı şölene çevirmiştin. Şölende ödünç alınan tencere komşu köyden dolu geldi: "Bizde boş kap yola çıkmaz."
+**Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce bereketli hasadı şölene çevirmiştin. Şölende ödünç alınan tencere komşu köyden dolu geldi: "Bizde boş kap yola çıkmaz."
 - *komşu köyden kadın*: "Tencereniz bizde kalmış, içi de bizden."
-- Mira: "Keşke üç tencere unutsaymışız."
+- Dilan: "Keşke üç tencere unutsaymışız."
 - *Yıllık:* şölen kuruldu, tencere dolu döndü
 
 ### Seçim: Kervana sat
@@ -1106,32 +1124,32 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 **Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce fazla hasadı kervana satmıştın. Kervan malı iyi fiyata satmış; kervancı kârın küçük bir payını getirdi.
 - *gezgin tüccar*: "Kabağınıza şiir yazan bile çıktı!"
-- Gülşen: "Biz yazmıştık zaten, bedavaya."
+- Nermin: "Biz yazmıştık zaten, bedavaya."
 - *Yıllık:* hasat satıldı, kâr payı geldi
 
 ### Seçim: Yoksula dağıt
 
-*save-v42 · Gün 72 · 37 sakin*
+*save-v42-takvim · Gün 23 · 36 sakin · hazırlık: odun tamamlandı*
 
 **Sakinler ne diyor?**
-- Duru (yetişkin): "Emeğimizin karşılığını görelim. Satalım derim." → Kervana sat
-- Ege (yetişkin): "Bu kabaklar kendini yemez. Şölen, hem de bu akşam!" → Hasat şöleni
-- Leyla (yaşlı): "Sofrası eksik komşular var. Önce onlara dağıtalım." → Yoksula dağıt
+- Gül (yetişkin): "Bu kabaklar kendini yemez. Şölen, hem de bu akşam!" → Hasat şöleni
+- Onur (yetişkin): "Emeğimizin karşılığını görelim. Satalım derim." → Kervana sat
+- Doğa (yetişkin): "Sofrası eksik komşular var. Önce onlara dağıtalım." → Yoksula dağıt
 
-**Seçim:** Yoksula dağıt (Bedel: yiyecek 33 · Etki: en düşük sadakatli 5 sakin sadakat +10)
+**Seçim:** Yoksula dağıt (Bedel: yiyecek 25 · Etki: en düşük sadakatli 5 sakin sadakat +10)
 **Sonuç kartı:** Fazla yiyecek en muhtaç sakinlere dağıtıldı; duaları ardından geldi.
-**Görüşü sorulanlar:** Duru kırgın, Ege kırgın, Leyla memnun
+**Görüşü sorulanlar:** Gül kırgın, Onur kırgın, Doğa memnun
 
-**Aynı gün (12:45–16:00):** 1 yolcu, en çok 3 kişi bir arada. Haritada: sepetler.
+**Aynı gün (11:29–16:00):** 1 yolcu, en çok 4 kişi bir arada. Haritada: sepetler.
 - *yaşlı kadın*: "Yoldan geçiyordum, bir sepet de ben taşıdım."
 
 **İz (3 gün):** sepetler
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Nehir: "Verdik de, çalışan ne kazandı?" — Ada: "Biraz da emeğe pay düşsün."
-- Gün 74: Emre: "Hasadı dağıttık, bana düşen olmadı." — Kuzey: "Senin sofran doluydu, şükret."
+- Gün 24: Nihat: "Verdik de, çalışan ne kazandı?" — Ahmet: "Fark etmedim, biraz dalgınım bugün."
+- Gün 25: İsmail: "Payını alanların yüzünü gördün mü?" — Ahmet: "İyi oldu, ama kasa da bakıyor."
 
-**Dönüş kartı (6 gün sonra, 18:00):** 6 gün önce fazla hasadı ihtiyacı olana dağıtmıştın. O gün payını alan Leyla, bugün Nehir'e bir tencere çorba taşıdı: "Sıra bende."
+**Dönüş kartı (8 gün sonra, 18:00):** 8 gün önce fazla hasadı ihtiyacı olana dağıtmıştın. O gün payını alan Gülşen, bugün Duru'ya bir tencere çorba taşıdı: "Sıra bende."
 - *yaşlı kadın*: "O sepetleri taşıyan bendim, hatırladın mı?"
-- Leyla: "Unutur muyum? Şimdi ben taşıyorum."
-- *Yıllık:* hasat dağıtıldı, Leyla çorba taşıdı
+- Gülşen: "Unutur muyum? Şimdi ben taşıyorum."
+- *Yıllık:* hasat dağıtıldı, Gülşen çorba taşıdı

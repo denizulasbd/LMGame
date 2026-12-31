@@ -7,7 +7,7 @@ Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 sat�
 - "Sakinler ne diyor?" (`data/echoViews.js`): en çok 3 sakin, en az 2 farklı istek; dinlenen +3, dinlenmeyen -2 sadakat ve anı. Telefonda (390x664) kaydırmadan okunur.
 - Dışarıdan gelenler `world.travelers`'ta (nüfusa, konuta, işe sayılmaz). Sakin yalnızca boşken ya da iki işin arasında katılır; enerji bedelli seferberlikte işten de çağrılır. Kartın "Git" düğmesi kamerayı yere götürür (`ui:focusPlace`).
 - Sohbet: `town_decision` konusu (`data/echoTalk.js`); kararı yaşayanlar, beğenip beğenmediğine göre konuşur. Dönüşten sonra dönüşü konuşurlar.
-- Dönüş günde en çok bir; açık karar, büyük şenlik, baskın, yangın ve fırtınada ertelenir, konusu kalmayan iptal olur. 8 dönüş ikinci bir seçim sorar (`kind: 'echo'`). Günlük ve Yıllık karar ile dönüşü birlikte yazar.
+- Dönüş günde en çok bir; açık karar, büyük şenlik, baskın, yangın ve fırtınada ertelenir (akşam dönüşü şenlik akşamında da), konusu kalmayan iptal olur. 8 dönüş ikinci bir seçim sorar (`kind: 'echo'`). Günlük ve Yıllık karar ile dönüşü birlikte yazar.
 - Hızlı kapı: geniş senaryo dizileri ve denge ölçümleri `--full`'da (`FULL`, lib.mjs); refah dakikada bir, süs etkisi tek geçişte hesaplanır; `findLast` kalktı.
 - Testler `57.0`–`57.2` (ortak `scene57.mjs`); günlük `docs/playtest/57-kararlar.md` (`echo-log.mjs`), görüntüler `img57/` (`shots57.mjs`).
 
