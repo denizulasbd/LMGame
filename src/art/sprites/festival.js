@@ -9,6 +9,7 @@
 //   snowman      (14x24) Işıklar Gecesi'nin kardan adamı: üç kademede yükselir (gövde, orta, baş ve şapka)
 //   flowerCrown  (4x3)   Çiçek Şenliği'nde sakinlerin saçına taktığı çiçek
 import { getSprite, CharGrid } from '../PixelSprite.js';
+import { ECHO_HELD } from './echoProps.js'; // (57)
 
 function flowerArchRows() {
   const g = new CharGrid(22, 28);
@@ -264,6 +265,7 @@ const PROPS = {
   soupPot: { rows: ['..u..u..', '.KKKKKK.', 'KqqqqqqK', 'KqYYYYqK', 'KqqqqqqK', '.KKKKKK.'], grip: [3, 4] },
   teaPot: { rows: ['..KKK...', '.KPPPK..', 'KPPPPPqK', 'KPPPPPK.', '.KKKKK..'], grip: [3, 3] },
   strawHat: { rows: ['..KKKKK..', '.KPPPPPK.', '.KoooooK.', 'KPPPPPPPK', '.KKKKKKK.'], grip: [4, 3] },
+  ...ECHO_HELD, // (57) kararların elde tutulan eşyaları
 };
 /** { sprite, x, y }: x, y elin görsel içindeki yeri. Bilinmeyen ad: null. */
 const propCache = new Map();

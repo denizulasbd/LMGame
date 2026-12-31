@@ -36,6 +36,7 @@ import { freeBeds, immigrationLimit } from './TownStatus.js';
 import { clamp } from '../utils/math.js';
 import { stormResistance } from './ResearchSystem.js';
 import { arcChapterDef } from './StoryArcs.js'; // (40.5)
+import { askDef, keyOf } from './Echoes.js'; // (57)
 
 /** Bir olayın başlığı (kışın fırtına "Kar Fırtınası"). */
 export function dilemmaTitle(dilemma, state) {
@@ -116,7 +117,20 @@ export class DilemmaSystem {
   definitionFor(active) {
     if (active?.kind === 'adventure') return ADVENTURES[active.id];
     if (active?.kind === 'arc') return arcChapterDef(active.arcId, active.chapter, active.traceId, active.variant ?? 0, active.vars ?? null);
+    if (active?.kind === 'echo') { const echo = this.state.echoes?.q.find((e) => keyOf(e) === active.id && Number.isFinite(e.r) && !e.y); return echo ? askDef(this.state, echo) : null; } // (57)
     return DILEMMAS[active?.id];
+  }
+
+  /** (57) Eski bir kararın dönüşündeki ikinci küçük seçim: aynı pencere. Takvimi ve geçmişi etkilemez. */
+  openEcho(echo) {
+    const d = this.dilemma;
+    const def = askDef(this.state, echo);
+    if (this.attract || d.active || !def) return false;
+    d.active = { id: def.id, kind: 'echo', who: echo.w, who2: echo.w2, remaining: DILEMMA_SCHEDULE.timeoutSeconds, wasPaused: this.state.time.paused };
+    this.publishOptions();
+    this.events.emit('time:setPaused', true);
+    this.events.emit('dilemma:opened', { active: d.active });
+    return true;
   }
 
   /**
@@ -354,6 +368,15 @@ export class DilemmaSystem {
       active.text = def.text;
       return;
     }
+    if (active.kind === 'echo') {
+      // (57) etkisi ve bedeli orta oyun kartlarıyla aynı biçimde yazılı
+      const names = { who: this.world.getCharacter(active.who)?.name, who2: this.world.getCharacter(active.who2)?.name };
+      active.options = def.options.map((o) => ({ id: o.id, ...this.optionStatus(o), cost: { ...(o.cost ?? {}) }, label: o.label, detail: o.requires === 'freeBed' ? 'Boş yatağa yerleşir' : describeOption(o, names) }));
+      active.defaultId = this.defaultOption(def).id;
+      Object.assign(active, { title: def.title, text: def.text, icon: def.icon });
+      active.portraits = this.portraitsOf(active);
+      return;
+    }
     active.options = def.options.map((o) => ({ id: o.id, ...this.optionStatus(o), ...(o.midgame && engineOn('novicePath') ? { cost: { ...this.priced(o).cost } } : {}) }));
     active.defaultId = this.defaultOption(def).id;
     active.title = dilemmaTitle(def, this.state);
@@ -361,13 +384,17 @@ export class DilemmaSystem {
       // (30.4b) kişi adları, bedel ve etki (sadakat dahil) yazılı; pencerede sakinin portresi
       const names = this.namesOf(active);
       active.text = fillNames(def.text, names);
-      active.portraits = [active.who, active.who2].map((id) => this.state.characters.find((c) => c.id === id)).filter(Boolean).map((c) => ({ id: c.id, name: c.name, appearance: c.appearance, look: c.look, isChild: Boolean(c.isChild) }));
+      active.portraits = this.portraitsOf(active);
       active.options.forEach((st, i) => {
         const o = this.priced(def.options[i]);
         st.label = fillNames(o.label, names);
         st.detail = describeOption(o, names);
       });
     }
+  }
+
+  portraitsOf(active) {
+    return [active.who, active.who2].map((id) => this.state.characters.find((c) => c.id === id)).filter(Boolean).map((c) => ({ id: c.id, name: c.name, appearance: c.appearance, look: c.look, isChild: Boolean(c.isChild) }));
   }
 
   /** Süre dolunca: varsayılan seçeneklerden uygulanabilir ilki (yoksa uygulanabilir herhangi biri). */
@@ -387,6 +414,10 @@ export class DilemmaSystem {
       this.chooseArc(optionId, auto);
       return;
     }
+    if (d.active.kind === 'echo') {
+      this.chooseEcho(optionId, auto);
+      return;
+    }
     const def = DILEMMAS[d.active.id];
     let option = def.options.find((o) => o.id === optionId);
     if (!option || !this.optionStatus(option).ok) {
@@ -399,6 +430,7 @@ export class DilemmaSystem {
     const wasPaused = d.active.wasPaused;
     const id = d.active.id;
     const subjectKey = d.active.subjectKey;
+    const views = d.active.views ?? []; // (57) dinlenen sakinler
     const names = def.midgame ? this.namesOf(d.active) : {};
     const ctx = def.midgame ? { who: this.state.characters.find((c) => c.id === d.active.who) ?? null, who2: this.state.characters.find((c) => c.id === d.active.who2) ?? null } : {};
     d.active = null;
@@ -417,7 +449,7 @@ export class DilemmaSystem {
     const result = fillNames(option.result, names);
     this.events.emit('dilemma:resolved', {
       dilemma: def, id, option, auto, title: dilemmaTitle(def, this.state),
-      label: fillNames(option.label, names), result, targetIds: [ctx.who?.id, ctx.who2?.id].filter((x) => x !== undefined),
+      label: fillNames(option.label, names), result, views, targetIds: [ctx.who?.id, ctx.who2?.id].filter((x) => x !== undefined),
     });
     this.events.emit('toast', { text: `${auto ? 'Süre doldu: ' : ''}${result}`, tone: 'info', icon: def.icon });
   }
@@ -431,6 +463,28 @@ export class DilemmaSystem {
     d.active = null;
     if (!wasPaused) this.events.emit('time:setPaused', false);
     this.events.emit('adventure:chosen', { id, optionId: option.id, auto });
+  }
+
+  /** (57) Dönüşün ikinci seçimi: bedeli ödenir, etkisi uygulanır; kartı ve izi EchoSystem çıkarır ('echo:chosen'). */
+  chooseEcho(optionId, auto) {
+    const d = this.dilemma;
+    const def = this.definitionFor(d.active);
+    if (!def) return this.publishOptions();
+    let option = def.options.find((o) => o.id === optionId);
+    if (!option || !this.optionStatus(option).ok) {
+      if (!auto) {
+        if (option) this.events.emit('toast', { text: this.optionStatus(option).reason, tone: 'warn', icon: def.icon });
+        return undefined;
+      }
+      option = this.defaultOption(def);
+    }
+    const { id, who, who2, wasPaused } = d.active;
+    d.active = null;
+    this.economy.spend(option.cost ?? {});
+    this.apply('echo', option.effect ?? {}, { who: this.world.getCharacter(who), who2: this.world.getCharacter(who2) }, true);
+    if (!wasPaused) this.events.emit('time:setPaused', false);
+    this.events.emit('echo:chosen', { id, option, auto });
+    return undefined;
   }
 
   /** (40.5) Hikâye zinciri bölümü seçimi: mevcut maliyet/etki akışıyla uygulanır ve 'storyArc:chosen' yayılır. */

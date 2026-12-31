@@ -25,9 +25,9 @@ function remainingOf(s) {
  * (27.1) Saf simülasyon adımı: her listedeki karakterin sözü dtSeconds kadar eskir, süresi dolan söz silinir.
  * Görünmez karakterin sözü de eskir (çizilmez ama süresi işler). Rastgelelik kullanmaz.
  */
-export function updateSpeechBubbles(characters, guests, dtSeconds) {
+export function updateSpeechBubbles(characters, guests, dtSeconds, travelers = null) {
   const dt = Number.isFinite(dtSeconds) && dtSeconds > 0 ? dtSeconds : 0;
-  for (const list of [characters, guests]) {
+  for (const list of [characters, guests, travelers]) {
     if (!list) continue;
     for (const c of list) {
       const s = c.speech;

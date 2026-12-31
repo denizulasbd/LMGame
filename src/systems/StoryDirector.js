@@ -29,6 +29,7 @@ const EVENTS = [
   'yearbook:ready', // (52)
   'festival:started', // (54.3)
   'stall:opened', // (54.1)
+  'echo:returned', // (57) eski bir kararın dönüşü (günde en çok 1)
   'mahalle:special', // (56) nadir ve özel mahalle sahnesi (günde en çok 1)
 ];
 
@@ -333,7 +334,7 @@ export class StoryDirector {
     } else if (g.kind === 'building') {
       if (!this.state.buildings.some((b) => b.id === g.id)) return false;
       this.events.emit('ui:selectBuilding', g.id);
-    }
+    } else if (g.kind === 'place') this.events.emit('ui:focusPlace', { x: g.x, y: g.y }); // (57)
     return true;
   }
 
