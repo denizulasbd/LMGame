@@ -189,7 +189,7 @@ export const ECHO_RETURNS = {
       text: '"Şehir büyük, ama sabahları kimse adımla seslenmiyor," diye yazmış {who}. Hediye paketinin altına da küçücük eklemiş: "Yerim duruyor mu?"',
       options: [
         { id: 'back', label: 'Yatağı hazır, dönsün', requires: 'freeBed', fx: {}, result: '{who} aynı akşam yola çıkmış; bohçası giderkenkinden ağır, yüzü daha hafifti.', act: 'home' },
-        { id: 'stay', label: 'Selam yolla, yolu açık olsun', fx: { all: 1 }, result: 'Ulak selamları heybesine doldurdu. {who:gen} mektubu han duvarına asıldı.', default: true },
+        { id: 'stay', label: 'Selam yolla, yolu açık olsun', fx: { all: 1 }, result: 'Ulak selamları heybesine doldurdu. {who:gen} mektubu meydandaki direğe asıldı.', default: true },
       ],
     },
     scene: {
@@ -254,7 +254,7 @@ export const ECHO_RETURNS = {
       at: 'garden', h, props: [['melons', 0, 0]],
       guests: [{ l: 'trader', s: [2, 1], a: ['think<', 'cheer<', 'hold:melon<', 'wave<'] }],
       folk: [{ s: [-1, 1], a: ['hold:melon', 'laugh', 'cheer'] }, { s: [1, 1], a: ['hold:melon', 'clap', 'laugh'] }, { s: [-2, 0], a: ['clap>', 'hold:melon>', 'laugh>'] }],
-      say: [[['g0', 'Bu sıcakta bu karpuz? Sırrı nedir?'], ['f0', 'Yirmi kova, kırk kol, bir de inat.']]],
+      say: [[['g0', 'Kuraklıktan sonra bu karpuz? Sırrı ne?'], ['f0', 'Yirmi kova, kırk kol, bir de inat.']]],
     },
   },
   'drought.buy': {

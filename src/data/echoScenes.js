@@ -137,7 +137,7 @@ export const ECHO_SCENES = {
     at: 'plaza', till: 17, props: [['longTable', 0, 0]],
     guests: [{ l: 'guildMaster', s: [2, 1], a: ['sip:cup', 'laugh', 'toast:cup', 'wave'] }],
     folk: [{ r: 'who', s: [0, -1], a: ['bowv', 'laughv', 'toast:cupv'] }, { s: [-1, 1], a: ['toast:cup', 'clap', 'laugh'] }, { s: [1, 1], a: ['clap', 'hold:bread', 'clap'] }, { s: [-2, 1], a: ['hold:bread', 'laugh', 'clap'] }, { s: [-2, -1], a: ['clapv', 'sip:cupv', 'clapv'] }],
-    say: [[['g0', 'Şehirde böyle sofra yok, itiraf edeyim.'], ['f1', 'Bir tabak daha al, belki sen kalırsın!']], [['f0', 'Bunca emeği görünce insan gidemiyor.']]],
+    say: [[['g0', 'Bu kokuya hangi lonca dayanır ki?']], [['g0', 'Şehirde böyle sofra yok, itiraf edeyim.'], ['f1', 'Bir tabak daha al, belki sen kalırsın!']], [['f0', 'Bunca emeği görünce insan gidemiyor.']]],
     trace: { d: 3, props: [['tableClean', 0, 0]] },
   },
   'masterOffer.release': {
