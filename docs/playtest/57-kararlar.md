@@ -2,8 +2,8 @@
 
 Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçenek için oyuncunun gördüğü her şey sırayla yazar. İkinci seçim soran dönüşlerde araç seçeneklerden birini seçti.
 
-- save-v42-takvim: 36 seçenek · sorunlu 0 · görünür 417/419 (%99.5) · ilk görünme en geç 756 dk · iz en az 3 gün · dönüş 36 (4-9. gün) · iptal yok · sohbet 245 (36 seçenekte)
-- save-v42: 36 seçenek · sorunlu 0 · görünür 397/399 (%99.5) · ilk görünme en geç 741 dk · iz en az 3 gün · dönüş 36 (4-9. gün) · iptal yok · sohbet 235 (36 seçenekte)
+- save-v42-takvim: 36 seçenek · sorunlu 0 · görünür 424/424 (%100) · ilk görünme en geç 756 dk · iz en az 3 gün · dönüş 36 (4-9. gün) · iptal yok · sohbet 241 (36 seçenekte)
+- save-v42: 36 seçenek · sorunlu 0 · görünür 397/397 (%100) · ilk görünme en geç 741 dk · iz en az 3 gün · dönüş 36 (4-9. gün) · iptal yok · sohbet 233 (36 seçenekte)
 
 ## Sığınmacı Kafilesi
 
@@ -124,22 +124,22 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **Sonuç kartı:** Meydanda fenerler asıldı, sazlar çalındı: Büyük Panayır başladı!
 **Görüşü sorulanlar:** Elif memnun, Leyla kırgın, Can kırgın
 
-**Aynı gün (11:10–20:00):** 3 yolcu, en çok 26 kişi bir arada. Haritada: küçük sahne, renkli flamalar.
+**Aynı gün (11:10–20:00):** 3 yolcu, en çok 28 kişi bir arada. Haritada: küçük sahne, renkli flamalar.
 - *ozan*: "Fenerler asılsın, teller akort edilsin!"
 - *ozanbaşı*: "Asıl panayır akşama. Şimdi çekiç vakti!"
 - *ozanbaşı*: "Bu meydan oynamaya değer, yalan yok!"
-- Ada: "Çal usta, ayağım kendi oynuyor!"
-- Ada: "Bir halay daha! Yoruldum diyen otursun!"
+- Defne Su: "Çal usta, ayağım kendi oynuyor!"
+- Ece: "Bir halay daha! Yoruldum diyen otursun!"
 - *dansçı*: "Bu kasabaya bir türkü borçluyuz."
 
 **İz (4 gün):** renkli flamalar, unutulan saz
-- Akşamüstü: Jale: "Ben ozan oldum, sen davulcusun!" / Merve: "Davulum yok ki, tencere çalarım."
-- Akşamüstü: Merve: "Ben ozan oldum, sen davulcusun!" / Çağla: "Davulum yok ki, tencere çalarım."
-- Akşamüstü: Çağla: "Ben ozan oldum, sen davulcusun!" / Osman: "Davulum yok ki, tencere çalarım."
+- Akşamüstü: Su: "Ben ozan oldum, sen davulcusun!" / Müge: "Davulum yok ki, tencere çalarım."
+- Akşamüstü: Müge: "Ben ozan oldum, sen davulcusun!"
+- Akşamüstü: Osman: "Ben ozan oldum, sen davulcusun!" / Su: "Davulum yok ki, tencere çalarım."
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Ece: "O kadar ekmek bir panayıra gitti ya..." — Toprak: "Bir gün yeterdi, ben de öyle derim."
-- Gün 74: Ayşe: "O ne panayırdı! Kulağımda hâlâ saz var." — Poyraz: "Ben de iki gün mırıldanıp durdum."
+- Gün 73: Mert: "O ne panayırdı! Kulağımda hâlâ saz var." — Nilay: "Eğlendik de, sabah kalkmak zor oldu."
+- Gün 74: Ada: "O ne panayırdı! Kulağımda hâlâ saz var." — Poyraz: "Ben de iki gün mırıldanıp durdum."
 
 **Dönüş kartı (9 gün sonra, 17:00):** 9 gün önce ozanlara büyük panayır kurdurmuştun. Ozanlardan ikisi bu akşam geri geldi; Dutluca için yazdıkları türküyü ilk kez burada söylüyorlar.
 - *ozan*: "Bir kasaba bildim, feneri sönmez..."
@@ -449,18 +449,18 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 - *lonca ustası*: "Şehirde böyle sofra yok, itiraf edeyim."
 - Mira: "Bir tabak daha al, belki sen kalırsın!"
 - Yağmur: "Bunca emeği görünce insan gidemiyor."
-- Zeynep: "Ustamıza! Tezgâhı hiç soğumasın!"
+- Arda: "Ustamıza! Tezgâhı hiç soğumasın!"
 
 **İz (3 gün):** çiçekli masa
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Kuzey: "Bir övgüyle ne kadar oyalanır ki?" — Yaz: "Hatır da bir yere kadar."
-- Gün 74: Arda: "Bir övgüyle ne kadar oyalanır ki?" — Ada: "Hatır da bir yere kadar."
+- Gün 73: Ayşe: "Bir övgüyle ne kadar oyalanır ki?" — Toprak: "Hatır da bir yere kadar."
+- Gün 74: Mert: "Sofra güzel de, zam olsa kalırdı bence." — Masal: "Alkış karın doyurmaz, doğru."
 
 **Dönüş kartı (4 gün sonra, 17:00):** 4 gün önce Yağmur onuruna sofra kurmuştun. Bu kez sofrayı Yağmur kurdu: "Sıra bende." Tencerenin dibi yine göründü.
 - *yaşlı yolcu*: "Kokuyu takip ettim, buraya çıktı."
 - Yağmur: "Şehre gitseydim bunu kim yerdi?"
-- Yaz: "Ben yerdim, yine yerdim."
+- Aras: "Ben yerdim, yine yerdim."
 - *Yıllık:* Yağmur için sofra kuruldu, karşılığı da sofra oldu
 
 ### Seçim: Yolun açık olsun
@@ -556,14 +556,12 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 - Deniz: "En azından konuşuyorlar."
 
 **İz (3 gün):** boş tabure
-- Akşamüstü: Sude: "Hava da güzel bugün." / Elif: "Hı. Fena değil."
-- Akşamüstü: Sude: "Hava da güzel bugün." / Elif: "Hı. Fena değil."
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Zehra: "İkisini birden azarlamak kolay iş oldu." — Esra: "Haklısı da vardı aslında arada."
-- Gün 24: İsmail: "İkisini birden azarlamak kolay iş oldu." — Ahmet: "Haklısı da vardı aslında arada."
+- Gün 24: Ahmet: "Azar işitince ikisi de küstü bak." — Doğa: "Sofra kurulsa çoktan gülerlerdi."
+- Gün 25: Yağmur: "Azar işitince ikisi de küstü bak." — Esra: "Sofra kurulsa çoktan gülerlerdi."
 
-**Dönüş kartı (9 gün sonra, 18:00):** 9 gün önce Sude ile Elif'i birlikte azarlamıştın. İkisi eğri çiti sessizce onardı. Konuştukları tek konu sendin, ama konuştular.
+**Dönüş kartı (9 gün sonra, 17:00):** 9 gün önce Sude ile Elif'i birlikte azarlamıştın. İkisi eğri çiti sessizce onardı. Konuştukları tek konu sendin, ama konuştular.
 - *yaşlı yolcu*: "Bir çit iki kişiyle iki kat düzgün olur."
 - *Yıllık:* Sude ile Elif azar işitti, çiti onardı
 
@@ -749,12 +747,12 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **İz (3 gün):** damgalı makbuz
 
 **Sonraki günlerin sohbeti:**
-- Gün 25: Ege: "O altınla iki dam onarılırdı." — Sibel: "Bir de makbuz bıraktı, süs gibi."
-- Gün 25: Yaren: "Memurun kesesi bizden dolgun gitti." — Pelin: "Anladım, kafam biraz dolu bugün."
+- Gün 25: Mehmet: "Memurun kesesi bizden dolgun gitti." — Nihat: "Sayarken elim cebime gitti."
+- Gün 26: Deniz: "Altın gitti ama herkes sofrada." — Pelin: "Sofra dolu da kasa boş kaldı."
 
 **Dönüş kartı (7 gün sonra, 11:00):** 7 gün önce sayım memuruna bedel ödemiştin. Memur hesabı üç kez yapmış, fazla aldığını fark etmiş; aradaki farkı keseyle geri getirdi.
 - *sayım memuru*: "On iki altın fazla. Üç gece uyuyamadım."
-- Tolga: "Çay iç, bu gece uyursun."
+- Deniz: "Çay iç, bu gece uyursun."
 - *Yıllık:* bedel ödendi, fazlası geri geldi
 
 ### Seçim: Reddet
@@ -904,7 +902,7 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 **Sonuç kartı:** Meydanda fenerler yandı; oyun herkesi güldürüp düşündürdü.
 **Görüşü sorulanlar:** Ege kırgın, Leyla memnun, Can kırgın
 
-**Aynı gün (11:00–20:00):** 3 yolcu, en çok 30 kişi bir arada. Haritada: perdeli tiyatro sahnesi.
+**Aynı gün (11:00–20:00):** 3 yolcu, en çok 29 kişi bir arada. Haritada: perdeli tiyatro sahnesi.
 - *soytarı*: "Prova bu! Gülmek akşama, şimdi çivi."
 - Defne: "Çiviyi tuttum, sen repliğe bak."
 - *kumpanya ustası*: "Perde akşamüstü açılır, yerinizi ayırın!"
@@ -915,14 +913,13 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 - *oyuncu*: "Perde kapanır, tencere kaynar. Sağ olun!"
 
 **İz (4 gün):** sahne tahtaları
-- Akşamüstü: Merve: "Ben kralım, tacımı bulun!" / Osman: "Çorbada efendimiz, yine çorbada!"
-- Akşamüstü: Osman: "Ben kralım, tacımı bulun!"
-- Akşamüstü: Osman: "Ben kralım, tacımı bulun!" / Merve: "Çorbada efendimiz, yine çorbada!"
 - Akşamüstü: Çağla: "Ben kralım, tacımı bulun!" / Müge: "Çorbada efendimiz, yine çorbada!"
+- Akşamüstü: Çağla: "Ben kralım, tacımı bulun!"
+- Akşamüstü: Müge: "Ben kralım, tacımı bulun!" / Jale: "Çorbada efendimiz, yine çorbada!"
 
 **Sonraki günlerin sohbeti:**
-- Gün 73: Defne Su: "Gerçek sahne gördük, unutulur mu?" — Ada: "Perde açılınca nefesimi tuttum."
-- Gün 74: Arda: "Kral tacını çorbada buldu ya, öldüm!" — Atlas: "Güldük de, kese ağladı biraz."
+- Gün 73: Emre: "O gece kahkahadan uyuyamadım, sizden." — Atlas: "Ben de yastıkla kulak kapattım."
+- Gün 74: Ece: "Kral tacını çorbada buldu ya, öldüm!" — Toprak: "Güldük de, kese ağladı biraz."
 
 **Dönüş kartı (6 gün sonra, 12:00):** 6 gün önce seyyar tiyatroya sahne parası vermiştin. Kumpanyanın bir oyuncusu uğradı: yeni oyunun ikinci perdesi Dutluca meydanında geçiyormuş.
 - *oyuncu*: "İkinci perde: kral bu meydanda kaybolur!"
@@ -949,16 +946,16 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 - *oyuncu*: "Küçük sofraya küçük oyun, büyük alkış!"
 
 **İz (3 gün):** kostüm sandığı
-- Akşamüstü: Nermin: "Bu şapka bana kral diyor." / Reyhan: "Bana da soytarı diyor, oldu mu?"
+- Akşamüstü: Emir: "Bu şapka bana kral diyor." / Hazal: "Bana da soytarı diyor, oldu mu?"
 - Akşamüstü: Reyhan: "Bu şapka bana kral diyor." / Hazal: "Bana da soytarı diyor, oldu mu?"
 
 **Sonraki günlerin sohbeti:**
-- Gün 24: Mehmet: "Gösteri kısaydı, sofra uzundu." — Ege: "Onlar yedi, biz iki dakika güldük."
-- Gün 25: Gül: "Oyuncular doydu, biz güldük. Denk oldu." — Ege: "Güldük de, tam sahne olsa başkaydı."
+- Gün 24: Mehmet: "Gösteri kısaydı, sofra uzundu." — Zehra: "Onlar yedi, biz iki dakika güldük."
+- Gün 25: Esra: "Perdesiz tiyatro mu olurmuş?" — Sibel: "Bir çarşaf gerseler ona da razıydım."
 
 **Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce tiyatro kumpanyasını erzakla ağırlamıştın. Kumpanyanın soytarısı boş tencereyi geri getirdi; içinden üç şaka, bir de kavanoz reçel çıktı.
 - *soytarı*: "Tencere boş dönmez, bizde töredir."
-- Aras: "Şakaları da mı içine koydun?"
+- Levent: "Şakaları da mı içine koydun?"
 - *soytarı*: "Kapağı açınca kaçtılar, yakalayın!"
 - *Yıllık:* kumpanya doydu, tencere reçelle döndü
 
@@ -1163,7 +1160,6 @@ Son kodla, gerçek kayıtlarda oynatıldı (`tools/sim/echo-log.mjs`). Her seçe
 
 **Dönüş kartı (8 gün sonra, 11:00):** 8 gün önce fazla hasadı kervana satmıştın. Kervan malı iyi fiyata satmış; kervancı kârın küçük bir payını getirdi.
 - *gezgin tüccar*: "Kabağınıza şiir yazan bile çıktı!"
-- Deniz: "Biz yazmıştık zaten, bedavaya."
 - *Yıllık:* hasat satıldı, kâr payı geldi
 
 ### Seçim: Yoksula dağıt
