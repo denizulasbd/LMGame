@@ -43,7 +43,8 @@ export function crowdSeats(world, at, def, { want, day, blocked = null, used = n
 export function ownTiles(def, propWidth) {
   const { must, nice } = footprint(def, propWidth);
   const behind = (def.guests ?? []).filter((g) => g.pull).flatMap(({ park: [x, y] }) => [-1, 0, 1].map((i) => [x + i, y - 1])); // arabanın arkasında kimse kalmasın
-  return new Set([...must, ...nice, ...behind].map(([x, y]) => keyOf(x, y)));
+  const onStage = (def.props ?? []).filter(([kind]) => /^(small)?stage$/i.test(kind)).flatMap(([, x, y]) => [-2, -1, 0, 1, 2].map((i) => [x + i, y + 1])); // sahnenin üstü oyuncuların
+  return new Set([...must, ...nice, ...behind, ...onStage].map(([x, y]) => keyOf(x, y)));
 }
 
 /**
