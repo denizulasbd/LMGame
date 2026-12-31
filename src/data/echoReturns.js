@@ -172,7 +172,7 @@ export const ECHO_RETURNS = {
       at: 'work:who', h, props: [['toolRack', 0, 0]], keep: 2,
       guests: [{ l: 'trader', s: [2, 1], a: ['hold:wrench<', 'clap<', 'laugh<', 'wave<'] }],
       folk: [{ r: 'who', s: [-1, 1], a: ['give:wrench>', 'think>', 'clap>'] }, { f: 'youth', s: [1, 1], a: ['hold:wrench<', 'cheer<', 'bow<'] }, { s: [-2, 0], a: ['clap>', 'clap>', 'laugh>'] }],
-      say: [[['g0', 'Bu keserler şehirde kapış kapış gidiyor.']], [['f0', 'Al, bu senin. Kırma demem, öğren derim.'], ['f1', 'Kırarsam da öğrenmiş sayılır mıyım?']]],
+      say: [[['g0', 'Bu keserler şehirde kapış kapış gidiyor.']], [['f1', 'Usta, bu keser gerçekten benim mi?'], ['f0', 'Senin. Kırma demem, öğren derim.'], ['f1', 'Kırarsam da öğrenmiş sayılır mıyım?']]],
     },
   },
   'masterOffer.feast': {

@@ -374,6 +374,7 @@ export class EchoSystem {
     if (kind !== 'daily') this.store.live = { i: this.store.q.indexOf(echo), b: kind === 'back' ? 1 : 0, e: Math.floor(until ?? till ?? now + (def.h ?? 2) * 60 + R.scene.arriveMax) };
     if (def.find === 'start') this.findChild(scene);
     if (inPlace || !scene.guests.length && kind !== 'day' && kind !== 'daily') this.play(scene);
+    if (inPlace && def.find && echo.f && !scene.second) this.openSecond(scene, now); // kayıttan: çocuk zaten bulunmuştu
     if (kind === 'day') this.buildTraces();
     return scene;
   }
@@ -545,6 +546,7 @@ export class EchoSystem {
       const spot = { x: scene.x + slot.s[0], y: scene.y + slot.s[1] };
       const free = world.characters.filter((c) => this.rested(c) && (slot.r === 'seeker' ? true : !taken.has(c.id)) && fits(c) && isEligibleForMahalle(state, c, hour, daily ? 40 : R.scene.joinFree, 0));
       let pool = free;
+      if (slot.f === 'youth' && !pool.length) pool = world.characters.filter((c) => fits(c) && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { named: true })); // konunun genci iki işin arasında da gelir
       if (slot.r === 'seeker' && Number.isInteger(echo.w2)) { const c = world.getCharacter(echo.w2); pool = c && this.rested(c) && (free.includes(c) || this.mayJoin(c, hour, { named: true })) ? [c] : []; }
       if (!pool.length && muster && calls < (def.musterMax ?? R.crowd.crew.max)) pool = world.characters.filter((c) => !c.isChild && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { muster: true }));
       const c = pool.sort((a, b) => Math.hypot(a.tileX - spot.x, a.tileY - spot.y) - Math.hypot(b.tileX - spot.x, b.tileY - spot.y) || a.id - b.id).find((x) => Math.hypot(x.tileX - spot.x, x.tileY - spot.y) <= 40);
@@ -902,9 +904,13 @@ export class EchoSystem {
       }
       scene.cast = cast;
     }
-    const c = scene.cast[scene.turn];
+    let c = scene.cast[scene.turn];
     const [key, raw] = list[scene.say][scene.turn];
-    const still = scene.guests.some((g) => g.c === c && g.m.arrived) || scene.folk.some((f) => f.c === c);
+    let still = scene.guests.some((g) => g.c === c && g.m.arrived) || scene.folk.some((f) => f.c === c);
+    if (!still && key[0] === 'x') { // kalabalıktan biri kalktıysa sözü yanındaki alır
+      c = scene.folk.find((f) => f.c && f.m?.arrived && !f.c.isChild && !f.lost && !scene.cast.includes(f.c))?.c;
+      still = Boolean(c);
+    }
     const text = still ? fillVars(raw, varsOf(this.state, scene.echo)) : null;
     if (text && text.length <= R.speechChars) {
       c.speech = { text, at: -1, duration: R.scene.speech[speedTier(this.state.time.speed)] ?? 2.4, scene: true, mahalle: scene.id };

@@ -66,7 +66,8 @@ for (const [key, moments] of list) {
       if (m === 'day' && k === 'lostChild') { // çocuk bulununca
         for (let i = 0; i < 225 * 16 && !(H.scene('day')?.second && H.scene('day').phase === 'play'); i++) H.tick();
         const s = H.scene('day');
-        for (let i = 0; i < 1200 && !s.folk.some((f) => f.lost && f.m?.arrived); i++) H.tick();
+        const there = () => s.folk.filter((f) => f.c && f.m?.arrived).length;
+        for (let i = 0; i < 1200 && (!s.folk.some((f) => f.lost && f.m?.arrived) || there() < s.folk.filter((f) => f.c).length - 1); i++) H.tick();
         for (let i = 0; i < 400 && ![...s.guests, ...s.folk].some((r) => r.c?.speech); i++) H.tick();
         look(s.x, s.y);
         return { at: `${st.time.hour}:${Math.floor(st.time.minute)}`, people: s.guests.length + s.folk.filter((f) => f.c && f.m.arrived).length };
@@ -74,7 +75,9 @@ for (const [key, moments] of list) {
       if (m === 'day') {
         const s = H.scene('day');
         const r = mid(s);
-        look(s.x, s.y);
+        const chain = s.def.crew === 'chain' ? s.folk.filter((f) => f.c).map((f) => f.s) : null; // zincirin tamamı görünsün
+        if (chain) look(s.x + chain.reduce((a, c) => a + c[0], 0) / chain.length / 1.4, s.y + chain.reduce((a, c) => a + c[1], 0) / chain.length, 2);
+        else look(s.x, s.y);
         return r;
       }
       if (m === 'trace') {
