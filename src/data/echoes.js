@@ -7,7 +7,7 @@ export const ECHO = {
   views: { max: 3, chars: 70, pleased: 3, hurt: -2 }, // dinlenen / dinlenmeyen görüş sahibinin sadakati
   speechChars: 45,
   // Dönüş: karardan en az / en çok kaç gün sonra; vade [a, b] arasından kararın gününe göre kuralla seçilir, engel çıkarsa ertesi güne kayar
-  back: { min: 3, max: 12, due: [4, 8], hours: [11, 17], festivalFrom: 3, festivalLast: 8 },
+  back: { min: 3, max: 12, due: [4, 8], hours: [11, 17], festivalFrom: 3, festivalLast: 8, festivalWait: 4, lateFrom: 16 },
   talkDays: 5, // karar en çok bu kadar gün konuşulur (dönüşten sonra 2 gün daha)
   backTalkDays: 2,
   scene: {

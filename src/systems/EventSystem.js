@@ -364,15 +364,19 @@ export class EventSystem {
     return null;
   }
 
-  tryFestival() {
+  /** Bu akşam sıradan şenlik kurulacak mı? (Kuralla: ara, nüfus, hava, keyif) Kurulacaksa yeri, yoksa null. */
+  festivalVenue() {
     const f = this.festival;
     const day = this.state.time.day;
-    if (f.active || day - f.lastDay < FESTIVAL.minDaysBetween) return;
-    if (this.state.characters.length < FESTIVAL.minPopulation) return;
-    if (isRainActive(this.state.weather) || townFun(this.state) < FESTIVAL.minFun) return;
-    const venue = this.findVenue();
-    if (!venue) return;
-    this.startFestival(venue);
+    if (f.active || day - f.lastDay < FESTIVAL.minDaysBetween) return null;
+    if (this.state.characters.length < FESTIVAL.minPopulation) return null;
+    if (isRainActive(this.state.weather) || townFun(this.state) < FESTIVAL.minFun) return null;
+    return this.findVenue();
+  }
+
+  tryFestival() {
+    const venue = this.festivalVenue();
+    if (venue) this.startFestival(venue);
   }
 
   startFestival(venue) {

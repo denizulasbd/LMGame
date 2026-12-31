@@ -361,7 +361,7 @@ export class TownScene extends Scene {
     this.milestones = new MilestoneSystem(this.game, this.world, TILE_TYPES.cobble.id);
     this.townLevel = new TownLevelSystem(this.game, this.world, this.economy, { attract: this.attract });
     this.storyArcs = new StoryArcSystem(this.game, { dilemmas: () => this.dilemmas }, { attract: this.attract }); // (40.5) sabah 10:00'da normal ikilemden önce çalışır (arka arkaya pencere olmasın)
-    this.echoes = new EchoSystem(this.game, this.world, { loyalty: this.loyalty, behavior: this.behavior, population: this.population, mahalle: this.mahalle, dilemmas: () => this.dilemmas }, { attract: this.attract }); // (57) karar penceresi açılmadan önce kurulur (görüşler)
+    this.echoes = new EchoSystem(this.game, this.world, { loyalty: this.loyalty, behavior: this.behavior, population: this.population, mahalle: this.mahalle, dilemmas: () => this.dilemmas, townEvents: this.townEvents }, { attract: this.attract }); // (57) karar penceresi açılmadan önce kurulur (görüşler)
     this.dilemmas = new DilemmaSystem(this.game, this.world, new Random(life + 10), { economy: this.economy, population: this.population, loyalty: this.loyalty, chemistry: this.chemistry, moodlets: this.moodlets, health: this.health, desertion: this.desertion, relationships: this.relationships }, { attract: this.attract });
     this.expeditions = new ExpeditionSystem(this.game, this.world, { economy: this.economy, health: this.health, dilemmas: this.dilemmas }, new Random(life + 17));
     // (26.3) Gezgin Konuklar: Seyyar Ozan, Nadir Takasçı, Yaşlı Seyyah (kendi üreteci seed + 34; Altın Çağ'dan sonra)

@@ -2,7 +2,8 @@
 //   was    : "6 gün önce {was}." (kararı hatırlatan yarım cümle; küçük harfle başlar) · now: bugün olan
 //   need   : dönüşün konusu olan kişiler (who | who2 | dog | kid | parent); yoksa alt metni ya da sessiz iptal
 //   fx     : küçük etki { food, wood, wool, gold (kaynak), fun, all / who / who2 / parents / youth (sadakat), rel (ilişki), rep (itibar) }
-//   late   : mesai bitiminde (17:00) gelir: konusu çalışan iki komşu olan dönüşler
+//   soft   : o kişi gelirse gelir, beklenmez
+//   late   : yolcu 16:00da yola çıkar, komşular mesai bitince (17:00) gelir: konusu çalışan iki komşu olan dönüşler
 //   scene  : haritadaki an (biçimi echoScenes.js ile aynı) · on: 'festival' (sıradan akşam şenliğiyle gelir)
 //   ask    : ikinci küçük seçim { title, text, options: [{ id, label, cost, fx, requires?, result, act? }] } (var olan karar penceresi)
 // Yer tutucular: {who} {who2} {dog} {town}; ekli hâlleri {who:acc} {who:dat} {who:gen} {who:abl}
@@ -216,7 +217,7 @@ export const ECHO_RETURNS = {
     scene: {
       at: 'plaza', h, props: [['stool', 0, 0]],
       guests: [{ l: 'oldWoman', s: [1, 1], a: ['think<', 'bow<', 'wave<'] }],
-      folk: [{ r: 'who2', s: [-1, 1], a: ['sulk>', 'think>', 'bow>'] }, { r: 'who', s: [3, 0], a: ['peek<', 'think<', 'think<'] }],
+      folk: [{ r: 'who2', s: [-1, 1], a: ['sulk>', 'think>', 'bow>'] }, { r: 'who', soft: true, s: [3, 0], a: ['peek<', 'think<', 'think<'] }],
       say: [[['g0', 'Yolcuyum ama bu yüzü tanırım: kırgınlık.'], ['f0', 'Bir çift söz bekliyorum, o kadar.']]],
     },
   },

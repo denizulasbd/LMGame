@@ -46,13 +46,13 @@ export class EchoSystem {
   /**
    * @param {import('../core/Game.js').Game} game
    * @param {import('../world/World.js').World} world
-   * @param {{ loyalty, behavior, population, mahalle, dilemmas: () => import('./DilemmaSystem.js').DilemmaSystem }} services
+   * @param {{ loyalty, behavior, population, mahalle, dilemmas: () => import('./DilemmaSystem.js').DilemmaSystem, townEvents }} services
    */
-  constructor(game, world, { loyalty, behavior, population, mahalle, dilemmas }, { attract = false } = {}) {
+  constructor(game, world, { loyalty, behavior, population, mahalle, dilemmas, townEvents }, { attract = false } = {}) {
     this.state = game.state;
     this.events = game.events;
     this.world = world;
-    Object.assign(this, { loyalty, behavior, population, mahalle, dilemmas, attract });
+    Object.assign(this, { loyalty, behavior, population, mahalle, dilemmas, townEvents, attract });
     this.scenes = []; // süren anlar (en çok bir karar anı ve bir akşamüstü anı)
     this.traces = []; // haritadaki izler (kayıttaki kararlardan yeniden kurulur)
     this.dailyDone = new Set(); // bugün küçük anı oynanan kararlar
@@ -211,7 +211,8 @@ export class EchoSystem {
       const def = returnOf(e);
       if (def.on === 'festival' && !festival && !(day >= e.d + R.back.festivalLast && hour >= 16)) continue; // ozanlar akşam şenliğini bekler
       if (festival && def.on !== 'festival') continue;
-      if (def.late && hour < R.back.hours[1]) continue; // konusu çalışan iki komşu: mesai bitince gelirler
+      if (def.late && hour < R.back.lateFrom) continue; // yolcu mesai bitmeden yola çıkar; konusu çalışan komşular mesai bitince gelir
+      if (def.late && day < Math.min(e.u + R.back.festivalWait, e.d + R.back.max - 2) && this.townEvents?.festivalVenue()) continue; // bu akşam şenlik var: herkes halaya koşar, sofra yarına kalır
       const why = blockedBy(state, this.world, e);
       if (why) {
         this.cancel(e, why);
@@ -586,7 +587,7 @@ export class EchoSystem {
       const ready = scene.guests.length ? home === scene.guests.length : folk >= Math.min(2, scene.def.need ?? 2);
       const waited = now - scene.born;
       // Konunun kişileri olmadan başlamaz (işlerinin arası beklenir), ama sonsuza dek de beklemez
-      const missing = scene.kind !== 'daily' && waited < (scene.guests.length ? R.scene.waitNamed : R.scene.waitPair) && scene.folk.some((f) => f.r && f.r !== 'seeker' && !f.done && !f.m?.arrived && this.roleOf(scene, f.r));
+      const missing = scene.kind !== 'daily' && waited < (scene.guests.length ? R.scene.waitNamed : R.scene.waitPair) && scene.folk.some((f) => f.r && f.r !== 'seeker' && !f.soft && !f.done && !f.m?.arrived && this.roleOf(scene, f.r));
       if ((ready && !missing) || waited >= (scene.kind === 'daily' ? 60 : scene.guests.length ? R.scene.arriveMax : R.scene.waitPair)) {
         if (scene.kind === 'daily' && folk < scene.def.need) { this.finish(scene); return; }
         this.play(scene);
