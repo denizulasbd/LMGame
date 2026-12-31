@@ -207,6 +207,7 @@ const open = async (opts) => {
       setup?.();
       d.maybeStart(id);
       const act = dl.active;
+      if (act) act.views = []; // (57) görüşü sorulanların +3 / -2'si kartın kendi etkisini gizlemesin (57.0'da denetlenir)
       const snap = { gold: st.resources.gold, food: st.resources.food };
       if (act) game.events.emit('ui:chooseDilemma', { optionId });
       return { act, dGold: st.resources.gold - snap.gold, dFood: st.resources.food - snap.food };

@@ -2,6 +2,7 @@
 //   was    : "6 gün önce {was}." (kararı hatırlatan yarım cümle; küçük harfle başlar) · now: bugün olan
 //   need   : dönüşün konusu olan kişiler (who | who2 | dog | kid | parent); yoksa alt metni ya da sessiz iptal
 //   fx     : küçük etki { food, wood, wool, gold (kaynak), fun, all / who / who2 / parents / youth (sadakat), rel (ilişki), rep (itibar) }
+//   late   : mesai bitiminde (17:00) gelir: konusu çalışan iki komşu olan dönüşler
 //   scene  : haritadaki an (biçimi echoScenes.js ile aynı) · on: 'festival' (sıradan akşam şenliğiyle gelir)
 //   ask    : ikinci küçük seçim { title, text, options: [{ id, label, cost, fx, requires?, result, act? }] } (var olan karar penceresi)
 // Yer tutucular: {who} {who2} {dog} {town}; ekli hâlleri {who:acc} {who:dat} {who:gen} {who:abl}
@@ -153,6 +154,7 @@ export const ECHO_RETURNS = {
     },
   },
   'masterOffer.pay': {
+    late: true,
     was: '{who:gen} maaşını artırmıştın',
     now: '{who} artan parasıyla bir takım alet alıp kasabanın gençlerine armağan etti: "Usta dediğin çoğalır."',
     need: ['who'],
@@ -165,6 +167,7 @@ export const ECHO_RETURNS = {
     },
   },
   'masterOffer.feast': {
+    late: true,
     was: '{who} onuruna sofra kurmuştun',
     now: 'Bu kez sofrayı {who} kurdu: "Sıra bende." Tencerenin dibi yine göründü.',
     need: ['who'],
@@ -197,6 +200,7 @@ export const ECHO_RETURNS = {
     },
   },
   'neighborFeud.side': {
+    late: true,
     was: '{who:acc} haklı bulmuştun',
     now: '{who2} hâlâ kırgın; bugün meydanda durup senden bir çift söz bekledi.',
     need: ['who', 'who2'],
@@ -217,6 +221,7 @@ export const ECHO_RETURNS = {
     },
   },
   'neighborFeud.scold': {
+    late: true,
     was: '{who} ile {who2:acc} birlikte azarlamıştın',
     now: 'İkisi eğri çiti sessizce onardı. Konuştukları tek konu sendin, ama konuştular.',
     need: ['who', 'who2'],
@@ -229,6 +234,7 @@ export const ECHO_RETURNS = {
     },
   },
   'neighborFeud.reconcile': {
+    late: true,
     was: '{who} ile {who2:acc} meydanda barıştırmıştın',
     now: 'İkisi çitin yerine birlikte bir fidan dikti; sulama sırasını da kavgasız paylaştı.',
     need: ['who', 'who2'],
@@ -473,6 +479,7 @@ export const ECHO_RETURNS = {
     },
   },
   'bumperHarvest.give': {
+    late: true,
     was: 'fazla hasadı ihtiyacı olana dağıtmıştın',
     now: 'O gün payını alan {who}, bugün {who2:dat} bir tencere çorba taşıdı: "Sıra bende."',
     need: ['who', 'soupFor'],

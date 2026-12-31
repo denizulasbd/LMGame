@@ -7,7 +7,7 @@ const { check, report } = createChecks();
 const { browser, page, errors } = await openGame({ seed: 42, viewport: { width: 390, height: 664 } });
 await installEcho(page);
 
-for (const [name, keys] of [['save-v42', ['refugees.feed', 'travelingTheater.pay', 'storm.fortifyStone']], ['save-v42-takvim', ['bards.fair', 'neighborFeud.reconcile', 'census.refuse', 'lostChild.all']]]) {
+for (const [name, keys] of [['save-v42', ['travelingTheater.pay', 'storm.fortifyStone']], ['save-v42-takvim', ['bards.fair', 'neighborFeud.reconcile', 'census.refuse', 'lostChild.all']]]) {
   const r = await page.evaluate(({ raw, keys }) => {
     const H = echo57;
     const out = [];

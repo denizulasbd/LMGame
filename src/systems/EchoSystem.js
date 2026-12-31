@@ -211,6 +211,7 @@ export class EchoSystem {
       const def = returnOf(e);
       if (def.on === 'festival' && !festival && !(day >= e.d + R.back.festivalLast && hour >= 16)) continue; // ozanlar akşam şenliğini bekler
       if (festival && def.on !== 'festival') continue;
+      if (def.late && hour < R.back.hours[1]) continue; // konusu çalışan iki komşu: mesai bitince gelirler
       const why = blockedBy(state, this.world, e);
       if (why) {
         this.cancel(e, why);

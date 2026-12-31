@@ -119,7 +119,7 @@ const out = await page.evaluate(async () => {
       calm();
       if (st.seasonFestival) st.seasonFestival.stage = null;
       H.at(11);
-      for (let i = 0; i < 225 * 7 && !Number.isFinite(e.r); i++) { if (i % 60 === 0) { calm(); for (const c of st.characters) c.needs.hunger = Math.max(c.needs.hunger, 60); } H.tick(); }
+      for (let i = 0; i < 225 * 9 && !Number.isFinite(e.r); i++) { if (i % 60 === 0) { calm(); for (const c of st.characters) c.needs.hunger = Math.max(c.needs.hunger, 60); } H.tick(); }
     }
     r.gap = Number.isFinite(e.r) ? e.r - e.d : null;
     r.x = e.x ?? null;
@@ -186,6 +186,7 @@ const out = await page.evaluate(async () => {
   check('57.1: beğenen de beğenmeyen de konuşur; sonradan gelen kararı bilmez; kesik söz yok', said.pro > 0 && said.con > 0 && !cut && blind, JSON.stringify([said, cut, blind]));
 
   // Konu kişisi ölürse, bina yıkılırsa, kriz ve şenlik
+  st.echoes = null;
   const died = play('masterOffer.feast', { between: (e) => { const c = st.characters.find((x) => x.id === e.w); sc().lifecycle.die(c); } });
   check('57.1: konunun kişisi yaşamıyorsa dönüş sessizce iptal olur (kart yok)', died.x === 'kişi yok' && !died.card, JSON.stringify([died.x, died.fail, died.card?.text]));
   const razed = play('wolves.fence', { between: () => { for (const b of [...sc().world.getCompleted('sheepFarm')]) sc().construction.demolishAt(b.tileX, b.tileY); for (const b of [...st.buildings.filter((x) => x.type === 'sheepFarm')]) sc().world.removeBuilding(b); } });

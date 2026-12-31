@@ -4,7 +4,7 @@
 // şalterlerin tek tek / birlikte kapatılarak yüklenen kayıt. Bekçi (monitor) her senaryodan sonra temiz olmalıdır.
 // Kullanım: node tools/sim/tests/32.6b-integration.mjs [--verbose]   ya da   node tools/sim/gate.mjs --quick --only 32.6b-integration
 import fs from 'fs';
-import { openGame, createChecks } from '../lib.mjs';
+import { openGame, createChecks, FULL } from '../lib.mjs';
 import { installMonitor, monitorReport } from '../monitor.mjs';
 import { buildMidState32 } from '../state32.mjs';
 
@@ -305,7 +305,7 @@ const errors = [];
   const configs = [
     // (33.0) Kısaltıldı: tek tek kapalı olanlardan dördü ve hepsi kapalı; ('court' ve 'yalnız bir şalter açık' yapılandırmaları kapıdan çıktı)
     ['justice'], ['university'], ['clubs'], ['justice', 'court', 'renown', 'university', 'clubs'],
-  ];
+  ].filter((c) => FULL || c[0] === 'clubs' || c.length === 5); // (57) justice ve university tek tek yalnızca tam kapıda
   const ALL5 = ['justice', 'court', 'renown', 'university', 'clubs'];
   const savedAfter = {};
   for (const off of configs) {
