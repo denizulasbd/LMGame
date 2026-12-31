@@ -361,7 +361,7 @@ export class EchoSystem {
       guests: [], folk: (def.folk ?? []).map((f, i) => ({ ...f, i, c: null, m: null, since: 0 })), tiles: need.must.concat(need.nice).map(([x, y]) => [spot.x + x, spot.y + y]).filter(([x, y]) => world.map.isWalkable(x, y)),
       props: (def.props ?? []).map(([name, x, y]) => ({ kind: name, x: (spot.x + x) * T + 8, y: (spot.y + y) * T + 14 })), lines: [], list: def.say ?? [], say: 0, turn: 0, cast: null, wait: 0, speaking: null, joined: new Set(), second: false, from: null, vis: { n: 0, ok: 0 },
     };
-    openSlots(world, spot, scene.folk, ownTiles(def, propWidth), blocked);
+    openSlots(world, spot, scene.folk, ownTiles(def, propWidth), state.time.day, blocked);
     if (def.crew) this.addCrew(scene, crewSize(people), blocked);
     if (def.roam) scene.posts = searchPosts(world, scene, 3, { day: state.time.day, size: 2, blocked });
     // İz ve kayıt: aynı gün anının yeri kararın yeridir; dönüşünki ayrı yazılır

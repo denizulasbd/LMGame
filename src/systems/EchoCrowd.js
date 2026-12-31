@@ -74,17 +74,20 @@ export function crowdPlace(state, c, echo) {
   return (c.needs?.fun ?? 60) < C.quietFun || likes(state, c, echo) ? 'edge' : null;
 }
 
-/** Dolu meydanda kapalı karoya düşen yer, en yakın açık ve boş karoya kayar (kimse yolda kalmaz, üst üste binmez). */
-export function openSlots(world, at, slots, used, blocked = null) {
+/** Dolu meydanda kapalı karoya düşen ya da yapının arkasında kalan yer, en yakın açık ve boş karoya kayar (kimse yolda kalmaz, üst üste binmez). */
+export function openSlots(world, at, slots, used, day, blocked = null) {
+  const around = new Map();
+  for (const { s: [sx, sy] } of slots) for (let y = sy - 3; y <= sy + 3; y++) for (let x = sx - 3; x <= sx + 3; x++) around.set(keyOf(x, y), { x: at.x + x, y: at.y + y });
+  const seen = new Set(visibleOf(world, [...around.values()], day).map((t) => keyOf(t.x - at.x, t.y - at.y)));
   const taken = new Set();
   const ok = (x, y, own) => isOpen(world, at.x + x, at.y + y) && !blocked?.(at.x + x, at.y + y) && !taken.has(keyOf(x, y)) && (own || !used.has(keyOf(x, y)));
   for (const slot of slots) {
     const [sx, sy] = slot.s;
-    if (!ok(sx, sy, true)) {
+    if (!ok(sx, sy, true) || !seen.has(keyOf(sx, sy))) {
       let best = null;
-      for (let y = sy - 3; y <= sy + 3; y++) for (let x = sx - 3; x <= sx + 3; x++) { const d = Math.hypot(x - sx, y - sy); if (ok(x, y) && (!best || d < best.d)) best = { d, s: [x, y] }; }
+      for (let y = sy - 3; y <= sy + 3; y++) for (let x = sx - 3; x <= sx + 3; x++) { const d = Math.hypot(x - sx, y - sy); if (ok(x, y) && seen.has(keyOf(x, y)) && (!best || d < best.d)) best = { d, s: [x, y] }; }
       if (best) slot.s = best.s;
-      else slot.shut = true;
+      else slot.shut = !ok(sx, sy, true); // çevrede görünür yer yoksa kendi yerinde kalır
     }
     taken.add(keyOf(...slot.s));
   }
