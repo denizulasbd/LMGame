@@ -8,6 +8,7 @@ export const ECHO = {
   speechChars: 45,
   // Dönüş: karardan en az / en çok kaç gün sonra; vade [a, b] arasından kararın gününe göre kuralla seçilir, engel çıkarsa ertesi güne kayar
   back: { min: 3, max: 12, due: [4, 8], hours: [11, 17], festivalFrom: 3, festivalLast: 8, festivalWait: 4, lateFrom: 16 },
+  youthAge: 24, // bu yaşa kadar yetişkin de "genç" sayılır (ustanın aletini alan)
   talkDays: 5, // karar en çok bu kadar gün konuşulur (dönüşten sonra 2 gün daha)
   backTalkDays: 2,
   scene: {
@@ -23,6 +24,12 @@ export const ECHO = {
     radius: 11, // yer aranan yarıçap (karo)
     cover: 0.35, // bundan çok örtülen karo görünmez sayılır
   },
+  // Bütün kasabanın kararı: akşam bölümü (from-until; mesai 17:00'de biter, çocuklar ve emekliler biraz önce gelir), sakinler hurry kat hızlı yürür, meydana en çok reach karo; yer sayısı nüfusla artar. crew: seferberliğe çağrılanlar
+  crowd: {
+    from: 16.5, until: 20, hurry: 1.9, reach: 8, share: 0.65, min: 10, max: 26, edge: 0.3, walk: 16, weight: 45, quietFun: 45, joinEvery: 5, joinFree: 30, backAfter: 20, meal: 20,
+    crew: { share: 0.32, min: 5, max: 14, wait: 75, posts: [4, 7, 3] },
+  },
+  lost: { found: 40, dawn: 6, latest: 8 }, // kayıp çocuk: "herkes arasın"da sahne başlayınca kaç dakikada bulunur; sabah en geç kaçta evdedir
   daily: { hour: 17, until: 20, play: 75 }, // izin günlük küçük anı (akşamüstü, yalnızca boş sakinlerle)
 };
 
@@ -57,6 +64,7 @@ export const ECHO_TEXT = {
   daysAgo: (n) => (n <= 0 ? 'Bugün' : n === 1 ? 'Dün' : `${n} gün önce`),
   listened: (title) => `"${title}" kararında sözü dinlendi`,
   ignored: (title) => `"${title}" kararında sözü dinlenmedi`,
+  found: { all: (name) => `${name} bir ağaç kovuğunda uyurken bulundu. Orman alkışla çınladı!`, guards: (name) => `Bekçiler ${name} ile döndü: sağ salim, biraz acıkmış.`, wait: (name) => `${name} gün ağarınca ormandan kendi döndü.` },
   joining: 'Karardan sonra olanlara katılıyor',
   joined: 'Karardan sonra olanlara katıldı',
 };
@@ -73,7 +81,7 @@ export const ECHO_SHORT = {
   'bards.fair': 'panayır kuruldu, kasabanın türküsü oldu', 'bards.show': 'bir akşam çalındı, geriye ninni kaldı', 'bards.decline': 'ozanlar uğurlandı, takılmalı bir dörtlük yolladı',
   'storm.fortifyIron': 'damlar demirle bağlandı, çoban peynir getirdi', 'storm.fortifyStone': 'damlar kalasla tutuldu, kalastan sıra çıktı', 'storm.risk': 'şansa güvenildi, çoban yardıma geldi',
   'wolves.fence': 'çit yükseldi, koyunlar yün verdi', 'wolves.dogs': '{dog} nöbet tuttu, tasmasını hak etti', 'wolves.risk': 'önlem alınmadı, komşu çoban el uzattı',
-  'masterOffer.pay': '{who} zam aldı, gençlere alet dağıttı', 'masterOffer.feast': '{who} için sofra kuruldu, karşılığı da sofra oldu', 'masterOffer.release': '{who} şehre gitti, mektubu geldi',
+  'masterOffer.pay': '{who} zam aldı, aletlerini paylaştı', 'masterOffer.feast': '{who} için sofra kuruldu, karşılığı da sofra oldu', 'masterOffer.release': '{who} şehre gitti, mektubu geldi',
   'neighborFeud.side': '{who} haklı bulundu, {who2} söz bekledi', 'neighborFeud.scold': '{who} ile {who2} azar işitti, çiti onardı', 'neighborFeud.reconcile': '{who} ile {who2} barıştı, fidan dikti',
   'drought.muster': 'kova zinciri kuruldu, karpuz çıktı', 'drought.buy': 'erzak alındı, kervancı vicdan yaptı', 'drought.wait': 'beklendi, yağmur fıçısı akla geldi',
   'census.send': 'gönüllüler uğurlandı, nişanla döndü', 'census.pay': 'bedel ödendi, fazlası geri geldi', 'census.refuse': 'memur geri çevrildi, kendi çayıyla döndü',

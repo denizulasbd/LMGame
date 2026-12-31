@@ -95,9 +95,9 @@ export function footprint(def, propWidth) {
 
 /**
  * Sahnenin yeri: { x, y, seen (0..1 görünür zorunlu karo payı) }. Bütün zorunlu karoları açık ve görünür olan en yakın yer; yoksa en iyisi.
- * blocked(x, y): başka bir sahnenin tuttuğu karo.
+ * blocked(x, y): başka bir sahnenin tuttuğu karo · fits(x, y): merkezin durabileceği yer · niceWeight: kalabalığın yerinin önemi.
  */
-export function findSpot(world, targets, { must, nice }, { day = 1, blocked = null, radius = R.scene.radius } = {}) {
+export function findSpot(world, targets, { must, nice }, { day = 1, blocked = null, radius = R.scene.radius, fits = null, niceWeight = 9 } = {}) {
   const season = getSeason(day).key;
   let best = null;
   const xs = [...must, ...nice].map((t) => t[0]);
@@ -114,7 +114,7 @@ export function findSpot(world, targets, { must, nice }, { day = 1, blocked = nu
     if (!open.length) continue;
     const cover = coverMap(world, open, season);
     const ok = new Set(open.filter((t) => (cover.get(keyOf(t.x, t.y)) ?? 0) < R.scene.cover).map((t) => keyOf(t.x, t.y)));
-    const spots = open.filter((t) => Math.abs(t.x - target.x) <= radius && Math.abs(t.y - target.y) <= radius)
+    const spots = open.filter((t) => Math.abs(t.x - target.x) <= radius && Math.abs(t.y - target.y) <= radius && (!fits || fits(t.x, t.y)))
       .map((t) => ({ ...t, d: Math.hypot(t.x - target.x, (t.y - target.y) * 1.15) })).sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
     for (const t of spots) {
       let n = 0;
@@ -122,9 +122,9 @@ export function findSpot(world, targets, { must, nice }, { day = 1, blocked = nu
       const share = must.length ? n / must.length : ok.has(keyOf(t.x, t.y)) ? 1 : 0;
       let extra = 0;
       for (const [dx, dy] of nice) if (ok.has(keyOf(t.x + dx, t.y + dy))) extra++;
-      const rank = share * 100 + (nice.length ? (extra / nice.length) * 9 : 0) - t.d * 1.1;
+      const rank = share * 100 + (nice.length ? (extra / nice.length) * niceWeight : 0) - t.d * 1.1;
       if (!best || rank > best.rank) best = { x: t.x, y: t.y, seen: share, rank };
-      if (share === 1 && best.rank >= 109 - t.d * 1.1) break; // bundan yakını yok
+      if (share === 1 && best.rank >= 100 + niceWeight - t.d * 1.1) break; // bundan yakını yok
     }
     if (best && best.seen === 1) break;
     if (best) best.rank -= 14; // sıradaki hedef daha uzak sayılır, ama açıkça iyiyse kazanır

@@ -36,7 +36,8 @@ import { freeBeds, immigrationLimit } from './TownStatus.js';
 import { clamp } from '../utils/math.js';
 import { stormResistance } from './ResearchSystem.js';
 import { arcChapterDef } from './StoryArcs.js'; // (40.5)
-import { askDef, keyOf } from './Echoes.js'; // (57)
+import { askDef, keyOf, dryHold, townBusy } from './Echoes.js'; // (57)
+import { isRainActive, WEATHER_TYPES } from '../data/weather.js';
 
 /** Bir olayın başlığı (kışın fırtına "Kar Fırtınası"). */
 export function dilemmaTitle(dilemma, state) {
@@ -68,6 +69,7 @@ export class DilemmaSystem {
     this.unsubscribers = [
       game.events.on('time:hour', (hour) => {
         if (hour === DILEMMA_SCHEDULE.hour) this.maybeStart();
+        this.duskCall(hour);
       }),
       game.events.on('ui:chooseDilemma', ({ optionId }) => this.choose(optionId, false)),
       // (30.1) Ayarlar: "Kararlarda süre sınırı" Kapalı / 30 saniye (açıkken açık pencerenin sayacı kaldığı yerden işler)
@@ -195,6 +197,9 @@ export class DilemmaSystem {
     if (req.minDay && state.time.day < req.minDay) return false;
     if (req.building && this.world.getCompleted(req.building).length === 0) return false;
     if (req.seasons && !req.seasons.includes(getSeason(state.time.day).key)) return false;
+    if (req.dryDays && (isRainActive(state.weather) || WEATHER_TYPES[state.weather.type]?.rain > 0 || state.totalMinutes - (state.weather.rainedAt ?? state.totalMinutes) < req.dryDays * 1440)) return false; // (57) yağmurda ve ardından kuraklık olmaz
+    if (req.calm && townBusy(state, 15)) return false;
+    if (id === 'storm' && dryHold(state)) return false;
     if (req.minBuildings && this.damageable().length < req.minBuildings) return false;
     if ((id === 'storm' || id === 'wolves') && d.storm) return false;
     if (id === 'expedition' && d.expedition) return false;
@@ -239,6 +244,17 @@ export class DilemmaSystem {
     return this.world.getCompleted().filter((b) => DAMAGEABLE_TYPES.includes(b.type) && !b.damaged && !b.isBurning);
   }
 
+  /** (57) Akşam kartı (Kayıp Çocuk): sabah seçilmişti (d.dusk), kendi saatinde açılır; o akşam olmuyorsa ertesi sabah yeniden seçim yapılır. */
+  duskCall(hour) {
+    const d = this.dilemma;
+    if (!d.dusk || this.attract) return;
+    const { id, day } = d.dusk;
+    if (day === this.state.time.day && hour < DILEMMAS[id].hour) return;
+    delete d.dusk;
+    if (day === this.state.time.day && hour === DILEMMAS[id].hour && this.maybeStart(id)) return;
+    d.nextDay = Math.max(d.nextDay ?? 0, this.state.time.day + 1);
+  }
+
   maybeStart(force = null) {
     const d = this.dilemma;
     if (this.attract || d.active) return false;
@@ -252,6 +268,10 @@ export class DilemmaSystem {
       return false;
     }
     const id = force ?? this.rng.weighted(pool);
+    if (!force && DILEMMAS[id].hour > this.state.time.hour) {
+      d.dusk = { id, day: this.state.time.day };
+      return false;
+    }
     d.active = { id, remaining: DILEMMA_SCHEDULE.timeoutSeconds, wasPaused: this.state.time.paused };
     if (mid && DILEMMAS[id].target) {
       const t = this.targetsFor(DILEMMAS[id]);

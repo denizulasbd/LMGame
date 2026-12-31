@@ -18,6 +18,7 @@ import { EXOTIC_ITEMS } from '../data/exploration.js';
 import { CONFIG } from '../config.js';
 import { Character } from '../entities/Character.js';
 import { IMMIGRATION, FESTIVAL, TOWN_BUFFS } from '../data/town.js';
+import { childLost } from './LostChild.js'; // (57)
 import { MERCHANT, offersFor, offerStock } from '../data/trade.js';
 import { getSeason } from '../data/seasons.js';
 import { RESOURCES } from '../data/resources.js';
@@ -368,7 +369,7 @@ export class EventSystem {
   festivalVenue() {
     const f = this.festival;
     const day = this.state.time.day;
-    if (f.active || day - f.lastDay < FESTIVAL.minDaysBetween) return null;
+    if (f.active || day - f.lastDay < FESTIVAL.minDaysBetween || childLost(this.state)) return null; // (57) çocuk aranırken şenlik kurulmaz
     if (this.state.characters.length < FESTIVAL.minPopulation) return null;
     if (isRainActive(this.state.weather) || townFun(this.state) < FESTIVAL.minFun) return null;
     return this.findVenue();

@@ -32,10 +32,10 @@ async function play() {
       const st = game.state;
       if (st.time.hour >= 9) H.to(3);
       const did = H.prepare(k, o);
-      H.to(10);
+      H.to(H.hourOf(k));
       did.push(...H.prepare(k, o));
       const sc = game.scenes.current;
-      const r = { key, did: [...new Set(did)], pop: st.characters.length, day: st.time.day, talks: [], traces: [], bad: [] };
+      const r = { key, season: H.seasonName(), sky: st.weather.type, asked: `${String(st.time.hour).padStart(2, '0')}:00`, did: [...new Set(did)], pop: st.characters.length, day: st.time.day, talks: [], traces: [], bad: [] };
       if (!H.open(k)) return { ...r, bad: ['karar açılmadı'] };
       const active = st.dilemma.active;
       r.title = active.title;
@@ -55,8 +55,10 @@ async function play() {
       r.result = resolved.result;
       const echo = H.echo();
       r.heard = (echo.v ?? []).map(([id, s]) => ({ who: nameOf(id)?.name, s, d: Math.round((nameOf(id)?.loyalty ?? 0) - (loyal.get(id) ?? 0)) }));
-      const scene = H.scene('day');
-      if (!scene) r.bad.push('aynı gün sahnesi kurulamadı');
+      let scene = H.scene('day');
+      if (!scene && key !== 'lostChild.wait') r.bad.push('aynı gün sahnesi kurulamadı');
+      if (def.requires?.seasons && !def.requires.seasons.some((x) => H.seasonKey() === x)) r.bad.push('yanlış mevsim');
+      if (def.requires?.dryDays && st.weather.rain > 0) r.bad.push('yağmurda kuraklık');
       const start = st.totalMinutes;
       const roles = (s) => s.guests.length + s.folk.filter((f) => f.c && f.m.arrived).length;
       let firstSeen = null;
@@ -75,6 +77,7 @@ async function play() {
       let lastDay = -1;
       while (n++ < 225 * 24 * 14) {
         H.tick();
+        scene ??= H.scene('day');
         if (st.dilemma.active?.kind === 'echo') {
           const a = st.dilemma.active;
           r.ask = { title: a.title, text: a.text, options: a.options.map((x) => ({ label: x.label, detail: x.detail, ok: x.ok })) };
@@ -106,7 +109,8 @@ async function play() {
       if (words.some((t) => t.length > 45 || t.includes('…') || /[{}]/.test(t))) r.bad.push('kesik ya da uzun söz');
       if (r.views.some((v) => v.t.length > 70 || /[{}]/.test(v.t))) r.bad.push('uzun görüş');
       if (new Set(r.views.map((v) => v.o)).size < 2) r.bad.push('tek görüş');
-      if (firstSeen === null || firstSeen > 360) r.bad.push(`aynı gün geç: ${firstSeen}`);
+      const limit = k === 'lostChild' ? 14 * 60 : 360; // kayıp çocuk: ertesi sabah 08:00'e kadar
+      if (firstSeen === null || firstSeen > limit) r.bad.push(`aynı gün geç: ${firstSeen}`);
       if (returned && (returned.day - r.day < 3 || returned.day - r.day > 12)) r.bad.push('dönüş günü');
       if (!returned && !echo.x) r.bad.push('dönüş gelmedi');
       if (returned && /[{}]|undefined|null/.test(returned.text + (returned.line ?? '{') + (returned.short ?? '{'))) r.bad.push('dönüş metni');
@@ -153,7 +157,7 @@ async function merge(dir, md) {
     const def = DILEMMAS[k];
     if (k !== last) { doc.push(`## ${r.title ?? def.title}`, '', `> ${r.text}`, ''); last = k; }
     const opt = r.options?.find((x) => x.id === o);
-    doc.push(`### Seçim: ${opt?.label ?? o}`, '', `*${r.save} · Gün ${r.day} · ${r.pop} sakin${r.did.length ? ` · hazırlık: ${r.did.join(', ')}` : ''}*`, '');
+    doc.push(`### Seçim: ${opt?.label ?? o}`, '', `*${r.save} · Gün ${r.day}, ${r.asked} · ${r.season} · ${r.pop} sakin${r.did.length ? ` · hazırlık: ${r.did.join(', ')}` : ''}*`, '');
     doc.push('**Sakinler ne diyor?**');
     for (const v of r.views ?? []) doc.push(`- ${v.who} (${v.age}): "${v.t}" → ${r.options.find((x) => x.id === v.o)?.label}`);
     doc.push('', `**Seçim:** ${opt?.label} (${opt?.detail})`, `**Sonuç kartı:** ${r.result}`);
@@ -162,7 +166,7 @@ async function merge(dir, md) {
     const clock = (m) => (m === null || m === undefined ? '?' : `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`);
     if (d) {
       const S = ECHO_SCENES[key];
-      doc.push('', `**Aynı gün (${clock(d.playAt)}–${clock(d.endAt)}):** ${S.guests.length ? `${S.guests.length} yolcu` : 'yalnızca sakinler'}, en çok ${r.peak} kişi bir arada.${S.props.length ? ` Haritada: ${S.props.map((p) => ({ cauldron: 'kaynayan kazan', smallStage: 'küçük sahne', stage: 'perdeli tiyatro sahnesi', watchFire: 'nöbet ateşi', table: 'sofra', longTable: 'uzun sofra', desk: 'memurun masası', barrier: 'kapalı kapı engeli' }[p[0]] ?? ACT_NAMES[p[0]] ?? p[0])).filter((x, n, a) => a.indexOf(x) === n).join(', ')}.` : ' Arabalarıyla gelip geçerler ya da kapıda vedalaşırlar.'}`);
+      doc.push('', `**${d.playAt >= r.day * 1440 ? 'Ertesi sabah' : 'Aynı gün'} (${clock(d.playAt)}–${clock(d.endAt)}):** ${S.guests.length ? `${S.guests.length} yolcu` : 'yalnızca sakinler'}, en çok ${r.peak} kişi bir arada.${S.props.length ? ` Haritada: ${S.props.map((p) => ({ cauldron: 'kaynayan kazan', smallStage: 'küçük sahne', stage: 'perdeli tiyatro sahnesi', watchFire: 'nöbet ateşi', table: 'sofra', longTable: 'uzun sofra', desk: 'memurun masası', barrier: 'kapalı kapı engeli' }[p[0]] ?? ACT_NAMES[p[0]] ?? p[0])).filter((x, n, a) => a.indexOf(x) === n).join(', ')}.` : ' Arabalarıyla gelip geçerler ya da kapıda vedalaşırlar.'}`);
       for (const l of d.lines) doc.push(`- ${/^g/.test(l.key) ? `*${l.who}*` : l.who}: "${l.text}"`);
     }
     const kinds = [...new Set(r.traces.filter((t) => !r.returned || t.day + r.day <= r.returned.day).flatMap((t) => t.kinds))];

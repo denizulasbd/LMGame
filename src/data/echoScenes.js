@@ -4,6 +4,11 @@
 //            { l: görünüş, r / rol, s: [x, y] karo, a: [hareketler], pull: çektiği araba, park: arabanın durduğu yer }
 //            hareket: 'hareket:eşya' + yön (< > ^ v; yoksa ortaya bakar); 'sit' oturur, 'work:alet' çalışır
 //   muster : yazılı bedeli enerji olan seferberlik: işteki sakin de çağrılır · props: [ad, x, y] · say: karşılıklı sözler (konuşanların hepsi oradaysa)
+//   crowd  : bütün kasabanın kararı. Gündüz (say, folk) sahne kurulur ve hazırlık yapılır; akşam bölümünde (ECHO.crowd) boştaki sakinler toplanır.
+//            { shape: 'stage' | 'round', acts, edge (içine kapanık ve huysuzlar), meal: sofrada yenir } · small: dar meydandaki düzen
+//   later  : ikinci bölüm (akşam ya da çocuk bulununca) { say, guests: [hareketler], fest: o akşam sıradan şenlik varsa orada söylenen söz }
+//   crew   : seferberlikte nüfusla artan yerler: 'chain' (kova zinciri) | 'search' (arama kolları) · find / start: kayıp çocuk (LostChild.js)
+//            sözde x0, x1: o an sahnede olan sakinler (kalabalıktan) · soru sorulmadıysa karşılığı da söylenmez (aynı parantezdeki sözler bağlıdır)
 //   trace  : { d: gün, props, at?: 'homes' (kapı önleri) | 'garden' | 'brace:plank' | 'brace:iron' | 'stakes', daily?: akşamüstü küçük an }
 const kidsPlay = (extra) => ({ need: 2, ...extra });
 
@@ -48,23 +53,39 @@ export const ECHO_SCENES = {
   // ------------------------------------------------------------------------------------------------ Gezgin Ozanlar
   'bards.fair': {
     at: 'plaza', till: 20, props: [['smallStage', 0, -1], ['bunting', 4, -1]],
+    small: { props: [['smallStage', 0, -1]], guests: [
+      { l: 'bardA', s: [-1, 0], a: ['hold:lutev', 'work:hammer^', 'hold:lutev'] }, { l: 'bardB', s: [1, 0], a: ['pull^', 'work:hammer^', 'clapv'] }, { l: 'bardC', s: [0, 1], a: ['bendv', 'hold:lutev', 'dancev'] },
+    ] },
     guests: [
-      { l: 'bardA', s: [-1, 0], a: ['hold:lutev', 'dancev', 'hold:lutev'] },
-      { l: 'bardB', s: [1, 0], a: ['clapv', 'hold:lutev', 'dancev'], pull: 'theaterCart', park: [-4, 0] },
-      { l: 'bardC', s: [0, 1], a: ['dancev', 'cheerv', 'dancev'] },
+      { l: 'bardA', s: [-1, 0], a: ['hold:lutev', 'work:hammer^', 'hold:lutev'] },
+      { l: 'bardB', s: [1, 0], a: ['pull^', 'work:hammer^', 'clapv'], pull: 'theaterCart', park: [-4, 0] },
+      { l: 'bardC', s: [0, 1], a: ['bendv', 'hold:lutev', 'dancev'] },
     ],
-    folk: [{ s: [-2, 2], a: ['dance', 'clap', 'dance'] }, { s: [2, 2], a: ['clap', 'dance', 'cheer'] }, { s: [-3, 1], a: ['clap', 'laugh', 'dance'] }, { s: [3, 1], a: ['laugh', 'clap', 'dance'] }],
-    say: [[['g0', 'Fenerler asıldı, teller akort edildi!']], [['g1', 'Bu meydan oynamaya değer, yalan yok!'], ['f0', 'Çal usta, ayağım kendi oynuyor!']], [['g2', 'Bu kasabaya bir türkü borçluyuz.']]],
+    folk: [{ s: [-2, 2], a: ['work:hammer^', 'clap', 'dance'] }, { s: [2, 2], a: ['pull', 'laugh', 'dance'] }, { s: [-3, 1], a: ['think>', 'clap>', 'laugh>'] }],
+    say: [[['g0', 'Fenerler asılsın, teller akort edilsin!']], [['g1', 'Asıl panayır akşama. Şimdi çekiç vakti!'], ['f0', 'Flamayı ben asarım, boyum yeter.']]],
+    crowd: { shape: 'stage', acts: ['dance', 'clap^', 'dance', 'cheer^', 'laugh^', 'dance'], edge: ['clap^', 'think^', 'sway^'] },
+    later: {
+      guests: [['hold:lutev', 'dancev', 'hold:lutev'], ['clapv', 'hold:lutev', 'dancev'], ['dancev', 'cheerv', 'dancev']],
+      say: [[['g1', 'Bu meydan oynamaya değer, yalan yok!'], ['x0', 'Çal usta, ayağım kendi oynuyor!']], [['x1', 'Bir halay daha! Yoruldum diyen otursun!']], [['g2', 'Bu kasabaya bir türkü borçluyuz.']]],
+      fest: 'Şenlik varmış! Saz bizden, halay sizden!',
+    },
     trace: { d: 4, props: [['bunting', 0, 0], ['sazRest', -2, 0]], daily: kidsPlay({ who: 'kid', s: [[-1, 1], [1, 1], [0, 2]], a: ['dance', 'clap', 'laugh'], say: [['f0', 'Ben ozan oldum, sen davulcusun!'], ['f1', 'Davulum yok ki, tencere çalarım.']] }) },
   },
   'bards.show': {
     at: 'plaza', till: 20, props: [['campfire', 0, 0]],
+    small: { guests: [{ l: 'bardA', s: [-1, -1], a: ['hold:lutev', 'bendv', 'hold:lutev'] }, { l: 'bardC', s: [1, -1], a: ['bendv', 'pullv', 'swayv'] }] },
     guests: [
-      { l: 'bardA', s: [-1, -1], a: ['hold:lutev', 'swayv', 'hold:lutev'] },
-      { l: 'bardC', s: [1, -1], a: ['swayv', 'clapv', 'bowv'], pull: 'theaterCart', park: [4, -1] },
+      { l: 'bardA', s: [-1, -1], a: ['hold:lutev', 'bendv', 'hold:lutev'] },
+      { l: 'bardC', s: [1, -1], a: ['bendv', 'pullv', 'swayv'], pull: 'theaterCart', park: [4, -1] },
     ],
-    folk: [{ s: [-2, 1], a: ['sway', 'clap', 'clap'] }, { s: [2, 1], a: ['clap', 'sway', 'clap'] }, { s: [-1, 2], a: ['think', 'sway', 'clap'] }, { s: [1, 2], a: ['sway', 'laugh', 'clap'] }],
-    say: [[['g0', 'Bir akşamlık yeriniz, bir türkülük yolumuz.']], [['g1', 'Bilen varsa nakarata katılsın!'], ['f0', 'Sesim kötü ama katılırım.']], [['g0', 'Güzel dinlediniz. Dinlemek de ustalıktır.']]],
+    folk: [{ s: [-2, 1], a: ['pull', 'bend', 'clap'] }, { s: [2, 1], a: ['think', 'bend', 'sway'] }, { s: [-1, 2], a: ['think', 'sway', 'clap'] }],
+    say: [[['g0', 'Bir akşamlık yeriniz, bir türkülük yolumuz.']], [['g1', 'Odunu biz dizelim, türkü akşama kalsın.'], ['f0', 'Çırası benden, bol bol getiririm.']]],
+    crowd: { shape: 'round', acts: ['sway', 'clap', 'sway', 'laugh', 'clap'], edge: ['sway', 'think', 'clap'] },
+    later: {
+      guests: [['hold:lutev', 'swayv', 'hold:lutev'], ['swayv', 'clapv', 'bowv']],
+      say: [[['g1', 'Bilen varsa nakarata katılsın!'], ['x0', 'Sesim kötü ama katılırım.']], [['x1', 'Bu türküyü ninem de söylerdi.']], [['g0', 'Güzel dinlediniz. Dinlemek de ustalıktır.']]],
+      fest: 'Şenliğe denk geldik, türkümüz de gelsin!',
+    },
     trace: { d: 3, props: [['songSheet', 0, 0], ['petals', 1, 1]], daily: kidsPlay({ who: 'kid', s: [[-1, 1], [1, 1]], a: ['sway', 'clap', 'laugh'], say: [['f0', 'Nakaratı hatırlıyor musun?'], ['f1', 'La la la kısmını biliyorum.']] }) },
   },
   'bards.decline': {
@@ -98,7 +119,7 @@ export const ECHO_SCENES = {
     at: 'plaza', till: 15, props: [['weathercock', 0, 0]],
     guests: [{ l: 'shepherd', s: [1, 1], a: ['think^', 'sulk^', 'wave'] }],
     folk: [{ s: [-1, 1], a: ['think^', 'think^', 'sulk^'] }, { s: [2, 0], a: ['think^', 'peek^', 'think^'] }, { s: [-2, 0], a: ['peek^', 'think^', 'think^'] }],
-    say: [[['g0', 'Horoz dönüp duruyor. Ben söyleyeyim de.'], ['f0', 'Belki yanımızdan geçer gider.']], [['g0', 'Siz bilirsiniz. Ben ağılı bağlarım.']]],
+    say: [[['g0', 'Horoz dönüp duruyor. Ben söyleyeyim de.'], ['f0', 'Belki yanımızdan geçer gider.'], ['g0', 'Siz bilirsiniz. Ben ağılı bağlarım.']]],
     trace: { d: 4, props: [['weathercock', 0, 0]], hurt: [['branches', 0, 0], ['tiles', 2, 1]] },
   },
 
@@ -121,7 +142,7 @@ export const ECHO_SCENES = {
     at: 'bld:sheepFarm', till: 15, props: [['paws', 0, 1]],
     guests: [{ l: 'shepherd', s: [1, 0], a: ['bendv', 'thinkv', 'sulk'] }],
     folk: [{ s: [-1, 0], a: ['thinkv', 'peek<', 'think'] }, { s: [-2, 1], a: ['peek<', 'think', 'think'] }],
-    say: [[['g0', 'İz taze. Pençesi avucum kadar.'], ['f0', 'Belki koca bir köpektir?']], [['g0', 'Köpek gece uluyup ormana dönmez.']]],
+    say: [[['g0', 'İz taze. Pençesi avucum kadar.'], ['f0', 'Belki koca bir köpektir?'], ['g0', 'Köpek gece uluyup ormana dönmez.']]],
     trace: { d: 4, props: [['paws', 0, 1], ['paws', 2, 0]], hurt: [['paws', 0, 1], ['branches', 1, 0]] },
   },
 
@@ -134,10 +155,17 @@ export const ECHO_SCENES = {
     trace: { d: 4, props: [['plaque', 0, 0]] },
   },
   'masterOffer.feast': {
-    at: 'plaza', till: 17, props: [['longTable', 0, 0]],
-    guests: [{ l: 'guildMaster', s: [2, 1], a: ['sip:cup', 'laugh', 'toast:cup', 'wave'] }],
-    folk: [{ r: 'who', s: [0, -1], a: ['bowv', 'laughv', 'toast:cupv'] }, { s: [-1, 1], a: ['toast:cup', 'clap', 'laugh'] }, { s: [1, 1], a: ['clap', 'hold:bread', 'clap'] }, { s: [-2, 1], a: ['hold:bread', 'laugh', 'clap'] }, { s: [-2, -1], a: ['clapv', 'sip:cupv', 'clapv'] }],
-    say: [[['g0', 'Bu kokuya hangi lonca dayanır ki?']], [['g0', 'Şehirde böyle sofra yok, itiraf edeyim.'], ['f1', 'Bir tabak daha al, belki sen kalırsın!']], [['f0', 'Bunca emeği görünce insan gidemiyor.']]],
+    at: 'plaza', till: 20, props: [['longTable', 0, 0], ['longTable', 0, 3]],
+    small: { props: [['longTable', 0, 0]] },
+    guests: [{ l: 'guildMaster', s: [2, 1], a: ['think', 'sip:cup', 'hold:bread'] }],
+    folk: [{ r: 'who', soft: true, s: [0, -1], a: ['bowv', 'laughv', 'toast:cupv'] }, { s: [-1, 1], a: ['hold:bread', 'give:soupPot', 'hold:cup'] }, { s: [1, 1], a: ['hold:soupPot', 'bend', 'give:bread'] }, { s: [-2, -1], a: ['bendv', 'hold:breadv', 'sip:cupv'] }],
+    say: [[['g0', 'Bu kokuya hangi lonca dayanır ki?']], [['g0', 'Ben de bir ucundan tutayım, sofra uzun.'], ['f1', 'Tabakları dizin, akşama kalabalığız.']]],
+    crowd: { shape: 'round', acts: ['toast:cup', 'laugh', 'hold:bread', 'clap', 'sip:cup'], edge: ['sip:cup', 'hold:bread', 'think'], meal: true },
+    later: {
+      guests: [['toast:cup', 'laugh', 'sip:cup', 'wave']],
+      say: [[['g0', 'Şehirde böyle sofra yok, itiraf edeyim.'], ['x0', 'Bir tabak daha al, belki sen kalırsın!']], [['f0', 'Bunca emeği görünce insan gidemiyor.']], [['x1', 'Ustamıza! Tezgâhı hiç soğumasın!']]],
+      fest: 'Sofradan şenliğe! Şehirde bu da yok.',
+    },
     trace: { d: 3, props: [['tableClean', 0, 0]] },
   },
   'masterOffer.release': {
@@ -160,7 +188,7 @@ export const ECHO_SCENES = {
     at: 'pair', h: 1.6, props: [['stool', -2, 0], ['stool', 2, 0]],
     guests: [],
     folk: [{ r: 'who', s: [-1, 1], a: ['sulk<', 'think<', 'sulk<'] }, { r: 'who2', s: [1, 1], a: ['sulk>', 'think>', 'sulk>'] }, { s: [-3, 1], a: ['think>', 'laugh>', 'think>'] }],
-    say: [[['f0', 'Bu yaşta azar işittik senin yüzünden.'], ['f1', 'Benim mi? Çiti eğri çakan sensin!']], [['f2', 'En azından konuşuyorlar.']]],
+    say: [[['f0', 'Bu yaşta azar işittik senin yüzünden.'], ['f1', 'Benim mi? Çiti eğri çakan sensin!'], ['f2', 'En azından konuşuyorlar.']]],
     trace: { d: 3, props: [['stool', -1, 0], ['stool', 1, 0]], daily: { need: 2, who: 'pair', s: [[-1, 1], [1, 1]], a: ['think<', 'peek>', 'think'], say: [['f0', 'Hava da güzel bugün.'], ['f1', 'Hı. Fena değil.']] } },
   },
   'neighborFeud.reconcile': {
@@ -173,11 +201,11 @@ export const ECHO_SCENES = {
 
   // ------------------------------------------------------------------------------------------------ Kuraklık
   'drought.muster': {
-    at: 'garden', h: 2.2, muster: true, props: [['buckets', 3, 0], ['wet', -3, 0]],
-    guests: [],
-    folk: [{ s: [2, 1], a: ['bend>', 'give:pail<'] }, { s: [1, 1], a: ['give:pail<', 'hold:pail<'] }, { s: [0, 1], a: ['hold:pail<', 'give:pail<'] }, { s: [-1, 1], a: ['give:pail<', 'hold:pail<'] }, { s: [-2, 1], a: ['hold:pail<', 'throw:pail<'] }, { s: [4, 1], a: ['pull<', 'pull<'] }],
-    say: [[['f1', 'Dökmeden ver, her damla fide demek!'], ['f2', 'Benimki yarım geldi, kim içti bunu?']], [['f4', 'Toprak içtikçe rengi dönüyor, bakın!']], [['f0', 'Kollarım koptu ama değdi.']]],
-    trace: { d: 4, props: [['wet', -2, 0], ['buckets', 1, 0]] },
+    at: 'garden', h: 1.6, muster: true, crew: 'chain', props: [['wet', 0, 0]],
+    guests: [], folk: [],
+    acts: ['give:pail', 'hold:pail', 'pull', 'hold:pail'],
+    say: [[['x1', 'Dökmeden ver, her damla fide demek!'], ['x2', 'Benimki yarım geldi, kim içti bunu?']], [['x0', 'Toprak içtikçe rengi dönüyor, bakın!']], [['x3', 'Kollarım koptu ama değdi.']]],
+    trace: { d: 4, props: [['wet', 0, 0], ['buckets', 2, 0]] },
   },
   'drought.buy': {
     at: 'gate', till: 16, props: [['sacks', 0, 0]],
@@ -229,7 +257,7 @@ export const ECHO_SCENES = {
     at: 'gate', till: 17, props: [['barrier', 0, 0]],
     guests: [{ l: 'trader', s: [2, 1], a: ['wave<', 'think<', 'hold:bread<', 'bow<'], pull: 'cart', park: [4, 1] }],
     folk: [{ s: [-2, 0], a: ['bow>', 'give:bread>', 'wave>'] }, { s: [-3, 1], a: ['think>', 'wave>', 'think>'] }],
-    say: [[['g0', 'Hapşırmadım bile! Vallahi toz kaçtı.'], ['f0', 'Bugün giriş yok, ekmeğini uzatalım.']], [['g0', 'Haklısınız. Yarın olmazsa öbür gün.']]],
+    say: [[['g0', 'Hapşırmadım bile! Vallahi toz kaçtı.'], ['f0', 'Bugün giriş yok, ekmeğini uzatalım.'], ['g0', 'Haklısınız. Yarın olmazsa öbür gün.']]],
     trace: { d: 3, props: [['sign', 0, 0]] },
   },
   'plagueRumor.herbs': {
@@ -249,14 +277,23 @@ export const ECHO_SCENES = {
 
   // ------------------------------------------------------------------------------------------------ Seyyar Tiyatro
   'travelingTheater.pay': {
-    at: 'plaza', till: 21, props: [['stage', 0, -1]],
+    at: 'plaza', till: 20, props: [['stage', 0, -1]],
+    small: { props: [['smallStage', 0, -1]], guests: [
+      { l: 'actorA', s: [-1, 0], a: ['work:hammer^', 'hold:mask', 'bowv'], up: 7 }, { l: 'actorB', s: [1, 0], a: ['pull^', 'sulk<', 'tumblev'], up: 7 }, { l: 'actorC', s: [2, 1], a: ['think<', 'hold:lute<', 'clap<'] },
+    ] },
     guests: [
-      { l: 'actorA', s: [-1, 0], a: ['cheerv', 'bowv', 'dancev', 'bowv'], up: 14 },
-      { l: 'actorB', s: [1, 0], a: ['sulk<', 'tumblev', 'laughv', 'bowv'], up: 14 },
-      { l: 'actorC', s: [4, 0], a: ['hold:lute<', 'clap<', 'hold:lute<', 'wave<'], pull: 'theaterCart', park: [-5, 0] },
+      { l: 'actorA', s: [-1, 0], a: ['work:hammer^', 'hold:mask', 'bowv'], up: 14 },
+      { l: 'actorB', s: [1, 0], a: ['pull^', 'sulk<', 'tumblev'], up: 14 },
+      { l: 'actorC', s: [4, 0], a: ['think<', 'hold:lute<', 'clap<'], pull: 'theaterCart', park: [-5, 0] },
     ],
-    folk: [{ s: [-2, 2], a: ['clap^', 'laugh^', 'clap^'] }, { s: [0, 2], a: ['laugh^', 'clap^', 'cheer^'] }, { s: [2, 2], a: ['clap^', 'think^', 'clap^'] }, { f: 'kid', s: [-1, 1], a: ['laugh^', 'cheer^', 'clap^'] }, { f: 'kid', s: [1, 1], a: ['cheer^', 'laugh^', 'cheer^'] }],
-    say: [[['g0', 'Ey halk! Kral tacını çorbaya düşürdü!'], ['g1', 'Düşürmedim, tadına bakıyordu!']], [['f0', 'Tacı ben gördüm, kepçede!']], [['g0', 'Perde kapanır, tencere kaynar. Sağ olun!']]],
+    folk: [{ s: [-2, 2], a: ['work:hammer^', 'think^', 'clap^'] }, { s: [2, 2], a: ['pull^', 'laugh^', 'clap^'] }, { f: 'kid', s: [0, 1], a: ['peek^', 'cheer^', 'clap^'] }],
+    say: [[['g1', 'Prova bu! Gülmek akşama, şimdi çivi.'], ['f0', 'Çiviyi tuttum, sen repliğe bak.']], [['g2', 'Perde akşamüstü açılır, yerinizi ayırın!']]],
+    crowd: { shape: 'stage', acts: ['clap^', 'laugh^', 'cheer^', 'laugh^', 'clap^'], edge: ['think^', 'clap^', 'laugh^'] },
+    later: {
+      guests: [['cheerv', 'bowv', 'dancev', 'bowv'], ['sulk<', 'tumblev', 'laughv', 'bowv'], ['hold:lute<', 'clap<', 'hold:lute<', 'wave<']],
+      say: [[['g0', 'Ey halk! Kral tacını çorbaya düşürdü!'], ['g1', 'Düşürmedim, tadına bakıyordu!'], ['x0', 'Tacı ben gördüm, kepçede!']], [['x1', 'Soytarı düştükçe benim de belim ağrıyor!']], [['g0', 'Perde kapanır, tencere kaynar. Sağ olun!']]],
+      fest: 'Kral da şenliğe iner! Yol verin!',
+    },
     trace: { d: 4, props: [['stageBoards', 0, 0]], daily: kidsPlay({ who: 'kid', s: [[-1, 1], [1, 1], [2, 1]], a: ['cheer', 'bow', 'laugh'], say: [['f0', 'Ben kralım, tacımı bulun!'], ['f1', 'Çorbada efendimiz, yine çorbada!']] }) },
   },
   'travelingTheater.feed': {
@@ -283,36 +320,49 @@ export const ECHO_SCENES = {
 
   // ------------------------------------------------------------------------------------------------ Kayıp Çocuk
   'lostChild.all': {
-    at: 'forest', h: 2.2, muster: true, search: true, props: [['torchPost', -3, 0], ['torchPost', 3, 0]],
+    at: 'forest', h: 2.1, muster: true, crew: 'search', find: 'after', props: [['torchPost', -2, 0]],
     guests: [],
-    folk: [{ r: 'who', s: [0, 0], a: ['sit', 'peekv', 'wavev'] }, { r: 'parentA', s: [-1, 1], a: ['wave', 'cheer', 'bow'] }, { r: 'parentB', s: [1, 1], a: ['wave', 'cheer', 'laugh'] }, { r: 'seeker', s: [-2, 1], a: ['hold:torch>', 'cheer>', 'hold:torch>'] }, { s: [2, 1], a: ['hold:torch<', 'cheer<', 'hold:torch<'] }, { s: [-3, 1], a: ['hold:torch>', 'clap>', 'hold:torch>'] }, { s: [3, 1], a: ['hold:torch<', 'clap<', 'hold:torch<'] }, { s: [0, 2], a: ['hold:torch^', 'clap^', 'laugh^'] }],
-    say: [[['f3', 'Buldum! Kovukta uyuyor, sessiz olun!']], [['f0', 'Sincabı takip ettim, o da beni takip etti.'], ['f1', 'Bir daha sincaba haber ver de git.']], [['f4', 'Kasabanın yarısı burada, çorbayı kim yaktı?']]],
+    folk: [{ r: 'who', lost: true, s: [0, 0], a: ['sit', 'peekv', 'wavev'] }, { r: 'parentA', soft: true, s: [-1, 1], a: ['wave', 'cheer', 'bow'], seek: ['peek', 'think', 'hold:torch'] }, { r: 'parentB', soft: true, s: [1, 1], a: ['wave', 'cheer', 'laugh'], seek: ['think', 'peek', 'hold:torch'] }],
+    acts: ['hold:torch', 'cheer', 'hold:torch', 'clap'], seek: ['hold:torch', 'peek', 'hold:torch', 'think'],
+    say: [[['x0', '{who}! Neredesin?']], [['x1', 'Şşt! Şurada bir dal çıtırdadı sanki.']]],
+    later: { say: [[['x0', 'Buldum! Kovukta uyuyor, sessiz olun!']], [['f0', 'Sincabı takip ettim, o da beni takip etti.'], ['x1', 'Bir daha sincaba haber ver de git.']], [['x2', 'Herkes burada da, ocakta çorba vardı!']]] },
     trace: { d: 3, props: [['torchPost', 0, 0], ['cairn', 1, 0]] },
   },
   'lostChild.guards': {
-    at: 'forest', till: 15, props: [['torchPost', -2, 0]],
+    at: 'forest', till: 31.5, find: 'dawn', roam: true, props: [['torchPost', -2, 0]],
     guests: [
-      { l: 'guard', s: [1, 1], a: ['hold:torch<', 'give:bread<', 'wave<'] },
-      { l: 'guardB', s: [2, 0], a: ['hold:torch<', 'laugh<', 'hold:torch<'] },
+      { l: 'guard', s: [1, 1], a: ['hold:torch<', 'peek<', 'hold:torch', 'think'] },
+      { l: 'guardB', s: [2, 0], a: ['hold:torch<', 'think', 'hold:torch', 'peek'] },
     ],
-    folk: [{ r: 'who', s: [0, 0], a: ['sit', 'hold:breadv', 'wavev'] }, { r: 'parentA', s: [-1, 1], a: ['wave', 'bow>', 'laugh'] }, { r: 'parentB', s: [-2, 1], a: ['wave', 'bow>', 'clap'] }],
-    say: [[['g0', 'İşte burada. Üşümemiş, acıkmış.'], ['f0', 'Azıcık üşüdüm de.']], [['g1', 'Rapor: bir çocuk, bir sincap, sıfır korku.']]],
+    folk: [{ r: 'who', lost: true, s: [0, 0], a: ['sit', 'hold:breadv', 'wavev'] }, { r: 'parentA', soft: true, s: [-1, 1], a: ['wave', 'bow>', 'laugh'], seek: ['think', 'peek'] }, { r: 'parentB', soft: true, s: [-2, 1], a: ['wave', 'bow>', 'clap'], seek: ['peek', 'think'] }],
+    say: [[['g0', 'Siz evde bekleyin, orman bizim işimiz.']], [['g1', 'Şu iz küçük, yanında da sincap izi var.'], ['g0', 'O hâlde sincabı takip ediyoruz.']]],
+    later: {
+      guests: [['give:bread<', 'laugh<', 'wave<'], ['laugh<', 'hold:torch<', 'wave<']],
+      say: [[['g0', 'İşte burada. Üşümemiş, acıkmış.'], ['f0', 'Azıcık üşüdüm de.']], [['g1', 'Rapor: bir çocuk, bir sincap, sıfır korku.']]],
+    },
     trace: { d: 3, props: [['torchPost', 0, 0], ['sign', 1, 0]] },
   },
   'lostChild.wait': {
-    at: 'home:who', h: 1.7, late: 'who', props: [['torchPost', 2, 0]],
+    at: 'home:who', h: 1.3, start: true, find: 'start', patience: 35, props: [['torchPost', 2, 0]],
     guests: [],
-    folk: [{ r: 'parentA', s: [-1, 1], a: ['think>', 'cheer>', 'bow>'] }, { r: 'parentB', s: [-2, 0], a: ['think>', 'wave>', 'bow>'] }, { r: 'who', s: [0, 1], a: ['bow<', 'think<', 'laugh<'] }],
+    folk: [{ r: 'parentA', s: [-1, 1], a: ['think>', 'cheer>', 'bow>'] }, { r: 'parentB', soft: true, s: [-2, 0], a: ['think>', 'wave>', 'bow>'] }, { r: 'who', lost: true, s: [0, 1], a: ['bow<', 'think<', 'laugh<'] }],
     say: [[['f0', 'Sabaha kadar şu kapıya baktım.'], ['f2', 'Ağaçta kaldım. Aşağısı çok aşağıdaydı.']]],
-    trace: { d: 4, props: [['torchPost', 2, 0]] },
+    trace: { d: 4, at: 'home:who', props: [['torchPost', 1, 0]] },
   },
 
   // ------------------------------------------------------------------------------------------------ Bereketli Hasat
   'bumperHarvest.feast': {
-    at: 'plaza', till: 20, props: [['longTable', 0, 0], ['sheaf', -3, 0], ['sheaf', 3, 0]],
-    guests: [{ l: 'bardB', s: [2, -1], a: ['hold:lutev', 'swayv', 'hold:lutev'] }, { l: 'oldMan', s: [-2, 1], a: ['hold:bread', 'laugh', 'clap'] }],
-    folk: [{ s: [-1, 1], a: ['hold:bread', 'laugh', 'toast:cup'] }, { s: [1, 1], a: ['toast:cup', 'clap', 'laugh'] }, { s: [0, -1], a: ['clapv', 'toast:cupv', 'laughv'] }, { s: [2, 1], a: ['laugh', 'hold:apple', 'clap'] }, { s: [-2, -1], a: ['toast:cupv', 'clapv', 'clapv'] }],
-    say: [[['g1', 'Yoldan geçiyordum, kokuya takıldım.'], ['f0', 'Doğru yere takılmışsın, otur!']], [['g0', 'Kabak dolmasına bir türkü yazdım!']], [['f1', 'Kemerimi bir delik gevşettim, sır kalsın.']]],
+    at: 'plaza', till: 20, props: [['longTable', 0, 0], ['longTable', 0, 3], ['sheaf', -3, 0], ['sheaf', 3, 0]],
+    small: { props: [['longTable', 0, 0], ['sheaf', -3, 0]] },
+    guests: [{ l: 'bardB', s: [2, -1], a: ['hold:lutev', 'hold:applev', 'hold:lutev'] }, { l: 'oldMan', s: [-2, 1], a: ['hold:basket', 'bend', 'hold:bread'] }],
+    folk: [{ s: [-1, 1], a: ['give:bread', 'bend', 'hold:soupPot'] }, { s: [1, 1], a: ['hold:basket', 'give:apple', 'bend'] }, { s: [0, -1], a: ['bendv', 'hold:breadv', 'clapv'] }],
+    say: [[['g1', 'Yoldan geçiyordum, kokuya takıldım.'], ['f0', 'Doğru yere takılmışsın, kabak soy!']], [['g0', 'Siz pişirin, ben türküsünü yazarım.']]],
+    crowd: { shape: 'round', acts: ['hold:bread', 'toast:cup', 'laugh', 'hold:apple', 'clap'], edge: ['hold:bread', 'sip:cup', 'think'], meal: true },
+    later: {
+      guests: [['hold:lutev', 'swayv', 'hold:lutev'], ['hold:bread', 'laugh', 'clap']],
+      say: [[['g0', 'Kabak dolmasına bir türkü yazdım!'], ['x0', 'Nakaratında tabak isterim ben!']], [['x1', 'Kemerimi bir delik gevşettim, sır kalsın.']], [['g1', 'Böyle hasada böyle sofra yakışır.']]],
+      fest: 'Sofra şenliğe karıştı, saz da karışsın!',
+    },
     trace: { d: 3, props: [['sheaf', -1, 0], ['basket', 0, 0], ['sheaf', 1, 0]] },
   },
   'bumperHarvest.sell': {

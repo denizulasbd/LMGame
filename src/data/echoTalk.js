@@ -17,7 +17,7 @@ export const ECHO_TALK = {
   'refugees.decline': t(
     ['Kafileyi geri çevirdik ama kiler korundu.', 'Herkese yetişemezdik, doğrusu buydu.'], ['Kafilenin arkasından bakakaldım o gün.', 'Kapıda bir bez bebek kalmış, gördün mü?'],
     ['Zor karardı ama birinin vermesi gerekti.', 'Kendi soframız önce gelir, doğru.'], ['Doğru olan hep rahat uyutmuyor.', 'Bir tas çorba kileri batırmazdı.'],
-    ['Gördüm. Kimse yerinden kaldıramadı.', 'Bir tas çorba verseydik keşke.'], ['Yol tarif ettik, o da bir şeydir.', 'Üzülme, ilerideki köy geniştir.'],
+    ['Gördüm. Kimse yerinden kalkamadı.', 'Bir tas çorba verseydik keşke.'], ['Yol tarif ettik, o da bir şeydir.', 'Üzülme, ilerideki köy geniştir.'],
     ['Tekerlek izleri hâlâ yolda duruyor.'], ['O kafileyi komşu köy almış, rahatladım.', 'Tüccar kafileden haber getirmiş.'], ['İyi olmalarına sevindim, vallahi.', 'Demek yol onları doğru yere götürmüş.']),
   'bards.fair': t(
     ['Panayırda ayaklarım su topladı, değdi!', 'O ne panayırdı! Kulağımda hâlâ saz var.'], ['Panayırın gürültüsü hâlâ başımda dönüyor.', 'O kadar ekmek bir panayıra gitti ya...'],
@@ -42,7 +42,7 @@ export const ECHO_TALK = {
   'storm.fortifyStone': t(
     ['Kalasları çapraz çaktık, dam kımıldamaz.', 'Taş ve kalas, dedemin usulü. Güvenirim.'], ['Kalas çakarken parmağımı da çaktım.', 'Evler yamalı bohçaya döndü bu kalaslarla.'],
     ['Eski usul boşuna eski değil.', 'Çakarken ben de alkışladım.'], ['Usul iyi de görüntü biraz kaba.', 'Demir olsaydı daha rahat ederdim.'],
-    ['Bence de biraz süslü olabilirdi.', 'Benim başparmak da hâlâ mor.'], ['Yama dediğin dayanır, güzelliği odur.', 'Uçmuş damdan yamalısı iyidir.'],
+    ['Benim başparmak da hâlâ mor.', 'Bence de biraz süslü olabilirdi.'], ['Parmak iyileşir, uçan dam geri gelmez.', 'Uçmuş damdan yamalısı iyidir.'],
     ['Artan kalaslar köşede duruyor.'], ['Kalaslardan oturma sırası yapılmış!', 'Şu yeni sırada oturdun mu hiç?'], ['Oturdum, hafif gıcırdıyor, sevdim.', 'Fırtınadan bize sıra kaldı, güzel.']),
   'storm.risk': t(
     ['Hazırlık yapmadık, malzeme elimizde kaldı.', 'Bulutlardan korksak evden çıkmazdık.'], ['Fırtınaya hazırlıksız durmak bana göre değil.', 'Bir iki kalas çakıverseydik keşke.'],
@@ -67,8 +67,8 @@ export const ECHO_TALK = {
   'masterOffer.pay': t(
     ['{who} kaldı ya, tezgâh boş kalmadı.', 'Emeğin karşılığı verildi, helal olsun.'], ['{who} zam aldı, bize de düşer mi?', 'Kasadan epey altın çıktı bu işe.'],
     ['Usta gidince iş yarım kalırdı.', 'İyi ustanın kıymeti bilinmeli.'], ['Güzel de, ötekilerin emeği ne olacak?', 'İyi oldu ama kasa da hatırlasın.'],
-    ['Ben de sessizce çalışıyorum hani.', 'Sırayla olsa bari, sırayla.'], ['O gitse yerine kimi koyacaktık?', 'Altın döner, usta dönmez.'],
-    ['Kapısına küçük bir levha asmışlar.'], ['{who} gençlere alet almış, duydun mu?', 'Yeni aletler pırıl pırıl, gördün mü?'], ['Zam yerini bulmuş desene.', 'Usta dediğin böyle çoğalır işte.']),
+    ['Ben de sessizce çalışıyorum hani.', 'Kese bile zam istiyor artık.'], ['O gitse yerine kimi koyacaktık?', 'Altın döner, usta dönmez.'],
+    ['Kapısına küçük bir levha asmışlar.'], ['{who} yepyeni aletler almış, duydun mu?', 'Yeni aletler pırıl pırıl, gördün mü?'], ['Zam yerini bulmuş desene.', 'Usta dediğin böyle çoğalır işte.']),
   'masterOffer.feast': t(
     ['{who} için kurulan sofra ne güzeldi!', 'Loncacı bile bizde kalmak istedi, bak sen.'], ['Sofra güzel de, zam olsa kalırdı bence.', 'Bir övgüyle ne kadar oyalanır ki?'],
     ['O alkışı görünce benim de gözüm doldu.', 'Böyle sofra insanı köklendirir.'], ['Sofra biter, kira kalır demişler.', 'Güzeldi de tencere erken bitti.'],
@@ -77,7 +77,7 @@ export const ECHO_TALK = {
   'masterOffer.release': t(
     ['{who} şehre gitti, yolu açık olsun.', 'Gitmek isteyeni tutmadık, doğrusu bu.'], ['{who} gidince sokak eksik kaldı.', 'Tutsaydık kalırdı, gözü bizdeydi.'],
     ['Şehir ona iyi gelir umarım.', 'Gönlü rahat gitti, o da güzel.'], ['Doğru da, sesi kulağımda.', 'İyi dedik ama yerine kim geçecek?'],
-    ['Selam verecek biri eksildi.', 'Tezgâhına bakamıyorum bile.'], ['Zorla kalan gönülsüz çalışır.', 'Mektup yazar, unutmaz bizi.'],
+    ['Selam verecek biri eksildi.', 'Tezgâhına bakamıyorum bile.'], ['Mektup yazar, unutmaz bizi.', 'Zorla kalan gönülsüz çalışır.'],
     ['Aletleri hâlâ bıraktığı gibi asılı.'], ['{who:abl} mektup gelmiş, okudun mu?', 'Şehirden hediye paketi gelmiş!'], ['Okudum, sesi satırlardan geliyor.', 'Bizi unutmamış, içim ısındı.']),
   'neighborFeud.side': t(
     ['{who} haklıydı, açık konuşuldu.', 'Çit meselesi bitti, haklı belli oldu.'], ['{who2} pek kırgın dolaşıyor bu ara.', 'Birini haklı, birini küs ettik.'],
@@ -92,10 +92,10 @@ export const ECHO_TALK = {
   'neighborFeud.reconcile': t(
     ['{who} ile {who2} el sıkıştı, oh!', 'Barış sofrası sokağa iyi geldi.'], ['Barıştılar da çit hâlâ eğri duruyor.', 'Haklı kimdi, onu konuşan olmadı.'],
     ['Aynı tabaktan yediler, gözümle gördüm.', 'Gülüşleri bizim eve kadar geldi.'], ['Dur bakalım, bir hafta geçsin.', 'Güzel de, sebep hâlâ yerinde.'],
-    ['Ben de onu merak ediyorum.', 'Halının altı doldu biraz.'], ['Haklılık soğur, çorba soğumasın.', 'Çit eğri olsun, komşu doğru olsun.'],
+    ['Halının altı doldu biraz.', 'Ben de onu merak ediyorum.'], ['Çit eğri olsun, komşu doğru olsun.', 'Haklılık soğur, çorba soğumasın.'],
     ['Masadaki iki bardak hiç ayrılmıyor.'], ['{who} ile {who2} fidan dikmiş!', 'Çitin yerinde artık bir fidan var.'], ['Gölgesinde ilk çayı ben içerim.', 'Küslükten ağaç çıktı, ne güzel.']),
   'drought.muster': t(
-    ['Kova zincirinde kolum koptu ama değdi.', 'Bütün kasaba tek sıra oldu, ne gündü!'], ['Kollarımı hâlâ kaldıramıyorum o günden.', 'Kovaları taşıdık da, izin veren olmadı.'],
+    ['Kova zincirinde kolum koptu ama değdi.', 'Kuyudan bahçeye tek sıra olduk, ne gündü!'], ['Kollarımı hâlâ kaldıramıyorum o günden.', 'Kovaları taşıdık da, dinlenen olmadı.'],
     ['Toprağın rengi döndü, gördün mü?', 'Yanımdaki yarısını üstüme döktü.'], ['Güzeldi de, belim aynı fikirde değil.', 'Bir daha olursa sıranın sonundayım.'],
     ['Ben kaşığı bile zor tutuyorum.', 'Erken yatmak hakkımızdı bence.'], ['Fideler ayakta, kol da iyileşir.', 'Yorulduk ama birlikte yorulduk.'],
     ['Kovalar bahçenin kenarında duruyor.'], ['Suladığımız bahçeden karpuz çıkmış!', 'O karpuzda benim kovanın payı var!'], ['Tadı kol ağrısını unutturdu.', 'Çekirdeğini saklıyorum, yine ekeriz.']),
@@ -111,8 +111,8 @@ export const ECHO_TALK = {
     ['Korkuluk çatlağın başında nöbette.'], ['Bahçıvanlar yağmur fıçısı istemiş.', 'Şu fıçı fikrini duydun mu?'], ['Akıllıca, keşke önceden olsaydı.', 'Duydum, çizimi bile varmış.']),
   'census.send': t(
     ['Gönüllülere azık verdik, yüzleri güldü.', 'Krallık defterinde adımız iyi yazıldı.'], ['Gençler giderken boğazım düğümlendi.', 'O azıkla bir hafta yerdik biz.'],
-    ['Börekleri sınırı görmez, söyleyeyim.', 'Uğurlamak da bir ustalıktır.'], ['İyi yazıldı da, gidenler genç daha.', 'Ad güzel, ama akşam sofrası sessiz.'],
-    ['El sallarken gözüme toz kaçtı.', 'Anneleri düşünüyorum, ne zor.'], ['Kendi istekleriyle gittiler, unutma.', 'Aç yollamaktan iyidir komşu.'],
+    ['O börekler sınırı görmez, söyleyeyim.', 'Uğurlamak da bir ustalıktır.'], ['İyi yazıldı da, gidenler genç daha.', 'Ad güzel, ama akşam sofrası sessiz.'],
+    ['El sallarken gözüme toz kaçtı.', 'Çuvalı bağlarken ben de iç çektim.'], ['Kendi istekleriyle gittiler, unutma.', 'Aç yollamaktan iyidir komşu.'],
     ['Krallık bayrağı hâlâ meydanda.'], ['Gönüllüler dönmüş, torba bile yıkanmış!', 'Bize nişan getirmişler, gördün mü?'], ['Sağ salim ya, gerisi boş.', 'Torbayı yıkayan gençten korkma.']),
   'census.pay': t(
     ['Bedeli ödedik, kimse yola çıkmadı.', 'Altın gitti ama herkes sofrada.'], ['Memurun kesesi bizden dolgun gitti.', 'O altınla iki dam onarılırdı.'],
@@ -142,12 +142,12 @@ export const ECHO_TALK = {
   'travelingTheater.pay': t(
     ['Kral tacını çorbada buldu ya, öldüm!', 'Gerçek sahne gördük, unutulur mu?'], ['Oyun güzeldi de, altın da güzeldi.', 'O gece kahkahadan uyuyamadım, sizden.'],
     ['Soytarının düşüşüne hâlâ gülüyorum.', 'Perde açılınca nefesimi tuttum.'], ['Güldük de, kese ağladı biraz.', 'Son sahne bana biraz uzun geldi.'],
-    ['Ben de yastıkla kulak kapattım.', 'Bir oyuna o kadar para... Neyse.'], ['Gülmenin fiyatı olmaz komşu.', 'Çocukların yüzünü görmedin mi?'],
+    ['Bir oyuna o kadar para... Neyse.', 'Ben de yastıkla kulak kapattım.'], ['Gülmenin fiyatı olmaz komşu.', 'Çocukların yüzünü görmedin mi?'],
     ['Sahne tahtaları meydanda kaldı.'], ['Yeni oyunda bizim meydan varmış!', 'Oyuncu geri gelmiş, bizi oynuyorlar!'], ['Beni kim oynuyor acaba?', 'Ünlü olduk desene.']),
   'travelingTheater.feed': t(
     ['Oyuncular doydu, biz güldük. Denk oldu.', 'Küçük oyun, büyük kahkaha!'], ['Gösteri kısaydı, sofra uzundu.', 'Perdesiz tiyatro mu olurmuş?'],
     ['Aç ayı lafına hâlâ gülüyorum.', 'Karnı tok oyuncu güzel düşüyor.'], ['Güldük de, tam sahne olsa başkaydı.', 'Kısacık sürdü, doyamadım.'],
-    ['Onlar yedi, biz iki dakika güldük.', 'Ben tam oturmuştum, bitti.'], ['Kasadan altın çıkmadı, unutma.', 'Perde yoktu ama yürek vardı.'],
+    ['Onlar yedi, biz iki dakika güldük.', 'Bir çarşaf gerseler ona da razıydım.'], ['Kasadan altın çıkmadı, unutma.', 'Perde yoktu ama yürek vardı.'],
     ['Kostüm sandığını burada unutmuşlar.'], ['Soytarı tencereyi reçelle getirmiş!', 'Boş tencere dolu dönmüş, gördün mü?'], ['Şakalar da içindeymiş, dikkat.', 'Böyle misafir her gün gelsin.']),
   'travelingTheater.refuse': t(
     ['Tiyatro gitti, iş vaktinde bitti.', 'O gece sessizdi, güzel uyudum.'], ['Tiyatroyu çevirdik, çocuklar pek üzüldü.', 'Bir gece gülsek kıyamet mi kopardı?'],
@@ -155,9 +155,9 @@ export const ECHO_TALK = {
     ['Kapıdan nasıl baktılar, gördüm.', 'Arabaları ne kadar renkliydi...'], ['Yine gelirler, yol hep aynı yol.', 'Çocuklar oyunu kendileri buluyor.'],
     ['Çocuklar sandıktan sahne yapmış.'], ['Çocukların oyununu izledin mi?', 'Tavuklu kral oyununu duydun mu?'], ['İzledim, tavuk çok başarılıydı.', 'Kumpanyadan iyi olmuş vallahi.']),
   'lostChild.all': t(
-    ['Meşalelerle ormana indik, {who} bulundu!', 'Herkes aynı adı seslendi, tüylerim kalktı.'], ['Herkesi ormana döktük, işler kaldı.', 'O geceden beri ayaklarım sızlıyor.'],
+    ['Meşalelerle ormana indik, {who} bulundu!', 'Herkes aynı adı seslendi, içim titredi.'], ['Herkesi ormana döktük, işler kaldı.', 'O geceden beri ayaklarım sızlıyor.'],
     ['Kovukta uyuyormuş, masal gibi.', 'Böyle günde belli oluyor kasaba.'], ['Bulundu ya. Ama hepimiz tükendik.', 'Güzeldi de, bekçiler de yeterdi.'],
-    ['Bacaklarım bana küstü.', 'Yarımızı yollasak da olurdu.'], ['Senin çocuğun olsa ne derdin?', 'Yorgunluk geçer, o gece geçmezdi.'],
+    ['Yarımızı yollasak da olurdu.', 'Bacaklarım bana küstü.'], ['Senin çocuğun olsa ne derdin?', 'Yorgunluk geçer, o gece geçmezdi.'],
     ['Orman kıyısında bir meşale kalmış.'], ['{who} arayanları resme dökmüş!', 'Resimdeki sincabı gördün mü?'], ['Meşaleler güneş gibiymiş, doğru.', 'Beni de çizmiş, kulağım kocaman.']),
   'lostChild.guards': t(
     ['Bekçiler {who:acc} buldu, işin ehli.', 'Sessizce arayıp buldular, helal olsun.'], ['Bekçiler ararken elim kolum bağlıydı.', 'Hepimiz çıksak daha çabuk bulunurdu.'],
@@ -167,12 +167,12 @@ export const ECHO_TALK = {
   'lostChild.wait': t(
     ['Sabahı bekledik, {who} kendi döndü.', 'Karanlıkta aramak da tehlikeliydi.'], ['O gece kimse kapıya çıkmadı, ayıp.', '{who:gen} ailesi hâlâ kırgın.'],
     ['Döndü ya, gerisi laf.', 'Gün ışığı en iyi fenerdir.'], ['Kendi döndü de, ya dönmeseydi?', 'Bari seslenseydik ormana.'],
-    ['Selam verdim, başlarını çevirdiler.', 'Benim de içimde kaldı o gece.'], ['Kötü niyet yoktu, onlar da anlar.', 'Zaman lazım, biraz da çay.'],
+    ['Benim de içimde kaldı o gece.', 'Selam verdim, başlarını çevirdiler.'], ['Kötü niyet yoktu, onlar da anlar.', 'Zaman lazım, biraz da çay.'],
     ['Kapılarında bir fener yanıyor.'], ['O kapıdaki feneri konuşuyor herkes.', '{who:gen} ailesiyle görüşülmüş.'], ['Fenerin sönmesi zaman ister.', 'İyi olmuş, içeride kalmasın.']),
   'bumperHarvest.feast': t(
     ['Hasat şöleninde kemerim koptu!', 'O dolmayı kim yaptı, bilen var mı?'], ['Şölen bitti, tencereler bana kaldı.', 'O kadarını satsak altın olurdu.'],
     ['Ben iki delik gevşettim, sus.', 'Bereket dediğin paylaşınca güzel.'], ['Güzeldi de, mide aynı fikirde değil.', 'Bir kısmını saklasaydık keşke.'],
-    ['Yıkadım yıkadım bitmedi.', 'Kervan da tam geçiyordu hani.'], ['Altın o gece türkü söylemezdi.', 'Bir gün de böyle olsun komşu.'],
+    ['Yıkadım yıkadım bitmedi.', 'Kervan da tam geçiyordu hani.'], ['Bir gün de böyle olsun komşu.', 'Altın o gece türkü söylemezdi.'],
     ['Başak demetleri hâlâ süs duruyor.'], ['Komşu köy tencereyi dolu yollamış!', 'Tencere içinde ne geldi, gördün mü?'], ['Boş kap yola çıkmazmış, güzel töre.', 'Gördüm, kapağını ben açtım.']),
   'bumperHarvest.sell': t(
     ['Fazla kabak altına döndü, iyi iş.', 'Kervan yüklendi, ambar nefes aldı.'], ['Koca hasadı sattık, bir şölen yapmadık.', 'Kabaklar gitti, sofra eksik kaldı.'],

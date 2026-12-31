@@ -1,5 +1,5 @@
 // (57) docs/playtest/img57 görüntüleri: 12 kararın aynı günü ve dönüşü (gerçek kayıt, yakından), karar penceresi (masaüstü ve telefon).
-// Bildirim ve kartlar gizlenir. Sunucu açık olmalı. Kullanım: node tools/sim/shots57.mjs [--only refugees.feed,...] [--dir klasör] [--part 1/3] [--save ad] [--moment day|trace|back]
+// Bildirim ve kartlar gizlenir. Sunucu açık olmalı. Kullanım: node tools/sim/shots57.mjs [--only refugees.feed,...] [--dir klasör] [--part 1/3] [--save ad] [--moment day|eve|night|trace|back]
 import fs from 'fs';
 import { openGame, parseArgs } from './lib.mjs';
 import { readSave, installEcho } from './scene57.mjs';
@@ -9,9 +9,9 @@ const dir = options.dir ?? 'docs/playtest/img57';
 fs.mkdirSync(dir, { recursive: true });
 // [seçenek, çekilecek anlar, yakınlık, aynı gün anının oranı]
 const PLAN = [
-  ['refugees.feed', 'day,trace,back'], ['bards.fair', 'day,back'], ['storm.fortifyStone', 'day,trace,back'], ['wolves.dogs', 'day,back'], ['wolves.fence', 'trace'], ['masterOffer.feast', 'day,back'],
+  ['refugees.feed', 'day,trace,back'], ['bards.fair', 'day,eve,back'], ['bards.show', 'eve'], ['storm.fortifyStone', 'day,trace,back'], ['wolves.dogs', 'day,back'], ['wolves.fence', 'trace'], ['masterOffer.feast', 'day,eve,back'],
   ['neighborFeud.reconcile', 'day,back'], ['neighborFeud.side', 'day'], ['drought.muster', 'day,back'], ['drought.wait', 'day'], ['census.refuse', 'day,back'], ['plagueRumor.close', 'day'], ['plagueRumor.herbs', 'day,back'],
-  ['travelingTheater.pay', 'day,trace,back'], ['travelingTheater.refuse', 'back'], ['lostChild.all', 'day,back'], ['bumperHarvest.feast', 'day,back'],
+  ['travelingTheater.pay', 'day,eve,trace,back'], ['travelingTheater.refuse', 'back'], ['lostChild.all', 'night,day,back'], ['lostChild.guards', 'night,day'], ['lostChild.wait', 'day'], ['bumperHarvest.feast', 'day,eve,back'],
 ];
 // Baloncuğu asıl eşyayı örten kareler söz bittikten sonra çekilir
 const QUIET = ['refugees.feed', 'plagueRumor.herbs', 'plagueRumor.close', 'storm.fortifyStone'];
@@ -24,9 +24,9 @@ await page.addStyleTag({ content: '#ui-layer { display: none !important; }' });
 const list = PLAN.filter(([k], i) => (only ? only.includes(k) : i % parts === part - 1));
 for (const [key, moments] of list) {
   const [k, o] = key.split('.');
-  await page.evaluate(({ raw, k, o }) => { const H = echo57; H.load(raw, H.DILEMMAS[k].requires?.seasons); H.to(4); H.prepare(k, o); H.to(10); H.prepare(k, o); H.open(k); H.choose(o); }, { raw, k, o });
+  await page.evaluate(({ raw, k, o }) => { const H = echo57; H.load(raw, H.DILEMMAS[k].requires?.seasons); H.to(4); H.prepare(k, o); H.to(H.hourOf(k)); H.prepare(k, o); H.open(k); H.choose(o); }, { raw, k, o });
   for (const m of moments.split(',').filter((x) => !options.moment || options.moment === x)) {
-    const info = await page.evaluate(({ m, quiet }) => {
+    const info = await page.evaluate(({ m, quiet, k, o }) => {
       const H = echo57;
       const st = game.state;
       const sc = game.scenes.current;
@@ -49,6 +49,28 @@ for (const [key, moments] of list) {
         st.time.speed = 4;
         return { people: s.guests.length + s.folk.filter((f) => f.c && f.m.arrived).length, saying: [...s.guests, ...s.folk].map((r) => r.c?.speech?.text).filter(Boolean) };
       };
+      if (m === 'eve') { // akşam 18:00 civarı, sahnenin çevresiyle
+        const s = H.scene('day');
+        while (st.time.hour < 18 || (st.time.hour === 18 && st.time.minute < 25)) H.tick();
+        for (let i = 0; i < 600 && ![...s.guests, ...s.folk].some((r) => r.c?.speech); i++) H.tick();
+        look(s.x, s.y + 1, 3);
+        return { people: s.folk.filter((f) => f.c && f.m.arrived).length };
+      }
+      if (m === 'night') { // arama sürerken: bütün kollar bir karede
+        for (let i = 0; i < 2000 && H.scene('day').phase !== 'play'; i++) H.tick();
+        const s = H.scene('day');
+        H.tick(o === 'guards' ? 700 : 60);
+        look(s.x, s.y, 2.5);
+        return { people: s.guests.length + s.folk.filter((f) => f.c && f.m.arrived).length, kid: st.characters.some((c) => c.away?.lost) };
+      }
+      if (m === 'day' && k === 'lostChild') { // çocuk bulununca
+        for (let i = 0; i < 225 * 16 && !(H.scene('day')?.second && H.scene('day').phase === 'play'); i++) H.tick();
+        const s = H.scene('day');
+        for (let i = 0; i < 1200 && !s.folk.some((f) => f.lost && f.m?.arrived); i++) H.tick();
+        for (let i = 0; i < 400 && ![...s.guests, ...s.folk].some((r) => r.c?.speech); i++) H.tick();
+        look(s.x, s.y);
+        return { at: `${st.time.hour}:${Math.floor(st.time.minute)}`, people: s.guests.length + s.folk.filter((f) => f.c && f.m.arrived).length };
+      }
       if (m === 'day') {
         const s = H.scene('day');
         const r = mid(s);
@@ -71,8 +93,8 @@ for (const [key, moments] of list) {
       const r = mid(s);
       look(s.x, s.y);
       return r;
-    }, { m, quiet: QUIET.includes(key) });
-    const file = `${key.replace('.', '-')}-${{ day: 'ayni-gun', trace: 'iz', back: 'donus' }[m]}.png`;
+    }, { m, quiet: QUIET.includes(key), k, o });
+    const file = `${key.replace('.', '-')}-${{ day: 'ayni-gun', eve: 'aksam', night: 'arama', trace: 'iz', back: 'donus' }[m]}.png`;
     await page.screenshot({ path: `${dir}/${file}` });
     console.log(file, JSON.stringify(info));
   }

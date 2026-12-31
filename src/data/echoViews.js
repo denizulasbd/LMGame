@@ -76,7 +76,7 @@ export const ECHO_VIEWS = {
     v('buy', 'Kolum kalkmıyor bu sıcakta. Erzağı kervandan alalım.', ['sleepyhead', 'tired', 'elder']),
     v('buy', 'Altın kasada durur, ekmek sofrada. Alalım derim.', ['glutton', 'any', 'grumpy'], 'rich'),
     v('buy', 'İşimiz başımızdan aşkın. Dışarıdan almak daha akıllıca.', ['introvert', 'any']),
-    v('wait', 'Bulutlar toplanıyor sanki. Bekleyelim, yağar.', ['natureLover', 'cheerful', 'any']),
+    v('wait', 'İçime doğuyor, yağmur yolda. Biraz daha bekleyelim.', ['natureLover', 'cheerful', 'any']),
     v('wait', 'Kiler dolu, telaşa gerek yok. Biraz bekleyelim.', ['introvert', 'sleepyhead', 'any'], 'full'),
   ],
   census: [
@@ -109,7 +109,7 @@ export const ECHO_VIEWS = {
   lostChild: [
     v('all', 'Ne duruyoruz? Herkes meşalesini alsın, hemen arayalım!', ['parent', 'socialButterfly', 'any']),
     v('all', '{who} benim canım! Yalvarırım herkesi çağırın.', ['kin']),
-    v('all', 'Nerede saklanır biliyorum! Ben de gelebilir miyim?', ['child']),
+    v('all', 'Nerede saklanır biliyorum! Hep birlikte bakalım mı?', ['child']),
     v('guards', 'Ormanı bekçiler bilir. Kalabalık izi bozar.', ['hardworking', 'ambitious', 'any'], 'tower'),
     v('guards', 'Ben uyuyakalırım yolda. Gözü keskin bekçiler gitsin.', ['sleepyhead', 'introvert', 'tired'], 'tower'),
     v('wait', 'Karanlıkta herkes kaybolur. Gün ağarsın, bakarız.', ['elder', 'natureLover']),

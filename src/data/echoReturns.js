@@ -3,6 +3,7 @@
 //   need   : dönüşün konusu olan kişiler (who | who2 | dog | kid | parent); yoksa alt metni ya da sessiz iptal
 //   fx     : küçük etki { food, wood, wool, gold (kaynak), fun, all / who / who2 / parents / youth (sadakat), rel (ilişki), rep (itibar) }
 //   soft   : o kişi gelirse gelir, beklenmez
+//   noYouth: kasabada genç yokken değişen parçalar
 //   late   : yolcu 16:00da yola çıkar, komşular mesai bitince (17:00) gelir: konusu çalışan iki komşu olan dönüşler
 //   scene  : haritadaki an (biçimi echoScenes.js ile aynı) · on: 'festival' (sıradan akşam şenliğiyle gelir)
 //   ask    : ikinci küçük seçim { title, text, options: [{ id, label, cost, fx, requires?, result, act? }] } (var olan karar penceresi)
@@ -160,10 +161,17 @@ export const ECHO_RETURNS = {
     now: '{who} artan parasıyla bir takım alet alıp kasabanın gençlerine armağan etti: "Usta dediğin çoğalır."',
     need: ['who'],
     fx: { youth: 4 },
+    // Kasabada genç yoksa aletler tezgâhın duvarına asılır
+    noYouth: {
+      now: '{who} artan parasıyla bir takım alet alıp tezgâhının duvarına astı: "Elini süren öğrenir, buyursun gelsin."',
+      fx: { fun: 1 },
+      folk: { 1: { s: [1, 1], a: ['think<', 'hold:wrench<', 'bow<'] } },
+      say: [[['g0', 'Bu keserler şehirde kapış kapış gidiyor.']], [['f0', 'Duvarda dursun, isteyen alsın kullansın.'], ['f1', 'Ben de şu gıcırdayan kapıya bakarım.']]],
+    },
     scene: {
       at: 'work:who', h, props: [['toolRack', 0, 0]], keep: 2,
       guests: [{ l: 'trader', s: [2, 1], a: ['hold:wrench<', 'clap<', 'laugh<', 'wave<'] }],
-      folk: [{ r: 'who', s: [-1, 1], a: ['give:wrench>', 'think>', 'clap>'] }, { s: [1, 1], a: ['hold:wrench<', 'cheer<', 'bow<'] }, { s: [-2, 0], a: ['clap>', 'clap>', 'laugh>'] }],
+      folk: [{ r: 'who', s: [-1, 1], a: ['give:wrench>', 'think>', 'clap>'] }, { f: 'youth', s: [1, 1], a: ['hold:wrench<', 'cheer<', 'bow<'] }, { s: [-2, 0], a: ['clap>', 'clap>', 'laugh>'] }],
       say: [[['g0', 'Bu keserler şehirde kapış kapış gidiyor.']], [['f0', 'Al, bu senin. Kırma demem, öğren derim.'], ['f1', 'Kırarsam da öğrenmiş sayılır mıyım?']]],
     },
   },
@@ -277,8 +285,8 @@ export const ECHO_RETURNS = {
       title: 'Yağmur Fıçısı', icon: 'sun',
       text: 'Bahçede bir çizim var: damdan akan yağmuru tutacak koca bir fıçı. "Bir dahaki kuraklıkta gökyüzüne değil, buna bakarız," diyorlar.',
       options: [
-        { id: 'build', label: 'Fıçıyı yaptır', cost: { wood: 15 }, fx: { all: 1, food: 6 }, result: 'Fıçı bahçenin köşesine kuruldu. Şimdi herkes ilk yağmuru sabırsızlıkla bekliyor.', act: 'barrel' },
-        { id: 'later', label: 'Yağmuru bekleyelim', fx: {}, result: 'Çizim katlanıp cebe girdi. "Fıçı bekler," dediler, "biz de bekleriz."', default: true },
+        { id: 'build', label: 'Fıçıyı yaptır', cost: { wood: 15 }, fx: { all: 1, food: 6 }, result: 'Fıçı bahçenin köşesine kuruldu. Şimdi herkes bir sonraki yağmuru sabırsızlıkla bekliyor.', act: 'barrel' },
+        { id: 'later', label: 'Şimdilik kalsın', fx: {}, result: 'Çizim katlanıp cebe girdi. "Fıçı bekler," dediler, "biz de bekleriz."', default: true },
       ],
     },
     scene: {
@@ -378,7 +386,7 @@ export const ECHO_RETURNS = {
       at: 'plaza', h, props: [['stageBoards', 0, 0]],
       guests: [{ l: 'actorA', s: [1, 1], a: ['hold:mask', 'cheer', 'dance', 'bow'] }],
       folk: [{ s: [-1, 1], a: ['laugh', 'clap', 'cheer'] }, { f: 'kid', s: [2, 1], a: ['cheer', 'laugh', 'clap'] }, { s: [-2, 0], a: ['think>', 'laugh>', 'clap>'] }],
-      say: [[['g0', 'İkinci perde: kral bu meydanda kaybolur!'], ['f0', 'Meydan küçük, nasıl kaybolmuş?']], [['g0', 'Çorbaya bakarken. Hep çorbaya bakarken.']]],
+      say: [[['g0', 'İkinci perde: kral bu meydanda kaybolur!'], ['f0', 'Meydan küçük, nasıl kaybolmuş?'], ['g0', 'Çorbaya bakarken. Hep çorbaya bakarken.']]],
     },
   },
   'travelingTheater.feed': {
@@ -389,7 +397,7 @@ export const ECHO_RETURNS = {
       at: 'plaza', h, props: [['costumeBox', 0, 0]],
       guests: [{ l: 'actorB', s: [1, 1], a: ['hold:soupPot<', 'give:jar<', 'tumble', 'bow'] }],
       folk: [{ s: [-1, 1], a: ['laugh>', 'hold:jar>', 'clap>'] }, { f: 'kid', s: [2, 1], a: ['laugh<', 'cheer<', 'clap<'] }, { s: [-2, 0], a: ['think>', 'laugh>', 'clap>'] }],
-      say: [[['g0', 'Tencere boş dönmez, bizde töredir.'], ['f0', 'Şakaları da mı içine koydun?']], [['g0', 'Kapağı açınca kaçtılar, yakalayın!']]],
+      say: [[['g0', 'Tencere boş dönmez, bizde töredir.'], ['f0', 'Şakaları da mı içine koydun?'], ['g0', 'Kapağı açınca kaçtılar, yakalayın!']]],
     },
   },
   'travelingTheater.refuse': {
@@ -434,7 +442,7 @@ export const ECHO_RETURNS = {
       at: 'home:who', h, props: [['giftBox', 0, 0]],
       guests: [{ l: 'guard', s: [1, 1], a: ['give:whistle<', 'laugh<', 'wave<'] }, { l: 'guardB', s: [2, 0], a: ['laugh<', 'sulk<', 'wave<'] }],
       folk: [{ r: 'who', s: [-1, 1], a: ['cheer>', 'hold:whistle', 'laugh'] }, { r: 'parentA', s: [-2, 0], a: ['bow>', 'laugh>', 'wave>'] }],
-      say: [[['g0', 'İki kere çal, koşarız.'], ['f0', 'Ya yalnızca canım sıkılırsa?']], [['g1', 'O zaman bir kere çal, yürürüz.']]],
+      say: [[['g0', 'İki kere çal, koşarız.'], ['f0', 'Ya yalnızca canım sıkılırsa?'], ['g1', 'O zaman bir kere çal, yürürüz.']]],
     },
   },
   'lostChild.wait': {

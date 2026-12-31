@@ -2,6 +2,7 @@
 //   1) 'dilemma:opened'   -> açık pencereye sakinlerin görüşleri yazılır (active.views; kayda pencereyle girer)
 //   2) 'dilemma:resolved' -> dinlenenler sevinir, dinlenmeyenler kırılır; aynı gün sahnesi kurulur (kafile kasabanın girişinden yürüyerek gelir)
 //   3) iz                 -> sahne bitince birkaç gün küçük çizim; bazılarında akşamüstü küçük bir an (yalnızca boş sakinlerle)
+//   *) bütün kasabanın kararı (def.crowd): gündüz sahne kurulur, akşam boştaki sakinler toplanır (EchoCrowd.js); kayıp çocuk: LostChild.js
 //   4) dönüş              -> vadesi gelince 11:00-17:00 arası haritada an + 'echo:returned' (hikâye kartı, günlük, Yıllık); bazıları ikinci seçim sorar
 // Dışarıdan gelenler world.travelers'tadır: nüfusa, konuta, işe karışmaz. Sakinler yalnızca boşken (ya da iki işin arasında, kısa süre) katılır;
 // yazılı bedeli enerji olan seferberlikte işteki de çağrılır. Uyku, yemek, tedavi bölünmez. Zar çekmez.
@@ -10,6 +11,7 @@ import { ACTIVITIES } from '../data/activities.js';
 import { Character } from '../entities/Character.js';
 import { isBedtime, isWorkHours } from '../ai/TraitProfile.js';
 import { getSeason } from '../data/seasons.js';
+import { isRainActive } from '../data/weather.js';
 import { SPECIAL_DEFAULTS } from '../data/echoKeep.js';
 import { coverMap } from '../rendering/CoverMap.js';
 import { getEchoSprite } from '../art/sprites/echoProps.js';
@@ -20,8 +22,10 @@ import { recordLine } from './SpeechFilter.js';
 import { removeTag } from './Chemistry.js';
 import { freeBeds } from './TownStatus.js';
 import { gateOf, targetsFor, footprint, findSpot } from './EchoPlaces.js';
+import { crowdWant, crewSize, crowdSeats, ownTiles, plazaSpot, crowdPlace, openSlots, chainSlots, searchPosts } from './EchoCrowd.js';
+import { childLost, dawnOf, hideChild, showChild } from './LostChild.js';
 import {
-  isEchoDilemma, echoesOf, sceneOf, returnOf, pickViews, dueDay, blockedBy, townBusy, soupTarget, effectOf, askDef, varsOf, fillVars, returnText, returnLine,
+  isEchoDilemma, echoesOf, sceneOf, returnOf, returnFor, isYoung, pickViews, dueDay, blockedBy, townBusy, soupTarget, effectOf, askDef, varsOf, fillVars, returnText, returnLine,
   parentsOf, portraitFor, isSpent, keyOf,
 } from './Echoes.js';
 
@@ -60,6 +64,7 @@ export class EchoSystem {
     this.sceneSeq = 1;
     this.log = []; // ölçüm ve oyun günlüğü (kaydedilmez)
     this.heard = { fell: [], kind: [], recruit: null };
+    this.leftAt = new Map(); // sahneden kalkan sakin -> dakika (hemen geri çağrılmaz, ama akşam dönebilir)
     world.travelers = [];
     this.unsubscribers = [];
     if (attract) return;
@@ -73,8 +78,9 @@ export class EchoSystem {
     on('storm:struck', ({ kind, damaged } = {}) => this.onStruck(kind, damaged ?? []));
     on('time:newDay', () => this.onNewDay());
     on('time:hour', (hour) => this.onHour(hour));
-    on('festival:started', ({ festival, fair } = {}) => this.onFestival(Boolean(festival || fair)));
+    on('festival:started', ({ festival, fair } = {}) => { this.joinFestival(); this.onFestival(Boolean(festival || fair)); });
     for (const name of ['crisis:fireStarted', 'revolt:started', 'rally:rung']) on(name, () => this.scenes.slice().forEach((s) => this.releaseFolk(s)));
+    on('weather:changed', () => this.buildTraces());
     on('building:placed', () => this.onGround());
     on('map:parcelOpened', () => (this.gate = null));
     on('building:removed', () => { this.gate = null; this.buildTraces(); });
@@ -103,14 +109,16 @@ export class EchoSystem {
     const echo = this.state.echoes.q[live.i];
     delete this.state.echoes.live;
     if (!echo || live.e - this.state.totalMinutes < 20) return;
-    const def = live.b ? returnOf(echo)?.scene : sceneOf(echo);
+    const def = live.b ? returnFor(this.state, echo)?.scene : sceneOf(echo);
     if (def) this.start(echo, live.b ? 'back' : 'day', def, { at: live.b ? echo.p2 : echo.p, until: live.e, inPlace: true });
+    if (this.state.events.festival.active) this.joinFestival();
   }
 
   // ---------------------------------------------------------------------------------------------------------------- 1) görüşler
 
   onOpened(active) {
     if (!active || active.kind || !isEchoDilemma(active.id)) return;
+    if (active.id === 'lostChild') this.hideLost(this.world.getCharacter(active.who));
     this.heard = { fell: [], kind: [], recruit: null };
     if (active.views) { // kayıttan açılan pencere: ayrılmış olan konuşmaz
       active.views = active.views.filter((v) => v && this.world.getCharacter(v.id) && typeof v.t === 'string');
@@ -141,8 +149,10 @@ export class EchoSystem {
     this.hear(p, echo);
     this.store.q = [...this.store.q.filter((e) => !isSpent(e, day)), echo];
     while (this.store.q.length > R.maxItems) this.store.q.splice(Math.max(0, this.store.q.findIndex((e) => Number.isFinite(e.r))), 1);
-    const scene = this.start(echo, 'day', sceneOf(echo));
-    if (scene) p.place = { x: scene.x, y: scene.y };
+    if (echo.k === 'lostChild') this.hideLost(who);
+    const scene = sceneOf(echo).start ? null : this.start(echo, 'day', sceneOf(echo));
+    const place = scene ?? (who ? this.placeOf(echo, sceneOf(echo))[0] : null);
+    if (place) p.place = { x: place.x, y: place.y };
     this.events.emit('echo:started', { echo, scene });
   }
 
@@ -187,6 +197,7 @@ export class EchoSystem {
   }
 
   onHour(hour) {
+    if (childLost(this.state)) this.lostMorning(hour);
     if (hour >= R.back.hours[0] && hour <= R.back.hours[1]) this.tryReturn(hour);
     if (hour >= R.daily.hour && hour < R.daily.until) this.tryDaily();
   }
@@ -208,7 +219,7 @@ export class EchoSystem {
     if (state.echoes?.day === day || this.scenes.some((s) => s.kind !== 'daily') || !echoesOf(state).length) return false;
     if (this.decidedToday() || townBusy(state)) return false;
     for (const e of this.waiting()) {
-      const def = returnOf(e);
+      const def = returnFor(state, e);
       if (def.on === 'festival' && !festival && !(day >= e.d + R.back.festivalLast && hour >= 16)) continue; // ozanlar akşam şenliğini bekler
       if (festival && def.on !== 'festival') continue;
       if (def.late && hour < R.back.lateFrom) continue; // yolcu mesai bitmeden yola çıkar; konusu çalışan komşular mesai bitince gelir
@@ -251,7 +262,7 @@ export class EchoSystem {
     echo.r = this.state.time.day;
     this.store.day = echo.r;
     echo.p2 = [scene.x, scene.y];
-    const def = returnOf(echo);
+    const def = returnFor(this.state, echo);
     const place = { x: scene.x, y: scene.y };
     if (def.ask && this.dilemmas().openEcho(echo)) {
       this.log.push({ t: 'ask', k: echo.k, o: echo.o, d: echo.d, day: echo.r });
@@ -331,25 +342,37 @@ export class EchoSystem {
     if (!def) return null;
     const { state, world } = this;
     const now = state.totalMinutes;
+    const blocked = this.taken();
+    const people = state.characters.length;
+    if (def.crowd) { // bütün kasabanın kararı: meydanda, kalabalığa yer kalacak düzenle
+      const found = plazaSpot(world, def, { propWidth, want: crowdWant(people), day: state.time.day, blocked, at });
+      if (!found) return null;
+      def = found.def;
+      at = [found.spot.x, found.spot.y];
+    }
     const need = footprint(def, propWidth);
     const targets = at ? [{ x: at[0], y: at[1] }] : this.placeOf(echo, def);
-    const spot = findSpot(world, targets, need, { day: state.time.day, blocked: this.taken(), radius: at ? 1 : R.scene.radius });
+    const spot = findSpot(world, targets, need, { day: state.time.day, blocked, radius: def.crowd ? 0 : at ? 1 : R.scene.radius });
     if (!spot) return null;
     const id = `echo${this.sceneSeq++}`;
     const till = def.till ? Math.floor(now / 1440) * 1440 + def.till * 60 : null;
     const scene = {
       id, echo, kind, def, x: spot.x, y: spot.y, seen: spot.seen, phase: 'come', born: now, playAt: null, endAt: until, till,
       guests: [], folk: (def.folk ?? []).map((f, i) => ({ ...f, i, c: null, m: null, since: 0 })), tiles: need.must.concat(need.nice).map(([x, y]) => [spot.x + x, spot.y + y]).filter(([x, y]) => world.map.isWalkable(x, y)),
-      props: (def.props ?? []).map(([name, x, y]) => ({ kind: name, x: (spot.x + x) * T + 8, y: (spot.y + y) * T + 14 })), lines: [], say: 0, turn: 0, wait: 0, speaking: null, joined: new Set(), vis: { n: 0, ok: 0 },
+      props: (def.props ?? []).map(([name, x, y]) => ({ kind: name, x: (spot.x + x) * T + 8, y: (spot.y + y) * T + 14 })), lines: [], list: def.say ?? [], say: 0, turn: 0, cast: null, wait: 0, speaking: null, joined: new Set(), second: false, from: null, vis: { n: 0, ok: 0 },
     };
+    openSlots(world, spot, scene.folk, ownTiles(def, propWidth), blocked);
+    if (def.crew) this.addCrew(scene, crewSize(people), blocked);
+    if (def.roam) scene.posts = searchPosts(world, scene, 3, { day: state.time.day, size: 2, blocked });
     // İz ve kayıt: aynı gün anının yeri kararın yeridir; dönüşünki ayrı yazılır
     if (kind === 'day') echo.p = [spot.x, spot.y];
     if (kind === 'back') echo.p2 = [spot.x, spot.y];
     this.spawnGuests(scene, inPlace);
-    this.placeSpecials(scene, inPlace);
+    this.placeSpecials(scene);
     this.scenes.push(scene);
     this.syncTravelers();
     if (kind !== 'daily') this.store.live = { i: this.store.q.indexOf(echo), b: kind === 'back' ? 1 : 0, e: Math.floor(until ?? till ?? now + (def.h ?? 2) * 60 + R.scene.arriveMax) };
+    if (def.find === 'start') this.findChild(scene);
     if (inPlace || !scene.guests.length && kind !== 'day' && kind !== 'daily') this.play(scene);
     if (kind === 'day') this.buildTraces();
     return scene;
@@ -389,6 +412,7 @@ export class EchoSystem {
   }
 
   parkOf(scene, g) {
+    if (g.parked) return g.parked;
     return { x: (scene.x + g.park[0]) * T, y: (scene.y + g.park[1]) * T + 13, left: true };
   }
 
@@ -396,19 +420,9 @@ export class EchoSystem {
     this.world.travelers = this.scenes.flatMap((s) => s.guests.map((g) => g.c));
   }
 
-  /** Kayıp çocuk, nöbetçi köpek ve seferberlik: sahnenin baştan belli oyuncuları. */
-  placeSpecials(scene, inPlace) {
+  /** Nöbetçi köpek: sahnenin baştan belli oyuncusu. */
+  placeSpecials(scene) {
     const { echo, def } = scene;
-    const { world } = this;
-    if (echo.k === 'lostChild' && scene.kind === 'day') {
-      const kid = world.getCharacter(echo.w);
-      if (kid && !kid.away) {
-        const slot = scene.folk.find((f) => f.r === 'who');
-        const far = def.late && !inPlace ? this.lateStart(scene) : null;
-        this.claim(scene, slot, kid, true);
-        Object.assign(kid, world.standPoint(far?.x ?? scene.x + slot.s[0], far?.y ?? scene.y + slot.s[1]));
-      }
-    }
     if (def.dog) {
       const dog = this.state.animals.find((a) => a.kind === 'dog' && (!echo.n?.[2] || a.name === echo.n[2]));
       if (dog && !dog._mahalleId) {
@@ -454,8 +468,8 @@ export class EchoSystem {
     this.behavior.leaveBuilding(c);
     c.visible = true;
     c.pose = 'stand';
-    c.hurry = 1.35;
-    c.task = { activity: 'mahalle', phase: 'perform', elapsed: 0, duration: 900, mahalleId: scene.id, mahalleKey: 'echo' };
+    c.hurry = slot.crowd || slot.crew ? R.crowd.hurry : 1.35;
+    c.task = { activity: 'mahalle', phase: 'perform', elapsed: 0, duration: 900, mahalleId: scene.id, mahalleKey: 'echo', ...(slot.lost ? { hold: true } : {}) };
     c._inMahalle = scene.id;
     c.activityLabel = ECHO_TEXT.joining;
     slot.c = c;
@@ -465,14 +479,26 @@ export class EchoSystem {
     scene.joined.add(c.id);
   }
 
+  /** Sakin sahneden kalkar; yeri başkasına (akşam yine kendisine) açılır. Konunun kişisinin yeri yalnızca akşam sahnesinde yeniden dolar. */
   free(slot) {
     const { c } = slot;
-    slot.c = null;
-    slot.done = true;
+    this.vacate(slot);
     if (!c || !c._inMahalle) return;
     c._inMahalle = null;
     if (c.speech?.mahalle) c.speech = null;
     if (String(c.task?.mahalleId ?? '').startsWith('echo')) this.behavior.endTask(c);
+  }
+
+  vacate(slot) {
+    if (slot.c) this.leftAt.set(slot.c.id, this.state.totalMinutes);
+    slot.c = null;
+    slot.called = false;
+    slot.done = Boolean(slot.r) && slot.r !== 'seeker' && !slot.open;
+  }
+
+  /** Az önce kalkan hemen geri çağrılmaz. */
+  rested(c) {
+    return this.state.totalMinutes - (this.leftAt.get(c.id) ?? -1e9) >= R.crowd.backAfter;
   }
 
   releaseFolk(scene) {
@@ -500,31 +526,190 @@ export class EchoSystem {
     const hour = state.time.hour + state.time.minute / 60;
     const { def, echo } = scene;
     const silent = isTownMahalleSilenced(state) && def.at !== 'show';
-    if (silent) return;
+    if (silent || scene.fest) return;
+    if (scene.second && def.crowd) this.gather(scene, hour);
     const now = state.totalMinutes;
     const muster = def.muster && scene.kind === 'day' && now - scene.born < 60;
     const daily = scene.kind === 'daily';
     let calls = scene.folk.filter((f) => f.called).length;
     for (const slot of scene.folk) {
-      if (slot.c || slot.done) continue;
+      if (slot.c || slot.done || slot.crowd || slot.lost || slot.shut) continue;
       if (slot.r && slot.r !== 'seeker') {
         const c = this.roleOf(scene, slot.r);
-        if (c && !scene.joined.has(c.id) && this.mayJoin(c, hour, { named: true, muster })) this.claim(scene, slot, c);
+        if (c && (slot.open ? this.rested(c) : !scene.joined.has(c.id)) && this.mayJoin(c, hour, { named: true, muster })) this.claim(scene, slot, c);
         continue;
       }
       const wantKid = slot.f === 'kid' && state.characters.some((c) => c.isChild && !c.away);
+      const fits = slot.f === 'youth' ? isYoung : (c) => (wantKid ? c.isChild : !c.isChild);
       const taken = new Set([echo.w, echo.w2]);
       const spot = { x: scene.x + slot.s[0], y: scene.y + slot.s[1] };
-      const free = world.characters.filter((c) => !scene.joined.has(c.id) && (slot.r === 'seeker' ? true : !taken.has(c.id)) && (wantKid ? c.isChild : !c.isChild) && isEligibleForMahalle(state, c, hour, daily ? 40 : R.scene.joinFree, 0));
+      const free = world.characters.filter((c) => this.rested(c) && (slot.r === 'seeker' ? true : !taken.has(c.id)) && fits(c) && isEligibleForMahalle(state, c, hour, daily ? 40 : R.scene.joinFree, 0));
       let pool = free;
-      if (slot.r === 'seeker' && Number.isInteger(echo.w2)) { const c = world.getCharacter(echo.w2); pool = c && !scene.joined.has(c.id) && (free.includes(c) || this.mayJoin(c, hour, { named: true })) ? [c] : []; }
-      if (!pool.length && muster && calls < (def.musterMax ?? 8)) pool = world.characters.filter((c) => !c.isChild && !scene.joined.has(c.id) && !taken.has(c.id) && this.mayJoin(c, hour, { muster: true }));
+      if (slot.r === 'seeker' && Number.isInteger(echo.w2)) { const c = world.getCharacter(echo.w2); pool = c && this.rested(c) && (free.includes(c) || this.mayJoin(c, hour, { named: true })) ? [c] : []; }
+      if (!pool.length && muster && calls < (def.musterMax ?? R.crowd.crew.max)) pool = world.characters.filter((c) => !c.isChild && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { muster: true }));
       const c = pool.sort((a, b) => Math.hypot(a.tileX - spot.x, a.tileY - spot.y) - Math.hypot(b.tileX - spot.x, b.tileY - spot.y) || a.id - b.id).find((x) => Math.hypot(x.tileX - spot.x, x.tileY - spot.y) <= 40);
       if (!c) continue;
       if (!free.includes(c) && muster) { slot.called = true; calls++; }
       this.claim(scene, slot, c);
       if (slot.r === 'seeker' && echo.w2 === undefined) { echo.w2 = c.id; echo.n = [echo.n?.[0] ?? null, c.name]; }
     }
+  }
+
+  /** Akşam bölümü: boştaki ve kişiliği uygun sakinler kalabalığa katılır; çocuklar öne, içine kapanık ve huysuzlar kenara. */
+  gather(scene, hour) {
+    const { state, world } = this;
+    const { echo, def } = scene;
+    const open = scene.folk.filter((f) => f.crowd && !f.c);
+    if (!open.length) return;
+    const near = (c) => Math.hypot(c.tileX - scene.x, c.tileY - scene.y);
+    const list = world.characters.filter((c) => c.id !== echo.w && this.rested(c) && isEligibleForMahalle(state, c, hour, R.crowd.joinFree, 0))
+      .map((c) => ({ c, place: crowdPlace(state, c, echo), d: near(c) })).filter((x) => x.place).sort((a, b) => a.d - b.d || a.c.id - b.c.id);
+    for (const { c, place } of list) {
+      if (!open.length) return;
+      const wants = place === 'edge';
+      const slot = (c.isChild ? [...open].sort((a, b) => Math.abs(a.s[0]) + a.s[1] - Math.abs(b.s[0]) - b.s[1])[0] : null) ?? open.find((f) => Boolean(f.edge) === wants) ?? (wants ? open.at(-1) : open[0]);
+      open.splice(open.indexOf(slot), 1);
+      slot.a = wants ? def.crowd.edge : def.crowd.acts;
+      this.claim(scene, slot, c);
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------- sahne: iki bölüm
+
+  /** Seferberlik yerleri: kova zinciri ya da meşaleli arama kolları (sayısı nüfusla artar). */
+  addCrew(scene, n, blocked) {
+    const { world, state } = this;
+    const { def } = scene;
+    const day = state.time.day;
+    const used = ownTiles(def, propWidth);
+    const add = (s, extra) => scene.folk.push({ s, i: scene.folk.length, crew: true, loop: true, a: def.acts, c: null, m: null, since: 0, ...extra });
+    const prop = (kind, x, y) => scene.props.push({ kind, x: (scene.x + x) * T + 8, y: (scene.y + y) * T + 14 });
+    if (def.crew === 'chain') {
+      const chain = chainSlots(world, scene, n, { day, used, blocked });
+      for (const { s, face } of chain) add(s, { a: def.acts.map((a) => a + face) });
+      const end = chain.at(-1);
+      if (end) prop('buckets', end.s[0] + 1, end.s[1]);
+    } else {
+      const seats = crowdSeats(world, scene, { crowd: { shape: 'round' } }, { want: n, day, blocked, used });
+      const posts = searchPosts(world, scene, n >= 9 ? 3 : 2, { day, blocked });
+      seats.forEach(({ s }, k) => {
+        const post = posts[k % Math.max(1, posts.length)];
+        add(s, { seek: def.seek, s0: post?.tiles[Math.floor(k / posts.length)] ?? s, ...(k === 0 ? { r: 'seeker' } : {}) });
+      });
+      for (const f of scene.folk) if (/^parent/.test(f.r ?? '') && posts[0]) f.s0 = posts[0].tiles.at(f.r === 'parentA' ? -1 : -2) ?? f.s;
+      for (const p of posts) prop('torchPost', p.x - scene.x, p.y - scene.y);
+      scene.groups = posts.map((p) => [p.x, p.y]);
+    }
+    for (const f of scene.folk) if (f.crew) scene.tiles.push([scene.x + f.s[0], scene.y + f.s[1]]);
+  }
+
+  /** İkinci bölümün (akşam kalabalığı, çocuğun bulunması) başladığı dakika. */
+  secondAt(scene) {
+    const { def, echo } = scene;
+    if (def.crowd) return (echo.d - 1) * 1440 + R.crowd.from * 60;
+    if (def.find === 'after') return Math.min(scene.playAt + R.lost.found, scene.endAt - 30);
+    return def.find === 'dawn' ? dawnOf(echo) : Infinity;
+  }
+
+  secondDue(scene, now) {
+    return now >= this.secondAt(scene);
+  }
+
+  /** Süren bölümün başı ve sonu (sözler ve hareketler buna yayılır). */
+  spanOf(scene) {
+    return scene.second ? [scene.from, scene.endAt] : [scene.playAt, Math.min(scene.endAt, this.secondAt(scene))];
+  }
+
+  openSecond(scene, now) {
+    const { def } = scene;
+    if (scene.speaking) scene.speaking.speech = null;
+    Object.assign(scene, { second: true, from: now, list: def.later?.say ?? scene.list, say: 0, turn: 0, cast: null, wait: 0, speaking: null, fresh: true });
+    scene.guests.forEach((g, i) => {
+      if (def.later?.guests?.[i]) g.a = def.later.guests[i];
+      if (scene.posts) g.m = { goal: null, stuck: 0, spot: { x: scene.x + g.s[0], y: scene.y + g.s[1] }, arrived: false };
+    });
+    if (def.find) this.findChild(scene);
+    if (!def.crowd) return;
+    for (const f of scene.folk) { f.open = true; f.done = false; }
+    const seats = crowdSeats(this.world, scene, def, { want: crowdWant(this.state.characters.length), day: this.state.time.day, blocked: this.taken(scene), used: new Set([...ownTiles(def, propWidth), ...scene.folk.map((f) => f.s.join(','))]) });
+    for (const { s, edge } of seats) {
+      scene.folk.push({ s, edge, i: scene.folk.length, crowd: true, loop: true, a: def.crowd.acts, c: null, m: null, since: 0 });
+      scene.tiles.push([scene.x + s[0], scene.y + s[1]]);
+    }
+  }
+
+  /** O akşam sıradan (ya da mevsim) şenliği başladıysa ikisi yarışmaz: ozanlar, oyuncular ve konuklar şenliğe katılır; sakinler zaten oraya koşar. */
+  joinFestival() {
+    const venue = this.world.getBuilding(this.state.events.festival.venueId);
+    for (const scene of this.scenes) {
+      if (!scene.def.crowd || scene.phase === 'go' || scene.fest || !venue) continue;
+      this.look(scene);
+      this.releaseFolk(scene);
+      const guests = scene.def.guests.map((g) => ({ ...g, pull: null }));
+      const spot = findSpot(this.world, targetsFor(this.world, 'show', { venue, gate: this.gateway() }).slice(0, 3), footprint({ guests }, propWidth), { day: this.state.time.day, blocked: this.taken(scene), radius: 5 });
+      if (!spot) { this.leave(scene); continue; }
+      const now = this.state.totalMinutes;
+      if (scene.phase === 'come') this.play(scene);
+      Object.assign(scene, { fest: true, second: true, from: now, x: spot.x, y: spot.y, folk: [], props: [], measured: true, list: [[['g0', scene.def.later.fest]]], say: 0, turn: 0, cast: null, speaking: null });
+      scene.tiles = guests.map((g) => [spot.x + g.s[0], spot.y + g.s[1]]);
+      scene.guests.forEach((g, i) => {
+        if (g.up && g.m.arrived) g.c.y += g.up;
+        g.up = 0;
+        if (g.cart) g.parked = { x: g.cart.x, y: g.cart.y, left: g.cart.left };
+        g.a = scene.def.later.guests[i] ?? g.a;
+        g.m = { goal: null, stuck: 0, spot: { x: spot.x + g.s[0], y: spot.y + g.s[1] }, arrived: false };
+      });
+    }
+  }
+
+  /** Bekçiler gece boyunca arama noktaları arasında dolaşır. */
+  roam(scene, now) {
+    const n = Math.floor((now - scene.playAt) / 45);
+    if (n === scene.round || !scene.posts.length) return;
+    scene.round = n;
+    const post = scene.posts[n % scene.posts.length];
+    scene.guests.forEach((g, i) => { const [x, y] = post.tiles[i % post.tiles.length]; g.m = { goal: null, stuck: 0, spot: { x: scene.x + x, y: scene.y + y }, arrived: false }; });
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------- kayıp çocuk
+
+  hideLost(kid) {
+    if (kid) hideChild(this.state, this.world, this.behavior, kid, this.gateway()?.gate ?? null);
+  }
+
+  /** Çocuk bulundu: sahnedeki yerinde belirir ("sabahı bekle"de ormandan eve yürür). */
+  findChild(scene) {
+    const { echo } = scene;
+    const kid = this.world.getCharacter(echo.w);
+    scene.second = true;
+    scene.from ??= this.state.totalMinutes;
+    const slot = scene.folk.find((f) => f.lost);
+    if (!kid || !slot) return;
+    const far = scene.def.find === 'start' ? this.lateStart(scene) : null;
+    if (kid.away?.lost) {
+      showChild(this.world, kid, far ?? { x: scene.x + slot.s[0], y: scene.y + slot.s[1] });
+      this.announce(echo, kid);
+    }
+    if (!kid.away && !kid.isSleeping) this.claim(scene, slot, kid, true);
+  }
+
+  announce(echo, kid) {
+    echo.f = 1;
+    this.events.emit('echo:found', { echo, character: kid, text: ECHO_TEXT.found[echo.o](kid.name) });
+    this.events.emit('toast', { text: ECHO_TEXT.found[echo.o](kid.name), tone: 'success', icon: 'heart' });
+  }
+
+  /** Arama yarım kaldıysa çocuk evinin önündedir. */
+  bringHome(echo) {
+    const kid = this.world.getCharacter(echo.w);
+    if (kid && showChild(this.world, kid)) this.announce(echo, kid);
+  }
+
+  lostMorning(hour) {
+    const echo = echoesOf(this.state).find((e) => e.k === 'lostChild' && !e.f && this.world.getCharacter(e.w)?.away?.lost);
+    if (!echo || this.state.time.day <= echo.d) return;
+    if (hour >= R.lost.latest) { this.bringHome(echo); return; }
+    if (hour >= R.lost.dawn && sceneOf(echo).start && !this.scenes.some((s) => s.echo === echo)) this.start(echo, 'day', sceneOf(echo));
   }
 
   // ---------------------------------------------------------------------------------------------------------------- sahne: yürütme
@@ -553,11 +738,14 @@ export class EchoSystem {
     const now = this.state.totalMinutes;
     if (now >= this.joinAt || scene.fresh !== false) {
       scene.fresh = false;
-      this.joinAt = now + R.scene.joinEvery;
+      this.joinAt = now + (scene.second && scene.def.crowd ? R.crowd.joinEvery : R.scene.joinEvery);
       if (scene.phase !== 'go') this.recruit(scene);
       this.checkFolk(scene, now);
     } else if (scene.phase !== 'go' && scene.folk.some((f) => f.r && !f.c && !f.done)) this.catchNamed(scene);
     if (scene.dog) this.moveDog(scene, tick);
+    if (scene.phase === 'come' && scene.def.crowd && this.secondDue(scene, now)) this.play(scene); // yolcular geciktiyse akşam onları beklemez
+    if (!scene.second && scene.phase === 'play' && this.secondDue(scene, now)) this.openSecond(scene, now);
+    if (scene.posts && !scene.second && scene.phase === 'play') this.roam(scene, now);
 
     let home = 0; // yerine varan
     for (const g of scene.guests) {
@@ -575,28 +763,34 @@ export class EchoSystem {
       if (!f.c) continue;
       if (f.c._inMahalle !== scene.id || f.c.task?.mahalleId !== scene.id) { // acil ihtiyaç, şenlik ya da başka bir görev aldı
         if (f.c._inMahalle === scene.id) f.c._inMahalle = null;
-        f.c = null;
-        f.done = true;
+        this.vacate(f);
         continue;
       }
-      f.m.arrived = this.mahalle.walkToTile(f.c, f.m, { x: scene.x + f.s[0], y: scene.y + f.s[1] });
+      const s = scene.second ? f.s : f.s0 ?? f.s;
+      f.m.arrived = this.mahalle.walkToTile(f.c, f.m, { x: scene.x + s[0], y: scene.y + s[1] });
       if (f.m.arrived) folk++;
     }
 
     if (scene.phase === 'come') {
-      const ready = scene.guests.length ? home === scene.guests.length : folk >= Math.min(2, scene.def.need ?? 2);
+      const crew = scene.def.crew ? scene.folk.filter((f) => f.crew).length : 0;
+      const ready = crew ? folk >= Math.ceil(crew * 0.7) : scene.guests.length ? home === scene.guests.length : folk >= Math.min(2, scene.def.need ?? 2);
       const waited = now - scene.born;
       // Konunun kişileri olmadan başlamaz (işlerinin arası beklenir), ama sonsuza dek de beklemez
-      const missing = scene.kind !== 'daily' && waited < (scene.guests.length ? R.scene.waitNamed : R.scene.waitPair) && scene.folk.some((f) => f.r && f.r !== 'seeker' && !f.soft && !f.done && !f.m?.arrived && this.roleOf(scene, f.r));
-      if ((ready && !missing) || waited >= (scene.kind === 'daily' ? 60 : scene.guests.length ? R.scene.arriveMax : R.scene.waitPair)) {
+      const missing = scene.kind !== 'daily' && waited < (scene.guests.length ? R.scene.waitNamed : R.scene.waitPair) && scene.folk.some((f) => f.r && f.r !== 'seeker' && !f.soft && !f.lost && !f.done && !f.m?.arrived && this.roleOf(scene, f.r));
+      if ((ready && !missing) || waited >= (scene.def.patience ?? (crew ? R.crowd.crew.wait : scene.kind === 'daily' ? 60 : scene.guests.length ? R.scene.arriveMax : R.scene.waitPair))) {
         if (scene.kind === 'daily' && folk < scene.def.need) { this.finish(scene); return; }
         this.play(scene);
       }
     }
     if (scene.phase === 'play') {
-      const p = Math.min(0.999, (now - scene.playAt) / Math.max(1, scene.endAt - scene.playAt));
+      const [from, to] = this.spanOf(scene);
+      const p = Math.max(0, Math.min(0.999, (now - from) / Math.max(1, to - from)));
       for (const g of scene.guests) if (g.m.arrived) this.act(scene, g, g.c, p);
-      for (const f of scene.folk) if (f.c && f.m.arrived) { f.c.activityLabel = ECHO_TEXT.joined; this.act(scene, f, f.c, p); }
+      for (const f of scene.folk) if (f.c && f.m.arrived) {
+        f.c.activityLabel = ECHO_TEXT.joined;
+        this.act(scene, f, f.c, f.loop ? ((now / 14 + f.i * 1.7) % f.a.length) / f.a.length : p);
+        if (f.crowd && scene.def.crowd?.meal && !scene.ate?.has(f.c.id)) { (scene.ate ??= new Set()).add(f.c.id); f.c.needs.hunger = Math.min(100, f.c.needs.hunger + R.crowd.meal); }
+      }
       this.speak(scene, tick, p);
       this.measure(scene, now);
       if (now >= scene.endAt) this.leave(scene);
@@ -622,7 +816,7 @@ export class EchoSystem {
     const hour = this.state.time.hour + this.state.time.minute / 60;
     for (const slot of scene.folk) {
       const { c } = slot;
-      if (!c) continue;
+      if (!c || slot.lost) continue; // bulunan çocuk anı bitene dek ailesinin yanındadır
       const stay = slot.called ? 120 : R.scene.stayNamed;
       const named = Boolean(slot.r) || slot.called;
       const out = named
@@ -633,7 +827,8 @@ export class EchoSystem {
   }
 
   act(scene, role, c, p) {
-    const a = actOf(role.a[Math.min(role.a.length - 1, Math.floor(p * role.a.length))]);
+    const list = (!scene.second && role.seek) || role.a;
+    const a = actOf(list[Math.min(list.length - 1, Math.floor(p * list.length))]);
     const dx = scene.x * T + 8 - c.x;
     const dy = scene.y * T + 10 - c.y;
     c.pose = a.sit ? 'sit' : a.tool ? 'work' : 'gather';
@@ -671,9 +866,20 @@ export class EchoSystem {
     if (Math.abs(x - a.x) > 0.4) a.facing = x < a.x ? 'left' : 'right';
   }
 
-  /** Sırayla konuşma: her karşılıklı söz, konuşanların hepsi yerindeyse söylenir; yoksa sırası geçince atlanır. */
+  /** Sözün sahibi: g yolcu, f sahnedeki yer, x o an sahnede olan herhangi bir yetişkin (x0, x1: iki ayrı kişi). */
+  speakerOf(scene, key, crowd) {
+    const n = Number(key.slice(1));
+    if (key[0] === 'g') return (scene.guests[n]?.m.arrived && scene.guests[n].c) || null;
+    if (key[0] === 'f') return (scene.folk[n]?.m?.arrived && scene.folk[n].c) || null;
+    return crowd[n] ?? null;
+  }
+
+  /**
+   * Sırayla konuşma. Aynı parantezdeki sözler birbirine bağlıdır: konuşanların hepsi yerindeyse söylenir. Biri gelmediyse, vakti geçerken
+   * yalnızca ondan önceki sözler söylenir (son söz soru olarak havada kalacaksa o da söylenmez); karşılık tek başına duyulmaz.
+   */
   speak(scene, tick, p) {
-    const list = scene.def.say ?? [];
+    const { list } = scene;
     if (scene.speaking) {
       if (scene.speaking.speech?.mahalle === scene.id) return;
       scene.speaking = null;
@@ -682,28 +888,40 @@ export class EchoSystem {
     scene.wait -= tick.dtSeconds;
     if (scene.wait > 0 || scene.say >= list.length) return;
     const n = list.length;
-    if (scene.turn === 0 && p < scene.say / n - 0.02) return;
-    const talk = list[scene.say];
-    const who = (key) => (key[0] === 'g' ? scene.guests[key[1]]?.m.arrived && scene.guests[key[1]].c : scene.folk[key[1]]?.m?.arrived && scene.folk[key[1]].c) || null;
-    if (scene.turn === 0 && !talk.every(([key]) => who(key))) {
-      if (p > (scene.say + 0.8) / n) { scene.say++; }
-      return;
+    if (scene.turn === 0) {
+      if (p < scene.say / n - 0.02) return;
+      const talk = list[scene.say];
+      const crowd = scene.folk.filter((f) => f.c && f.m?.arrived && !f.c.isChild && !f.lost).sort((a, b) => Number(a.edge ?? 0) - Number(b.edge ?? 0) || a.i - b.i).map((f) => f.c);
+      const cast = talk.map(([key]) => this.speakerOf(scene, key, crowd));
+      const missing = cast.indexOf(null);
+      if (missing >= 0) {
+        if (p <= (scene.say + 0.8) / n) return;
+        cast.length = missing;
+        if (missing && talk[missing - 1][1].trim().endsWith('?')) cast.length--;
+        if (!cast.length) { scene.say++; return; }
+      }
+      scene.cast = cast;
     }
-    const [key, raw] = talk[scene.turn];
-    const c = who(key);
-    const text = c ? fillVars(raw, varsOf(this.state, scene.echo)) : null;
+    const c = scene.cast[scene.turn];
+    const [key, raw] = list[scene.say][scene.turn];
+    const still = scene.guests.some((g) => g.c === c && g.m.arrived) || scene.folk.some((f) => f.c === c);
+    const text = still ? fillVars(raw, varsOf(this.state, scene.echo)) : null;
     if (text && text.length <= R.speechChars) {
       c.speech = { text, at: -1, duration: R.scene.speech[speedTier(this.state.time.speed)] ?? 2.4, scene: true, mahalle: scene.id };
       scene.speaking = c;
-      scene.lines.push({ who: c.name, key, text });
+      scene.lines.push({ who: c.name, key, text, say: scene.say, turn: scene.turn, second: scene.second });
       if (!c.isTraveler) recordLine(this.state, c, text);
     }
-    if (++scene.turn >= talk.length) { scene.turn = 0; scene.say++; }
+    if (!text || ++scene.turn >= scene.cast.length) { scene.turn = 0; scene.say++; } // söz söylenemediyse ona bağlı olan da söylenmez
   }
 
   /** Görünürlük ölçümü: oyun ortasında bir kez, insanların ve eşyaların durduğu karolar (CoverMap). */
   measure(scene, now) {
-    if (scene.measured || now < (scene.playAt + scene.endAt) / 2) return;
+    if (scene.measured || (scene.def.crowd || scene.def.find ? !scene.second || now < (scene.from + scene.endAt) / 2 : now < (scene.playAt + scene.endAt) / 2)) return;
+    this.look(scene);
+  }
+
+  look(scene) {
     scene.measured = true;
     const tiles = [...scene.guests.map((g) => g.m.spot), ...scene.folk.filter((f) => f.c && f.m.arrived).map((f) => ({ x: f.c.tileX, y: f.c.tileY })), ...(scene.def.props ?? []).map(([, x, y]) => ({ x: scene.x + x, y: scene.y + y }))];
     const cover = coverMap(this.world, tiles, getSeason(this.state.time.day).key);
@@ -713,6 +931,7 @@ export class EchoSystem {
   /** Veda: konuklar geldikleri yoldan gider, sakinler işine döner; iz kalır. */
   leave(scene) {
     if (scene.phase === 'go') return;
+    if (scene.def.find && !scene.echo.f) this.bringHome(scene.echo);
     scene.phase = 'go';
     this.releaseFolk(scene);
     if (scene.dog) this.freeDog(scene);
@@ -763,6 +982,7 @@ export class EchoSystem {
       const tr = sceneOf(e)?.trace;
       const live = this.scenes.find((s) => s.echo === e && s.phase !== 'go' && s.kind !== 'daily');
       const from = e.hd ?? e.d;
+      const props = e.k === 'drought' && isRainActive(state.weather) ? tr?.props.filter(([kind]) => kind !== 'cracked') : tr?.props; // yağmurda çatlak toprak kalmaz
       if (tr && day <= from + tr.d && !(live && live.kind === 'day' && !/^brace|^stakes/.test(tr.at ?? ''))) {
         const anchor = e.p ? { x: e.p[0], y: e.p[1] } : null;
         const buildings = (e.b ?? []).map((id) => world.getBuilding(id)).filter(Boolean);
@@ -774,13 +994,13 @@ export class EchoSystem {
         if (e.h && tr.hurt && anchor) at(anchor, tr.hurt);
         else if (tr.at === 'homes') {
           const list = buildings.length ? buildings : world.getCompleted('cabin').slice(0, 2);
-          for (const b of list) at({ x: b.tileX, y: b.tileY + b.definition.size.h }, tr.props);
+          for (const b of list) at({ x: b.tileX, y: b.tileY + b.definition.size.h }, props);
         } else if (tr.at === 'home:who' || tr.at === 'work:who') {
           const who = world.getCharacter(e.w);
           const b = world.getBuilding((tr.at === 'home:who' ? who?.homeId : who?.workplaceId) ?? -1);
-          if (b) at({ x: b.tileX, y: b.tileY + b.definition.size.h }, tr.props);
-          else if (anchor) at(anchor, tr.props);
-        } else if (anchor && !(live && live.kind === 'day')) at(anchor, tr.props);
+          if (b) at({ x: b.tileX, y: b.tileY + b.definition.size.h }, props);
+          else if (anchor) at(anchor, props);
+        } else if (anchor && !(live && live.kind === 'day')) at(anchor, props);
       }
       const back = returnOf(e)?.scene;
       if (Number.isFinite(e.r) && !e.x && e.p2 && !(live && live.kind === 'back')) {

@@ -3,7 +3,7 @@
 //   state.echoes = { q: [karar], day?: son dönüşün günü, live?: süren an { i, b, e } }
 //   karar = { k, o, d (gün), u (vade günü), w?, w2? (kişiler), n?: [ad, ad2, köpek], p?: [x, y] izin yeri, b?: [yapı kimlikleri],
 //             v?: [[kimlik, 1 | -1]] görüşü dinlenenler / dinlenmeyenler, h?: 1 (fırtına ya da kurt zarar verdi), hd?: zarar günü,
-//             r?: dönüş günü, x?: 'neden' (iptal), y?: ikinci seçim, p2?: [x, y] dönüşün izi, m?: giden ustanın künyesi }
+//             f?: 1 kayıp çocuk bulundu, r?: dönüş günü, x?: 'neden' (iptal), y?: ikinci seçim, p2?: [x, y] dönüşün izi, m?: giden ustanın künyesi }
 import { ECHO as R, ECHO_TEXT } from '../data/echoes.js';
 import { ECHO_SCENES } from '../data/echoScenes.js';
 import { ECHO_RETURNS } from '../data/echoReturns.js';
@@ -11,6 +11,7 @@ import { ECHO_VIEWS, ECHO_WISHES } from '../data/echoViews.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { TRAITS } from '../data/characters.js';
 import { SKILLS } from '../data/skills.js';
+import { isRainActive } from '../data/weather.js';
 import { genitive, dative, accusative, ablative } from '../utils/turkish.js';
 import { getFriendship } from './Friendship.js';
 import { primarySkill } from './SkillSystem.js';
@@ -20,6 +21,14 @@ import { fillNames } from './Midgame.js';
 export const keyOf = (e) => `${e.k}.${e.o}`;
 export const sceneOf = (e) => ECHO_SCENES[keyOf(e)] ?? null;
 export const returnOf = (e) => ECHO_RETURNS[keyOf(e)] ?? null;
+/** Dönüşün bugünkü hâli: kasabada genç yoksa gençlere dair parçalar değişir (def.noYouth). */
+export function returnFor(state, e) {
+  const def = returnOf(e);
+  if (!def?.noYouth || state.characters.some(isYoung)) return def;
+  const { folk, say, ...rest } = def.noYouth;
+  return { ...def, ...rest, scene: { ...def.scene, say, folk: def.scene.folk.map((f, i) => folk[i] ?? f) } };
+}
+export const isYoung = (c) => !c.role && !c.isChild && !c.away && (c.lifeStage === 'youth' || c.age <= R.youthAge);
 export const isEchoDilemma = (id) => R.dilemmas.includes(id);
 export const echoesOf = (state) => state.echoes?.q ?? [];
 const byId = (state, id) => (Number.isInteger(id) ? state.characters.find((c) => c.id === id) ?? null : null);
@@ -169,7 +178,7 @@ export const agoOf = (state, echo) => ECHO_TEXT.daysAgo((echo.r ?? state.time.da
 
 /** Dönüş kartı: "6 gün önce kafileyi doyurmuştun. Bugün ...". now: ikinci seçimin sonucu ya da bugünün olayı. */
 export function returnText(state, echo, now = null) {
-  const def = returnOf(echo);
+  const def = returnFor(state, echo);
   const vars = varsOf(state, echo);
   const was = fillVars(def.was, vars);
   const text = now ?? fillVars(echo.h && def.hurt ? def.hurt : def.now, vars) ?? fillVars(def.alt ?? '', vars);
@@ -178,7 +187,7 @@ export function returnText(state, echo, now = null) {
 
 /** Günlük ve Yıllık: karar ile dönüşü tek satırda ("Kuraklık: kova zinciri kurdurmuştun; 6 gün sonra ..."). */
 export function returnLine(state, echo, result = null) {
-  const def = returnOf(echo);
+  const def = returnFor(state, echo);
   const vars = varsOf(state, echo);
   const was = fillVars(def.was, vars);
   const text = result ?? fillVars(echo.h && def.hurt ? def.hurt : def.now, vars) ?? fillVars(def.alt ?? '', vars);
@@ -221,17 +230,23 @@ export function soupTarget(state, echo) {
   return list.sort((a, b) => Number(Boolean(b.illness)) - Number(Boolean(a.illness)) || a.needs.fun - b.needs.fun || a.id - b.id)[0] ?? null;
 }
 
-/** Bugün dönüş için uygun mu (kriz, büyük şenlik, düğün, açık karar)? */
-export function townBusy(state) {
+/** Bugün dönüş için uygun mu (kriz, büyük şenlik, düğün, açık karar)? raidHours: baskın yalnızca bu kadar saat içindeyse engeldir. */
+export function townBusy(state, raidHours = Infinity) {
   if (state.dilemma?.active || state.dilemma?.storm) return true;
   if (state.trust?.revolt || state.buildings.some((b) => b.isBurning)) return true;
-  if (state.crisis?.raid) return true;
+  if (state.crisis?.raid && !(state.crisis.raid.arriveAt - state.totalMinutes > raidHours * 60)) return true;
   if (state.currentFestival?.day === state.time.day || state.seasonFestival?.stage === 'active' || state.seasonFestival?.stage === 'announced') return true;
   const now = state.totalMinutes;
   if (state.rally && now < state.rally.until) return true;
   if (state.social?.party && now < state.social.party.until) return true;
   if (state.goldenAge?.celebration && now < state.goldenAge.celebration.until) return true;
   return state.weather?.type === 'thunderstorm';
+}
+
+/** Kuraklık kartının günleri: kart açıkken ve izi durdukça yağmur gelmez (WeatherSystem). */
+export function dryHold(state) {
+  if (state.dilemma?.active?.id === 'drought') return true;
+  return echoesOf(state).some((e) => e.k === 'drought' && state.time.day <= e.d + (sceneOf(e)?.trace?.d ?? 0));
 }
 
 /** Etki kısaltmasını (fx) karar etkisi biçimine açar: DilemmaSystem.apply ve describeOption aynı yazımı okur. */
@@ -279,6 +294,8 @@ export function talkEcho(state, a, b) {
     const back = Number.isFinite(e.r) && !e.x;
     if (back ? day <= e.r || day - e.r > R.backTalkDays : day - e.d > R.talkDays) continue;
     if (state.dilemma?.storm && e.k === state.dilemma.storm.kind && !back) continue; // sonucu belli olmadan hüküm verilmez
+    if (e.k === 'drought' && !back && isRainActive(state.weather)) continue; // yağmur altında kuraklık konuşulmaz
+    if (e.k === 'lostChild' && byId(state, e.w)?.away?.lost) continue; // çocuk daha aranıyor
     const gone = keyOf(e) === 'masterOffer.release';
     if (gone && byId(state, e.w)) continue; // daha yolda
     if (!gone && ((Number.isInteger(e.w) && !byId(state, e.w)) || (Number.isInteger(e.w2) && e.k === 'neighborFeud' && !byId(state, e.w2)))) continue;
@@ -325,6 +342,7 @@ export function sanitizeEchoes(data) {
     if (Array.isArray(e.b)) { const b = e.b.filter(Number.isInteger).slice(0, 3); if (b.length) out.b = b; }
     if (Array.isArray(e.v)) { const v = e.v.map(pair).filter((x) => x && Math.abs(x[1]) === 1).slice(0, 3); if (v.length) out.v = v; }
     if (e.h) out.h = 1;
+    if (e.f) out.f = 1;
     for (const f of ['x', 'y']) { const v = str(e[f], 12); if (v) out[f] = v; }
     const m = sanitizeMaster(e.m);
     if (m) out.m = m;

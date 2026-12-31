@@ -243,7 +243,7 @@ const MID = {
     icon: 'sun',
     text: 'Haftalardır yağmur yok, tarlalar çatlıyor. Bahçelerin çatlak toprağı kasabanın kileri için kötü haber.',
     weight: 3,
-    requires: { minPopulation: 8, minDay: 16, seasons: ['summer'], buildingsMin: { garden: 2 } },
+    requires: { minPopulation: 8, minDay: 16, seasons: ['summer'], buildingsMin: { garden: 2 }, dryDays: 2 },
     options: [
       { id: 'muster', label: 'Kuyudan sulama seferberliği', effect: { energy: -20 }, result: 'Bütün kasaba kovalarla kuyu başına dizildi; mahsul kurtuldu, kollar yorgun.', default: true },
       { id: 'buy', label: 'Dışarıdan erzak al', cost: { gold: 80 }, effect: { resources: { food: 60 } }, result: 'Bir kervancıdan pahalıya erzak alındı; kiler idare edecek.' },
@@ -292,11 +292,12 @@ const MID = {
     text: '{who} akşam eve dönmedi. Ebeveynleri kapıda, gözleri karanlık ormanda.',
     weight: 2,
     target: 'smallestChild',
-    requires: { minPopulation: 8, child: true },
+    hour: 18, // (57) sabah seçilir, metnine uygun olarak akşam açılır
+    requires: { minPopulation: 8, child: true, calm: true },
     options: [
-      { id: 'all', label: 'Herkes arasın', effect: { energy: -25, loyalty: { parentsOfTarget: 12, all: 3 } }, result: 'Bütün kasaba meşalelerle ormana döküldü; {who} ağaç kovuğunda uyurken bulundu.', default: true },
-      { id: 'guards', label: 'Bekçiler arasın', cost: { gold: 20 }, requires: 'guardTower', effect: { loyalty: { parentsOfTarget: 6 } }, result: 'Bekçiler gece boyunca aradı; {who} sabaha karşı bulundu.' },
-      { id: 'wait', label: 'Sabahı bekle', effect: { loyalty: { parentsOfTarget: -15 }, moodlet: { who: 'parentsOfTarget', key: 'shaken', reason: 'Çocuğu bir gece kayıptı' } }, result: '{who} sabah kendi kendine döndü; ebeveynleri geceyi gözyaşıyla geçirdi ve yönetime kırgın.' },
+      { id: 'all', label: 'Herkes arasın', effect: { energy: -25, loyalty: { parentsOfTarget: 12, all: 3 } }, result: 'Bütün kasaba meşalelerle ormana döküldü; dört bir yandan {who} diye sesleniyorlar.', default: true },
+      { id: 'guards', label: 'Bekçiler arasın', cost: { gold: 20 }, requires: 'guardTower', effect: { loyalty: { parentsOfTarget: 6 } }, result: 'Bekçiler meşalelerini yakıp ormana yürüdü; {who} bulunana dek dönmeyecekler.' },
+      { id: 'wait', label: 'Sabahı bekle', effect: { loyalty: { parentsOfTarget: -15 }, moodlet: { who: 'parentsOfTarget', key: 'shaken', reason: 'Çocuğu bir gece kayıptı' } }, result: 'Kapıya bir fener asıldı, sabah beklenecek. {who} için endişelenen ebeveynleri yönetime kırgın.' },
     ],
   },
   bumperHarvest: {

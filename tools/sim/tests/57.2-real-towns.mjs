@@ -1,7 +1,7 @@
 // Aşama 57.2 — gerçek kasabalar (save-v42, save-v42-takvim) ve telefon: sahnelerin yeri görünür, sahne ve dönüş kartındaki "Git" kamerayı
 // olayın yerine götürür, iş / uyku / yemek bölünmez, 390x664 telefonda pencere kaydırmadan okunur ve seçenekler görünür, 60 kişide adım süresi.
-import { openGame, createChecks } from '../lib.mjs';
-import { readSave, installEcho } from '../scene57.mjs';
+import { openGame, createChecks, FULL } from '../lib.mjs';
+import { readSave, installEcho, eveningCount } from '../scene57.mjs';
 
 const { check, report } = createChecks();
 const { browser, page, errors } = await openGame({ seed: 42, viewport: { width: 390, height: 664 } });
@@ -20,7 +20,7 @@ for (const [name, keys] of [['save-v42', ['travelingTheater.pay', 'storm.fortify
       game.state.dilemma.storm = null;
       if (game.state.time.day < (H.DILEMMAS[k].requires?.minDay ?? 0)) game.state.time.day = H.DILEMMAS[k].requires.minDay;
       H.prepare(k, o);
-      H.to(10);
+      H.to(H.hourOf(k));
       H.prepare(k, o);
       const st = game.state;
       const sc = game.scenes.current;
@@ -58,6 +58,42 @@ for (const [name, keys] of [['save-v42', ['travelingTheater.pay', 'storm.fortify
   check(`57.2 ${name}: iş, uyku, yemek ve tedavi bölünmez; yolcular nüfusa sayılmaz`, ok.every((x) => !x.bad.length && x.pop <= 0), JSON.stringify(ok.map((x) => [x.key, x.bad, x.pop])));
 }
 
+// Bütün kasabanın kararı: akşam boştaki sakinler toplanır (hızlı kapıda kart 15:00'te açılır; tam kapıda sabahtan akşama)
+for (const name of ['save-v42', 'save-v42-takvim']) {
+  await page.evaluate((raw) => { echo57.load(raw); echo57.to(14); window.__base = echo57.snapshot(); }, readSave(name));
+  const base = await page.evaluate(() => window.__base);
+  const rows = [];
+  for (const key of ['bards.fair', 'bards.show', 'travelingTheater.pay', 'bumperHarvest.feast', 'masterOffer.feast']) rows.push(await eveningCount(page, FULL ? readSave(name) : base, key, FULL ? {} : { open: 15, until: 19.1, refill: key === 'bumperHarvest.feast' }));
+  const say = (r) => `${r.key}${r.fail ? ` ${r.fail}` : ` ${r.best.from} en az ${r.best.min} kişi %${Math.round(r.best.share * 100)} · ${r.dist} karo · görünür %${Math.round(r.vis * 100)} · üst üste ${r.stacked}`}`;
+  check(`57.2 ${name}: akşam (17:00-20:00) en az bir kesintisiz saat 8 sakin ve uygun olanların %60'ı sahnede`, rows.every((r) => !r.fail && r.best.min >= 8 && r.best.share >= 0.6), rows.map(say).join(' | '));
+  check(`57.2 ${name}: akşam sahnesi meydana en çok 8 karo; sakinlerin %85'i görünür, kimse üst üste değil`, rows.every((r) => !r.fail && r.dist <= 8 && r.vis >= 0.85 && !r.stacked), rows.map(say).join(' | '));
+  if (!FULL) check(`57.2 ${name}: boşalan yer yeniden dolar, kalkan sakin aynı akşam dönebilir`, rows[3].again?.filled && rows[3].again.back, JSON.stringify(rows[3].again));
+}
+
+// Seferberlik nüfusla büyür: en az dörtte biri, en çok 14; aramada ayrı kollar
+const crews = await page.evaluate(async (raw) => {
+  const H = echo57;
+  const out = [];
+  for (const [key, hour] of [['drought.muster', 10], ['lostChild.all', 18]]) {
+    const [k, o] = key.split('.');
+    H.load(raw, H.DILEMMAS[k].requires?.seasons);
+    H.prepare(k, o);
+    H.to(hour);
+    H.prepare(k, o);
+    if (!H.open(k)) { out.push({ key, fail: 'açılmadı' }); continue; }
+    H.choose(o);
+    const s = H.scene('day');
+    let most = 0;
+    for (let i = 0; i < 225 * 2; i++) { H.tick(); if (!s.second) most = Math.max(most, s.folk.filter((f) => f.c && f.m.arrived && f.r !== 'who').length); }
+    const at = s.folk.filter((f) => f.crew).map((f) => f.s0 ?? f.s);
+    const groups = [];
+    for (const [x, y] of at) { const g = groups.find((l) => l.some(([a, b]) => Math.hypot(a - x, b - y) <= 2)); if (g) g.push([x, y]); else groups.push([[x, y]]); }
+    out.push({ key, pop: game.state.characters.length, most, groups: groups.length, long: (s.endAt - s.playAt) / 60, span: Math.max(...at.map(([x, y]) => Math.hypot(x, y))) });
+  }
+  return out;
+}, await page.evaluate(() => window.__base));
+check('57.2: seferberliğe nüfusun en az dörtte biri (en çok 14) gelir; zincir uzar, aramada 2-3 ayrı kol vardır, kısa sürer', crews.every((c) => !c.fail && c.most >= Math.ceil(c.pop / 4) && c.most <= 16 && c.long <= 2.5) && crews[0].span >= 5 && crews[1].groups >= 2 && crews[1].groups <= 3, JSON.stringify(crews));
+
 // Telefon: 12 kararın hepsi; pencere kaydırmadan ya da çok az kaydırmayla, bütün seçenekler görünür
 const phone = [];
 await page.evaluate((raw) => { echo57.load(raw); echo57.to(9); window.__base = echo57.snapshot(); }, readSave('save-v42-takvim'));
@@ -67,7 +103,7 @@ for (const k of await page.evaluate(() => echo57.ECHO.dilemmas)) {
     H.load(window.__base, H.DILEMMAS[k].requires?.seasons);
     if (game.state.time.day < (H.DILEMMAS[k].requires?.minDay ?? 0)) game.state.time.day = H.DILEMMAS[k].requires.minDay;
     H.prepare(k, '');
-    H.to(10);
+    H.to(H.hourOf(k));
     H.prepare(k, '');
     if (!H.open(k)) return { k, fail: true };
     game.render(0);

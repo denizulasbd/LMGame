@@ -421,6 +421,7 @@ export class JournalSystem {
         if (building) this.log(HEARTH_MONUMENT_TEXT.journal(hearthName ?? 'Bir ocak', building.name), 'sparkle');
       }),
       // (57) eski bir kararın dönüşü: karar ile sonucu tek satırda
+      on('echo:found', ({ text } = {}) => text && this.log(text, 'heart')),
       on('echo:returned', ({ line, name } = {}) => line && this.log(`${name} · ${line}`, 'map')),
       // (56) Mahalle Hayatı: özel sahneler günde en çok 2 satır (sınır MahalleSystem'de)
       on('mahalle:ended', ({ completed, journalText, icon } = {}) => {

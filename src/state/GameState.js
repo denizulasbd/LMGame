@@ -15,6 +15,7 @@ import { CONFIG } from '../config.js';
 import { legacyTerrainToCoords } from '../world/TerrainSnapshot.js';
 import { STARTING_RESOURCES, BASE_STORAGE_CAPACITY } from '../data/resources.js';
 import { STARTING_WEATHER } from '../data/weather.js';
+import { DILEMMAS } from '../data/dilemmas.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { seasonOf, sanitizeCalendarOffset } from '../data/seasons.js';
 import { TOWN_NAMES, TOWN_NAME_MAX_LENGTH } from '../data/town.js';
@@ -445,6 +446,7 @@ export class GameState {
     const rawSeen = data.dilemma?.seenSubjects;
     const cleanSeen = Array.isArray(rawSeen) ? [...new Set(rawSeen.filter((s) => typeof s === 'string' && s.length > 0 && s.length <= 64))].slice(-200) : [];
     next.dilemma = { ...next.dilemma, ...(data.dilemma ?? {}), history: { ...(data.dilemma?.history ?? {}) } };
+    if (!(DILEMMAS[next.dilemma.dusk?.id]?.hour && Number.isInteger(next.dilemma.dusk.day))) delete next.dilemma.dusk; // (57) akşam açılacak kart
     if (cleanSeen.length) next.dilemma.seenSubjects = cleanSeen;
     else delete next.dilemma.seenSubjects;
     next.animals = (data.animals ?? []).filter((a) => a && Number.isFinite(a.x) && Number.isFinite(a.y)).map((a) => Animal.fromJSON(a));
