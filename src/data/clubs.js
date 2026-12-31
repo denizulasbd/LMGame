@@ -44,7 +44,7 @@ export const CLUB_BELL = {
     'protest', 'strike', 'pilfer', 'publicService', // isyan, iş bırakma, suç, kamu hizmeti
     'school', 'lecture', 'uniTalk', // Bilgelik Evi, Darülfünun
     'clubSession', 'clubSessionIn', // buluşmanın kendisi
-    'play', 'keepsake', 'shop', // çocuk oyunu, hatıra (kısa), alışveriş
+    'play', 'keepsake', 'shop', 'mahalle', // çocuk oyunu, hatıra (kısa), alışveriş, mahalle sahnesi
   ],
 };
 

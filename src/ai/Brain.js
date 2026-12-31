@@ -590,6 +590,7 @@ export class Brain {
     if (isWorkHours(hour) && !c.task?.onBreak) return false;
     if (!c.task) return true;
     if (c.task.clubKey && c.task.activity !== 'clubHobby') return false; // (32.5) kulüp buluşmasındaki üye sohbet davetine kalkmaz
+    if (c.task.mahalleId) return false; // (56) mahalle sahnesindeki sakin sohbet davetine kalkmaz
     const kind = ACTIVITIES[c.task.activity].kind;
     return kind === 'leisure' || kind === 'idle';
   }
@@ -1475,6 +1476,7 @@ export class Brain {
   canJoinDinner(p) {
     if (p.away || p.isSleeping || p.isChild) return false;
     if (!p.task) return true;
+    if (p.task.mahalleId) return false; // (56) mahalle sahnesi bitince sofraya geçer
     const kind = ACTIVITIES[p.task.activity].kind;
     return kind === 'leisure' || kind === 'idle' || kind === 'social';
   }
@@ -1546,6 +1548,7 @@ export class Brain {
     if (!o.task) return true;
     if (o.task.dateWithId !== undefined && o.task.dateWithId !== c.id) return false;
     if (o.task.clubKey && o.task.activity !== 'clubHobby') return false; // (32.5) kulüp buluşmasındaki üye randevuya kalkmaz
+    if (o.task.mahalleId) return false; // (56) mahalle sahnesindeki sakin randevuya kalkmaz
     const kind = ACTIVITIES[o.task.activity].kind;
     return kind === 'leisure' || kind === 'idle' || kind === 'social';
   }

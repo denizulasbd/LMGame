@@ -420,6 +420,10 @@ export class JournalSystem {
       on('hearthMonument:built', ({ building, hearthName } = {}) => {
         if (building) this.log(HEARTH_MONUMENT_TEXT.journal(hearthName ?? 'Bir ocak', building.name), 'sparkle');
       }),
+      // (56) Mahalle Hayatı: özel sahneler günde en çok 2 satır (sınır MahalleSystem'de)
+      on('mahalle:ended', ({ completed, journalText, icon } = {}) => {
+        if (completed && journalText) this.log(journalText, icon ?? 'sparkle');
+      }),
     ];
     if (this.state.journal.length === 0) this.log('Kasabanın hikâyesi başladı', 'sun');
   }

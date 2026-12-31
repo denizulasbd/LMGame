@@ -273,6 +273,13 @@ export function makeCard(event, p = {}, ctx = {}) {
       }
       break;
     }
+    case 'mahalle:special': {
+      // (56) nadir ve özel mahalle sahnesi (günde en çok 1)
+      if (!p.text) return null;
+      const people = (p.people ?? []).filter(Boolean).slice(0, 3);
+      card = base(event, p.text, people, { key: `mahalle:${day}:${p.scene?.key ?? 'sp'}` });
+      break;
+    }
     case 'apprentice:grandmaster':
       if (!p.character) return null;
       card = base(event, `${p.character.name} Başusta oldu.`, [p.character]);

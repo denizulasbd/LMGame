@@ -84,7 +84,7 @@ export function drawSpeechBubbles(renderer, camera, characters, budget = null, s
     });
     list = ordered;
   }
-  const ranks = layout && phase !== 1 ? 3 : 1;
+  const ranks = layout && phase !== 1 ? 4 : 1;
   for (let rank = 0; rank < ranks; rank++) {
     for (const c of list) {
       const s = c.speech ?? c.grumble ?? null; // (30.3) homurdanma: süren söz yoksa

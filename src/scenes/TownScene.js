@@ -92,6 +92,7 @@ import { ExpeditionSystem } from '../systems/ExpeditionSystem.js';
 import { LandscapeSystem } from '../systems/LandscapeSystem.js';
 import { SocialSystem } from '../systems/SocialSystem.js';
 import { TalkSystem } from '../systems/TalkSystem.js'; // (55)
+import { MahalleSystem } from '../systems/MahalleSystem.js'; // (56)
 import { WeddingConfetti } from '../rendering/WeddingConfetti.js';
 import { GoldenAgeSystem } from '../systems/GoldenAgeSystem.js';
 import { ChimeWaves } from '../rendering/ChimeWaves.js';
@@ -265,6 +266,7 @@ export class TownScene extends Scene {
     this.rites = new RiteSystem(this.game, this.world, speech41, { economy: this.economy, relationships: this.relationships, loyalty: this.loyalty });
     this.social = new SocialSystem(this.game, this.world, new Random(life + 19), { relationships: this.relationships });
     this.talk = new TalkSystem(this.game, this.world, { relationships: this.relationships, moodlets: this.moodlets }); // (55)
+    this.mahalle = new MahalleSystem(this.game, this.world, { relationships: this.relationships, conflicts: this.conflicts, moodlets: this.moodlets }, { attract: this.attract }); // (56)
     this.crafting = new CraftingSystem(this.game, this.world, this.economy);
     this.equipmentWear = new EquipmentWearSystem(this.game, this.world, { attract: this.attract }); // (40.1)
     this.marketCycle = new MarketCycleSystem(this.game, { attract: this.attract }); // (40.2)
@@ -438,6 +440,7 @@ export class TownScene extends Scene {
       this.fairSystem,
       this.stall, // (54.1) şenlik tezgâhı: sahneden hemen önce
       this.festivalScene, // (53) şenlik perdeleri: davranış ve şenlik sistemlerinden sonra
+      this.mahalle, // (56) sıradan gün mahalle sahneleri (sohbet sisteminden önce: katılanlar sohbete alınmaz)
       this.talk, // (55) karşılıklı sohbetler (şenlik sahnesinden sonra: sahne varken susar)
       this.feastSystem,
       this.guestSystem,
@@ -492,6 +495,7 @@ export class TownScene extends Scene {
       this.family,
       this.social,
       this.talk, // (55)
+      this.mahalle, // (56)
       this.crafting,
       this.equipmentWear, // (40.1)
       this.marketCycle, // (40.2)
@@ -1281,7 +1285,10 @@ export class TownScene extends Scene {
       for (const animal of this.game.state.animals) animal.queueDraw(queue, env);
       for (const boat of this.world.boats ?? []) boat.queueDraw(queue, env);
     });
-    layer('şenlik süsleri', 'world', () => this.queueFestivalDecor(env));
+    layer('şenlik süsleri', 'world', () => {
+      this.queueFestivalDecor(env);
+      this.mahalle.queueDraw(queue, env); // (56) mahalle sahnelerinin küçük görselleri
+    });
     layer('güneş gölgeleri', 'screen', () => this.gfx.beforeObjects(renderer, this.camera, queue, hour, weather)); // (G) gölgeler ve su aynası
     layer('derinlik kuyruğu', 'world', () => {
       try {
@@ -1355,6 +1362,7 @@ export class TownScene extends Scene {
       for (const guest of this.world.guests) guest.drawOverlay(renderer);
       for (const crew of this.world.crews) crew.drawOverlay(renderer); // (39.0) Kervan Ustaları
       for (const animal of this.game.state.animals) animal.drawOverlay(renderer);
+      if (!this.cinematic) this.mahalle.drawOverlay(renderer, this.animationTime); // (56)
     });
     // (25.2) Usta / çırak / bilge konuşma baloncukları (ekran koordinatında, net yazı)
     layer('balonlar', 'screen', () => {

@@ -1381,4 +1381,98 @@ export const TOWN_TOPICS = [
       'Gönlümüz hep böyle bir olsun.',
     ],
   },
+  {
+    id: 'town_mahalle',
+    family: 'town',
+    tone: 'warm',
+    variants: {
+      kids: {
+        open: [
+          { t: 'Az önce {who} ve çocukları gördün mü?', req: 'hasWho' },
+          'Çocukların gülüşü sokağı şenlendirdi.',
+          'Bugün çocuklar harika bir oyun kurmuş!',
+        ],
+        reply: {
+          grumpy: ['Biraz gürültü ettiler ama yüzleri güldü.', 'Yolu kapatmasınlar da oynasınlar hele.'],
+          introvert: ['Uzaktan izledim, içim ısındı valla.', 'Ne güzel neşe kattılar sokağa.'],
+          cheerful: ['Gördüm! Ne kadar tatlı oynuyorlardı!', 'Çocuk sesi olan mahalle hep diri kalır!'],
+          glutton: ['Koşmaktan acıkmışlardır şimdi onlar!', 'Oyun bitince sıcak kurabiye hak ettiler.'],
+          elder: ['Kendi çocukluğum geldi aklıma, ne güzel.', 'Böyle güldüklerini görmek ömre bedel.'],
+          child: ['Ben de katılmak isterim bir dahakine!', 'Çok eğlenceliydi, yarın yine oynarız!'],
+          default: ['Evet gördüm, mahalle bir anda canlandı!', 'Ne güzel oynadılar, izlemesi keyifliydi.'],
+        },
+        follow: ['Böyle sahneler görünce gün güzelleşiyor.', 'Yarın hava güzel olursa yine toplanırlar.'],
+        react: ['Aynen öyle, yüzümüz güldü.', 'Neşeleri hiç eksilmesin inşallah.'],
+      },
+      musician: {
+        open: [
+          { t: 'Az önce {who} ne güzel ezgi çaldı!', req: 'hasWho' },
+          'Sokak çalgıcısının etrafı dolmuştu!',
+          'Bugün meydandaki ezgiyi duydun mu?',
+        ],
+        reply: {
+          grumpy: ['Başta oyalandım ama güzel çaldı doğrusu.', 'Eh, fena ezgi değildi, hakkını yemeyeyim.'],
+          introvert: ['Kenardan dinledim, yorgunluğum geçti.', 'Sakin sakin dinlemek çok huzurluydu.'],
+          cheerful: ['Alkış tutmaktan ellerim yoruldu, harika!', 'Her gün çalsa bıkmadan dinlerim valla!'],
+          elder: ['Eski türküleri hatırlattı, yüreğine sağlık.', 'Kasabaya müzik çok yakışıyor evlat.'],
+          child: ['Notalar havada uçuyor gibiydi, sevdim!', 'Ben de büyüyünce çalgı çalmak isterim!'],
+          default: ['Evet, herkes durup keyifle dinledi!', 'Çok tatlı bir mola oldu hepimize.'],
+        },
+        follow: ['İnsan iki dakika durup soluklanıyor.', 'Mahallenin havası bir anda değişti.'],
+        react: ['Eline sağlık valla.', 'Yarın da denk geliriz umarım.'],
+      },
+      mishap: {
+        open: [
+          { t: 'Az önce {who} ile aksiliği gördün mü?', req: 'hasWho' },
+          'Demin sokakta telaş koptu ama tatlı bitti!',
+          'Gördün mü, komşular yetişip halletti!',
+        ],
+        reply: {
+          grumpy: ['Az dikkat etseler olmazdı ama neyse.', 'Söylendim ama el birliğiyle toparladık.'],
+          introvert: ['Kimseye bir şey olmamış ya, sevindim.', 'Sonu gülüşerek bitti, hoş bir andı.'],
+          cheerful: ['Haha, sonunda hep birlikte kahkaha attık!', 'Komşuların hemen koşması ne güzeldi!'],
+          elder: ['Küçük aksilikler mahallenin tadı tuzudur.', 'Zarar ziyan olmadan gülüp geçildi ya.'],
+          child: ['Çok komikti, herkes bir anda koştu!', 'Sonunda herkes güldü, ben de çok güldüm!'],
+          default: ['Evet ya, gülüşerek hallettiler hemen!', 'İyi ki komşular birbirine yetişiyor.'],
+        },
+        follow: ['Bizim kasabada kimse darda kalmıyor.', 'Böyle küçük olaylar bizi yakınlaştırıyor.'],
+        react: ['Gerçekten öyle, içim açıldı.', 'Allah büyük aksilik göstermesin.'],
+      },
+      neighbor: {
+        open: [
+          { t: 'Az önce {who} ve komşuları gördün mü?', req: 'hasWho' },
+          'Mahallede bugün komşuluk pek sıcak esti.',
+          'Kapı önünde toplanmışlardı, çok hoştu.',
+        ],
+        reply: {
+          grumpy: ['İşten başımı kaldırdım, hoş manzaraydı.', 'Komşuluk güzel şey, inkâr edemem.'],
+          introvert: ['Sakin hallerini görünce gülümsedim.', 'Böyle buluşmalar kasabayı yuva yapıyor.'],
+          cheerful: ['Ne güzel kaynaştılar, içim ısındı!', 'Bir dahakine ben de yanlarına giderim!'],
+          glutton: ['Sıcak çay ya da ekmek kokusu vardı!', 'Paylaşılan lokma hep daha lezzetli olur.'],
+          elder: ['Eski mahalle kültürü burada yaşıyor.', 'Komşusu gülenin kendi de güler evlat.'],
+          child: ['Büyükler toplanınca güzel sohbet ediyor!', 'Ben de yanlarına gidip selam verdim!'],
+          default: ['Evet, çok sıcak bir sahneydi doğrusu.', 'Böyle dayanışma insanı mutlu ediyor.'],
+        },
+        follow: ['Şenlik olmasa da kasaba hep canlı.', 'Her köşede tatlı bir hareket var.'],
+        react: ['Aynen öyle, kıymetini bilelim.', 'Komşuluğumuz hep böyle sürsün.'],
+      },
+      reconcile: {
+        open: [
+          { t: 'Gördün mü, {who} ile komşusu barışmış!', req: 'hasWho' },
+          'Az önce mahallede güzel bir barışma oldu!',
+          'Eski kırgınlık kapandı, el sıkıştılar!',
+        ],
+        reply: {
+          grumpy: ['Sonunda akılları başlarına gelmiş, iyi.', 'Küs kalıp ne kazanacaklardı, sevindim.'],
+          introvert: ['Çok sevindim, gerginlik azaldı.', 'Barışmaları herkesin içini rahatlattı.'],
+          cheerful: ['Harika haber! Araya girene helal olsun!', 'Gözlerim doldu neredeyse, ne güzel an!'],
+          elder: ['İki komşu barışınca mahalle bayram eder.', 'Kırgınlık uzatmaya değmez, pek sevindim.'],
+          child: ['Artık yine arkadaş oldular mı, yaşasın!', 'El sıkışırken ikisi de gülümsüyordu!'],
+          default: ['Çok güzel haber, ikisine de sevindim!', 'İyi ki ortak dostları araya girmiş.'],
+        },
+        follow: ['Aynı sokakta küs kalmak zordu zaten.', 'Şimdi yüzleri yeniden güler.'],
+        react: ['Allah bozmasın bir daha.', 'Böyle güzel haberler hep gelsin.'],
+      },
+    },
+  },
 ];

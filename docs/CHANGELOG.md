@@ -2,6 +2,14 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 56 — Mahalle Hayatı (SAVE_VERSION 43 kalır; isteğe bağlı `state.mahalle` ≤ 0,5 KB)
+- Boş zamanda kendiliğinden kurulan 22 küçük sahne (`MahalleSystem.js`, saf kurallar `Mahalle.js`, veriler `data/mahalle*.js`): 8 çocuk oyunu, 8 komşuluk anı, 6 küçük aksilik; her birinin dizilişi, eşyası ve rolü var.
+- Karşılıklı konuşma: rol + sıra + hava/mevsim/yer şartlı ≈950 söz (≤ 45 harf), soru–cevap eşleşir, aynı kişi art arda konuşmaz, 5 ayrı masal.
+- Katılım yalnızca boş sakine: mesaide işi ya da çıraklığı olan çağrılmaz; şenlik, yas, hastalık, yangın ve baskında sahne açılmaz ya da dağılır.
+- Gerçek sonuçlar: ilişki/keyif, küslerin barışması, günlük satırı ve seyrek kasaba haberi, anı.
+- Yeni gelene ekmek yalnızca son 5 günde gelene, kişi başına bir kez ve günde en çok bir kez; götüren yeni gelen olmaz (`state.mahalle.bread`, isteğe bağlı).
+- Testler `56.0`–`56.2`; günlük `docs/playtest/56-sahneler.md` (`tools/sim/mahalle-log.mjs`), görüntüler `docs/playtest/img56/` (`tools/sim/shots56.mjs`).
+
 ## Aşama 55 — Söz Sözü Açar (SAVE_VERSION 43 kalır; isteğe bağlı `state.talk` ≤ 1,5 KB)
 - Karşılıklı, sırayla ilerleyen 2–6 sözlük konulu sohbetler (`TalkSystem.js`, saf kurallar `Talk.js`, sabitler `data/talk.js`): söyleyen dinleyene döner ve uygun hareket yapar, hız ve süreye göre planlanır (4x'te görev uzatılmaz), 3. kişi yalnızca söz hakkı varsa katılır; şenlik/yas/uyku/hastalık/yangın/baskında susar.
 - Ortak tekrar ve çeşitlilik süzgeci (`SpeechFilter.js`): aynı cümle günde kasabada en çok 2, aynı sakinde 3 günde 1; günlük konu/aile doygunluğu ve kişi başı aynı haberde günde en çok 2 anlatım; eski tek başına sözler de süzgeçten geçer.

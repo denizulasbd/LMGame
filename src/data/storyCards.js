@@ -75,6 +75,7 @@ export const STORY_PRIORITY = {
   'festival:started': 4, // (54.3) mevsim şenliği / panayır başladı: "İzle" düğmesi (sıradan akşam şenliğinde kart yok)
   'stall:opened': 3, // (54.1) şenlik günü sabahı: tezgâh kuruldu (mevsimde bir)
   'yearbook:ready': 5, // (52) yıl geride kaldı (yılda bir, kuyruktan düşmez; açılana, kapatılana ya da dilek süresi bitene dek bekler)
+  'mahalle:special': 3, // (56) nadir ve özel mahalle sahnesi (günde en çok 1)
   'story:summary': 2,
 };
 

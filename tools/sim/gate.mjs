@@ -1,6 +1,6 @@
 // Tek kapı komutu (29.4b; 33.0'da hafifletildi). Araçları paralel koşar, tek satırlık özet basar.
 //   node tools/sim/gate.mjs [--quick]   (varsayılan) cycles + bütün aşama testleri (tests/*) + compat --sample + 1 tohum × 15 gün otopilot dumanı. Hedef ≤ 5 dk.
-//   node tools/sim/gate.mjs --full      quick + compat --all + 3 tohum × 30 gün otopilot (yalnızca çökme ve bekçi/monitor; sayısal hedef yok)
+//   node tools/sim/gate.mjs --full      quick + compat --all + 3 tohum × 30 gün otopilot (yalnızca çökme ve bekçi/monitor; sayısal hedef yok) + çırak telafisi (26 tohum, ±%3)
 //   --jobs N  paralel iş sayısı (varsayılan: çekirdek sayısının bir eksiği, en çok 4)      --only <desen>: yalnızca adı desene uyan işler
 // Kapıda DEĞİLDİR (araç olarak elle koşulur): audit, stress, determinizm (iki otopilot koşusunu karşılaştırma), tools/sim/archive/tests.mjs.
 // Kapı dosyaları kendi sunucusundan verir (server.mjs, 54.1; LMGAME_URL verilmişse o adres). Ayrıntılı günlükler tools/sim/out/gate/ altına yazılır.
@@ -40,6 +40,7 @@ add('compat --sample', node('compat.mjs', '--sample'), 5, { kind: 'compat' });
 add('duman autopilot 42 × 15 gün', node('autopilot.mjs', '42', '15', '--quiet'), 9, { kind: 'autopilot' });
 if (full) {
   add('compat --all', node('compat.mjs', '--all'), 7, { kind: 'compat' });
+  add('çırak telafisi 26 tohum', node('apprentice-ratio.mjs'), 8, { kind: 'measure' }); // (56) 32.4'ün ±%3 sınırı
   for (const seed of [42, 7, 101]) add(`otopilot ${seed} × 30 gün`, node('autopilot.mjs', String(seed), '30', '--quiet'), 10, { kind: 'autopilot' });
 }
 
@@ -148,7 +149,7 @@ if (stagePassed.length > 0) {
 if (stageAll.length > 10) lines.push(`en yavaş: ${[...stageAll].sort((a, b) => b.secs - a.secs).slice(0, 10).map((j) => `${j.name.replace(/^tests\/|\.mjs.*$/g, '')} ${j.secs}`).join(' · ')} (sn)`);
 
 // 3) compat, otopilot ve karar satırı HER ZAMAN en sonda basılır
-for (const j of jobs.filter((x) => x.kind === 'compat' || x.kind === 'autopilot')) {
+for (const j of jobs.filter((x) => x.kind === 'compat' || x.kind === 'autopilot' || x.kind === 'measure')) {
   lines.push(`${j.ok ? 'TAMAM' : 'SORUN'} ${j.name}: ${j.passed}/${j.total} · ${j.secs} sn`);
 }
 lines.push(`${allOk ? 'KAPI YEŞİL' : 'KAPI KIRMIZI'} (${full ? 'full' : 'quick'}) · ${Math.round((Date.now() - t0) / 1000)} sn`);

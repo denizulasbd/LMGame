@@ -529,6 +529,10 @@ const res = await page.evaluate(async ({ raw }) => {
         state.town.tier = 2;
         break;
       }
+      case 'town_mahalle': {
+        state.mahalle = { last: { neigh_musician: state.time.day }, recent: [{ k: 'neigh_musician', d: state.time.day, h: 11, who: [other.id], seen: [a.id, other.id], names: [other.name] }] };
+        break;
+      }
       case 'third_baker_cook': {
         // GERÇEK alan: primarySkill().skill === 'baking' (asla uydurma 'key' değil!)
         other.workplaceId = null;

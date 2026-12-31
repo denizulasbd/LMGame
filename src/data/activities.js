@@ -804,6 +804,14 @@ export const ACTIVITIES = {
     bubbles: ['note', 'note', 'laugh'],
     partnerBubbles: ['note', 'heart', 'laugh', 'note'],
   },
+  // (56) Mahalle Hayatı: sıradan günlerdeki küçük mahalle sahneleri (MahalleSystem yürütür)
+  mahalle: {
+    kind: 'leisure',
+    travelLabel: 'Mahalledeki olaya katılıyor',
+    label: 'Mahallede vakit geçiriyor',
+    duration: [150, 150],
+    effects: { fun: 0.12, social: 0.18 },
+  },
   haul: {
     kind: 'need',
     travelLabel: 'Kilere {resource} taşıyor',

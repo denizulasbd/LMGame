@@ -225,7 +225,7 @@ export class Flock {
   visible() {
     const herd = this.building.damaged ? this.animals.slice(0, 2) : this.animals;
     const all = this.young.length && !this.building.damaged ? [...herd, ...this.young] : herd;
-    return all.filter((s) => s.state !== 'inside');
+    return all.filter((s) => s.state !== 'inside' && !s._mahalleEscaped);
   }
 
   /** Hayvanları derinlik kuyruğuna ekler (bx, by: yapının sol üst köşesinin dünya pikseli). */

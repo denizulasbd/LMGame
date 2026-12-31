@@ -95,7 +95,7 @@ const res = await page.evaluate(async () => {
     'bond_meetup', 'bond_gift', 'bond_old_quarrel', 'bond_grateful', 'bond_admire', 'bond_jealous', 'bond_love',
     'bond_coworker', 'bond_kindred', 'bond_family',
     'town_newcomer', 'town_fire', 'town_raid', 'town_court', 'town_building', 'town_festival',
-    'town_year_wish', 'town_tax', 'town_petition', 'town_caravan', 'town_abundance', 'town_scarcity', 'town_tier',
+    'town_year_wish', 'town_tax', 'town_petition', 'town_caravan', 'town_abundance', 'town_scarcity', 'town_tier', 'town_mahalle',
     'third_baker_cook', 'third_masterwork', 'third_newlyweds', 'third_healer', 'third_elder', 'third_new_child', 'third_pet_friend',
     'daily_animals', 'daily_tired', 'daily_elder_memory', 'daily_child_question', 'daily_craft_nature', 'daily_evening',
   ];
@@ -154,6 +154,7 @@ const res = await page.evaluate(async () => {
       case 'town_abundance': st.resources.food = 80; break;
       case 'town_scarcity': st.resources.food = 4; break;
       case 'town_tier': st.town.tier = 2; break;
+      case 'town_mahalle': st.mahalle = { last: { neigh_musician: 20 }, recent: [{ k: 'neigh_musician', d: 20, h: 11, who: [3, 4], seen: [1, 3, 4], names: ['Zeynep', 'Osman'] }] }; break;
       case 'third_baker_cook': c3.workplaceId = 15; st.buildings = [{ id: 15, type: 'bakery', functional: true }]; break;
       case 'third_masterwork': st.masterworks.items = [{ makerId: 3, type: 'goldGoblet', name: 'Altın Kadeh' }]; break;
       case 'third_newlyweds': c3.married = true; c3.partnerId = 4; c4.married = true; c4.partnerId = 3; break;

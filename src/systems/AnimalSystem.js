@@ -360,6 +360,7 @@ export class AnimalSystem {
   }
 
   updatePet(a, dt, hour, season, raining) {
+    if (a._mahalleId) return; // (56) mahalle sahnesi gerçek hayvanı geçici yönetiyor
     const speed = PETS[a.kind].speed;
     const night = isWithinHours(hour, PET_NIGHT);
     const wantsShelter = night || raining || (season === 'winter' && a.mode === 'sleep');

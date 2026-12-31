@@ -87,7 +87,7 @@ export const SILENT_ACTIVITIES = new Set([
   'sleep', 'festival', 'grieve', 'memorial', 'heal', 'tendWound',
   'fightFire', 'fetchWater', 'protest', 'raid', 'strike', 'expedition',
   'meal', 'innMeal', 'homeDinner', 'school', 'lecture', 'readLibrary',
-  'clubSessionIn', 'clubHobby', 'moveIn', 'relocate', 'cook', 'teach', 'profess',
+  'clubSessionIn', 'clubHobby', 'moveIn', 'relocate', 'cook', 'teach', 'profess', 'mahalle',
 ]);
 
 // Üzgün / yorgun / sarsılmış sakin (ruh hâli kişiliğin önüne geçer)
