@@ -147,6 +147,22 @@ export function isEligibleForMahalle(state, c, hour, needMin, personCountToday =
   return freeMinutesOf(c, hour, cold) >= needMin;
 }
 
+/** Son R.breadNewcomerDays günde kasabaya gelmiş mi? (İlk sakinler sayılmaz.) */
+export function isNewArrival(c, day) {
+  const arr = (c?.memories ?? []).find((m) => m.kind === 'arrival' && !/ilk sakin/.test(m.text ?? ''));
+  return Boolean(arr) && day - arr.day >= 0 && day - arr.day < R.breadNewcomerDays;
+}
+
+/** Kayıttaki ekmek listesi: [[kimlik, gün]]; kimlik 0 = o günün hakkı kullanıldı ama ekmek ulaşmadı. */
+function cleanBread(list, day, alive = null) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((e) => Array.isArray(e) && Number.isInteger(e[0]) && e[0] >= 0 && Number.isInteger(e[1]) && e[1] >= 1)
+    .filter((e) => !Number.isFinite(day) || day - e[1] < R.breadNewcomerDays)
+    .map(([id, d]) => [alive && !alive.has(id) ? 0 : id, d])
+    .slice(-R.breadNewcomerDays);
+}
+
 /** Sakinin sahnedeki kişilik rolü. */
 export function personalityTagOf(c) {
   if (!c) return 'default';
@@ -784,10 +800,9 @@ export function evaluateMahalleScene(sceneId, env) {
 
     case 'neigh_bread_gift': {
       if ((state.resources?.bread ?? 0) <= 0 || ctx.storm || ctx.hour < 7 || ctx.hour >= 21 || adults.length < 2) return null;
-      const newcomers = adults.filter((c) => {
-        const arr = (c.memories ?? []).find((m) => m.kind === 'arrival' && !/ilk sakin/.test(m.text ?? ''));
-        return arr && ctx.day - arr.day >= 0 && ctx.day - arr.day <= 14;
-      });
+      const given = state.mahalle?.bread ?? [];
+      if (given.some(([, d]) => d === ctx.day)) return null; // kasabada günde en çok bir kez
+      const newcomers = adults.filter((c) => isNewArrival(c, ctx.day) && !given.some(([id]) => id === c.id));
       if (!newcomers.length) return null;
       const pathCap = forceScene ? 40 : R.maxPathTiles + 4;
       for (const target of newcomers.sort((a, b) => a.id - b.id)) {
@@ -807,7 +822,7 @@ export function evaluateMahalleScene(sceneId, env) {
           if (!tPath || tPath.length > pathCap) continue;
           const givers = sortReachable(
             world,
-            adults.filter((c) => c.id !== target.id),
+            adults.filter((c) => c.id !== target.id && !isNewArrival(c, ctx.day)), // ekmeği yeni gelen götürmez
             pt,
             (c) => (hasTrait(c, 'cheerful') || hasTrait(c, 'socialButterfly') || hasTrait(c, 'glutton') ? 4 : 0),
             def.maxPeople - 1,
@@ -1223,7 +1238,8 @@ export function sanitizeMahalle(data, aliveIds = null, currentDay = null) {
       recent.push(entry);
     }
   }
-  return fitMahalleBytes({ last, recent: recent.slice(-R.recentKeep) });
+  const bread = cleanBread(data.bread, currentDay, hasAlive ? aliveIds : null);
+  return fitMahalleBytes({ last, recent: recent.slice(-R.recentKeep), bread });
 }
 
 /** Kayıt boyutunu R.saveMaxBytes (<= 0,5 KB) altında tutar; boşsa null. */
@@ -1233,7 +1249,8 @@ export function fitMahalleBytes(store) {
     last: { ...(store.last ?? {}) },
     recent: (store.recent ?? []).slice(-R.recentKeep).map((r) => ({ ...r, who: [...(r.who ?? [])], seen: [...(r.seen ?? [])], names: [...(r.names ?? [])] })),
   };
-  const hasAny = () => Object.keys(copy.last).length > 0 || copy.recent.length > 0;
+  if (store.bread?.length) copy.bread = store.bread.slice(-R.breadNewcomerDays).map((e) => [...e]);
+  const hasAny = () => Object.keys(copy.last).length > 0 || copy.recent.length > 0 || Boolean(copy.bread);
   if (!hasAny()) return null;
   const sizeOf = () => JSON.stringify(copy).length;
   while (sizeOf() > R.saveMaxBytes && copy.recent.length > 0) {

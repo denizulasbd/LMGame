@@ -4,6 +4,7 @@
 // faktörleri, kayıt temizliği, kaydet → yükle, Bilgelik Evi'nin rastgele meslek seçimi.
 // Kullanım: node tools/sim/tests/32.4-university.mjs [--verbose]   ya da   node tools/sim/gate.mjs --quick --only 32.4
 import { openGame, createChecks } from '../lib.mjs';
+import { measureApprentices } from '../apprentice.mjs';
 
 const { results, report } = createChecks();
 const errors = [];
@@ -366,52 +367,15 @@ const errors = [];
   await browser.close();
 }
 
-// ---- D. çırak telafisi ölçümü: aynı tohum ve kurulum, bir mesai günü; öğrenci çırak ile öğrenci olmayan çırağın kazancı (±%3)
-// (33.1) Kadro rastgele olduğundan bu ölçüm belirli bir kadroya sabitlenir (36.2: 7 -> 3; 39.1: rollImmigrantAge sırası kaydığından hayat tohumu 3 -> 7; 45.2: atışma temel çarpanı life 7'de mola sırasını kaydırdığından 7 -> 2):
-// kontrollü mesai gününde telafi ±%3'te. Başka kadrolarda sonuç ±%15 oynuyor (ustanın tezgâh saatleri ve molalar kadroya bağlı);
-// ölçümün amacı mekaniğin (ders dakikası telafisi) çalıştığını göstermek.
-async function apprenticeDay(student, life) {
-  const { browser, page } = await openGame({ seed: 5, life });
-  page.on('pageerror', (e) => errors.push(String(e)));
-  const r = await page.evaluate(async (student) => {
-    window.__perAge = (await import('/src/data/lifeStages.js')).AGING.daysPerAge; // (42.0)
-    const st = game.state;
-    const sc = game.scenes.current;
-    sim.give({ wood: 999, stone: 999, food: 900, gold: 3000, iron: 300, wool: 300 });
-    st.town.tier = 4;
-    for (let i = 0; i < 3; i++) sim.place('cabin');
-    sc.population.welcomeNewcomers(4);
-    sim.place('university');
-    const hut = sim.place('healerHut');
-    const ad = st.characters.filter((c) => !c.isChild && !c.role).sort((a, b) => a.id - b.id);
-    const y = ad[0];
-    const m = ad[1];
-    m.workplaceId = hut.id;
-    m.skills.herbalism = 2000;
-    y.lifeStage = 'youth';
-    y.age = 19; y.ageInDays = 19 * window.__perAge + 1; // (33.0) gençliğin başı: kabul için en az 6 gün kalmalı (42.0: 4 -> AGING.daysPerAge)
-    y.educated = true;
-    y.apprenticeship = { masterId: m.id, profession: 'healerHut', buildingId: hut.id, progress: 0, since: 0, crafted: 0 };
-    if (student) sc.university.newDay();
-    while (st.time.hour < 18) sim.step(15);
-    return { gain: y.apprenticeship?.progress ?? -1, student: Boolean(y.higherStudy), lectured: y.higherStudy?.today ?? 0 };
-  }, student);
-  await browser.close();
-  return r;
-}
-// (56) Tek kadro tek güne bağlıydı (kim ne zaman mola verirse sonuç ±%15 oynuyor): ölçüm artık üç hayat tohumunun toplamıdır
-// (2, 3, 7: bu ölçümün geçmişte sabitlendiği tohumlar). Sınır %3 aynı kalır.
-const LIVES = [2, 3, 7];
+// ---- D. çırak telafisi: üç hayat tohumunda mekanik çalışıyor mu (kabul, ders, iki çırağın da ilerlemesi, kaba oran)
+// Tek tohumda oran 0,93–1,29 arası oynar (ustanın tezgâh saatleri ve molalar kadroya bağlı): üç tohum ±%3'ü ölçemez, burada ±%15 bakılır.
+// ±%3 sınırı --full kapısında 1-26 tohumlarının toplamıyla ölçülür: tools/sim/apprentice-ratio.mjs.
 {
-  const runs = [];
-  for (const life of LIVES) runs.push({ life, plain: await apprenticeDay(false, life), stud: await apprenticeDay(true, life) });
-  const sum = (k) => runs.reduce((t, r) => t + r[k].gain, 0);
-  const ratio = sum('stud') / sum('plain');
-  const each = runs.map((r) => `life ${r.life}: ${r.stud.gain.toFixed(2)} / ${r.plain.gain.toFixed(2)}`).join(', ');
+  const m = await measureApprentices([2, 3, 7], errors);
   results.push({
-    name: 'ölçüm: üç hayat tohumunun toplamında öğrenci çırak, öğrenci olmayan çıraktan en çok %3 geride / önde (bir mesai günü, ders 90 dk alındı)',
-    ok: runs.every((r) => r.plain.gain > 0 && r.stud.student && r.stud.lectured >= 60) && Math.abs(ratio - 1) <= 0.03,
-    detail: `${sum('stud').toFixed(2)} / ${sum('plain').toFixed(2)} = ${ratio.toFixed(3)} · ${each} · ders ${runs.map((r) => r.stud.lectured).join('/')} dk`,
+    name: 'ölçüm: üç hayat tohumunda öğrenci çırak kabul edilir, ders alır, iki çırak da ilerler; toplam oran ±%15 içinde (bir mesai günü)',
+    ok: m.works && Math.abs(m.ratio - 1) <= 0.15,
+    detail: m.detail,
   });
 }
 

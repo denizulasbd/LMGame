@@ -64,6 +64,12 @@ for (const [index, [key, hours, weather, winter]] of PLAN.entries()) {
         c.pose = 'stand';
       }
     }
+    // Ekmeğin şartı yeni gelen biri: bir sakine bugünün göç anısı verilir
+    if (key === 'neigh_bread_gift') {
+      const c = free().find((x) => !x.isChild);
+      if (c) c.memories = [{ day: game.state.time.day, hour: 9, text: 'Kasabaya göçmen olarak katıldı', icon: 'heart', kind: 'arrival' }, ...(c.memories ?? []).filter((m) => m.kind !== 'arrival')];
+      if (game.state.mahalle) delete game.state.mahalle.bread;
+    }
     if (key === 'neigh_soup_sick') sc.health.fallIll(sc.world.characters.find((c) => !c.isChild && !c.role && !c.away && c.homeId !== null));
     if (key === 'neigh_masterwork') {
       const maker = free().find((c) => !c.isChild);

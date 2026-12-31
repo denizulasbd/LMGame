@@ -43,6 +43,9 @@ export const MAHALLE_RULES = {
   maxJournalPerDay: 2,
   maxStoryCardsPerDay: 1,
 
+  // Yeni gelene ekmek: yalnızca son bu kadar günde gelenlere, kişi başına bir kez, kasabada günde en çok bir kez
+  breadNewcomerDays: 5,
+
   // Kayıt sınırı (state.mahalle isteğe bağlı, SAVE_VERSION 43 kalır, <= 0,5 KB)
   saveMaxBytes: 480,
   recentKeep: 4,

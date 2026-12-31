@@ -7,6 +7,7 @@ Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 sat�
 - Karşılıklı konuşma: rol + sıra + hava/mevsim/yer şartlı ≈950 söz (≤ 45 harf), soru–cevap eşleşir, aynı kişi art arda konuşmaz, 5 ayrı masal.
 - Katılım yalnızca boş sakine: mesaide işi ya da çıraklığı olan çağrılmaz; şenlik, yas, hastalık, yangın ve baskında sahne açılmaz ya da dağılır.
 - Gerçek sonuçlar: ilişki/keyif, küslerin barışması, günlük satırı ve seyrek kasaba haberi, anı.
+- Yeni gelene ekmek yalnızca son 5 günde gelene, kişi başına bir kez ve günde en çok bir kez; götüren yeni gelen olmaz (`state.mahalle.bread`, isteğe bağlı).
 - Testler `56.0`–`56.2`; günlük `docs/playtest/56-sahneler.md` (`tools/sim/mahalle-log.mjs`), görüntüler `docs/playtest/img56/` (`tools/sim/shots56.mjs`).
 
 ## Aşama 55 — Söz Sözü Açar (SAVE_VERSION 43 kalır; isteğe bağlı `state.talk` ≤ 1,5 KB)

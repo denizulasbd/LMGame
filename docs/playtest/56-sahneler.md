@@ -102,28 +102,38 @@
   - *Tolga* (main): "Bu Kraliyet Ziyafet Ekmeği şahane olmuş!"
   - *Tolga* (close): "Aklımda kalacak bu iş, helal."
 
-### 10. Yeni gelene ekmek götürme (`neigh_bread_gift`) — Tamamlandı
+### 10. Mahalle barışması (`neigh_reconcile`) — Tamamlandı
 - **Zaman & hava:** 23. gün 17:00 · Kış, Yağmurlu
-- **Yer:** Sokak Arası (karo 31,39; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Aras (giver; İçine Kapanık, Uykucu) — Yeni komşuya sıcak ekmek uzatıyor · Yağmur (newcomer; Çalışkan, Neşeli) — Komşuların getirdiği ekmeğe seviniyor · Nilay (helper; Hırslı, Gece Kuşu) — Yeni komşuya hoş geldin diyor
-- **Olanlar:** Toplanma (Yeni gelene ekmek götürme) → Asıl olay (Yeni gelene ekmek götürme) → Kapanış ve vedalaşma
+- **Yer:** Taş Ev önü (karo 43,53; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Sultan (sideA; Sosyal Kelebek, Hırslı) — Eski kırgınlığı konuşup barışıyor · Özlem (sideB; İçine Kapanık, Huysuz) — El sıkışıp kırgınlığı geride bırakıyor · Pelin (mediator; Obur, Huysuz) — Küs iki komşunun arasını buluyor
+- **Olanlar:** Toplanma (Mahalle barışması) → Asıl olay (Mahalle barışması) → Sultan ile Özlem el sıkışıp barıştı → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Aras* (gather): "Yerleşebildin mi? Sana ekmek var!"
-  - *Aras* (main): "Kasabayı nasıl buldun bakalım?"
-  - *Yağmur* (main): "İnsanlar güler yüzlü, hemen ısındım."
-  - *Yağmur* (close): "Yerleşince hepinizi beklerim."
+  - *Pelin* (gather): "Bir çift sözünüz vardır, söyleşin hele."
+  - *Sultan* (main): "Uzattım galiba, niyetim kırmak değildi."
+  - *Özlem* (main): "Ben de kusurluyum, unutalım gitsin."
+  - *Sultan* (close): "Helalleştik ya, gönlümüz rahat!"
 
 ### 11. Gece yıldız izleme (`neigh_stargaze`) — Tamamlandı
 - **Zaman & hava:** 23. gün 22:00 · Kış, Güneşli
-- **Yer:** Taş Ev önü (karo 50,39; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Sude (spotter; Gece Kuşu, Sosyal Kelebek) — Gökyüzündeki takımyıldızları gösteriyor · Nilay (gazer; Hırslı, Gece Kuşu) — Gece yıldızlarını huzurla izliyor · Deren (gazer; Gece Kuşu, Neşeli) — Gece yıldızlarını huzurla izliyor
+- **Yer:** Süs Çamı altı (karo 41,47; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Sude (spotter; Gece Kuşu, Sosyal Kelebek) — Gökyüzündeki takımyıldızları gösteriyor · Yaren (gazer; Gece Kuşu, Sosyal Kelebek) — Gece yıldızlarını huzurla izliyor
 - **Olanlar:** Toplanma (Gece yıldız izleme) → Asıl olay (Gece yıldız izleme) → Kapanış ve vedalaşma
 - **Sözler:**
   - *Sude* (gather): "Kepçe yıldızları çıkmış, gelin bakın."
   - *Sude* (main): "Şu parlak yıldızı görüyor musun?"
-  - *Nilay* (main): "Gördüm, sanki el uzatsam değecek."
+  - *Yaren* (main): "Gördüm, sanki el uzatsam değecek."
+  - *Sude* (close): "Hava açıkken yine çıkıp bakalım."
 
-### 12. Yakalamaca (`kids_tag`) — Tamamlandı
+### 12. Gece yıldız izleme (`neigh_stargaze`) — Tamamlandı
+- **Zaman & hava:** 23. gün 22:00 · Kış, Güneşli
+- **Yer:** Taş Ev önü (karo 50,39; görünürlük %100, asıl olay 5 sn)
+- **Kişiler:** Deren (spotter; Gece Kuşu, Neşeli) — Gökyüzündeki takımyıldızları gösteriyor · Onur (gazer; Gece Kuşu, Obur) — Gece yıldızlarını huzurla izliyor
+- **Olanlar:** Toplanma (Gece yıldız izleme) → Asıl olay (Gece yıldız izleme) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Deren* (main): "Hangisini kendine seçtin bakalım?"
+  - *Onur* (main): "En sönük olanı, yalnız kalmasın."
+
+### 13. Yakalamaca (`kids_tag`) — Tamamlandı
 - **Zaman & hava:** 24. gün 07:00 · Kış, Güneşli
 - **Yer:** Taş Ev önü (karo 43,51; görünürlük %100, asıl olay 4.2 sn)
 - **Kişiler:** Reyhan (chaser; Huysuz, İçine Kapanık) — Yakalamacada ebe olmuş, koşturuyor · Hazal (runner; Sosyal Kelebek, Huysuz) — Yakalamacada gülerek kaçıyor
@@ -134,312 +144,302 @@
   - *Hazal* (main): "Buradayım, tut tutabilirsen!"
   - *Reyhan* (close): "Uf, ne koştuk ama, nefesim kesildi!"
 
-### 13. Uçurtma uçurma (`kids_kite`) — Tamamlandı
-- **Zaman & hava:** 24. gün 08:00 · Kış, Güneşli
-- **Yer:** Kulübe önü (karo 48,38; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Nermin (flyer; Neşeli, Uykucu) — Koşarak uçurtmasını havalandırıyor · Deniz (watcher; Huysuz, İçine Kapanık) — Çocukların uçurtmasını gülümseyerek izliyor
-- **Olanlar:** Toplanma (Uçurtma uçurma) → Asıl olay (Uçurtma uçurma) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Nermin* (gather): "Rüzgâr çıktı, tam sırası!"
-  - *Nermin* (main): "İpi biraz daha salıyorum!"
-  - *Deniz* (main): "Kuyruğu ne güzel dalgalanıyor!"
-  - *Nermin* (close): "Yavaş yavaş saralım, ipi kopmasın!"
-
 ### 14. Dökülen yükü toplama (`mishap_spill`) — Tamamlandı
-- **Zaman & hava:** 24. gün 11:00 · Kış, Güneşli
-- **Yer:** Taş Ev önü (karo 42,51; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Hande (carrier; Neşeli, İçine Kapanık) — Dökülen sepetini komşularla topluyor · Gül (helper; Doğa Sever, Neşeli) — Komşunun dökülen yükünü toplamaya yardım ediyor
+- **Zaman & hava:** 24. gün 07:00 · Kış, Güneşli
+- **Yer:** Taş Ev önü (karo 50,39; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Nermin (carrier; Neşeli, Uykucu) — Dökülen sepetini komşularla topluyor · Mehmet (helper; Neşeli, İçine Kapanık) — Komşunun dökülen yükünü toplamaya yardım ediyor
 - **Olanlar:** Toplanma (Dökülen yükü toplama) → Asıl olay (Dökülen yükü toplama) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Hande* (gather): "Durun, basmayın! Hepsi yerde!"
-  - *Hande* (main): "Şu köşeye kaçanı görüyor musun?"
-  - *Gül* (main): "Yakaladım, al, sapasağlam!"
-  - *Hande* (close): "Sağ olun, hızır gibi yetiştiniz!"
+  - *Nermin* (gather): "Durun, basmayın! Hepsi yerde!"
+  - *Nermin* (main): "Şu köşeye kaçanı görüyor musun?"
+  - *Mehmet* (main): "Yakaladım, al, sapasağlam!"
+  - *Nermin* (close): "Sağ olun, hızır gibi yetiştiniz!"
 
-### 15. Uçan şapka (`mishap_wind_hat`) — Tamamlandı
+### 15. Dökülen yükü toplama (`mishap_spill`) — Tamamlandı
+- **Zaman & hava:** 24. gün 08:00 · Kış, Güneşli
+- **Yer:** Kasaba Meydanı (karo 39,41; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Deniz (carrier; Huysuz, İçine Kapanık) — Dökülen sepetini komşularla topluyor · Emir (helper; Gece Kuşu, Hırslı) — Komşunun dökülen yükünü toplamaya yardım ediyor
+- **Olanlar:** Toplanma (Dökülen yükü toplama) → Asıl olay (Dökülen yükü toplama) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Deniz* (gather): "Eyvah! Sepetim devrildi!"
+  - *Deniz* (main): "Sence ezilen var mı içlerinde?"
+  - *Emir* (main): "Ezilmemiş hiçbiri, tertemiz duruyor."
+  - *Deniz* (close): "Gülüp geçtik, iyi ki varsınız."
+
+### 16. Uçurtma uçurma (`kids_kite`) — Dağıldı (yangın)
 - **Zaman & hava:** 24. gün 12:00 · Kış, Güneşli
-- **Yer:** Kasaba Meydanı (karo 43,40; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Doğa (owner; İçine Kapanık, Doğa Sever) — Uçan şapkasının peşinden koşuyor · Emir (catcher; Gece Kuşu, Hırslı) — Rüzgârda uçan şapkayı yakalayıp uzatıyor
-- **Olanlar:** Toplanma (Uçan şapka) → Asıl olay (Uçan şapka) → Kapanış ve vedalaşma
+- **Yer:** Kulübe önü (karo 32,45; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Nermin (flyer; Neşeli, Uykucu) — Koşarak uçurtmasını havalandırıyor · Emir (kid; Gece Kuşu, Hırslı) — Uçurtmayı izlerken sevinçle alkışlıyor
+- **Olanlar:** Toplanma (Uçurtma uçurma) → Asıl olay (Uçurtma uçurma) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Doğa* (gather): "En sevdiğim şapka havalandı!"
-  - *Doğa* (main): "Esinti ne sertmiş, gördün mü?"
-  - *Emir* (main): "Gördüm, sanki bizimle yarışıyor!"
-  - *Doğa* (close): "Sağ olasın, en sevdiğim şapkamdı!"
+  - *Nermin* (main): "Kuş gibi oldu, gördünüz mü?"
+  - *Emir* (main): "Aşağıdan yıldız gibi görünüyor!"
 
-### 16. Kardan adam ve kartopu (`kids_snow`) — Dağıldı (yangın)
+### 17. Uçan şapka (`mishap_wind_hat`) — Dağıldı (yangın)
 - **Zaman & hava:** 24. gün 13:00 · Kış, Güneşli
-- **Yer:** Kulübe önü (karo 32,45; görünürlük %100, asıl olay 1.7 sn)
-- **Kişiler:** Nermin (builder; Neşeli, Uykucu) — Kardan adam yapıp kartopu atıyor · Hazal (builder; Sosyal Kelebek, Huysuz) — Kardan adam yapıp kartopu atıyor
-- **Olanlar:** Toplanma (Kardan adam ve kartopu) → Asıl olay (Kardan adam ve kartopu)
+- **Yer:** Sokak Arası (karo 31,54; görünürlük %100, asıl olay 1.5 sn)
+- **Kişiler:** Aras (owner; İçine Kapanık, Uykucu) — Uçan şapkasının peşinden koşuyor · Hazal (catcher; Sosyal Kelebek, Huysuz) — Rüzgârda uçan şapkayı yakalayıp uzatıyor
+- **Olanlar:** Toplanma (Uçan şapka) → Asıl olay (Uçan şapka)
 - **Sözler:**
-  - *Nermin* (gather): "Kar tutmuş! Kardan adam yapalım!"
-  - *Nermin* (main): "Burasını biraz sıkıştırmak lazım!"
+  - *Aras* (gather): "En sevdiğim şapka havalandı!"
+  - *Aras* (main): "Esinti ne sertmiş, gördün mü?"
 
-### 17. Kapı önü çay sohbeti (`neigh_porch_tea`) — Dağıldı (yangın)
-- **Zaman & hava:** 24. gün 13:00 · Kış, Güneşli
-- **Yer:** Taş Ev (karo 44,52; görünürlük %100, asıl olay 0 sn)
-- **Kişiler:** Zafer (host; Uykucu, Sosyal Kelebek) — Kapı önünde komşularına çay ikram ediyor · Aras (introvert; İçine Kapanık, Uykucu) — Kapı önündeki sohbeti kenardan dinliyor
-- **Olanlar:** Toplanma (Kapı önü çay sohbeti)
-- **Sözler:**
-  - *Zafer* (gather): "Tabureleri kapın, çay demlendi!"
-
-### 18. Birlikte kapı önü süpürme (`neigh_sweep`) — Tamamlandı
+### 18. Yeni gelene ekmek götürme (`neigh_bread_gift`) — Tamamlandı
 - **Zaman & hava:** 24. gün 17:00 · Kış, Güneşli
-- **Yer:** Taş Ev (karo 50,39; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Ege (lead; Çalışkan, Neşeli) — Komşularıyla kapı önünü süpürüyor · Aras (helper; İçine Kapanık, Uykucu) — Kapı önünü süpürmeye yardım ediyor · Zafer (helper; Uykucu, Sosyal Kelebek) — Kapı önünü süpürmeye yardım ediyor
-- **Olanlar:** Toplanma (Birlikte kapı önü süpürme) → Asıl olay (Birlikte kapı önü süpürme) → Kapanış ve vedalaşma
+- **Yer:** Kasaba Meydanı (karo 43,40; görünürlük %100, asıl olay 5 sn)
+- **Kişiler:** Yağmur (giver; Çalışkan, Neşeli) — Yeni komşuya sıcak ekmek uzatıyor · Zafer (newcomer; Uykucu, Sosyal Kelebek) — Komşuların getirdiği ekmeğe seviniyor
+- **Olanlar:** Toplanma (Yeni gelene ekmek götürme) → Asıl olay (Yeni gelene ekmek götürme) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Ege* (gather): "Şu kapı önünü bir süpürelim mi?"
-  - *Ege* (main): "Kırıntıları kenara toplayalım bari."
-  - *Aras* (main): "Olur, sen süpür ben toplayayım."
-  - *Ege* (close): "Yardımın için sağ olasın komşu."
+  - *Yağmur* (main): "Pazarı, kuyuyu bulabildin mi?"
+  - *Zafer* (main): "Henüz kayboluyorum ama öğrenirim."
 
-### 19. Aynı banka oturma (`mishap_same_bench`) — Tamamlandı
-- **Zaman & hava:** 24. gün 18:00 · Kış, Güneşli
-- **Yer:** Ahşap Bank (karo 38,38; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Deniz (first; Huysuz, İçine Kapanık) — Bankta yer paylaşıp komşusuyla gülüşüyor · Sude (second; Gece Kuşu, Sosyal Kelebek) — Aynı anda banka varıp yer paylaşıyor
-- **Olanlar:** Toplanma (Aynı banka oturma) → Asıl olay (Aynı banka oturma) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Deniz* (gather): "Tam oturacaktım, komşu da geldi."
-  - *Sude* (gather): "Yorgunluk ikimizi buraya sürükledi!"
-  - *Deniz* (main): "Sen mi oturursun, ben mi, ne dersin?"
-  - *Sude* (main): "Beraber oturalım, kimse ayakta kalmasın."
-  - *Deniz* (close): "Bu bankta yerin hazır, yine gel."
-
-### 20. Sokak çalgıcısı (`neigh_musician`) — Tamamlandı
-- **Zaman & hava:** 24. gün 18:00 · Kış, Güneşli
-- **Yer:** Taş Ev önü (karo 41,52; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Ahmet (musician; Hırslı, Çalışkan) — Meydanda komşulara ezgi çalıyor · Reyhan (introvert; Huysuz, İçine Kapanık) — Ezgiyi kenardan huzurla dinliyor · Deren (listener; Gece Kuşu, Neşeli) — Sokak çalgıcısını alkışla dinliyor · Mehmet (introvert; Neşeli, İçine Kapanık) — Ezgiyi kenardan huzurla dinliyor · Tolga (listener; Sosyal Kelebek, Doğa Sever) — Sokak çalgıcısını alkışla dinliyor
+### 19. Sokak çalgıcısı (`neigh_musician`) — Tamamlandı
+- **Zaman & hava:** 24. gün 17:00 · Kış, Güneşli
+- **Yer:** Taş Ev önü (karo 51,39; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Pelin (musician; Obur, Huysuz) — Meydanda komşulara ezgi çalıyor · Gülşen (listener; Uykucu, Hırslı) — Sokak çalgıcısını alkışla dinliyor
 - **Olanlar:** Toplanma (Sokak çalgıcısı) → Asıl olay (Sokak çalgıcısı) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Ahmet* (gather): "Lavtayı aldım, gelin komşular!"
-  - *Ahmet* (main): "Nakarata gelince siz de katılın!"
-  - *Mehmet* (main): "Katılırız, sözlerini hatırlıyorum."
-  - *Ahmet* (close): "Dinlediğiniz için sağ olun komşular!"
+  - *Pelin* (main): "Bu ezgiyi dün gece buldum."
+  - *Gülşen* (main): "Gece bulduğun belli, pek dokunaklı."
+  - *Pelin* (close): "Sizin gibi dinleyene can kurban."
 
-### 21. Yeni gelene ekmek götürme (`neigh_bread_gift`) — Tamamlandı
-- **Zaman & hava:** 24. gün 19:00 · Kış, Güneşli
-- **Yer:** Sokak Arası (karo 48,38; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Özlem (giver; İçine Kapanık, Huysuz) — Yeni komşuya sıcak ekmek uzatıyor · Ege (newcomer; Çalışkan, Neşeli) — Komşuların getirdiği ekmeğe seviniyor · Süleyman (helper; Huysuz, Doğa Sever) — Yeni komşuya hoş geldin diyor
-- **Olanlar:** Toplanma (Yeni gelene ekmek götürme) → Asıl olay (Yeni gelene ekmek götürme) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Özlem* (gather): "Tanışmaya geldik, fırın sıcağıyla!"
-  - *Özlem* (main): "Ne lazım olursa kapımız açık, tamam mı?"
-  - *Ege* (main): "Çok sağ olun, ne zahmet ettiniz!"
-  - *Ege* (close): "Ellerinize sağlık, çok mutlu oldum!"
-
-### 22. Yeni gelene ekmek götürme (`neigh_bread_gift`) — Tamamlandı
-- **Zaman & hava:** 24. gün 19:00 · Kış, Güneşli
-- **Yer:** Kasaba Meydanı (karo 42,46; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Gül (giver; Doğa Sever, Neşeli) — Yeni komşuya sıcak ekmek uzatıyor · Yağmur (newcomer; Çalışkan, Neşeli) — Komşuların getirdiği ekmeğe seviniyor
-- **Olanlar:** Toplanma (Yeni gelene ekmek götürme) → Asıl olay (Yeni gelene ekmek götürme) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Gül* (main): "Sıcakken bölelim, tadına bakar mısın?"
-  - *Yağmur* (main): "Mmm, mis gibi! Bu tadı unutmuşum."
-  - *Yağmur* (close): "Ellerinize sağlık, çok mutlu oldum!"
-
-### 23. Gece yıldız izleme (`neigh_stargaze`) — Tamamlandı
-- **Zaman & hava:** 24. gün 21:00 · Kış, Güneşli
-- **Yer:** Taş Ev önü (karo 45,52; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Nilay (spotter; Hırslı, Gece Kuşu) — Gökyüzündeki takımyıldızları gösteriyor · Sude (gazer; Gece Kuşu, Sosyal Kelebek) — Gece yıldızlarını huzurla izliyor
-- **Olanlar:** Toplanma (Gece yıldız izleme) → Asıl olay (Gece yıldız izleme) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Nilay* (gather): "Işıklar az, yıldızlar çok bu gece."
-  - *Nilay* (main): "Şu üçlü kepçeye benziyor, sence de mi?"
-  - *Sude* (main): "Evet, sapı bile belli oluyor!"
-  - *Nilay* (close): "Yıldızlar altında içimiz ferahladı."
-
-### 24. Gece yıldız izleme (`neigh_stargaze`) — Tamamlandı
-- **Zaman & hava:** 24. gün 22:00 · Kış, Güneşli
-- **Yer:** Taş Ev önü (karo 50,39; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Deren (spotter; Gece Kuşu, Neşeli) — Gökyüzündeki takımyıldızları gösteriyor · Onur (gazer; Gece Kuşu, Obur) — Gece yıldızlarını huzurla izliyor
-- **Olanlar:** Toplanma (Gece yıldız izleme) → Asıl olay (Gece yıldız izleme) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Deren* (gather): "Gökyüzü pırıl pırıl, yıldızlara bakalım."
-  - *Deren* (main): "Kayan yıldız geçti, dilek tuttun mu?"
-  - *Onur* (main): "Tuttum ama söylersem bozulur."
-  - *Deren* (close): "Güzel seyrettik, gözler kapanıyor artık."
-
-### 25. Kaçan hayvanı yakalama (`mishap_escape_animal`) — Tamamlandı
-- **Zaman & hava:** 25. gün 07:00 · Kış, Güneşli
-- **Yer:** Tavuk Kümesi önü (karo 36,39; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Mehmet (chaser; Neşeli, İçine Kapanık) — Kaçan hayvanı gülerek kovalıyor · Hazal (helper; Sosyal Kelebek, Huysuz) — Kaçan hayvanın önünü kesip ağıla yönlendiriyor
-- **Olanlar:** Toplanma (Kaçan hayvanı yakalama) → Asıl olay (Kaçan hayvanı yakalama) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Mehmet* (gather): "Kapı açık kalmış, biri dışarıda!"
-  - *Hazal* (gather): "Nereye gidecek, haydi çevirelim!"
-  - *Mehmet* (main): "Az kalsın sıyrılıyordu, gördün mü?"
-  - *Hazal* (main): "Gördüm, bizimle oyun oynuyor resmen!"
-  - *Mehmet* (close): "Bu mandala bir de ip bağlamalı."
-
-### 26. Saklambaç (`kids_hide`) — Tamamlandı
-- **Zaman & hava:** 25. gün 08:00 · Kış, Güneşli
-- **Yer:** Taş Ev önü (karo 43,51; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Emir (seeker; Gece Kuşu, Hırslı) — Saklambaçta ebe olmuş, arkadaşlarını arıyor · Reyhan (hider; Huysuz, İçine Kapanık) — Saklambaçta saklanıp kıkırdıyor
-- **Olanlar:** Toplanma (Saklambaç) → Asıl olay (Saklambaç) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Emir* (gather): "Yirmiye kadar sayacağım, koşun!"
-  - *Emir* (main): "Neredesiniz, az kaldı bulacağım!"
-  - *Reyhan* (main): "Buradayım diye kim bağırır ki!"
-  - *Emir* (close): "Herkes sobelendi, süper oyundu!"
-
-### 27. Kapı önü çay sohbeti (`neigh_porch_tea`) — Tamamlandı
-- **Zaman & hava:** 25. gün 11:00 · Kış, Bulutlu
-- **Yer:** Kulübe (karo 48,38; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Mehmet (host; Neşeli, İçine Kapanık) — Kapı önünde komşularına çay ikram ediyor · Pelin (guest; Obur, Huysuz) — Kapı önünde çay içip sohbet ediyor
-- **Olanlar:** Toplanma (Kapı önü çay sohbeti) → Asıl olay (Kapı önü çay sohbeti) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Mehmet* (gather): "Buyurun komşular, demlik hazır."
-  - *Mehmet* (main): "Yanına kurabiye de getirdim, alır mısın?"
-  - *Pelin* (main): "Alırım tabii, eline sağlık."
-  - *Pelin* (close): "İyi geldi valla, yine otururuz."
-
-### 28. Birlikte kapı önü süpürme (`neigh_sweep`) — Tamamlandı
-- **Zaman & hava:** 25. gün 12:00 · Kış, Bulutlu
-- **Yer:** Taş Ev (karo 30,38; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Deniz (lead; Huysuz, İçine Kapanık) — Komşularıyla kapı önünü süpürüyor · Dilan (grumpy; Uykucu, Huysuz) — Söylene söylene kapı önünü süpürüyor
+### 20. Birlikte kapı önü süpürme (`neigh_sweep`) — Tamamlandı
+- **Zaman & hava:** 24. gün 17:00 · Kış, Güneşli
+- **Yer:** Taş Ev (karo 31,39; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Tuğba (lead; Doğa Sever, Huysuz) — Komşularıyla kapı önünü süpürüyor · Nilay (helper; Hırslı, Gece Kuşu) — Kapı önünü süpürmeye yardım ediyor · İsmail (helper; Çalışkan, Doğa Sever) — Kapı önünü süpürmeye yardım ediyor
 - **Olanlar:** Toplanma (Birlikte kapı önü süpürme) → Asıl olay (Birlikte kapı önü süpürme) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Deniz* (gather): "Sokağımız tertemiz dursun biraz."
-  - *Deniz* (main): "Faraşı tutar mısın bir zahmet?"
-  - *Dilan* (main): "Tabii, getir faraşı yaklaştır."
-  - *Deniz* (close): "Ellerimize sağlık, pırıl pırıl oldu!"
+  - *Tuğba* (gather): "Şu kapı önünü bir süpürelim mi?"
+  - *Tuğba* (main): "Kırıntıları kenara toplayalım bari."
+  - *Nilay* (main): "Olur, sen süpür ben toplayayım."
+  - *Tuğba* (close): "Yardımın için sağ olasın komşu."
 
-### 29. Uçurtma uçurma (`kids_kite`) — Tamamlandı
-- **Zaman & hava:** 25. gün 13:00 · Kış, Bulutlu
-- **Yer:** Taş Ev önü (karo 42,51; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Reyhan (flyer; Huysuz, İçine Kapanık) — Koşarak uçurtmasını havalandırıyor · Hazal (kid; Sosyal Kelebek, Huysuz) — Uçurtmayı izlerken sevinçle alkışlıyor
-- **Olanlar:** Toplanma (Uçurtma uçurma) → Asıl olay (Uçurtma uçurma) → Kapanış ve vedalaşma
+### 21. Kapı önü çay sohbeti (`neigh_porch_tea`) — Tamamlandı
+- **Zaman & hava:** 24. gün 19:00 · Kış, Güneşli
+- **Yer:** Kulübe (karo 47,37; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Tolga (host; Sosyal Kelebek, Doğa Sever) — Kapı önünde komşularına çay ikram ediyor · Yağmur (guest; Çalışkan, Neşeli) — Kapı önünde çay içip sohbet ediyor
+- **Olanlar:** Toplanma (Kapı önü çay sohbeti) → Asıl olay (Kapı önü çay sohbeti) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Reyhan* (gather): "Hava tam uçurtmalık, koşalım!"
-  - *Reyhan* (main): "Elimi çekiyor, amma güçlü!"
-  - *Hazal* (main): "Boynum ağrıdı ama bakmadan duramam!"
-  - *Reyhan* (close): "Ağaca takılmadan indi, süper!"
+  - *Tolga* (gather): "Tabureleri kapın, çay demlendi!"
+  - *Tolga* (main): "Açık mı istersin, demli mi?"
+  - *Yağmur* (main): "Demli olsun, tam ayılayım."
+  - *Yağmur* (close): "Eline sağlık, çay da sohbet de güzeldi."
 
-### 30. Aynı banka oturma (`mishap_same_bench`) — Tamamlandı
-- **Zaman & hava:** 25. gün 14:00 · Kış, Bulutlu
+### 22. Aynı banka oturma (`mishap_same_bench`) — Tamamlandı
+- **Zaman & hava:** 24. gün 19:00 · Kış, Güneşli
 - **Yer:** Ahşap Bank (karo 39,42; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Gülşen (first; Uykucu, Hırslı) — Bankta yer paylaşıp komşusuyla gülüşüyor · Gül (second; Doğa Sever, Neşeli) — Aynı anda banka varıp yer paylaşıyor
+- **Kişiler:** Hande (first; Neşeli, İçine Kapanık) — Bankta yer paylaşıp komşusuyla gülüşüyor · Deniz (second; Huysuz, İçine Kapanık) — Aynı anda banka varıp yer paylaşıyor
 - **Olanlar:** Toplanma (Aynı banka oturma) → Asıl olay (Aynı banka oturma) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Gülşen* (gather): "Oh, boş bank buldum... aa, sen de mi?"
-  - *Gülşen* (main): "Kenara çekileyim, sığar mıyız sence?"
-  - *Gül* (main): "Sığarız tabii, bank geniş gönül geniş."
-  - *Gülşen* (close): "Sohbet tatlıydı, vakit nasıl geçti."
+  - *Hande* (gather): "Tam oturacaktım, komşu da geldi."
+  - *Hande* (main): "Sen de yorulmuşsun, geç şöyle otur."
+  - *Deniz* (main): "Sağ ol, biraz kayarsan sığışırız."
 
-### 31. Masal saati (`kids_story`) — Tamamlandı
-- **Zaman & hava:** 25. gün 14:00 · Kış, Bulutlu
-- **Yer:** Sokak Köşesi (karo 30,38; görünürlük %100, asıl olay 6 sn)
-- **Kişiler:** Deniz (teller; Huysuz, İçine Kapanık) — Çocuklara eski bir masal anlatıyor · Emir (kid; Gece Kuşu, Hırslı) — Büyüğün çevresinde masal dinliyor
-- **Olanlar:** Toplanma (Masal saati) → Asıl olay (Masal saati) → Kapanış ve vedalaşma
+### 23. Sokak çalgıcısı (`neigh_musician`) — Tamamlandı
+- **Zaman & hava:** 24. gün 19:00 · Kış, Güneşli
+- **Yer:** Sokak Köşesi (karo 43,50; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Esra (musician; Huysuz, Çalışkan) — Meydanda komşulara ezgi çalıyor · Süleyman (grumpy; Huysuz, Doğa Sever) — Söylense de ritim tutup dinliyor · Doğa (introvert; İçine Kapanık, Doğa Sever) — Ezgiyi kenardan huzurla dinliyor
+- **Olanlar:** Toplanma (Sokak çalgıcısı) → Asıl olay (Sokak çalgıcısı) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Deniz* (gather): "Yaklaşın, sesim uzağa gitmesin."
-  - *Deniz* (main): "Bir değirmenci ayı kuyuya düşürmüş."
-  - *Emir* (main): "Ay kuyudan nasıl çıkmış peki?"
-  - *Deniz* (main): "Kova sallamış, ay göğe geri dönmüş."
+  - *Esra* (gather): "Teller akortlu, bir ezgi çalayım!"
+  - *Esra* (main): "Bir hızlı, bir yavaş çalayım mı?"
+  - *Doğa* (main): "Yavaş başlasın, sonra coşsun!"
+  - *Esra* (close): "Yarın başka bir türkü çalarım size!"
 
-### 32. Usta işi eser gösterimi (`neigh_masterwork`) — Tamamlandı
-- **Zaman & hava:** 25. gün 17:00 · Kış, Bulutlu
-- **Yer:** Kasaba Meydanı (karo 41,46; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Duru (maker; Çalışkan, İçine Kapanık) — Yeni usta işi eserini komşularına gösteriyor · Tolga (admirer; Sosyal Kelebek, Doğa Sever) — Ustanın eserini hayranlıkla inceliyor
-- **Olanlar:** Toplanma (Usta işi eser gösterimi) → Asıl olay (Usta işi eser gösterimi) → Kapanış ve vedalaşma
-- **Sözler:**
-  - *Duru* (main): "Bir kusuru varsa söyleyin, çekinmeyin."
-  - *Tolga* (main): "Kusur mu? Ben bulamadım doğrusu."
-  - *Tolga* (close): "İyi ki çağırdın, görmeden olmazdı."
-
-### 33. Yeni gelene ekmek götürme (`neigh_bread_gift`) — Tamamlandı
-- **Zaman & hava:** 25. gün 17:00 · Kış, Bulutlu
+### 24. Gece yıldız izleme (`neigh_stargaze`) — Tamamlandı
+- **Zaman & hava:** 24. gün 20:00 · Kış, Güneşli
 - **Yer:** Kulübe önü (karo 33,45; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Sibel (giver; Çalışkan, Doğa Sever) — Yeni komşuya sıcak ekmek uzatıyor · Dilan (newcomer; Uykucu, Huysuz) — Komşuların getirdiği ekmeğe seviniyor · Elif (helper; Huysuz, Doğa Sever) — Yeni komşuya hoş geldin diyor
-- **Olanlar:** Toplanma (Yeni gelene ekmek götürme) → Asıl olay (Yeni gelene ekmek götürme) → Kapanış ve vedalaşma
+- **Kişiler:** Yaren (spotter; Gece Kuşu, Sosyal Kelebek) — Gökyüzündeki takımyıldızları gösteriyor · Sude (gazer; Gece Kuşu, Sosyal Kelebek) — Gece yıldızlarını huzurla izliyor
+- **Olanlar:** Toplanma (Gece yıldız izleme) → Asıl olay (Gece yıldız izleme) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Sibel* (gather): "Buyur komşu, kasabamıza hoş geldin!"
-  - *Sibel* (main): "Gece rahat uyuyabildin mi bari?"
-  - *Dilan* (main): "Biraz heyecandan uyuyamadım doğrusu."
-  - *Dilan* (close): "İlk dostlarım siz oldunuz burada."
+  - *Yaren* (gather): "Gökyüzü pırıl pırıl, yıldızlara bakalım."
+  - *Yaren* (main): "Kayan yıldız geçti, dilek tuttun mu?"
+  - *Sude* (main): "Tuttum ama söylersem bozulur."
+  - *Yaren* (close): "Güzel seyrettik, gözler kapanıyor artık."
 
-### 34. Mahalle barışması (`neigh_reconcile`) — Tamamlandı
-- **Zaman & hava:** 25. gün 17:00 · Kış, Bulutlu
-- **Yer:** Kasaba Meydanı (karo 45,39; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Süleyman (sideA; Huysuz, Doğa Sever) — Eski kırgınlığı konuşup barışıyor · Gülşen (sideB; Uykucu, Hırslı) — El sıkışıp kırgınlığı geride bırakıyor · Özlem (mediator; İçine Kapanık, Huysuz) — Küs iki komşunun arasını buluyor
-- **Olanlar:** Toplanma (Mahalle barışması) → Asıl olay (Mahalle barışması) → Süleyman ile Gülşen el sıkışıp barıştı → Kapanış ve vedalaşma
+### 25. Gece yıldız izleme (`neigh_stargaze`) — Tamamlandı
+- **Zaman & hava:** 24. gün 21:00 · Kış, Güneşli
+- **Yer:** Kulübe önü (karo 48,37; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Onur (spotter; Gece Kuşu, Obur) — Gökyüzündeki takımyıldızları gösteriyor · Nilay (gazer; Hırslı, Gece Kuşu) — Gece yıldızlarını huzurla izliyor
+- **Olanlar:** Toplanma (Gece yıldız izleme) → Asıl olay (Gece yıldız izleme) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Süleyman* (main): "Kızgınlıkla konuştum, sözümü geri aldım."
-  - *Gülşen* (main): "Tamam, kapattım o sayfayı."
-  - *Süleyman* (close): "Yarın çarşıda görünce kaçma ha!"
+  - *Onur* (gather): "Bu gece hiç bulut yok, tam seyirlik."
+  - *Onur* (main): "Sence orada da biri bize bakıyor mu?"
+  - *Nilay* (main): "Bakıyorsa el sallayalım, ayıp olmasın."
+  - *Onur* (close): "Yıldızlar yarın da yerinde duracak."
 
-### 35. Dökülen yükü toplama (`mishap_spill`) — Tamamlandı
-- **Zaman & hava:** 25. gün 18:00 · Kış, Yağmurlu
-- **Yer:** Taş Ev önü (karo 44,52; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Nermin (carrier; Neşeli, Uykucu) — Dökülen sepetini komşularla topluyor · Pelin (grumpy; Obur, Huysuz) — Söylense de dökülenleri tek tek topluyor · Esra (grumpy; Huysuz, Çalışkan) — Söylense de dökülenleri tek tek topluyor · Nihat (grumpy; Sosyal Kelebek, Huysuz) — Söylense de dökülenleri tek tek topluyor
-- **Olanlar:** Toplanma (Dökülen yükü toplama) → Asıl olay (Dökülen yükü toplama) → Kapanış ve vedalaşma
+### 26. Saklambaç (`kids_hide`) — Tamamlandı
+- **Zaman & hava:** 25. gün 07:00 · Kış, Güneşli
+- **Yer:** Taş Ev önü (karo 43,51; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Reyhan (seeker; Huysuz, İçine Kapanık) — Saklambaçta ebe olmuş, arkadaşlarını arıyor · Hazal (hider; Sosyal Kelebek, Huysuz) — Saklambaçta saklanıp kıkırdıyor
+- **Olanlar:** Toplanma (Saklambaç) → Asıl olay (Saklambaç) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Nermin* (gather): "Eyvah! Sepetim devrildi!"
-  - *Nermin* (main): "Sence ezilen var mı içlerinde?"
-  - *Nihat* (main): "Ezilmemiş hiçbiri, tertemiz duruyor."
-  - *Nermin* (close): "Gülüp geçtik, iyi ki varsınız."
+  - *Reyhan* (gather): "Yirmiye kadar sayacağım, koşun!"
+  - *Reyhan* (main): "Ayak izleri bu yana gidiyor sanki!"
+  - *Hazal* (main): "Hapşırığım geldi, eyvah tutayım!"
+  - *Reyhan* (close): "Herkes sobelendi, süper oyundu!"
 
-### 36. Uçan şapka (`mishap_wind_hat`) — Tamamlandı
-- **Zaman & hava:** 25. gün 18:00 · Kış, Yağmurlu
-- **Yer:** Kulübe önü (karo 32,45; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Tuğba (owner; Doğa Sever, Huysuz) — Uçan şapkasının peşinden koşuyor · Zehra (catcher; Doğa Sever, Çalışkan) — Rüzgârda uçan şapkayı yakalayıp uzatıyor
+### 27. Uçan şapka (`mishap_wind_hat`) — Tamamlandı
+- **Zaman & hava:** 25. gün 07:00 · Kış, Güneşli
+- **Yer:** Kasaba Meydanı (karo 47,39; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Mehmet (owner; Neşeli, İçine Kapanık) — Uçan şapkasının peşinden koşuyor · Deniz (catcher; Huysuz, İçine Kapanık) — Rüzgârda uçan şapkayı yakalayıp uzatıyor
 - **Olanlar:** Toplanma (Uçan şapka) → Asıl olay (Uçan şapka) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Tuğba* (gather): "Eyvah, rüzgâr şapkamı uçurdu!"
-  - *Tuğba* (main): "Ne tarafa gitti, seçebiliyor musun?"
-  - *Zehra* (main): "Şu yanda dönüp duruyor, geliyorum!"
-  - *Tuğba* (close): "Bundan sonra sıkı bastırırım başıma."
+  - *Mehmet* (gather): "Eyvah, rüzgâr şapkamı uçurdu!"
+  - *Mehmet* (main): "Ne tarafa gitti, seçebiliyor musun?"
+  - *Deniz* (main): "Şu yanda dönüp duruyor, geliyorum!"
+  - *Mehmet* (close): "Bundan sonra sıkı bastırırım başıma."
 
-### 37. Yeni gelene ekmek götürme (`neigh_bread_gift`) — Tamamlandı
-- **Zaman & hava:** 25. gün 18:00 · Kış, Yağmurlu
-- **Yer:** Kasaba Meydanı (karo 42,39; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Ege (giver; Çalışkan, Neşeli) — Yeni komşuya sıcak ekmek uzatıyor · Özlem (newcomer; İçine Kapanık, Huysuz) — Komşuların getirdiği ekmeğe seviniyor · Ahmet (helper; Hırslı, Çalışkan) — Yeni komşuya hoş geldin diyor
-- **Olanlar:** Toplanma (Yeni gelene ekmek götürme) → Asıl olay (Yeni gelene ekmek götürme) → Kapanış ve vedalaşma
+### 28. Kaçan hayvanı yakalama (`mishap_escape_animal`) — Tamamlandı
+- **Zaman & hava:** 25. gün 09:00 · Kış, Bulutlu
+- **Yer:** Tavuk Kümesi önü (karo 40,38; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Mehmet (chaser; Neşeli, İçine Kapanık) — Kaçan hayvanı gülerek kovalıyor · Deniz (helper; Huysuz, İçine Kapanık) — Kaçan hayvanın önünü kesip ağıla yönlendiriyor
+- **Olanlar:** Toplanma (Kaçan hayvanı yakalama) → Asıl olay (Kaçan hayvanı yakalama) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Ege* (gather): "Eli boş gelinmez, ekmek pişirdik."
-  - *Ege* (main): "Pazarı, kuyuyu bulabildin mi?"
-  - *Özlem* (main): "Henüz kayboluyorum ama öğrenirim."
+  - *Mehmet* (main): "Bu nasıl hız, yetişebiliyor musun?"
+  - *Deniz* (main): "Yetişiyorum, sen soluklan biraz!"
+  - *Mehmet* (close): "Yardımın için sağ olasın, tez yakaladık."
+
+### 29. Sokak çalgıcısı (`neigh_musician`) — Tamamlandı
+- **Zaman & hava:** 25. gün 13:00 · Kış, Bulutlu
+- **Yer:** Kulübe önü (karo 33,45; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Levent (musician; Uykucu, Hırslı) — Meydanda komşulara ezgi çalıyor · Hazal (grumpy; Sosyal Kelebek, Huysuz) — Söylense de ritim tutup dinliyor
+- **Olanlar:** Toplanma (Sokak çalgıcısı) → Asıl olay (Sokak çalgıcısı) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Levent* (gather): "Oturun bakalım, eski bir türkü!"
+  - *Levent* (main): "İsteği olan var mı bakalım?"
+  - *Hazal* (main): "O eski yayla türküsü olsun!"
+  - *Levent* (close): "Teller yoruldu, bugünlük bu kadar."
+
+### 30. Masal saati (`kids_story`) — Tamamlandı
+- **Zaman & hava:** 25. gün 14:00 · Kış, Bulutlu
+- **Yer:** Sokak Köşesi (karo 30,53; görünürlük %100, asıl olay 5.1 sn)
+- **Kişiler:** Dilan (teller; Uykucu, Huysuz) — Çocuklara eski bir masal anlatıyor · Reyhan (kid; Huysuz, İçine Kapanık) — Büyüğün çevresinde masal dinliyor
+- **Olanlar:** Toplanma (Masal saati) → Asıl olay (Masal saati) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Dilan* (gather): "Yaklaşın, sesim uzağa gitmesin."
+  - *Dilan* (main): "Bir tilki, karlı tepeyi aşmak istemiş."
+  - *Reyhan* (main): "Peki tilki tepeyi aşabilmiş mi?"
+  - *Dilan* (main): "Fenerini yakıp sabaha aşmış tepeyi."
+
+### 31. Usta işi eser gösterimi (`neigh_masterwork`) — Tamamlandı
+- **Zaman & hava:** 25. gün 17:00 · Kış, Bulutlu
+- **Yer:** Atölye Önü (karo 47,38; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Nilay (maker; Hırslı, Gece Kuşu) — Yeni usta işi eserini komşularına gösteriyor · Yağmur (admirer; Çalışkan, Neşeli) — Ustanın eserini hayranlıkla inceliyor · Sultan (admirer; Sosyal Kelebek, Hırslı) — Ustanın eserini hayranlıkla inceliyor · Hande (introvert; Neşeli, İçine Kapanık) — Eserin ince işçiliğini sessizce süzüyor
+- **Olanlar:** Toplanma (Usta işi eser gösterimi) → Asıl olay (Usta işi eser gösterimi) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Nilay* (gather): "Elimden çıkanı bir görün hele!"
+  - *Nilay* (main): "En çok kenarları uğraştırdı, gördünüz mü?"
+  - *Sultan* (main): "Gördüm, o kenarlar nefis duruyor!"
+  - *Sultan* (close): "Ellerin dert görmesin usta!"
+
+### 32. Uçurtma uçurma (`kids_kite`) — Tamamlandı
+- **Zaman & hava:** 25. gün 17:00 · Kış, Bulutlu
+- **Yer:** Taş Ev önü (karo 43,51; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Emir (flyer; Gece Kuşu, Hırslı) — Koşarak uçurtmasını havalandırıyor · Doğa (watcher; İçine Kapanık, Doğa Sever) — Çocukların uçurtmasını gülümseyerek izliyor · Ege (watcher; Çalışkan, Neşeli) — Çocukların uçurtmasını gülümseyerek izliyor · Aras (watcher; İçine Kapanık, Uykucu) — Çocukların uçurtmasını gülümseyerek izliyor
+- **Olanlar:** Toplanma (Uçurtma uçurma) → Asıl olay (Uçurtma uçurma) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Emir* (gather): "Hava tam uçurtmalık, koşalım!"
+  - *Emir* (main): "Elimi çekiyor, amma güçlü!"
+  - *Aras* (main): "Boynum ağrıdı ama bakmadan duramam!"
+  - *Emir* (close): "Ağaca takılmadan indi, süper!"
+
+### 33. Birlikte kapı önü süpürme (`neigh_sweep`) — Tamamlandı
+- **Zaman & hava:** 25. gün 17:00 · Kış, Bulutlu
+- **Yer:** Taş Ev (karo 31,39; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Ahmet (lead; Hırslı, Çalışkan) — Komşularıyla kapı önünü süpürüyor · Tuğba (grumpy; Doğa Sever, Huysuz) — Söylene söylene kapı önünü süpürüyor · Levent (helper; Uykucu, Hırslı) — Kapı önünü süpürmeye yardım ediyor
+- **Olanlar:** Toplanma (Birlikte kapı önü süpürme) → Asıl olay (Birlikte kapı önü süpürme) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Ahmet* (gather): "Sokağımız tertemiz dursun biraz."
+  - *Ahmet* (main): "Faraşı tutar mısın bir zahmet?"
+  - *Levent* (main): "Tabii, getir faraşı yaklaştır."
+  - *Ahmet* (close): "Ellerimize sağlık, pırıl pırıl oldu!"
+
+### 34. Dökülen yükü toplama (`mishap_spill`) — Tamamlandı
+- **Zaman & hava:** 25. gün 18:00 · Kış, Yağmurlu
+- **Yer:** Taş Ev önü (karo 50,39; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Sibel (carrier; Çalışkan, Doğa Sever) — Dökülen sepetini komşularla topluyor · Zafer (helper; Uykucu, Sosyal Kelebek) — Komşunun dökülen yükünü toplamaya yardım ediyor
+- **Olanlar:** Toplanma (Dökülen yükü toplama) → Asıl olay (Dökülen yükü toplama) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Sibel* (gather): "Aman, takıldım! Elmalar yuvarlandı!"
+  - *Sibel* (main): "Sizi de yolunuzdan alıkoydum, değil mi?"
+  - *Zafer* (main): "Ne yolu, birlikte yapınca çabuk biter."
+  - *Sibel* (close): "Size elmalı bir şey borcum olsun."
+
+### 35. Kaçan hayvanı yakalama (`mishap_escape_animal`) — Tamamlandı
+- **Zaman & hava:** 25. gün 18:00 · Kış, Yağmurlu
+- **Yer:** Tavuk Kümesi önü (karo 40,38; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Süleyman (chaser; Huysuz, Doğa Sever) — Kaçan hayvanı gülerek kovalıyor · Esra (helper; Huysuz, Çalışkan) — Kaçan hayvanın önünü kesip ağıla yönlendiriyor
+- **Olanlar:** Toplanma (Kaçan hayvanı yakalama) → Asıl olay (Kaçan hayvanı yakalama) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Süleyman* (gather): "Koşun, bizim kaçak yine yollarda!"
+  - *Süleyman* (main): "Gel kuzum gel, ağıl sıcacık, duydun mu?"
+  - *Esra* (main): "Duydu, yem sesine dayanamaz."
+  - *Süleyman* (close): "Tek başıma akşama kadar koşardım."
+
+### 36. Usta işi eser gösterimi (`neigh_masterwork`) — Tamamlandı
+- **Zaman & hava:** 25. gün 19:00 · Kış, Yağmurlu
+- **Yer:** Taş Ev önü (karo 41,52; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Elif (maker; Huysuz, Doğa Sever) — Yeni usta işi eserini komşularına gösteriyor · Ege (admirer; Çalışkan, Neşeli) — Ustanın eserini hayranlıkla inceliyor · Duru (introvert; Çalışkan, İçine Kapanık) — Eserin ince işçiliğini sessizce süzüyor
+- **Olanlar:** Toplanma (Usta işi eser gösterimi) → Asıl olay (Usta işi eser gösterimi) → Kapanış ve vedalaşma
+- **Sözler:**
+  - *Elif* (main): "İnce ince işledim, nasıl buldunuz?"
+  - *Duru* (main): "Bu İnce Dokuma Kasaba Halısı şahane olmuş!"
+  - *Duru* (close): "Aklımda kalacak bu iş, helal."
+
+### 37. Kaçan hayvanı yakalama (`mishap_escape_animal`) — Dağıldı (toplanamadı)
+- **Zaman & hava:** 26. gün 07:00 · Kış, Yağmurlu
+- **Yer:** Tavuk Kümesi önü (karo 36,39; görünürlük %100, asıl olay 0 sn)
+- **Kişiler:** Mehmet (chaser; Neşeli, İçine Kapanık) — Kaçan hayvanı gülerek kovalıyor · Hazal (helper; Sosyal Kelebek, Huysuz) — Kaçan hayvanın önünü kesip ağıla yönlendiriyor
+- **Olanlar:** Toplanma (Kaçan hayvanı yakalama)
+- **Sözler:**
+  - *Mehmet* (gather): "Mandal atmış, dolaşmaya çıkmış!"
+  - *Hazal* (gather): "Yem kovasını aldım, belki gelir!"
 
 ### 38. Masal saati (`kids_story`) — Tamamlandı
 - **Zaman & hava:** 26. gün 08:00 · Kış, Yağmurlu
-- **Yer:** Süs Çamı altı (karo 41,47; görünürlük %100, asıl olay 5.1 sn)
+- **Yer:** Taş Ev önü (karo 50,39; görünürlük %100, asıl olay 5.6 sn)
 - **Kişiler:** Deniz (teller; Huysuz, İçine Kapanık) — Çocuklara eski bir masal anlatıyor · Hazal (kid; Sosyal Kelebek, Huysuz) — Büyüğün çevresinde masal dinliyor
 - **Olanlar:** Toplanma (Masal saati) → Asıl olay (Masal saati) → Kapanış ve vedalaşma
 - **Sözler:**
   - *Deniz* (gather): "Gelin çocuklar, size masal anlatayım."
+  - *Hazal* (gather): "Yaşasın, masal saati başlıyor!"
   - *Deniz* (main): "Yaşlı kaplumbağa yola koyulmuş."
   - *Hazal* (main): "Yolda hiç yorulmamış mı?"
   - *Deniz* (main): "Ağır ağır gitmiş ama denizi görmüş."
 
-### 39. Yeni gelene ekmek götürme (`neigh_bread_gift`) — Tamamlandı
-- **Zaman & hava:** 26. gün 11:00 · Kış, Yağmurlu
-- **Yer:** Sokak Arası (karo 48,40; görünürlük %100, asıl olay 4.2 sn)
-- **Kişiler:** Deniz (giver; Huysuz, İçine Kapanık) — Yeni komşuya sıcak ekmek uzatıyor · Ahmet (newcomer; Hırslı, Çalışkan) — Komşuların getirdiği ekmeğe seviniyor
-- **Olanlar:** Toplanma (Yeni gelene ekmek götürme) → Asıl olay (Yeni gelene ekmek götürme) → Kapanış ve vedalaşma
+### 39. Usta işi eser gösterimi (`neigh_masterwork`) — Tamamlandı
+- **Zaman & hava:** 26. gün 17:00 · Kış, Yağmurlu
+- **Yer:** Atölye Önü (karo 47,38; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Deren (maker; Gece Kuşu, Neşeli) — Yeni usta işi eserini komşularına gösteriyor · Hande (introvert; Neşeli, İçine Kapanık) — Eserin ince işçiliğini sessizce süzüyor · Ege (admirer; Çalışkan, Neşeli) — Ustanın eserini hayranlıkla inceliyor · Süleyman (admirer; Huysuz, Doğa Sever) — Ustanın eserini hayranlıkla inceliyor
+- **Olanlar:** Toplanma (Usta işi eser gösterimi) → Asıl olay (Usta işi eser gösterimi) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Deniz* (main): "Gece rahat uyuyabildin mi bari?"
-  - *Ahmet* (main): "Biraz heyecandan uyuyamadım doğrusu."
-  - *Ahmet* (close): "İlk dostlarım siz oldunuz burada."
+  - *Deren* (gather): "Günlerdir uğraşıyordum, sonunda tamam!"
+  - *Deren* (main): "Sizce nereye koysam yakışır?"
+  - *Hande* (main): "Meydana koy, herkes görsün."
+  - *Hande* (close): "Nice güzel eserlere inşallah!"
 
-### 40. Kaçan hayvanı yakalama (`mishap_escape_animal`) — Dağıldı (yangın)
-- **Zaman & hava:** 26. gün 13:00 · Kış, Yağmurlu
-- **Yer:** Keçi Ağılı önü (karo 45,52; görünürlük %100, asıl olay 1.7 sn)
-- **Kişiler:** Hazal (chaser; Sosyal Kelebek, Huysuz) — Kaçan hayvanı gülerek kovalıyor · Süleyman (helper; Huysuz, Doğa Sever) — Kaçan hayvanın önünü kesip ağıla yönlendiriyor
-- **Olanlar:** Toplanma (Kaçan hayvanı yakalama) → Asıl olay (Kaçan hayvanı yakalama)
+### 40. Kaçan hayvanı yakalama (`mishap_escape_animal`) — Tamamlandı
+- **Zaman & hava:** 26. gün 17:00 · Kış, Yağmurlu
+- **Yer:** Keçi Ağılı önü (karo 45,52; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** İsmail (chaser; Çalışkan, Doğa Sever) — Kaçan hayvanı gülerek kovalıyor · Özlem (helper; İçine Kapanık, Huysuz) — Kaçan hayvanın önünü kesip ağıla yönlendiriyor · Onur (helper; Gece Kuşu, Obur) — Kaçan hayvanın önünü kesip ağıla yönlendiriyor
+- **Olanlar:** Toplanma (Kaçan hayvanı yakalama) → Asıl olay (Kaçan hayvanı yakalama) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Hazal* (gather): "Koşun, bizim kaçak yine yollarda!"
-  - *Hazal* (main): "Gel kuzum gel, ağıl sıcacık, duydun mu?"
+  - *İsmail* (gather): "Tutun şunu, bahçelere dalacak!"
+  - *İsmail* (main): "Dur bakalım, kapı bu tarafta!"
+  - *Onur* (main): "Buradan geçit yok, geri döner!"
+  - *İsmail* (close): "Tamam, sağ salim ağılına döndü!"
 
-### 41. Kaçan hayvanı yakalama (`mishap_escape_animal`) — Dağıldı (yangın)
-- **Zaman & hava:** 26. gün 13:00 · Kış, Yağmurlu
-- **Yer:** Tavuk Kümesi önü (karo 36,39; görünürlük %100, asıl olay 0.3 sn)
-- **Kişiler:** Sibel (chaser; Çalışkan, Doğa Sever) — Kaçan hayvanı gülerek kovalıyor · Gülşen (helper; Uykucu, Hırslı) — Kaçan hayvanın önünü kesip ağıla yönlendiriyor
-- **Olanlar:** Toplanma (Kaçan hayvanı yakalama) → Asıl olay (Kaçan hayvanı yakalama)
+### 41. Hastaya çorba götürme (`neigh_soup_sick`) — Tamamlandı
+- **Zaman & hava:** 26. gün 17:00 · Kış, Yağmurlu
+- **Yer:** Taş Ev kapısı (karo 30,37; görünürlük %100, asıl olay 4.2 sn)
+- **Kişiler:** Deniz (carrier; Huysuz, İçine Kapanık) — Hasta komşunun kapısına sıcak çorba bırakıyor · Sibel (helper; Çalışkan, Doğa Sever) — Hasta komşuya geçmiş olsun diliyor
+- **Olanlar:** Toplanma (Hastaya çorba götürme) → Asıl olay (Hastaya çorba götürme) → Kapanış ve vedalaşma
 - **Sözler:**
-  - *Sibel* (gather): "Mandal atmış, dolaşmaya çıkmış!"
-  - *Gülşen* (gather): "Yem kovasını aldım, belki gelir!"
+  - *Deniz* (gather): "Komşu yatıyormuş, boş geçmeyelim."
+  - *Deniz* (main): "Tuzunu az tuttum, sence yeter mi?"
+  - *Sibel* (main): "Hasta için tam kararında olmuş."
+  - *Deniz* (close): "Haydi usulca dönelim, uyusun."
 
 ## Kasaba 2: save-v42 (37 sakin, 6 çocuk, 4 gün, 40 sahne)
 

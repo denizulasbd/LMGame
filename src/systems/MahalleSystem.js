@@ -482,6 +482,7 @@ export class MahalleSystem {
     }
 
     this.active.push(scene);
+    if (cand.id === 'neigh_bread_gift') this.markBread(cand.members.find((m) => m.role === 'newcomer')?.c.id, ctx.day);
     this.typeCountToday.set(cand.id, (this.typeCountToday.get(cand.id) ?? 0) + 1);
     this.spotUsageToday.push({ x: cand.anchor.x, y: cand.anchor.y });
     this.startedToday++;
@@ -1332,9 +1333,24 @@ export class MahalleSystem {
   // Sahneyi bitirme ve temizleme
   // ---------------------------------------------------------------------------
 
+  /** Ekmek hakkını kayda işler (kime, hangi gün). */
+  markBread(id, day) {
+    if (!id) return;
+    const store = (this.state.mahalle ??= { last: {}, recent: [] });
+    store.bread = [...(store.bread ?? []).filter(([, d]) => day - d < R.breadNewcomerDays), [id, day]].slice(-R.breadNewcomerDays);
+    this.state.mahalle = fitMahalleBytes(store);
+  }
+
   finishScene(scene, completed, reason = '') {
     const idx = this.active.indexOf(scene);
     if (idx >= 0) this.active.splice(idx, 1);
+
+    // Toplanırken dağılan ekmek sahnesinde ekmek ulaşmadı: günün hakkı gider, kişi başka gün alabilir
+    if (!completed && scene.key === 'neigh_bread_gift' && scene.phase === 'gather') {
+      const id = scene.members.find((m) => m.role === 'newcomer')?.id;
+      const entry = this.state.mahalle?.bread?.findLast((e) => e[0] === id);
+      if (entry) entry[0] = 0;
+    }
 
     const participants = [];
     for (const m of scene.members) {

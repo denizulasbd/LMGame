@@ -203,15 +203,44 @@ const neighRes = await page.evaluate(async ({ takvim, noKids, stepsPerHour }) =>
   scEv.weather.force('sunny');
   game.state.weather.rain = 0;
 
-  // Yeni gelene ekmek: save-v42-takvim'de son 14 günde gelenler + ekmek var -> açılmalı; ekmek yokken açılmamalı
+  // Yeni gelene ekmek: bir sakine bugünün "göçmen olarak katıldı" anısı verilir (gerçek göçün bıraktığı iz) + ekmek var -> açılmalı
+  const arrive = (c, day) => { c.memories = [{ day, hour: 9, text: 'Kasabaya göçmen olarak katıldı', icon: 'heart', kind: 'arrival' }, ...(c.memories ?? []).filter((m) => m.kind !== 'arrival')]; };
+  const clearBread = () => { if (game.state.mahalle) delete game.state.mahalle.bread; };
+  const today = game.state.time.day;
+  const grown = scEv.world.characters.filter((c) => !c.isChild && !c.role);
+  for (const c of grown) c.memories = (c.memories ?? []).filter((m) => m.kind !== 'arrival');
+  for (const c of grown) arrive(c, today - 60);
+  const M = await import('/src/systems/Mahalle.js');
+  const freeNow = grown.filter((c) => M.isEligibleForMahalle(game.state, c, game.state.time.hour, M.neededGameMinutes(4), 0)); // sahneye gelebilecek iki sakin
+  const [fresh, second] = freeNow;
+  arrive(fresh, today - 5);
+  clearBread();
+  out.bread_blocked_old_arrival = !tryOne(scEv, 'neigh_bread_gift'); // 5 günden eski
+  arrive(fresh, today - 4);
   const sBread = tryOne(scEv, 'neigh_bread_gift');
+  out.bread_giver_not_new = Boolean(sBread && sBread.members.every((m) => m.role === 'newcomer' ? m.id === fresh.id : m.id !== fresh.id));
+  arrive(second, today);
+  out.bread_once_a_day = !tryOne(scEv, 'neigh_bread_gift'); // aynı gün ikinci ekmek yok
+  scEv.mahalle.dissolveAll('setup');
+  // Ertesi gün: ilk kişi bir daha almaz, ikinci alabilir
+  clearBread();
+  game.state.mahalle ??= { last: {}, recent: [] };
+  game.state.mahalle.bread = [[fresh.id, today - 1]];
+  const sNext = tryOne(scEv, 'neigh_bread_gift');
+  out.bread_once_a_person = Boolean(sNext && sNext.members.find((m) => m.role === 'newcomer').id === second.id);
+  scEv.mahalle.dissolveAll('setup');
+  const kept = M.sanitizeMahalle(JSON.parse(JSON.stringify(game.state.mahalle)), new Set(grown.map((c) => c.id)), today);
+  out.bread_saved = Boolean(kept?.bread?.length) && JSON.stringify(kept).length <= 512 && !M.sanitizeMahalle(kept, null, today + 10)?.bread;
+  clearBread();
   out.bread_ok = Boolean(sBread && sBread.members.some((m) => m.role === 'newcomer'));
   const savedBread = game.state.resources.bread;
+  clearBread();
   game.state.resources.bread = 0;
   out.bread_blocked_empty = !tryOne(scEv, 'neigh_bread_gift');
   game.state.resources.bread = savedBread;
 
   // Yeni geleni olmayan eski kasabada (save-v42, son göç 61 gün önce) yeni gelene ekmek AÇILMAMALI
+  clearBread();
   const scOld = setupEvening(noKids, { offset: 0, hours: 5.2, weather: 'sunny' });
   out.bread_blocked_no_newcomer = !tryOne(scOld, 'neigh_bread_gift');
 
@@ -313,6 +342,9 @@ const neighRes = await page.evaluate(async ({ takvim, noKids, stepsPerHour }) =>
 
 check('56.1 (Bölüm 3): çay, süpürme, çalgıcı, ekmek, çorba, eser ve yıldız gerçek şartıyla açılır',
   neighRes.porch_ok && neighRes.sweep_ok && neighRes.musician_ok && neighRes.bread_ok && neighRes.masterwork_ok && neighRes.soup_ok && neighRes.stargaze_ok,
+  JSON.stringify(neighRes));
+check('56.1: yeni gelene ekmek yalnızca son 5 günde gelene, kişi başına bir, günde en çok bir kez; götüren yeni gelen değil; kayıtta kalır',
+  neighRes.bread_blocked_old_arrival && neighRes.bread_giver_not_new && neighRes.bread_once_a_day && neighRes.bread_once_a_person && neighRes.bread_saved,
   JSON.stringify(neighRes));
 check('56.1 (Bölüm 3): şartı yokken komşuluk sahneleri açılmaz (yağmurda çalgıcı/yıldız, ekmeksiz/yeni gelensiz, esersiz/eski/tekrar eser, hastasız, gündüz yıldız)',
   neighRes.musician_blocked_rain && neighRes.bread_blocked_empty && neighRes.bread_blocked_no_newcomer && neighRes.masterwork_blocked_old && neighRes.masterwork_blocked_repeat && neighRes.masterwork_blocked_none && neighRes.soup_blocked_healthy && neighRes.stargaze_blocked_day && neighRes.stargaze_blocked_rain,
@@ -691,7 +723,15 @@ const polishRes = await page.evaluate(async ({ takvim, stepsPerHour }) => {
 
   // 7) Kaçan hayvan yürünmez karoya (bina/çit/su) ASLA girmez
   const scEsc2 = setup(14.5, 'sunny', false);
-  const sEsc2 = scEsc2.mahalle.tryStartScene({ hour: game.state.time.hour }, 'mishap_escape_animal');
+  // Sahne o anın şartına bağlı (ağılın yanında boş komşu ve diziliş yeri): en çok bir oyun saati beklenir
+  let sEsc2 = scEsc2.mahalle.tryStartScene({ hour: game.state.time.hour }, 'mishap_escape_animal');
+  for (let k = 0; k < 4 && !sEsc2; k++) {
+    for (let i = 0; i < Math.round(stepsPerHour / 4); i++) { game.state.time.paused = false; game.update(1 / 60); }
+    scEsc2.mahalle.dissolveAll('setup');
+    scEsc2.mahalle.typeCountToday.clear();
+    scEsc2.mahalle.personCountToday.clear();
+    sEsc2 = scEsc2.mahalle.tryStartScene({ hour: game.state.time.hour }, 'mishap_escape_animal');
+  }
   if (sEsc2) {
     const ep = sEsc2.escapePath ?? [];
     out.escapePathTiles = ep.length;
