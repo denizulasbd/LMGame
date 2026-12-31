@@ -270,7 +270,7 @@ export const ECHO_RETURNS = {
       title: 'Yağmur Fıçısı', icon: 'sun',
       text: 'Bahçede bir çizim var: damdan akan yağmuru tutacak koca bir fıçı. "Bir dahaki kuraklıkta gökyüzüne değil, buna bakarız," diyorlar.',
       options: [
-        { id: 'build', label: 'Fıçıyı yaptır', cost: { wood: 15 }, fx: { all: 1, food: 6 }, result: 'Fıçı bahçenin köşesine kuruldu. İlk yağmuru herkes kapıda bekledi.', act: 'barrel' },
+        { id: 'build', label: 'Fıçıyı yaptır', cost: { wood: 15 }, fx: { all: 1, food: 6 }, result: 'Fıçı bahçenin köşesine kuruldu. Şimdi herkes ilk yağmuru sabırsızlıkla bekliyor.', act: 'barrel' },
         { id: 'later', label: 'Yağmuru bekleyelim', fx: {}, result: 'Çizim katlanıp cebe girdi. "Fıçı bekler," dediler, "biz de bekleriz."', default: true },
       ],
     },
@@ -420,7 +420,7 @@ export const ECHO_RETURNS = {
   },
   'lostChild.guards': {
     was: '{who:acc} bekçilere aratmıştın',
-    now: 'Bekçiler {who:dat} bir düdük getirdi: "Kaybolursan iki kere çal." Kasaba o günden beri kaybolanla dolu.',
+    now: 'Bekçiler {who:dat} bir düdük getirdi: "Kaybolursan iki kere çal." Düdüğün ilk denemesinde yarım kasaba koşup geldi.',
     need: ['who'],
     fx: { parents: 3, fun: 1 },
     scene: {
@@ -440,7 +440,7 @@ export const ECHO_RETURNS = {
       text: '{who} çoktan yeni sincapların peşinde, ama ailesinin kapısındaki fener gündüz de yanıyor. Kapı aralık; içeriden çay kokusu geliyor.',
       options: [
         { id: 'visit', label: 'Kapıyı çal, özür dile', cost: { food: 8 }, fx: { parents: 8 }, result: 'İkinci bardakta fener söndü. "Bir dahaki sefere birlikte ararız," dediler.', act: 'mend' },
-        { id: 'time', label: 'Zamana bırak', fx: { parents: 1 }, result: 'Fener birkaç gece daha yandı, sonra küçüldü. Bazı şeyler yavaş söner.', default: true },
+        { id: 'time', label: 'Zamana bırak', fx: { parents: 1 }, result: 'Fener bu gece de yanacak, ama dünkünden biraz daha kısık. Bazı şeyler yavaş söner.', default: true },
       ],
     },
     scene: {
@@ -456,7 +456,7 @@ export const ECHO_RETURNS = {
     fx: { food: 8, fun: 1 },
     scene: {
       at: 'plaza', h, props: [['cauldron', 0, 0]],
-      guests: [{ l: 'mother', s: [1, 1], a: ['wave<', 'give:soupPot<', 'laugh<', 'wave<'] }],
+      guests: [{ l: 'neighbor', s: [1, 1], a: ['wave<', 'give:soupPot<', 'laugh<', 'wave<'] }],
       folk: [{ s: [-1, 1], a: ['wave>', 'hold:soupPot>', 'clap>'] }, { s: [-2, 0], a: ['clap>', 'hold:bread>', 'laugh>'] }],
       say: [[['g0', 'Tencereniz bizde kalmış, içi de bizden.'], ['f0', 'Keşke üç tencere unutsaymışız.']]],
     },

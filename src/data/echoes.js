@@ -30,6 +30,7 @@ export const ECHO_LOOKS = {
   oldMan: { name: 'yaşlı yolcu', app: { hair: 'short', hairColor: 'gray', skin: 'tan', shirt: 'brown', pants: 'navy' }, age: 70 },
   father: { name: 'kafileden baba', app: { hair: 'short', hairColor: 'black', skin: 'tan', shirt: 'teal', pants: 'brown' }, age: 38 },
   mother: { name: 'kafileden anne', app: { hair: 'long', hairColor: 'brown', skin: 'medium', shirt: 'lavender', pants: 'plum' }, age: 34 },
+  neighbor: { name: 'komşu köyden kadın', app: { hair: 'long', hairColor: 'auburn', skin: 'light', shirt: 'mustard', pants: 'teal' }, age: 41 },
   boy: { name: 'kafiledeki oğlan', app: { hair: 'spiky', hairColor: 'brown', skin: 'tan', shirt: 'mustard', pants: 'denim' }, age: 8, child: true },
   bardA: { name: 'ozan', app: { hair: 'long', hairColor: 'auburn', skin: 'light', shirt: 'red', pants: 'plum' }, age: 30 },
   bardB: { name: 'ozanbaşı', app: { hair: 'hat', hairColor: 'black', skin: 'tan', shirt: 'mustard', pants: 'navy' }, age: 42 },

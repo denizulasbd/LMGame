@@ -207,7 +207,7 @@ export const ECHO_SCENES = {
     ],
     folk: [{ s: [-2, 1], a: ['give:bread>', 'wave>', 'cheer>'] }, { s: [2, 1], a: ['clap<', 'hold:hanky<', 'wave<'] }, { s: [-3, 0], a: ['wave>', 'clap>', 'wave>'] }],
     say: [[['g0', 'Gönüllüler defterde. Güzel yazılı isimler.']], [['f0', 'Azığın hepsini ilk gün yemeyin!'], ['g1', 'Söz veremem, börek kokuyor.']], [['g2', 'Dönüşte uğrarız, torbayı da getiririz!']]],
-    trace: { d: 3, props: [['royalBanner', 0, 0], ['petals', -1, 1]] },
+    trace: { d: 3, props: [['royalBanner', 0, 0]] },
   },
   'census.pay': {
     at: 'plaza', till: 15, props: [['desk', 0, 0], ['royalBanner', 2, 0]],
