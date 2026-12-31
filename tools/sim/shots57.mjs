@@ -14,7 +14,7 @@ const PLAN = [
   ['travelingTheater.pay', 'day,trace,back'], ['travelingTheater.refuse', 'back'], ['lostChild.all', 'day,back'], ['bumperHarvest.feast', 'day,back'],
 ];
 // Baloncuğu asıl eşyayı örten kareler söz bittikten sonra çekilir
-const QUIET = ['refugees.feed', 'plagueRumor.herbs', 'plagueRumor.close', 'storm.fortifyStone', 'neighborFeud.reconcile'];
+const QUIET = ['refugees.feed', 'plagueRumor.herbs', 'plagueRumor.close', 'storm.fortifyStone'];
 const only = options.only ? String(options.only).split(',') : null;
 const [part, parts] = String(options.part ?? '1/1').split('/').map(Number);
 const raw = readSave(options.save ?? 'save-v42-takvim');

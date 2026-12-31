@@ -537,9 +537,10 @@ export class EchoSystem {
     const now = this.state.totalMinutes;
     scene.phase = 'play';
     scene.playAt = now;
+    for (const f of scene.folk) f.since = now;
     if (scene.endAt === null) {
       const long = scene.def.brief ? 80 : R.scene.minPlay;
-      scene.endAt = scene.kind === 'daily' ? now + R.daily.play : scene.till ? Math.max(now + long, scene.till) : now + (scene.def.h ?? 2) * 60;
+      scene.endAt = scene.kind === 'daily' ? now + R.daily.play : scene.till ? Math.max(now + long, scene.till) : now + (scene.def.folk?.some((f) => f.r && f.r !== 'seeker') && scene.kind === 'back' ? Math.min(scene.def.h, R.scene.stayNamed / 60) : scene.def.h ?? 2) * 60;
       if (scene.def.brief) scene.endAt = now + long;
     }
     if (scene.kind !== 'daily' && this.store.live) this.store.live.e = Math.floor(scene.endAt);
@@ -582,7 +583,10 @@ export class EchoSystem {
 
     if (scene.phase === 'come') {
       const ready = scene.guests.length ? home === scene.guests.length : folk >= Math.min(2, scene.def.need ?? 2);
-      if (ready || now - scene.born >= (scene.kind === 'daily' ? 60 : R.scene.arriveMax)) {
+      const waited = now - scene.born;
+      // Konunun kişileri olmadan başlamaz (işlerinin arası beklenir), ama sonsuza dek de beklemez
+      const missing = scene.kind !== 'daily' && waited < (scene.guests.length ? R.scene.waitNamed : R.scene.waitPair) && scene.folk.some((f) => f.r && f.r !== 'seeker' && !f.done && !f.m?.arrived && this.roleOf(scene, f.r));
+      if ((ready && !missing) || waited >= (scene.kind === 'daily' ? 60 : scene.guests.length ? R.scene.arriveMax : R.scene.waitPair)) {
         if (scene.kind === 'daily' && folk < scene.def.need) { this.finish(scene); return; }
         this.play(scene);
       }
@@ -611,16 +615,16 @@ export class EchoSystem {
     }
   }
 
-  /** Vakti dolan sakin kalkar: işteki en çok 75, seferberlikteki 120 dakika kalır; acıkan ve uykusu gelen hemen gider. */
+  /** Vakti dolan sakin kalkar: işteki en çok R.scene.stayNamed, seferberlikteki 120 dakika kalır; acıkan ve uykusu gelen hemen gider. */
   checkFolk(scene, now) {
     const hour = this.state.time.hour + this.state.time.minute / 60;
     for (const slot of scene.folk) {
       const { c } = slot;
       if (!c) continue;
-      const stay = slot.called ? 120 : 75;
+      const stay = slot.called ? 120 : R.scene.stayNamed;
       const named = Boolean(slot.r) || slot.called;
       const out = named
-        ? (slot.busy && now - slot.since > stay + (scene.phase === 'come' ? 60 : 0)) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) || isBedtime(c.profile, hour)
+        ? (slot.busy && scene.phase !== 'come' && now - slot.since > stay) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) || isBedtime(c.profile, hour)
         : (isWorkHours(hour) && !c.isChild && !c.retired && Boolean(c.workplaceId)) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) || isBedtime(c.profile, hour);
       if (out) this.free(slot);
     }

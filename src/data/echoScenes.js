@@ -150,21 +150,21 @@ export const ECHO_SCENES = {
 
   // ------------------------------------------------------------------------------------------------ Komşu Husumeti
   'neighborFeud.side': {
-    at: 'pair', till: 17, props: [['fold', 0, 0]],
+    at: 'pair', h: 1.6, props: [['fold', 0, 0]],
     guests: [],
     folk: [{ r: 'who', s: [-2, 0], a: ['cheer', 'laugh<', 'clap'] }, { r: 'who2', s: [3, 0], a: ['sulk>', 'sulk>', 'sulk>'] }, { s: [-3, 1], a: ['clap>', 'laugh>', 'think>'] }, { s: [-1, 1], a: ['laugh', 'clap', 'think>'] }],
     say: [[['f0', 'Çit nerede bitiyormuş, gördünüz işte.']], [['f1', 'Beni dinleyen olmadı, not ettim.']]],
     trace: { d: 4, props: [['fold', 0, 0], ['stool', 3, 0]], daily: { need: 1, who: 'who2', s: [[3, 1]], a: ['sulk>', 'think>', 'sulk>'], say: [['f0', 'Bir özür çok mu zor?']] } },
   },
   'neighborFeud.scold': {
-    at: 'pair', till: 17, props: [['stool', -2, 0], ['stool', 2, 0]],
+    at: 'pair', h: 1.6, props: [['stool', -2, 0], ['stool', 2, 0]],
     guests: [],
     folk: [{ r: 'who', s: [-1, 1], a: ['sulk<', 'think<', 'sulk<'] }, { r: 'who2', s: [1, 1], a: ['sulk>', 'think>', 'sulk>'] }, { s: [-3, 1], a: ['think>', 'laugh>', 'think>'] }],
     say: [[['f0', 'Bu yaşta azar işittik senin yüzünden.'], ['f1', 'Benim mi? Çiti eğri çakan sensin!']], [['f2', 'En azından konuşuyorlar.']]],
     trace: { d: 3, props: [['stool', -1, 0], ['stool', 1, 0]], daily: { need: 2, who: 'pair', s: [[-1, 1], [1, 1]], a: ['think<', 'peek>', 'think'], say: [['f0', 'Hava da güzel bugün.'], ['f1', 'Hı. Fena değil.']] } },
   },
   'neighborFeud.reconcile': {
-    at: 'plaza', till: 17, props: [['table', 0, 0]],
+    at: 'plaza', h: 1.6, props: [['table', 0, 0]],
     guests: [],
     folk: [{ r: 'who', s: [-1, 1], a: ['bow>', 'toast:cup>', 'laugh>'] }, { r: 'who2', s: [1, 1], a: ['bow<', 'toast:cup<', 'laugh<'] }, { s: [-2, 0], a: ['clap>', 'clap>', 'hold:bread>'] }, { s: [2, 0], a: ['clap<', 'laugh<', 'clap<'] }],
     say: [[['f0', 'Çit senin olsun, komşuluk kalsın.'], ['f1', 'Çiti de paylaşırız, ekmeği de.']], [['f2', 'Oh be, sokak rahat bir nefes aldı.']]],
@@ -300,7 +300,7 @@ export const ECHO_SCENES = {
     trace: { d: 3, props: [['torchPost', 0, 0], ['sign', 1, 0]] },
   },
   'lostChild.wait': {
-    at: 'home:who', till: 15, late: 'who', props: [['torchPost', 2, 0]],
+    at: 'home:who', h: 1.7, late: 'who', props: [['torchPost', 2, 0]],
     guests: [],
     folk: [{ r: 'parentA', s: [-1, 1], a: ['think>', 'cheer>', 'bow>'] }, { r: 'parentB', s: [-2, 0], a: ['think>', 'wave>', 'bow>'] }, { r: 'who', s: [0, 1], a: ['bow<', 'think<', 'laugh<'] }],
     say: [[['f0', 'Sabaha kadar şu kapıya baktım.'], ['f2', 'Ağaçta kaldım. Aşağısı çok aşağıdaydı.']]],

@@ -12,7 +12,9 @@ export const ECHO = {
   backTalkDays: 2,
   scene: {
     arriveMax: 170, // kafile bu kadar oyun dakikasında varamazsa sahne eldekilerle başlar
-    lateHour: 18, // sahnenin olağan bitişi
+    waitNamed: 165, // konunun kişisi işinin arasında en çok bu kadar beklenir (dakika)
+    waitPair: 240, // yolcusu olmayan anda (husumet) kişiler en çok bu kadar beklenir
+    stayNamed: 100, // işi olan konu kişisi anda en çok bu kadar kalır
     minPlay: 90, // sahne en az bu kadar oyun dakikası oynar
     joinEvery: 10, // boş yerlere katılacak sakin bu aralıkla aranır
     joinFree: 45, // katılacak sakinin en az bu kadar boş dakikası olmalı
