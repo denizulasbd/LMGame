@@ -205,7 +205,7 @@ export async function installTrouble(page) {
         const by = {
           shy: () => `ikisi de bekâr, dostlukları ${f}, kimyaları tutuyor`,
           night: () => `${w2.name} gece kuşu, evleri arası ${Math.max(Math.abs(home(w).tileX - home(w2).tileX), Math.abs(home(w).tileY - home(w2).tileY))} karo`,
-          tired: () => `enerjisi ${Math.round(w.needs.energy)}, sabit işi var (${sc().world.getBuilding(w.workplaceId)?.name})`,
+          tired: () => `enerjisi iki gündür düşük (şimdi ${Math.round(w.needs.energy)}), sabit işi var (${sc().world.getBuilding(w.workplaceId)?.name})`,
           lonely: () => `dostluğu 30'un üstünde kimsesi yok, bekâr`,
           path: () => { const p = T.pathOf(st(), w); const v = T.varsFor(st(), { k, w: w.id, w2: w2?.id ?? null }); return `ailesi ${v.trade} işinde, gönlü ${p.own.name} yapısında`; },
           crowded: () => `evinde ${st().characters.filter((c) => c.homeId === w.homeId && !c.role).length} kişi, yatak sayısı ${home(w).capacity}`,

@@ -32,6 +32,8 @@ export function returnFor(state, e) {
   const def = returnOf(e);
   // (57.1) borç: kesesi kadar öder; iki işi deneme: seçtiği iş belliyse onu söyler
   if (def?.part) { const paid = loanPaid(state, e); return paid >= TROUBLE.loan ? def : { ...def, ...(paid > 0 ? def.part : def.none) }; }
+  // (57.1) sevgi derdi: ikili bu arada sevgili olduysa dönüş bunu söyler
+  if (def?.paired && Number.isInteger(e.w2) && byId(state, e.w)?.partnerId === e.w2) return { ...def, now: def.paired.now, scene: { ...def.scene, say: def.paired.say } };
   if (def?.noPick && !e.n?.[2]) return { ...def, ...def.noPick };
   if (def?.alone && !hasYoung(state)) return { ...def, ...def.alone };
   if (!def?.noYouth || state.characters.some(isYoung)) return def;

@@ -121,6 +121,18 @@ for (const name of ['save-v42', 'save-v42-takvim']) {
     const path = TROUBLES.path.say;
     check('çocuk anne babasına adıyla seslenmez', Object.values(path).every((t) => !t.includes('{who2')), '');
     check('yemekle ilgisi olmayana "aşçı" denmez', !JSON.stringify(TROUBLES.soup).includes('aşçı'), '');
+    // sevgi derdi: ikili dönüşten önce sevgili olduysa dönüş eski sözü söylemez
+    {
+      const [a, b] = st.characters.filter((c) => !c.role && !c.isChild);
+      const keep = [a.partnerId, b.partnerId];
+      const echo = { k: 'shy', o: 'time', d: st.time.day - 7, r: st.time.day, w: a.id, w2: b.id, n: [a.name, b.name, null] };
+      [a.partnerId, b.partnerId] = [null, null];
+      const single = E.returnText(st, echo);
+      [a.partnerId, b.partnerId] = [b.id, a.id];
+      const paired = E.returnText(st, echo);
+      [a.partnerId, b.partnerId] = keep;
+      check('ikili sevgili olduysa dönüş bunu söyler', /sevgili/.test(paired) && !/sevgili/.test(single), `${single} | ${paired}`);
+    }
     // en kalabalık hâlinde bile kayıttaki alan küçük kalır
     const { pruneEchoesForSave } = E;
     const many = st.characters.slice(0, 20).map((c) => c.id);

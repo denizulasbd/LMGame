@@ -18,11 +18,13 @@ const S = {};
 const R = {};
 const T = {};
 const SHORT = {};
+// dönüşten önce ikili oyunun kendi akışıyla sevgili olduysa sahnede bu söz geçer
+const PAIRED_SAY = [['0 Kim derdi böyle olacağını?', '1 Ben derdim de söylemezdim.']];
 
-function story(key, { d, trace, was, now, fx = {}, need = ['who'], b, short, t, card, later, alone, ...variants }) {
+function story(key, { d, trace, was, now, fx = {}, need = ['who'], b, short, t, card, later, alone, paired, ...variants }) {
   const solo = alone ? { alone: { ...(alone.d ? { folk: folk(alone.d.f), say: say(alone.d.s) } : {}), ...(alone.card ? { card: alone.card } : {}) } } : {};
   S[key] = { ...solo, at: d.at, h: d.h ?? 2, when: d.when ?? null, ...(card ? { card } : {}), ...(later ? { later } : {}), need: 1, props: d.props ?? [], folk: folk(d.f), say: say(d.s), trace: { d: trace.d ?? 3, props: trace.p, ...(trace.at ? { at: trace.at } : {}) } };
-  R[key] = { was, now, need, fx, ...variants, ...(alone?.now ? { alone: { now: alone.now } } : {}), scene: { at: b.at, h: 2, props: b.props ?? [], folk: folk(b.f), say: say(b.s) } };
+  R[key] = { was, now, need, fx, ...variants, ...(alone?.now ? { alone: { now: alone.now } } : {}), ...(paired ? { paired: { now: paired, say: say(PAIRED_SAY) } } : {}), scene: { at: b.at, h: 2, props: b.props ?? [], folk: folk(b.f), say: say(b.s) } };
   SHORT[key] = short;
   const [o1, r1, o2, r2, f, back, br] = t;
   T[key] = { open: [o1, o2], reply: [r1, r2], follow: [f], back: [back], br: [br] };
@@ -41,6 +43,7 @@ story('shy.tell~', {
   d: { at: 'home:who2', f: ['who -1 0 peek> think> bow> think', 'who2 1 0 think< bow< wave< think'], s: [['0 Elçiyle mi olurdu bu, affet.', '1 Kızmadım. Sadece şaşırdım.'], ['1 Bir gün kendin anlat, olur mu?']] },
   trace: { d: 3, p: [['stool', 0, 0]], at: 'home:who' },
   was: '{who:gen} sözünü {who2:dat} sen iletmiştin', now: '{who2} {who:gen} kapısına uğradı: "Bu sefer kendin anlat, dinlerim."', need: ['who', 'who2'], fx: { rel: 8, who: 2 },
+  paired: '{who} ile {who2} bu arada sözü kendileri bulmuş; artık sevgililer.',
   b: { at: 'home:who', f: ['who -1 0 think> cheer> laugh>', 'who2 1 0 wave< sit laugh<'], s: [['1 Çayını koy, vaktim çok.', '0 Bu sefer kekelemeden anlatacağım.']] },
   short: '{who} sözünü sonunda kendi söyledi',
   t: ['{who} biraz mahcup bu aralar.', 'Üstüne gitme, geçer.', '{who} ile {who2} selamı kısa tutuyor.', 'Zamanla ısınırlar yine.', 'Herkes kendi vaktinde konuşur.', 'Araları düzelmiş, gördün mü?', 'Sabır işi işte.'],
@@ -49,6 +52,7 @@ story('shy.table', {
   d: { when: 'evening', at: 'plaza', props: [['table', 0, 0]], f: ['who -1 0 sit give:bread> laugh> sit', 'who2 1 0 sit laugh< sip:cup< sit', 'adult 0 -1 sip:cupv laughv'], s: [['0 Ekmeğin ucu en güzel yeri.', '1 O zaman yarısı senin.']] },
   trace: { d: 3, p: [['petals', 0, 0]], at: 'home:who2' },
   was: '{who} ile {who2:acc} aynı sofraya denk getirmiştin', now: '{who} {who2:dat} kendi yaptığı bir tahta kaşığı uzatıyor.', need: ['who', 'who2'], fx: { rel: 6, fun: 2 },
+  paired: '{who} ile {who2} o sofradan sonra ayrılmaz olmuş; artık sevgililer.',
   b: { at: 'home:who2', f: ['who -1 0 give:jar> laugh> wave>', 'who2 1 0 hold:jar< laugh< wave<'], s: [['0 Sofrada kaşığın kısaydı, fark ettim.', '1 Bunu hiç kaybetmem.']] },
   short: '{who} ile {who2} sofrada kaynaştı',
   t: ['Sofrada {who} ilk kez güldü, gördün mü?', 'Gördüm, {who2:da} güldü.', '{who} ekmeğin ucunu paylaştı.', 'Küçük iş ama büyük iş.', 'Sofra insanı açıyor.', '{who} tahta kaşık yontmuş.', 'Demek eli de işe yarıyor.'],
@@ -58,6 +62,7 @@ story('shy.table~', {
   d: { when: 'evening', at: 'plaza', props: [['table', 0, 0]], f: ['who -1 0 sit think sit bow>', 'who2 1 0 laughv clapv laughv wave', 'adult 0 -1 laughv clapv', 'adult 2 0 laugh< clap<'], s: [['1 Bu sofrada herkes konuşsun bakalım!'], ['0 Ben... çorbayı beğendim.']] },
   trace: { d: 2, p: [['stool', 0, 0]], at: 'home:who' },
   was: '{who} ile {who2:acc} aynı sofraya denk getirmiştin', now: '{who2} o akşamki sessizliği fark etmiş; yürüyüşe davet etti.', need: ['who', 'who2'], fx: { rel: 8 },
+  paired: '{who} ile {who2} kendi yollarından yakınlaşmış; artık sevgililer.',
   b: { at: 'plaza', f: ['who -1 0 bow> think> laugh>', 'who2 1 0 wave< laugh< wave<'], s: [['1 O akşam pek susmuştun. Yürüyelim mi?', '0 Yürüyelim. Yolda daha rahatım.']] },
   short: '{who} sofrada sustu, yolda açıldı',
   t: ['{who} sofrada hiç ses etmedi.', 'Kalabalık herkese göre değil.', 'Sofra pek gürültülüydü o akşam.', 'Evet, laf lafa karıştı.', 'Sessiz de güzeldir bazen.', '{who} ile {who2} yürüyüşe çıkmış.', 'Demek sırası gelmiş.'],
@@ -67,6 +72,7 @@ story('shy.time', {
   d: { at: 'home:who', f: ['who 0 0 sit think sit think'], s: [['0 Acele yok. Bu mevsim de geçsin.']] },
   trace: { d: 3, p: [['sapling', 0, 0]], at: 'home:who' },
   was: '{who:dat} zamana bırak demiştin', now: '{who} kendi diktiği fidanın yanında {who2:acc} karşıladı; ilk kez lafı uzattı.', need: ['who', 'who2'], fx: { rel: 5 },
+  paired: '{who} beklediği vakti bulmuş; {who2} ile artık sevgililer.',
   b: { at: 'home:who', f: ['who -1 0 work:hammer> laugh> wave>', 'who2 1 0 think< laugh< wave<'], s: [['1 Bu fidan ne ağacı?', '0 Bilmiyorum. Büyüyünce beraber bakarız.']] },
   short: '{who} kendi vaktini bekledi',
   t: ['{who} kapısına fidan dikmiş.', 'Beklemek de bir iştir.', 'Biri için sabır biriktiriyor sanki.', 'Olsun, güzel sabır.', 'Fidan tutarsa gerisi gelir.', '{who} nihayet {who2} ile konuştu.', 'Gördün mü, vakti varmış.'],

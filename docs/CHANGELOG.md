@@ -11,7 +11,7 @@ Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 sat�
 - Düzeltme turu, söylenen gerçekten olur: dinlenme günü, erken sofra, gece yürüyüşü, akşam işi, borcun geri dönmesi, iki iş denemesi, emeklinin uğraşı birkaç gün yaşanır (`TroubleHabitSystem.js`).
 - Seçim penceresi yalnız o anı söyler; asıl sonuç kendi vaktinde (akşam, sabah) haritadaki an ve kartla gelir.
 - Aşk ve para derdini en çok 6 yakın bilir, borcu kimse; "günlerdir yorgun" iki gün ister; aşk 5 günlük dostluk ister; yavruyu 8+ yaş bulur; genç yoksa ders komşulara.
-- Telefonda "Git" sakini kartların örtmediği yere getirir (`ui/freeArea.js`).
+- Telefonda "Git" sakini açık alana getirir (`ui/freeArea.js`); an yalnız yakın baskında ertelenir; başka kayıtta kart düğmesi karışmaz.
 
 ## Aşama 57 — Sözün Ağırlığı (SAVE_VERSION 43 kalır; isteğe bağlı `state.echoes` ≤ 1 KB, açık pencerede `views`)
 - 12 kararın 36 seçeneği dört adım yaşar: görüş, aynı gün haritada görülen an, 2-5 günlük iz, 4-8. günde (en geç 12) seçime göre dönüş. Zar yok; kurallar `Echoes.js`, yer `EchoPlaces.js`, yürütme `EchoSystem.js`, çizim `EchoProps.js` + `sprites/echoProps.js`.
