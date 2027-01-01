@@ -35,7 +35,7 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
 - Kartındaki anı: "Söyleyemediği Söz" derdini seninle konuştu, iyi geldi
 - An (aynı gün, 19:00): Ege: “Ekmeğin ucu en güzel yeri.” · Ilgaz: “O zaman yarısı senin.”
 - İz: petals
-- Sonraki sözler (11 kişi biliyor): Elif: “Sofrada Ege ilk kez güldü, gördün mü?” · Leyla: “Gördüm, {who2:da} güldü.” · Elif: “Sofra insanı açıyor.”
+- Sonraki sözler (11 kişi biliyor): Elif: “Sofrada Ege ilk kez güldü, gördün mü?” · Leyla: “Gördüm, Ilgaz da güldü.” · Elif: “Sofra insanı açıyor.”
 - Dönüş (6 gün sonra): 6 gün önce Ege ile Ilgaz'ı aynı sofraya denk getirmiştin. Ege bu sabah Ilgaz'a kendi yaptığı bir tahta kaşık götürdü.
   - Ege: “Sofrada kaşığın kısaydı, fark ettim.” · Ilgaz: “Bunu hiç kaybetmem.”
 
@@ -327,7 +327,7 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
   - **▶** Evde sen bak — *İrem söz verirse tutar gibi.*
   - · Kasabanın olsun, herkes baksın — *Herkesin Paşa olur; İrem paylaşmayı öğrenir.*
   - · Annesine geri götürelim — *İrem ayrılığa pek hazır görünmüyor.*
-- Sonuç: Paşa artık evin; İrem sabah ilk iş mama kabını dolduruyor.
+- Sonuç: Paşa artık evde kalıyor; İrem sabah ilk iş mama kabını dolduruyor.
 - Kalıcı değişiklik: Paşa kasabaya katıldı
 - Kartındaki anı: "Cebimdeki Sır" derdini seninle konuştu, iyi geldi
 - An (ertesi sabah, 18:00): İrem: “Bak bak, kuyruk sallıyor!” · Zeynep: “Sallasın bakalım, mamayı sen koy.”
@@ -353,7 +353,7 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
 - İz: dogBed
 - Sonraki sözler (27 kişi biliyor): Ozan: “Meydanda bir yavru dolaşıyor.” · Elif: “İrem bulmuş, herkes sahiplendi.” · Ozan: “Kasabaya neşe geldi.”
 - Dönüş (8 gün sonra): 8 gün önce yavruyu kasabaya emanet etmiştin. Bakım listesi dolup taştı; İrem nöbet saatlerini kömürle duvara yazdı.
-  - İrem: “Sabah fırıncı, akşam ben.” · Leyla: “Gece de dama taşı, o uyur.”
+  - İrem: “Sabah fırıncı, akşam ben.” · Leyla: “Öğlen de ben. Adımı yazdım.”
 
 ### pup.forest (ters gitti) — Cebimdeki Sır
 *save-v42, 71. gün, 17:00*
@@ -401,13 +401,13 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
   - **▶** Akşamları kasaba işi ver — *Alın teriyle kazanır; yorulur ama başı dik kalır.*
   - · Kasadan küçük bir borç ver — *Sır kalır; vakti gelince geri öder.*
 - Sonuç: Leyla iki akşam çit onardı; kese yeniden şıkırdadı.
-- Kalıcı değişiklik: Leyla yeni işe girdi; Leyla kesesini doldurdu
+- Kalıcı değişiklik: Leyla kesesini doldurdu
 - Kartındaki anı: "Kesem Boş" derdini seninle konuştu, iyi geldi
-- An (ertesi sabah, 15:00): Leyla: “Bu çit bu akşam bitecek.”
+- An (ertesi sabah, 14:00): Leyla: “Bu çit bu akşam bitecek.” · Ece: “Bitince paranı say bakalım.”
 - İz: crates
 - Sonraki sözler (26 kişi biliyor): Ozan: “Leyla akşamları çit onarıyor.” · Elif: “Çalışkanlık güzel şey.” · Ozan: “Aferin ona.”
 - Dönüş (7 gün sonra): 7 gün önce Leyla'ya akşam işi vermiştin. Leyla kazandığıyla bir somun ekmek alıp komşularıyla bölüştü.
-  - Leyla: “Kendi paramla aldım, buyurun!” · Elif Naz: “Afiyet olsun, helal kazanç.”
+  - Leyla: “Kendi paramla aldım, buyurun!” · Masal: “Afiyet olsun, helal kazanç.”
 
 ### purse.loan — Kesem Boş
 *save-v42, 71. gün, 12:00*
@@ -522,7 +522,7 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
 - Kartındaki anı: "Bir İşe Yaramak" derdini seninle konuştu, iyi geldi
 - An (ertesi sabah, 15:00): Leyla: “Önce dinle, sonra eline al.” · Kuzey: “Dinliyoruz usta.”
 - İz: toolRack
-- Sonraki sözler (29 kişi biliyor): Zeynep: “Leyla gençleri toplamış.” · Ozan: “Bildiği çok, anlatsın.” · Zeynep: “Yaş başka bilgi.”
+- Sonraki sözler (29 kişi biliyor): Zeynep: “Leyla gençleri toplamış.” · Ozan: “Bildiği çok, anlatsın.” · Zeynep: “Yaşın bilgisi başka.”
 - Dönüş (7 gün sonra): 7 gün önce Leyla'ya gençlere ustalığını göstersin demiştin. Gençlerden biri Leyla'nın öğrettiğiyle kendi başına bir tabure çaktı.
   - Masal: “Usta, sallanmıyor bile!” · Leyla: “Demek beni dinlemişsin.”
 
@@ -556,7 +556,7 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
 - Kartındaki anı: "Söyleyemediği Söz" derdini seninle konuştu, iyi geldi
 - An (aynı gün, 16:00): Dilan: “Ekmeğin ucu en güzel yeri.” · Doğa: “O zaman yarısı senin.”
 - İz: petals
-- Sonraki sözler (10 kişi biliyor): Elif: “Sofrada Dilan ilk kez güldü, gördün mü?” · Onur: “Gördüm, {who2:da} güldü.” · Elif: “Sofra insanı açıyor.”
+- Sonraki sözler (10 kişi biliyor): Elif: “Sofrada Dilan ilk kez güldü, gördün mü?” · Onur: “Gördüm, Doğa da güldü.” · Elif: “Sofra insanı açıyor.”
 - Dönüş (7 gün sonra): 7 gün önce Dilan ile Doğa'yı aynı sofraya denk getirmiştin. Dilan bu sabah Doğa'ya kendi yaptığı bir tahta kaşık götürdü.
   - Dilan: “Sofrada kaşığın kısaydı, fark ettim.” · Doğa: “Bunu hiç kaybetmem.”
 
@@ -871,7 +871,7 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
 - İz: dogBed
 - Sonraki sözler (16 kişi biliyor): Sude: “Meydanda bir yavru dolaşıyor.” · Elif: “Hazal bulmuş, herkes sahiplendi.” · Sude: “Kasabaya neşe geldi.”
 - Dönüş (4 gün sonra): 4 gün önce yavruyu kasabaya emanet etmiştin. Bakım listesi dolup taştı; Hazal nöbet saatlerini kömürle duvara yazdı.
-  - Hazal: “Sabah fırıncı, akşam ben.” · Pelin: “Gece de dama taşı, o uyur.”
+  - Hazal: “Sabah fırıncı, akşam ben.” · Pelin: “Öğlen de ben. Adımı yazdım.”
 
 ### pup.forest (ters gitti) — Cebimdeki Sır
 *save-v42-takvim, 23. gün, 14:00*
@@ -916,13 +916,13 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
   - **▶** Akşamları kasaba işi ver — *Alın teriyle kazanır; yorulur ama başı dik kalır.*
   - · Kasadan küçük bir borç ver — *Sır kalır; vakti gelince geri öder.*
 - Sonuç: Deniz iki akşam çit onardı; kese yeniden şıkırdadı.
-- Kalıcı değişiklik: Deniz yeni işe girdi; Deniz kesesini doldurdu
+- Kalıcı değişiklik: Deniz kesesini doldurdu
 - Kartındaki anı: "Kesem Boş" derdini seninle konuştu, iyi geldi
 - An (aynı gün, 15:00): Deniz: “Bu çit bu akşam bitecek.” · Levent: “Bitince paranı say bakalım.”
 - İz: crates
 - Sonraki sözler (24 kişi biliyor): Mehmet: “Deniz akşamları çit onarıyor.” · Elif: “Çalışkanlık güzel şey.” · Mehmet: “Aferin ona.”
 - Dönüş (8 gün sonra): 8 gün önce Deniz'e akşam işi vermiştin. Deniz kazandığıyla bir somun ekmek alıp komşularıyla bölüştü.
-  - Deniz: “Kendi paramla aldım, buyurun!” · Gülşen: “Afiyet olsun, helal kazanç.”
+  - Deniz: “Kendi paramla aldım, buyurun!” · Doğa: “Afiyet olsun, helal kazanç.”
 
 ### purse.loan — Kesem Boş
 *save-v42-takvim, 23. gün, 15:00*
@@ -942,7 +942,7 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
   - Deniz: “Sözümü tuttum, al bakalım.”
 
 ### soup.a (ters gitti) — En İyi Çorba Kimin?
-*save-v42-takvim, 23. gün, 18:00*
+*save-v42-takvim, 23. gün, 17:00*
 - Neden geldi: Tolga (yetişkin; Sosyal Kelebek, Doğa Sever, alışkanlık: Hayvansever) · öteki: Tuğba (Doğa Sever, Huysuz, alışkanlık: Hayvansever): iki aşçı / usta: Tolga ve Tuğba
 - Pencere: “Tolga ile Tuğba çorba iddiasına girmiş; hakem sensin.”
   - Tolga: “Gel gel, kâse sıcak! Ama benimki daha lezzetli.”
@@ -952,11 +952,11 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
   - · İkisi bir kazanda pişirsin — *İki kepçe bir kazanda iyi anlaşır.*
 - Sonuç: Tolga kazandı; Tuğba tencereyi kapatıp söylendi.
 - Kartındaki anı: "En İyi Çorba Kimin?" derdinde sözünü dinledi; biraz zor geldi
-- An (ertesi sabah, 13:00): Tuğba: “Hakem çorbadan anlamıyor.” · Tolga: “Alınma, seninki de güzeldi.”
+- An (ertesi sabah, 14:00): Tuğba: “Hakem çorbadan anlamıyor.” · Tolga: “Alınma, seninki de güzeldi.”
 - İz: soup
-- Sonraki sözler (22 kişi biliyor): Sude: “Tuğba pek bozulmuş.” · Elif: “Gurur meselesi olmuş.” · Sude: “Geçer, tencere kaynar.”
-- Dönüş (8 gün sonra): 8 gün önce çorba iddiasında Tolga'yı seçmiştin. Tolga bir tas çorbayla Tuğba'nın kapısına gitti; ikisi aynı tencereden yedi.
-  - Tolga: “Barış çorbası, reddedilmez.”
+- Sonraki sözler (24 kişi biliyor): Sude: “Tuğba pek bozulmuş.” · Elif: “Gurur meselesi olmuş.” · Sude: “Geçer, tencere kaynar.”
+- Dönüş (9 gün sonra): 9 gün önce çorba iddiasında Tolga'yı seçmiştin. Tolga bir tas çorbayla Tuğba'nın kapısına gitti; ikisi aynı tencereden yedi.
+  - Tolga: “Barış çorbası, reddedilmez.” · Tuğba: “Eh, bu seferlik güzel olmuş.”
 
 ### soup.b — En İyi Çorba Kimin?
 *save-v42-takvim, 24. gün, 17:00*
@@ -986,11 +986,11 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
   - **▶** İkisi bir kazanda pişirsin — *İki kepçe bir kazanda iyi anlaşır.*
 - Sonuç: Tek kazanda iki tarif: kasaba tadına bayıldı.
 - Kartındaki anı: "En İyi Çorba Kimin?" derdini seninle konuştu, iyi geldi
-- An (ertesi sabah, 10:00): Tolga: “Sen tuzu koy, ben naneyi.” · Tuğba: “İlk kez aynı kazandayız.”
+- An (aynı gün, 19:00): Tolga: “Sen tuzu koy, ben naneyi.” · Tuğba: “İlk kez aynı kazandayız.”
 - İz: soup
 - Sonraki sözler (23 kişi biliyor): Sude: “Tek kazanda iki tarif, duydun mu?” · Mehmet: “Tadı damağımda kaldı.” · Sude: “Kasaba doydu o akşam.”
 - Dönüş (7 gün sonra): 7 gün önce iki aşçıyı bir kazana koymuştun. Tolga ile Tuğba haftada bir ortak kazan kurmaya söz verdi.
-  - Tolga: “Perşembeleri ortak kazan!” · Tuğba: “Gelen kâsesini getirsin.”
+  - Tolga: “Perşembeleri ortak kazan!”
 
 ### retired.tales (ters gitti) — Bir İşe Yaramak
 *save-v42-takvim, 23. gün, 13:00*
@@ -1008,21 +1008,21 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
 - Dönüş (8 gün sonra): 8 gün önce Deniz'e akşam masalı işi vermiştin. Gençler masalı kendileri bitirdi; Deniz dinleyip üç yerde güldü.
   - Mehmet: “Ejderha sonunda fırıncı oldu!” · Deniz: “İşte en güzel son bu!”
 
-### retired.garden — Bir İşe Yaramak
-*save-v42-takvim, 23. gün, 13:00*
-- Neden geldi: Deniz (yaşlı; Huysuz, İçine Kapanık, alışkanlık: Doğa Tutkunu): emekli, 281 günlük yaşta
-- Pencere: “Deniz işten el çekti; günleri uzuyor, kendini fazla sanıyor.”
-  - Deniz: “Beni köşeye koydunuz. Daha ölmedim ben!”
-  - · Akşamları masal anlatsın — *Kalabalığa anlatmak Deniz'i çekindirebilir.*
-  - **▶** Bahçede bir köşe senin — *Toprakla arası iyi görünüyor.*
+### retired.garden (ters gitti) — Bir İşe Yaramak
+*save-v42-takvim, 23. gün, 11:00*
+- Neden geldi: Mehmet (yaşlı; Neşeli, İçine Kapanık, alışkanlık: Kitap Kurdu): emekli, 267 günlük yaşta
+- Pencere: “Mehmet işten el çekti; günleri uzuyor, kendini fazla sanıyor.”
+  - Mehmet: “Yük olmak istemem. Ama günler çok uzun geliyor.”
+  - · Akşamları masal anlatsın — *Kalabalığa anlatmak Mehmet'i çekindirebilir.*
+  - **▶** Bahçede bir köşe senin — *Dizleri eğilmeyi pek sevmiyor.*
   - · Gençlere ustalığını göstersin — *Öğretmek yorar ama insanı ayakta tutar.*
-- Sonuç: Deniz bir fidan dikti, adını koydu; her sabah suluyor.
-- Kartındaki anı: "Bir İşe Yaramak" derdini seninle konuştu, iyi geldi
-- An (aynı gün, 15:00): Deniz: “Adı Çınar olsun. Torun gibi.” · Dilan: “Her sabah sulamaya gelirsin.”
-- İz: sapling, buckets
-- Sonraki sözler (23 kişi biliyor): Sude: “Deniz bahçede fidan dikmiş.” · Mehmet: “Adını koymuş bile.” · Sude: “Eli değmiş, tutar.”
-- Dönüş (4 gün sonra): 4 gün önce Deniz'e bahçede bir köşe vermiştin. Fidan tutmuş; Deniz her gün boyunu ölçüp herkese gösteriyor.
-  - Deniz: “Bak, bir parmak uzamış!”
+- Sonuç: Mehmet bir sıra ekti, belini tuttu: "Toprak uzakta kalmış."
+- Kartındaki anı: "Bir İşe Yaramak" derdinde sözünü dinledi; biraz zor geldi
+- An (aynı gün, 13:00): Mehmet: “Toprak uzakta kalmış, belim tuttu.” · Deniz: “Saksıya ekelim, masada dursun.”
+- İz: crates
+- Sonraki sözler (18 kişi biliyor): Sude: “Mehmet bahçede belini tutmuş.” · Levent: “Dizler genç değil artık.” · Sude: “Bir saksı verelim ona.”
+- Dönüş (4 gün sonra): 4 gün önce Mehmet'e bahçede bir köşe vermiştin. Mehmet toprağı bırakmadı: pencere önünde saksılarda fesleğen yetiştiriyor.
+  - Mehmet: “Belim rahat, fesleğen mutlu.” · Gül: “Kokusu sokağın başından geliyor.”
 
 ### retired.teach — Bir İşe Yaramak
 *save-v42-takvim, 23. gün, 13:00*
@@ -1036,7 +1036,7 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
 - Kartındaki anı: "Bir İşe Yaramak" derdini seninle konuştu, iyi geldi
 - An (aynı gün, 15:00): Deniz: “Önce dinle, sonra eline al.” · İsmail: “Dinliyoruz usta.”
 - İz: toolRack
-- Sonraki sözler (23 kişi biliyor): Sude: “Deniz gençleri toplamış.” · Mehmet: “Bildiği çok, anlatsın.” · Sude: “Yaş başka bilgi.”
+- Sonraki sözler (23 kişi biliyor): Sude: “Deniz gençleri toplamış.” · Mehmet: “Bildiği çok, anlatsın.” · Sude: “Yaşın bilgisi başka.”
 - Dönüş (8 gün sonra): 8 gün önce Deniz'e gençlere ustalığını göstersin demiştin. Gençlerden biri Deniz'in öğrettiğiyle kendi başına bir tabure çaktı.
   - Mehmet: “Usta, sallanmıyor bile!” · Deniz: “Demek beni dinlemişsin.”
 
@@ -1054,7 +1054,7 @@ Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node to
    - İyi giden: Yağmur (yetişkin; Çalışkan, Neşeli, alışkanlık: Müzisyen): evinde 4 kişi, yatak sayısı 4
    - Ters giden: Aras (genç; İçine Kapanık, Uykucu, alışkanlık: Kitap Kurdu): evinde 4 kişi, yatak sayısı 4
 
-4. **pup.keep** (save-v42-takvim): Emir → Çomar artık evin; Emir sabah ilk iş mama kabını dolduruyor. **/** Nermin → Minnoş bütün gece ağladı; ev sabaha dek nöbet tuttu.
+4. **pup.keep** (save-v42-takvim): Emir → Çomar artık evde kalıyor; Emir sabah ilk iş mama kabını dolduruyor. **/** Nermin → Minnoş bütün gece ağladı; ev sabaha dek nöbet tuttu.
    - İyi giden: Emir (çocuk; Gece Kuşu, Hırslı, alışkanlık: Hayvansever) · öteki: Sude (Gece Kuşu, Sosyal Kelebek, alışkanlık: Hayvansever): çocuk, büyüğü Sude
    - Ters giden: Nermin (çocuk; Neşeli, Uykucu, alışkanlık: Müzisyen) · öteki: Mehmet (Neşeli, İçine Kapanık, alışkanlık: Kitap Kurdu): çocuk, büyüğü Mehmet
 

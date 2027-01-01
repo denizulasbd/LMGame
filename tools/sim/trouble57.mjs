@@ -12,11 +12,10 @@ export async function installTrouble(page) {
     const L = await import('/src/systems/Lineage.js');
     const { PROFESSIONS } = await import('/src/data/apprenticeship.js');
     const { DECISION_TOPIC } = await import('/src/data/talkTopics/decision.js');
-    const U = await import('/src/utils/turkish.js');
-    const SUFFIX = { gen: U.genitive, dat: U.dative, acc: U.accusative, abl: U.ablative };
     const { TROUBLES, TROUBLE } = await import('/src/data/troubles.js');
     const { TRAITS } = await import('/src/data/characters.js');
     const { QUIRKS } = await import('/src/data/social.js');
+    const Talk = await import('/src/systems/Talk.js'); // sözler oyunun kendi doldurucusuyla
     const H = window.echo57;
     const st = () => game.state;
     const sc = () => game.scenes.current;
@@ -287,9 +286,8 @@ export async function installTrouble(page) {
       linesFor(variant, vars) {
         const v = DECISION_TOPIC.variants[variant];
         if (!v) return [];
-        const all = { ...vars };
-        for (const [k, name] of Object.entries(vars)) if (name) for (const [s, fn] of Object.entries(SUFFIX)) all[`${k}:${s}`] = fn(name);
-        const fill = (t) => (t ?? '').replace(/\{([\w:]+)\}/g, (_m, k) => all[k] ?? `{${k}}`);
+        const all = { ...vars, ...Talk.decisionVars(vars) };
+        const fill = (t) => (t ? Talk.fillTemplate(t, all) : '');
         const open = v.open[0];
         const reply = v.reply.default[0];
         return [fill(open?.t ?? open), fill(reply?.t ?? reply), fill(v.follow?.[0])].filter(Boolean);
