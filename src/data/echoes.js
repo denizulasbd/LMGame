@@ -10,6 +10,7 @@ export const ECHO = {
   troubleExtraWait: 45, // (57.1) dert anında yan oyuncu bu kadar oyun dakikası beklenir
   troubleNoon: 12, // (57.1) ertesi gün bu saatten sonra, işteki de kısa an için çağrılır
   witness: 8, // (57.1) anı gören sakinin en uzak olduğu karo
+  cardAfter: 30, // (57.1) derdin kartı an başladıktan bu kadar oyun dakikası sonra okunur
   maxItems: 7, // aynı anda izlenen karar
   views: { max: 3, chars: 70, pleased: 3, hurt: -2 }, // dinlenen / dinlenmeyen görüş sahibinin sadakati
   speechChars: 45,

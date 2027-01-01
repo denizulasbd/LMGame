@@ -33,12 +33,15 @@ export function returnFor(state, e) {
   // (57.1) borç: kesesi kadar öder; iki işi deneme: seçtiği iş belliyse onu söyler
   if (def?.part) { const paid = loanPaid(state, e); return paid >= TROUBLE.loan ? def : { ...def, ...(paid > 0 ? def.part : def.none) }; }
   if (def?.noPick && !e.n?.[2]) return { ...def, ...def.noPick };
+  if (def?.alone && !hasYoung(state)) return { ...def, ...def.alone };
   if (!def?.noYouth || state.characters.some(isYoung)) return def;
   const { folk, say, ...rest } = def.noYouth;
   return { ...def, ...rest, scene: { ...def.scene, say, folk: def.scene.folk.map((f, i) => folk[i] ?? f) } };
 }
 /** (57.1) Borcun ödenen kısmı: ödendiyse kayıttaki tutar, ödenmediyse kesesinin yettiği. */
 export const loanPaid = (state, e) => (e.y !== undefined ? Number(e.y) || 0 : Math.max(0, Math.min(TROUBLE.loan, byId(state, e.w)?.coins ?? 0)));
+/** (57.1) Dinleyebilecek genç ya da çocuk var mı? (emeklinin masalı ve dersi) */
+export const hasYoung = (state) => state.characters.some((c) => !c.role && !c.away && (c.isChild || isYoung(c)));
 export const isYoung = (c) => !c.role && !c.isChild && !c.away && (c.lifeStage === 'youth' || c.age <= R.youthAge);
 export const isEchoDilemma = (id) => R.dilemmas.includes(id);
 export const echoesOf = (state) => state.echoes?.q ?? [];
@@ -296,9 +299,23 @@ export const knows = (c, echo) => !(c.memories ?? []).some((m) => (m.kind === 'a
 
 /** (57.1) Bu derdi bu sakin bilir mi? Ailesi, ev arkadaşı, dostu; özel olmayan dertte anı görenler de. */
 export function hears(state, c, echo, secret = false) {
+  if (TROUBLES[echo.k]?.opts.find((o) => o.id === echo.o)?.secret) return false; // sır kalan karar konuşulmaz
+  if (secret) return confidants(state, echo).has(c.id);
   const close = [echo.w, echo.w2].map((id) => byId(state, id)).filter(Boolean)
-    .some((o) => o === c || (o.homeId !== null && o.homeId === c.homeId) || isFamily(c, o) || getFriendship(state, c, o) >= (secret ? 70 : 40));
-  return close || (!secret && Boolean(echo.s?.includes(c.id)));
+    .some((o) => o === c || (o.homeId !== null && o.homeId === c.homeId) || isFamily(c, o) || getFriendship(state, c, o) >= TROUBLE.friend);
+  return close || Boolean(echo.s?.includes(c.id));
+}
+
+/** (57.1) Özel derdi (aşk, para) bilenler: ikisi, aynı evdeki yetişkinler, her birinin en yakın 1-2 dostu; en çok R.secretMax. */
+export function confidants(state, echo) {
+  const pair = [echo.w, echo.w2].map((id) => byId(state, id)).filter(Boolean);
+  const out = new Set(pair.map((c) => c.id));
+  const add = (c) => { if (c && out.size < TROUBLE.secretMax) out.add(c.id); };
+  const grown = state.characters.filter((c) => !c.role && !c.isChild && !c.away);
+  for (const o of pair) if (o.homeId !== null) for (const c of grown) if (c.homeId === o.homeId) add(c);
+  const tops = pair.map((o) => grown.filter((c) => !pair.includes(c) && getFriendship(state, c, o) >= TROUBLE.friend).sort((a, b) => getFriendship(state, b, o) - getFriendship(state, a, o) || a.id - b.id));
+  for (let i = 0; i < TROUBLE.secretFriends; i++) for (const list of tops) add(list[i]);
+  return out;
 }
 
 /**

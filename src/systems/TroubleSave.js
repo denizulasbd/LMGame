@@ -24,5 +24,7 @@ export function sanitizeTroubles(raw) {
       return o;
     }).slice(-HABIT.max);
   if (f.length) out.f = f;
-  return out.n || out.h.length || out.c || out.f ? out : null;
+  // y: "günlerdir yorgun" sayımı (Troubles.tiredSample)
+  if (Number.isInteger(raw.y?.d) && Array.isArray(raw.y.m)) out.y = { d: raw.y.d, m: raw.y.m.filter((x) => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger)).slice(0, 40) };
+  return out.n || out.h.length || out.c || out.f || out.y ? out : null;
 }

@@ -27,7 +27,7 @@ import { gateOf, targetsFor, footprint, findSpot } from './EchoPlaces.js';
 import { crowdWant, crewSize, crowdSeats, ownTiles, plazaSpot, crowdPlace, openSlots, chainSlots, searchPosts } from './EchoCrowd.js';
 import { childLost, dawnOf, hideChild, showChild } from './LostChild.js';
 import {
-  isEchoDilemma, echoesOf, sceneOf, returnOf, returnFor, isYoung, pickViews, dueDay, blockedBy, townBusy, soupTarget, effectOf, askDef, varsOf, fillVars, returnText, returnLine, loanPaid,
+  isEchoDilemma, echoesOf, sceneOf, returnOf, returnFor, isYoung, hasYoung, pickViews, dueDay, blockedBy, townBusy, soupTarget, effectOf, askDef, varsOf, fillVars, returnText, returnLine, loanPaid,
   parentsOf, portraitFor, isSpent, keyOf,
 } from './Echoes.js';
 import { payCoins, addCoins } from './Citizens.js';
@@ -112,7 +112,7 @@ export class EchoSystem {
     const echo = this.state.echoes.q[live.i];
     delete this.state.echoes.live;
     if (!echo || live.e - this.state.totalMinutes < 20) return;
-    const def = live.b ? returnFor(this.state, echo)?.scene : sceneOf(echo);
+    const def = live.b ? returnFor(this.state, echo)?.scene : this.dayDef(echo);
     if (def) this.start(echo, live.b ? 'back' : 'day', def, { at: live.b ? echo.p2 : echo.p, until: live.e, inPlace: true });
     if (this.state.events.festival.active) this.joinFestival();
   }
@@ -152,8 +152,8 @@ export class EchoSystem {
     this.hear(p, echo);
     this.remember(echo);
     if (echo.k === 'lostChild') this.hideLost(who);
-    const scene = sceneOf(echo).start ? null : this.start(echo, 'day', sceneOf(echo));
-    const place = scene ?? (who ? this.placeOf(echo, sceneOf(echo))[0] : null);
+    const scene = sceneOf(echo).start ? null : this.start(echo, 'day', this.dayDef(echo));
+    const place = scene ?? (who ? this.placeOf(echo, this.dayDef(echo))[0] : null);
     if (place) p.place = { x: place.x, y: place.y };
     this.events.emit('echo:started', { echo, scene });
   }
@@ -165,10 +165,16 @@ export class EchoSystem {
     while (this.store.q.length > R.maxItems) this.store.q.splice(Math.max(0, this.store.q.findIndex((e) => Number.isFinite(e.r))), 1);
   }
 
+  /** Anın bugünkü hâli: (57.1) kasabada genç de çocuk da yoksa emeklinin dinleyeni ve kartı değişir (def.alone). */
+  dayDef(echo) {
+    const def = sceneOf(echo);
+    return def?.alone && !hasYoung(this.state) ? { ...def, ...def.alone } : def;
+  }
+
   /** (57.1) Derdin cevabı da bir karardır: aynı listede, aynı an / iz / dönüş düzeniyle yaşar. Anın vakti story'dedir (MOMENT). */
   keep(echo) {
     this.remember(echo);
-    const def = sceneOf(echo);
+    const def = this.dayDef(echo);
     const { day, hour } = this.state.time;
     const win = MOMENT[def?.when];
     if (win) echo.dd = def.when !== 'morning' && hour < win[1] - 1 ? day : day + 1;
@@ -188,7 +194,8 @@ export class EchoSystem {
   ready(echo) {
     if (townBusy(this.state)) return false; // şenlik, kriz: an sakin güne kalır
     const hour = this.state.time.hour + this.state.time.minute / 60;
-    return (sceneOf(echo)?.folk ?? []).filter((f) => f.r).every((f) => this.mayJoin(this.world.getCharacter(f.r === 'who' ? echo.w : echo.w2), hour, { named: true, ...this.troubleJoin(echo, sceneOf(echo)) }));
+    const def = this.dayDef(echo);
+    return (def?.folk ?? []).filter((f) => f.r).every((f) => this.mayJoin(this.world.getCharacter(f.r === 'who' ? echo.w : echo.w2), hour, { named: true, ...this.troubleJoin(echo, def) }));
   }
 
   /**
@@ -200,7 +207,7 @@ export class EchoSystem {
     let started = false;
     for (const e of echoesOf(this.state)) {
       if (!TROUBLES[e.k] || e.x) continue;
-      const def = sceneOf(e);
+      const def = this.dayDef(e);
       if (!def) continue;
       const playing = () => this.scenes.some((s) => s.echo === e);
       // ikinci kart ertesi sabah, seçimin anı yaşandıktan sonra
@@ -228,7 +235,7 @@ export class EchoSystem {
   }
 
   sceneCard(echo) {
-    const def = sceneOf(echo);
+    const def = this.dayDef(echo);
     if (!def?.card || echo.g) return;
     echo.g = 1;
     let text = def.card;
@@ -679,13 +686,13 @@ export class EchoSystem {
         continue;
       }
       const wantKid = slot.f === 'kid' && state.characters.some((c) => c.isChild && !c.away);
-      const fits = slot.f === 'youth' ? isYoung : (c) => (wantKid ? c.isChild : !c.isChild);
+      const fits = slot.f === 'youth' ? isYoung : slot.f === 'young' ? (c) => c.isChild || isYoung(c) : (c) => (wantKid ? c.isChild : !c.isChild);
       const taken = new Set([echo.w, echo.w2]);
       const spot = { x: scene.x + slot.s[0], y: scene.y + slot.s[1] };
       const free = world.characters.filter((c) => this.rested(c) && (slot.r === 'seeker' ? true : !taken.has(c.id)) && fits(c) && isEligibleForMahalle(state, c, hour, daily ? 40 : R.scene.joinFree, 0));
       let pool = free;
       // Konunun genci iki işin arasında da gelir; (57.1) komşu derdinde yan oyuncu işinden de kısa bir mola verir
-      if ((slot.f === 'youth' || TROUBLES[echo.k]) && !pool.length) pool = world.characters.filter((c) => fits(c) && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { named: true, atWork: Boolean(TROUBLES[echo.k]) }));
+      if ((slot.f === 'youth' || slot.f === 'young' || TROUBLES[echo.k]) && !pool.length) pool = world.characters.filter((c) => fits(c) && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { named: true, atWork: Boolean(TROUBLES[echo.k]) }));
       if (slot.r === 'seeker' && Number.isInteger(echo.w2)) { const c = world.getCharacter(echo.w2); pool = c && this.rested(c) && (free.includes(c) || this.mayJoin(c, hour, { named: true })) ? [c] : []; }
       if (!pool.length && muster && calls < (def.musterMax ?? R.crowd.crew.max)) pool = world.characters.filter((c) => !c.isChild && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { muster: true }));
       const c = pool.sort((a, b) => Math.hypot(a.tileX - spot.x, a.tileY - spot.y) - Math.hypot(b.tileX - spot.x, b.tileY - spot.y) || a.id - b.id).find((x) => Math.hypot(x.tileX - spot.x, x.tileY - spot.y) <= 40);
@@ -867,7 +874,7 @@ export class EchoSystem {
     scene.playAt = now;
     for (const f of scene.folk) f.since = now;
     // (57.1) Anı görenler (yakında, uyanık): dert yalnızca onların ve yakınlarının dilindedir
-    if (scene.kind === 'day' && TROUBLES[scene.echo.k] && !scene.echo.s) {
+    if (scene.kind === 'day' && TROUBLES[scene.echo.k] && !TROUBLES[scene.echo.k].private && !scene.echo.s) {
       const seen = this.world.characters.filter((c) => !c.role && c.visible && !c.isSleeping && !c.illness && Math.hypot(c.x - scene.x * T, c.y - scene.y * T) <= R.witness * T);
       if (seen.length) scene.echo.s = seen.slice(0, 6).map((c) => c.id);
     }
@@ -878,10 +885,7 @@ export class EchoSystem {
     }
     if (scene.kind !== 'daily' && this.store.live) this.store.live.e = Math.floor(scene.endAt);
     if (scene.kind === 'back') this.fire(scene);
-    else if (scene.kind === 'day' && TROUBLES[scene.echo.k]) {
-      if (scene.echo.ld) scene.echo.ld = this.state.time.day + 1; // sabah kartı, anın ertesi sabahı
-      this.sceneCard(scene.echo);
-    }
+    else if (scene.kind === 'day' && TROUBLES[scene.echo.k] && scene.echo.ld) scene.echo.ld = this.state.time.day + 1; // sabah kartı, anın ertesi sabahı
   }
 
   step(scene, tick) {
@@ -946,6 +950,8 @@ export class EchoSystem {
       }
       this.speak(scene, tick, p);
       this.measure(scene, now);
+      // (57.1) derdin kartı an yaşanırken, ilk sözler söylendikten sonra gelir
+      if (scene.kind === 'day' && TROUBLES[scene.echo.k] && (now >= scene.playAt + R.cardAfter || now >= scene.endAt)) this.sceneCard(scene.echo);
       if (now >= scene.endAt) this.leave(scene);
       return;
     }
@@ -1118,6 +1124,8 @@ export class EchoSystem {
   }
 
   finish(scene) {
+    // (57.1) an kartı okunmadan dağılırsa kart yine gelir (ertelenen anda p silinmiştir)
+    if (scene.kind === 'day' && TROUBLES[scene.echo.k] && scene.playAt !== null && scene.echo.p !== undefined) this.sceneCard(scene.echo);
     this.releaseFolk(scene);
     if (scene.dog) this.freeDog(scene);
     this.scenes = this.scenes.filter((s) => s !== scene);

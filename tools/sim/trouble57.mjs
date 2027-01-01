@@ -14,6 +14,7 @@ export async function installTrouble(page) {
     const { DECISION_TOPIC } = await import('/src/data/talkTopics/decision.js');
     const { TROUBLES, TROUBLE } = await import('/src/data/troubles.js');
     const { TRAITS } = await import('/src/data/characters.js');
+    const { AGING } = await import('/src/data/lifeStages.js');
     const { QUIRKS } = await import('/src/data/social.js');
     const Talk = await import('/src/systems/Talk.js'); // sözler oyunun kendi doldurucusuyla
     const H = window.echo57;
@@ -66,6 +67,7 @@ export async function installTrouble(page) {
             for (const a of singles) for (const b of singles) {
               if (used.size >= 10 || a === b || used.has(a.id) || used.has(b.id) || has(a, 'socialButterfly') || F.getFriendship(st(), a, b) >= 60) continue;
               rel.set(a, b, 50);
+              for (const [x, y] of [[a, b], [b, a]]) (x.relationships[y.id].since ??= {}).friend = st().totalMinutes - 6 * 1440; // bir süredir dostlar
               if (T.FINDERS.shy(st()).some((x) => x.w === a.id && x.w2 === b.id)) { used.add(a.id); used.add(b.id); did.push(`${a.name} ile ${b.name} yakınlaştı`); }
             }
             if (T.FINDERS.shy(st()).length >= 2) break;
@@ -101,7 +103,9 @@ export async function installTrouble(page) {
             }
             c.needs.energy = 40;
           }
-          did.push('çalışkanların enerjisi düşük');
+          st().echoes ??= { q: [] };
+          (st().echoes.t ??= { n: st().time.day, h: [] }).y = { d: st().time.day, m: grown().filter((c) => has(c, 'hardworking') || has(c, 'ambitious')).map((c) => [c.id, 2]) }; // iki gündür yorgun
+          did.push('çalışkanların enerjisi iki gündür düşük');
         }
         if (k === 'lonely' && found().length < 3) {
           if (!sc().population.findHome()) h.build('cabin');
@@ -137,7 +141,10 @@ export async function installTrouble(page) {
             did.push(`${c.name} kalabalık eve taşındı`);
           }
         }
-        if (k === 'pup') for (let i = st().characters.filter((c) => c.isChild).length; i < 2; i++) did.push(`${h.child().name} dünyaya geldi`);
+        if (k === 'pup') {
+          for (let i = st().characters.filter((c) => c.isChild).length; i < 2; i++) did.push(`${h.child().name} dünyaya geldi`);
+          for (const c of st().characters.filter((x) => x.isChild && (x.age ?? 0) < 9)) { c.age = 9; c.ageInDays = Math.max(c.ageInDays ?? 0, 9 * AGING.daysPerAge); } // konuşup ormana gidecek yaşta
+        }
         if (k === 'purse' && found().length < 3) {
           for (const c of need(grown().filter((x) => x.partnerId === null && x.lifeStage === 'adult'), 4)) {
             const friend = grown().find((x) => x !== c && x.partnerId !== c.id && !found().some((y) => y.w === x.id));
@@ -203,7 +210,7 @@ export async function installTrouble(page) {
           crowded: () => `evinde ${st().characters.filter((c) => c.homeId === w.homeId && !c.role).length} kişi, yatak sayısı ${home(w).capacity}`,
           pup: () => `çocuk, ${w2 ? `büyüğü ${w2.name}` : ''}`,
           purse: () => `kesesinde ${w.coins} akçe, dostu ${w2.name} kesesinde ${w2.coins} akçe, dostlukları ${f}`,
-          soup: () => `iki aşçı / usta: ${w.name} ve ${w2.name}`,
+          soup: () => `iki komşu: ${w.name} ve ${w2.name}`,
           retired: () => `emekli, ${Math.floor(w.ageInDays ?? 0)} günlük yaşta`,
         };
         return `${who}${other}: ${by[k]()}`;

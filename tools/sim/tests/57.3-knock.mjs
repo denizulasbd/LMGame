@@ -14,7 +14,10 @@ await page.evaluate(() => {
     sys: () => game.scenes.current.troubles,
     /** Bir oyun saatini geçmeden, koşul sağlanana dek ilerler. */
     until(fn, steps = 40000) {
-      for (let i = 0; i < steps; i++) { sim.step(1); if (fn()) return true; }
+      // bu testte açlık ve uykusuzluk değil kapıyı çalma ölçülür: küçük deneme kasabasında sakinler tok ve dinç tutulur
+      // sıradan şenlik de araya girmesin (şenlik sakini sonraya bırakır; o kural ayrıca ölçülür)
+      const fed = () => { for (const c of window.game.state.characters) Object.assign(c.needs, { hunger: Math.max(c.needs.hunger, 70), energy: Math.max(c.needs.energy, 70) }); window.game.state.events.festival.lastDay = window.game.state.time.day; };
+      for (let i = 0; i < steps; i++) { sim.step(1); fed(); if (fn()) return true; }
       return false;
     },
     waiting: () => Boolean(k.sys().holding && k.sys().m?.arrived),

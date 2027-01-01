@@ -1,6 +1,7 @@
 // (57.1) Komşunun Gönlü: her seçimin aynı gün anı, birkaç günlük izi, sohbeti ve 4-8 gün sonraki dönüşü. Biçim 57'ninkiyle aynıdır
 // (echoScenes / echoReturns / echoTalk); anahtar 'dert.seçenek', ters giden hâli 'dert.seçenek~'. Burada kısa yazılır:
-//   d (an) / b (dönüş): { at, f: ['kim x y hareket...'], s: [['0 söz', '1 karşılık'], ...] }  kim: who | who2 | kid | adult
+//   d (an) / b (dönüş): { at, f: ['kim x y hareket...'], s: [['0 söz', '1 karşılık'], ...] }  kim: who | who2 | kid | young (genç ya da çocuk) | adult
+//   alone: kasabada genç de çocuk da yokken değişen parçalar { d: {f, s}, card, now }
 //   trace: { d: gün, p: [[eşya, x, y]], at? } · was / now: dönüş kartı · fx: küçük etki · short: Yıllık satırı
 //   t: [açılış, karşılık, açılış, karşılık, devam, dönüş açılışı, dönüş karşılığı]
 // (57.1 düzeltme) Anın vakti: d.when 'morning' | 'evening' | 'garden' | 'teach' (yoksa hemen; data/troubleHabits.js MOMENT). Asıl sonuç
@@ -9,7 +10,7 @@
 
 const folk = (list) => list.map((line) => {
   const [who, x, y, ...a] = line.split(' ');
-  return who === 'kid' || who === 'adult' ? { ...(who === 'kid' ? { f: 'kid' } : {}), s: [Number(x), Number(y)], a } : { r: who, s: [Number(x), Number(y)], a };
+  return who === 'kid' || who === 'young' || who === 'adult' ? { ...(who !== 'adult' ? { f: who } : {}), s: [Number(x), Number(y)], a } : { r: who, s: [Number(x), Number(y)], a };
 });
 const say = (talks) => talks.map((talk) => talk.map((line) => [`f${line[0]}`, line.slice(2)]));
 
@@ -18,9 +19,10 @@ const R = {};
 const T = {};
 const SHORT = {};
 
-function story(key, { d, trace, was, now, fx = {}, need = ['who'], b, short, t, card, later, ...variants }) {
-  S[key] = { at: d.at, h: d.h ?? 2, when: d.when ?? null, ...(card ? { card } : {}), ...(later ? { later } : {}), need: 1, props: d.props ?? [], folk: folk(d.f), say: say(d.s), trace: { d: trace.d ?? 3, props: trace.p, ...(trace.at ? { at: trace.at } : {}) } };
-  R[key] = { was, now, need, fx, ...variants, scene: { at: b.at, h: 2, props: b.props ?? [], folk: folk(b.f), say: say(b.s) } };
+function story(key, { d, trace, was, now, fx = {}, need = ['who'], b, short, t, card, later, alone, ...variants }) {
+  const solo = alone ? { alone: { ...(alone.d ? { folk: folk(alone.d.f), say: say(alone.d.s) } : {}), ...(alone.card ? { card: alone.card } : {}) } } : {};
+  S[key] = { ...solo, at: d.at, h: d.h ?? 2, when: d.when ?? null, ...(card ? { card } : {}), ...(later ? { later } : {}), need: 1, props: d.props ?? [], folk: folk(d.f), say: say(d.s), trace: { d: trace.d ?? 3, props: trace.p, ...(trace.at ? { at: trace.at } : {}) } };
+  R[key] = { was, now, need, fx, ...variants, ...(alone?.now ? { alone: { now: alone.now } } : {}), scene: { at: b.at, h: 2, props: b.props ?? [], folk: folk(b.f), say: say(b.s) } };
   SHORT[key] = short;
   const [o1, r1, o2, r2, f, back, br] = t;
   T[key] = { open: [o1, o2], reply: [r1, r2], follow: [f], back: [back], br: [br] };
@@ -123,7 +125,7 @@ story('tired.rest', {
   b: { at: 'work:who', f: ['who -1 0 work:hammer> cheer laugh', 'adult 1 0 clap< wave<'], s: [['0 Dinlenmek de işin parçasıymış.', '1 Bunu bir yere kazıyalım!']] },
   short: '{who} dinlenmeyi öğrendi',
   t: ['{who} bugün erken kalkmamış.', 'İyi yapmış, hak etti.', '{who} oturup çorba içiyordu.', 'Dünya durmadı, gördün mü?', 'Biraz mola iyi gelir.', '{who} işi yarıda bitirmiş.', 'Dinlenmiş kol çabuk işler.'],
-  card: '{who} bugün işe gitmedi; kapısının önünde çorbasını içti.',
+  card: '{who} bu sabah işe gitmedi; kapısının önünde çorbasını içiyor.',
 });
 story('tired.rest~', {
   d: { when: 'morning', at: 'home:who', f: ['who 0 0 work:hammer work:hammer sulk', 'adult 1 1 think< laugh<'], s: [['1 Dinlenecektin hani?', '0 Dinleniyorum! Ev işi sayılmaz.']] },
@@ -132,7 +134,7 @@ story('tired.rest~', {
   b: { at: 'home:who', f: ['who -1 0 sit laugh> sit', 'adult 1 0 sit laugh<'], s: [['0 Oturdum. Zor ama oturdum.', '1 Evin de pırıl pırıl olmuş ama!']] },
   short: '{who} dinlenirken ev işine girişti',
   t: ['{who} dinlenecekti, ev işine girişmiş.', 'Eli boş duramıyor adamın canı.', 'Evi pırıl pırıl olmuş.', 'Bir gün de oturmayı öğrenir.', 'Herkesin molası başka.', '{who} sonunda oturmuş.', 'Buna da şükür.'],
-  card: '{who} işe gitmedi ama boş da durmadı; evin işlerine girişti.',
+  card: '{who} bu sabah işe gitmedi ama boş da durmuyor; eve girişti.',
 });
 story('tired.help', {
   d: { at: 'work:who', f: ['who -1 0 work:hammer> think> laugh>', 'who2 1 0 carry bow< clap<'], s: [['0 Önce dinle, sonra tut şu ucundan.', '1 Usta, ben hazırım!']] },
@@ -159,7 +161,7 @@ story('lonely.host', {
   b: { at: 'home:who2', f: ['who -1 0 sit laugh> sit', 'who2 1 0 sit give:bread< laugh<'], s: [['1 Otur, senin kaşığın belli artık.', '0 İlk kez "bizim" dedim bu kasabaya.']] },
   short: '{who} ilk dostunu edindi',
   t: ['{who} kasabayı gezmiş.', '{who2} iyi rehberdir, sever anlatmayı.', '{who} gülerek dönüyordu.', 'Demek kaynaştılar.', 'Yeni gelene kapı açık olsun.', '{who} sofrada görülmüş.', 'Kasabalı oldu artık.'],
-  card: '{who2} bütün kasabayı gezdirdi; akşam hâlâ konuşuyorlar.',
+  card: '{who2} {who:acc} gezdiriyor; çeşme başında laf bitmiyor.',
 });
 story('lonely.host~', {
   d: { when: 'evening', at: 'plaza', f: ['who -1 0 think bow> think', 'who2 1 0 laugh< clap< wave<'], s: [['1 Burada dedemin kazı kaçmıştı, şurada...', '0 Biraz oturabilir miyim?']] },
@@ -168,7 +170,7 @@ story('lonely.host~', {
   b: { at: 'home:who', f: ['who -1 0 sit sit laugh>', 'who2 1 0 sit sit laugh<'], s: [['1 Bugün hiç konuşmayacağım.', '0 İşte bu çok güzel bir sohbet.']] },
   short: '{who} sessiz bir dost buldu',
   t: ['{who2} hiç susmamış o gün.', 'Yeni gelen yorulmuş olmalı.', '{who} pek yorgun dönüyordu.', 'Herkes aynı hızda yürümez.', 'Sessizlik de bir ikramdır.', '{who} ile {who2} sessizce oturmuş.', 'En iyisi o olmuş.'],
-  card: '{who2} hiç susmadı; {who} yarı yolda "yoruldum" dedi.',
+  card: '{who2} hiç susmuyor; {who} "biraz oturalım" dedi.',
 });
 story('lonely.work', {
   d: { when: 'morning', at: 'work:who', f: ['who -1 0 work:hammer> laugh> work:hammer>', 'adult 1 0 clap< think<'], s: [['1 Hoş geldin, şu ucu sen tut.', '0 Tutuyorum, bırakmam.']] },
@@ -180,10 +182,10 @@ story('lonely.work', {
   card: 'İlk iş günü: {who} işin ucundan tuttu, gülümsedi.',
 });
 story('lonely.bench', {
-  d: { when: 'evening', at: 'plaza', props: [['table', 0, 0]], f: ['who -1 0 sit think sit laugh', 'adult 1 0 give:bread< laugh<', 'adult 0 -1 sip:cupv clapv'], s: [['1 Sandalye boş, otur işte.', '0 Sessizce dinlesem olur mu?']] },
+  d: { when: 'evening', at: 'plaza', props: [['table', 0, 0]], f: ['who -1 0 sit think sit laugh', 'who2 1 0 give:bread< laugh<', 'adult 0 -1 sip:cupv clapv'], s: [['1 Sandalye boş, otur işte.', '0 Sessizce dinlesem olur mu?']] },
   trace: { d: 3, p: [['stool', 0, 0]], at: 'home:who' },
-  was: '{who:dat} sofrada bir sandalye ayırmıştın', now: '{who} bugün sandalyesini kendi getirdi; yanında bir de tatlı vardı.', fx: { who: 4, fun: 2 },
-  b: { at: 'plaza', f: ['who -1 0 hold:jar laugh> sit', 'adult 1 0 clap< laugh<'], s: [['0 Reçel yaptım. Belki tatlıdır.', '1 Belki mi? Kazanı sıyırırız!']] },
+  was: '{who:dat} sofrada bir sandalye ayırmıştın', now: '{who} bugün sandalyesini kendi getirdi; yanında bir de tatlı vardı.', need: ['who', 'who2'], fx: { who: 4, fun: 2 },
+  b: { at: 'plaza', f: ['who -1 0 hold:jar laugh> sit', 'who2 1 0 clap< laugh<'], s: [['0 Reçel yaptım. Belki tatlıdır.', '1 Belki mi? Kazanı sıyırırız!']] },
   short: '{who} sofraya alıştı',
   t: ['Sofraya yeni bir sandalye gelmiş.', '{who} az konuştu ama kaldı.', '{who} akşamları geliyor artık.', 'Gelen hoş gelsin.', 'Sofra herkese yeter.', '{who} reçel getirmiş.', 'Eli lezzetliymiş meğer.'],
   card: '{who2} sofrada yer açtı; {who} az konuştu ama kaldı.',
@@ -415,21 +417,23 @@ story('soup.both~', {
 
 // ------------------------------------------------------------------------------------------------ emeklinin boş günleri
 story('retired.tales', {
-  d: { when: 'evening', at: 'plaza', f: ['who 0 0 sit think laugh wave', 'kid -1 1 sit clap cheer', 'kid 1 1 sit peek laugh'], s: [['0 Bir varmış, bir yokmuş, bizim dere...'], ['0 Gerisi yarına. Uykunuz geldi.']] },
+  d: { when: 'evening', at: 'plaza', f: ['who 0 0 sit think laugh wave', 'young -1 1 sit clap cheer', 'young 1 1 sit peek laugh'], s: [['0 Bir varmış, bir yokmuş, bizim dere...'], ['0 Gerisi yarına. Uykunuz geldi.']] },
   trace: { d: 5, p: [['stool', 0, 0], ['stool', 1, 0]] },
   was: '{who:dat} akşam masalı işi vermiştin', now: '{Kids} meydanda erkenden toplandı; {who:acc} beklerken masalın sonunu tartışıyorlar.', fx: { fun: 4, who: 5 },
-  b: { at: 'plaza', f: ['who 0 0 sit cheer laugh', 'kid -1 1 sit cheer clap', 'kid 1 1 sit laugh cheer'], s: [['0 Ejderha mı dediniz? O yarın.', '1 Bu akşam olsun ne olur!']] },
+  b: { at: 'plaza', f: ['who 0 0 sit cheer laugh', 'young -1 1 sit cheer clap', 'young 1 1 sit laugh cheer'], s: [['0 Ejderha mı dediniz? O yarın.', '1 Bu akşam olsun ne olur!']] },
   short: '{who} masal saatini başlattı',
-  t: ['{who} akşamları masal anlatıyor.', 'Çocuklar bayılıyor.', 'Dün gece dereli masaldı.', 'Sonunu yarına bıraktı.', 'Ocak başı gibi.', 'Herkes {who:acc} bekliyor.', 'İşe yarar, hem nasıl!'],
-  card: '{Kids} halka oldu; {who} üç masal anlattı, sesi kısıldı.',
+  t: ['{who} akşamları masal anlatıyor.', 'Dinleyen bayılıyor.', 'Dün gece dereli masaldı.', 'Sonunu yarına bıraktı.', 'Ocak başı gibi.', 'Herkes {who:acc} bekliyor.', 'İşe yarar, hem nasıl!'],
+  card: '{Kids} halka oldu; {who} "bir varmış" diye başladı.',
+  alone: { card: 'Komşular halka oldu; {who} "bir varmış" diye başladı.', now: 'Komşular meydanda erkenden toplandı; {who:acc} beklerken masalın sonunu tartışıyorlar.' },
 });
 story('retired.tales~', {
-  d: { when: 'evening', at: 'plaza', f: ['who 0 0 sit think bow think', 'kid -1 1 sit peek think', 'kid 1 1 sit clap wave'], s: [['0 Sonunu unuttum galiba...'], ['1 Biz bitirelim, sen dinle!']] },
+  d: { when: 'evening', at: 'plaza', f: ['who 0 0 sit think bow think', 'young -1 1 sit peek think', 'young 1 1 sit clap wave'], s: [['0 Sonunu unuttum galiba...'], ['1 Biz bitirelim, sen dinle!']] },
   trace: { d: 3, p: [['stool', 0, 0]] },
   was: '{who:dat} akşam masalı işi vermiştin', now: '{Kids} masalı kendileri bitirdi; {who} dinleyip üç yerde güldü.', fx: { fun: 3, who: 4 },
-  b: { at: 'home:who', f: ['who 0 0 sit laugh clap', 'kid 1 1 cheer clap laugh'], s: [['1 Ejderha sonunda fırıncı oldu!', '0 İşte en güzel son bu!']] },
-  short: '{who:gen} masalını çocuklar bitirdi',
-  t: ['{who} masalın sonunu unutmuş.', 'Çocuklar tamamlamış.', '{who} biraz mahcup oldu.', 'Kalabalık karşısı zordur.', 'Olsun, güzeldi.', 'Çocuklar yeni son uydurmuş.', 'Fırıncı ejderha, gülerim.'],
+  alone: { now: 'Dinleyenler masalı kendileri bitirdi; {who} dinleyip üç yerde güldü.' },
+  b: { at: 'home:who', f: ['who 0 0 sit laugh clap', 'young 1 1 cheer clap laugh'], s: [['1 Ejderha sonunda fırıncı oldu!', '0 İşte en güzel son bu!']] },
+  short: '{who:gen} masalını dinleyenler bitirdi',
+  t: ['{who} masalın sonunu unutmuş.', 'Dinleyenler tamamlamış.', '{who} biraz mahcup oldu.', 'Kalabalık karşısı zordur.', 'Olsun, güzeldi.', 'Yeni bir son uydurmuşlar.', 'Fırıncı ejderha, gülerim.'],
   card: '{who} masalın ortasında sustu: "Sonunu unuttum."',
 });
 story('retired.garden', {
@@ -451,13 +455,14 @@ story('retired.garden~', {
   card: '{who} bir sıra ekti, belini tuttu: "Toprak uzakta kalmış."',
 });
 story('retired.teach', {
-  d: { when: 'teach', at: 'plaza', f: ['who 0 0 think cheer laugh', 'adult -1 1 clap> think>', 'adult 1 1 think< clap<'], s: [['0 Önce dinle, sonra eline al.', '1 Dinliyoruz usta.']] },
+  d: { when: 'teach', at: 'plaza', f: ['who 0 0 think cheer laugh', 'young -1 1 clap> think>', 'young 1 1 think< clap<'], s: [['0 Önce dinle, sonra eline al.', '1 Dinliyoruz usta.']] },
   trace: { d: 4, p: [['toolRack', 0, 0]] },
-  was: '{who:dat} gençlere ustalığını göstersin demiştin', now: 'Gençlerden biri {who:gen} öğrettiğiyle kendi başına bir tabure çaktı.', fx: { who: 5 },
-  b: { at: 'plaza', props: [['seat', 0, 0]], f: ['who -1 0 clap> laugh> cheer', 'adult 1 0 cheer bow<'], s: [['1 Usta, sallanmıyor bile!', '0 Demek beni dinlemişsin.']] },
+  was: '{who:dat} ustalığını göstersin demiştin', now: 'Gençlerden biri {who:gen} öğrettiğiyle kendi başına bir tabure çaktı.', fx: { who: 5 },
+  b: { at: 'plaza', props: [['seat', 0, 0]], f: ['who -1 0 clap> laugh> cheer', 'young 1 0 cheer bow<'], s: [['1 Usta, sallanmıyor bile!', '0 Demek beni dinlemişsin.']] },
   short: '{who} ustalığını aktardı',
-  t: ['{who} gençleri toplamış.', 'Bildiği çok, anlatsın.', '"Önce dinle" diyormuş.', 'Haklı da.', 'Yaşın bilgisi başka.', 'Bir genç tabure çakmış.', 'Öğretene bak sen.'],
+  t: ['{who} meydanda ders vermiş.', 'Bildiği çok, anlatsın.', '"Önce dinle" diyormuş.', 'Haklı da.', 'Yaşın bilgisi başka.', 'Biri tabure çakmış.', 'Öğretene bak sen.'],
   card: 'Gençler toplandı; {who} "önce dinle" diye başladı.',
+  alone: { card: 'Komşular toplandı; {who} "önce dinle" diye başladı.', now: 'Komşulardan biri {who:gen} öğrettiğiyle kendi başına bir tabure çaktı.' },
 });
 
 export const TROUBLE_SCENES = S;

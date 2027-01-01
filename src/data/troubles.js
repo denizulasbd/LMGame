@@ -25,9 +25,14 @@ export const TROUBLE = {
   loan: 20, // kasadan verilen küçük borç
   wage: 15, // akşam işinin kazancı
   friend: 40, // dost sayılan puan
-  shy: 35, // açılamayanın yakınlığı
-  tiredAt: 55, // "günlerdir yorgun" enerjisi
-  tiredDays: 2,
+  shy: 40, // açılamayanın yakınlığı: gerçekten dost (üstüne en az ROMANCE.minFriendDays gün)
+  shyFirstDay: 7, // yeni kasabanın ilk günlerinde aşk derdi açılmaz
+  tiredAt: 60, // "günlerdir yorgun": öğleden sonra (tiredHour) enerjisi bunun altında...
+  tiredHour: 14, // ...akşam yorgunluğu sayılmaz
+  tiredDays: 2, // ...en az bu kadar gün üst üste
+  secretMax: 6, // özel derdi (aşk, para) en çok bu kadar kişi bilir: ikisi, aynı evdekiler, en yakın dostlar
+  secretFriends: 2, // her birinin en yakın dost sayısı
+  pupAge: 8, // yavru bulan çocuk konuşacak ve ormana gidecek yaşta
   pets: 6, // kasabada en çok hayvan
 };
 
@@ -44,7 +49,7 @@ export const TROUBLES = {
       elder: 'Bu yaşta da kızarırmış insan. {who2:abl} çekiniyorum.',
     },
     opts: [
-      o('tell', 'Sözünü sen ilet', ['{who2} böyle şeyi ilk ağızdan duymak ister gibi.', '{who2} açık sözü sever, lafı dolandırmaz.'], 'Sözü ilettin. {who2} gülümsedi: "Ben de bekliyordum."', { bad: 'Sözü ilettin; {who2} kızarıp kaldı: "Bunu ondan duymak isterdim."' }),
+      o('tell', 'Sözünü sen ilet', ['{who2} böyle şeyi ilk ağızdan duymak ister gibi.', '{who2} açık sözü sever, lafı dolandırmaz.'], 'Sözü ilettin. {who2} gülümsedi: "Ben de bekliyordum."', { bad: 'Sözü ilettin; {who2} kızarıp kaldı: "Bunu ondan duymak isterdim."', soon: 'Sözü ilettin. {who2} gülümsedi: "Biraz daha tanışalım, olur mu?"' }),
       o('table', 'Aynı sofraya denk getir', ['{who2} sofrada herkesle konuşur, sıra zor gelir.', 'Sakin bir sofrada {who} belki açılır.'], 'Akşam sofrasında ikisinin yeri yan yana. Bakalım laf açılacak mı.', { bad: 'Sofrada yan yana oturacaklar; {who} şimdiden susup kaldı.' }),
       o('time', 'Zamana bırak', 'Acele etmez; kendi kendine açılır ya da açılmaz.', '"Haklısın," dedi. "Bu mevsim bitmeden belki."', { default: true }),
     ],
@@ -108,10 +113,10 @@ export const TROUBLES = {
     name: 'Elim Başka İşe Yatkın', icon: 'axe',
     text: '{who2} kendi işini sürdürsün istiyor; {who} {craft} diyor.',
     say: {
-      default: '{who2:gen} işi güzel ama elim {craft} istiyor.',
-      introvert: '{who2:acc} kırmak istemem. Ama {craft} beni çağırıyor.',
-      social: '{Craft} öyle eğlenceli ki! {who2} "ocak" diyor, gülüyorum.',
-      grumpy: '{Craft} ustası olacağım. {who2} anlamak istemiyor.',
+      default: 'Bizimkilerin işi güzel ama elim {craft} istiyor.',
+      introvert: 'Bizimkileri kırmak istemem. Ama {craft} beni çağırıyor.',
+      social: '{Craft} öyle eğlenceli ki! Bizimkiler "ocak" diyor, gülüyorum.',
+      grumpy: '{Craft} ustası olacağım. Bizimkiler anlamak istemiyor.',
     },
     other: {
       default: 'Bizim {trade} ocağı sönmesin istiyorum, hepsi bu.',
@@ -178,7 +183,7 @@ export const TROUBLES = {
     opts: [
       o('tell', 'Dostuna usulca sen çıtlat', ['{who} bunu başkasından duymasını istemeyebilir.', '{who2} sorulmadan verenlerden.'], '{who2:dat} usulca çıtlattın.', { bad: '{who2:dat} çıtlattın; {who} kulaklarına kadar kızardı.' }),
       o('job', 'Akşamları kasaba işi ver', 'Alın teriyle kazanır; yorulur ama başı dik kalır.', '{who} iki akşam kasaba işinde çalışacak; kazancını iş bitince alacak.', { cost: { gold: 15 } }),
-      o('loan', 'Kasadan küçük bir borç ver', 'Sır kalır; vakti gelince geri öder.', 'Kasadan küçük bir kese çıktı. {who} "Harmanda öderim" dedi.', { cost: { gold: 20 }, default: true }),
+      o('loan', 'Kasadan küçük bir borç ver', 'Sır kalır; vakti gelince geri öder.', 'Kasadan küçük bir kese çıktı. {who} "Harmanda öderim" dedi.', { cost: { gold: 20 }, default: true, secret: true }),
     ],
     self: 'job', selfText: '{who} kendi işini kendi gördü; kesesine birkaç akçe girdi.',
   },
@@ -218,7 +223,7 @@ export const TROUBLES = {
     opts: [
       o('tales', 'Akşamları masal anlatsın', ['Kalabalığa anlatmak {who:acc} çekindirebilir.', '{who} anlattıkça açılır.'], '{who} masal anlatmaya razı oldu; dinleyenler akşamı bekliyor.', { bad: '{who} razı oldu; "ya unutursam" diye mırıldandı.' }),
       o('garden', 'Bahçede bir köşe senin', ['Dizleri eğilmeyi pek sevmiyor.', 'Toprakla arası iyi görünüyor.'], '{who} gülümsedi: "Toprağa el atalım bakalım."', { bad: '{who} "toprak uzak" diye söylense de razı oldu.' }),
-      o('teach', 'Gençlere ustalığını göstersin', 'Öğretmek yorar ama insanı ayakta tutar.', '{who} gençleri toplayacağını söyledi.', { default: true }),
+      o('teach', 'Gençlere ustalığını göstersin', 'Öğretmek yorar ama insanı ayakta tutar.', '{who} gençleri toplayacağını söyledi.', { default: true, noYoung: { label: 'Komşulara ustalığını göstersin', ok: '{who} komşuları toplayacağını söyledi.' } }),
     ],
     self: 'teach', selfText: '{who} "bir işe yararım elbet" deyip bankta oturmayı sürdürdü.',
   },

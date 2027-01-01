@@ -8,10 +8,11 @@ import { SKILLS } from '../data/skills.js';
 import { lifeSeedOf } from '../utils/lifeSeed.js';
 import { getFriendship, isFamily } from './Friendship.js';
 import { canRomance } from './RelationshipSystem.js';
-import { chemistryBreakdown, chemistryLevel } from './Chemistry.js';
+import { chemistryBreakdown, chemistryLevel, stepOldEnough } from './Chemistry.js';
+import { ROMANCE } from '../data/relationships.js';
 import { canApprentice, acceptsApprentice } from './Apprenticeship.js';
 import { dominantSkillOf } from './Lineage.js';
-import { fillVars, effectOf } from './Echoes.js';
+import { fillVars, effectOf, hasYoung } from './Echoes.js';
 import { PETS } from '../data/animals.js';
 
 const has = (c, t) => Boolean(c?.traits?.includes(t));
@@ -103,6 +104,23 @@ export function jobFor(state, who) {
 
 const cooks = (c) => has(c, 'glutton') || has(c, 'cheerful') || (c.skills?.cooking ?? 0) > 0 || (c.skills?.baking ?? 0) > 0;
 
+/** (57.1) Oyunun sevgili olma kuralı: ikisi en az ROMANCE.minFriendDays gündür dost. */
+export const readyForLove = (state, a, b) => getFriendship(state, a, b) >= R.shy && stepOldEnough(a, b, 'friend', ROMANCE.minFriendDays, state.totalMinutes);
+
+/** (57.1) "Günlerdir yorgun" sayımı, günde bir kez (tiredHour): { d: gün, m: [[kimlik, üst üste yorgun gün]] }. */
+export function tiredSample(state, prev) {
+  const day = state.time.day;
+  if (prev?.d === day) return prev;
+  const before = new Map(prev?.d === day - 1 ? prev.m : []);
+  const m = grownUps(state).filter((c) => (has(c, 'hardworking') || has(c, 'ambitious')) && (c.needs?.energy ?? 100) < R.tiredAt)
+    .map((c) => [c.id, Math.min(R.tiredDays, (before.get(c.id) ?? 0) + 1)]);
+  return { d: day, m };
+}
+const tiredDaysOf = (state, c) => {
+  const y = state.echoes?.t?.y;
+  return y && state.time.day - y.d <= 1 ? y.m.find(([id]) => id === c.id)?.[1] ?? 0 : 0;
+};
+
 // ------------------------------------------------------------------------------------------------- kim, neden gelir
 
 /** Her dert için o anki adaylar: [{ w, w2 }], ilki en uygunu. */
@@ -110,12 +128,13 @@ export const FINDERS = {
   shy(state) {
     const list = grownUps(state).filter((c) => c.partnerId === null);
     const out = [];
+    if (state.time.day <= R.shyFirstDay) return out;
     for (const a of list) {
       if (has(a, 'socialButterfly')) continue;
       for (const b of list) {
         if (a === b || !canRomance(a, b)) continue;
         const f = getFriendship(state, a, b);
-        if (f < R.shy || !chemOk(state, a, b)) continue;
+        if (!readyForLove(state, a, b) || !chemOk(state, a, b)) continue;
         out.push({ w: a.id, w2: b.id, s: (has(a, 'introvert') ? 200 : 0) + f });
       }
     }
@@ -138,7 +157,7 @@ export const FINDERS = {
   },
   tired(state) {
     return grownUps(state)
-      .filter((c) => (has(c, 'hardworking') || has(c, 'ambitious')) && c.workplaceId !== null && !c.retired && !c.illness && (c.needs?.energy ?? 100) < R.tiredAt)
+      .filter((c) => (has(c, 'hardworking') || has(c, 'ambitious')) && c.workplaceId !== null && !c.retired && !c.illness && tiredDaysOf(state, c) >= R.tiredDays)
       .sort((a, b) => a.needs.energy - b.needs.energy || a.id - b.id)
       .map((c) => ({ w: c.id, w2: helperFor(state, c)?.youth.id ?? null }));
   },
@@ -173,7 +192,7 @@ export const FINDERS = {
   },
   pup(state) {
     if ((state.animals ?? []).filter((a) => a.kind === 'cat' || a.kind === 'dog').length >= R.pets) return [];
-    return state.characters.filter((c) => inTown(c) && c.isChild).sort((a, b) => a.id - b.id)
+    return state.characters.filter((c) => inTown(c) && c.isChild && (c.age ?? 0) >= R.pupAge).sort((a, b) => a.id - b.id)
       .map((c) => ({ w: c.id, w2: parentsIn(state, c)[0]?.id ?? null }))
       .filter((x) => x.w2 !== null);
   },
@@ -211,7 +230,7 @@ export function stillValid(state, cur) {
     case 'lonely': return !friendOf(state, who, grownUps(state).filter((o) => !isFamily(o, who)), R.friend).length && who.partnerId === null;
     case 'path': return Boolean(pathOf(state, who));
     case 'crowded': { const home = homeOf(state, who); return Boolean(home) && residentsOf(state, home).length >= home.capacity && Boolean(homeFor(state, home, moversOf(state, who).length)); }
-    case 'pup': return who.isChild;
+    case 'pup': return who.isChild && (who.age ?? 0) >= R.pupAge;
     case 'purse': return (who.coins ?? 0) < R.poor;
     case 'soup': return true;
     case 'retired': return Boolean(who.retired);
@@ -269,7 +288,7 @@ export function varsFor(state, cur, petName = null) {
 export function goesBad(state, k, o, who, who2) {
   const key = `${k}.${o}`;
   switch (key) {
-    case 'shy.tell': return has(who2, 'introvert') || has(who2, 'grumpy');
+    case 'shy.tell': return has(who2, 'introvert') || has(who2, 'grumpy') || !readyForLove(state, who, who2);
     case 'shy.table': return has(who2, 'socialButterfly');
     case 'night.quiet': return has(who2, 'grumpy');
     case 'night.move': return getFriendship(state, who, who2) >= R.friend;
@@ -323,10 +342,13 @@ export function windowDef(state, cur, petName = null) {
     const bad = goesBad(state, cur.k, o.id, who, who2);
     const hint = Array.isArray(o.hint) ? o.hint[bad ? 0 : 1] : o.hint;
     const g = gate(state, cur, o);
-    const label = fillVars(o.label, vars) ?? o.label;
+    const alone = o.noYoung && !hasYoung(state) ? o.noYoung : null; // kasabada genç yok: komşularla
+    const label = fillVars(alone?.label ?? o.label, vars) ?? o.label;
+    const soon = cur.k === 'shy' && o.id === 'tell' && who2 && !readyForLove(state, who, who2);
+    const result = alone?.ok ?? (soon ? o.soon : bad ? o.bad ?? o.ok : o.ok);
     return {
       id: o.id, label, detail: fillVars(hint, vars) ?? '', default: Boolean(o.default), cost: o.cost, bad,
-      ok: g.ok, reason: g.reason ?? null, result: fillVars(bad ? o.bad ?? o.ok : o.ok, vars) ?? '', effect: effectOf({ who: bad ? 0 : 2 }),
+      ok: g.ok, reason: g.reason ?? null, result: fillVars(result, vars) ?? '', effect: effectOf({ who: bad ? 0 : 2 }),
     };
   });
   const views = [{ id: who.id, t: say }, ...(other ? [{ id: who2.id, t: other }] : [])];

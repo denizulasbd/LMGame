@@ -6,7 +6,7 @@
 // Dinlediği: 'time:hour', 'ui:talkTrouble', 'trouble:chosen' (DilemmaSystem)
 import { TROUBLE as R, TROUBLES, TROUBLE_TEXT } from '../data/troubles.js';
 import { ECHO } from '../data/echoes.js';
-import { pickTrouble, stillValid, gapOf, selfText, petNameFor, inTown } from './Troubles.js';
+import { pickTrouble, stillValid, gapOf, selfText, petNameFor, inTown, tiredSample } from './Troubles.js';
 import { echoesOf, townBusy } from './Echoes.js';
 import { chapterDue } from './StoryArcs.js';
 import { isEligibleForMahalle } from './Mahalle.js';
@@ -99,6 +99,7 @@ export class TroubleSystem {
     if (this.attract) return;
     const t = this.store;
     const day = this.state.time.day;
+    if (hour === R.tiredHour) t.y = tiredSample(this.state, t.y);
     const cur = t.c;
     const open = hour >= R.hours[0] && hour <= R.hours[1];
     if (cur) {
