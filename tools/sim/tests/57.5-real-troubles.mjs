@@ -1,6 +1,6 @@
 // (57.1) İki gerçek kasaba, telefon ekranı (390x664): bekleyen sakin görünür (en az %95) ve kimsenin arkasında kalmaz, dokunma
 // hedefi en az 44 piksel, pencere kaydırmadan okunur; beklerken ve pencere açıkken kaydet-aç sorunsuzdur.
-import { createChecks } from '../lib.mjs';
+import { createChecks, FULL } from '../lib.mjs';
 import { openGame } from '../lib.mjs';
 import { installEcho, readSave } from '../scene57.mjs';
 import { installTrouble } from '../trouble57.mjs';
@@ -11,7 +11,9 @@ await installTrouble(page);
 const { results, report } = createChecks();
 
 const seen = [];
-for (const [save, keys] of [['save-v42', ['tired', 'crowded', 'purse', 'pup']], ['save-v42-takvim', ['night', 'retired', 'tired', 'crowded']]]) {
+// Hızlı kapıda her kasabadan iki bekleyen sakin, --full'da dörder
+const TOWNS = FULL ? [['save-v42', ['tired', 'crowded', 'purse', 'pup']], ['save-v42-takvim', ['night', 'retired', 'tired', 'crowded']]] : [['save-v42', ['crowded', 'pup']], ['save-v42-takvim', ['night', 'retired']]];
+for (const [save, keys] of TOWNS) {
   for (const k of keys) {
     seen.push(await page.evaluate(async ({ raw, k, save }) => {
       const H = trouble57;
@@ -74,7 +76,7 @@ const live = seen.filter((s) => !s.fail);
 const share = live.reduce((sum, s) => sum + s.vis, 0) / Math.max(1, live.length);
 const list = (f) => JSON.stringify(seen.filter(f));
 const check = (name, ok, detail = '') => results.push({ name, ok: Boolean(ok), detail });
-check('iki gerçek kasabada 8 bekleyen sakin yaşanır', live.length === 8, list((s) => s.fail));
+check(`iki gerçek kasabada ${TOWNS.length * TOWNS[0][1].length} bekleyen sakin yaşanır`, live.length === TOWNS.length * TOWNS[0][1].length, list((s) => s.fail));
 check('bekleyen sakin haritada en az %95 görünür, kimsenin arkasında kalmaz', share >= 0.95, `%${Math.round(share * 1000) / 10} · ${JSON.stringify(live.map((s) => [s.save, s.k, s.vis]))}`);
 check('telefonda dokunma hedefi en az 44 piksel', live.every((s) => s.opened && s.tap >= 22), list((s) => !s.fail && !s.opened));
 check('telefonda pencere kaydırmadan okunur, üç seçenek de görünür, dert sahibi konuşur', live.every((s) => s.fit && s.fit.scroll <= 40 && s.fit.shown && s.fit.views >= 1 && s.fit.wide), list((s) => !s.fail && (!s.fit || s.fit.scroll > 40 || !s.fit.shown || !s.fit.views)));
