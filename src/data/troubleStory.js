@@ -257,7 +257,7 @@ story('pup.keep', {
   d: { at: 'home:who', props: [['pup', 0, 0]], f: ['who -1 0 cheer clap laugh cheer', 'who2 1 0 think< laugh< wave<'], s: [['0 Bak bak, kuyruk sallıyor!', '1 Sallasın bakalım, mamayı sen koy.']] },
   trace: { d: 5, p: [['dogBed', 0, 0]], at: 'home:who' },
   was: '{who:gen} yavruyu evde bakmasına izin vermiştin', now: '{who} yavruya ilk numarasını öğretti: otur! Yavru yattı.', need: ['who', 'who2'], fx: { fun: 4, who: 3 },
-  b: { at: 'home:who', f: ['who -1 0 bend cheer clap', 'who2 1 0 clap< laugh<'], s: [['0 Otur dedim, yattı!', '1 Olsun, o da bir hüner.']] },
+  b: { at: 'home:who', props: [['pup', 0, 0]], f: ['who -1 0 bend cheer clap', 'who2 1 0 clap< laugh<'], s: [['0 Otur dedim, yattı!', '1 Olsun, o da bir hüner.']] },
   short: '{who} yavrusuna bakıyor',
   t: ['{who} yavru bakıyormuş.', 'Sorumluluk öğrenir.', 'Sabah mama kabını doldurdu.', 'Sözünü tutuyor demek.', 'Ev şenlendi.', '{who} yavruya numara öğretti.', 'Yavru da az değil.'],
 });
@@ -265,7 +265,7 @@ story('pup.keep~', {
   d: { at: 'home:who', props: [['pup', 0, 0]], f: ['who -1 0 think bend think', 'who2 1 0 think< sulk< think<'], s: [['1 Gece boyu ağladı bu ufaklık.', '0 Annesini arıyor, ben bekledim.']] },
   trace: { d: 3, p: [['dogBed', 0, 0]], at: 'home:who' },
   was: '{who:gen} yavruyu evde bakmasına izin vermiştin', now: '{who2} yavruya bir sıcak taş sarıp koydu; ev sonunda deliksiz uyudu.', need: ['who', 'who2'], fx: { who: 3, who2: 3 },
-  b: { at: 'home:who', f: ['who -1 0 bend laugh> clap>', 'who2 1 0 give:sack< laugh<'], s: [['1 Sıcak taş, sarıp yanına koy.', '0 Uyuyor! Sen yavru ustasıymışsın.']] },
+  b: { at: 'home:who', props: [['pup', 0, 0]], f: ['who -1 0 bend laugh> clap>', 'who2 1 0 give:sack< laugh<'], s: [['1 Sıcak taş, sarıp yanına koy.', '0 Uyuyor! Sen yavru ustasıymışsın.']] },
   short: '{who:gen} yavrusu sıcak taşla uyudu',
   t: ['{who:gen} evinde gece nöbeti varmış.', 'Yavru dediğin ağlar.', '{who2} uykusuz dolaşıyor.', 'Alışınca susar.', 'Sabır, biraz sabır.', 'Sıcak taş işe yaramış.', 'Eskiler bilirmiş.'],
 });
@@ -273,7 +273,7 @@ story('pup.town', {
   d: { at: 'plaza', props: [['pup', 0, 0]], f: ['who -1 0 cheer clap laugh', 'kid 1 1 clap peek cheer', 'adult -2 0 think> laugh>'], s: [['0 Herkesin yavrusu! Ama ben başkanım.']] },
   trace: { d: 4, p: [['dogBed', 0, 0]] },
   was: 'yavruyu kasabaya emanet etmiştin', now: 'Bakım listesi dolup taştı; {who} nöbet saatlerini kömürle duvara yazdı.', fx: { fun: 3, all: 1 },
-  b: { at: 'plaza', f: ['who -1 0 work:hammer laugh> clap>', 'adult 1 0 hold:bread< laugh<'], s: [['0 Sabah fırıncı, akşam ben.', '1 Gece de dama taşı, o uyur.']] },
+  b: { at: 'plaza', props: [['pup', 0, 0]], f: ['who -1 0 work:hammer laugh> clap>', 'adult 1 0 hold:bread< laugh<'], s: [['0 Sabah fırıncı, akşam ben.', '1 Gece de dama taşı, o uyur.']] },
   short: 'yavru kasabanın oldu',
   t: ['Meydanda bir yavru dolaşıyor.', '{who} bulmuş, herkes sahiplendi.', 'Mama nöbeti listesi asılmış.', 'Sıra bende yarın.', 'Kasabaya neşe geldi.', '{who} nöbet yazısı yazmış.', 'Küçük başkan pek ciddi.'],
 });

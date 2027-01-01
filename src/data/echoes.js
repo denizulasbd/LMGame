@@ -7,6 +7,7 @@ export const ECHO = {
   maxBytes: 1000, // state.echoes'in kayıttaki üst sınırı
   troubleLate: 19, // (57.1) bu saatten sonra verilen cevabın anı ertesi sabaha kalır
   troublePatience: 18, // (57.1) dert anındaki adı belli sakin bu kadar fazla açlığa dayanır
+  troubleExtraWait: 45, // (57.1) dert anında yan oyuncu bu kadar oyun dakikası beklenir
   troubleNoon: 12, // (57.1) ertesi gün bu saatten sonra, işteki de kısa an için çağrılır
   witness: 8, // (57.1) anı gören sakinin en uzak olduğu karo
   maxItems: 7, // aynı anda izlenen karar

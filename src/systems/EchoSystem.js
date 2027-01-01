@@ -414,7 +414,8 @@ export class EchoSystem {
     this.syncTravelers();
     if (kind !== 'daily') this.store.live = { i: this.store.q.indexOf(echo), b: kind === 'back' ? 1 : 0, e: Math.floor(until ?? till ?? now + (def.h ?? 2) * 60 + R.scene.arriveMax) };
     if (def.find === 'start') this.findChild(scene);
-    if (inPlace || !scene.guests.length && kind !== 'day' && kind !== 'daily') this.play(scene);
+    // (57.1) komşu derdinin dönüşü kişileri gelince başlar (uzaktan gelen de yetişsin)
+    if (inPlace || !scene.guests.length && kind !== 'day' && kind !== 'daily' && !TROUBLES[echo.k]) this.play(scene);
     if (inPlace && def.find && echo.f && !scene.second) this.openSecond(scene, now); // kayıttan: çocuk zaten bulunmuştu
     if (kind === 'day') this.buildTraces();
     return scene;
@@ -550,11 +551,11 @@ export class EchoSystem {
 
   /** (57.1) Derdin anı daha tek söz edilmeden alarmla bölündüyse, sakin bir vakte ertelenir. */
   unheardTrouble(scene) {
-    return scene.kind === 'day' && Boolean(TROUBLES[scene.echo.k]) && !scene.lines.length;
+    return (scene.kind === 'day' || scene.kind === 'back' && !Number.isFinite(scene.echo.r)) && Boolean(TROUBLES[scene.echo.k]) && !scene.lines.length;
   }
 
   later(scene) {
-    delete scene.echo.p;
+    delete scene.echo[scene.kind === 'day' ? 'p' : 'p2'];
     delete this.store.live;
     this.finish(scene);
   }
@@ -599,7 +600,8 @@ export class EchoSystem {
       const spot = { x: scene.x + slot.s[0], y: scene.y + slot.s[1] };
       const free = world.characters.filter((c) => this.rested(c) && (slot.r === 'seeker' ? true : !taken.has(c.id)) && fits(c) && isEligibleForMahalle(state, c, hour, daily ? 40 : R.scene.joinFree, 0));
       let pool = free;
-      if (slot.f === 'youth' && !pool.length) pool = world.characters.filter((c) => fits(c) && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { named: true })); // konunun genci iki işin arasında da gelir
+      // Konunun genci iki işin arasında da gelir; (57.1) komşu derdinde yan oyuncu işinden de kısa bir mola verir
+      if ((slot.f === 'youth' || TROUBLES[echo.k]) && !pool.length) pool = world.characters.filter((c) => fits(c) && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { named: true, atWork: Boolean(TROUBLES[echo.k]) }));
       if (slot.r === 'seeker' && Number.isInteger(echo.w2)) { const c = world.getCharacter(echo.w2); pool = c && this.rested(c) && (free.includes(c) || this.mayJoin(c, hour, { named: true })) ? [c] : []; }
       if (!pool.length && muster && calls < (def.musterMax ?? R.crowd.crew.max)) pool = world.characters.filter((c) => !c.isChild && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { muster: true }));
       const c = pool.sort((a, b) => Math.hypot(a.tileX - spot.x, a.tileY - spot.y) - Math.hypot(b.tileX - spot.x, b.tileY - spot.y) || a.id - b.id).find((x) => Math.hypot(x.tileX - spot.x, x.tileY - spot.y) <= 40);
@@ -833,8 +835,11 @@ export class EchoSystem {
 
     if (scene.phase === 'come') {
       const crew = scene.def.crew ? scene.folk.filter((f) => f.crew).length : 0;
-      const ready = crew ? folk >= Math.ceil(crew * 0.7) : scene.guests.length ? home === scene.guests.length : folk >= Math.min(2, scene.def.need ?? 2);
       const waited = now - scene.born;
+      // (57.1) komşu derdinin anı adı geçenler gelince başlar; yan oyuncu en çok R.troubleExtraWait beklenir
+      const named = TROUBLES[scene.echo.k] && scene.folk.filter((f) => f.r);
+      const ready = named ? folk > 0 && named.every((f) => f.m?.arrived) && (folk >= Math.min(2, scene.folk.length) || waited >= R.troubleExtraWait)
+        : crew ? folk >= Math.ceil(crew * 0.7) : scene.guests.length ? home === scene.guests.length : folk >= Math.min(2, scene.def.need ?? 2);
       // Konunun kişileri olmadan başlamaz (işlerinin arası beklenir), ama sonsuza dek de beklemez
       const missing = scene.kind !== 'daily' && waited < (scene.guests.length ? R.scene.waitNamed : R.scene.waitPair) && scene.folk.some((f) => f.r && f.r !== 'seeker' && !f.soft && !f.lost && !f.done && !f.m?.arrived && this.roleOf(scene, f.r));
       if ((ready && !missing) || waited >= (scene.def.patience ?? (crew ? R.crowd.crew.wait : scene.kind === 'daily' ? 60 : scene.guests.length ? R.scene.arriveMax : R.scene.waitPair))) {
