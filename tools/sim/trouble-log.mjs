@@ -49,9 +49,10 @@ export async function playPath(page, raw, key, { bad = null, prefer = null } = {
 /** Aynı seçenek, iki farklı kişi: biri iyi biri ters biter (en çok want örnek, dert başına bir). */
 export async function findExamples(page, raw, save, want) {
   const out = [];
-  for (const key of KEYS) {
+  // Önce her dertten bir örnek; yetmezse aynı derdin başka seçenekleri de sayılır
+  for (const [key, again] of [...KEYS.map((k) => [k, false]), ...KEYS.map((k) => [k, true])]) {
     if (out.length >= want) break;
-    if (out.some((x) => x.key.split('.')[0] === key.split('.')[0])) continue;
+    if (out.some((x) => x.key === key) || (!again && out.some((x) => x.key.split('.')[0] === key.split('.')[0]))) continue;
     if (key === 'night.move') continue; // sonucu kişilik değil dostluk belirler: kişilik örneği sayılmaz
     const found = {};
     for (const bad of [false, true]) {

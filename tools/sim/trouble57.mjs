@@ -15,6 +15,8 @@ export async function installTrouble(page) {
     const U = await import('/src/utils/turkish.js');
     const SUFFIX = { gen: U.genitive, dat: U.dative, acc: U.accusative, abl: U.ablative };
     const { TROUBLES, TROUBLE } = await import('/src/data/troubles.js');
+    const { TRAITS } = await import('/src/data/characters.js');
+    const { QUIRKS } = await import('/src/data/social.js');
     const H = window.echo57;
     const st = () => game.state;
     const sc = () => game.scenes.current;
@@ -188,7 +190,7 @@ export async function installTrouble(page) {
       why(k, wid, w2id) {
         const w = get(wid);
         const w2 = w2id !== null ? get(w2id) : null;
-        const t = (c) => (c.traits ?? []).join(', ') || 'huysuz değil';
+        const t = (c) => [...(c.traits ?? []).map((x) => TRAITS[x]?.name ?? x), ...(c.quirk ? [`alışkanlık: ${QUIRKS[c.quirk]?.name ?? c.quirk}`] : [])].join(', ') || 'huysuz değil';
         const f = w2 ? Math.round(F.getFriendship(st(), w, w2)) : null;
         const home = (c) => sc().world.getBuilding(c.homeId);
         const who = `${w.name} (${w.isChild ? 'çocuk' : w.lifeStage === 'youth' ? 'genç' : w.lifeStage === 'elder' ? 'yaşlı' : 'yetişkin'}; ${t(w)})`;
