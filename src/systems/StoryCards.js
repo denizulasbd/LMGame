@@ -210,6 +210,12 @@ export function makeCard(event, p = {}, ctx = {}) {
       card = base(event, p.text, [p.who, p.who2].filter(Boolean), { key: `trouble:self:${p.k}:${day}`, once: true });
       break;
     }
+    case 'trouble:moment': {
+      // (57.1) seçimin sonucu olduğu anda: kısa kart, "Git" ana götürür
+      if (!p.text) return null;
+      card = base(event, p.text, [p.who, p.who2].filter(Boolean), { key: `trouble:moment:${p.k}:${p.who?.id ?? 0}:${day}`, once: true, go: p.place ? { kind: 'place', ...p.place } : null });
+      break;
+    }
     case 'echo:returned': {
       // (57) eski kararın dönüşü: hangi karar, kaç gün önce, ne seçilmişti; "Git" haritadaki ana götürür
       if (!p.text) return null;

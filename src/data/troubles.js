@@ -67,7 +67,7 @@ export const TROUBLES = {
     opts: [
       o('quiet', 'Gece sessizlik rica et', ['{who2} uyarıya pek gelmez.', '{who2} güzelce istenince anlar gibi.'], '{who2} gece terliklerini giymeye söz verdi. Gıcırtı sustu.', { bad: '{who2} alındı: "Evimde de mi fısıldayacağım?" Selam kısaldı.' }),
       o('move', 'Yatakları ayrı evlere taşı', ['İkisi can dost; ayrılmak koyabilir.', 'İkisi de kendi köşesine razı görünüyor.'], '{who} yeni yatağına yerleşti. İlk gece mışıl mışıl.', { bad: '{who} taşındı; akşam yine eski kapının önünde buluştular.', requires: 'bed' }),
-      o('walk', 'Gece yürüyüşüne bir yol çiz', '{who2} dışarıda dolanır; kapı gıcırtısı azalır mı bakalım.', '{who2} artık dere kıyısında geziniyor; eve kedi adımıyla dönüyor.', { default: true }),
+      o('walk', 'Gece yürüyüşüne bir yol çiz', '{who2} birkaç gece uzağa yürür; kapı daha az gıcırdar.', '{who2} gece yürüyüşünü uzağa taşıyacağına söz verdi.', { default: true }),
     ],
     self: 'walk', selfText: '{who} kulağına yün tıkadı, {who2} kapıyı yağladı. İdare ediyorlar.',
   },
@@ -82,9 +82,9 @@ export const TROUBLES = {
       elder: 'Eller titriyor ama alışkanlık. Bırakınca boşluğa düşerim.',
     },
     opts: [
-      o('rest', 'Yarın dinlen, karar bu', ['{who} boş durunca huzursuzlanır.', 'Bir günlük mola {who:dat} iyi gelecek gibi.'], '{who} ertesi sabah geç kalktı, çorbasını oturarak içti.', { bad: '{who} dinlendi sözde; bütün gün çit boyadı.' }),
+      o('rest', 'Yarın dinlen, karar bu', ['{who} boş durunca huzursuzlanır.', 'Bir günlük mola {who:dat} iyi gelecek gibi.'], '{who} ertesi sabah geç kalktı, çorbasını oturarak içti.', { bad: '{who} dinleneceğim dedi; eli yine boş duracağa benzemiyor.' }),
       o('help', 'Yanına bir çırak ver', 'Genç bir el yükü böler; {who:da} öğretmiş olur.', '{other} işe yanında başladı. Yük ikiye bölündü.', { requires: 'helper' }),
-      o('supper', 'Akşam sofrasını sen kur', 'İşi bırakmaz ama akşam yemeğini oturarak yer.', 'Sofra kuruldu; {who} kaşık elinde uyuyakaldı, herkes güldü.', { default: true }),
+      o('supper', 'Akşam sofrasını sen kur', 'Birkaç akşam işi vaktinde bırakıp sofraya oturur.', 'Sofra kuruldu; {who} kaşık elinde uyuyakaldı, herkes güldü.', { default: true }),
     ],
     self: 'supper', selfText: '{who} tezgâhın başında uyuyakaldı; uyanınca biraz ara verdi.',
   },
@@ -122,7 +122,7 @@ export const TROUBLES = {
     opts: [
       o('own', 'Gönlündeki işe çırak olsun', ['{who2} bunu zor sindirir.', '{who2} söylenir ama destekler.'], '{who}, {craft} çırağı oldu. {who2} kapıdan gizlice baktı.', { bad: '{who} gönlündeki işe başladı; {who2} sofrada hiç konuşmadı.', requires: 'enroll' }),
       o('family', 'Bir mevsim aile ocağında dene', ['{who} sevmediği işte pek sabırlı değil.', '{who} denemekten kaçmaz.'], '{who} ailenin ocağına girdi; {who2:gen} yüzü güldü.', { bad: '{who} ocağa girdi ama gözü hep öteki işte kaldı.', requires: 'family' }),
-      o('week', 'İkisini de birer hafta dene', 'Karar acele etmesin; el kendi yolunu bulur.', 'Bir hafta orada, bir hafta burada. İkisi de "göreceğiz" dedi.', { default: true }),
+      o('week', 'İkisini de sırayla dene', 'İkişer gün iki işte çalışır; eli hangisine yatkınsa orada kalır.', 'İki gün bir işte, iki gün ötekinde. Sonunda {who} kendi seçecek.', { default: true }),
     ],
     self: 'week', selfText: '{who} iki tezgâhın arasında mekik dokumaya başladı.',
   },
@@ -138,7 +138,7 @@ export const TROUBLES = {
     },
     opts: [
       o('move', 'Boş yataklı eve taşınsın', ['{who} alıştığı köşeyi özleyebilir.', '{who} yeni kapıya çabuk alışır.'], '{who} yeni evine yerleşti; eski ev bir nefes aldı.', { bad: '{who} taşındı ama akşamları eski evin eşiğinde oturuyor.', requires: 'bed' }),
-      o('fix', 'Evi düzenle: sedir ve perde', 'Yer açılmaz ama herkese bir köşe düşer.', 'Perde çekildi, sedir kuruldu. Herkesin bir köşesi oldu.', { cost: { wood: 20 } }),
+      o('fix', 'Evi düzenle: sedir ve perde', 'Yer açılmaz ama herkes birkaç gün daha rahat eder.', 'Perde çekildi, sedir kuruldu. Herkesin bir köşesi oldu.', { cost: { wood: 20 } }),
       o('wait', 'Bir süre daha idare edin', 'Sıkışık geçer; yakında belki bir çare bulunur.', '"İdare ederiz," dedi ve çorapları raflara dizdi.', { default: true }),
     ],
     self: 'wait', selfText: '{who} tabureleri üst üste dizdi; ev bir parmak ferahladı.',

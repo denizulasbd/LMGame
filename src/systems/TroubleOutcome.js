@@ -6,7 +6,7 @@ import { dueDay } from './Echoes.js';
 import { addCoins, payCoins } from './Citizens.js';
 
 export class TroubleOutcome {
-  /** @param {{ relationships, family, behavior, apprenticeship, animals, echoes: () => object }} services */
+  /** @param {{ relationships, family, behavior, apprenticeship, animals, echoes: () => object, habits: () => object }} services */
   constructor(game, world, services) {
     this.state = game.state;
     this.world = world;
@@ -46,6 +46,11 @@ export class TroubleOutcome {
     return name;
   }
 
+  /** Birkaç gün süren karşılık (systems/TroubleHabitSystem.js). */
+  habit(kind, who, extra) {
+    if (this.habits?.()?.add(kind, who, extra)) this.note(`${who.name}: ${kind} alışkanlığı`);
+  }
+
   /** Seçimin gerçek sonucu. Döner: anın yeri (yoksa null). */
   apply(cur, option, { who, who2 }) {
     const { state } = this;
@@ -59,9 +64,11 @@ export class TroubleOutcome {
         break;
       case 'shy.table': this.bond(who, who2, bad ? 2 : 12); break;
       case 'shy.time': this.bond(who, who2, 3); break;
-      case 'night.quiet': this.bond(who, who2, bad ? -4 : 4); break;
+      case 'night.quiet': this.bond(who, who2, bad ? -4 : 4); if (!bad) this.habit('quiet', who2); break;
       case 'night.move': this.relocate([who], homeFor(state, state.buildings.find((b) => b.id === who.homeId), 1, [who2?.homeId])); break;
-      case 'night.walk': this.bond(who, who2, 3); break;
+      case 'night.walk': this.bond(who, who2, 3); this.habit('walk', who2); break;
+      case 'tired.rest': this.habit('rest', who, bad ? { x: 1 } : {}); break;
+      case 'tired.supper': this.habit('early', who); break;
       case 'tired.help': {
         const help = helperFor(state, who);
         if (help) { w2 = help.youth; this.enroll(help.youth, help.building); }
@@ -71,12 +78,27 @@ export class TroubleOutcome {
       case 'lonely.work': this.hire(who, who2); break;
       case 'lonely.bench': this.bond(who, who2, 8); break;
       case 'path.own': this.enroll(who, pathOf(state, who)?.own); this.bond(who, who2, bad ? -4 : 3); break;
-      case 'path.family': this.enroll(who, pathOf(state, who)?.family); this.bond(who, who2, 5); break;
+      case 'path.family': {
+        const path = pathOf(state, who);
+        this.enroll(who, path?.family);
+        if (path) this.habit('season', who, { x: bad ? 1 : 0, y: path.own.id, f: path.family.id }); // bir mevsim sonra kalır ya da ayrılır
+        this.bond(who, who2, 5);
+        break;
+      }
+      case 'path.week': {
+        const path = pathOf(state, who);
+        if (path) this.habit('trial', who, { x: [path.own.id, path.family.id] });
+        break;
+      }
       case 'crowded.move': {
         const movers = moversOf(state, who);
         this.relocate(movers, homeFor(state, state.buildings.find((b) => b.id === who.homeId), movers.length));
         break;
       }
+      case 'crowded.fix': this.habits?.()?.cozy(state.buildings.find((b) => b.id === who.homeId)); break;
+      case 'retired.tales':
+      case 'retired.garden':
+      case 'retired.teach': this.habit(option.id, who); break;
       case 'pup.keep':
       case 'pup.town': pet = this.adopt(who, pet); break;
       case 'purse.tell': {
@@ -85,11 +107,7 @@ export class TroubleOutcome {
         this.bond(who, who2, bad ? 3 : 8);
         break;
       }
-      case 'purse.job':
-        addCoins(who, R.wage);
-        if (!who.workplaceId && !who.retired) this.hire(who); // emekliye akşam işi kalıcı iş olmaz
-        this.note(`${who.name} kesesini doldurdu`);
-        break;
+      case 'purse.job': this.habit('job', who); break; // kazanç iki akşamın sonunda gelir
       case 'purse.loan': addCoins(who, R.loan); this.note(`${who.name} kasadan borç aldı`); break;
       case 'soup.a':
       case 'soup.b': this.bond(who, who2, bad ? -4 : 3); break;
@@ -100,6 +118,8 @@ export class TroubleOutcome {
     const echo = { k: cur.k, o: option.id, d: day, u: dueDay(cur.k, option.id, day), w: who.id, n: [who.name, w2?.name ?? null, pet] };
     if (w2) echo.w2 = w2.id;
     if (bad) echo.z = 1;
+    if (cur.k === 'path' && option.id === 'week') echo.u = day + 6; // dönüş, denemeden sonra
+    if (cur.k === 'path' && option.id === 'family') echo.u = day + 4;
     const scene = this.echoes().keep(echo);
     return scene ? { x: scene.x, y: scene.y } : null;
   }

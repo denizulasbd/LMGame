@@ -424,6 +424,7 @@ export class JournalSystem {
       // (57) eski bir kararın dönüşü: karar ile sonucu tek satırda
       on('echo:found', ({ text } = {}) => text && this.log(text, 'heart')),
       on('echo:returned', ({ line, name } = {}) => line && this.log(`${name} · ${line}`, 'map')),
+      on('trouble:moment', ({ text } = {}) => text && this.log(text, 'heart')),
       // (57.1) kapını çalan komşu: senin cevabın ya da kendi çözümü
       on('trouble:resolved', ({ self, who, label, text } = {}) => text && who && this.log(self ? text : `${TROUBLE_TEXT.journal(who.name, label)}. ${text}`, 'heart')),
       // (56) Mahalle Hayatı: özel sahneler günde en çok 2 satır (sınır MahalleSystem'de)

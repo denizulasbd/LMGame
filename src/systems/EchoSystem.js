@@ -26,9 +26,10 @@ import { gateOf, targetsFor, footprint, findSpot } from './EchoPlaces.js';
 import { crowdWant, crewSize, crowdSeats, ownTiles, plazaSpot, crowdPlace, openSlots, chainSlots, searchPosts } from './EchoCrowd.js';
 import { childLost, dawnOf, hideChild, showChild } from './LostChild.js';
 import {
-  isEchoDilemma, echoesOf, sceneOf, returnOf, returnFor, isYoung, pickViews, dueDay, blockedBy, townBusy, soupTarget, effectOf, askDef, varsOf, fillVars, returnText, returnLine,
+  isEchoDilemma, echoesOf, sceneOf, returnOf, returnFor, isYoung, pickViews, dueDay, blockedBy, townBusy, soupTarget, effectOf, askDef, varsOf, fillVars, returnText, returnLine, loanPaid,
   parentsOf, portraitFor, isSpent, keyOf,
 } from './Echoes.js';
+import { payCoins } from './Citizens.js';
 
 const T = 16;
 const propWidth = (kind) => getEchoSprite(kind)?.width ?? 16;
@@ -303,6 +304,7 @@ export class EchoSystem {
     echo.r = this.state.time.day;
     this.store.day = echo.r;
     echo.p2 = [scene.x, scene.y];
+    if (keyOf(echo) === 'purse.loan') this.repay(echo);
     const def = returnFor(this.state, echo);
     const place = { x: scene.x, y: scene.y };
     if (def.ask && this.dilemmas().openEcho(echo)) {
@@ -311,6 +313,14 @@ export class EchoSystem {
     }
     this.applyFx(echo, (echo.h && def.hurtFx) || def.fx);
     this.tell(echo, null, place);
+  }
+
+  /** (57.1) Borç sakinin kesesinden kasaya döner (yettiği kadarı). */
+  repay(echo) {
+    const who = this.world.getCharacter(echo.w);
+    const paid = loanPaid(this.state, echo);
+    if (who && paid && payCoins(who, paid) !== false) this.state.resources.gold = (this.state.resources.gold ?? 0) + paid;
+    echo.y = String(paid);
   }
 
   applyFx(echo, fx = {}) {

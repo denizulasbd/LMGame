@@ -7,6 +7,7 @@
 // odun bitince (ocaklar sönük) herkesin tüm ihtiyaçları çok daha hızlı azalır.
 // 9. aşama: kışlık palto dışarıdaki üşümenin etkisini azaltır, sırt çantası yolda yorgunluğu azaltır,
 // "Mutlu Yuva" morali keyfin yavaş düşmesini sağlar, oynayan çocuklar yanındaki yetişkinleri keyiflendirir.
+import { HABIT } from '../data/troubleHabits.js';
 import { lateDecayMultiplier } from './LateGame.js';
 import { NEEDS, NEED_KEYS, SLEEP_DECAY_MULTIPLIER } from '../data/characters.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -60,6 +61,7 @@ export class NeedsSystem {
       const happyHome = (c.buffs.happyHome ?? -1) > now;
       const proud = (c.buffs.proudMaster ?? -1) > now; // (25.2) Gururlu Usta
       const pride = c.lifeStage !== 'elder' && heirloomSlot(c) !== null; // (25.5) Ata Mirası Gururu
+      const cozy = (c.buffs.cozy ?? -1) > now; // (57.1) evi düzenlenen sakin
       for (const need of NEED_KEYS) {
         const perMinute = NEEDS[need].decayPerHour / 60;
         let multiplier = c.profile.decay[need] * (sleeping ? SLEEP_DECAY_MULTIPLIER[need] : 1);
@@ -86,6 +88,7 @@ export class NeedsSystem {
         // (24.2) Handa fıçı şerbeti içen güne "Keyifli Damak"la başlar: keyfi yavaş düşer
         if (need === 'fun' && hasPalate(c, now)) multiplier *= INN_SHERBET.palate.funDecay;
         if (need === 'energy') multiplier *= healthEnergy * c.mood.energyMul;
+        if (cozy && (need === 'fun' || need === 'energy')) multiplier *= HABIT.cozy[need];
         // (29.2) ruh hali keyfin azalma hızını değiştirir (Damak Şöleni yavaşlatır, yas ve açlık hızlandırır)
         if (need === 'fun') multiplier *= c.mood.joyRateMul;
         c.needs[need] = clamp(c.needs[need] - perMinute * multiplier * tick.gameMinutes, 0, 100);

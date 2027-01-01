@@ -16,9 +16,9 @@ const R = {};
 const T = {};
 const SHORT = {};
 
-function story(key, { d, trace, was, now, fx = {}, need = ['who'], b, short, t }) {
+function story(key, { d, trace, was, now, fx = {}, need = ['who'], b, short, t, ...variants }) {
   S[key] = { at: d.at, h: 2, need: 1, props: d.props ?? [], folk: folk(d.f), say: say(d.s), trace: { d: trace.d ?? 3, props: trace.p, ...(trace.at ? { at: trace.at } : {}) } };
-  R[key] = { was, now, need, fx, scene: { at: b.at, h: 2, props: b.props ?? [], folk: folk(b.f), say: say(b.s) } };
+  R[key] = { was, now, need, fx, ...variants, scene: { at: b.at, h: 2, props: b.props ?? [], folk: folk(b.f), say: say(b.s) } };
   SHORT[key] = short;
   const [o1, r1, o2, r2, f, back, br] = t;
   T[key] = { open: [o1, o2], reply: [r1, r2], follow: [f], back: [back], br: [br] };
@@ -100,12 +100,12 @@ story('night.move~', {
   t: ['{who} taşındı ama yine oraya gidiyor.', 'Alışkanlık, dostluk.', '{who2} akşamları kapıda bekliyor.', 'Ayrı evler, aynı akşam.', 'İnsan arkadaşını özler.', 'Kapıda iki tabure duruyor.', 'Güzel bir çözüm olmuş.'],
 });
 story('night.walk', {
-  d: { at: 'plaza', f: ['who2 0 0 hold:torch wave think', 'who -1 1 clap> wave> laugh>'], s: [['0 Bu gece dere yolunu deneyeceğim.', '1 Yıldızları benim için de say.']] },
+  d: { at: 'plaza', f: ['who2 0 0 hold:torch wave think', 'who -1 1 clap> wave> laugh>'], s: [['0 Bu gece yolu uzun tutacağım.', '1 Yıldızları benim için de say.']] },
   trace: { d: 3, p: [['torchPost', 0, 0]] },
-  was: '{who2:dat} gece yürüyüşü için yol çizmiştin', now: '{who2} yürüyüşten bir avuç dere taşıyla döndü; {who:dat} hediye etti.', need: ['who', 'who2'], fx: { rel: 5, fun: 2 },
-  b: { at: 'home:who', f: ['who -1 0 think> laugh> clap>', 'who2 1 0 give:jar< wave<'], s: [['1 Dere taşları, ay ışığında parlıyor.', '0 Gece gezmen işe yaramış.']] },
-  short: '{who2} gecelerini dere yoluna taşıdı',
-  t: ['{who2} gece dereye iniyormuş.', 'Kapı gıcırtısı da bitmiş.', '{who} rahat uyuyor şimdi.', 'Herkesin gecesi kendine.', 'Güzel akıl.', '{who2} dere taşı getirmiş.', 'Ay ışığında parlar onlar.'],
+  was: '{who2:dat} gece yürüyüşü için yol çizmiştin', now: '{who2} yürüyüşten bir avuç parlak taşla döndü; {who:dat} hediye etti.', need: ['who', 'who2'], fx: { rel: 5, fun: 2 },
+  b: { at: 'home:who', f: ['who -1 0 think> laugh> clap>', 'who2 1 0 give:jar< wave<'], s: [['1 Bu taşlar ay ışığında parlıyor.', '0 Gece gezmen işe yaramış.']] },
+  short: '{who2} gecelerini uzak yola taşıdı',
+  t: ['{who2} gece uzun yürüyormuş.', 'Kapı gıcırtısı da azalmış.', '{who} rahat uyuyor şimdi.', 'Herkesin gecesi kendine.', 'Güzel akıl.', '{who2} parlak taş getirmiş.', 'Ay ışığında parlar onlar.'],
 });
 
 // ------------------------------------------------------------------------------------------------ durmayan çalışkan
@@ -210,9 +210,9 @@ story('path.family~', {
   t: ['{who} pek hevessiz çalışıyor.', 'Gönül başka yerde demek.', '{who2} fark etti galiba.', 'Zorla güzellik olmaz.', 'Yolunu bulur elbet.', '{who2} akşamlara izin vermiş.', 'Herkes kazandı böylece.'],
 });
 story('path.week', {
-  d: { at: 'home:who', f: ['who 0 0 think cheer think', 'who2 1 1 think< clap<'], s: [['0 Bu hafta burada, öbür hafta orada.', '1 Yorulunca haber ver.']] },
+  d: { at: 'home:who', f: ['who 0 0 think cheer think', 'who2 1 1 think< clap<'], s: [['0 İki gün orada, iki gün burada.', '1 Yorulunca haber ver.']] },
   trace: { d: 3, p: [['crates', 0, 0]], at: 'home:who' },
-  was: '{who:dat} iki işi de deneyin demiştin', now: '{who} iki tezgâhtan da bir şey öğrenmiş; akşam sofrada ikisini de anlattı.', need: ['who', 'who2'], fx: { fun: 3, who: 2 },
+  was: '{who:dat} iki işi de deneyin demiştin', now: '{who} {pick} tezgâhında kalmış; iki denemeyi de uzun uzun anlatıyor.', noPick: { now: '{who} iki işi de tatmış; ikisini de uzun uzun anlatıyor.' }, need: ['who', 'who2'], fx: { fun: 3, who: 2 },
   b: { at: 'home:who2', f: ['who -1 0 think> laugh> cheer', 'who2 1 0 sit laugh< clap<'], s: [['0 İkisinin de sırrı sabırmış.', '1 Onu ben yıllar önce söylemiştim!']] },
   short: '{who} iki işi de tattı',
   t: ['{who} bir orada bir burada.', 'Denemeden bilinmez.', 'Gençlik böyledir, dolaşır.', 'Elinin tuttuğu yerde kalır.', 'Acelesi yok.', '{who} ikisini de anlatıyor.', 'Güzel, gözü açılmış.'],
@@ -322,9 +322,11 @@ story('purse.job', {
 story('purse.loan', {
   d: { at: 'home:who', f: ['who 0 0 bow laugh think'], s: [['0 Harmanda ödeyeceğim, söz.']] },
   trace: { d: 3, p: [['receipt', 0, 0]], at: 'home:who' },
-  was: '{who:dat} kasadan küçük bir borç vermiştin', now: '{who} borcunu kuruşu kuruşuna getirdi; yanına bir sepet de koydu.', fx: { gold: 20, food: 4 },
-  b: { at: 'plaza', f: ['who 0 0 give:coins bow> laugh>', 'adult 1 0 clap< wave<'], s: [['0 Sözümü tuttum, al bakalım.', '1 Bu kasaba sözle dönüyor.']] },
-  short: '{who} borcunu ödedi',
+  was: '{who:dat} kasadan küçük bir borç vermiştin', now: '{who} borcunun {coins} akçesini kasaya getirdi; aranızda kaldı.', fx: {},
+  part: { now: '{who} borcun {coins} akçesini getirebildi; kalanı için "sonra" dedi.' },
+  none: { now: '{who} bu kez ödeyemedi; "Gelecek harmanda" dedi.' },
+  b: { at: 'home:who', f: ['who 0 0 think> bow> laugh>'], s: [['0 Aramızda kalsın, olur mu?']] },
+  short: '',
   t: ['{who} kasadan borç almış.', 'Sırrı kimseye demeyelim.', 'Herkes dara düşer bazen.', 'Kasaba yanında durur.', 'Sessiz tutalım.', '{who} borcunu ödemiş.', 'Sözünün eri çıktı.'],
 });
 

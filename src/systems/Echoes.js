@@ -18,7 +18,7 @@ import { primarySkill } from './SkillSystem.js';
 import { foodSupply } from './TownStatus.js';
 import { fillNames } from './Midgame.js';
 import { sanitizeTroubles } from './TroubleSave.js';
-import { TROUBLES } from '../data/troubles.js';
+import { TROUBLE, TROUBLES } from '../data/troubles.js';
 import { TROUBLE_SCENES, TROUBLE_RETURNS, TROUBLE_TALK_KID } from '../data/troubleStory.js';
 
 // (57.1) Komşu dertlerinin cevapları da aynı düzende yaşar; ters giden seçimin anahtarı '~' ile biter (z: 1)
@@ -30,10 +30,15 @@ export const returnOf = (e) => RETURNS[keyOf(e)] ?? null;
 /** Dönüşün bugünkü hâli: kasabada genç yoksa gençlere dair parçalar değişir (def.noYouth). */
 export function returnFor(state, e) {
   const def = returnOf(e);
+  // (57.1) borç: kesesi kadar öder; iki işi deneme: seçtiği iş belliyse onu söyler
+  if (def?.part) { const paid = loanPaid(state, e); return paid >= TROUBLE.loan ? def : { ...def, ...(paid > 0 ? def.part : def.none) }; }
+  if (def?.noPick && !e.n?.[2]) return { ...def, ...def.noPick };
   if (!def?.noYouth || state.characters.some(isYoung)) return def;
   const { folk, say, ...rest } = def.noYouth;
   return { ...def, ...rest, scene: { ...def.scene, say, folk: def.scene.folk.map((f, i) => folk[i] ?? f) } };
 }
+/** (57.1) Borcun ödenen kısmı: ödendiyse kayıttaki tutar, ödenmediyse kesesinin yettiği. */
+export const loanPaid = (state, e) => (e.y !== undefined ? Number(e.y) || 0 : Math.max(0, Math.min(TROUBLE.loan, byId(state, e.w)?.coins ?? 0)));
 export const isYoung = (c) => !c.role && !c.isChild && !c.away && (c.lifeStage === 'youth' || c.age <= R.youthAge);
 export const isEchoDilemma = (id) => R.dilemmas.includes(id);
 export const echoesOf = (state) => state.echoes?.q ?? [];
@@ -175,6 +180,8 @@ export function varsOf(state, echo) {
     dog: echo.n?.[2] ?? null,
     pet: echo.n?.[2] ?? null,
     town: state.townName,
+    pick: echo.k === 'path' ? echo.n?.[2] ?? null : null,
+    coins: echo.k === 'purse' ? loanPaid(state, echo) : null,
     // Aradan geçen günlerde büyümüş olabilirler
     ...(state.characters.some((c) => c.isChild) ? { kids: 'çocuklar', Kids: 'Çocuklar' } : { kids: 'gençler', Kids: 'Gençler' }),
   };

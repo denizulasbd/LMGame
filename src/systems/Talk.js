@@ -310,7 +310,7 @@ function personVars(who, other = null) {
 /** (57) Kararın adları, ekli hâlleriyle: {who}, {who:acc}, {dog:dat}... */
 export function decisionVars(names) {
   const out = {};
-  for (const [k, v] of Object.entries(names)) if (v) Object.assign(out, { [k]: v, [`${k}:gen`]: genitive(v), [`${k}:dat`]: dative(v), [`${k}:acc`]: accusative(v), [`${k}:abl`]: ablative(v), [`${k}:da`]: clitic(v) });
+  for (const [k, v] of Object.entries(names)) if (v && typeof v !== 'string') out[k] = v; else if (v) Object.assign(out, { [k]: v, [`${k}:gen`]: genitive(v), [`${k}:dat`]: dative(v), [`${k}:acc`]: accusative(v), [`${k}:abl`]: ablative(v), [`${k}:da`]: clitic(v) });
   return out;
 }
 

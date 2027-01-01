@@ -1,5 +1,6 @@
 // (57.1) Dert alanının kayıt temizliği (state.echoes.t). Echoes.js ile döngü olmasın diye ayrı dosyada.
 import { TROUBLE as R, TROUBLES } from '../data/troubles.js';
+import { HABIT, HABIT_KEYS } from '../data/troubleHabits.js';
 
 const int = (v) => (Number.isInteger(v) ? v : null);
 
@@ -13,5 +14,15 @@ export function sanitizeTroubles(raw) {
   const c = raw.c;
   // c: bekleyen dert. v: tamamlanan geliş, l: bugün gelişin günü (0: ertelendi, yine gelebilir)
   if (c && TROUBLES[c.k] && Number.isInteger(c.w) && Number.isInteger(c.d)) out.c = { k: c.k, w: c.w, w2: int(c.w2), d: c.d, v: c.v === 1 ? 1 : 0, l: Number.isInteger(c.l) ? c.l : 0 };
-  return out.n || out.h.length || out.c ? out : null;
+  // f: süren alışkanlıklar { e, w, a (ilk gün), b (son gün), n?, l? (son yapılan gün), x?, y?, f? (yapı kimlikleri) }
+  const f = (Array.isArray(raw.f) ? raw.f : []).filter((h) => h && HABIT_KEYS.includes(h.e) && Number.isInteger(h.w) && Number.isInteger(h.a) && Number.isInteger(h.b) && h.b >= h.a)
+    .map((h) => {
+      const o = { e: h.e, w: h.w, a: h.a, b: h.b };
+      for (const k of ['n', 'l', 'y', 'f']) if (Number.isInteger(h[k])) o[k] = h[k];
+      if (Number.isInteger(h.x)) o.x = h.x;
+      else if (Array.isArray(h.x)) { const x = h.x.filter(Number.isInteger).slice(0, 2); if (x.length) o.x = x; }
+      return o;
+    }).slice(-HABIT.max);
+  if (f.length) out.f = f;
+  return out.n || out.h.length || out.c || out.f ? out : null;
 }

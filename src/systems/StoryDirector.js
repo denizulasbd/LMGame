@@ -24,7 +24,7 @@ const EVENTS = [
   'club:founded', 'club:work', 'club:exhibition', // (32.5)
   'parcel:bought', // (34.2)
   'winter:prep', // (42.1)
-  'trouble:waiting', 'trouble:resolved', // (57.1) kapını çalan komşu
+  'trouble:waiting', 'trouble:resolved', 'trouble:moment', // (57.1) kapını çalan komşu
   'lineage:gen2Wedding', 'lineage:handover', 'lineage:newHome', 'lineage:housingPetition', // (45.1)
   'heirloom:created', 'heirloom:passed', // (45.1)
   'yearbook:ready', // (52)

@@ -996,6 +996,16 @@ export const ACTIVITIES = {
     duration: [8, 15],
     effects: {},
   },
+  // (57.1) Komşu dertlerinin süren karşılıkları (systems/TroubleHabitSystem.js; süresi plan verir)
+  troubleRest: { kind: 'leisure', travelLabel: 'Evine dönüyor', label: 'Bugün izinli: kapısının önünde dinleniyor', effects: { energy: 0.15, fun: 0.3 }, pose: 'sit', bubbles: ['note'] },
+  troubleChores: { kind: 'leisure', travelLabel: 'Evine dönüyor', label: 'Bugün işe gitmedi: evin işlerine dalmış', effects: { fun: 0.2 }, pose: 'work', tool: 'hammer' },
+  troubleQuiet: { kind: 'leisure', indoor: true, travelLabel: 'Sessizce evine dönüyor', label: 'Evinde sessizce oturuyor', effects: { energy: 0.1, fun: 0.15 } },
+  nightWalk: { kind: 'leisure', travelLabel: 'Gece yürüyüşüne çıkıyor', label: 'Gece yürüyüşünde yıldızları sayıyor', effects: { fun: 0.5 }, travelEffects: { fun: 0.2 } },
+  troubleJob: { kind: 'leisure', travelLabel: 'Akşam işine gidiyor', label: 'Akşam işinde: kasabanın çitini onarıyor', effects: {}, pose: 'work', tool: 'hammer', bubbles: ['sweat'] },
+  troubleTrial: { kind: 'leisure', travelLabel: 'Denemeye gidiyor', label: 'Tezgâhta işi deniyor', effects: {}, pose: 'work', tool: 'hammer' },
+  troubleTales: { kind: 'leisure', travelLabel: 'Masal anlatmaya gidiyor', label: 'Akşam masalı anlatıyor', effects: { fun: 0.5 }, socialGain: 1, pose: 'sit', bubbles: ['note', 'chat'] },
+  troubleGarden: { kind: 'leisure', travelLabel: 'Bahçesine gidiyor', label: 'Bahçesiyle uğraşıyor', effects: { fun: 0.5 }, pose: 'work', nature: true },
+  troubleTeach: { kind: 'leisure', travelLabel: 'Ders vermeye gidiyor', label: 'Bildiği işi anlatıyor', effects: { fun: 0.5 }, socialGain: 0.8, pose: 'gather', bubbles: ['chat'] },
 };
 
 // Evden çıkarken kısa süre görünen durum
