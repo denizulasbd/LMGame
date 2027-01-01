@@ -182,16 +182,17 @@ if (FULL) {
   const days = await page.evaluate(async ({ raw }) => {
     const H = trouble57;
     const out = [];
-    for (const [k, o, n] of [['tired', 'rest', 2], ['night', 'walk', 3], ['purse', 'job', 2], ['retired', 'garden', 3]]) {
+    // dinlenme iki hâliyle ölçülür: aday kişiliğe göre ya dinlenir ya da ev işine girişir
+    for (const [k, o, n, bad = null] of [['tired', 'rest', 2, false], ['tired', 'rest', 2, true], ['night', 'walk', 3], ['purse', 'job', 2], ['retired', 'garden', 3]]) {
       H.load(raw);
       H.prepare(k, o);
-      const hit = H.call(k, { o });
+      const hit = H.call(k, { o, bad });
       if (hit.fail || !H.window() || !H.choose(o)) { out.push({ name: `${k}.${o}: sahne kurulamadı`, ok: false, detail: hit.fail }); continue; }
       const day = game.state.time.day;
       const seen = habits57.watch(k === 'night' ? hit.w2 : hit.w, n);
       const list = Object.entries(seen).filter(([d]) => +d > day).map(([, v]) => v);
       const minutes = (a) => list.reduce((m, v) => m + (v.acts[a] ?? 0), 0);
-      if (k === 'tired') out.push({ name: 'dinlenen sakinin ertesi gün çalışması 0 dakika', ok: seen[day + 1]?.work === 0 && (seen[day + 1]?.acts.troubleRest ?? 0) > 120, detail: JSON.stringify(seen[day + 1]) });
+      if (k === 'tired') out.push({ name: bad ? 'ters giden dinlenmede de çalışma 0 dakika, ev işiyle oyalanır' : 'dinlenen sakinin ertesi gün çalışması 0 dakika', ok: seen[day + 1]?.work === 0 && (seen[day + 1]?.acts[bad ? 'troubleChores' : 'troubleRest'] ?? 0) > 120, detail: JSON.stringify(seen[day + 1]) });
       if (k === 'night') out.push({ name: 'gece gerçekten yürür', ok: Object.values(seen).reduce((m, v) => m + (v.acts.nightWalk ?? 0), 0) >= 30, detail: JSON.stringify(Object.values(seen).map((v) => v.acts.nightWalk ?? 0)) });
       if (k === 'purse') out.push({ name: 'akşam işi iki akşam yaşanır, kazanç bir kez', ok: game.scenes.current.habits.log.filter((x) => x.t === 'card' && x.k === 'purse').length === 1, detail: JSON.stringify(game.scenes.current.habits.log) });
       if (k === 'retired') out.push({ name: 'emekli bahçede vakit geçirir', ok: minutes('troubleGarden') >= 60, detail: String(minutes('troubleGarden')) });
