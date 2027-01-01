@@ -121,6 +121,18 @@ for (const name of ['save-v42', 'save-v42-takvim']) {
     const path = TROUBLES.path.say;
     check('çocuk anne babasına adıyla seslenmez', Object.values(path).every((t) => !t.includes('{who2')), '');
     check('yemekle ilgisi olmayana "aşçı" denmez', !JSON.stringify(TROUBLES.soup).includes('aşçı'), '');
+    // en kalabalık hâlinde bile kayıttaki alan küçük kalır
+    const { pruneEchoesForSave } = E;
+    const many = st.characters.slice(0, 20).map((c) => c.id);
+    const full = {
+      q: Array.from({ length: 7 }, (_x, i) => ({ k: 'purse', o: 'job', d: 100 + i, u: 110 + i, w: many[i], w2: many[i + 7], n: ['Uzunca Bir Ad', 'Bir Başka Uzun Ad', 'Karabaş'], p: [40, 41], s: many.slice(0, 6) })),
+      t: {
+        n: 130, h: many.slice(0, 5).map((id) => ['retired', id, 120, id + 1]), c: { k: 'crowded', w: many[5], w2: many[6], d: 120, v: 1, l: 120 },
+        f: many.slice(0, 6).map((id) => ({ e: 'season', w: id, a: 1200, b: 1260, x: 1, y: 123, f: 456, l: 1201, n: 2 })), y: { d: 120, m: many.map((id) => [id, 2]) },
+      },
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(pruneEchoesForSave(full))).length;
+    check('en kalabalık hâlde bile karar alanı 1,5 KB altında', bytes <= 1536, `${bytes} bayt`);
     return out;
   }, readSave(name));
   results.push(...r.map((x) => ({ ...x, name: `${name}: ${x.name}` })));

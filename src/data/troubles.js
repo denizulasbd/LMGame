@@ -30,6 +30,7 @@ export const TROUBLE = {
   tiredAt: 60, // "günlerdir yorgun": öğleden sonra (tiredHour) enerjisi bunun altında...
   tiredHour: 14, // ...akşam yorgunluğu sayılmaz
   tiredDays: 2, // ...en az bu kadar gün üst üste
+  tiredKeep: 8, // sayımda tutulan en yorgun kişi (kayıt küçük kalır)
   secretMax: 6, // özel derdi (aşk, para) en çok bu kadar kişi bilir: ikisi, aynı evdekiler, en yakın dostlar
   secretFriends: 2, // her birinin en yakın dost sayısı
   pupAge: 8, // yavru bulan çocuk konuşacak ve ormana gidecek yaşta

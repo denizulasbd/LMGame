@@ -112,7 +112,8 @@ export function tiredSample(state, prev) {
   const day = state.time.day;
   if (prev?.d === day) return prev;
   const before = new Map(prev?.d === day - 1 ? prev.m : []);
-  const m = grownUps(state).filter((c) => (has(c, 'hardworking') || has(c, 'ambitious')) && (c.needs?.energy ?? 100) < R.tiredAt)
+  const m = grownUps(state).filter((c) => (has(c, 'hardworking') || has(c, 'ambitious')) && c.workplaceId !== null && !c.retired && (c.needs?.energy ?? 100) < R.tiredAt)
+    .sort((a, b) => a.needs.energy - b.needs.energy || a.id - b.id).slice(0, R.tiredKeep)
     .map((c) => [c.id, Math.min(R.tiredDays, (before.get(c.id) ?? 0) + 1)]);
   return { d: day, m };
 }

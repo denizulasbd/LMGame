@@ -1,5 +1,5 @@
 // (57.1 düzeltme) Telefonda "Git": sakin kartların üstünde, açık alanda görünür; ona da karta da dokunmak pencereyi açar.
-import { createChecks } from '../lib.mjs';
+import { createChecks, FULL } from '../lib.mjs';
 import { launch, openTouch, rest } from '../touch.mjs';
 import { installEcho, readSave } from '../scene57.mjs';
 import { installTrouble } from '../trouble57.mjs';
@@ -8,7 +8,8 @@ const { results, report } = createChecks();
 const browser = await launch();
 const errors = [];
 
-for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+// Hızlı kapıda tek boy; --full küçük telefonu da dener
+for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }].slice(0, FULL ? 2 : 1)) {
   const { context, page, errors: errs, touch } = await openTouch(browser, { viewport });
   const name = `${viewport.width}x${viewport.height}`;
   const check = (n, ok, detail = '') => results.push({ name: `${name}: ${n}`, ok: Boolean(ok), detail });

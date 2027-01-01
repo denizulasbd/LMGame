@@ -423,5 +423,9 @@ export function pruneEchoesForSave(echoes) {
   for (let i = 0; i < out.q.length && size() > R.maxBytes;) if (Number.isFinite(out.q[i].r)) drop(i); else i++;
   for (const f of ['v', 'b', 's', 'p2']) for (const e of out.q) if (size() > R.maxBytes) delete e[f];
   while (size() > R.maxBytes && out.q.length > 1) drop(0);
+  // toplam sınır: önce yorgunluk sayımı (iki günde yeniden dolar), sonra en eski karar
+  const all = () => new TextEncoder().encode(JSON.stringify(out)).length;
+  if (all() > R.totalBytes && out.t) delete out.t.y;
+  while (all() > R.totalBytes && out.q.length > 1) drop(0);
   return out;
 }
