@@ -98,6 +98,7 @@ import { TroubleSystem } from '../systems/TroubleSystem.js'; // (57.1)
 import { TroubleHabitSystem } from '../systems/TroubleHabitSystem.js';
 import { TroubleOutcome } from '../systems/TroubleOutcome.js'; // (57.1)
 import { drawTroubleMark, hitTrouble } from '../rendering/TroubleMark.js'; // (57.1)
+import { freeSpot } from '../ui/freeArea.js'; // (57.1)
 import { queueEchoes, collectEchoLights } from '../rendering/EchoProps.js'; // (57)
 import { WeddingConfetti } from '../rendering/WeddingConfetti.js';
 import { GoldenAgeSystem } from '../systems/GoldenAgeSystem.js';
@@ -1196,8 +1197,9 @@ export class TownScene extends Scene {
     const { renderer } = this.game;
     const viewW = renderer.width / this.camera.zoom;
     const viewH = renderer.height / this.camera.zoom;
-    const tx = character.x - viewW / 2;
-    const ty = character.y - 8 - viewH / 2;
+    const spot = this.followId === null ? freeSpot(renderer.canvas) : { x: 0.5, y: 0.5 }; // (57.1) kartların altında kalmasın
+    const tx = character.x - viewW * spot.x;
+    const ty = character.y - 8 - viewH * spot.y;
     const k = 1 - Math.exp(-dt * FOLLOW_SMOOTHING);
     this.camera.x += (tx - this.camera.x) * k;
     this.camera.y += (ty - this.camera.y) * k;
@@ -1211,8 +1213,9 @@ export class TownScene extends Scene {
   glideTo(place, dt) {
     const { camera, game: { renderer } } = this;
     const k = 1 - Math.exp(-dt * FOLLOW_SMOOTHING);
-    const tx = place.x - renderer.width / camera.zoom / 2;
-    const ty = place.y - 8 - renderer.height / camera.zoom / 2;
+    const spot = freeSpot(renderer.canvas);
+    const tx = place.x - (renderer.width / camera.zoom) * spot.x;
+    const ty = place.y - 8 - (renderer.height / camera.zoom) * spot.y;
     const from = { x: camera.x, y: camera.y };
     camera.x += (tx - camera.x) * k;
     camera.y += (ty - camera.y) * k;
