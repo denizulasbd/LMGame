@@ -1,12 +1,12 @@
 // (57.1) Süren karşılıklar: "yarın dinlen" denince ertesi gün işe gitmemek, akşam sofrası, gece yürüyüşü, iki iş denemesi, emeklinin
 // uğraşı... Her biri state.echoes.t.f listesinde durur (kayıt-aç sonrası sürer, `l` / `n` sayesinde iki kez olmaz). Brain her yeni kararda
 // plan() sorar; zar çekilmez (süre dışında: sistemin üreteci yok, sakin kimliği ve gün yeter).
-import { HABIT as R, HABIT_TEXT, SU } from '../data/troubleHabits.js';
+import { HABIT as R, HABIT_TEXT, DEBT_MEMO, SU } from '../data/troubleHabits.js';
 import { ACTIVITIES } from '../data/activities.js';
 import { PROFESSIONS } from '../data/apprenticeship.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { fillVars } from './Echoes.js';
-import { addCoins } from './Citizens.js';
+import { addCoins, payCoins } from './Citizens.js';
 import { addMemory } from './MemorySystem.js';
 import { dominantSkillOf } from './Lineage.js';
 import { TROUBLE } from '../data/troubles.js';
@@ -15,7 +15,7 @@ import { MEAL_FOOD_COST } from '../data/resources.js';
 const T = 16;
 const FREE_KINDS = new Set(['social', 'leisure', 'idle']);
 // Alışkanlığın başladığı saat: boş vakitteki sakin o saatte bırakıp gider
-const STARTS = { rest: [8], early: [18], quiet: [21], walk: [21], job: [17], trial: [8], tales: [19], garden: [9], teach: [14] };
+const STARTS = { rest: [8], early: [18], quiet: [21], walk: [21], job: [17], trial: [8], tales: [19], garden: [9], teach: [14], debt: [17] };
 
 /** Sakinin bugün süren alışkanlıkları (ölçüm ve kartlar da okur). */
 export const habitsOf = (state) => state.echoes?.t?.f ?? [];
@@ -33,6 +33,7 @@ export class TroubleHabitSystem {
     this.unsubscribers = [
       on('time:hour', (hour) => this.onHour(hour)),
       on('task:finished', ({ character, task } = {}) => task?.habit && this.onDone(character, task.habit)),
+      on('echo:returned', ({ echo } = {}) => this.onReturn(echo)),
     ];
   }
 
@@ -66,6 +67,39 @@ export class TroubleHabitSystem {
     this.log.push({ t: 'add', e, w: who.id, day, a: h.a, b: h.b });
     this.nudge(h);
     return h;
+  }
+
+  /** (58) Kasa borcu tam dönmediyse 7-14 gün sonra bir kez daha hatırlanır (x: ilk seferde hiç ödenmediyse 0, y: kalan). */
+  onReturn(echo) {
+    if (echo?.k !== 'purse' || echo.o !== 'loan') return;
+    const paid = Number(echo.y) || 0;
+    const rest = TROUBLE.loan - paid;
+    const who = this.world.getCharacter(echo.w);
+    if (rest <= 0 || !who) return;
+    const day = this.state.time.day;
+    const [lo, hi] = R.debt.after;
+    const a = day + lo + ((who.id + day) % (hi - lo + 1));
+    const h = { e: 'debt', w: who.id, a, b: a + R.debt.grace, x: paid ? 1 : 0, y: rest };
+    const echoes = (this.state.echoes ??= { q: [] });
+    const t = (echoes.t ??= { n: day + TROUBLE.first, h: [] });
+    t.f = [...(t.f ?? []).filter((x) => !(x.e === 'debt' && x.w === who.id)), h].slice(-R.max);
+    this.log.push({ t: 'add', e: 'debt', w: who.id, day, a: h.a, b: h.b });
+  }
+
+  /** Gönlünü hediyeyle alan: oburlar ve eli mutfağa yatkın olanlar; ötekiler iş görür. */
+  gifts(c) {
+    return (c.traits ?? []).includes('glutton') || dominantSkillOf(this.state, c) === 'cooking';
+  }
+
+  /** Borç kapanır: kesesi yetiyorsa para kasaya döner; yetmiyorsa how ('gift' | 'job') ile gönül alınır. */
+  closeDebt(h, c, how) {
+    this.set(this.list.filter((x) => x !== h));
+    const paid = (c.coins ?? 0) >= h.y && payCoins(c, h.y) !== false;
+    if (paid) this.state.resources.gold = (this.state.resources.gold ?? 0) + h.y;
+    const kind = paid ? 'paid' : how;
+    addMemory(this.state, c, DEBT_MEMO[kind], kind === 'job' ? 'hammer' : 'heart', { kind: 'town', fond: true });
+    const key = paid ? (h.x ? 'debtRest' : 'debtPaid') : how === 'job' ? 'debtJob' : 'debtGift';
+    this.tell('purse', HABIT_TEXT[key], c, { coins: h.y });
   }
 
   /** Crowded.fix: düzenlenen evde oturanlar birkaç gün keyfini ve gücünü biraz daha yavaş harcar. */
@@ -104,7 +138,7 @@ export class TroubleHabitSystem {
     if (!this.list.length) return null;
     const day = this.state.time.day;
     const within = ([from, to]) => (to > 24 ? hour >= from || hour < to - 24 : hour >= from && hour < to);
-    for (const e of ['rest', 'quiet', 'walk', 'job', 'trial', 'tales', 'garden', 'teach']) {
+    for (const e of ['rest', 'quiet', 'walk', 'job', 'trial', 'tales', 'garden', 'teach', 'debt']) {
       const h = this.active(c, e);
       if (!h) continue;
       let plan = null;
@@ -112,6 +146,7 @@ export class TroubleHabitSystem {
       else if (e === 'quiet' && within(R.quiet.hours)) plan = this.indoors(c, 'troubleQuiet');
       else if (e === 'walk' && within(R.walk.hours) && h.l !== day) plan = this.walk(c, h);
       else if (e === 'job' && within(R.job.hours) && h.l !== day) plan = this.atPlaza(c, 'troubleJob');
+      else if (e === 'debt' && within(R.debt.hours) && (c.coins ?? 0) < h.y && !this.gifts(c)) plan = this.atPlaza(c, 'troubleJob');
       else if (e === 'trial' && hour >= 8 && hour < R.early.leave) plan = this.trial(c, h);
       else if (e === 'tales' && within(R.tales.hours) && h.l !== day) plan = this.atPlaza(c, 'troubleTales', 'campfire');
       else if (e === 'garden' && within(R.garden.hours) && h.l !== day) plan = this.garden(c);
@@ -220,6 +255,7 @@ export class TroubleHabitSystem {
     if (!h) return;
     const day = this.state.time.day - (this.state.time.hour < 5 ? 1 : 0); // gece yürüyüşü gece yarısını geçse de o gecenindir
     this.log.push({ t: 'done', e, w: c.id, day, hour: this.state.time.hour });
+    if (e === 'debt') { this.closeDebt(h, c, 'job'); return; }
     if (e === 'job') {
       if (h.l === day) return;
       h.n = (h.n ?? 0) + 1;
@@ -248,6 +284,9 @@ export class TroubleHabitSystem {
       if (h.e === 'trial') {
         if (day > h.b && hour >= 7) this.pick(h, c);
         else if (day >= h.a && day <= h.b && hour >= 7) this.stage(h, c);
+      } else if (h.e === 'debt') {
+        if (day < h.a || hour < R.debt.hour) continue;
+        if ((c.coins ?? 0) >= h.y || this.gifts(c) || day > h.b) { this.closeDebt(h, c, 'gift'); continue; }
       } else if (h.e === 'season') {
         if (day >= h.b && hour >= 8) this.season(h, c);
         continue;

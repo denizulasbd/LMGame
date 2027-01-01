@@ -14,13 +14,14 @@ export const HABIT = {
   tales: { from: 0, days: 4, hours: [18.5, 20.5] },
   garden: { from: 0, days: 4, hours: [9, 12] },
   teach: { from: 0, days: 4, hours: [14, 17] },
+  debt: { after: [7, 14], hours: [17, 20.5], hour: 10, grace: 2 }, // (58) ödenmeyen kasa borcu: bir kez hatırlanır; grace: akşam işi için ek gün
   cozy: { days: 5, fun: 0.8, energy: 0.9 }, // düzenlenen evde oturanlar: keyif ve güç biraz yavaş azalır
   session: [50, 80], // bir alışkanlık seferi (oyun dakikası)
   restSession: [60, 90],
   max: 6, // kayıtta aynı anda en çok alışkanlık
 };
 
-export const HABIT_KEYS = ['rest', 'early', 'quiet', 'walk', 'job', 'trial', 'season', 'tales', 'garden', 'teach'];
+export const HABIT_KEYS = ['rest', 'early', 'quiet', 'walk', 'job', 'trial', 'season', 'tales', 'garden', 'teach', 'debt'];
 
 // Alışkanlığın kendi anı (kısa kart). {who} {who2} {pick} {craft} {su} {coins} {Kids}; ekli hâller {who:dat}
 export const HABIT_TEXT = {
@@ -31,11 +32,18 @@ export const HABIT_TEXT = {
   pick: '{who} iki tezgâhı da denedi; eli {pick} işine yatkınmış, artık orada.',
   stay: 'Bir mevsim doldu: {who} aile ocağında kalmayı seçti.',
   leave: 'Bir mevsim doldu: {who} aile ocağından ayrılıp {pick} çıraklığına geçti.',
+  // (58) kasa borcu ikinci kez hatırlanınca: kesesi yeterse öder, yetmezse bir iş ya da hediyeyle gönül alır; borç kapanır
+  debtPaid: '{who} sözünü unutmamış: {coins} akçeyi kasaya getirdi. Borç kapandı.',
+  debtRest: '{who} borcun kalan {coins} akçesini de kasaya getirdi. Borç kapandı.',
+  debtGift: '{who} borç yerine bir tepsi börek getirdi: "Gönül borcu kalmasın." Borç kapandı.',
+  debtJob: '{who} borcun yerine akşam kasabanın çitini onardı. "Elimden bu geldi," dedi; borç kapandı.',
 };
 
 // (57.1 düzeltme) Anın vakti [saat, saat): akşamın anı akşam, sabahın anı sabah. Cevap bu aralığın son saatinden önce verildiyse aynı gün,
 // değilse (ve 'morning' her zaman) ertesi gün. later: ikinci kart ertesi gün bu saatten sonra.
 export const MOMENT = { morning: [7, 12], evening: [17, 21], garden: [9, 12], teach: [14, 17] };
 export const LATER = { hour: 8, sleepLoss: 12 }; // sleepLoss: yavrunun ağladığı gece evdekilerin enerjisi
+
+export const DEBT_MEMO = { paid: 'Kasaya borcunu ödedi', gift: 'Kasa borcu için gönül aldı', job: 'Kasa borcu için çit onardı' };
 
 export const SU = { river: 'dere kıyısına', road: 'kasaba yoluna' };

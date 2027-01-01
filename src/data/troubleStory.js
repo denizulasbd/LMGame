@@ -139,7 +139,7 @@ story('tired.rest~', {
   was: '{who:dat} bir gün dinlen demiştin', now: '{who} nihayet oturdu; "boş durmanın da usulü varmış" diyor.', fx: { fun: 3 },
   b: { at: 'home:who', f: ['who -1 0 sit laugh> sit', 'adult 1 0 sit laugh<'], s: [['0 Oturdum. Zor ama oturdum.', '1 Evin de pırıl pırıl olmuş ama!']] },
   short: '{who} dinlenirken ev işine girişti',
-  t: ['{who} dinlenecekti, ev işine girişmiş.', 'Eli boş duramıyor adamın canı.', 'Evi pırıl pırıl olmuş.', 'Bir gün de oturmayı öğrenir.', 'Herkesin molası başka.', '{who} sonunda oturmuş.', 'Buna da şükür.'],
+  t: ['{who} dinlenecekti, ev işine girişmiş.', 'Eli boş durmuyor bir türlü.', 'Evi pırıl pırıl olmuş.', 'Bir gün de oturmayı öğrenir.', 'Herkesin molası başka.', '{who} sonunda oturmuş.', 'Buna da şükür.'],
   card: '{who} bu sabah işe gitmedi ama boş da durmuyor; eve girişti.',
 });
 story('tired.help', {
@@ -170,7 +170,7 @@ story('lonely.host', {
   card: '{who2} {who:acc} gezdiriyor; çeşme başında laf bitmiyor.',
 });
 story('lonely.host~', {
-  d: { when: 'evening', at: 'plaza', f: ['who -1 0 think bow> think', 'who2 1 0 laugh< clap< wave<'], s: [['1 Burada dedemin kazı kaçmıştı, şurada...', '0 Biraz oturabilir miyim?']] },
+  d: { when: 'evening', at: 'plaza', f: ['who -1 0 think bow> think', 'who2 1 0 laugh< clap< wave<'], s: [['1 Bizim dedemin bir kazı vardı, bir gün...', '0 Biraz oturabilir miyim?']] },
   trace: { d: 2, p: [['stool', 0, 0]], at: 'home:who' },
   was: '{who:acc} gezdirsin diye {who2:acc} yollamıştın', now: '{who2} fazla konuştuğunu fark etti; bu kez yan yana sessizce oturdular.', need: ['who', 'who2'], fx: { rel: 7, who: 3 },
   b: { at: 'home:who', f: ['who -1 0 sit sit laugh>', 'who2 1 0 sit sit laugh<'], s: [['1 Bugün hiç konuşmayacağım.', '0 İşte bu çok güzel bir sohbet.']] },
@@ -219,10 +219,10 @@ story('path.own~', {
 story('path.family', {
   d: { when: 'morning', at: 'work:who2', f: ['who -1 0 work:hammer laugh> work:hammer', 'who2 1 0 clap< laugh<'], s: [['1 İşte böyle, bileğini gevşek tut.', '0 Senden duymak başka güzelmiş.']] },
   trace: { d: 3, p: [['toolRack', 0, 0]], at: 'work:who2' },
-  was: '{who:acc} bir mevsim aile ocağına vermiştin', now: '{who} ocakta yeni bir usul buldu; {who2} "bunu dedene sorsak" diye şaşırdı.', need: ['who', 'who2'], fx: { rel: 6, who: 3, who2: 3 },
-  b: { at: 'work:who2', f: ['who -1 0 cheer laugh> bow>', 'who2 1 0 think< clap< laugh<'], s: [['0 Şöyle yapınca yarı vakitte oluyor.', '1 Kırk yıldır niye ben görmedim?']] },
+  was: '{who:acc} bir mevsim aile ocağına vermiştin', now: '{who} ocakta yeni bir usul buldu; {who2} "Bunu bana da göster" diye şaşırdı.', need: ['who', 'who2'], fx: { rel: 6, who: 3, who2: 3 },
+  b: { at: 'work:who2', f: ['who -1 0 cheer laugh> bow>', 'who2 1 0 think< clap< laugh<'], s: [['0 Şöyle yapınca yarı vakitte oluyor.', '1 Dur bir bakayım... Sahiden oluyormuş!']] },
   short: '{who} aile ocağında parladı',
-  t: ['{who} aile ocağında çalışıyor.', '{who2:gen} yüzü güldü.', 'Yan yana pek güzel duruyorlar.', 'Ocak sönmeyecek demek.', 'Aile işi tatlı iş.', '{who} yeni usul bulmuş.', 'Gençler gözü açık.'],
+  t: ['{who} aile ocağında çalışıyor.', '{who2:gen} yüzü güldü.', 'Yan yana pek güzel duruyorlar.', 'Ocak sönmeyecek demek.', 'Aile işi tatlı iş.', '{who} yeni usul bulmuş.', 'Gençlerin gözü açık.'],
   card: '{who} ocakta ilk gününü {who2:gen} yanında geçirdi.',
 });
 story('path.family~', {
@@ -355,11 +355,11 @@ story('purse.job', {
   t: ['{who} akşamları çit onarıyor.', 'Çalışkanlık güzel şey.', 'Kesesi şıkırdıyordu.', 'Alın teri helaldir.', 'Aferin ona.', '{who} ekmek dağıtıyordu.', 'Eli açıkmış meğer.'],
 });
 story('purse.loan', {
-  d: { at: 'home:who', f: ['who 0 0 bow laugh think'], s: [['0 Harmanda ödeyeceğim, söz.']] },
+  d: { at: 'home:who', f: ['who 0 0 bow laugh think'], s: [['0 Elime geçer geçmez ödeyeceğim, söz.']] },
   trace: { d: 3, p: [['receipt', 0, 0]], at: 'home:who' },
   was: '{who:dat} kasadan küçük bir borç vermiştin', now: '{who} borcunun {coins} akçesini kasaya getirdi; aranızda kaldı.', fx: {},
-  part: { now: '{who} borcun {coins} akçesini getirebildi; kalanı için "sonra" dedi.' },
-  none: { now: '{who} bu kez ödeyemedi; "Gelecek harmanda" dedi.' },
+  part: { now: '{who} borcun {coins} akçesini getirebildi; kalanı için "sonra" dedi.', short: 'borcun bir kısmı döndü' },
+  none: { now: '{who} bu kez ödeyemedi; "Biraz daha bekler misin?" dedi.', short: 'küçük bir borç sonraya kaldı' },
   b: { at: 'home:who', f: ['who 0 0 think> bow> laugh>'], s: [['0 Aramızda kalsın, olur mu?']] },
   short: 'küçük bir borç kapandı',
   t: ['{who} kasadan borç almış.', 'Sırrı kimseye demeyelim.', 'Herkes dara düşer bazen.', 'Kasaba yanında durur.', 'Sessiz tutalım.', '{who} borcunu ödemiş.', 'Sözünün eri çıktı.'],
@@ -405,17 +405,17 @@ story('soup.b~', {
 story('soup.both', {
   d: { when: 'evening', at: 'plaza', props: [['cauldron', 0, 0]], f: ['who -1 0 work:hammer> laugh> cheer', 'who2 1 0 work:hammer< laugh< cheer', 'adult 0 1 sip:cup clap', 'kid 2 1 peek cheer'], s: [['0 Sen tuzu koy, ben naneyi.', '1 İlk kez aynı kazandayız.']] },
   trace: { d: 4, p: [['soup', 0, 0]] },
-  was: 'iki komşuyu bir kazana koymuştun', now: '{who} ile {who2} haftada bir ortak kazan kurmaya söz verdi.', need: ['who', 'who2'], fx: { rel: 8, fun: 4 },
-  b: { at: 'plaza', f: ['who -1 0 cheer clap laugh', 'who2 1 0 cheer clap laugh', 'adult 0 1 sip:cup clap'], s: [['0 Perşembeleri ortak kazan!', '1 Gelen kâsesini getirsin.']] },
-  short: 'ortak kazan âdet oldu',
-  t: ['Tek kazanda iki tarif, duydun mu?', 'Tadı damağımda kaldı.', '{who} ile {who2} ortak pişirdi.', 'İki kepçe bir kazan.', 'Kasaba doydu o akşam.', 'Ortak kazan âdet oluyormuş.', 'Ben kâsemi hazırladım.'],
-  card: 'Tek kazanda iki tarif: kasaba tadına bayıldı.',
+  was: 'iki komşuyu bir kazana koymuştun', now: '{who} ile {who2} söz verdikleri gibi kazanı bir kez daha birlikte kurdu.', need: ['who', 'who2'], fx: { rel: 8, fun: 4 },
+  b: { at: 'plaza', props: [['cauldron', 0, 0]], f: ['who -1 0 cheer clap laugh', 'who2 1 0 cheer clap laugh', 'adult 0 1 sip:cup clap'], s: [['0 Söz verdik, yine aynı kazan!', '1 Gelen kâsesini getirsin.']] },
+  short: 'ortak kazan ikinci kez kuruldu',
+  t: ['Tek kazanda iki tarif, duydun mu?', 'Tadı damağımda kaldı.', '{who} ile {who2} ortak pişirdi.', 'İki kepçe bir kazan.', 'Kasaba doydu o akşam.', 'Kazanı bir daha kurmuşlar.', 'Yine doyduk vallahi.'],
+  card: 'Tek kazanda iki tarif: kasaba bayıldı. İkisi "bir kez daha" diye sözleşti.',
 });
 story('soup.both~', {
   d: { when: 'evening', at: 'plaza', props: [['cauldron', 0, 0]], f: ['who -1 0 think work:hammer> think', 'who2 1 0 think< work:hammer< think<', 'adult 0 1 sip:cup clap'], s: [['0 Hakem kaçtı resmen!', '1 Kaçtı ama kazan kaynıyor.']] },
   trace: { d: 3, p: [['soup', 0, 0]] },
-  was: 'iki komşuyu bir kazana koymuştun', now: '{who} ile {who2} yarışı bırakıp kim daha çok kâse doldurdu diye sayıyor artık.', need: ['who', 'who2'], fx: { rel: 5, fun: 4 },
-  b: { at: 'plaza', f: ['who -1 0 cheer laugh> clap>', 'who2 1 0 cheer laugh< clap<'], s: [['0 Ben on iki kâse saydım!', '1 On üç! Biri iki kez geldi.']] },
+  was: 'iki komşuyu bir kazana koymuştun', now: '{who} ile {who2} kazanı bir daha birlikte kurdu; bu kez kim daha çok kâse doldurdu diye saydılar.', need: ['who', 'who2'], fx: { rel: 5, fun: 4 },
+  b: { at: 'plaza', props: [['cauldron', 0, 0]], f: ['who -1 0 cheer laugh> clap>', 'who2 1 0 cheer laugh< clap<'], s: [['0 Ben on iki kâse saydım!', '1 On üç! Biri iki kez geldi.']] },
   short: 'yarış kâse saymaya döndü',
   t: ['{who} "hakem kaçtı" diyor.', 'Ama çorba pek güzeldi.', 'İkisi de somurttu biraz.', 'Yarışsız yemek olmazmış.', 'Gülüp geçelim.', 'Şimdi kâse sayıyorlar.', 'Bunlar hiç uslanmaz.'],
   card: '"Hakem kaçtı!" diye söylendiler; çorba yine de güzel oldu.',
@@ -484,7 +484,7 @@ export const TROUBLE_TALK_KID = {
   path: ['Ben büyüyünce kendi işimi seçeceğim!', 'İş seçmek zor mu acaba?'],
   crowded: ['Taşınmak macera gibi!', 'Ben ranzada yatmak isterdim!'],
   pup: ['Yavruyu gördün mü? Minicik!', 'Ben de bir yavru bulmak istiyorum!'],
-  soup: ['Ben iki kâse içtim!', 'Hangi çorba kazandı, söylesene!'],
+  soup: ['Ben iki kâse içtim!', 'O çorbanın kokusu hâlâ burnumda!'],
   retired: ['Akşam yine masal var mı?', 'Bize de bir şeyler öğretsin!'],
 };
 
@@ -511,5 +511,5 @@ export const DECISION_LOW = {
   pup: ['Yorgunum ama yavruyu görünce güldüm.', 'Dalgınım, o minik aklımda.'],
   purse: ['Yorgunum; dar gün herkese gelir.', 'Halim yok, yine de yanında dururum.'],
   soup: ['Yorgunum, bir kâse iyi giderdi.', 'Halim yok ama o çorbayı özledim.'],
-  retired: ['Yorgunum, emeklilik hoşuma giderdi.', 'Dalgınım, {who:gen} sözü aklımda.'],
+  retired: ['Yorgunum, bankta oturmak cazip geliyor.', 'Dalgınım, {who:gen} sözü aklımda.'],
 };
