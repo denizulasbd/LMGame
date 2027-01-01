@@ -159,7 +159,7 @@ export const TROUBLES = {
       elder: 'Yavru dediğin büyür, sorumluluk da büyür.',
     },
     opts: [
-      o('keep', 'Evde sen bak', ['Yavrular gece ağlar, evin sabrı ölçülür.', '{who} söz verirse tutar gibi.'], '{pet} artık evin; {who} sabah ilk iş mama kabını dolduruyor.', { bad: '{pet} bütün gece ağladı; ev sabaha dek nöbet tuttu.' }),
+      o('keep', 'Evde sen bak', ['Yavrular gece ağlar, evin sabrı ölçülür.', '{who} söz verirse tutar gibi.'], '{pet} artık evde kalıyor; {who} sabah ilk iş mama kabını dolduruyor.', { bad: '{pet} bütün gece ağladı; ev sabaha dek nöbet tuttu.' }),
       o('town', 'Kasabanın olsun, herkes baksın', 'Herkesin {pet} olur; {who} paylaşmayı öğrenir.', '{pet} meydanın yeni sakini oldu; bakım sırası listesi asıldı.', { default: true }),
       o('forest', 'Annesine geri götürelim', ['{who} ayrılığa pek hazır görünmüyor.', '{who} ormanın dilinden anlar.'], 'Yavru annesine kavuştu; {who} uzun uzun el salladı.', { bad: 'Yavruyu bıraktık; {who} yol boyunca burnunu çekti.' }),
     ],

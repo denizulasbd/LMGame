@@ -273,7 +273,7 @@ story('pup.town', {
   d: { at: 'plaza', props: [['pup', 0, 0]], f: ['who -1 0 cheer clap laugh', 'kid 1 1 clap peek cheer', 'adult -2 0 think> laugh>'], s: [['0 Herkesin yavrusu! Ama ben başkanım.']] },
   trace: { d: 4, p: [['dogBed', 0, 0]] },
   was: 'yavruyu kasabaya emanet etmiştin', now: 'Bakım listesi dolup taştı; {who} nöbet saatlerini kömürle duvara yazdı.', fx: { fun: 3, all: 1 },
-  b: { at: 'plaza', props: [['pup', 0, 0]], f: ['who -1 0 work:hammer laugh> clap>', 'adult 1 0 hold:bread< laugh<'], s: [['0 Sabah fırıncı, akşam ben.', '1 Gece de dama taşı, o uyur.']] },
+  b: { at: 'plaza', props: [['pup', 0, 0]], f: ['who -1 0 work:hammer laugh> clap>', 'adult 1 0 hold:bread< laugh<'], s: [['0 Sabah fırıncı, akşam ben.', '1 Öğlen de ben. Adımı yazdım.']] },
   short: 'yavru kasabanın oldu',
   t: ['Meydanda bir yavru dolaşıyor.', '{who} bulmuş, herkes sahiplendi.', 'Mama nöbeti listesi asılmış.', 'Sıra bende yarın.', 'Kasabaya neşe geldi.', '{who} nöbet yazısı yazmış.', 'Küçük başkan pek ciddi.'],
 });
@@ -417,7 +417,7 @@ story('retired.teach', {
   was: '{who:dat} gençlere ustalığını göstersin demiştin', now: 'Gençlerden biri {who:gen} öğrettiğiyle kendi başına bir tabure çaktı.', fx: { who: 5 },
   b: { at: 'plaza', props: [['seat', 0, 0]], f: ['who -1 0 clap> laugh> cheer', 'adult 1 0 cheer bow<'], s: [['1 Usta, sallanmıyor bile!', '0 Demek beni dinlemişsin.']] },
   short: '{who} ustalığını aktardı',
-  t: ['{who} gençleri toplamış.', 'Bildiği çok, anlatsın.', '"Önce dinle" diyormuş.', 'Haklı da.', 'Yaş başka bilgi.', 'Bir genç tabure çakmış.', 'Öğretene bak sen.'],
+  t: ['{who} gençleri toplamış.', 'Bildiği çok, anlatsın.', '"Önce dinle" diyormuş.', 'Haklı da.', 'Yaşın bilgisi başka.', 'Bir genç tabure çakmış.', 'Öğretene bak sen.'],
 });
 
 export const TROUBLE_SCENES = S;

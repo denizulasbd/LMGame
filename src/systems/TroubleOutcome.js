@@ -87,7 +87,7 @@ export class TroubleOutcome {
       }
       case 'purse.job':
         addCoins(who, R.wage);
-        if (!who.workplaceId) this.hire(who);
+        if (!who.workplaceId && !who.retired) this.hire(who); // emekliye akşam işi kalıcı iş olmaz
         this.note(`${who.name} kesesini doldurdu`);
         break;
       case 'purse.loan': addCoins(who, R.loan); this.note(`${who.name} kasadan borç aldı`); break;

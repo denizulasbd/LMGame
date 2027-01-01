@@ -109,12 +109,24 @@ const save = await page.evaluate(({ raw }) => {
   echo57.nights(3);
   off?.();
   const bytes = new TextEncoder().encode(JSON.stringify(game.state.echoes)).length;
-  return { changes, same: before === after, back: !back.fail, returns, bytes };
+  // Boş kese: akşam işi emekli olanı kalıcı işe geri döndürmez
+  H.load(raw);
+  H.prepare('purse', 'job');
+  const poor = H.call('purse', { o: 'job' });
+  let elder = 'sahne yok';
+  if (!poor.fail && H.window()) {
+    const c = game.scenes.current.world.getCharacter(poor.w);
+    c.retired = true;
+    c.workplaceId = null;
+    elder = H.choose('job') && c.workplaceId === null ? 'işsiz' : `iş ${c.workplaceId}`;
+  }
+  return { elder, changes, same: before === after, back: !back.fail, returns, bytes };
 }, { raw });
 results.push({ name: 'gencin yolu: çıraklık gerçekten başlar', ok: /çırak/.test(save.changes.path ?? ''), detail: save.changes.path });
 results.push({ name: 'bulunan yavru: kasabaya yeni bir evcil hayvan katılır', ok: /katıldı/.test(save.changes.pup ?? ''), detail: save.changes.pup });
 results.push({ name: 'dönüş beklerken kaydet-aç: hiçbir şey kaybolmaz', ok: save.same && save.back, detail: JSON.stringify(save) });
 results.push({ name: 'dönüş bir kez olur', ok: save.returns === 1, detail: `${save.returns}` });
+results.push({ name: 'boş kese: akşam işi emekliyi işe geri döndürmez', ok: save.elder === 'işsiz', detail: save.elder });
 results.push({ name: '57 alanı dertlerle birlikte en çok 1,5 KB', ok: save.bytes <= 1536, detail: `${save.bytes} bayt` });
 
 // Karar sohbetleri: her konuya uyan söz en çok %10, aynı açılış iki gün üst üste gelmez
