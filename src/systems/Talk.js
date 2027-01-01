@@ -19,7 +19,7 @@ import { fireflyIntensity } from '../data/weather.js';
 import { TOWN_TIERS } from '../data/town.js';
 import { YEAR_WISHES } from '../data/yearWishes.js';
 import { MASTERPIECES } from '../data/masterpieces.js';
-import { genitive, dative, accusative, ablative } from '../utils/turkish.js';
+import { genitive, dative, accusative, ablative, clitic } from '../utils/turkish.js';
 import { getFriendship, isFamily, pairKey } from './Friendship.js';
 import { hasTag } from './Chemistry.js';
 import { feudCount } from './Grudge.js';
@@ -37,6 +37,7 @@ import {
   charNewsCountToday,
 } from './SpeechFilter.js';
 import { newsForPair, pairDiscussedRecently } from './TalkNews.js';
+import { DECISION_LOW } from '../data/troubleStory.js';
 import { talkEcho } from './Echoes.js'; // (57)
 
 const FLOWER_TYPES = new Set(['flowerBed', 'flowerFence', 'flowerCart', 'planter', 'royalRoseGarden']);
@@ -307,9 +308,9 @@ function personVars(who, other = null) {
 }
 
 /** (57) Kararın adları, ekli hâlleriyle: {who}, {who:acc}, {dog:dat}... */
-function decisionVars(names) {
+export function decisionVars(names) {
   const out = {};
-  for (const [k, v] of Object.entries(names)) if (v) Object.assign(out, { [k]: v, [`${k}:gen`]: genitive(v), [`${k}:dat`]: dative(v), [`${k}:acc`]: accusative(v), [`${k}:abl`]: ablative(v) });
+  for (const [k, v] of Object.entries(names)) if (v && typeof v !== 'string') out[k] = v; else if (v) Object.assign(out, { [k]: v, [`${k}:gen`]: genitive(v), [`${k}:dat`]: dative(v), [`${k}:acc`]: accusative(v), [`${k}:abl`]: ablative(v), [`${k}:da`]: clitic(v) });
   return out;
 }
 
@@ -943,8 +944,20 @@ function pickEntry(state, who, pool, env, vars, start, openTag = null, usedSet =
   return null;
 }
 
+// (57.1) Karar sohbeti: açılış cümlesi iki gün üst üste gelmez (gün içinde aynı cümle sürebilir). Kayda yazılmaz.
+const decisionOpens = new WeakMap();
+function freshOpens(state, pool) {
+  const used = decisionOpens.get(state);
+  if (!used) return pool;
+  const day = state.time.day;
+  const open = pool.filter((e) => used.get(e.t ?? e) !== day - 1);
+  const today = open.filter((e) => used.get(e.t ?? e) === day);
+  return today.length ? today : open;
+}
+
 function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
   const { topic, vars, news, variant, envExtra } = cand;
+  const decision = topic.id === 'town_decision'; // (57.1) her sözü o karara bağlı kalır
   const block = (variant && topic.variants?.[variant]) ? topic.variants[variant] : topic;
 
   let speaker = a;
@@ -969,8 +982,12 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
 
   // 1. Söz: açılış + konu
   const openPool = isHeardNews && block.heardOpen?.length ? block.heardOpen : block.open;
-  const openEntry = pickEntry(state, speaker, openPool, env, vSpeaker, idx, null, usedThisChat);
+  const openEntry = pickEntry(state, speaker, decision ? freshOpens(state, openPool) : openPool, env, vSpeaker, idx, null, usedThisChat);
   if (!openEntry) return null;
+  if (decision) {
+    if (!decisionOpens.has(state)) decisionOpens.set(state, new Map());
+    decisionOpens.get(state).set(openEntry.raw, state.time.day);
+  }
   const openTag = openEntry.tag;
 
   // 2. Söz: dinleyicinin ruh hâli ya da kişiliğine göre karşılık
@@ -978,7 +995,12 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
   const voice = listenerVoice(listener);
   let replyEntry = null;
   let replyTone = topic.tone;
-  if (lowMood) {
+  if (lowMood && decision) {
+    // Yorgun ya da dalgın komşu da o karardan söz ederek karşılık verir
+    replyEntry = pickEntry(state, listener, DECISION_LOW[variant.split(/[.|~]/)[0]], env, vListener, idx + 1, null, usedThisChat)
+      ?? pickEntry(state, listener, block.reply?.default, env, vListener, idx + 1, openTag, usedThisChat);
+    replyTone = 'gentle';
+  } else if (lowMood) {
     let moodPool;
     if (topic.id === 'bond_old_quarrel') moodPool = LOW_MOOD_REPLIES.apology;
     else if (openEntry.text.includes('?')) moodPool = LOW_MOOD_REPLIES.question;
@@ -1009,8 +1031,8 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
   ];
 
   // Ruh hâli düşük dinleyici: dostu fark edip ilgilenir; tanışıklığı az olan da nazikçe kısa ilgi gösterip kapatır
-  const friendNoticed = lowMood && score >= 25 && targetLen >= 3;
-  const politeEnd = lowMood && score < 25;
+  const friendNoticed = lowMood && !decision && score >= 25 && targetLen >= 3;
+  const politeEnd = lowMood && !decision && score < 25;
   if (friendNoticed) {
     const t3 = pickEntry(state, speaker, LOW_MOOD_REPLIES.friendNotice, env, vSpeaker, idx + 2, null, usedThisChat);
     if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3.text, tone: 'gentle' });
@@ -1035,7 +1057,7 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
     // 3 kişilik sohbette üçüncü kişi 3. sözde konuşur ki erken kapanışta bile söz hakkı boşa gitmesin
     let thirdAdded = false;
     if (targetLen >= 3) {
-      if (third) {
+      if (third && !decision) {
         const tv = listenerVoice(third);
         const t3 = pickEntry(state, third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, env, { name: speaker.name }, idx + 2, null, usedThisChat)
           ?? pickEntry(state, third, TALK_THIRD_CHIMES.default, env, { name: speaker.name }, idx + 2, null, usedThisChat);

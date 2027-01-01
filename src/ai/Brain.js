@@ -201,6 +201,9 @@ export class Brain {
       if (plan) return plan;
     }
     // (29.2) bıkkın, tükenmiş ya da üşüyerek uyanmış sakin dinlenmeye çok daha erken yönelir
+    // (57.1) söz verilen akşam sofrası, yorgunluk kestirmesinden önce
+    const table = this.habits?.table(c, hour);
+    if (table) return table;
     // (29.3) "Tükenmek" korkusu: biraz daha erken dinlenir
     if (bedtime || needs.energy < profile.thresholds.energy + (c.mood.shirk ? MOOD_RULES.shirkEnergyBonus : 0) + c.drive.energyBonus) {
       const plan = this.planSleep(c, !bedtime);
@@ -232,6 +235,10 @@ export class Brain {
       if (plan) return plan;
     }
 
+    // (57.1) komşu derdinin süren karşılığı (yarın dinlen, akşam sofrası, gece yürüyüşü...)
+    const habit = this.habits?.plan(c, hour);
+    if (habit) return habit;
+
     let onBreak = false;
     if (isWorkHours(hour) && !c.isChild) {
       // (29.2) gururlu / akıştaki / ilhamlı sakin mola vermez (zar yine atılır: üretecin sırası değişmez)
@@ -253,7 +260,11 @@ export class Brain {
         const plan = (c.apprenticeship && this.apprenticeship?.planFor(c)) || this.planWork(c);
         // (29.2) bıkkın / tükenmiş / üşümüş sakin ağır işten (maden, taş ocağı, inşaat) kaçınır; öncelikli iş emri hariç
         if (plan && c.mood.shirk && MOOD_RULES.heavyWork.includes(plan.activity) && !(plan.jobId && this.jobs.getJob(plan.jobId)?.urgent)) onBreak = true;
-        else if (plan) return plan;
+        else if (plan) {
+          const left = this.habits ? this.habits.workCap(c, hour, plan.duration) : plan.duration; // (57.1) işi vaktinde bırak
+          if (left !== null) return left === plan.duration ? plan : { ...plan, duration: left };
+          onBreak = true;
+        }
       } else {
         onBreak = true;
       }

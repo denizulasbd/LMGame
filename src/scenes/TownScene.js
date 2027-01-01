@@ -94,6 +94,11 @@ import { SocialSystem } from '../systems/SocialSystem.js';
 import { TalkSystem } from '../systems/TalkSystem.js'; // (55)
 import { MahalleSystem } from '../systems/MahalleSystem.js'; // (56)
 import { EchoSystem } from '../systems/EchoSystem.js'; // (57)
+import { TroubleSystem } from '../systems/TroubleSystem.js'; // (57.1)
+import { TroubleHabitSystem } from '../systems/TroubleHabitSystem.js';
+import { TroubleOutcome } from '../systems/TroubleOutcome.js'; // (57.1)
+import { drawTroubleMark, hitTrouble } from '../rendering/TroubleMark.js'; // (57.1)
+import { freeSpot } from '../ui/freeArea.js'; // (57.1)
 import { queueEchoes, collectEchoLights } from '../rendering/EchoProps.js'; // (57)
 import { WeddingConfetti } from '../rendering/WeddingConfetti.js';
 import { GoldenAgeSystem } from '../systems/GoldenAgeSystem.js';
@@ -363,6 +368,10 @@ export class TownScene extends Scene {
     this.storyArcs = new StoryArcSystem(this.game, { dilemmas: () => this.dilemmas }, { attract: this.attract }); // (40.5) sabah 10:00'da normal ikilemden önce çalışır (arka arkaya pencere olmasın)
     this.echoes = new EchoSystem(this.game, this.world, { loyalty: this.loyalty, behavior: this.behavior, population: this.population, mahalle: this.mahalle, dilemmas: () => this.dilemmas, townEvents: this.townEvents }, { attract: this.attract }); // (57) karar penceresi açılmadan önce kurulur (görüşler)
     this.dilemmas = new DilemmaSystem(this.game, this.world, new Random(life + 10), { economy: this.economy, population: this.population, loyalty: this.loyalty, chemistry: this.chemistry, moodlets: this.moodlets, health: this.health, desertion: this.desertion, relationships: this.relationships }, { attract: this.attract });
+    // (57.1) Komşunun Gönlü: derdi olan sakin meydanda bekler (kararlar ve anlar kurulduktan sonra)
+    const outcome = new TroubleOutcome(this.game, this.world, { relationships: this.relationships, family: this.family, behavior: this.behavior, apprenticeship: this.apprenticeship, animals: this.animals, echoes: () => this.echoes, habits: () => this.habits });
+    this.habits = new TroubleHabitSystem(this.game, this.world, { behavior: this.behavior, apprenticeship: this.apprenticeship }); // (57.1) süren karşılıklar
+    this.troubles = new TroubleSystem(this.game, this.world, { behavior: this.behavior, mahalle: this.mahalle, dilemmas: () => this.dilemmas, outcome }, { attract: this.attract });
     this.expeditions = new ExpeditionSystem(this.game, this.world, { economy: this.economy, health: this.health, dilemmas: this.dilemmas }, new Random(life + 17));
     // (26.3) Gezgin Konuklar: Seyyar Ozan, Nadir Takasçı, Yaşlı Seyyah (kendi üreteci seed + 34; Altın Çağ'dan sonra)
     this.guestSystem = new GuestSystem(this.game, this.world, new Random(life + 34), { expeditions: this.expeditions, economy: this.economy, attract: this.attract });
@@ -444,6 +453,7 @@ export class TownScene extends Scene {
       this.stall, // (54.1) şenlik tezgâhı: sahneden hemen önce
       this.festivalScene, // (53) şenlik perdeleri: davranış ve şenlik sistemlerinden sonra
       this.echoes, // (57) kararların aynı gün anı, akşamüstü anları ve dönüşleri
+      this.troubles, // (57.1) meydanda seni bekleyen komşu
       this.mahalle, // (56) sıradan gün mahalle sahneleri (sohbet sisteminden önce: katılanlar sohbete alınmaz)
       this.talk, // (55) karşılıklı sohbetler (şenlik sahnesinden sonra: sahne varken susar)
       this.feastSystem,
@@ -501,6 +511,8 @@ export class TownScene extends Scene {
       this.talk, // (55)
       this.mahalle, // (56)
       this.echoes, // (57)
+      this.troubles, // (57.1)
+      this.habits,
       this.crafting,
       this.equipmentWear, // (40.1)
       this.marketCycle, // (40.2)
@@ -1112,6 +1124,11 @@ export class TownScene extends Scene {
       this.game.events.emit('ui:openTrade');
       return;
     }
+    // (57.1) Meydanda bekleyen komşuya ya da işaretine dokunmak derdini dinlemektir (geniş dokunma alanı)
+    if (hitTrouble(this.troubles, this.camera, click, this.animationTime)) {
+      this.game.events.emit('ui:talkTrouble');
+      return;
+    }
     // (14. aşama) Kediye / köpeğe tıklamak onu sever: sevinçle zıplar, kalpler uçuşur
     const pet = this.game.state.animals.find((a) => a.hitTest?.(point.x, point.y));
     if (pet) {
@@ -1180,8 +1197,9 @@ export class TownScene extends Scene {
     const { renderer } = this.game;
     const viewW = renderer.width / this.camera.zoom;
     const viewH = renderer.height / this.camera.zoom;
-    const tx = character.x - viewW / 2;
-    const ty = character.y - 8 - viewH / 2;
+    const spot = this.followId === null ? freeSpot(renderer.canvas) : { x: 0.5, y: 0.5 }; // (57.1) kartların altında kalmasın
+    const tx = character.x - viewW * spot.x;
+    const ty = character.y - 8 - viewH * spot.y;
     const k = 1 - Math.exp(-dt * FOLLOW_SMOOTHING);
     this.camera.x += (tx - this.camera.x) * k;
     this.camera.y += (ty - this.camera.y) * k;
@@ -1195,8 +1213,9 @@ export class TownScene extends Scene {
   glideTo(place, dt) {
     const { camera, game: { renderer } } = this;
     const k = 1 - Math.exp(-dt * FOLLOW_SMOOTHING);
-    const tx = place.x - renderer.width / camera.zoom / 2;
-    const ty = place.y - 8 - renderer.height / camera.zoom / 2;
+    const spot = freeSpot(renderer.canvas);
+    const tx = place.x - (renderer.width / camera.zoom) * spot.x;
+    const ty = place.y - 8 - (renderer.height / camera.zoom) * spot.y;
     const from = { x: camera.x, y: camera.y };
     camera.x += (tx - camera.x) * k;
     camera.y += (ty - camera.y) * k;
@@ -1393,6 +1412,7 @@ export class TownScene extends Scene {
       for (const crew of this.world.crews) crew.drawOverlay(renderer); // (39.0) Kervan Ustaları
       for (const animal of this.game.state.animals) animal.drawOverlay(renderer);
       if (!this.cinematic) this.mahalle.drawOverlay(renderer, this.animationTime); // (56)
+      if (!this.cinematic) drawTroubleMark(renderer, this.troubles, this.animationTime); // (57.1)
     });
     // (25.2) Usta / çırak / bilge konuşma baloncukları (ekran koordinatında, net yazı)
     layer('balonlar', 'screen', () => {

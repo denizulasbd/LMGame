@@ -30,6 +30,12 @@ export function genitive(name) {
   return `${name}'${endsWithVowel(name) ? 'n' : ''}${vowel}n`;
 }
 
+/** "de / da" bağlacı (ayrı yazılır): "Doğa da", "Elif de". */
+export function clitic(name) {
+  const v = lastVowel(name);
+  return `${name} d${BACK.includes(v) || 'âû'.includes(v) ? 'a' : 'e'}`;
+}
+
 /** Ayrılma eki: "Leyla'dan", "Mert'ten", "Elif'ten", "Deniz'den". */
 export function ablative(name) {
   const v = lastVowel(name);

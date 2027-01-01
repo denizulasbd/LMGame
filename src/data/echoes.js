@@ -1,8 +1,18 @@
 // (57) Sözün Ağırlığı: sayılar ve ortak metinler. Kararın dört adımı: görüş (echoViews.js), aynı gün sahnesi ve iz (echoScenes.js), sohbet
 // (echoTalk.js), dönüş (echoReturns.js). Saf kurallar systems/Echoes.js, yer bulma systems/EchoPlaces.js, yürütme systems/EchoSystem.js.
+import { TROUBLES } from './troubles.js';
+import { TROUBLE_SHORT } from './troubleStory.js';
 export const ECHO = {
   dilemmas: ['refugees', 'bards', 'storm', 'wolves', 'masterOffer', 'neighborFeud', 'drought', 'census', 'plagueRumor', 'travelingTheater', 'lostChild', 'bumperHarvest'],
   maxBytes: 1000, // state.echoes'in kayıttaki üst sınırı
+  momentRaidHours: 6, // (57.1) küçük dert anı yalnız baskın bu kadar yakınken ertelenir
+  totalBytes: 1536, // (57.1) dert alanıyla birlikte üst sınır
+  troubleLate: 19, // (57.1) bu saatten sonra verilen cevabın anı ertesi sabaha kalır
+  troublePatience: 18, // (57.1) dert anındaki adı belli sakin bu kadar fazla açlığa dayanır
+  troubleExtraWait: 45, // (57.1) dert anında yan oyuncu bu kadar oyun dakikası beklenir
+  troubleNoon: 12, // (57.1) ertesi gün bu saatten sonra, işteki de kısa an için çağrılır
+  witness: 8, // (57.1) anı gören sakinin en uzak olduğu karo
+  cardAfter: 30, // (57.1) derdin kartı an başladıktan bu kadar oyun dakikası sonra okunur
   maxItems: 7, // aynı anda izlenen karar
   views: { max: 3, chars: 70, pleased: 3, hurt: -2 }, // dinlenen / dinlenmeyen görüş sahibinin sadakati
   speechChars: 45,
@@ -73,10 +83,12 @@ export const ECHO_TEXT = {
 export const ECHO_NAMES = {
   refugees: 'Sığınmacı Kafilesi', bards: 'Gezgin Ozanlar', storm: 'Fırtına', wolves: 'Kurt Sürüsü', masterOffer: 'Şehirden İş Teklifi', neighborFeud: 'Komşu Husumeti',
   drought: 'Kuraklık', census: 'Kraliyet Sayımı', plagueRumor: 'Salgın Söylentisi', travelingTheater: 'Seyyar Tiyatro', lostChild: 'Kayıp Çocuk', bumperHarvest: 'Bereketli Hasat',
+  ...Object.fromEntries(Object.entries(TROUBLES).map(([k, t]) => [k, t.name])), // (57.1) komşu dertleri
 };
 
 // Yıllık satırı: karar ile dönüşü bir arada, kısa. {who} / {who2} ekli kullanılabilir.
 export const ECHO_SHORT = {
+  ...TROUBLE_SHORT, // (57.1) 'dert.seçenek' (ters giden: '~')
   'refugees.feed': 'kafile doyuruldu, tohumla döndü', 'refugees.recruit': '{who} kaldı, eski yoldaşları ziyarete geldi', 'refugees.decline': 'kafile geri çevrildi, komşu köy yanına aldı',
   'bards.fair': 'panayır kuruldu, kasabanın türküsü oldu', 'bards.show': 'bir akşam çalındı, geriye ninni kaldı', 'bards.decline': 'ozanlar uğurlandı, takılmalı bir dörtlük yolladı',
   'storm.fortifyIron': 'damlar demirle bağlandı, çoban peynir getirdi', 'storm.fortifyStone': 'damlar kalasla tutuldu, kalastan sıra çıktı', 'storm.risk': 'şansa güvenildi, çoban yardıma geldi',

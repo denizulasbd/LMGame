@@ -37,6 +37,7 @@ import { clamp } from '../utils/math.js';
 import { stormResistance } from './ResearchSystem.js';
 import { arcChapterDef } from './StoryArcs.js'; // (40.5)
 import { askDef, keyOf, dryHold, townBusy } from './Echoes.js'; // (57)
+import { windowDef } from './Troubles.js'; // (57.1)
 import { isRainActive, WEATHER_TYPES } from '../data/weather.js';
 
 /** Bir olayın başlığı (kışın fırtına "Kar Fırtınası"). */
@@ -120,7 +121,20 @@ export class DilemmaSystem {
     if (active?.kind === 'adventure') return ADVENTURES[active.id];
     if (active?.kind === 'arc') return arcChapterDef(active.arcId, active.chapter, active.traceId, active.variant ?? 0, active.vars ?? null);
     if (active?.kind === 'echo') { const echo = this.state.echoes?.q.find((e) => keyOf(e) === active.id && Number.isFinite(e.r) && !e.y); return echo ? askDef(this.state, echo) : null; } // (57)
+    if (active?.kind === 'trouble') return windowDef(this.state, { k: active.id, w: active.who, w2: active.who2 ?? null }, active.pet ?? null); // (57.1)
     return DILEMMAS[active?.id];
+  }
+
+  /** (57.1) Derdi olan sakine dokunuldu: pencere açılır ve oyun ancak şimdi durur. Takvimi ve geçmişi etkilemez. */
+  openTrouble(cur) {
+    const d = this.dilemma;
+    const active = { id: cur.k, kind: 'trouble', who: cur.w, who2: cur.w2 ?? null, ...(cur.pet ? { pet: cur.pet } : {}) };
+    if (this.attract || d.active || !this.definitionFor(active)) return false;
+    d.active = { ...active, remaining: DILEMMA_SCHEDULE.timeoutSeconds, wasPaused: this.state.time.paused };
+    this.publishOptions();
+    this.events.emit('time:setPaused', true);
+    this.events.emit('dilemma:opened', { active: d.active });
+    return true;
   }
 
   /** (57) Eski bir kararın dönüşündeki ikinci küçük seçim: aynı pencere. Takvimi ve geçmişi etkilemez. */
@@ -388,6 +402,18 @@ export class DilemmaSystem {
       active.text = def.text;
       return;
     }
+    if (active.kind === 'trouble') {
+      // (57.1) sakin kendi ağzından konuşur; seçeneklerin altında ipucu (kesin sonuç söylenmez)
+      active.options = def.options.map((o) => {
+        const status = o.ok ? this.optionStatus(o) : { ok: false, reason: o.reason };
+        return { id: o.id, ...status, cost: { ...(o.cost ?? {}) }, label: o.label, detail: o.detail };
+      });
+      active.defaultId = (def.options.find((o, i) => o.default && active.options[i].ok) ?? def.options.find((o, i) => active.options[i].ok) ?? def.options[0]).id;
+      active.views = def.views;
+      Object.assign(active, { title: def.title, text: def.text, icon: def.icon });
+      active.portraits = this.portraitsOf(active);
+      return;
+    }
     if (active.kind === 'echo') {
       // (57) etkisi ve bedeli orta oyun kartlarıyla aynı biçimde yazılı
       const names = { who: this.world.getCharacter(active.who)?.name, who2: this.world.getCharacter(active.who2)?.name };
@@ -436,6 +462,10 @@ export class DilemmaSystem {
     }
     if (d.active.kind === 'echo') {
       this.chooseEcho(optionId, auto);
+      return;
+    }
+    if (d.active.kind === 'trouble') {
+      this.chooseTrouble(optionId, auto);
       return;
     }
     const def = DILEMMAS[d.active.id];
@@ -504,6 +534,32 @@ export class DilemmaSystem {
     this.apply('echo', option.effect ?? {}, { who: this.world.getCharacter(who), who2: this.world.getCharacter(who2) }, true);
     if (!wasPaused) this.events.emit('time:setPaused', false);
     this.events.emit('echo:chosen', { id, option, auto });
+    return undefined;
+  }
+
+  /** (57.1) Derdin cevabı: bedeli ödenir, küçük etkisi uygulanır; hayatı değiştirmek TroubleSystem'in işi ('trouble:chosen'). */
+  chooseTrouble(optionId, auto) {
+    const d = this.dilemma;
+    const def = this.definitionFor(d.active);
+    if (!def) return this.publishOptions();
+    this.publishOptions();
+    const openId = (id) => d.active.options.find((o) => o.id === id);
+    let option = def.options.find((o) => o.id === optionId);
+    if (!option || !openId(option.id)?.ok) {
+      if (!auto) {
+        if (option) this.events.emit('toast', { text: openId(option.id).reason, tone: 'warn', icon: def.icon });
+        return undefined;
+      }
+      option = def.options.find((o) => o.id === d.active.defaultId);
+    }
+    const active = { ...d.active };
+    const { wasPaused } = d.active;
+    d.active = null;
+    this.economy.spend(option.cost ?? {});
+    this.apply('trouble', option.effect ?? {}, { who: this.world.getCharacter(active.who), who2: this.world.getCharacter(active.who2) }, true);
+    if (!wasPaused) this.events.emit('time:setPaused', false);
+    this.events.emit('trouble:chosen', { active, option, auto });
+    this.events.emit('toast', { text: option.result, tone: 'info', icon: def.icon });
     return undefined;
   }
 

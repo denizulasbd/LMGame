@@ -107,6 +107,8 @@ export class StoryFeed {
       bar,
     ]);
     void dir;
+    // (57.1) kapını çalan komşunun kartına dokunmak da dinlemektir
+    if (card.action?.type === 'trouble') root.addEventListener('click', (e) => { if (!e.target.closest('button')) this.events.emit('ui:storyAction', { uid: card.uid }); });
     return { root, bar, action, star, story, text, last: '' };
   }
 
@@ -124,6 +126,8 @@ export class StoryFeed {
     this.mapHint.hidden = Boolean(hidden) || !this.legendOn || (game.scenes.current?.selectedId ?? null) !== null;
     if (hidden) return;
     dir.tick(dt, { paused: game.state.time.paused, hovered: this.hover && !pointerMode.touch }); // (50.0) dokunuşun sahte 'üstüne gelme'si kartı tutmasın
+    // (57.1) başka bir kayıt açılınca kart numaraları baştan başlar: eski kartın kutusu yeni karta kullanılmaz
+    if (dir !== this.dir) { this.dir = dir; this.cardKey = null; this.nodes.clear(); }
     const state = game.state;
     const key = dir.visible.map((c) => c.uid).join(',');
     if (key !== this.cardKey) {

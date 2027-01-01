@@ -79,7 +79,7 @@ export function bondColorOf(a, b, score) {
 
 /** Düşünce balonu bu sakinin başında şu dakikada görünür mü (saf)? */
 export function thoughtVisible(c, totalMinutes) {
-  if (!c.visible || c.isChild || c.isSleeping || c.speech || c.role) return false;
+  if (!c.visible || c.isChild || c.isSleeping || c.speech || c.role || c._inMahalle === 'trouble') return false; // (57.1) bekleyenin başında yalnızca dert işareti
   if ((Math.floor(totalMinutes / THOUGHT_SLICE_MINUTES) + c.id) % THOUGHT_MODULUS !== 0) return false;
   const t = c.task;
   if (!t || t.phase !== 'perform') return false;
@@ -327,7 +327,7 @@ export class ExpressionLayer {
     }
     for (let i = 0; i < chars.length; i++) {
       const c = chars[i];
-      if (!c.visible) continue;
+      if (!c.visible || c._inMahalle === 'trouble') continue;
       if (!on && c.id !== selectedId && c.id !== hoveredId) continue;
       const mark = moodMarkOf(c);
       if (!mark) continue;

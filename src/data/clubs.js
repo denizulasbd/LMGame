@@ -45,6 +45,8 @@ export const CLUB_BELL = {
     'school', 'lecture', 'uniTalk', // Bilgelik Evi, Darülfünun
     'clubSession', 'clubSessionIn', // buluşmanın kendisi
     'play', 'keepsake', 'shop', 'mahalle', // çocuk oyunu, hatıra (kısa), alışveriş, mahalle sahnesi
+    'troubleRest', 'troubleQuiet', 'nightWalk', 'troubleTales', 'troubleGarden', 'troubleTeach', // (57.1) dert için verilen söz
+    'troubleChores', 'troubleJob', 'troubleTrial',
   ],
 };
 

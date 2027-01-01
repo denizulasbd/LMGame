@@ -12,22 +12,38 @@ import { DILEMMAS } from '../data/dilemmas.js';
 import { TRAITS } from '../data/characters.js';
 import { SKILLS } from '../data/skills.js';
 import { isRainActive } from '../data/weather.js';
-import { genitive, dative, accusative, ablative } from '../utils/turkish.js';
-import { getFriendship } from './Friendship.js';
+import { genitive, dative, accusative, ablative, clitic } from '../utils/turkish.js';
+import { getFriendship, isFamily } from './Friendship.js';
 import { primarySkill } from './SkillSystem.js';
 import { foodSupply } from './TownStatus.js';
 import { fillNames } from './Midgame.js';
+import { sanitizeTroubles } from './TroubleSave.js';
+import { TROUBLE, TROUBLES } from '../data/troubles.js';
+import { TROUBLE_SCENES, TROUBLE_RETURNS, TROUBLE_TALK_KID } from '../data/troubleStory.js';
 
-export const keyOf = (e) => `${e.k}.${e.o}`;
-export const sceneOf = (e) => ECHO_SCENES[keyOf(e)] ?? null;
-export const returnOf = (e) => ECHO_RETURNS[keyOf(e)] ?? null;
+// (57.1) Komşu dertlerinin cevapları da aynı düzende yaşar; ters giden seçimin anahtarı '~' ile biter (z: 1)
+const SCENES = { ...ECHO_SCENES, ...TROUBLE_SCENES };
+const RETURNS = { ...ECHO_RETURNS, ...TROUBLE_RETURNS };
+export const keyOf = (e) => `${e.k}.${e.o}${e.z ? '~' : ''}`;
+export const sceneOf = (e) => SCENES[keyOf(e)] ?? null;
+export const returnOf = (e) => RETURNS[keyOf(e)] ?? null;
 /** Dönüşün bugünkü hâli: kasabada genç yoksa gençlere dair parçalar değişir (def.noYouth). */
 export function returnFor(state, e) {
   const def = returnOf(e);
+  // (57.1) borç: kesesi kadar öder; iki işi deneme: seçtiği iş belliyse onu söyler
+  if (def?.part) { const paid = loanPaid(state, e); return paid >= TROUBLE.loan ? def : { ...def, ...(paid > 0 ? def.part : def.none) }; }
+  // (57.1) sevgi derdi: ikili bu arada sevgili olduysa dönüş bunu söyler
+  if (def?.paired && Number.isInteger(e.w2) && byId(state, e.w)?.partnerId === e.w2) return { ...def, now: def.paired.now, scene: { ...def.scene, say: def.paired.say } };
+  if (def?.noPick && !e.n?.[2]) return { ...def, ...def.noPick };
+  if (def?.alone && !hasYoung(state)) return { ...def, ...def.alone };
   if (!def?.noYouth || state.characters.some(isYoung)) return def;
   const { folk, say, ...rest } = def.noYouth;
   return { ...def, ...rest, scene: { ...def.scene, say, folk: def.scene.folk.map((f, i) => folk[i] ?? f) } };
 }
+/** (57.1) Borcun ödenen kısmı: ödendiyse kayıttaki tutar, ödenmediyse kesesinin yettiği. */
+export const loanPaid = (state, e) => (e.y !== undefined ? Number(e.y) || 0 : Math.max(0, Math.min(TROUBLE.loan, byId(state, e.w)?.coins ?? 0)));
+/** (57.1) Dinleyebilecek genç ya da çocuk var mı? (emeklinin masalı ve dersi) */
+export const hasYoung = (state) => state.characters.some((c) => !c.role && !c.away && (c.isChild || isYoung(c)));
 export const isYoung = (c) => !c.role && !c.isChild && !c.away && (c.lifeStage === 'youth' || c.age <= R.youthAge);
 export const isEchoDilemma = (id) => R.dilemmas.includes(id);
 export const echoesOf = (state) => state.echoes?.q ?? [];
@@ -148,7 +164,7 @@ export function likes(state, c, echo) {
 
 // ---------------------------------------------------------------------------------------------------------------- metin
 
-const SUFFIX = { gen: genitive, dat: dative, acc: accusative, abl: ablative };
+const SUFFIX = { gen: genitive, dat: dative, acc: accusative, abl: ablative, da: clitic };
 
 /** {who} / {who2:acc} / {dog:dat} / {town} yer tutucularını doldurur; adı bilinmeyen varsa null. */
 export function fillVars(text, vars = {}) {
@@ -167,7 +183,10 @@ export function varsOf(state, echo) {
     who: byId(state, echo.w)?.name ?? echo.n?.[0] ?? null,
     who2: byId(state, echo.w2)?.name ?? echo.n?.[1] ?? null,
     dog: echo.n?.[2] ?? null,
+    pet: echo.n?.[2] ?? null,
     town: state.townName,
+    pick: echo.k === 'path' ? echo.n?.[2] ?? null : null,
+    coins: echo.k === 'purse' ? loanPaid(state, echo) : null,
     // Aradan geçen günlerde büyümüş olabilirler
     ...(state.characters.some((c) => c.isChild) ? { kids: 'çocuklar', Kids: 'Çocuklar' } : { kids: 'gençler', Kids: 'Gençler' }),
   };
@@ -280,6 +299,27 @@ export function askDef(state, echo) {
 /** Karar yaşanırken kasabada mıydı? (sonradan gelen, kararı bilmez) */
 export const knows = (c, echo) => !(c.memories ?? []).some((m) => (m.kind === 'arrival' || m.kind === 'birth') && m.day > echo.d);
 
+/** (57.1) Bu derdi bu sakin bilir mi? Ailesi, ev arkadaşı, dostu; özel olmayan dertte anı görenler de. */
+export function hears(state, c, echo, secret = false) {
+  if (TROUBLES[echo.k]?.opts.find((o) => o.id === echo.o)?.secret) return false; // sır kalan karar konuşulmaz
+  if (secret) return confidants(state, echo).has(c.id);
+  const close = [echo.w, echo.w2].map((id) => byId(state, id)).filter(Boolean)
+    .some((o) => o === c || (o.homeId !== null && o.homeId === c.homeId) || isFamily(c, o) || getFriendship(state, c, o) >= TROUBLE.friend);
+  return close || Boolean(echo.s?.includes(c.id));
+}
+
+/** (57.1) Özel derdi (aşk, para) bilenler: ikisi, aynı evdeki yetişkinler, her birinin en yakın 1-2 dostu; en çok R.secretMax. */
+export function confidants(state, echo) {
+  const pair = [echo.w, echo.w2].map((id) => byId(state, id)).filter(Boolean);
+  const out = new Set(pair.map((c) => c.id));
+  const add = (c) => { if (c && out.size < TROUBLE.secretMax) out.add(c.id); };
+  const grown = state.characters.filter((c) => !c.role && !c.isChild && !c.away);
+  for (const o of pair) if (o.homeId !== null) for (const c of grown) if (c.homeId === o.homeId) add(c);
+  const tops = pair.map((o) => grown.filter((c) => !pair.includes(c) && getFriendship(state, c, o) >= TROUBLE.friend).sort((a, b) => getFriendship(state, b, o) - getFriendship(state, a, o) || a.id - b.id));
+  for (let i = 0; i < TROUBLE.secretFriends; i++) for (const list of tops) add(list[i]);
+  return out;
+}
+
 /**
  * İkisinin konuşabileceği en taze karar: { echo, variant, vars } ya da null. variant: 'refugees.feed|pro|yes' (açan beğendi, dinleyen katılıyor);
  * dönüşten sonra '|back|'. Kişisi ayrılmış / vefat etmiş karar konuşulmaz (şehre giden usta dışında).
@@ -290,6 +330,9 @@ export function talkEcho(state, a, b) {
   for (let i = list.length - 1; i >= 0; i--) {
     const e = list[i];
     if (!knows(a, e) || !knows(b, e)) continue;
+    const own = TROUBLES[e.k]; // (57.1) komşu derdini yalnızca gören ya da yakını bilir
+    if (own && !(hears(state, a, e, own.private) && hears(state, b, e, own.private))) continue;
+    if (own && a.isChild && (own.private || !TROUBLE_TALK_KID[e.k])) continue;
     if (day <= e.d) continue; // olan biten daha sürüyor; ertesi gün konuşulur
     const back = Number.isFinite(e.r) && !e.x;
     if (back ? day <= e.r || day - e.r > R.backTalkDays : day - e.d > R.talkDays) continue;
@@ -334,9 +377,12 @@ export function sanitizeEchoes(data) {
   if (!data || typeof data !== 'object' || !Array.isArray(data.q)) return null;
   const q = [];
   for (const e of data.q) {
-    if (!e || typeof e !== 'object' || !ECHO_SCENES[`${e.k}.${e.o}`] || !(int(e.d) >= 1) || !(int(e.u) >= 1)) continue;
+    if (!e || typeof e !== 'object' || !sceneOf(e) || !(int(e.d) >= 1) || !(int(e.u) >= 1)) continue;
     const out = { k: e.k, o: e.o, d: e.d, u: e.u };
-    for (const f of ['w', 'w2', 'r', 'hd']) if (int(e[f]) !== null) out[f] = e[f];
+    if (e.z) out.z = 1;
+    if (Array.isArray(e.s)) { const s = e.s.filter(Number.isInteger).slice(0, 6); if (s.length) out.s = s; } // (57.1) anı görenler
+    for (const f of ['w', 'w2', 'r', 'hd', 'dd', 'ld']) if (int(e[f]) !== null) out[f] = e[f]; // dd: anın günü, ld: sabah kartı
+    if (e.g) out.g = 1; // anın kartı verildi
     if (Array.isArray(e.n)) out.n = e.n.slice(0, 3).map((x) => str(x, 24));
     for (const f of ['p', 'p2']) { const v = pair(e[f]); if (v) out[f] = v; }
     if (Array.isArray(e.b)) { const b = e.b.filter(Number.isInteger).slice(0, 3); if (b.length) out.b = b; }
@@ -350,9 +396,11 @@ export function sanitizeEchoes(data) {
   }
   const out = { q: q.slice(-R.maxItems) };
   if (int(data.day) >= 1) out.day = data.day;
+  const t = sanitizeTroubles(data.t); // (57.1) bekleyen komşu ve son dertler
+  if (t) out.t = t;
   const l = data.live;
   if (l && int(l.i) !== null && l.i >= 0 && l.i < out.q.length && q.length === out.q.length && (l.b === 0 || l.b === 1) && Number.isFinite(l.e)) out.live = { i: l.i, b: l.b, e: Math.floor(l.e) };
-  return out.q.length || out.day ? out : null;
+  return out.q.length || out.day || out.t ? out : null;
 }
 
 /** Kararın izi ve sohbeti bitti mi? (dönüşü bekleyen karar silinmez) */
@@ -366,7 +414,8 @@ export function isSpent(echo, day) {
 export function pruneEchoesForSave(echoes) {
   const out = sanitizeEchoes(echoes);
   if (!out) return null;
-  const size = () => new TextEncoder().encode(JSON.stringify(out)).length;
+  // (57.1) dert alanının kendi küçük sınırı var (toplam en çok 1,5 KB); karar listesinin sınırı onsuz ölçülür
+  const size = () => new TextEncoder().encode(JSON.stringify({ ...out, t: undefined })).length;
   const drop = (i) => {
     out.q.splice(i, 1);
     if (!out.live) return;
@@ -374,7 +423,11 @@ export function pruneEchoesForSave(echoes) {
     else if (out.live.i > i) out.live.i--;
   };
   for (let i = 0; i < out.q.length && size() > R.maxBytes;) if (Number.isFinite(out.q[i].r)) drop(i); else i++;
-  for (const f of ['v', 'b', 'p2']) for (const e of out.q) if (size() > R.maxBytes) delete e[f];
+  for (const f of ['v', 'b', 's', 'p2']) for (const e of out.q) if (size() > R.maxBytes) delete e[f];
   while (size() > R.maxBytes && out.q.length > 1) drop(0);
+  // toplam sınır: önce yorgunluk sayımı (iki günde yeniden dolar), sonra en eski karar
+  const all = () => new TextEncoder().encode(JSON.stringify(out)).length;
+  if (all() > R.totalBytes && out.t) delete out.t.y;
+  while (all() > R.totalBytes && out.q.length > 1) drop(0);
   return out;
 }

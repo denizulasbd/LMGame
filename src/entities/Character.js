@@ -415,7 +415,8 @@ export class Character extends Entity {
 
   /** Y-sıralama anahtarı; oturan karakter bankın önünde kalsın diye yarım piksel öne alınır. */
   get sortY() {
-    return this.pose === 'sit' ? this.y + 0.5 : this.y;
+    // sortLift (57.1): meydanda seni bekleyen sakin yanından geçenlerin önünde durur
+    return (this.pose === 'sit' ? this.y + 0.5 : this.y) + (this.sortLift ?? 0);
   }
 
   setWaypoints(points) {

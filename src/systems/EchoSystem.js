@@ -7,6 +7,8 @@
 // Dışarıdan gelenler world.travelers'tadır: nüfusa, konuta, işe karışmaz. Sakinler yalnızca boşken (ya da iki işin arasında, kısa süre) katılır;
 // yazılı bedeli enerji olan seferberlikte işteki de çağrılır. Uyku, yemek, tedavi bölünmez. Zar çekmez.
 import { ECHO as R, ECHO_LOOKS, ECHO_TEXT, ECHO_NAMES, ECHO_SHORT } from '../data/echoes.js';
+import { TROUBLE, TROUBLES } from '../data/troubles.js';
+import { MOMENT, LATER } from '../data/troubleHabits.js';
 import { ACTIVITIES } from '../data/activities.js';
 import { Character } from '../entities/Character.js';
 import { isBedtime, isWorkHours } from '../ai/TraitProfile.js';
@@ -25,9 +27,10 @@ import { gateOf, targetsFor, footprint, findSpot } from './EchoPlaces.js';
 import { crowdWant, crewSize, crowdSeats, ownTiles, plazaSpot, crowdPlace, openSlots, chainSlots, searchPosts } from './EchoCrowd.js';
 import { childLost, dawnOf, hideChild, showChild } from './LostChild.js';
 import {
-  isEchoDilemma, echoesOf, sceneOf, returnOf, returnFor, isYoung, pickViews, dueDay, blockedBy, townBusy, soupTarget, effectOf, askDef, varsOf, fillVars, returnText, returnLine,
+  isEchoDilemma, echoesOf, sceneOf, returnOf, returnFor, isYoung, hasYoung, pickViews, dueDay, blockedBy, townBusy, soupTarget, effectOf, askDef, varsOf, fillVars, returnText, returnLine, loanPaid,
   parentsOf, portraitFor, isSpent, keyOf,
 } from './Echoes.js';
+import { payCoins, addCoins } from './Citizens.js';
 
 const T = 16;
 const propWidth = (kind) => getEchoSprite(kind)?.width ?? 16;
@@ -79,7 +82,7 @@ export class EchoSystem {
     on('time:newDay', () => this.onNewDay());
     on('time:hour', (hour) => this.onHour(hour));
     on('festival:started', ({ festival, fair } = {}) => { this.joinFestival(); this.onFestival(Boolean(festival || fair)); });
-    for (const name of ['crisis:fireStarted', 'revolt:started', 'rally:rung']) on(name, () => this.scenes.slice().forEach((s) => this.releaseFolk(s)));
+    for (const name of ['crisis:fireStarted', 'revolt:started', 'rally:rung']) on(name, () => this.scenes.slice().forEach((s) => (this.unheardTrouble(s) ? this.later(s) : this.releaseFolk(s))));
     on('weather:changed', () => this.buildTraces());
     on('building:placed', () => this.onGround());
     on('map:parcelOpened', () => (this.gate = null));
@@ -109,7 +112,7 @@ export class EchoSystem {
     const echo = this.state.echoes.q[live.i];
     delete this.state.echoes.live;
     if (!echo || live.e - this.state.totalMinutes < 20) return;
-    const def = live.b ? returnFor(this.state, echo)?.scene : sceneOf(echo);
+    const def = live.b ? returnFor(this.state, echo)?.scene : this.dayDef(echo);
     if (def) this.start(echo, live.b ? 'back' : 'day', def, { at: live.b ? echo.p2 : echo.p, until: live.e, inPlace: true });
     if (this.state.events.festival.active) this.joinFestival();
   }
@@ -147,13 +150,132 @@ export class EchoSystem {
     if (echo.o === 'ignore' && echo.k === 'plagueRumor') echo.b = homes(heard.fell);
     if (echo.o === 'give' && echo.k === 'bumperHarvest') echo.b = homes(heard.kind);
     this.hear(p, echo);
-    this.store.q = [...this.store.q.filter((e) => !isSpent(e, day)), echo];
-    while (this.store.q.length > R.maxItems) this.store.q.splice(Math.max(0, this.store.q.findIndex((e) => Number.isFinite(e.r))), 1);
+    this.remember(echo);
     if (echo.k === 'lostChild') this.hideLost(who);
-    const scene = sceneOf(echo).start ? null : this.start(echo, 'day', sceneOf(echo));
-    const place = scene ?? (who ? this.placeOf(echo, sceneOf(echo))[0] : null);
+    const scene = sceneOf(echo).start ? null : this.start(echo, 'day', this.dayDef(echo));
+    const place = scene ?? (who ? this.placeOf(echo, this.dayDef(echo))[0] : null);
     if (place) p.place = { x: place.x, y: place.y };
     this.events.emit('echo:started', { echo, scene });
+  }
+
+  /** İzlenen kararlara ekler (en çok R.maxItems: sığmazsa önce dönüşü yaşanmış olan gider). */
+  remember(echo) {
+    const day = this.state.time.day;
+    this.store.q = [...this.store.q.filter((e) => !isSpent(e, day)), echo];
+    while (this.store.q.length > R.maxItems) this.store.q.splice(Math.max(0, this.store.q.findIndex((e) => Number.isFinite(e.r))), 1);
+  }
+
+  /** Anın bugünkü hâli: (57.1) kasabada genç de çocuk da yoksa emeklinin dinleyeni ve kartı değişir (def.alone). */
+  dayDef(echo) {
+    const def = sceneOf(echo);
+    return def?.alone && !hasYoung(this.state) ? { ...def, ...def.alone } : def;
+  }
+
+  /** (57.1) Derdin cevabı da bir karardır: aynı listede, aynı an / iz / dönüş düzeniyle yaşar. Anın vakti story'dedir (MOMENT). */
+  keep(echo) {
+    this.remember(echo);
+    const def = this.dayDef(echo);
+    const { day, hour } = this.state.time;
+    const win = MOMENT[def?.when];
+    if (win) echo.dd = def.when !== 'morning' && hour < win[1] - 1 ? day : day + 1;
+    if (def?.later) echo.ld = day + 1;
+    const now = win ? echo.dd === day && hour >= win[0] : hour < R.troubleLate;
+    const scene = now && this.ready(echo) ? this.start(echo, 'day', def) : null;
+    this.events.emit('echo:started', { echo, scene });
+    return scene;
+  }
+
+  /** (57.1) Derdin anında adı geçenler: taşınan yeni taşınmışken, iş yerindeki an mesaideyken de gelir. */
+  troubleJoin(echo, def, rush = false) {
+    return TROUBLES[echo.k] ? { moved: true, atWork: rush || Boolean(def?.at?.startsWith('work:')), inside: Boolean(MOMENT[def?.when]) } : {};
+  }
+
+  /** (57.1) Anda adı geçenler (derdi olan ve öteki) gelebilecek durumda mı? */
+  ready(echo) {
+    if (townBusy(this.state, R.momentRaidHours)) return false; // şenlik, kriz: an sakin güne kalır
+    const hour = this.state.time.hour + this.state.time.minute / 60;
+    const def = this.dayDef(echo);
+    return (def?.folk ?? []).filter((f) => f.r).every((f) => this.mayJoin(this.world.getCharacter(f.r === 'who' ? echo.w : echo.w2), hour, { named: true, ...this.troubleJoin(echo, def) }));
+  }
+
+  /**
+   * (57.1) Derdin anı kendi vaktinde yaşanır: sabahın anı sabah, akşamın anı akşam. Vakitli an yalnız kişiler boşken kurulur; akşam
+   * olmazsa ertesi akşama kalır. Asıl sonucun kartı an oynarken (play), hiç oynayamazsa vakti geçince gelir.
+   */
+  troubleMoments(hour) {
+    const day = this.state.time.day;
+    let started = false;
+    for (const e of echoesOf(this.state)) {
+      if (!TROUBLES[e.k] || e.x) continue;
+      const def = this.dayDef(e);
+      if (!def) continue;
+      const playing = () => this.scenes.some((s) => s.echo === e);
+      // ikinci kart ertesi sabah, seçimin anı yaşandıktan sonra
+      if (e.ld && day >= e.ld && hour >= LATER.hour && !playing() && (e.p || day > e.ld)) { delete e.ld; this.moment(e, def.later?.card); }
+      if (Number.isFinite(e.r)) continue;
+      const win = MOMENT[def.when];
+      // vakti geçtiği ya da şenlik araya girdiği için başlayamayan vakitli an kaldırılır; akşamınki ertesi akşama kalır
+      if (win) for (const s of this.scenes.filter((x) => x.echo === e && x.kind === 'day' && x.phase === 'come')) if (hour >= win[1] || this.state.events.festival.active) this.later(s);
+      if (!e.p && !playing() && !started) {
+        if (win) {
+          if (day === (e.dd ?? e.d + 1) && hour >= win[0] && hour < win[1] && this.ready(e)) started = Boolean(this.start(e, 'day', def));
+        } else if (hour >= 8 && hour < R.troubleLate && day <= e.d + 1) {
+          const ok = this.ready(e);
+          const scene = ok || (day > e.d && hour >= R.troubleNoon) ? this.start(e, 'day', def) : null; // son fırsat: işin arasında kısa bir an
+          if (scene) { started = true; scene.rush = !ok; }
+        }
+      }
+      if (!def.card || e.g || playing()) continue;
+      if (!win) { if (!e.p && (day > e.d + 1 || (day > e.d && hour >= R.troubleLate))) this.sceneCard(e); continue; }
+      const due = e.dd ?? e.d + 1;
+      if (day < due || (day === due && hour < win[1])) continue;
+      if (def.when === 'evening' && !e.p && due < e.d + 3) e.dd = day === due ? day + 1 : day; // akşam kaçtı: ertesi akşam
+      else this.sceneCard(e);
+    }
+  }
+
+  sceneCard(echo) {
+    const def = this.dayDef(echo);
+    if (!def?.card || echo.g) return;
+    echo.g = 1;
+    // an hiç kurulamadıysa da bahsedilen yerde izi kalır
+    const spot = echo.p ? null : this.placeOf(echo, def)[0];
+    if (spot) echo.p = [spot.x, spot.y];
+    let text = def.card;
+    const key = keyOf(echo);
+    // Kese o anda el değiştirir; dostunda verecek yoksa bir tencere aş
+    if (echo.k === 'purse' && echo.o === 'tell' && !this.gift(echo)) text = returnOf(echo)?.none ?? text;
+    if (key === 'pup.keep~') this.sleepless(echo);
+    this.moment(echo, text);
+    this.buildTraces();
+  }
+
+  /** Anın kısa kartı ('trouble:moment': hikâye kartı ve günlük). */
+  moment(echo, template) {
+    const text = fillVars(template ?? '', varsOf(this.state, echo));
+    const who = this.world.getCharacter(echo.w);
+    if (!text || !who) return;
+    const place = echo.p ? { x: echo.p[0], y: echo.p[1] } : { x: who.tileX, y: who.tileY };
+    this.log.push({ t: 'moment', k: echo.k, o: echo.o, d: echo.d, day: this.state.time.day, hour: this.state.time.hour, text });
+    this.events.emit('trouble:moment', { k: echo.k, text, who, who2: this.world.getCharacter(echo.w2), place });
+  }
+
+  /** (57.1) purse.tell: dostu keseyi o akşam bırakır. Döner: verilen akçe. */
+  gift(echo) {
+    const who = this.world.getCharacter(echo.w);
+    const friend = this.world.getCharacter(echo.w2);
+    const amount = Math.max(0, Math.min(TROUBLE.loan, (friend?.coins ?? 0) - TROUBLE.poor));
+    if (!who || !amount || payCoins(friend, amount) === false) return 0;
+    addCoins(who, amount);
+    echo.y = String(amount);
+    return amount;
+  }
+
+  /** (57.1) Yavru gece ağladı: evdekiler o sabah uykusuz. */
+  sleepless(echo) {
+    const who = this.world.getCharacter(echo.w);
+    if (who?.homeId === null || who?.homeId === undefined) return;
+    for (const c of this.state.characters) if (c.homeId === who.homeId) c.needs.energy = Math.max(0, c.needs.energy - LATER.sleepLoss);
   }
 
   /** Görüşü sorulanlar: dinlenen sevinir, dinlenmeyen biraz kırılır (yalnızca onlar). Karşılanamayan dileği olan kırılmaz. */
@@ -197,6 +319,7 @@ export class EchoSystem {
   }
 
   onHour(hour) {
+    this.troubleMoments(hour);
     if (childLost(this.state)) this.lostMorning(hour);
     if (hour >= R.back.hours[0] && hour <= R.back.hours[1]) this.tryReturn(hour);
     if (hour >= R.daily.hour && hour < R.daily.until) this.tryDaily();
@@ -262,6 +385,7 @@ export class EchoSystem {
     echo.r = this.state.time.day;
     this.store.day = echo.r;
     echo.p2 = [scene.x, scene.y];
+    if (keyOf(echo) === 'purse.loan') this.repay(echo);
     const def = returnFor(this.state, echo);
     const place = { x: scene.x, y: scene.y };
     if (def.ask && this.dilemmas().openEcho(echo)) {
@@ -270,6 +394,14 @@ export class EchoSystem {
     }
     this.applyFx(echo, (echo.h && def.hurtFx) || def.fx);
     this.tell(echo, null, place);
+  }
+
+  /** (57.1) Borç sakinin kesesinden kasaya döner (yettiği kadarı). */
+  repay(echo) {
+    const who = this.world.getCharacter(echo.w);
+    const paid = loanPaid(this.state, echo);
+    if (who && paid && payCoins(who, paid) !== false) this.state.resources.gold = (this.state.resources.gold ?? 0) + paid;
+    echo.y = String(paid);
   }
 
   applyFx(echo, fx = {}) {
@@ -373,7 +505,8 @@ export class EchoSystem {
     this.syncTravelers();
     if (kind !== 'daily') this.store.live = { i: this.store.q.indexOf(echo), b: kind === 'back' ? 1 : 0, e: Math.floor(until ?? till ?? now + (def.h ?? 2) * 60 + R.scene.arriveMax) };
     if (def.find === 'start') this.findChild(scene);
-    if (inPlace || !scene.guests.length && kind !== 'day' && kind !== 'daily') this.play(scene);
+    // (57.1) komşu derdinin dönüşü kişileri gelince başlar (uzaktan gelen de yetişsin)
+    if (inPlace || !scene.guests.length && kind !== 'day' && kind !== 'daily' && !TROUBLES[echo.k]) this.play(scene);
     if (inPlace && def.find && echo.f && !scene.second) this.openSecond(scene, now); // kayıttan: çocuk zaten bulunmuştu
     if (kind === 'day') this.buildTraces();
     return scene;
@@ -454,13 +587,18 @@ export class EchoSystem {
   }
 
   /** Sakin bu ana çağrılabilir mi? named: konunun kişisi (iki işin arasında da gelir) · muster: seferberlik (işteki de gelir). */
-  mayJoin(c, hour, { named = false, muster = false } = {}) {
-    if (!c || c.role || c.away || c.emigrating || c.isSleeping || c.illness || c.isInjured || c.mood?.grief || c.newcomer || c.relocating || c.carrying) return false;
-    if (c._inMahalle || c._inTalk || c.sentence?.exile || c.crimePlan) return false;
-    if (isBedtime(c.profile, hour) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) + 4 || c.needs.energy < (muster ? 12 : (c.profile.thresholds?.energy ?? 22) + 4)) return false;
+  mayJoin(c, hour, { named = false, muster = false, moved = false, atWork = false, inside = false } = {}) {
+    if (!c || c.role || c.away || c.emigrating || c.isSleeping || c.illness || c.isInjured || c.mood?.grief || c.newcomer || (c.relocating && !moved) || c.carrying) return false;
+    // vakitli dert anı, adı geçeni küçük bir mahalle uğraşından da alır (MahalleSystem ayrılanı kendisi bırakır)
+    if ((c._inMahalle && !(inside && named && !String(c._inMahalle).startsWith('echo'))) || c._inTalk || c.sentence?.exile || c.crimePlan) return false;
+    if (isBedtime(c.profile, hour)) return false;
+    // vakitli dert anı kapı önünde kısacıktır: biraz acıkmış ya da yorgun olan da çıkar (uyuyan çağrılmaz)
+    if (!(inside && named) && (c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) + 4 || c.needs.energy < (muster ? 12 : (c.profile.thresholds?.energy ?? 22) + 4))) return false;
     const kind = c.task ? ACTIVITIES[c.task.activity]?.kind : 'idle';
     if (muster) return c.visible && ['work', 'leisure', 'social', 'idle'].includes(kind) && !c.task?.dateWithId && !c.task?.fireId;
-    if (named) return kind === 'idle' || ((kind === 'leisure' || kind === 'social') && c.visible && !['grieve', 'memorial', 'lecture', 'school'].includes(c.task?.activity));
+    if (named && atWork && kind === 'work') return !c.task?.fireId; // (57.1) iş yerindeki an: içeride çalışan da kapıya çıkar
+    // inside: vakitli dert anında (akşam sofrası gibi) içeride oturan da kapıya çıkar
+    if (named) return kind === 'idle' || ((kind === 'leisure' || kind === 'social') && (c.visible || inside) && !['grieve', 'memorial', 'lecture', 'school'].includes(c.task?.activity));
     return false;
   }
 
@@ -506,6 +644,17 @@ export class EchoSystem {
     for (const slot of scene.folk) if (slot.c) this.free(slot);
   }
 
+  /** (57.1) Derdin anı daha tek söz edilmeden alarmla bölündüyse, sakin bir vakte ertelenir. */
+  unheardTrouble(scene) {
+    return (scene.kind === 'day' || scene.kind === 'back' && !Number.isFinite(scene.echo.r)) && Boolean(TROUBLES[scene.echo.k]) && !scene.lines.length;
+  }
+
+  later(scene) {
+    delete scene.echo[scene.kind === 'day' ? 'p' : 'p2'];
+    delete this.store.live;
+    this.finish(scene);
+  }
+
   /** Yapı kuruldu: yollar yeniden hesaplanır; anın üstüne kurulduysa an nazikçe dağılır. */
   onGround() {
     this.gate = null;
@@ -537,16 +686,17 @@ export class EchoSystem {
       if (slot.c || slot.done || slot.crowd || slot.lost || slot.shut) continue;
       if (slot.r && slot.r !== 'seeker') {
         const c = this.roleOf(scene, slot.r);
-        if (c && (slot.open ? this.rested(c) : !scene.joined.has(c.id)) && this.mayJoin(c, hour, { named: true, muster })) this.claim(scene, slot, c);
+        if (c && (slot.open ? this.rested(c) : !scene.joined.has(c.id)) && this.mayJoin(c, hour, { named: true, muster, ...this.troubleJoin(echo, def, scene.rush) })) this.claim(scene, slot, c);
         continue;
       }
       const wantKid = slot.f === 'kid' && state.characters.some((c) => c.isChild && !c.away);
-      const fits = slot.f === 'youth' ? isYoung : (c) => (wantKid ? c.isChild : !c.isChild);
+      const fits = slot.f === 'youth' ? isYoung : slot.f === 'young' ? (c) => c.isChild || isYoung(c) : (c) => (wantKid ? c.isChild : !c.isChild);
       const taken = new Set([echo.w, echo.w2]);
       const spot = { x: scene.x + slot.s[0], y: scene.y + slot.s[1] };
       const free = world.characters.filter((c) => this.rested(c) && (slot.r === 'seeker' ? true : !taken.has(c.id)) && fits(c) && isEligibleForMahalle(state, c, hour, daily ? 40 : R.scene.joinFree, 0));
       let pool = free;
-      if (slot.f === 'youth' && !pool.length) pool = world.characters.filter((c) => fits(c) && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { named: true })); // konunun genci iki işin arasında da gelir
+      // Konunun genci iki işin arasında da gelir; (57.1) komşu derdinde yan oyuncu işinden de kısa bir mola verir
+      if ((slot.f === 'youth' || slot.f === 'young' || TROUBLES[echo.k]) && !pool.length) pool = world.characters.filter((c) => fits(c) && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { named: true, atWork: Boolean(TROUBLES[echo.k]) }));
       if (slot.r === 'seeker' && Number.isInteger(echo.w2)) { const c = world.getCharacter(echo.w2); pool = c && this.rested(c) && (free.includes(c) || this.mayJoin(c, hour, { named: true })) ? [c] : []; }
       if (!pool.length && muster && calls < (def.musterMax ?? R.crowd.crew.max)) pool = world.characters.filter((c) => !c.isChild && this.rested(c) && !taken.has(c.id) && this.mayJoin(c, hour, { muster: true }));
       const c = pool.sort((a, b) => Math.hypot(a.tileX - spot.x, a.tileY - spot.y) - Math.hypot(b.tileX - spot.x, b.tileY - spot.y) || a.id - b.id).find((x) => Math.hypot(x.tileX - spot.x, x.tileY - spot.y) <= 40);
@@ -727,6 +877,11 @@ export class EchoSystem {
     scene.phase = 'play';
     scene.playAt = now;
     for (const f of scene.folk) f.since = now;
+    // (57.1) Anı görenler (yakında, uyanık): dert yalnızca onların ve yakınlarının dilindedir
+    if (scene.kind === 'day' && TROUBLES[scene.echo.k] && !TROUBLES[scene.echo.k].private && !scene.echo.s) {
+      const seen = this.world.characters.filter((c) => !c.role && c.visible && !c.isSleeping && !c.illness && Math.hypot(c.x - scene.x * T, c.y - scene.y * T) <= R.witness * T);
+      if (seen.length) scene.echo.s = seen.slice(0, 6).map((c) => c.id);
+    }
     if (scene.endAt === null) {
       const long = scene.def.brief ? 80 : R.scene.minPlay;
       scene.endAt = scene.kind === 'daily' ? now + R.daily.play : scene.till ? Math.max(now + long, scene.till) : now + (scene.def.folk?.some((f) => f.r && f.r !== 'seeker') && scene.kind === 'back' ? Math.min(scene.def.h, R.scene.stayNamed / 60) : scene.def.h ?? 2) * 60;
@@ -734,6 +889,7 @@ export class EchoSystem {
     }
     if (scene.kind !== 'daily' && this.store.live) this.store.live.e = Math.floor(scene.endAt);
     if (scene.kind === 'back') this.fire(scene);
+    else if (scene.kind === 'day' && TROUBLES[scene.echo.k] && scene.echo.ld) scene.echo.ld = this.state.time.day + 1; // sabah kartı, anın ertesi sabahı
   }
 
   step(scene, tick) {
@@ -775,8 +931,11 @@ export class EchoSystem {
 
     if (scene.phase === 'come') {
       const crew = scene.def.crew ? scene.folk.filter((f) => f.crew).length : 0;
-      const ready = crew ? folk >= Math.ceil(crew * 0.7) : scene.guests.length ? home === scene.guests.length : folk >= Math.min(2, scene.def.need ?? 2);
       const waited = now - scene.born;
+      // (57.1) komşu derdinin anı adı geçenler gelince başlar; yan oyuncu en çok R.troubleExtraWait beklenir
+      const named = TROUBLES[scene.echo.k] && scene.folk.filter((f) => f.r);
+      const ready = named ? folk > 0 && named.every((f) => f.m?.arrived) && (folk >= Math.min(2, scene.folk.length) || waited >= R.troubleExtraWait)
+        : crew ? folk >= Math.ceil(crew * 0.7) : scene.guests.length ? home === scene.guests.length : folk >= Math.min(2, scene.def.need ?? 2);
       // Konunun kişileri olmadan başlamaz (işlerinin arası beklenir), ama sonsuza dek de beklemez
       const missing = scene.kind !== 'daily' && waited < (scene.guests.length ? R.scene.waitNamed : R.scene.waitPair) && scene.folk.some((f) => f.r && f.r !== 'seeker' && !f.soft && !f.lost && !f.done && !f.m?.arrived && this.roleOf(scene, f.r));
       if ((ready && !missing) || waited >= (scene.def.patience ?? (crew ? R.crowd.crew.wait : scene.kind === 'daily' ? 60 : scene.guests.length ? R.scene.arriveMax : R.scene.waitPair))) {
@@ -795,6 +954,8 @@ export class EchoSystem {
       }
       this.speak(scene, tick, p);
       this.measure(scene, now);
+      // (57.1) derdin kartı an yaşanırken, ilk sözler söylendikten sonra gelir
+      if (scene.kind === 'day' && TROUBLES[scene.echo.k] && (now >= scene.playAt + R.cardAfter || now >= scene.endAt)) this.sceneCard(scene.echo);
       if (now >= scene.endAt) this.leave(scene);
       return;
     }
@@ -809,7 +970,7 @@ export class EchoSystem {
     for (const slot of scene.folk) {
       if (!slot.r || slot.c || slot.done || slot.r === 'seeker') continue;
       const c = this.roleOf(scene, slot.r);
-      if (c && !c.task && !scene.joined.has(c.id) && this.mayJoin(c, hour, { named: true })) this.claim(scene, slot, c);
+      if (c && !c.task && !scene.joined.has(c.id) && this.mayJoin(c, hour, { named: true, ...this.troubleJoin(scene.echo, scene.def, scene.rush) })) this.claim(scene, slot, c);
     }
   }
 
@@ -821,8 +982,9 @@ export class EchoSystem {
       if (!c || slot.lost) continue; // bulunan çocuk anı bitene dek ailesinin yanındadır
       const stay = slot.called ? 120 : R.scene.stayNamed;
       const named = Boolean(slot.r) || slot.called;
+      const patient = slot.r && TROUBLES[scene.echo.k] ? R.troublePatience : 0; // (57.1) kısa dert anı: biraz acıkmış da kalır
       const out = named
-        ? (slot.busy && scene.phase !== 'come' && now - slot.since > stay) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) || isBedtime(c.profile, hour)
+        ? (slot.busy && scene.phase !== 'come' && now - slot.since > stay) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) - patient || isBedtime(c.profile, hour)
         : (isWorkHours(hour) && !c.isChild && !c.retired && Boolean(c.workplaceId)) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) || isBedtime(c.profile, hour);
       if (out) this.free(slot);
     }
@@ -966,6 +1128,8 @@ export class EchoSystem {
   }
 
   finish(scene) {
+    // (57.1) an kartı okunmadan dağılırsa kart yine gelir (ertelenen anda p silinmiştir)
+    if (scene.kind === 'day' && TROUBLES[scene.echo.k] && scene.playAt !== null && scene.echo.p !== undefined) this.sceneCard(scene.echo);
     this.releaseFolk(scene);
     if (scene.dog) this.freeDog(scene);
     this.scenes = this.scenes.filter((s) => s !== scene);
@@ -1001,9 +1165,9 @@ export class EchoSystem {
         else if (tr.at === 'homes') {
           const list = buildings.length ? buildings : world.getCompleted('cabin').slice(0, 2);
           for (const b of list) at({ x: b.tileX, y: b.tileY + b.definition.size.h }, props);
-        } else if (tr.at === 'home:who' || tr.at === 'work:who') {
-          const who = world.getCharacter(e.w);
-          const b = world.getBuilding((tr.at === 'home:who' ? who?.homeId : who?.workplaceId) ?? -1);
+        } else if (/^(home|work):who2?$/.test(tr.at ?? '')) {
+          const who = world.getCharacter(tr.at.endsWith('2') ? e.w2 : e.w);
+          const b = world.getBuilding((tr.at.startsWith('home') ? who?.homeId : who?.workplaceId) ?? -1);
           if (b) at({ x: b.tileX, y: b.tileY + b.definition.size.h }, props);
           else if (anchor) at(anchor, props);
         } else if (anchor && !(live && live.kind === 'day')) at(anchor, props);

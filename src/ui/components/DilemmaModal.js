@@ -13,6 +13,7 @@ import { RESOURCES } from '../../data/resources.js';
 import { getAnyIconURL, getIconDataURL } from '../../art/ui/index.js';
 import { getCharacterPortraitURL } from '../../art/sprites/index.js';
 import { el, setTitleText } from '../dom.js';
+import { TROUBLE_TEXT } from '../../data/troubles.js';
 import { ECHO_TEXT } from '../../data/echoes.js'; // (57)
 
 /** (57) Eski kararın dönüşündeki ikinci seçim: metin ve etkiler DilemmaSystem'in yazdığı alanlardan. */
@@ -58,7 +59,8 @@ export class DilemmaModal {
     }
     const adventure = active.kind === 'adventure';
     const arc = active.kind === 'arc';
-    const def = adventure ? ADVENTURES[active.id] : arc ? arcChapterDef(active.arcId, active.chapter, active.traceId, active.variant ?? 0, active.vars ?? null) : active.kind === 'echo' ? echoDef(active) : DILEMMAS[active.id];
+    const def = adventure ? ADVENTURES[active.id] : arc ? arcChapterDef(active.arcId, active.chapter, active.traceId, active.variant ?? 0, active.vars ?? null) : active.kind === 'echo' || active.kind === 'trouble' ? echoDef(active) : DILEMMAS[active.id];
+    const trouble = active.kind === 'trouble'; // (57.1) sakin kendi derdini anlatır
     if (!def) {
       this.element.hidden = true;
       return;
@@ -73,8 +75,8 @@ export class DilemmaModal {
       this.icon.src = getAnyIconURL(def.icon);
       setTitleText(this.title, adventure ? `Maceracı Günlüğü · ${def.title}` : active.title ?? def.title);
       this.text.textContent = active.text ?? def.text;
-      this.portraits.replaceChildren(...(active.portraits ?? []).map((c) => this.portrait(c)));
-      this.views.replaceChildren(...(views.length ? [el('div', { className: 'dilemma-views-title', text: ECHO_TEXT.viewsTitle }), ...views.map((v) => this.view(v, statuses.find((s) => s.id === v.o)?.label ?? def.options.find((o) => o.id === v.o)?.label ?? ''))] : []));
+      this.portraits.replaceChildren(...(trouble ? [] : active.portraits ?? []).map((c) => this.portrait(c)));
+      this.views.replaceChildren(...(views.length ? [el('div', { className: 'dilemma-views-title', text: trouble ? TROUBLE_TEXT.viewsTitle : ECHO_TEXT.viewsTitle }), ...views.map((v) => this.view(v, statuses.find((s) => s.id === v.o)?.label ?? def.options.find((o) => o.id === v.o)?.label ?? ''))] : []));
       this.element.classList.toggle('has-views', views.length > 0);
       this.options.replaceChildren(...def.options.map((option, i) => this.optionButton(option, statuses[i], resources, views.filter((v) => v.o === option.id))));
     }
@@ -110,7 +112,7 @@ export class DilemmaModal {
     return el('div', { className: 'dilemma-view' }, [
       el('img', { className: `dilemma-view-img${v.c.isChild ? ' is-child' : ''}`, src: getCharacterPortraitURL(v.c.appearance, v.c.look), alt: '' }),
       el('div', { className: 'dilemma-view-body' }, [
-        el('div', { className: 'dilemma-view-head' }, [el('b', { text: v.c.name }), el('span', { className: 'dilemma-view-want', text: `→ ${label}` })]),
+        el('div', { className: 'dilemma-view-head' }, [el('b', { text: v.c.name }), ...(v.o ? [el('span', { className: 'dilemma-view-want', text: `→ ${label}` })] : [])]),
         el('div', { className: 'dilemma-view-text', text: v.t }),
       ]),
     ]);

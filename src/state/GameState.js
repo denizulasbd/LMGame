@@ -566,7 +566,7 @@ export class GameState {
     next.upkeep = sanitizeUpkeep(data.upkeep); // (40.3) yoksa null (o gün hepsi ödendi sayılır)
     next.yearbook = sanitizeYearbook(data.yearbook); // (52) yoksa null: defter yılın ortasında başlar
     next.talk = sanitizeTalk(data.talk, new Set(next.characters.map((c) => c.id)), next.time?.day); // (55) yoksa null
-    next.echoes = sanitizeEchoes(data.echoes); // (57) yoksa null
+    next.echoes = sanitizeEchoes(data.echoes); // (57) yoksa null; (57.1) dertler echoes.t'de
     next.mahalle = sanitizeMahalle(data.mahalle, new Set(next.characters.map((c) => c.id)), next.time?.day); // (56) yoksa null
     next.storyArcs = sanitizeStoryArcs(data.storyArcs); // (40.5) yoksa null; bozuk/bilinmeyen değerler güvenle temizlenir
     if (next.dilemma.active?.kind === 'arc') {
