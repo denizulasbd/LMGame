@@ -71,7 +71,7 @@ export function targetsFor(world, at, ctx) {
   else if (kind === 'brace') out.push(...near(world.buildings.filter((b) => DAMAGEABLE_TYPES.includes(b.type) && b.functional)).slice(0, 3).map(front));
   else if (kind === 'home') { const b = home(arg === 'who2' ? ctx.who2 : arg === 'sick' ? ctx.sick : ctx.who); if (b) out.push(front(b)); }
   else if (kind === 'pair') { const b = home(ctx.who) ?? home(ctx.who2); if (b) out.push(front(b)); }
-  else if (kind === 'work') { const b = world.getBuilding(ctx.who?.workplaceId ?? ctx.work ?? -1) ?? home(ctx.who); if (b) out.push(front(b)); }
+  else if (kind === 'work') { const c = arg === 'who2' ? ctx.who2 : ctx.who; const b = world.getBuilding(c?.workplaceId ?? ctx.work ?? -1) ?? home(c); if (b) out.push(front(b)); }
   else if (kind === 'show' && ctx.venue) out.push({ x: ctx.venue.tileX, y: ctx.venue.tileY + ctx.venue.definition.size.h + 4 }, { x: ctx.venue.tileX + 7, y: ctx.venue.tileY + 2 }, { x: ctx.venue.tileX - 7, y: ctx.venue.tileY + 2 });
   if (!ctx.busyPlaza || !out.length) out.push(center);
   out.push(gate);

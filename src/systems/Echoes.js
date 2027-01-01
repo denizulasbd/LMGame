@@ -13,15 +13,20 @@ import { TRAITS } from '../data/characters.js';
 import { SKILLS } from '../data/skills.js';
 import { isRainActive } from '../data/weather.js';
 import { genitive, dative, accusative, ablative } from '../utils/turkish.js';
-import { getFriendship } from './Friendship.js';
+import { getFriendship, isFamily } from './Friendship.js';
 import { primarySkill } from './SkillSystem.js';
 import { foodSupply } from './TownStatus.js';
 import { fillNames } from './Midgame.js';
 import { sanitizeTroubles } from './TroubleSave.js';
+import { TROUBLES } from '../data/troubles.js';
+import { TROUBLE_SCENES, TROUBLE_RETURNS, TROUBLE_TALK_KID } from '../data/troubleStory.js';
 
-export const keyOf = (e) => `${e.k}.${e.o}`;
-export const sceneOf = (e) => ECHO_SCENES[keyOf(e)] ?? null;
-export const returnOf = (e) => ECHO_RETURNS[keyOf(e)] ?? null;
+// (57.1) Komşu dertlerinin cevapları da aynı düzende yaşar; ters giden seçimin anahtarı '~' ile biter (z: 1)
+const SCENES = { ...ECHO_SCENES, ...TROUBLE_SCENES };
+const RETURNS = { ...ECHO_RETURNS, ...TROUBLE_RETURNS };
+export const keyOf = (e) => `${e.k}.${e.o}${e.z ? '~' : ''}`;
+export const sceneOf = (e) => SCENES[keyOf(e)] ?? null;
+export const returnOf = (e) => RETURNS[keyOf(e)] ?? null;
 /** Dönüşün bugünkü hâli: kasabada genç yoksa gençlere dair parçalar değişir (def.noYouth). */
 export function returnFor(state, e) {
   const def = returnOf(e);
@@ -168,6 +173,7 @@ export function varsOf(state, echo) {
     who: byId(state, echo.w)?.name ?? echo.n?.[0] ?? null,
     who2: byId(state, echo.w2)?.name ?? echo.n?.[1] ?? null,
     dog: echo.n?.[2] ?? null,
+    pet: echo.n?.[2] ?? null,
     town: state.townName,
     // Aradan geçen günlerde büyümüş olabilirler
     ...(state.characters.some((c) => c.isChild) ? { kids: 'çocuklar', Kids: 'Çocuklar' } : { kids: 'gençler', Kids: 'Gençler' }),
@@ -281,6 +287,13 @@ export function askDef(state, echo) {
 /** Karar yaşanırken kasabada mıydı? (sonradan gelen, kararı bilmez) */
 export const knows = (c, echo) => !(c.memories ?? []).some((m) => (m.kind === 'arrival' || m.kind === 'birth') && m.day > echo.d);
 
+/** (57.1) Bu derdi bu sakin bilir mi? Ailesi, ev arkadaşı, dostu; özel olmayan dertte anı görenler de. */
+export function hears(state, c, echo, secret = false) {
+  const close = [echo.w, echo.w2].map((id) => byId(state, id)).filter(Boolean)
+    .some((o) => o === c || (o.homeId !== null && o.homeId === c.homeId) || isFamily(c, o) || getFriendship(state, c, o) >= (secret ? 70 : 40));
+  return close || (!secret && Boolean(echo.s?.includes(c.id)));
+}
+
 /**
  * İkisinin konuşabileceği en taze karar: { echo, variant, vars } ya da null. variant: 'refugees.feed|pro|yes' (açan beğendi, dinleyen katılıyor);
  * dönüşten sonra '|back|'. Kişisi ayrılmış / vefat etmiş karar konuşulmaz (şehre giden usta dışında).
@@ -291,6 +304,9 @@ export function talkEcho(state, a, b) {
   for (let i = list.length - 1; i >= 0; i--) {
     const e = list[i];
     if (!knows(a, e) || !knows(b, e)) continue;
+    const own = TROUBLES[e.k]; // (57.1) komşu derdini yalnızca gören ya da yakını bilir
+    if (own && !(hears(state, a, e, own.private) && hears(state, b, e, own.private))) continue;
+    if (own && a.isChild && (own.private || !TROUBLE_TALK_KID[e.k])) continue;
     if (day <= e.d) continue; // olan biten daha sürüyor; ertesi gün konuşulur
     const back = Number.isFinite(e.r) && !e.x;
     if (back ? day <= e.r || day - e.r > R.backTalkDays : day - e.d > R.talkDays) continue;
@@ -335,8 +351,10 @@ export function sanitizeEchoes(data) {
   if (!data || typeof data !== 'object' || !Array.isArray(data.q)) return null;
   const q = [];
   for (const e of data.q) {
-    if (!e || typeof e !== 'object' || !ECHO_SCENES[`${e.k}.${e.o}`] || !(int(e.d) >= 1) || !(int(e.u) >= 1)) continue;
+    if (!e || typeof e !== 'object' || !sceneOf(e) || !(int(e.d) >= 1) || !(int(e.u) >= 1)) continue;
     const out = { k: e.k, o: e.o, d: e.d, u: e.u };
+    if (e.z) out.z = 1;
+    if (Array.isArray(e.s)) { const s = e.s.filter(Number.isInteger).slice(0, 6); if (s.length) out.s = s; } // (57.1) anı görenler
     for (const f of ['w', 'w2', 'r', 'hd']) if (int(e[f]) !== null) out[f] = e[f];
     if (Array.isArray(e.n)) out.n = e.n.slice(0, 3).map((x) => str(x, 24));
     for (const f of ['p', 'p2']) { const v = pair(e[f]); if (v) out[f] = v; }
@@ -378,7 +396,7 @@ export function pruneEchoesForSave(echoes) {
     else if (out.live.i > i) out.live.i--;
   };
   for (let i = 0; i < out.q.length && size() > R.maxBytes;) if (Number.isFinite(out.q[i].r)) drop(i); else i++;
-  for (const f of ['v', 'b', 'p2']) for (const e of out.q) if (size() > R.maxBytes) delete e[f];
+  for (const f of ['v', 'b', 's', 'p2']) for (const e of out.q) if (size() > R.maxBytes) delete e[f];
   while (size() > R.maxBytes && out.q.length > 1) drop(0);
   return out;
 }

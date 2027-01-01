@@ -1,7 +1,7 @@
 // (57.1) Komşunun Gönlü: derdi olan sakin oyuncuya kendisi gelir. Sayılar, karar penceresinin sözleri ve kısa kartlar.
 // Kurallar (kim, neden, hangi seçenek nasıl biter) systems/Troubles.js, yürütme systems/TroubleSystem.js; seçimin anı, izi, sohbeti ve
 // dönüşü data/troubleStory.js (57'nin düzeninde).
-// Yer tutucular: {who} {who2} {pet} {other} {craft} {trade} {place} {kids}; ekli hâlleri {who:dat} {who2:gen} {who:acc} {who2:abl}.
+// Yer tutucular: {who} {who2} {pet} {other} {craft} {trade} {place} {kids} {Kids}; ekli hâlleri {who:dat} {who2:gen} {who:acc} {who2:abl}.
 //   say   : derdi olanın sözü, sese göre (child | elder | grumpy | introvert | social | default)
 //   other : öteki tarafın tek sözü (aynı sesler). private: özel mesele (aşk, para); yalnız yakınları bilir
 //   opts  : { id, label, hint: [ters gidebilir ipucu, iyi gider ipucu] | metin, cost?, ok (sonuç), bad? (ters giderse), default? }
@@ -23,6 +23,7 @@ export const TROUBLE = {
   poor: 10, // kesesi bu kadardan az olan "boş kese"
   rich: 35, // dostunun kesesi bu kadarsa "dolu"
   loan: 20, // kasadan verilen küçük borç
+  wage: 15, // akşam işinin kazancı
   friend: 40, // dost sayılan puan
   shy: 35, // açılamayanın yakınlığı
   tiredAt: 55, // "günlerdir yorgun" enerjisi
@@ -126,7 +127,7 @@ export const TROUBLES = {
     self: 'week', selfText: '{who} iki tezgâhın arasında mekik dokumaya başladı.',
   },
   crowded: {
-    name: 'Bu Ev Bize Dar', icon: 'house',
+    name: 'Bu Ev Bize Dar', icon: 'bundle',
     text: '{who:gen} evi tıklım tıklım; kasabada boş bir yatak var.',
     say: {
       default: 'Tencereyi ayakta karıştırıyorum. Evde adım atacak yer yok.',
@@ -165,7 +166,7 @@ export const TROUBLES = {
     self: 'town', selfText: '{pet} kendi başına meydana çıktı; kasaba onu sahiplendi.',
   },
   purse: {
-    name: 'Kesem Boş', icon: 'gold', private: true,
+    name: 'Kesem Boş', icon: 'purse', private: true,
     text: '{who:gen} kesesi boşalmış; dostu {who2:dat} söylemeye utanıyor.',
     say: {
       default: 'Kesemde ses yok. {who2:abl} istemeye yüzüm tutmuyor.',
@@ -215,7 +216,7 @@ export const TROUBLES = {
       introvert: 'Yük olmak istemem. Ama günler çok uzun geliyor.',
     },
     opts: [
-      o('tales', 'Akşamları masal anlatsın', ['Kalabalığa anlatmak {who:acc} çekindirebilir.', '{who} anlattıkça açılır.'], '{kids} halka oldu; {who} üç masal anlattı, sesi kısıldı.', { bad: '{who} masalın ortasında sustu: "Sonunu unuttum."' }),
+      o('tales', 'Akşamları masal anlatsın', ['Kalabalığa anlatmak {who:acc} çekindirebilir.', '{who} anlattıkça açılır.'], '{Kids} halka oldu; {who} üç masal anlattı, sesi kısıldı.', { bad: '{who} masalın ortasında sustu: "Sonunu unuttum."' }),
       o('garden', 'Bahçede bir köşe senin', ['Dizleri eğilmeyi pek sevmiyor.', 'Toprakla arası iyi görünüyor.'], '{who} bir fidan dikti, adını koydu; her sabah suluyor.', { bad: '{who} bir sıra ekti, belini tuttu: "Toprak uzakta kalmış."' }),
       o('teach', 'Gençlere ustalığını göstersin', 'Öğretmek yorar ama insanı ayakta tutar.', 'Gençler toplandı; {who} "önce dinle" diye başladı.', { default: true }),
     ],

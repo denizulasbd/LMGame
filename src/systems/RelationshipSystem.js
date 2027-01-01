@@ -304,6 +304,12 @@ export class RelationshipSystem {
     if (chem.romance <= 0 || this.get(a, b) < chem.romanceScore) return;
     if (!stepOldEnough(a, b, 'friend', ROMANCE.minFriendDays, this.state.totalMinutes)) return; // (42.1) önce bir süre Dost kalmalı
     if (this.rng.next() >= ROMANCE.chancePerMinute * chem.romance * minutes * romanceMultiplier(group) * buffMultiplier(this.state, 'romance') * renownRomanceFactor(this.state)) return;
+    this.pair(a, b, this.world.getBuilding(group.buildingId));
+  }
+
+  /** Bekâr ikili sevgili olur (flört zarı ya da (57.1) söylenen söz). */
+  pair(a, b, building = null) {
+    if (!canRomance(a, b)) return false;
     const now = this.state.totalMinutes;
     a.partnerId = b.id;
     b.partnerId = a.id;
@@ -311,7 +317,8 @@ export class RelationshipSystem {
     b.partnerSince = now;
     a.showBubble('love', 3);
     b.showBubble('love', 3);
-    this.events.emit('relationship:partnered', { a, b, building: this.world.getBuilding(group.buildingId) });
+    this.events.emit('relationship:partnered', { a, b, building });
+    return true;
   }
 
   /** Bir süredir sevgili olan çift akşam birlikte vakit geçirirken evlenebilir. */

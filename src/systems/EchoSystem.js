@@ -7,6 +7,7 @@
 // Dışarıdan gelenler world.travelers'tadır: nüfusa, konuta, işe karışmaz. Sakinler yalnızca boşken (ya da iki işin arasında, kısa süre) katılır;
 // yazılı bedeli enerji olan seferberlikte işteki de çağrılır. Uyku, yemek, tedavi bölünmez. Zar çekmez.
 import { ECHO as R, ECHO_LOOKS, ECHO_TEXT, ECHO_NAMES, ECHO_SHORT } from '../data/echoes.js';
+import { TROUBLES } from '../data/troubles.js';
 import { ACTIVITIES } from '../data/activities.js';
 import { Character } from '../entities/Character.js';
 import { isBedtime, isWorkHours } from '../ai/TraitProfile.js';
@@ -79,7 +80,7 @@ export class EchoSystem {
     on('time:newDay', () => this.onNewDay());
     on('time:hour', (hour) => this.onHour(hour));
     on('festival:started', ({ festival, fair } = {}) => { this.joinFestival(); this.onFestival(Boolean(festival || fair)); });
-    for (const name of ['crisis:fireStarted', 'revolt:started', 'rally:rung']) on(name, () => this.scenes.slice().forEach((s) => this.releaseFolk(s)));
+    for (const name of ['crisis:fireStarted', 'revolt:started', 'rally:rung']) on(name, () => this.scenes.slice().forEach((s) => (this.unheardTrouble(s) ? this.later(s) : this.releaseFolk(s))));
     on('weather:changed', () => this.buildTraces());
     on('building:placed', () => this.onGround());
     on('map:parcelOpened', () => (this.gate = null));
@@ -147,13 +148,52 @@ export class EchoSystem {
     if (echo.o === 'ignore' && echo.k === 'plagueRumor') echo.b = homes(heard.fell);
     if (echo.o === 'give' && echo.k === 'bumperHarvest') echo.b = homes(heard.kind);
     this.hear(p, echo);
-    this.store.q = [...this.store.q.filter((e) => !isSpent(e, day)), echo];
-    while (this.store.q.length > R.maxItems) this.store.q.splice(Math.max(0, this.store.q.findIndex((e) => Number.isFinite(e.r))), 1);
+    this.remember(echo);
     if (echo.k === 'lostChild') this.hideLost(who);
     const scene = sceneOf(echo).start ? null : this.start(echo, 'day', sceneOf(echo));
     const place = scene ?? (who ? this.placeOf(echo, sceneOf(echo))[0] : null);
     if (place) p.place = { x: place.x, y: place.y };
     this.events.emit('echo:started', { echo, scene });
+  }
+
+  /** İzlenen kararlara ekler (en çok R.maxItems: sığmazsa önce dönüşü yaşanmış olan gider). */
+  remember(echo) {
+    const day = this.state.time.day;
+    this.store.q = [...this.store.q.filter((e) => !isSpent(e, day)), echo];
+    while (this.store.q.length > R.maxItems) this.store.q.splice(Math.max(0, this.store.q.findIndex((e) => Number.isFinite(e.r))), 1);
+  }
+
+  /** (57.1) Derdin cevabı da bir karardır: aynı listede, aynı an / iz / dönüş düzeniyle yaşar. */
+  keep(echo) {
+    this.remember(echo);
+    const scene = this.state.time.hour < R.troubleLate && this.ready(echo) ? this.start(echo, 'day', sceneOf(echo)) : null;
+    this.events.emit('echo:started', { echo, scene });
+    return scene;
+  }
+
+  /** (57.1) Derdin anında adı geçenler: taşınan yeni taşınmışken, iş yerindeki an mesaideyken de gelir. */
+  troubleJoin(echo, def, rush = false) {
+    return TROUBLES[echo.k] ? { moved: true, atWork: rush || Boolean(def?.at?.startsWith('work:')) } : {};
+  }
+
+  /** (57.1) Anda adı geçenler (derdi olan ve öteki) gelebilecek durumda mı? */
+  ready(echo) {
+    if (townBusy(this.state)) return false; // şenlik, kriz: an sakin güne kalır
+    const hour = this.state.time.hour + this.state.time.minute / 60;
+    return (sceneOf(echo)?.folk ?? []).filter((f) => f.r).every((f) => this.mayJoin(this.world.getCharacter(f.r === 'who' ? echo.w : echo.w2), hour, { named: true, ...this.troubleJoin(echo, sceneOf(echo)) }));
+  }
+
+  /** (57.1) Akşam geç verilen, ikisi birden boş olmayan ya da yer bulunamayan derdin anı sonra (en geç ertesi gün) yaşanır. */
+  troubleMorning(hour) {
+    if (hour < 8 || hour >= R.troubleLate) return;
+    const day = this.state.time.day;
+    const e = echoesOf(this.state).find((x) => TROUBLES[x.k] && !x.p && !x.x && !Number.isFinite(x.r) && day <= x.d + 1);
+    if (!e || this.scenes.some((s) => s.echo === e)) return;
+    if (this.ready(e)) this.start(e, 'day', sceneOf(e));
+    else if (day > e.d && hour >= R.troubleNoon) { // ertesi gün de buluşamadılarsa işin arasında kısa bir an
+      const scene = this.start(e, 'day', sceneOf(e));
+      if (scene) scene.rush = true;
+    }
   }
 
   /** Görüşü sorulanlar: dinlenen sevinir, dinlenmeyen biraz kırılır (yalnızca onlar). Karşılanamayan dileği olan kırılmaz. */
@@ -197,6 +237,7 @@ export class EchoSystem {
   }
 
   onHour(hour) {
+    this.troubleMorning(hour);
     if (childLost(this.state)) this.lostMorning(hour);
     if (hour >= R.back.hours[0] && hour <= R.back.hours[1]) this.tryReturn(hour);
     if (hour >= R.daily.hour && hour < R.daily.until) this.tryDaily();
@@ -454,12 +495,13 @@ export class EchoSystem {
   }
 
   /** Sakin bu ana çağrılabilir mi? named: konunun kişisi (iki işin arasında da gelir) · muster: seferberlik (işteki de gelir). */
-  mayJoin(c, hour, { named = false, muster = false } = {}) {
-    if (!c || c.role || c.away || c.emigrating || c.isSleeping || c.illness || c.isInjured || c.mood?.grief || c.newcomer || c.relocating || c.carrying) return false;
+  mayJoin(c, hour, { named = false, muster = false, moved = false, atWork = false } = {}) {
+    if (!c || c.role || c.away || c.emigrating || c.isSleeping || c.illness || c.isInjured || c.mood?.grief || c.newcomer || (c.relocating && !moved) || c.carrying) return false;
     if (c._inMahalle || c._inTalk || c.sentence?.exile || c.crimePlan) return false;
     if (isBedtime(c.profile, hour) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) + 4 || c.needs.energy < (muster ? 12 : (c.profile.thresholds?.energy ?? 22) + 4)) return false;
     const kind = c.task ? ACTIVITIES[c.task.activity]?.kind : 'idle';
     if (muster) return c.visible && ['work', 'leisure', 'social', 'idle'].includes(kind) && !c.task?.dateWithId && !c.task?.fireId;
+    if (named && atWork && kind === 'work') return !c.task?.fireId; // (57.1) iş yerindeki an: içeride çalışan da kapıya çıkar
     if (named) return kind === 'idle' || ((kind === 'leisure' || kind === 'social') && c.visible && !['grieve', 'memorial', 'lecture', 'school'].includes(c.task?.activity));
     return false;
   }
@@ -506,6 +548,17 @@ export class EchoSystem {
     for (const slot of scene.folk) if (slot.c) this.free(slot);
   }
 
+  /** (57.1) Derdin anı daha tek söz edilmeden alarmla bölündüyse, sakin bir vakte ertelenir. */
+  unheardTrouble(scene) {
+    return scene.kind === 'day' && Boolean(TROUBLES[scene.echo.k]) && !scene.lines.length;
+  }
+
+  later(scene) {
+    delete scene.echo.p;
+    delete this.store.live;
+    this.finish(scene);
+  }
+
   /** Yapı kuruldu: yollar yeniden hesaplanır; anın üstüne kurulduysa an nazikçe dağılır. */
   onGround() {
     this.gate = null;
@@ -537,7 +590,7 @@ export class EchoSystem {
       if (slot.c || slot.done || slot.crowd || slot.lost || slot.shut) continue;
       if (slot.r && slot.r !== 'seeker') {
         const c = this.roleOf(scene, slot.r);
-        if (c && (slot.open ? this.rested(c) : !scene.joined.has(c.id)) && this.mayJoin(c, hour, { named: true, muster })) this.claim(scene, slot, c);
+        if (c && (slot.open ? this.rested(c) : !scene.joined.has(c.id)) && this.mayJoin(c, hour, { named: true, muster, ...this.troubleJoin(echo, def, scene.rush) })) this.claim(scene, slot, c);
         continue;
       }
       const wantKid = slot.f === 'kid' && state.characters.some((c) => c.isChild && !c.away);
@@ -727,6 +780,11 @@ export class EchoSystem {
     scene.phase = 'play';
     scene.playAt = now;
     for (const f of scene.folk) f.since = now;
+    // (57.1) Anı görenler (yakında, uyanık): dert yalnızca onların ve yakınlarının dilindedir
+    if (scene.kind === 'day' && TROUBLES[scene.echo.k] && !scene.echo.s) {
+      const seen = this.world.characters.filter((c) => !c.role && c.visible && !c.isSleeping && !c.illness && Math.hypot(c.x - scene.x * T, c.y - scene.y * T) <= R.witness * T);
+      if (seen.length) scene.echo.s = seen.slice(0, 6).map((c) => c.id);
+    }
     if (scene.endAt === null) {
       const long = scene.def.brief ? 80 : R.scene.minPlay;
       scene.endAt = scene.kind === 'daily' ? now + R.daily.play : scene.till ? Math.max(now + long, scene.till) : now + (scene.def.folk?.some((f) => f.r && f.r !== 'seeker') && scene.kind === 'back' ? Math.min(scene.def.h, R.scene.stayNamed / 60) : scene.def.h ?? 2) * 60;
@@ -809,7 +867,7 @@ export class EchoSystem {
     for (const slot of scene.folk) {
       if (!slot.r || slot.c || slot.done || slot.r === 'seeker') continue;
       const c = this.roleOf(scene, slot.r);
-      if (c && !c.task && !scene.joined.has(c.id) && this.mayJoin(c, hour, { named: true })) this.claim(scene, slot, c);
+      if (c && !c.task && !scene.joined.has(c.id) && this.mayJoin(c, hour, { named: true, ...this.troubleJoin(scene.echo, scene.def, scene.rush) })) this.claim(scene, slot, c);
     }
   }
 
@@ -821,8 +879,9 @@ export class EchoSystem {
       if (!c || slot.lost) continue; // bulunan çocuk anı bitene dek ailesinin yanındadır
       const stay = slot.called ? 120 : R.scene.stayNamed;
       const named = Boolean(slot.r) || slot.called;
+      const patient = slot.r && TROUBLES[scene.echo.k] ? R.troublePatience : 0; // (57.1) kısa dert anı: biraz acıkmış da kalır
       const out = named
-        ? (slot.busy && scene.phase !== 'come' && now - slot.since > stay) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) || isBedtime(c.profile, hour)
+        ? (slot.busy && scene.phase !== 'come' && now - slot.since > stay) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) - patient || isBedtime(c.profile, hour)
         : (isWorkHours(hour) && !c.isChild && !c.retired && Boolean(c.workplaceId)) || c.needs.hunger < (c.profile.thresholds?.hunger ?? 35) || isBedtime(c.profile, hour);
       if (out) this.free(slot);
     }
@@ -1001,9 +1060,9 @@ export class EchoSystem {
         else if (tr.at === 'homes') {
           const list = buildings.length ? buildings : world.getCompleted('cabin').slice(0, 2);
           for (const b of list) at({ x: b.tileX, y: b.tileY + b.definition.size.h }, props);
-        } else if (tr.at === 'home:who' || tr.at === 'work:who') {
-          const who = world.getCharacter(e.w);
-          const b = world.getBuilding((tr.at === 'home:who' ? who?.homeId : who?.workplaceId) ?? -1);
+        } else if (/^(home|work):who2?$/.test(tr.at ?? '')) {
+          const who = world.getCharacter(tr.at.endsWith('2') ? e.w2 : e.w);
+          const b = world.getBuilding((tr.at.startsWith('home') ? who?.homeId : who?.workplaceId) ?? -1);
           if (b) at({ x: b.tileX, y: b.tileY + b.definition.size.h }, props);
           else if (anchor) at(anchor, props);
         } else if (anchor && !(live && live.kind === 'day')) at(anchor, props);

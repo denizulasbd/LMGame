@@ -293,6 +293,21 @@ export class AnimalSystem {
     this.events.emit('toast', { text: `Kasabaya bir ${def.name.toLocaleLowerCase('tr')} geldi: ${name}! Sakinler onu sevmeye bayılacak.`, tone: 'success', icon: 'paw' });
   }
 
+  /** (57.1) Bir sakinin bulduğu yavru kasabaya katılır (kendi yanından). */
+  adopt(kind, name, at) {
+    const def = PETS[kind];
+    const tile = this.nearestWalkable(Math.floor(at.x / T), Math.floor(at.y / T) + 1);
+    if (!def || !tile) return null;
+    const p = this.world.standPoint(tile.x, tile.y);
+    const pet = new Animal({ kind, x: p.x, y: p.y, name, variant: this.animals.filter((a) => a.kind === kind).length % def.variants });
+    this.animals.push(pet);
+    const plaza = this.world.landmarks.plaza;
+    this.walkPetTo(pet, this.nearestWalkable(plaza.centerX, plaza.centerY + 2) ?? tile);
+    pet.mode = 'arrive';
+    this.events.emit('pet:arrived', { animal: pet });
+    return pet;
+  }
+
   nearestWalkable(x, y) {
     for (let r = 0; r <= 4; r++) {
       for (let dy = -r; dy <= r; dy++) {

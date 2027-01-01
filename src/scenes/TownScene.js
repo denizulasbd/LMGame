@@ -95,6 +95,7 @@ import { TalkSystem } from '../systems/TalkSystem.js'; // (55)
 import { MahalleSystem } from '../systems/MahalleSystem.js'; // (56)
 import { EchoSystem } from '../systems/EchoSystem.js'; // (57)
 import { TroubleSystem } from '../systems/TroubleSystem.js'; // (57.1)
+import { TroubleOutcome } from '../systems/TroubleOutcome.js'; // (57.1)
 import { drawTroubleMark, hitTrouble } from '../rendering/TroubleMark.js'; // (57.1)
 import { queueEchoes, collectEchoLights } from '../rendering/EchoProps.js'; // (57)
 import { WeddingConfetti } from '../rendering/WeddingConfetti.js';
@@ -366,7 +367,8 @@ export class TownScene extends Scene {
     this.echoes = new EchoSystem(this.game, this.world, { loyalty: this.loyalty, behavior: this.behavior, population: this.population, mahalle: this.mahalle, dilemmas: () => this.dilemmas, townEvents: this.townEvents }, { attract: this.attract }); // (57) karar penceresi açılmadan önce kurulur (görüşler)
     this.dilemmas = new DilemmaSystem(this.game, this.world, new Random(life + 10), { economy: this.economy, population: this.population, loyalty: this.loyalty, chemistry: this.chemistry, moodlets: this.moodlets, health: this.health, desertion: this.desertion, relationships: this.relationships }, { attract: this.attract });
     // (57.1) Komşunun Gönlü: derdi olan sakin meydanda bekler (kararlar ve anlar kurulduktan sonra)
-    this.troubles = new TroubleSystem(this.game, this.world, { behavior: this.behavior, mahalle: this.mahalle, dilemmas: () => this.dilemmas, echoes: () => this.echoes }, { attract: this.attract });
+    const outcome = new TroubleOutcome(this.game, this.world, { relationships: this.relationships, family: this.family, behavior: this.behavior, apprenticeship: this.apprenticeship, animals: this.animals, echoes: () => this.echoes });
+    this.troubles = new TroubleSystem(this.game, this.world, { behavior: this.behavior, mahalle: this.mahalle, dilemmas: () => this.dilemmas, outcome }, { attract: this.attract });
     this.expeditions = new ExpeditionSystem(this.game, this.world, { economy: this.economy, health: this.health, dilemmas: this.dilemmas }, new Random(life + 17));
     // (26.3) Gezgin Konuklar: Seyyar Ozan, Nadir Takasçı, Yaşlı Seyyah (kendi üreteci seed + 34; Altın Çağ'dan sonra)
     this.guestSystem = new GuestSystem(this.game, this.world, new Random(life + 34), { expeditions: this.expeditions, economy: this.economy, attract: this.attract });

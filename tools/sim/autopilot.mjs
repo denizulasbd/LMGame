@@ -113,6 +113,12 @@ if (options.social47) await installSocial47(page); // (47) atışma / buluşma /
 if (options.flow) await installFlow(page); // (43.0) bağlı ekonomi akış ölçümü (salt okunur)
 if (options.echo57) await installEcho57(page); // (57) kararların dönüşü ve denge ölçümü (salt okunur)
 if (options.stock51) await installStock51(page); // (51) refah / sadakat ve depo ölçümü (salt okunur)
+await page.evaluate(() => { // (57.1) açılan pencere ve komşu derdi sayısı (salt okunur)
+  const w = (window.__windows = { total: 0, trouble: 0, self: 0, came: [] });
+  window.game.events.on('dilemma:opened', ({ active } = {}) => { w.total++; if (active?.kind === 'trouble') w.trouble++; });
+  window.game.events.on('trouble:waiting', ({ k, again, character } = {}) => { if (!again) w.came.push(`${window.game.state.time.day}:${k}:${character?.name}`); });
+  window.game.events.on('trouble:resolved', (p) => { if (p?.self) w.self++; });
+});
 await installWish52(page, { act: !options['no-wishes'] }); // (52) yılın dileğini seçer ve malını verir; yıllık ölçümü
 if (options.gen45) await installGen45(page); // (45.0) nesil haritası ölçümü (salt okunur)
 if (options['spend-hint']) await page.evaluate(() => { window.__spendHint = true; }); // (44) Harika beklemeden lüks / ferman harcaması (ipucuna uyan oyuncu)
@@ -2652,7 +2658,7 @@ if (options.json) {
     };
   });
   const endState = await page.evaluate(() => ({ pop: window.game.state.characters.length, trust: Math.round(window.game.state.trust?.value ?? 0), trustMin: Math.round(window.game.state.trust?.min ?? 0), revolts: window.game.state.stats?.revolts ?? null })); // (32.2) ölçüm özeti
-  fs.writeFileSync(options.json, JSON.stringify({ yearbook52: await readWish52(page), ...(options.stock51 ? { stock51: await readStock51(page) } : {}), seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, flow: flow430, ...(gen45 ? { gen45 } : {}), stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
+  fs.writeFileSync(options.json, JSON.stringify({ yearbook52: await readWish52(page), windows: await page.evaluate(() => window.__windows), ...(options.stock51 ? { stock51: await readStock51(page) } : {}), seed, days, speed, errors, loopErrors, monitor: mon, bonds: bondStats, rites: riteStats, mid: midStats, crime: crimeStats, court: courtStats, renown: renownStats, university: uniStats, clubs: clubStats, ...(options['club-diag'] ? { clubDiag: await page.evaluate(() => window.__clubDiag) } : {}), gold: report.gold, golden: report.golden?.since ?? null, ab: abStats, progress: progress358, tempo: tempo421, flow: flow430, ...(gen45 ? { gen45 } : {}), stats40, end: endState, healthy, ...(checkpointDays.length ? { longRun } : {}) }, null, 1));
 }
 if (options.echo57) await saveEcho57(page, options.echo57);
 console.log('Sayfa hataları:', errors.length ? `\n${errors.slice(0, 20).join('\n')}` : 'yok');

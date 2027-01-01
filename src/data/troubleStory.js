@@ -254,7 +254,7 @@ story('crowded.wait', {
 
 // ------------------------------------------------------------------------------------------------ çocuğun bulduğu yavru
 story('pup.keep', {
-  d: { at: 'home:who', props: [['pup', 0, 0]], f: ['who -1 0 cheer clap laugh cheer', 'who2 1 0 think< laugh< wave<'], s: [['0 {who2}, bak, kuyruk sallıyor!', '1 Sallasın bakalım, mamayı sen koy.']] },
+  d: { at: 'home:who', props: [['pup', 0, 0]], f: ['who -1 0 cheer clap laugh cheer', 'who2 1 0 think< laugh< wave<'], s: [['0 Bak bak, kuyruk sallıyor!', '1 Sallasın bakalım, mamayı sen koy.']] },
   trace: { d: 5, p: [['dogBed', 0, 0]], at: 'home:who' },
   was: '{who:gen} yavruyu evde bakmasına izin vermiştin', now: '{who} yavruya ilk numarasını öğretti: otur! Yavru yattı.', need: ['who', 'who2'], fx: { fun: 4, who: 3 },
   b: { at: 'home:who', f: ['who -1 0 bend cheer clap', 'who2 1 0 clap< laugh<'], s: [['0 Otur dedim, yattı!', '1 Olsun, o da bir hüner.']] },
@@ -382,7 +382,7 @@ story('soup.both~', {
 story('retired.tales', {
   d: { at: 'plaza', f: ['who 0 0 sit think laugh wave', 'kid -1 1 sit clap cheer', 'kid 1 1 sit peek laugh'], s: [['0 Bir varmış, bir yokmuş, bizim dere...'], ['0 Gerisi yarına. Uykunuz geldi.']] },
   trace: { d: 5, p: [['stool', 0, 0], ['stool', 1, 0]] },
-  was: '{who:dat} akşam masalı işi vermiştin', now: '{kids} meydanda erkenden toplandı; {who:acc} beklerken masalın sonunu tartışıyorlar.', fx: { fun: 4, who: 5 },
+  was: '{who:dat} akşam masalı işi vermiştin', now: '{Kids} meydanda erkenden toplandı; {who:acc} beklerken masalın sonunu tartışıyorlar.', fx: { fun: 4, who: 5 },
   b: { at: 'plaza', f: ['who 0 0 sit cheer laugh', 'kid -1 1 sit cheer clap', 'kid 1 1 sit laugh cheer'], s: [['0 Ejderha mı dediniz? O yarın.', '1 Bu akşam olsun ne olur!']] },
   short: '{who} masal saatini başlattı',
   t: ['{who} akşamları masal anlatıyor.', 'Çocuklar bayılıyor.', 'Dün gece dereli masaldı.', 'Sonunu yarına bıraktı.', 'Ocak başı gibi.', 'Herkes {who:acc} bekliyor.', 'İşe yarar, hem nasıl!'],
@@ -390,7 +390,7 @@ story('retired.tales', {
 story('retired.tales~', {
   d: { at: 'plaza', f: ['who 0 0 sit think bow think', 'kid -1 1 sit peek think', 'kid 1 1 sit clap wave'], s: [['0 Sonunu unuttum galiba...'], ['1 Biz bitirelim, sen dinle!']] },
   trace: { d: 3, p: [['stool', 0, 0]] },
-  was: '{who:dat} akşam masalı işi vermiştin', now: '{kids} masalı kendileri bitirdi; {who} dinleyip üç yerde güldü.', fx: { fun: 3, who: 4 },
+  was: '{who:dat} akşam masalı işi vermiştin', now: '{Kids} masalı kendileri bitirdi; {who} dinleyip üç yerde güldü.', fx: { fun: 3, who: 4 },
   b: { at: 'home:who', f: ['who 0 0 sit laugh clap', 'kid 1 1 cheer clap laugh'], s: [['1 Ejderha sonunda fırıncı oldu!', '0 İşte en güzel son bu!']] },
   short: '{who:gen} masalını çocuklar bitirdi',
   t: ['{who} masalın sonunu unutmuş.', 'Çocuklar tamamlamış.', '{who} biraz mahcup oldu.', 'Kalabalık karşısı zordur.', 'Olsun, güzeldi.', 'Çocuklar yeni son uydurmuş.', 'Fırıncı ejderha, gülerim.'],
@@ -414,7 +414,7 @@ story('retired.garden~', {
 story('retired.teach', {
   d: { at: 'plaza', f: ['who 0 0 think cheer laugh', 'adult -1 1 clap> think>', 'adult 1 1 think< clap<'], s: [['0 Önce dinle, sonra eline al.', '1 Dinliyoruz usta.']] },
   trace: { d: 4, p: [['toolRack', 0, 0]] },
-  was: '{who:dat} gençlere ustalığını göstersin demiştin', now: 'Gençlerden biri {who:gen} öğrettiğiyle kendi başına bir tabure çaktı.', fx: { who: 5, youth: 2 },
+  was: '{who:dat} gençlere ustalığını göstersin demiştin', now: 'Gençlerden biri {who:gen} öğrettiğiyle kendi başına bir tabure çaktı.', fx: { who: 5 },
   b: { at: 'plaza', props: [['seat', 0, 0]], f: ['who -1 0 clap> laugh> cheer', 'adult 1 0 cheer bow<'], s: [['1 Usta, sallanmıyor bile!', '0 Demek beni dinlemişsin.']] },
   short: '{who} ustalığını aktardı',
   t: ['{who} gençleri toplamış.', 'Bildiği çok, anlatsın.', '"Önce dinle" diyormuş.', 'Haklı da.', 'Yaş başka bilgi.', 'Bir genç tabure çakmış.', 'Öğretene bak sen.'],
@@ -424,6 +424,18 @@ export const TROUBLE_SCENES = S;
 export const TROUBLE_RETURNS = R;
 export const TROUBLE_TALK = T;
 export const TROUBLE_SHORT = SHORT;
+
+// Çocukların ağzından (aşk ve para dertleri çocuklara konuşulmaz)
+export const TROUBLE_TALK_KID = {
+  night: ['Geceleri baykuş mu geziyormuş?', 'Komşular fısıldayarak yürüyor artık!'],
+  tired: ['Büyükler de mola vermeli, değil mi?', 'Ben de yorulunca otururum.'],
+  lonely: ['Yeni komşuya selam verdim bugün!', 'Bizim oyuna da gelir mi acaba?'],
+  path: ['Ben büyüyünce kendi işimi seçeceğim!', 'İş seçmek zor mu acaba?'],
+  crowded: ['Taşınmak macera gibi!', 'Ben ranzada yatmak isterdim!'],
+  pup: ['Yavruyu gördün mü? Minicik!', 'Ben de bir yavru bulmak istiyorum!'],
+  soup: ['Ben iki kâse içtim!', 'Hangi çorba kazandı, söylesene!'],
+  retired: ['Akşam yine masal var mı?', 'Bize de bir şeyler öğretsin!'],
+};
 
 // Karar sohbetinde dinleyen yorgun ya da kederliyse bile konuyu unutmaz (Aşama 57.1, Bölüm 4). Anahtar: karar ya da dert adı.
 export const DECISION_LOW = {

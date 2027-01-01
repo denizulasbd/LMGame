@@ -53,7 +53,7 @@ const dayIn = (c, day) => {
 const homeOf = (state, c) => state.buildings.find((b) => b.id === c.homeId) ?? null;
 const residentsOf = (state, home) => state.characters.filter((c) => c.homeId === home.id && !c.role);
 const freeIn = (state, home) => Math.max(0, (home.capacity ?? 0) - residentsOf(state, home).length);
-const homeDistance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+const homeDistance = (a, b) => Math.max(Math.abs(a.tileX - b.tileX), Math.abs(a.tileY - b.tileY)); // karo
 
 /** Yatağı boş evlerden taşınacaklara yeteni (en yakını). */
 export function homeFor(state, from, count, skipIds = []) {
@@ -70,15 +70,16 @@ export function moversOf(state, who) {
 /** Gencin yolu: { parent, own (istediği yapı), family (aile ocağının yapısı), trade (aile becerisi) } ya da null. */
 export function pathOf(state, youth) {
   if (!canApprentice(youth)) return null;
-  const parent = parentsIn(state, youth).filter((p) => !p.isChild && dominantSkillOf(state, p)).sort((a, b) => a.id - b.id)[0];
-  if (!parent) return null;
-  const trade = dominantSkillOf(state, parent);
   const open = state.buildings.filter((b) => PROFESSIONS[b.type] && acceptsApprentice(state, b));
   const skillOf = (b) => PROFESSIONS[b.type].skill;
+  // Ailenin mesleğinde çırak yeri olmalı: yoksa "aile ocağında dene" boş söz olur
+  const parent = parentsIn(state, youth).filter((p) => !p.isChild).sort((a, b) => a.id - b.id).find((p) => open.some((b) => skillOf(b) === dominantSkillOf(state, p)));
+  if (!parent) return null;
+  const trade = dominantSkillOf(state, parent);
   const xp = (b) => youth.skills?.[skillOf(b)] ?? 0;
   const own = open.filter((b) => skillOf(b) !== trade).sort((a, b) => xp(b) - xp(a) || hashOf(youth.id, a.type) - hashOf(youth.id, b.type))[0];
   if (!own) return null;
-  return { parent, own, trade, family: open.find((b) => skillOf(b) === trade) ?? null };
+  return { parent, own, trade, family: open.find((b) => skillOf(b) === trade) };
 }
 
 /** Yorgunun yanına verilebilecek genç ve yapı. */
@@ -205,7 +206,7 @@ export function stillValid(state, cur) {
   if (!inTown(who) || (cur.w2 !== null && cur.w2 !== undefined && !inTown(who2))) return false;
   switch (cur.k) {
     case 'shy': return canRomance(who, who2);
-    case 'night': return Boolean(who.homeId !== null && who2.homeId !== null) && who.partnerId !== who2.id && homeDistance(homeOf(state, who) ?? { x: 0, y: 0 }, homeOf(state, who2) ?? { x: 99, y: 99 }) <= 5;
+    case 'night': return Boolean(who.homeId !== null && who2.homeId !== null) && who.partnerId !== who2.id && homeDistance(homeOf(state, who) ?? { tileX: 0, tileY: 0 }, homeOf(state, who2) ?? { tileX: 99, tileY: 99 }) <= 5;
     case 'tired': return who.workplaceId !== null && !who.retired && !who.illness;
     case 'lonely': return !friendOf(state, who, grownUps(state).filter((o) => !isFamily(o, who)), R.friend).length && who.partnerId === null;
     case 'path': return Boolean(pathOf(state, who));

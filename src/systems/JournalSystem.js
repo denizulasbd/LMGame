@@ -20,6 +20,7 @@
 //         lifeStage:retired (çekirdek sakin kuralıyla gönüllü çalışmaya dönen / yeniden emekli olan bilge)
 //   25.2: apprentice:enrolled / proud / crafted (ilk çırak işi) / graduated (Yetkin Usta / Kıdemli Kalfa)
 // Yazılan her kayıt için 'journal:added' yayınlanır (arayüz okunmamış sayacını günceller).
+import { TROUBLE_TEXT } from '../data/troubles.js'; // (57.1)
 import { CRAFT_EXHIBIT_TEXT } from '../data/craftExhibit.js'; // (47.3)
 import { YEARBOOK_TEXT } from '../data/yearbook.js'; // (52)
 import { GRUDGE_TEXT } from '../data/grudge.js';
@@ -423,6 +424,8 @@ export class JournalSystem {
       // (57) eski bir kararın dönüşü: karar ile sonucu tek satırda
       on('echo:found', ({ text } = {}) => text && this.log(text, 'heart')),
       on('echo:returned', ({ line, name } = {}) => line && this.log(`${name} · ${line}`, 'map')),
+      // (57.1) kapını çalan komşu: senin cevabın ya da kendi çözümü
+      on('trouble:resolved', ({ self, who, label, text } = {}) => text && who && this.log(self ? text : `${TROUBLE_TEXT.journal(who.name, label)}. ${text}`, 'heart')),
       // (56) Mahalle Hayatı: özel sahneler günde en çok 2 satır (sınır MahalleSystem'de)
       on('mahalle:ended', ({ completed, journalText, icon } = {}) => {
         if (completed && journalText) this.log(journalText, icon ?? 'sparkle');
