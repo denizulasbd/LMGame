@@ -36,6 +36,8 @@ export async function playPath(page, raw, key, { bad = null, prefer = null, pair
     r.moment = H.moment(ek);
     r.traces = H.traces(ek);
     r.talk = H.talks(ek);
+    // iki iş denemesi gün atlayarak yaşanmaz: seçim yapılana dek kesintisiz oynanır
+    for (let i = 0; i < 6 && (game.state.echoes.t.f ?? []).some((x) => x.e === 'trial'); i++) H.live(1);
     r.back = H.back(ek);
     r.loan = key === 'purse.loan' ? Number(game.state.echoes.q.find((e) => H.E.keyOf(e) === ek)?.y ?? 0) : null;
     if (r.moment.fail || !r.moment.played) r.fails.push(`an: ${r.moment.fail ?? 'oynamadı'}`);

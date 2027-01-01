@@ -842,7 +842,7 @@ Her yol gerçek bir kasabada (save-v42 ve save-v42-takvim) oynandı. `node tools
 - An (ertesi gün 08:00): Esra: “İki gün orada, iki gün burada.” · Duru: “Yorulunca haber ver.”
 - İz: crates
 - Sonraki sözler (26 kişi biliyor): Mehmet: “Esra bir orada bir burada.” · Elif: “Denemeden bilinmez.” · Mehmet: “Acelesi yok.”
-- Dönüş (6 gün sonra): 6 gün önce Esra'ya iki işi de deneyin demiştin. Esra iki işi de tatmış; ikisini de uzun uzun anlatıyor.
+- Dönüş (6 gün sonra): 6 gün önce Esra'ya iki işi de deneyin demiştin. Esra fırıncılık tezgâhında kalmış; iki denemeyi de uzun uzun anlatıyor.
   - Esra: “İkisinin de sırrı sabırmış.” · Duru: “Onu ben yıllar önce söylemiştim!”
 
 ### crowded.move (ters gitti) — Bu Ev Bize Dar
