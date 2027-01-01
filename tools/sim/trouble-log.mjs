@@ -133,7 +133,7 @@ if (isMain && options.merge) {
 } else if (isMain) {
   const name = options.save ?? 'save-v42-takvim';
   const raw = readSave(name);
-  const { browser, page, errors } = await openTown();
+  let { browser, page, errors } = await openTown();
   let keys = options.only ? String(options.only).split(',') : KEYS;
   const [part, parts] = String(options.part ?? '1/1').split('/').map(Number);
   keys = keys.filter((_k, i) => i % parts === part - 1);
@@ -141,7 +141,13 @@ if (isMain && options.merge) {
   fs.mkdirSync(options.out ?? '.', { recursive: true });
   const file = path.join(options.out ?? '.', `${name}.${part}.json`);
   for (const key of keys) {
-    const r = await playPath(page, raw, key);
+    let r = await playPath(page, raw, key);
+    // Adayın o sayfada boş vakti denk gelmediyse temiz bir sayfada (kayıt yeni açılmış gibi) bir kez daha denenir
+    if (r.fails.length) {
+      await browser.close();
+      ({ browser, page, errors } = await openTown());
+      r = { ...(await playPath(page, raw, key)), retried: true };
+    }
     out.push(r);
     console.log(key, r.fails.length ? r.fails.join(', ') : 'tamam', r.bad ? '(ters)' : '');
     fs.writeFileSync(file, JSON.stringify(out, null, 1));

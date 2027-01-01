@@ -2,6 +2,13 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 57.1 — Komşunun Gönlü (SAVE_VERSION 43 kalır; isteğe bağlı alanlar `state.echoes` içinde, toplam ≤ 1,5 KB)
+- Derdi olan sakin boş vaktinde meydana gelip bekler (altın "!", kart, "Git"); dokununca pencere açılır ve oyun ancak o zaman durur. Gelmezsen ertesi gün bir kez daha gelir, sonra kendi çözer. En çok 1 bekleyen; büyük karar, şenlik, kriz ve dönüş günleri beklenir.
+- 10 dert x 3 seçenek (`data/troubles.js`, sahne ve sözler `troubleStory.js`; kurallar `Troubles.js`, yürütme `TroubleSystem.js`): sonuç kişiye göre değişir; pencere ipucu verir.
+- Seçimler gerçek değişiklik yapar (`TroubleOutcome.js`: taşınma, çıraklık, iş, ilişki, yeni hayvan, kese) ve 57'nin an, iz, dönüş, sohbet düzenini kullanır; anı satırı, Günlük ve Yıllık anar.
+- Karar sohbetlerinde her konuya uyan cevaplar kalktı; aynı açılış iki gün üst üste gelmez.
+- Testler `57.3`–`57.5`; günlük `docs/playtest/57-1-dertler.md` (`trouble-log.mjs`), görüntüler `img57-1/` (`shots57-1.mjs`).
+
 ## Aşama 57 — Sözün Ağırlığı (SAVE_VERSION 43 kalır; isteğe bağlı `state.echoes` ≤ 1 KB, açık pencerede `views`)
 - 12 kararın 36 seçeneği dört adım yaşar: görüş, aynı gün haritada görülen an, 2-5 günlük iz, 4-8. günde (en geç 12) seçime göre dönüş. Zar yok; kurallar `Echoes.js`, yer `EchoPlaces.js`, yürütme `EchoSystem.js`, çizim `EchoProps.js` + `sprites/echoProps.js`.
 - "Sakinler ne diyor?" (`data/echoViews.js`): en çok 3 sakin, en az 2 farklı istek; dinlenen +3, dinlenmeyen -2 sadakat ve anı. Telefonda (390x664) kaydırmadan okunur.
