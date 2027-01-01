@@ -126,6 +126,8 @@ export class StoryFeed {
     this.mapHint.hidden = Boolean(hidden) || !this.legendOn || (game.scenes.current?.selectedId ?? null) !== null;
     if (hidden) return;
     dir.tick(dt, { paused: game.state.time.paused, hovered: this.hover && !pointerMode.touch }); // (50.0) dokunuşun sahte 'üstüne gelme'si kartı tutmasın
+    // (57.1) başka bir kayıt açılınca kart numaraları baştan başlar: eski kartın kutusu yeni karta kullanılmaz
+    if (dir !== this.dir) { this.dir = dir; this.cardKey = null; this.nodes.clear(); }
     const state = game.state;
     const key = dir.visible.map((c) => c.uid).join(',');
     if (key !== this.cardKey) {

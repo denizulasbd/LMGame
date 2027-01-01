@@ -135,13 +135,16 @@ function pathMd(r, save) {
   if (real) out.push(`- **Gerçekten ne oldu:** ${real}`);
   if (r.changes?.length) out.push(`- Kalıcı değişiklik: ${r.changes.join('; ')}`);
   out.push(`- Kartındaki anı: ${r.memory ?? '—'}`);
-  out.push(`- An (${r.moment.fail ?? `${r.moment.next ? 'ertesi sabah' : 'aynı gün'}, ${r.moment.hour}:00`}): ${(r.moment.lines ?? []).map(STAGE_LINE).join(' · ') || '—'}`);
+  const noScene = r.moment.fail === 'sahne yok' && r.real?.cards.length;
+  out.push(noScene ? '- An: o saatte kasaba meşguldü (baskın kapıdaydı), haritada an kurulmadı; yalnız kart geldi'
+    : `- An (${r.moment.fail ?? `${r.moment.next ? 'ertesi sabah' : 'aynı gün'}, ${r.moment.hour}:00`}): ${(r.moment.lines ?? []).map(STAGE_LINE).join(' · ') || '—'}`);
   out.push(`- İz: ${r.traces?.length ? r.traces.join(', ') : '—'}`);
   const talk = r.talk?.out[0];
   out.push(`- Sonraki sözler (${r.talk?.hearers ?? 0} kişi biliyor): ${r.key === 'purse.loan' ? 'sır kalır, kimse konuşmaz' : talk ? `${talk.a}: “${talk.lines[0]}” · ${talk.b}: “${talk.lines[1] ?? ''}” · ${talk.a}: “${talk.lines[2] ?? ''}”` : '—'}`);
   out.push(`- Dönüş (${r.back.fail ?? `${r.back.after} gün sonra`}): ${r.back.text ?? ''}`);
   if (r.back.lines?.length) out.push(`  - ${r.back.lines.map(STAGE_LINE).join(' · ')}`);
-  if (r.fails.length) out.push(`- **Eksik:** ${r.fails.join(', ')}`);
+  const fails = noScene ? r.fails.filter((f) => f !== 'an: sahne yok') : r.fails;
+  if (fails.length) out.push(`- **Eksik:** ${fails.join(', ')}`);
   return [...out, ''].join('\n');
 }
 
@@ -150,7 +153,7 @@ const isMain = process.argv[1]?.endsWith('trouble-log.mjs');
 if (isMain && options.merge) {
   const all = fs.readdirSync(options.merge).filter((f) => /^save-.*\.json$/.test(f)).sort()
     .flatMap((f) => JSON.parse(fs.readFileSync(path.join(options.merge, f), 'utf8')).map((r) => ({ ...r, save: f.replace(/\.\d+\.json$|\.json$/, '') })));
-  const parts = ['# 57.1 Komşunun Gönlü: 30 yol', '', 'Her yol gerçek bir kasabada (save-v42 ya da save-v42-takvim) oynandı. `node tools/sim/trouble-log.mjs` ile üretilir.', ''];
+  const parts = ['# 57.1 Komşunun Gönlü: 30 yol', '', 'Her yol gerçek bir kasabada (save-v42 ve save-v42-takvim) oynandı. `node tools/sim/trouble-log.mjs` ile üretilir. "Gerçekten ne oldu" satırı oyunda ölçülendir: kartın saati, ertesi günkü iş dakikası, süren uğraş, kese ve dostluk.', ''];
   for (const save of ['save-v42', 'save-v42-takvim']) {
     parts.push(`## ${save}`, '');
     for (const key of KEYS) { const r = all.find((x) => x.save === save && x.key === key); if (r) parts.push(pathMd(r, save)); }

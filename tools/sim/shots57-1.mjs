@@ -33,17 +33,19 @@ await page.evaluate(() => {
       const H = echo57;
       const sc = () => game.scenes.current;
       const find = () => sc().echoes.scenes.find((s) => s.kind === kind && H.E.keyOf(s.echo) === key);
-      for (let i = 0; i < 20000 && !find(); i++) {
+      // Seçimin anı kendi vaktinde yaşanır (akşam, ertesi sabah): günü atlatmadan beklenir; yalnız dönüş için geceler geçilir
+      const skip = () => { if (kind === 'back' && !find() && game.state.time.hour >= 20) H.nights(1); };
+      for (let i = 0; i < 60000 && !find(); i++) {
         H.tick();
-        if (game.state.time.hour >= 20) H.nights(1);
+        skip();
       }
       let s = find();
       if (!s) return null;
       const there = () => s.folk.filter((f) => f.c && f.m?.arrived);
       // Anı bir alarm bölebilir ve ertesi gün yeniden kurulabilir: her adımda güncel sahne alınır
-      for (let i = 0; i < 20000 && !(find()?.phase === 'play'); i++) {
+      for (let i = 0; i < 60000 && !(find()?.phase === 'play'); i++) {
         H.tick();
-        if (game.state.time.hour >= 20) H.nights(1);
+        skip();
       }
       s = find() ?? s;
       game.state.time.speed = 1;
