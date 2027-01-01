@@ -29,18 +29,14 @@ export async function playPath(page, raw, key, { bad = null, prefer = null } = {
     r.why = H.why(k, call.w, call.w2);
     r.window = H.window();
     if (!r.window) return { ...r, fails: ['pencere açılmadı'] };
-    H.watchReal(call.w, call.w2);
     const chosen = H.choose(o);
-    if (!chosen?.echo) { H.real.stop(); return { ...r, fails: ['seçilemedi'] }; }
+    if (!chosen?.echo) return { ...r, fails: ['seçilemedi'] };
     const ek = H.E.keyOf(chosen.echo);
     Object.assign(r, { result: chosen.result, bad: chosen.bad, changes: chosen.changes, memory: H.memory(chosen.w), ek, people: chosen.echo.n });
     r.moment = H.moment(ek);
     r.traces = H.traces(ek);
     r.talk = H.talks(ek);
     r.back = H.back(ek);
-    // Mevsim denemesinin sonucu (bir mevsim sonra) da görülsün
-    if (key === 'path.family') for (let i = 0; i < 40 && (game.state.echoes.t.f ?? []).some((x) => x.e === 'season'); i++) echo57.nights(1);
-    r.real = H.real.stop();
     r.loan = key === 'purse.loan' ? Number(game.state.echoes.q.find((e) => H.E.keyOf(e) === ek)?.y ?? 0) : null;
     if (r.moment.fail || !r.moment.played) r.fails.push(`an: ${r.moment.fail ?? 'oynamadı'}`);
     else if (!r.moment.lines.length) r.fails.push('an: söz yok');
@@ -48,6 +44,18 @@ export async function playPath(page, raw, key, { bad = null, prefer = null } = {
     if (key !== 'purse.loan' && !r.talk?.out.length) r.fails.push('sohbet yok'); // borç sır kalır
     if (r.back.fail) r.fails.push(`dönüş: ${r.back.fail}`);
     else if (r.back.after < 3 || r.back.after > 12) r.fails.push(`dönüş ${r.back.after} gün`);
+    // "Gerçekten ne oldu": aynı kayıttan aynı seçim bir kez daha, bu kez hiç gün atlamadan dört gün yaşanır
+    H.load(raw);
+    sim.give({ wood: 100, gold: 100, food: 100 });
+    H.prepare(k, o);
+    const again = H.call(k, { o, bad, prefer });
+    if (again.fail || !H.window()) return r;
+    H.watchReal(again.w, again.w2);
+    H.choose(o);
+    H.live(4);
+    // mevsim denemesinin sonucu bir mevsim sonra gelir
+    for (let i = 0; key === 'path.family' && i < 40 && (game.state.echoes.t.f ?? []).some((x) => x.e === 'season'); i++) { echo57.nights(1); echo57.to(13); }
+    r.real = H.real.stop();
     return r;
   }, { raw, key, bad, prefer });
 }
@@ -137,7 +145,7 @@ function pathMd(r, save) {
   out.push(`- Kartındaki anı: ${r.memory ?? '—'}`);
   const noScene = r.moment.fail === 'sahne yok' && r.real?.cards.length;
   out.push(noScene ? '- An: o saatte kasaba meşguldü (baskın kapıdaydı), haritada an kurulmadı; yalnız kart geldi'
-    : `- An (${r.moment.fail ?? `${r.moment.next ? 'ertesi sabah' : 'aynı gün'}, ${r.moment.hour}:00`}): ${(r.moment.lines ?? []).map(STAGE_LINE).join(' · ') || '—'}`);
+    : `- An (${r.moment.fail ?? `${r.moment.next ? 'ertesi gün' : 'aynı gün'}, ${r.moment.hour}:00`}): ${(r.moment.lines ?? []).map(STAGE_LINE).join(' · ') || '—'}`);
   out.push(`- İz: ${r.traces?.length ? r.traces.join(', ') : '—'}`);
   const talk = r.talk?.out[0];
   out.push(`- Sonraki sözler (${r.talk?.hearers ?? 0} kişi biliyor): ${r.key === 'purse.loan' ? 'sır kalır, kimse konuşmaz' : talk ? `${talk.a}: “${talk.lines[0]}” · ${talk.b}: “${talk.lines[1] ?? ''}” · ${talk.a}: “${talk.lines[2] ?? ''}”` : '—'}`);

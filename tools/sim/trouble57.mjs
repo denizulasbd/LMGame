@@ -273,6 +273,15 @@ export async function installTrouble(page) {
         h.real = out;
         return out;
       },
+      /** Seçimden sonra gün atlamadan oynatır (karar penceresi açılırsa varsayılanı seçer). */
+      live(days) {
+        const end = st().time.day + days;
+        for (let i = 0; i < 200000 && st().time.day < end; i++) {
+          H.tick();
+          if (st().dilemma.active) game.events.emit('ui:chooseDilemma', { optionId: st().dilemma.active.defaultId });
+          st().echoes.t.n = 1e6;
+        }
+      },
       choose(o) {
         const w = sys().current?.w;
         let resolved = null;
@@ -290,6 +299,8 @@ export async function installTrouble(page) {
         let s = null;
         let folk = 0;
         let played = false;
+        let began = null; // anın oynamaya başladığı gün ve saat
+        let echo = null;
         const seen = new Map();
         // Alarmla ertelenen an sonra yeniden kurulur: oynanana dek beklenir
         for (let turn = 0; turn < 3 && !played; turn++) {
@@ -297,13 +308,16 @@ export async function installTrouble(page) {
           if (!s) break;
           for (let i = 0; i < 12000 && sc().echoes.scenes.includes(s); i++) {
             H.tick();
-            if (s.phase === 'play') played = true;
+            echo = s.echo;
+            if (s.phase === 'play') { played = true; began ??= { day: st().time.day, hour: st().time.hour }; }
             folk = Math.max(folk, s.folk.filter((f) => f.c && f.m?.arrived).length);
             s.folk.forEach((f, j) => { if (f.c) seen.set(j, `${f.c.name}${f.m?.arrived ? ' geldi' : ' yolda'}`); });
           }
         }
         if (!s) return { fail: 'sahne yok' };
-        return { played, folk, who: [...seen.values()], lines: s.lines.map((l) => ({ who: l.who, t: l.text })), hour: st().time.hour, next: st().time.day > s.echo.d };
+        // ertesi sabahın kartı anın ardından gelir: gün atlamadan önce beklenir
+        for (let i = 0; i < 6000 && echo.ld && st().time.day >= echo.ld && st().time.hour < 23; i++) H.tick();
+        return { played, folk, who: [...seen.values()], lines: s.lines.map((l) => ({ who: l.who, t: l.text })), hour: began?.hour ?? st().time.hour, next: (began?.day ?? st().time.day) > s.echo.d };
       },
       /** Bu karardan haritada kalan eşyalar. */
       traces(key) {
