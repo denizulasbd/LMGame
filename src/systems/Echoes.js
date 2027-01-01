@@ -12,7 +12,7 @@ import { DILEMMAS } from '../data/dilemmas.js';
 import { TRAITS } from '../data/characters.js';
 import { SKILLS } from '../data/skills.js';
 import { isRainActive } from '../data/weather.js';
-import { genitive, dative, accusative, ablative } from '../utils/turkish.js';
+import { genitive, dative, accusative, ablative, clitic } from '../utils/turkish.js';
 import { getFriendship, isFamily } from './Friendship.js';
 import { primarySkill } from './SkillSystem.js';
 import { foodSupply } from './TownStatus.js';
@@ -154,7 +154,7 @@ export function likes(state, c, echo) {
 
 // ---------------------------------------------------------------------------------------------------------------- metin
 
-const SUFFIX = { gen: genitive, dat: dative, acc: accusative, abl: ablative };
+const SUFFIX = { gen: genitive, dat: dative, acc: accusative, abl: ablative, da: clitic };
 
 /** {who} / {who2:acc} / {dog:dat} / {town} yer tutucularını doldurur; adı bilinmeyen varsa null. */
 export function fillVars(text, vars = {}) {

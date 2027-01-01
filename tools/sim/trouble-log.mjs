@@ -52,6 +52,7 @@ export async function findExamples(page, raw, save, want) {
   for (const key of KEYS) {
     if (out.length >= want) break;
     if (out.some((x) => x.key.split('.')[0] === key.split('.')[0])) continue;
+    if (key === 'night.move') continue; // sonucu kişilik değil dostluk belirler: kişilik örneği sayılmaz
     const found = {};
     for (const bad of [false, true]) {
       found[bad ? 'bad' : 'good'] = await page.evaluate(({ raw, key, bad }) => {

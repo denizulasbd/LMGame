@@ -28,8 +28,8 @@ function story(key, { d, trace, was, now, fx = {}, need = ['who'], b, short, t }
 story('shy.tell', {
   d: { at: 'home:who2', f: ['who -1 0 think> peek> cheer> laugh>', 'who2 1 0 think< laugh< give:bouquet< wave<'], s: [['0 Sana bir şey iletmişler, duydum.', '1 Duydum. Ben de bekliyordum.'], ['0 Sahiden mi? Yüzüm alev alev.']] },
   trace: { d: 4, p: [['giftBox', 0, 0]], at: 'home:who2' },
-  was: '{who:gen} sözünü {who2:dat} sen iletmiştin', now: '{who} ile {who2} bu akşam yan yana, aynı kâseden kiraz yiyor.', need: ['who', 'who2'], fx: { who: 3, who2: 3 },
-  b: { at: 'plaza', f: ['who -1 0 sit laugh> sit', 'who2 1 0 sit laugh< sit'], s: [['0 Çekirdekleri ben toplarım.', '1 Sen hep en güzellerini yiyorsun!']] },
+  was: '{who:gen} sözünü {who2:dat} sen iletmiştin', now: '{who} ile {who2} bugün yan yana, aynı kâseden çekirdek çıtlatıyor.', need: ['who', 'who2'], fx: { who: 3, who2: 3 },
+  b: { at: 'plaza', f: ['who -1 0 sit laugh> sit', 'who2 1 0 sit laugh< sit'], s: [['0 Çekirdekleri ben toplarım.', '1 Sen hep en irilerini alıyorsun!']] },
   short: '{who} ile {who2} yakınlaştı',
   t: ['{who} ile {who2} pek yakın, değil mi?', 'Yakışıyorlar, sakın takılma.', '{who} bu aralar ıslık çalıyor.', 'Bırak, keyfi yerinde olsun.', 'İçim ısındı vallahi.', 'O ikisi hep yan yana şimdi.', 'Görünce insan gülümsüyor.'],
 });
@@ -47,7 +47,7 @@ story('shy.table', {
   was: '{who} ile {who2:acc} aynı sofraya denk getirmiştin', now: '{who} bu sabah {who2:dat} kendi yaptığı bir tahta kaşık götürdü.', need: ['who', 'who2'], fx: { rel: 6, fun: 2 },
   b: { at: 'home:who2', f: ['who -1 0 give:jar> laugh> wave>', 'who2 1 0 hold:jar< laugh< wave<'], s: [['0 Sofrada kaşığın kısaydı, fark ettim.', '1 Bunu hiç kaybetmem.']] },
   short: '{who} ile {who2} sofrada kaynaştı',
-  t: ['Sofrada {who} ilk kez güldü, gördün mü?', 'Gördüm, {who2} de güldü.', '{who} ekmeğin ucunu paylaştı.', 'Küçük iş ama büyük iş.', 'Sofra insanı açıyor.', '{who} tahta kaşık yontmuş.', 'Demek eli de işe yarıyor.'],
+  t: ['Sofrada {who} ilk kez güldü, gördün mü?', 'Gördüm, {who2:da} güldü.', '{who} ekmeğin ucunu paylaştı.', 'Küçük iş ama büyük iş.', 'Sofra insanı açıyor.', '{who} tahta kaşık yontmuş.', 'Demek eli de işe yarıyor.'],
 });
 story('shy.table~', {
   d: { at: 'plaza', props: [['table', 0, 0]], f: ['who -1 0 sit think sit bow>', 'who2 1 0 laughv clapv laughv wave', 'adult 0 -1 laughv clapv', 'adult 2 0 laugh< clap<'], s: [['1 Bu sofrada herkes konuşsun bakalım!'], ['0 Ben... çorbayı beğendim.']] },
@@ -58,7 +58,7 @@ story('shy.table~', {
   t: ['{who} sofrada hiç ses etmedi.', 'Kalabalık herkese göre değil.', 'Sofra pek gürültülüydü o akşam.', 'Evet, laf lafa karıştı.', 'Sessiz de güzeldir bazen.', '{who} ile {who2} yürüyüşe çıkmış.', 'Demek sırası gelmiş.'],
 });
 story('shy.time', {
-  d: { at: 'home:who', f: ['who 0 0 sit think sit think'], s: [['0 Acele yok. Bu bahar da geçsin.']] },
+  d: { at: 'home:who', f: ['who 0 0 sit think sit think'], s: [['0 Acele yok. Bu mevsim de geçsin.']] },
   trace: { d: 3, p: [['sapling', 0, 0]], at: 'home:who' },
   was: '{who:dat} zamana bırak demiştin', now: '{who} kendi diktiği fidanın yanında {who2:acc} karşıladı; ilk kez lafı uzattı.', need: ['who', 'who2'], fx: { rel: 5 },
   b: { at: 'home:who', f: ['who -1 0 work:hammer> laugh> wave>', 'who2 1 0 think< laugh< wave<'], s: [['1 Bu fidan ne ağacı?', '0 Bilmiyorum. Büyüyünce beraber bakarız.']] },
@@ -87,7 +87,7 @@ story('night.move', {
   d: { at: 'home:who', props: [['bundle', 1, 0]], f: ['who -1 0 carry wave> laugh>', 'who2 1 0 clap< wave< think<'], s: [['1 Yatağını ben taşıyayım mı?', '0 Yastık hafif, onu al.']] },
   trace: { d: 4, p: [['luggage', 0, 0]], at: 'home:who' },
   was: '{who:gen} yatağını başka eve taşımıştın', now: '{who} deliksiz uyumuş; {who2:dat} sabah kahvaltısı götürdü.', need: ['who', 'who2'], fx: { who: 3, rel: 3 },
-  b: { at: 'home:who2', f: ['who -1 0 give:bread> laugh> wave>', 'who2 1 0 hold:bread< laugh< wave<'], s: [['0 Uyku başka şeymiş, al taze ekmek.', '1 Sabah mı oldu yahu?']] },
+  b: { at: 'home:who2', f: ['who -1 0 give:bread> laugh> wave>', 'who2 1 0 hold:bread< laugh< wave<'], s: [['0 Uyku başka şeymiş, al taze ekmek.', '1 Ekmek kokusu, en güzel haber.']] },
   short: '{who} yeni yatağında uyudu',
   t: ['{who} yeni eve taşınmış.', 'Uykusu yerine gelir şimdi.', '{who2} gece yalnız dolaşıyor.', 'Herkes kendi saatinde.', 'İyi oldu, ikisi de rahat.', '{who} taze ekmek götürmüş.', 'Komşuluk baki demek.'],
 });
@@ -170,7 +170,7 @@ story('lonely.work', {
 story('lonely.bench', {
   d: { at: 'plaza', props: [['table', 0, 0]], f: ['who -1 0 sit think sit laugh', 'adult 1 0 give:bread< laugh<', 'adult 0 -1 sip:cupv clapv'], s: [['1 Sandalye boş, otur işte.', '0 Sessizce dinlesem olur mu?']] },
   trace: { d: 3, p: [['stool', 0, 0]], at: 'home:who' },
-  was: '{who:dat} sofrada bir sandalye ayırmıştın', now: '{who} bu akşam sandalyesini kendi getirdi; yanında bir de tatlı vardı.', fx: { who: 4, fun: 2 },
+  was: '{who:dat} sofrada bir sandalye ayırmıştın', now: '{who} bugün sandalyesini kendi getirdi; yanında bir de tatlı vardı.', fx: { who: 4, fun: 2 },
   b: { at: 'plaza', f: ['who -1 0 hold:jar laugh> sit', 'adult 1 0 clap< laugh<'], s: [['0 Reçel yaptım. Belki tatlıdır.', '1 Belki mi? Kazanı sıyırırız!']] },
   short: '{who} sofraya alıştı',
   t: ['Sofraya yeni bir sandalye gelmiş.', '{who} az konuştu ama kaldı.', '{who} akşamları geliyor artık.', 'Gelen hoş gelsin.', 'Sofra herkese yeter.', '{who} reçel getirmiş.', 'Eli lezzetliymiş meğer.'],
@@ -249,7 +249,7 @@ story('crowded.wait', {
   was: '{who:dat} biraz daha idare edin demiştin', now: '{who} akşam yemeğini bahçeye kurdu; evden taşan sofra komşuları da topladı.', fx: { fun: 4, all: 1 },
   b: { at: 'home:who', f: ['who -1 0 give:bread> laugh> clap>', 'adult 1 0 sit sip:cup< laugh<'], s: [['0 Ev dar, gökyüzü geniş!', '1 En iyisi burada yemek.']] },
   short: '{who} sofrayı bahçeye taşıdı',
-  t: ['{who:gen} evi hâlâ dar.', 'Dar da olsa neşeli.', 'Raflarda çorap gördüm.', 'Yaratıcılık işte.', 'Bahara bir çare çıkar.', '{who} sofrayı dışarı kurmuş.', 'Gökyüzü en geniş oda.'],
+  t: ['{who:gen} evi hâlâ dar.', 'Dar da olsa neşeli.', 'Raflarda çorap gördüm.', 'Yaratıcılık işte.', 'Yakında bir çare çıkar.', '{who} sofrayı dışarı kurmuş.', 'Gökyüzü en geniş oda.'],
 });
 
 // ------------------------------------------------------------------------------------------------ çocuğun bulduğu yavru
@@ -343,7 +343,7 @@ story('soup.a~', {
   was: 'çorba iddiasında {who:acc} seçmiştin', now: '{who} bir tas çorbayla {who2:gen} kapısına gitti; ikisi aynı tencereden yedi.', need: ['who', 'who2'], fx: { rel: 7, fun: 3 },
   b: { at: 'home:who2', f: ['who -1 0 give:jar> laugh> sit', 'who2 1 0 sip:cup< laugh< sit'], s: [['0 Barış çorbası, reddedilmez.', '1 Eh, bu seferlik güzel olmuş.']] },
   short: '{who2} barış çorbasını kabul etti',
-  t: ['{who2} pek bozulmuş.', 'Gurur meselesi olmuş.', '{who} de üzüldü.', 'Çorba bu, kavga değil.', 'Geçer, tencere kaynar.', '{who} çorba götürmüş.', 'Güzel barışma yolu.'],
+  t: ['{who2} pek bozulmuş.', 'Gurur meselesi olmuş.', '{who:da} üzüldü.', 'Çorba bu, kavga değil.', 'Geçer, tencere kaynar.', '{who} çorba götürmüş.', 'Güzel barışma yolu.'],
 });
 story('soup.b', {
   d: { at: 'plaza', props: [['cauldron', 0, 0]], f: ['who -1 0 sip:cup> laugh> clap>', 'who2 1 0 cheer laugh cheer', 'adult 0 1 sip:cup clap'], s: [['0 Kepçe senin, usta sensin.', '1 Kepçeyi verdin mi geri almam!']] },
@@ -398,10 +398,10 @@ story('retired.tales~', {
 story('retired.garden', {
   d: { at: 'garden', props: [['sapling', 0, 0]], f: ['who -1 0 bend work:hammer cheer', 'adult 1 1 clap< wave<'], s: [['0 Adı Çınar olsun. Torun gibi.'], ['1 Her sabah sulamaya gelirsin.']] },
   trace: { d: 5, p: [['sapling', 0, 0], ['buckets', 1, 0]] },
-  was: '{who:dat} bahçede bir köşe vermiştin', now: 'Fidan yeni yaprak vermiş; {who} bunu herkese gösteriyor.', fx: { fun: 3, who: 5 },
-  b: { at: 'garden', f: ['who -1 0 cheer clap laugh', 'kid 1 1 peek clap'], s: [['0 Bak, üç yeni yaprak!', '1 Ben dört saydım!']] },
-  short: '{who:gen} fidanı yaprak açtı',
-  t: ['{who} bahçede fidan dikmiş.', 'Adını koymuş bile.', 'Her sabah suluyor.', 'Toprak insanı diriltir.', 'Eli değmiş, tutar.', 'Fidan yaprak vermiş.', 'Emek boşa gitmez.'],
+  was: '{who:dat} bahçede bir köşe vermiştin', now: 'Fidan tutmuş; {who} her gün boyunu ölçüp herkese gösteriyor.', fx: { fun: 3, who: 5 },
+  b: { at: 'garden', f: ['who -1 0 cheer clap laugh', 'kid 1 1 peek clap'], s: [['0 Bak, bir parmak uzamış!', '1 Ben iki parmak ölçtüm!']] },
+  short: '{who:gen} fidanı tuttu',
+  t: ['{who} bahçede fidan dikmiş.', 'Adını koymuş bile.', 'Her sabah suluyor.', 'Toprak insanı diriltir.', 'Eli değmiş, tutar.', 'Fidan tutmuş diyorlar.', 'Emek boşa gitmez.'],
 });
 story('retired.garden~', {
   d: { at: 'garden', f: ['who -1 0 bend think sit', 'adult 1 1 think< laugh<'], s: [['0 Toprak uzakta kalmış, belim tuttu.'], ['1 Saksıya ekelim, masada dursun.']] },

@@ -1,7 +1,7 @@
 // (57.1) Komşunun Gönlü: derdi olan sakin oyuncuya kendisi gelir. Sayılar, karar penceresinin sözleri ve kısa kartlar.
 // Kurallar (kim, neden, hangi seçenek nasıl biter) systems/Troubles.js, yürütme systems/TroubleSystem.js; seçimin anı, izi, sohbeti ve
 // dönüşü data/troubleStory.js (57'nin düzeninde).
-// Yer tutucular: {who} {who2} {pet} {other} {craft} {trade} {place} {kids} {Kids}; ekli hâlleri {who:dat} {who2:gen} {who:acc} {who2:abl}.
+// Yer tutucular: {who} {who2} {pet} {other} {craft} {Craft} {trade} {place} {kids} {Kids}; ekli hâlleri {who:dat} {who2:gen} {who:acc} {who2:abl}; "de / da": {who:da}.
 //   say   : derdi olanın sözü, sese göre (child | elder | grumpy | introvert | social | default)
 //   other : öteki tarafın tek sözü (aynı sesler). private: özel mesele (aşk, para); yalnız yakınları bilir
 //   opts  : { id, label, hint: [ters gidebilir ipucu, iyi gider ipucu] | metin, cost?, ok (sonuç), bad? (ters giderse), default? }
@@ -48,7 +48,7 @@ export const TROUBLES = {
       o('table', 'Aynı sofraya denk getir', ['{who2} sofrada herkesle konuşur, sıra zor gelir.', 'Sakin bir sofrada {who} belki açılır.'], 'Akşam yan yana düştüler. Çorba soğurken sohbet ısındı.', { bad: 'Sofra kalabalıklaştı; {who2} herkesle konuştu, {who} sustu.' }),
       o('time', 'Zamana bırak', 'Acele etmez; kendi kendine açılır ya da açılmaz.', '"Haklısın," dedi. "Bu mevsim bitmeden belki."', { default: true }),
     ],
-    self: 'time', selfText: '{who} bir gece {who2:gen} kapısına bir demet kır çiçeği bırakıp kaçtı.',
+    self: 'time', selfText: '{who} bir gece {who2:gen} kapısına bir kavanoz reçel bırakıp kaçtı.',
   },
   night: {
     name: 'Uykusuz Komşu', icon: 'fire',
@@ -83,7 +83,7 @@ export const TROUBLES = {
     },
     opts: [
       o('rest', 'Yarın dinlen, karar bu', ['{who} boş durunca huzursuzlanır.', 'Bir günlük mola {who:dat} iyi gelecek gibi.'], '{who} ertesi sabah geç kalktı, çorbasını oturarak içti.', { bad: '{who} dinlendi sözde; bütün gün çit boyadı.' }),
-      o('help', 'Yanına bir çırak ver', 'Genç bir el yükü böler; {who} de öğretmiş olur.', '{other} işe yanında başladı. Yük ikiye bölündü.', { requires: 'helper' }),
+      o('help', 'Yanına bir çırak ver', 'Genç bir el yükü böler; {who:da} öğretmiş olur.', '{other} işe yanında başladı. Yük ikiye bölündü.', { requires: 'helper' }),
       o('supper', 'Akşam sofrasını sen kur', 'İşi bırakmaz ama akşam yemeğini oturarak yer.', 'Sofra kuruldu; {who} kaşık elinde uyuyakaldı, herkes güldü.', { default: true }),
     ],
     self: 'supper', selfText: '{who} tezgâhın başında uyuyakaldı; uyanınca biraz ara verdi.',
@@ -110,8 +110,8 @@ export const TROUBLES = {
     say: {
       default: '{who2:gen} işi güzel ama elim {craft} istiyor.',
       introvert: '{who2:acc} kırmak istemem. Ama {craft} beni çağırıyor.',
-      social: '{craft} öyle eğlenceli ki! {who2} "ocak" diyor, gülüyorum.',
-      grumpy: '{craft} ustası olacağım. {who2} anlamak istemiyor.',
+      social: '{Craft} öyle eğlenceli ki! {who2} "ocak" diyor, gülüyorum.',
+      grumpy: '{Craft} ustası olacağım. {who2} anlamak istemiyor.',
     },
     other: {
       default: 'Bizim {trade} ocağı sönmesin istiyorum, hepsi bu.',
@@ -139,7 +139,7 @@ export const TROUBLES = {
     opts: [
       o('move', 'Boş yataklı eve taşınsın', ['{who} alıştığı köşeyi özleyebilir.', '{who} yeni kapıya çabuk alışır.'], '{who} yeni evine yerleşti; eski ev bir nefes aldı.', { bad: '{who} taşındı ama akşamları eski evin eşiğinde oturuyor.', requires: 'bed' }),
       o('fix', 'Evi düzenle: sedir ve perde', 'Yer açılmaz ama herkese bir köşe düşer.', 'Perde çekildi, sedir kuruldu. Herkesin bir köşesi oldu.', { cost: { wood: 20 } }),
-      o('wait', 'Bir süre daha idare edin', 'Sıkışık geçer; bahara belki bir çare bulunur.', '"İdare ederiz," dedi ve çorapları raflara dizdi.', { default: true }),
+      o('wait', 'Bir süre daha idare edin', 'Sıkışık geçer; yakında belki bir çare bulunur.', '"İdare ederiz," dedi ve çorapları raflara dizdi.', { default: true }),
     ],
     self: 'wait', selfText: '{who} tabureleri üst üste dizdi; ev bir parmak ferahladı.',
   },

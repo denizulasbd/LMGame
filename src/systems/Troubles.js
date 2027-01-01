@@ -166,7 +166,7 @@ export const FINDERS = {
       const adults = people.filter((c) => inTown(c) && !c.isChild);
       // Önce çocuksuz bekâr ev arkadaşı; yoksa evli / çocuklu olan
       const single = adults.filter((c) => c.partnerId === null && !people.some((k) => k.isChild && k.parentIds?.includes(c.id)));
-      const who = [...single, ...adults].find((c) => homeFor(state, home, moversOf(state, c).length)) ?? adults[0];
+      const who = [...single, ...adults].find((c) => homeFor(state, home, moversOf(state, c).length));
       if (who) out.push({ w: who.id, w2: null, s: people.length - home.capacity });
     }
     return out.sort((x, y) => y.s - x.s || x.w - y.w);
@@ -210,7 +210,7 @@ export function stillValid(state, cur) {
     case 'tired': return who.workplaceId !== null && !who.retired && !who.illness;
     case 'lonely': return !friendOf(state, who, grownUps(state).filter((o) => !isFamily(o, who)), R.friend).length && who.partnerId === null;
     case 'path': return Boolean(pathOf(state, who));
-    case 'crowded': { const home = homeOf(state, who); return Boolean(home) && residentsOf(state, home).length >= home.capacity; }
+    case 'crowded': { const home = homeOf(state, who); return Boolean(home) && residentsOf(state, home).length >= home.capacity && Boolean(homeFor(state, home, moversOf(state, who).length)); }
     case 'pup': return who.isChild;
     case 'purse': return (who.coins ?? 0) < R.poor;
     case 'soup': return true;
@@ -259,6 +259,7 @@ export function varsFor(state, cur, petName = null) {
   return {
     who: who?.name, who2: who2?.name, other: who2?.name ?? null, pet: petName, town: state.townName,
     craft: path ? lower(PROFESSIONS[path.own.type].name) : null,
+    Craft: path ? PROFESSIONS[path.own.type].name : null, // cümle başında
     trade: path ? lower(SKILLS[path.trade].name) : null,
     ...(state.characters.some((c) => c.isChild) ? { kids: 'çocuklar', Kids: 'Çocuklar' } : { kids: 'gençler', Kids: 'Gençler' }),
   };
