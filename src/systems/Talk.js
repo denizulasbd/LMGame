@@ -19,7 +19,7 @@ import { fireflyIntensity } from '../data/weather.js';
 import { TOWN_TIERS } from '../data/town.js';
 import { YEAR_WISHES } from '../data/yearWishes.js';
 import { MASTERPIECES } from '../data/masterpieces.js';
-import { genitive, dative, accusative, ablative } from '../utils/turkish.js';
+import { genitive, dative, accusative, ablative, clitic } from '../utils/turkish.js';
 import { getFriendship, isFamily, pairKey } from './Friendship.js';
 import { hasTag } from './Chemistry.js';
 import { feudCount } from './Grudge.js';
@@ -308,9 +308,9 @@ function personVars(who, other = null) {
 }
 
 /** (57) Kararın adları, ekli hâlleriyle: {who}, {who:acc}, {dog:dat}... */
-function decisionVars(names) {
+export function decisionVars(names) {
   const out = {};
-  for (const [k, v] of Object.entries(names)) if (v) Object.assign(out, { [k]: v, [`${k}:gen`]: genitive(v), [`${k}:dat`]: dative(v), [`${k}:acc`]: accusative(v), [`${k}:abl`]: ablative(v) });
+  for (const [k, v] of Object.entries(names)) if (v) Object.assign(out, { [k]: v, [`${k}:gen`]: genitive(v), [`${k}:dat`]: dative(v), [`${k}:acc`]: accusative(v), [`${k}:abl`]: ablative(v), [`${k}:da`]: clitic(v) });
   return out;
 }
 

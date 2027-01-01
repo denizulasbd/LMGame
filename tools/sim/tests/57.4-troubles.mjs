@@ -22,6 +22,14 @@ const out = await page.evaluate(async ({ raw, keys }) => {
   const bubbles = Object.values({ ...TROUBLE_SCENES, ...Object.fromEntries(Object.entries(TROUBLE_RETURNS).map(([k, r]) => [`${k}>`, r.scene])) })
     .flatMap((s) => s.say).flat().map(([, t]) => t.replace(/\{[^}]+\}/g, 'Elif Naz'));
   const talk = Object.values(TROUBLE_TALK).flatMap((t) => Object.values(t).flat()).map((t) => t.replace(/\{[^}]+\}/g, 'Elif Naz'));
+  // Sohbet ve balonda doldurulmamış yer tutucu ({who:da} gibi) görünmez: metinler oyunun kendi doldurucularından geçer
+  const Talk = await import('/src/systems/Talk.js');
+  const { fillVars } = await import('/src/systems/Echoes.js');
+  const names = { who: 'Elif', who2: 'Ozan', dog: 'Pamuk', town: 'Dutluca' };
+  const lines = [...Object.values(TROUBLE_TALK).flatMap((t) => Object.values(t).flat()).map((t) => Talk.fillTemplate(t, Talk.decisionVars(names))),
+    ...Object.values({ ...TROUBLE_SCENES, ...Object.fromEntries(Object.entries(TROUBLE_RETURNS).map(([k, r]) => [`${k}>`, r.scene])) }).flatMap((s) => s.say).flat().map(([, t]) => fillVars(t, names) ?? t)];
+  const rawLines = lines.filter((t) => /[{}]/.test(t));
+  check('sözlerde doldurulmamış yer tutucu yok', !rawLines.length, rawLines.slice(0, 3).join(' | '));
   check('balon sözü en çok 45 harf', bubbles.concat(talk).every((t) => t.length <= ECHO.speechChars), bubbles.concat(talk).filter((t) => t.length > ECHO.speechChars).slice(0, 3).join(' | '));
 
   // Aynı seçenek, iki farklı kişilik: farklı sonuç (en az 8 örnek); pencere cümleleri en çok 90 harf
