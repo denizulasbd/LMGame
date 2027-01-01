@@ -238,12 +238,16 @@ export class EchoSystem {
     const def = this.dayDef(echo);
     if (!def?.card || echo.g) return;
     echo.g = 1;
+    // an hiç kurulamadıysa da bahsedilen yerde izi kalır
+    const spot = echo.p ? null : this.placeOf(echo, def)[0];
+    if (spot) echo.p = [spot.x, spot.y];
     let text = def.card;
     const key = keyOf(echo);
     // Kese o anda el değiştirir; dostunda verecek yoksa bir tencere aş
     if (echo.k === 'purse' && echo.o === 'tell' && !this.gift(echo)) text = returnOf(echo)?.none ?? text;
     if (key === 'pup.keep~') this.sleepless(echo);
     this.moment(echo, text);
+    this.buildTraces();
   }
 
   /** Anın kısa kartı ('trouble:moment': hikâye kartı ve günlük). */

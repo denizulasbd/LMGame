@@ -162,11 +162,11 @@ export async function installTrouble(page) {
         return did;
       },
       /** Aday seç (istenirse o seçimde ters / iyi gidecek olanı) ve meydana çağır. */
-      call(k, { o = null, bad = null, prefer = null } = {}) {
+      call(k, { o = null, bad = null, prefer = null, pair = null } = {}) {
         const s = sys();
         if (s.current) s.close();
         st().echoes.t.n = 1e6;
-        const fits = (x) => (!prefer || x.w === prefer) && (bad === null || !o || T.goesBad(st(), k, o, get(x.w), get(x.w2)) === bad)
+        const fits = (x) => (!prefer || x.w === prefer) && (!pair || (x.w === pair.w && (x.w2 ?? null) === (pair.w2 ?? null))) && (bad === null || !o || T.goesBad(st(), k, o, get(x.w), get(x.w2)) === bad)
           && T.windowDef(st(), { k, w: x.w, w2: x.w2 })?.options.find((y) => y.id === o)?.ok !== false;
         let why = 'aday yok';
         // Vakti boş olan aday aranır (aday listesi o anki duruma göre)
@@ -231,13 +231,13 @@ export async function installTrouble(page) {
         return { title: a.title, text: a.text, views: a.views.map((v) => ({ who: get(v.id).name, t: v.t })), options: a.options.map((x) => ({ id: x.id, label: x.label, detail: x.detail, ok: x.ok, reason: x.reason, cost: x.cost })) };
       },
       /** Seçimden sonra gerçekten olanlar: kartlar (saatiyle), süren alışkanlıklar, iş dakikası ve kalıcı farklar. */
-      watchReal(w, w2) {
+      watchReal(k, w, w2) {
         const who = () => [get(w), w2 !== null && w2 !== undefined ? get(w2) : null];
         const snap = () => {
           const [a, b] = who();
           return {
             f: a && b ? Math.round(F.getFriendship(st(), a, b)) : null, partner: a?.partnerId ?? null, home: a?.homeId ?? null,
-            job: a?.workplaceId ?? null, apprentice: a?.apprenticeship?.buildingId ?? null, coins: a?.coins ?? null, coins2: b?.coins ?? null,
+            job: a?.workplaceId ?? null, apprentice: a?.apprenticeship?.buildingId ?? null, apprentice2: b?.apprenticeship?.buildingId ?? null, coins: a?.coins ?? null, coins2: b?.coins ?? null,
             pets: (st().animals ?? []).filter((x) => x.kind === 'cat' || x.kind === 'dog').length,
           };
         };
@@ -250,6 +250,11 @@ export async function installTrouble(page) {
         game.update = (dt) => {
           update(dt);
           if (++n % 10) return;
+          const s = sc().echoes.scenes.find((x) => x.kind === 'day' && x.echo.k === k);
+          if (s?.phase === 'play') {
+            out.scene ??= { day: st().time.day, hour: st().time.hour };
+            out.scene.lines = s.lines.map((l) => ({ who: l.who, t: l.text }));
+          }
           out.cozy = Math.max(out.cozy ?? 0, st().characters.filter((c) => (c.buffs?.cozy ?? 0) > st().totalMinutes).length);
           const m = st().totalMinutes - last;
           last = st().totalMinutes;

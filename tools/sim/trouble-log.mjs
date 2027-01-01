@@ -13,15 +13,15 @@ export const KEYS = ['shy.tell', 'shy.table', 'shy.time', 'night.quiet', 'night.
   'pup.keep', 'pup.town', 'pup.forest', 'purse.tell', 'purse.job', 'purse.loan', 'soup.a', 'soup.b', 'soup.both', 'retired.tales', 'retired.garden', 'retired.teach'];
 
 /** Bir yol: sayfada baştan sona. */
-export async function playPath(page, raw, key, { bad = null, prefer = null } = {}) {
-  return page.evaluate(({ raw, key, bad, prefer }) => {
+export async function playPath(page, raw, key, { bad = null, prefer = null, pair = null } = {}) {
+  return page.evaluate(({ raw, key, bad, prefer, pair }) => {
     const H = trouble57;
     const sc = () => game.scenes.current;
     const [k, o] = key.split('.');
     H.load(raw);
     sim.give({ wood: 100, gold: 100, food: 100 });
     const r = { key, did: H.prepare(k, o), fails: [] };
-    const call = H.call(k, { o, bad, prefer });
+    const call = H.call(k, { o, bad, prefer, pair });
     if (call.fail) return { ...r, fails: [call.fail] };
     const st = game.state;
     r.day = st.time.day;
@@ -44,20 +44,27 @@ export async function playPath(page, raw, key, { bad = null, prefer = null } = {
     if (key !== 'purse.loan' && !r.talk?.out.length) r.fails.push('sohbet yok'); // borç sır kalır
     if (r.back.fail) r.fails.push(`dönüş: ${r.back.fail}`);
     else if (r.back.after < 3 || r.back.after > 12) r.fails.push(`dönüş ${r.back.after} gün`);
-    // "Gerçekten ne oldu": aynı kayıttan aynı seçim bir kez daha, bu kez hiç gün atlamadan dört gün yaşanır
+    return r;
+  }, { raw, key, bad, prefer, pair });
+}
+
+/** "Gerçekten ne oldu": temiz bir sayfada aynı kayıttan aynı seçim, bu kez hiç gün atlamadan dört gün yaşanır. */
+export async function playReal(page, raw, key, { bad = null, pair = null } = {}) {
+  return page.evaluate(({ raw, key, bad, pair }) => {
+    const H = trouble57;
+    const [k, o] = key.split('.');
     H.load(raw);
     sim.give({ wood: 100, gold: 100, food: 100 });
     H.prepare(k, o);
-    const again = H.call(k, { o, bad, prefer });
-    if (again.fail || !H.window()) return r;
-    H.watchReal(again.w, again.w2);
+    const call = H.call(k, { o, bad, pair });
+    if (call.fail || !H.window()) return { fail: call.fail ?? 'pencere açılmadı' };
+    H.watchReal(k, call.w, call.w2);
     H.choose(o);
     H.live(4);
     // mevsim denemesinin sonucu bir mevsim sonra gelir
     for (let i = 0; key === 'path.family' && i < 40 && (game.state.echoes.t.f ?? []).some((x) => x.e === 'season'); i++) { echo57.nights(1); echo57.to(13); }
-    r.real = H.real.stop();
-    return r;
-  }, { raw, key, bad, prefer });
+    return { real: H.real.stop(), pair: { w: call.w, w2: call.w2 } };
+  }, { raw, key, bad, pair });
 }
 
 /** Aynı seçenek, iki farklı kişi: biri iyi biri ters biter (en çok want örnek, dert başına bir). */
@@ -115,15 +122,16 @@ export function realLine(x) {
   if (x.key === 'tired.supper') out.push(`erken sofraya oturduğu akşam: ${done('early').length}`);
   if (x.key === 'night.quiet') out.push(`gece kuşu ${done('quiet').length} akşam evinin yanında sessizce oyalandı; ertesi gece kapı çevresinde ${mins(r.near[next])}`);
   if (x.key === 'night.walk') out.push(`gece yürüyüşü: ${done('walk').length} kez`);
-  if (x.key === 'purse.job') out.push(`akşam işi: ${done('job').length} akşam, kese ${b.coins} → ${a.coins}`);
+  if (x.key === 'purse.job') out.push(`akşam işi: ${done('job').length} akşam, kazanç iş bitince kesesine geldi`);
   if (x.key === 'purse.loan') out.push(`kese seçimde +20; dönüşte kasaya ${x.loan} akçe`);
   if (x.key === 'purse.tell') out.push(`kese ${b.coins} → ${a.coins}, dostununki ${b.coins2} → ${a.coins2}`);
   for (const e of ['tales', 'garden', 'teach']) if (o === e && k === 'retired') out.push(`${done(e).length} gün boş vaktini buna ayırdı`);
   if (x.key === 'path.week') out.push(`deneme günleri: ${done('trial').length}${r.logs.some((l) => l.t === 'pick') ? ', sonunda birini seçti' : ''}`);
   if (a.home !== b.home) out.push('başka eve taşındı');
-  if (a.partner !== b.partner) out.push(a.partner === null ? 'ayrıldılar' : 'sevgili oldular');
+  if (a.partner !== b.partner) out.push(a.partner === null ? 'ayrıldılar' : x.changes?.some((c) => c.includes('sevgili')) ? 'sevgili oldular' : 'dört gün içinde oyunun kendi akışıyla sevgili oldular');
   if (a.job !== b.job) out.push('yeni işe girdi');
   if (a.apprentice !== b.apprentice && a.apprentice !== null) out.push('çırak oldu');
+  if (a.apprentice2 !== b.apprentice2 && a.apprentice2 !== null) out.push('yanındaki genç çırak oldu');
   if (a.pets !== b.pets) out.push('yavru kasabada yaşıyor');
   if (x.key === 'crowded.fix') out.push(`${r.cozy ?? 0} ev sakini birkaç gün keyif ve gücünü daha yavaş harcadı`);
   if (b.f !== null && a.f !== b.f) out.push(`ikisinin dostluğu ${b.f} → ${a.f}`);
@@ -143,9 +151,12 @@ function pathMd(r, save) {
   if (real) out.push(`- **Gerçekten ne oldu:** ${real}`);
   if (r.changes?.length) out.push(`- Kalıcı değişiklik: ${r.changes.join('; ')}`);
   out.push(`- Kartındaki anı: ${r.memory ?? '—'}`);
-  const noScene = r.moment.fail === 'sahne yok' && r.real?.cards.length;
-  out.push(noScene ? '- An: o saatte kasaba meşguldü (baskın kapıdaydı), haritada an kurulmadı; yalnız kart geldi'
-    : `- An (${r.moment.fail ?? `${r.moment.next ? 'ertesi gün' : 'aynı gün'}, ${r.moment.hour}:00`}): ${(r.moment.lines ?? []).map(STAGE_LINE).join(' · ') || '—'}`);
+  // an, "Gerçekten ne oldu" ile aynı kesintisiz turdan yazılır (saatleri birbirini tutar)
+  const seen = r.real?.scene;
+  const noScene = !seen && r.moment.fail === 'sahne yok' && r.real?.cards.length;
+  out.push(seen ? `- An (${when(r.real, seen.day, seen.hour)}): ${seen.lines.map(STAGE_LINE).join(' · ') || '—'}`
+    : noScene ? '- An: o saatte kasaba meşguldü (baskın kapıdaydı), haritada an kurulmadı; yalnız kart geldi'
+      : `- An (${r.moment.fail ?? `${r.moment.next ? 'ertesi gün' : 'aynı gün'}, ${r.moment.hour}:00`}): ${(r.moment.lines ?? []).map(STAGE_LINE).join(' · ') || '—'}`);
   out.push(`- İz: ${r.traces?.length ? r.traces.join(', ') : '—'}`);
   const talk = r.talk?.out[0];
   out.push(`- Sonraki sözler (${r.talk?.hearers ?? 0} kişi biliyor): ${r.key === 'purse.loan' ? 'sır kalır, kimse konuşmaz' : talk ? `${talk.a}: “${talk.lines[0]}” · ${talk.b}: “${talk.lines[1] ?? ''}” · ${talk.a}: “${talk.lines[2] ?? ''}”` : '—'}`);
@@ -194,15 +205,21 @@ if (isMain && options.merge) {
   fs.mkdirSync(options.out ?? '.', { recursive: true });
   const file = path.join(options.out ?? '.', `${name}.${part}.json`);
   for (const key of keys) {
-    let r = await playPath(page, raw, key);
+    // önce kesintisiz ölçüm (temiz sayfada); sonra aynı iki kişiyle pencere, an, iz, sohbet ve dönüş
+    const fresh = await openTown();
+    const x = await playReal(fresh.page, raw, key);
+    errors.push(...fresh.errors);
+    await fresh.browser.close();
+    let r = await playPath(page, raw, key, { pair: x.pair ?? null });
     // Adayın o sayfada boş vakti denk gelmediyse temiz bir sayfada (kayıt yeni açılmış gibi) bir kez daha denenir
     if (r.fails.length) {
       await browser.close();
       ({ browser, page, errors } = await openTown());
-      r = { ...(await playPath(page, raw, key)), retried: true };
+      r = { ...(await playPath(page, raw, key, { pair: x.pair ?? null })), retried: true };
     }
+    Object.assign(r, x.fail ? { realFail: x.fail } : { real: x.real });
     out.push(r);
-    console.log(key, r.fails.length ? r.fails.join(', ') : 'tamam', r.bad ? '(ters)' : '');
+    console.log(key, r.fails.length ? r.fails.join(', ') : 'tamam', r.bad ? '(ters)' : '', r.realFail ? `[ölçülemedi: ${r.realFail}]` : '');
     fs.writeFileSync(file, JSON.stringify(out, null, 1));
   }
   if (errors.length) console.log('Sayfa hataları:', errors.slice(0, 6).join('\n'));
