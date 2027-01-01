@@ -192,7 +192,7 @@ export class EchoSystem {
 
   /** (57.1) Anda adı geçenler (derdi olan ve öteki) gelebilecek durumda mı? */
   ready(echo) {
-    if (townBusy(this.state)) return false; // şenlik, kriz: an sakin güne kalır
+    if (townBusy(this.state, R.momentRaidHours)) return false; // şenlik, kriz: an sakin güne kalır
     const hour = this.state.time.hour + this.state.time.minute / 60;
     const def = this.dayDef(echo);
     return (def?.folk ?? []).filter((f) => f.r).every((f) => this.mayJoin(this.world.getCharacter(f.r === 'who' ? echo.w : echo.w2), hour, { named: true, ...this.troubleJoin(echo, def) }));

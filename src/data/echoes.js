@@ -5,6 +5,7 @@ import { TROUBLE_SHORT } from './troubleStory.js';
 export const ECHO = {
   dilemmas: ['refugees', 'bards', 'storm', 'wolves', 'masterOffer', 'neighborFeud', 'drought', 'census', 'plagueRumor', 'travelingTheater', 'lostChild', 'bumperHarvest'],
   maxBytes: 1000, // state.echoes'in kayıttaki üst sınırı
+  momentRaidHours: 6, // (57.1) küçük dert anı yalnız baskın bu kadar yakınken ertelenir
   totalBytes: 1536, // (57.1) dert alanıyla birlikte üst sınır
   troubleLate: 19, // (57.1) bu saatten sonra verilen cevabın anı ertesi sabaha kalır
   troublePatience: 18, // (57.1) dert anındaki adı belli sakin bu kadar fazla açlığa dayanır

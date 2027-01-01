@@ -39,9 +39,9 @@ export async function playPath(page, raw, key, { bad = null, prefer = null } = {
     r.talk = H.talks(ek);
     r.back = H.back(ek);
     // Mevsim denemesinin sonucu (bir mevsim sonra) da görülsün
-    if (key === 'path.family') for (let i = 0; i < 40 && !sc().habits.log.some((x) => x.t === 'card' && x.w === undefined) && (st.echoes.t.f ?? []).some((x) => x.e === 'season'); i++) H.nights(1);
+    if (key === 'path.family') for (let i = 0; i < 40 && (game.state.echoes.t.f ?? []).some((x) => x.e === 'season'); i++) echo57.nights(1);
     r.real = H.real.stop();
-    r.loan = key === 'purse.loan' ? Number(st.echoes.q.find((e) => H.E.keyOf(e) === ek)?.y ?? 0) : null;
+    r.loan = key === 'purse.loan' ? Number(game.state.echoes.q.find((e) => H.E.keyOf(e) === ek)?.y ?? 0) : null;
     if (r.moment.fail || !r.moment.played) r.fails.push(`an: ${r.moment.fail ?? 'oynamadı'}`);
     else if (!r.moment.lines.length) r.fails.push('an: söz yok');
     if (!r.traces.length) r.fails.push('iz yok');
