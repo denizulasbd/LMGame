@@ -82,7 +82,8 @@ export class TroubleSystem {
     if (state.dilemma?.active) return true;
     if (Object.values(state.dilemma?.history ?? {}).includes(day)) return true;
     if (state.echoes?.day === day || chapterDue(state) || townBusy(state)) return true;
-    return echoesOf(state).some((e) => !Number.isFinite(e.r) && e.u <= day && day >= e.d + ECHO.back.min);
+    // Vakti gelmiş bir 57 dönüşü, dönüş saatleri geçene kadar yolu tutar; o saatte de olmadıysa o gün dönüş günü değildir
+    return state.time.hour <= ECHO.back.hours[1] && echoesOf(state).some((e) => !Number.isFinite(e.r) && e.u <= day && day >= e.d + ECHO.back.min);
   }
 
   /** İşi, uykusu, yemeği, tedavisi bölünmeden gelebilir mi? */

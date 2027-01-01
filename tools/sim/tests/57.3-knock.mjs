@@ -113,6 +113,18 @@ const rest = await page.evaluate(async () => {
   st.dilemma.history.festivalTest = st.time.day;
   check('büyük karar günü sakin beklemeye gelmez', k.sys().blocked() === true);
   delete st.dilemma.history.festivalTest;
+  // Vakti gelmiş 57 dönüşü: dönüş saatleri boyunca yol tutulur, o saatler geçince sakin gelebilir
+  const hourWas = st.time.hour;
+  const dayWas = st.echoes.day;
+  delete st.echoes.day;
+  (st.echoes.q ??= []).push({ k: 'bards', o: 'fair', d: st.time.day - 5, u: st.time.day - 1 });
+  st.time.hour = 13;
+  const noon = k.sys().blocked();
+  st.time.hour = 18;
+  check('57 dönüşü beklenen gün sakin dönüş saatlerinde gelmez, sonrasında gelebilir', noon === true && k.sys().blocked() === false, `13: ${noon}, 18: ${k.sys().blocked()}`);
+  st.echoes.q.pop();
+  st.time.hour = hourWas;
+  if (dayWas !== undefined) st.echoes.day = dayWas;
   check('alan küçük (57 alanıyla birlikte 1,5 KB altında)', JSON.stringify(st.toJSON().echoes).length <= 1536, `${JSON.stringify(st.toJSON().echoes).length} bayt`);
   return out;
 });
