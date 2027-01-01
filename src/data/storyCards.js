@@ -76,6 +76,8 @@ export const STORY_PRIORITY = {
   'stall:opened': 3, // (54.1) şenlik günü sabahı: tezgâh kuruldu (mevsimde bir)
   'yearbook:ready': 5, // (52) yıl geride kaldı (yılda bir, kuyruktan düşmez; açılana, kapatılana ya da dilek süresi bitene dek bekler)
   'echo:returned': 4, // (57) eski bir kararın dönüşü (günde en çok 1)
+  'trouble:waiting': 5, // (57.1) derdi olan sakin seni bekliyor
+  'trouble:resolved': 3, // (57.1) kimse dinlemeyince kendi çözdü
   'mahalle:special': 3, // (56) nadir ve özel mahalle sahnesi (günde en çok 1)
   'story:summary': 2,
 };

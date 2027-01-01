@@ -5,6 +5,7 @@
 // Kart = { event, priority, text, portraits: [{ id, name, appearance, look, isChild }], ids: [kimlikler], go, action, story?, day, key }
 //   go     : null | { kind: 'character', id } | { kind: 'building', id }   ("Git" düğmesi nereye götürür)
 //   action : null | { type: 'story' | 'condolence' | 'gift' | 'case', label, id? }   ((32.2) 'case': dava penceresini açar)
+import { TROUBLE_TEXT } from '../data/troubles.js'; // (57.1)
 import { YEARBOOK, YEARBOOK_TEXT } from '../data/yearbook.js'; // (52)
 import { yearInfo } from './Yearbook.js'; // (52)
 import { STALL_TEXT } from '../data/stall.js'; // (54.1)
@@ -194,6 +195,19 @@ export function makeCard(event, p = {}, ctx = {}) {
       if (!(p.dilemma?.midgame || p.place) || !p.result) return null; // (57) haritada karşılığı olan her kararın kartı var
       const chars = (p.targetIds ?? []).map((id) => state?.characters.find((c) => c.id === id)).filter(Boolean);
       card = base(event, p.result, chars, { key: `dilemma:${p.id}:${day}`, ...(p.place ? { go: { kind: 'place', ...p.place }, once: true } : {}) });
+      break;
+    }
+    case 'trouble:waiting': {
+      // (57.1) derdi olan sakin meydanda: "Git" onu gösterir, "Dinle" pencereyi açar
+      const c = p.character;
+      if (!c) return null;
+      card = base(event, p.again ? TROUBLE_TEXT.again(c.name) : TROUBLE_TEXT.card(c.name), [c], { key: `trouble:${c.id}:${day}:${p.again ? 2 : 1}`, once: true, front: true, action: { type: 'trouble', id: c.id, label: TROUBLE_TEXT.listen } });
+      break;
+    }
+    case 'trouble:resolved': {
+      // (57.1) oyuncu seçtiyse sonuç bildirimde yazar; kendi çözdüyse ne yaptığı kısa bir kartla duyulur
+      if (!p.self || !p.text) return null;
+      card = base(event, p.text, [p.who, p.who2].filter(Boolean), { key: `trouble:self:${p.k}:${day}`, once: true });
       break;
     }
     case 'echo:returned': {
@@ -496,6 +510,10 @@ export function actionStatus(state, card) {
   if (a.type === 'stall') return { show: true, enabled: Boolean(stallOf(state)), reason: '' }; // (54.1)
   if (a.type === 'letter') return { show: true, enabled: true, reason: '' }; // (32.3)
   if (a.type === 'security') return { show: true, enabled: true, reason: '' }; // (47.2)
+  if (a.type === 'trouble') { // (57.1) sakin beklediği sürece
+    const waiting = state.echoes?.t?.c?.w === a.id;
+    return { show: waiting, enabled: waiting, reason: '' };
+  }
   if (a.type === 'yearbook') return { show: true, enabled: state.yearbook?.seen < a.id && yearInfo(state).dayOfYear <= YEARBOOK.cardDays, reason: '' }; // (52)
   if (a.type === 'raid') {
     const waiting = state.crisis?.raid?.id === a.id; // (47.2) karar hâlâ bekliyor mu

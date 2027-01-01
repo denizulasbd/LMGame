@@ -844,8 +844,15 @@ await page.evaluate((passive) => {
   window.__decide = () => {
     const scene = game.scenes.current;
     const active = game.state.dilemma.active;
+    // (57.1) Meydanda bekleyen komşu dinlenir; penceresinde sırayla farklı seçenek denenir
+    if (!active && !passive && scene.troubles?.m?.arrived && scene.troubles.holding) game.events.emit('ui:talkTrouble');
     if (!active || passive) return;
     const system = scene.dilemmas;
+    if (active.kind === 'trouble') {
+      const open = (active.options ?? []).filter((o) => o.ok);
+      game.events.emit('ui:chooseDilemma', { optionId: open[game.state.time.day % open.length]?.id ?? active.defaultId });
+      return;
+    }
     // (16. aşama) Macera: kafileyle riski en çok %15 olan ganimetli yollardan en değerlisi (bulgusu çok olan), yoksa
     // güvenli kamp. Kazasız geçen riskli yollar (usta + alet) önce gelir.
     if (active.kind === 'adventure' && window.__profile === 'novice') {

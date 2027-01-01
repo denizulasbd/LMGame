@@ -107,6 +107,8 @@ export class StoryFeed {
       bar,
     ]);
     void dir;
+    // (57.1) kapını çalan komşunun kartına dokunmak da dinlemektir
+    if (card.action?.type === 'trouble') root.addEventListener('click', (e) => { if (!e.target.closest('button')) this.events.emit('ui:storyAction', { uid: card.uid }); });
     return { root, bar, action, star, story, text, last: '' };
   }
 

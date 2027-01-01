@@ -17,6 +17,7 @@ import { getFriendship } from './Friendship.js';
 import { primarySkill } from './SkillSystem.js';
 import { foodSupply } from './TownStatus.js';
 import { fillNames } from './Midgame.js';
+import { sanitizeTroubles } from './TroubleSave.js';
 
 export const keyOf = (e) => `${e.k}.${e.o}`;
 export const sceneOf = (e) => ECHO_SCENES[keyOf(e)] ?? null;
@@ -350,9 +351,11 @@ export function sanitizeEchoes(data) {
   }
   const out = { q: q.slice(-R.maxItems) };
   if (int(data.day) >= 1) out.day = data.day;
+  const t = sanitizeTroubles(data.t); // (57.1) bekleyen komşu ve son dertler
+  if (t) out.t = t;
   const l = data.live;
   if (l && int(l.i) !== null && l.i >= 0 && l.i < out.q.length && q.length === out.q.length && (l.b === 0 || l.b === 1) && Number.isFinite(l.e)) out.live = { i: l.i, b: l.b, e: Math.floor(l.e) };
-  return out.q.length || out.day ? out : null;
+  return out.q.length || out.day || out.t ? out : null;
 }
 
 /** Kararın izi ve sohbeti bitti mi? (dönüşü bekleyen karar silinmez) */
@@ -366,7 +369,8 @@ export function isSpent(echo, day) {
 export function pruneEchoesForSave(echoes) {
   const out = sanitizeEchoes(echoes);
   if (!out) return null;
-  const size = () => new TextEncoder().encode(JSON.stringify(out)).length;
+  // (57.1) dert alanının kendi küçük sınırı var (toplam en çok 1,5 KB); karar listesinin sınırı onsuz ölçülür
+  const size = () => new TextEncoder().encode(JSON.stringify({ ...out, t: undefined })).length;
   const drop = (i) => {
     out.q.splice(i, 1);
     if (!out.live) return;

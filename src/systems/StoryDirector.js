@@ -24,6 +24,7 @@ const EVENTS = [
   'club:founded', 'club:work', 'club:exhibition', // (32.5)
   'parcel:bought', // (34.2)
   'winter:prep', // (42.1)
+  'trouble:waiting', 'trouble:resolved', // (57.1) kapını çalan komşu
   'lineage:gen2Wedding', 'lineage:handover', 'lineage:newHome', 'lineage:housingPetition', // (45.1)
   'heirloom:created', 'heirloom:passed', // (45.1)
   'yearbook:ready', // (52)
@@ -86,6 +87,7 @@ export class StoryDirector {
     on('ui:storyAction', ({ uid } = {}) => this.act(uid));
     on('ui:storyGo', ({ uid } = {}) => this.go(uid));
     on('ui:storyDismiss', ({ uid } = {}) => this.dismiss(uid));
+    for (const name of ['trouble:left', 'trouble:closed', 'trouble:chosen', 'trouble:resolved']) on(name, () => this.dropTrouble()); // (57.1)
     on('population:left', () => this.pruneWatch());
     on('population:died', () => this.pruneWatch());
   }
@@ -140,6 +142,14 @@ export class StoryDirector {
   }
 
   // ---------------------------------------------------------------------------------------------------------------- kart üretimi
+
+  /** (57.1) Sakin artık beklemiyorsa çağrı kartı kalkar. */
+  dropTrouble() {
+    const waiting = (c) => c.action?.type === 'trouble';
+    this.visible = this.visible.filter((c) => !waiting(c));
+    this.queue = this.queue.filter((c) => !waiting(c));
+    this.promote();
+  }
 
   /** (42.1) Günün sosyal haber sayımına bir ekler. */
   count(key) {
@@ -373,6 +383,10 @@ export class StoryDirector {
     if (a.type === 'stall') {
       card.watched = true; // basılınca olağan süresinde solar
       this.events.emit('ui:openStall'); // (54.1)
+      return true;
+    }
+    if (a.type === 'trouble') {
+      this.events.emit('ui:talkTrouble'); // (57.1) penceredir: oyun ancak şimdi durur
       return true;
     }
     if (a.type === 'security') {
