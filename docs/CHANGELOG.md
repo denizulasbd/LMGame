@@ -8,6 +8,10 @@ Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 sat�
 - Seçimler gerçek değişiklik yapar (`TroubleOutcome.js`: taşınma, çıraklık, iş, ilişki, yeni hayvan, kese) ve 57'nin an, iz, dönüş, sohbet düzenini kullanır; anı satırı, Günlük ve Yıllık anar.
 - Karar sohbetlerinde her konuya uyan cevaplar kalktı; aynı açılış iki gün üst üste gelmez.
 - Testler `57.3`–`57.5`; günlük `docs/playtest/57-1-dertler.md` (`trouble-log.mjs`), görüntüler `img57-1/` (`shots57-1.mjs`).
+- Düzeltme turu, söylenen gerçekten olur: dinlenme günü, erken sofra, gece yürüyüşü, akşam işi, borcun geri dönmesi, iki iş denemesi, emeklinin uğraşı birkaç gün yaşanır (`TroubleHabitSystem.js`).
+- Seçim penceresi yalnız o anı söyler; asıl sonuç kendi vaktinde (akşam, sabah) haritadaki an ve kartla gelir.
+- Aşk ve para derdini en çok 6 yakın bilir, borcu kimse; "günlerdir yorgun" iki gün ister; aşk 5 günlük dostluk ister; yavruyu 8+ yaş bulur; genç yoksa ders komşulara.
+- Telefonda "Git" sakini kartların örtmediği yere getirir (`ui/freeArea.js`).
 
 ## Aşama 57 — Sözün Ağırlığı (SAVE_VERSION 43 kalır; isteğe bağlı `state.echoes` ≤ 1 KB, açık pencerede `views`)
 - 12 kararın 36 seçeneği dört adım yaşar: görüş, aynı gün haritada görülen an, 2-5 günlük iz, 4-8. günde (en geç 12) seçime göre dönüş. Zar yok; kurallar `Echoes.js`, yer `EchoPlaces.js`, yürütme `EchoSystem.js`, çizim `EchoProps.js` + `sprites/echoProps.js`.

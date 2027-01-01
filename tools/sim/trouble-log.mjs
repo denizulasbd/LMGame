@@ -16,6 +16,7 @@ export const KEYS = ['shy.tell', 'shy.table', 'shy.time', 'night.quiet', 'night.
 export async function playPath(page, raw, key, { bad = null, prefer = null } = {}) {
   return page.evaluate(({ raw, key, bad, prefer }) => {
     const H = trouble57;
+    const sc = () => game.scenes.current;
     const [k, o] = key.split('.');
     H.load(raw);
     sim.give({ wood: 100, gold: 100, food: 100 });
@@ -28,18 +29,23 @@ export async function playPath(page, raw, key, { bad = null, prefer = null } = {
     r.why = H.why(k, call.w, call.w2);
     r.window = H.window();
     if (!r.window) return { ...r, fails: ['pencere açılmadı'] };
+    H.watchReal(call.w, call.w2);
     const chosen = H.choose(o);
-    if (!chosen?.echo) return { ...r, fails: ['seçilemedi'] };
+    if (!chosen?.echo) { H.real.stop(); return { ...r, fails: ['seçilemedi'] }; }
     const ek = H.E.keyOf(chosen.echo);
     Object.assign(r, { result: chosen.result, bad: chosen.bad, changes: chosen.changes, memory: H.memory(chosen.w), ek, people: chosen.echo.n });
     r.moment = H.moment(ek);
     r.traces = H.traces(ek);
     r.talk = H.talks(ek);
     r.back = H.back(ek);
+    // Mevsim denemesinin sonucu (bir mevsim sonra) da görülsün
+    if (key === 'path.family') for (let i = 0; i < 40 && !sc().habits.log.some((x) => x.t === 'card' && x.w === undefined) && (st.echoes.t.f ?? []).some((x) => x.e === 'season'); i++) H.nights(1);
+    r.real = H.real.stop();
+    r.loan = key === 'purse.loan' ? Number(st.echoes.q.find((e) => H.E.keyOf(e) === ek)?.y ?? 0) : null;
     if (r.moment.fail || !r.moment.played) r.fails.push(`an: ${r.moment.fail ?? 'oynamadı'}`);
     else if (!r.moment.lines.length) r.fails.push('an: söz yok');
     if (!r.traces.length) r.fails.push('iz yok');
-    if (!r.talk?.out.length) r.fails.push('sohbet yok');
+    if (key !== 'purse.loan' && !r.talk?.out.length) r.fails.push('sohbet yok'); // borç sır kalır
     if (r.back.fail) r.fails.push(`dönüş: ${r.back.fail}`);
     else if (r.back.after < 3 || r.back.after > 12) r.fails.push(`dönüş ${r.back.after} gün`);
     return r;
@@ -84,6 +90,38 @@ export async function openTown() {
 
 const STAGE_LINE = (l) => `${l.who}: “${l.t}”`;
 
+const when = (r, d, hour, min = 0) => `${d === r.start.day ? 'aynı gün' : d === r.start.day + 1 ? 'ertesi gün' : `${d - r.start.day} gün sonra`} ${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+const mins = (m) => `${Math.round(m ?? 0)} dk`;
+
+/** "Gerçekten ne oldu": ölçülen davranış, kartlar (saatiyle) ve kalıcı farklar. */
+export function realLine(x) {
+  const r = x.real;
+  if (!r) return null;
+  const [k, o] = x.key.split('.');
+  const done = (e) => r.logs.filter((l) => l.t === 'done' && l.e === e);
+  const out = r.cards.map((c) => `kart ${when(r, c.day, c.hour, c.min)}: “${c.text}”`);
+  const b = r.before;
+  const a = r.after;
+  const next = r.start.day + 1;
+  if (x.key === 'tired.rest') out.push(`ertesi gün çalışma ${mins(r.work[next])}`);
+  if (x.key === 'tired.supper') out.push(`erken sofraya oturduğu akşam: ${done('early').length}`);
+  if (x.key === 'night.quiet') out.push(`gece kuşu ${done('quiet').length} akşam evinin yanında sessizce oyalandı; ertesi gece kapı çevresinde ${mins(r.near[next])}`);
+  if (x.key === 'night.walk') out.push(`gece yürüyüşü: ${done('walk').length} kez`);
+  if (x.key === 'purse.job') out.push(`akşam işi: ${done('job').length} akşam, kese ${b.coins} → ${a.coins}`);
+  if (x.key === 'purse.loan') out.push(`kese seçimde +20; dönüşte kasaya ${x.loan} akçe`);
+  if (x.key === 'purse.tell') out.push(`kese ${b.coins} → ${a.coins}, dostununki ${b.coins2} → ${a.coins2}`);
+  for (const e of ['tales', 'garden', 'teach']) if (o === e && k === 'retired') out.push(`${done(e).length} gün boş vaktini buna ayırdı`);
+  if (x.key === 'path.week') out.push(`deneme günleri: ${done('trial').length}${r.logs.some((l) => l.t === 'pick') ? ', sonunda birini seçti' : ''}`);
+  if (a.home !== b.home) out.push('başka eve taşındı');
+  if (a.partner !== b.partner) out.push(a.partner === null ? 'ayrıldılar' : 'sevgili oldular');
+  if (a.job !== b.job) out.push('yeni işe girdi');
+  if (a.apprentice !== b.apprentice && a.apprentice !== null) out.push('çırak oldu');
+  if (a.pets !== b.pets) out.push('yavru kasabada yaşıyor');
+  if (x.key === 'crowded.fix') out.push(`${r.cozy ?? 0} ev sakini birkaç gün keyif ve gücünü daha yavaş harcadı`);
+  if (b.f !== null && a.f !== b.f) out.push(`ikisinin dostluğu ${b.f} → ${a.f}`);
+  return out.join('; ') || 'yalnız söz ve dostluk';
+}
+
 function pathMd(r, save) {
   const out = [`### ${r.key}${r.bad ? ' (ters gitti)' : ''} — ${r.window?.title ?? ''}`, `*${save}, ${r.day}. gün, ${String(r.hour).padStart(2, '0')}:00*`];
   if (r.did.length) out.push(`- Hazırlık (oyunun sistemleriyle): ${r.did.join('; ')}`);
@@ -93,12 +131,14 @@ function pathMd(r, save) {
   for (const v of r.window.views) out.push(`  - ${v.who}: “${v.t}”`);
   for (const o of r.window.options) out.push(`  - ${o.id === r.key.split('.')[1] ? '**▶**' : '·'} ${o.label} — *${o.detail}*${o.ok === false ? ` (kapalı: ${o.reason})` : ''}`);
   out.push(`- Sonuç: ${r.result}`);
+  const real = realLine(r);
+  if (real) out.push(`- **Gerçekten ne oldu:** ${real}`);
   if (r.changes?.length) out.push(`- Kalıcı değişiklik: ${r.changes.join('; ')}`);
   out.push(`- Kartındaki anı: ${r.memory ?? '—'}`);
   out.push(`- An (${r.moment.fail ?? `${r.moment.next ? 'ertesi sabah' : 'aynı gün'}, ${r.moment.hour}:00`}): ${(r.moment.lines ?? []).map(STAGE_LINE).join(' · ') || '—'}`);
   out.push(`- İz: ${r.traces?.length ? r.traces.join(', ') : '—'}`);
   const talk = r.talk?.out[0];
-  out.push(`- Sonraki sözler (${r.talk?.hearers ?? 0} kişi biliyor): ${talk ? `${talk.a}: “${talk.lines[0]}” · ${talk.b}: “${talk.lines[1] ?? ''}” · ${talk.a}: “${talk.lines[2] ?? ''}”` : '—'}`);
+  out.push(`- Sonraki sözler (${r.talk?.hearers ?? 0} kişi biliyor): ${r.key === 'purse.loan' ? 'sır kalır, kimse konuşmaz' : talk ? `${talk.a}: “${talk.lines[0]}” · ${talk.b}: “${talk.lines[1] ?? ''}” · ${talk.a}: “${talk.lines[2] ?? ''}”` : '—'}`);
   out.push(`- Dönüş (${r.back.fail ?? `${r.back.after} gün sonra`}): ${r.back.text ?? ''}`);
   if (r.back.lines?.length) out.push(`  - ${r.back.lines.map(STAGE_LINE).join(' · ')}`);
   if (r.fails.length) out.push(`- **Eksik:** ${r.fails.join(', ')}`);

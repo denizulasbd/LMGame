@@ -13,6 +13,7 @@ export async function installTrouble(page) {
     const { PROFESSIONS } = await import('/src/data/apprenticeship.js');
     const { DECISION_TOPIC } = await import('/src/data/talkTopics/decision.js');
     const { TROUBLES, TROUBLE } = await import('/src/data/troubles.js');
+    const { ACTIVITIES } = await import('/src/data/activities.js');
     const { TRAITS } = await import('/src/data/characters.js');
     const { AGING } = await import('/src/data/lifeStages.js');
     const { QUIRKS } = await import('/src/data/social.js');
@@ -228,6 +229,49 @@ export async function installTrouble(page) {
         if (!sys().talk()) return null;
         const a = st().dilemma.active;
         return { title: a.title, text: a.text, views: a.views.map((v) => ({ who: get(v.id).name, t: v.t })), options: a.options.map((x) => ({ id: x.id, label: x.label, detail: x.detail, ok: x.ok, reason: x.reason, cost: x.cost })) };
+      },
+      /** Seçimden sonra gerçekten olanlar: kartlar (saatiyle), süren alışkanlıklar, iş dakikası ve kalıcı farklar. */
+      watchReal(w, w2) {
+        const who = () => [get(w), w2 !== null && w2 !== undefined ? get(w2) : null];
+        const snap = () => {
+          const [a, b] = who();
+          return {
+            f: a && b ? Math.round(F.getFriendship(st(), a, b)) : null, partner: a?.partnerId ?? null, home: a?.homeId ?? null,
+            job: a?.workplaceId ?? null, apprentice: a?.apprenticeship?.buildingId ?? null, coins: a?.coins ?? null, coins2: b?.coins ?? null,
+            pets: (st().animals ?? []).filter((x) => x.kind === 'cat' || x.kind === 'dog').length,
+          };
+        };
+        const out = { start: { day: st().time.day, hour: st().time.hour }, before: snap(), cards: [], work: {}, near: {} };
+        const off = game.events.on('trouble:moment', (p) => out.cards.push({ day: st().time.day, hour: st().time.hour, min: Math.floor(st().time.minute), text: p.text }));
+        const update = game.update.bind(game);
+        let last = st().totalMinutes;
+        let n = 0;
+        const logs = [];
+        game.update = (dt) => {
+          update(dt);
+          if (++n % 10) return;
+          out.cozy = Math.max(out.cozy ?? 0, st().characters.filter((c) => (c.buffs?.cozy ?? 0) > st().totalMinutes).length);
+          const m = st().totalMinutes - last;
+          last = st().totalMinutes;
+          const [a, b] = who();
+          const t = a?.task;
+          const day = st().time.day;
+          if (t?.phase === 'perform' && ACTIVITIES[t.activity]?.kind === 'work') out.work[day] = (out.work[day] ?? 0) + m;
+          else out.work[day] ??= 0;
+          const hour = st().time.hour;
+          const home = b && sc().world.getBuilding(b.homeId);
+          const night = hour < 5 ? day - 1 : day;
+          if ((hour >= 21 || hour < 5) && home) out.near[night] = (out.near[night] ?? 0) + (b.visible && Math.hypot(b.tileX - home.tileX, b.tileY - home.tileY) <= 6 ? m : 0);
+        };
+        out.stop = () => {
+          game.update = update;
+          off?.();
+          delete out.stop;
+          logs.push(...(sc().habits?.log ?? []).filter((x) => x.w === w || x.w === w2));
+          return { ...out, logs, after: snap() };
+        };
+        h.real = out;
+        return out;
       },
       choose(o) {
         const w = sys().current?.w;
