@@ -113,7 +113,8 @@ export function realLine(x) {
   const r = x.real;
   if (!r) return null;
   const [k, o] = x.key.split('.');
-  const done = (e) => r.logs.filter((l) => l.t === 'done' && l.e === e);
+  // günlükte her oturum bir satırdır: ayrı günler sayılır
+  const done = (e) => [...new Set(r.logs.filter((l) => l.t === 'done' && l.e === e).map((l) => l.day))];
   const out = r.cards.map((c) => `kart ${when(r, c.day, c.hour, c.min)}: “${c.text}”`);
   const b = r.before;
   const a = r.after;
@@ -121,7 +122,7 @@ export function realLine(x) {
   if (x.key === 'tired.rest') out.push(`ertesi gün çalışma ${mins(r.work[next])}`);
   if (x.key === 'tired.supper') out.push(`erken sofraya oturduğu akşam: ${done('early').length}`);
   if (x.key === 'night.quiet') out.push(`gece kuşu ${done('quiet').length} akşam evinin yanında sessizce oyalandı; ertesi gece kapı çevresinde ${mins(r.near[next])}`);
-  if (x.key === 'night.walk') out.push(`gece yürüyüşü: ${done('walk').length} kez`);
+  if (x.key === 'night.walk') out.push(`gece yürüyüşü: ${done('walk').length} gece`);
   if (x.key === 'purse.job') out.push(`akşam işi: ${done('job').length} akşam, kazanç iş bitince kesesine geldi`);
   if (x.key === 'purse.loan') out.push(`kese seçimde +20; dönüşte kasaya ${x.loan} akçe`);
   if (x.key === 'purse.tell') out.push(`kese ${b.coins} → ${a.coins}, dostununki ${b.coins2} → ${a.coins2}`);

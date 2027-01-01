@@ -69,7 +69,7 @@ Her yol gerçek bir kasabada (save-v42 ve save-v42-takvim) oynandı. `node tools
   - · Yatakları ayrı evlere taşı — *İkisi can dost; ayrılmak koyabilir.*
   - · Gece yürüyüşüne bir yol çiz — *Nilay birkaç gece uzağa yürür; kapı daha az gıcırdar.*
 - Sonuç: Nilay söz verdi: gece terlik giyecek, kapıların önünde dolaşmayacak.
-- **Gerçekten ne oldu:** kart 2 gün sonra 08:00: “Gece sessiz geçti; Aras deliksiz uyudu.”; gece kuşu 7 akşam evinin yanında sessizce oyalandı; ertesi gece kapı çevresinde 10 dk
+- **Gerçekten ne oldu:** kart 2 gün sonra 08:00: “Gece sessiz geçti; Aras deliksiz uyudu.”; gece kuşu 3 akşam evinin yanında sessizce oyalandı; ertesi gece kapı çevresinde 10 dk
 - Kalıcı değişiklik: Nilay: quiet alışkanlığı
 - Kartındaki anı: "Uykusuz Komşu" derdini seninle konuştu, iyi geldi
 - An (ertesi gün 13:00): Nilay: “Söz, akşam terlik giyeceğim.” · Aras: “Terliğin sesi olmasın yeter.”
@@ -107,7 +107,7 @@ Her yol gerçek bir kasabada (save-v42 ve save-v42-takvim) oynandı. `node tools
   - · Yatakları ayrı evlere taşı — *İkisi can dost; ayrılmak koyabilir.*
   - **▶** Gece yürüyüşüne bir yol çiz — *Nilay birkaç gece uzağa yürür; kapı daha az gıcırdar.*
 - Sonuç: Nilay gece yürüyüşünü uzağa taşıyacağına söz verdi.
-- **Gerçekten ne oldu:** kart aynı gün 22:00: “Nilay fenerini alıp dere kıyısına doğru yürümeye çıktı.”; gece yürüyüşü: 1 kez
+- **Gerçekten ne oldu:** kart aynı gün 22:00: “Nilay fenerini alıp dere kıyısına doğru yürümeye çıktı.”; gece yürüyüşü: 1 gece
 - Kalıcı değişiklik: Nilay: walk alışkanlığı
 - Kartındaki anı: "Uykusuz Komşu" derdini seninle konuştu, iyi geldi
 - An (ertesi gün 13:00): Nilay: “Bu gece yolu uzun tutacağım.”
@@ -279,7 +279,7 @@ Her yol gerçek bir kasabada (save-v42 ve save-v42-takvim) oynandı. `node tools
   - · Bir mevsim aile ocağında dene — *İrem denemekten kaçmaz.*
   - **▶** İkisini de sırayla dene — *İkişer gün iki işte çalışır; eli hangisine yatkınsa orada kalır.*
 - Sonuç: İki gün bir işte, iki gün ötekinde. Sonunda İrem kendi seçecek.
-- **Gerçekten ne oldu:** deneme günleri: 18; çırak oldu; ikisinin dostluğu 60 → 66
+- **Gerçekten ne oldu:** deneme günleri: 3; çırak oldu; ikisinin dostluğu 60 → 66
 - Kalıcı değişiklik: İrem: trial alışkanlığı
 - Kartındaki anı: "Elim Başka İşe Yatkın" derdini seninle konuştu, iyi geldi
 - An (ertesi gün 13:00): İrem: “İki gün orada, iki gün burada.”
@@ -626,7 +626,7 @@ Her yol gerçek bir kasabada (save-v42 ve save-v42-takvim) oynandı. `node tools
   - · Yatakları ayrı evlere taşı — *İkisi de kendi köşesine razı görünüyor.*
   - · Gece yürüyüşüne bir yol çiz — *Yaren birkaç gece uzağa yürür; kapı daha az gıcırdar.*
 - Sonuç: Yaren söz verdi: gece terlik giyecek, kapıların önünde dolaşmayacak.
-- **Gerçekten ne oldu:** kart 2 gün sonra 08:00: “Gece sessiz geçti; Mehmet deliksiz uyudu.”; gece kuşu 7 akşam evinin yanında sessizce oyalandı; ertesi gece kapı çevresinde 8 dk; ikisinin dostluğu 13 → 16
+- **Gerçekten ne oldu:** kart 2 gün sonra 08:00: “Gece sessiz geçti; Mehmet deliksiz uyudu.”; gece kuşu 3 akşam evinin yanında sessizce oyalandı; ertesi gece kapı çevresinde 8 dk; ikisinin dostluğu 13 → 16
 - Kalıcı değişiklik: Yaren: quiet alışkanlığı
 - Kartındaki anı: "Uykusuz Komşu" derdini seninle konuştu, iyi geldi
 - An (ertesi gün 16:00): Yaren: “Söz, akşam terlik giyeceğim.” · Mehmet: “Terliğin sesi olmasın yeter.”
@@ -664,7 +664,7 @@ Her yol gerçek bir kasabada (save-v42 ve save-v42-takvim) oynandı. `node tools
   - · Yatakları ayrı evlere taşı — *İkisi de kendi köşesine razı görünüyor.*
   - **▶** Gece yürüyüşüne bir yol çiz — *Yaren birkaç gece uzağa yürür; kapı daha az gıcırdar.*
 - Sonuç: Yaren gece yürüyüşünü uzağa taşıyacağına söz verdi.
-- **Gerçekten ne oldu:** kart aynı gün 22:00: “Yaren fenerini alıp dere kıyısına doğru yürümeye çıktı.”; gece yürüyüşü: 3 kez; ikisinin dostluğu 13 → 14
+- **Gerçekten ne oldu:** kart aynı gün 22:00: “Yaren fenerini alıp dere kıyısına doğru yürümeye çıktı.”; gece yürüyüşü: 3 gece; ikisinin dostluğu 13 → 14
 - Kalıcı değişiklik: Yaren: walk alışkanlığı
 - Kartındaki anı: "Uykusuz Komşu" derdini seninle konuştu, iyi geldi
 - An (ertesi gün 12:00): Yaren: “Bu gece yolu uzun tutacağım.” · Mehmet: “Yıldızları benim için de say.”
@@ -836,7 +836,7 @@ Her yol gerçek bir kasabada (save-v42 ve save-v42-takvim) oynandı. `node tools
   - · Bir mevsim aile ocağında dene — *Esra sevmediği işte pek sabırlı değil.*
   - **▶** İkisini de sırayla dene — *İkişer gün iki işte çalışır; eli hangisine yatkınsa orada kalır.*
 - Sonuç: İki gün bir işte, iki gün ötekinde. Sonunda Esra kendi seçecek.
-- **Gerçekten ne oldu:** deneme günleri: 14; çırak oldu; ikisinin dostluğu 84 → 86
+- **Gerçekten ne oldu:** deneme günleri: 3; çırak oldu; ikisinin dostluğu 84 → 86
 - Kalıcı değişiklik: Esra: trial alışkanlığı
 - Kartındaki anı: "Elim Başka İşe Yatkın" derdini seninle konuştu, iyi geldi
 - An (ertesi gün 08:00): Esra: “İki gün orada, iki gün burada.” · Duru: “Yorulunca haber ver.”
