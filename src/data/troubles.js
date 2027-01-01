@@ -45,10 +45,10 @@ export const TROUBLES = {
     },
     opts: [
       o('tell', 'Sözünü sen ilet', ['{who2} böyle şeyi ilk ağızdan duymak ister gibi.', '{who2} açık sözü sever, lafı dolandırmaz.'], 'Sözü ilettin. {who2} gülümsedi: "Ben de bekliyordum."', { bad: 'Sözü ilettin; {who2} kızarıp kaldı: "Bunu ondan duymak isterdim."' }),
-      o('table', 'Aynı sofraya denk getir', ['{who2} sofrada herkesle konuşur, sıra zor gelir.', 'Sakin bir sofrada {who} belki açılır.'], 'Akşam yan yana düştüler. Çorba soğurken sohbet ısındı.', { bad: 'Sofra kalabalıklaştı; {who2} herkesle konuştu, {who} sustu.' }),
+      o('table', 'Aynı sofraya denk getir', ['{who2} sofrada herkesle konuşur, sıra zor gelir.', 'Sakin bir sofrada {who} belki açılır.'], 'Akşam sofrasında ikisinin yeri yan yana. Bakalım laf açılacak mı.', { bad: 'Sofrada yan yana oturacaklar; {who} şimdiden susup kaldı.' }),
       o('time', 'Zamana bırak', 'Acele etmez; kendi kendine açılır ya da açılmaz.', '"Haklısın," dedi. "Bu mevsim bitmeden belki."', { default: true }),
     ],
-    self: 'time', selfText: '{who} bir gece {who2:gen} kapısına bir kavanoz reçel bırakıp kaçtı.',
+    self: 'time', selfText: '{who} sözünü içinde tutmaya karar verdi; belki bir gün.',
   },
   night: {
     name: 'Uykusuz Komşu', icon: 'fire',
@@ -65,11 +65,11 @@ export const TROUBLES = {
       social: 'Ay, sahi mi? Parmak ucunda yürüyorum sanıyordum!',
     },
     opts: [
-      o('quiet', 'Gece sessizlik rica et', ['{who2} uyarıya pek gelmez.', '{who2} güzelce istenince anlar gibi.'], '{who2} gece terliklerini giymeye söz verdi. Gıcırtı sustu.', { bad: '{who2} alındı: "Evimde de mi fısıldayacağım?" Selam kısaldı.' }),
-      o('move', 'Yatakları ayrı evlere taşı', ['İkisi can dost; ayrılmak koyabilir.', 'İkisi de kendi köşesine razı görünüyor.'], '{who} yeni yatağına yerleşti. İlk gece mışıl mışıl.', { bad: '{who} taşındı; akşam yine eski kapının önünde buluştular.', requires: 'bed' }),
+      o('quiet', 'Gece sessizlik rica et', ['{who2} uyarıya pek gelmez.', '{who2} güzelce istenince anlar gibi.'], '{who2} söz verdi: gece terlik giyecek, kapıların önünde dolaşmayacak.', { bad: '{who2} alındı: "Evimde de mi fısıldayacağım?" Selam kısaldı.' }),
+      o('move', 'Yatakları ayrı evlere taşı', ['İkisi can dost; ayrılmak koyabilir.', 'İkisi de kendi köşesine razı görünüyor.'], '{who} yatağını yeni eve taşıdı.', { bad: '{who} yatağını yeni eve taşıdı; gözü eski pencerede kaldı.', requires: 'bed' }),
       o('walk', 'Gece yürüyüşüne bir yol çiz', '{who2} birkaç gece uzağa yürür; kapı daha az gıcırdar.', '{who2} gece yürüyüşünü uzağa taşıyacağına söz verdi.', { default: true }),
     ],
-    self: 'walk', selfText: '{who} kulağına yün tıkadı, {who2} kapıyı yağladı. İdare ediyorlar.',
+    self: 'walk', selfText: '{who} ile {who2} şimdilik idare etmeye karar verdi.',
   },
   tired: {
     name: 'Durmayan Eller', icon: 'hammer',
@@ -82,11 +82,11 @@ export const TROUBLES = {
       elder: 'Eller titriyor ama alışkanlık. Bırakınca boşluğa düşerim.',
     },
     opts: [
-      o('rest', 'Yarın dinlen, karar bu', ['{who} boş durunca huzursuzlanır.', 'Bir günlük mola {who:dat} iyi gelecek gibi.'], '{who} ertesi sabah geç kalktı, çorbasını oturarak içti.', { bad: '{who} dinleneceğim dedi; eli yine boş duracağa benzemiyor.' }),
-      o('help', 'Yanına bir çırak ver', 'Genç bir el yükü böler; {who:da} öğretmiş olur.', '{other} işe yanında başladı. Yük ikiye bölündü.', { requires: 'helper' }),
-      o('supper', 'Akşam sofrasını sen kur', 'Birkaç akşam işi vaktinde bırakıp sofraya oturur.', 'Sofra kuruldu; {who} kaşık elinde uyuyakaldı, herkes güldü.', { default: true }),
+      o('rest', 'Yarın dinlen, karar bu', ['{who} boş durunca huzursuzlanır.', 'Bir günlük mola {who:dat} iyi gelecek gibi.'], '{who} yarın işe gitmeyecek, söz.', { bad: '"Olur," dedi {who}; ama gözü yine işinde.' }),
+      o('help', 'Yanına bir çırak ver', 'Genç bir el yükü böler; {who:da} öğretmiş olur.', '{other} artık {who:gen} yanında çırak.', { requires: 'helper' }),
+      o('supper', 'Akşam sofrasını sen kur', 'Birkaç akşam işi vaktinde bırakıp sofraya oturur.', '{who} akşam sofrasına oturacağına söz verdi.', { default: true }),
     ],
-    self: 'supper', selfText: '{who} tezgâhın başında uyuyakaldı; uyanınca biraz ara verdi.',
+    self: 'supper', selfText: '{who} "biraz yavaşlarım" dedi, işine döndü.',
   },
   lonely: {
     name: 'Kapım Çalınmıyor', icon: 'heart',
@@ -98,11 +98,11 @@ export const TROUBLES = {
       grumpy: 'İnsanlarla aram pek yok. Ama bu kadar sessizlik de olmaz.',
     },
     opts: [
-      o('host', 'Bir komşu kasabayı gezdirsin', ['Uzun bir gezi {who:acc} yorabilir.', '{who} lafı seven bir rehberle açılır.'], '{other} bütün kasabayı gezdirdi; akşam kapıda hâlâ konuşuyorlardı.', { bad: '{other} hiç susmadı; {who} yarı yolda "yoruldum" dedi.' }),
-      o('work', 'Bir işe ortak et', 'Yan yana çalışınca laf kendiliğinden açılır.', '{who} artık bir iş tutuyor; ilk gün iki kez güldü.', { requires: 'slot' }),
-      o('bench', 'Sofraya bir sandalye ayır', 'Zorlamadan, sırası gelince konuşur.', 'Sofrada {other} yer açtı. {who} az konuştu ama kaldı.', { default: true }),
+      o('host', 'Bir komşu kasabayı gezdirsin', ['Uzun bir gezi {who:acc} yorabilir.', '{who} lafı seven bir rehberle açılır.'], '{other} {who:acc} gezdirmeye söz verdi.', { bad: '{other} gezdirmeye söz verdi; {who} biraz çekingen.' }),
+      o('work', 'Bir işe ortak et', 'Yan yana çalışınca laf kendiliğinden açılır.', '{who} işe yazıldı.', { requires: 'slot' }),
+      o('bench', 'Sofraya bir sandalye ayır', 'Zorlamadan, sırası gelince konuşur.', '{other} sofrada ona yer açacağını söyledi.', { default: true }),
     ],
-    self: 'bench', selfText: '{who} akşam ateşinin başına kendi taburesiyle gidip oturdu.',
+    self: 'bench', selfText: '{who} "akşamları ateş başına giderim belki" dedi.',
   },
   path: {
     name: 'Elim Başka İşe Yatkın', icon: 'axe',
@@ -120,11 +120,11 @@ export const TROUBLES = {
       social: 'Yanımda olsun isterim. Birlikte çalışmak ne güzel olurdu!',
     },
     opts: [
-      o('own', 'Gönlündeki işe çırak olsun', ['{who2} bunu zor sindirir.', '{who2} söylenir ama destekler.'], '{who}, {craft} çırağı oldu. {who2} kapıdan gizlice baktı.', { bad: '{who} gönlündeki işe başladı; {who2} sofrada hiç konuşmadı.', requires: 'enroll' }),
-      o('family', 'Bir mevsim aile ocağında dene', ['{who} sevmediği işte pek sabırlı değil.', '{who} denemekten kaçmaz.'], '{who} ailenin ocağına girdi; {who2:gen} yüzü güldü.', { bad: '{who} ocağa girdi ama gözü hep öteki işte kaldı.', requires: 'family' }),
+      o('own', 'Gönlündeki işe çırak olsun', ['{who2} bunu zor sindirir.', '{who2} söylenir ama destekler.'], '{who}, {craft} çırağı oldu.', { bad: '{who}, {craft} çırağı oldu. "{who2} ne der?" diye mırıldandı.', requires: 'enroll' }),
+      o('family', 'Bir mevsim aile ocağında dene', ['{who} sevmediği işte pek sabırlı değil.', '{who} denemekten kaçmaz.'], '{who} bir mevsim için aile ocağına girdi.', { bad: '{who} bir mevsim için aile ocağına girdi; yüzünde heves az.', requires: 'family' }),
       o('week', 'İkisini de sırayla dene', 'İkişer gün iki işte çalışır; eli hangisine yatkınsa orada kalır.', 'İki gün bir işte, iki gün ötekinde. Sonunda {who} kendi seçecek.', { default: true }),
     ],
-    self: 'week', selfText: '{who} iki tezgâhın arasında mekik dokumaya başladı.',
+    self: 'week', selfText: '{who} iki işi de aklında tartmaya devam ediyor.',
   },
   crowded: {
     name: 'Bu Ev Bize Dar', icon: 'bundle',
@@ -137,11 +137,11 @@ export const TROUBLES = {
       elder: 'Dizlerim için bir yatak, bir de sessizlik isterim.',
     },
     opts: [
-      o('move', 'Boş yataklı eve taşınsın', ['{who} alıştığı köşeyi özleyebilir.', '{who} yeni kapıya çabuk alışır.'], '{who} yeni evine yerleşti; eski ev bir nefes aldı.', { bad: '{who} taşındı ama akşamları eski evin eşiğinde oturuyor.', requires: 'bed' }),
-      o('fix', 'Evi düzenle: sedir ve perde', 'Yer açılmaz ama herkes birkaç gün daha rahat eder.', 'Perde çekildi, sedir kuruldu. Herkesin bir köşesi oldu.', { cost: { wood: 20 } }),
-      o('wait', 'Bir süre daha idare edin', 'Sıkışık geçer; yakında belki bir çare bulunur.', '"İdare ederiz," dedi ve çorapları raflara dizdi.', { default: true }),
+      o('move', 'Boş yataklı eve taşınsın', ['{who} alıştığı köşeyi özleyebilir.', '{who} yeni kapıya çabuk alışır.'], '{who} yeni evine taşındı.', { bad: '{who} yeni evine taşındı; eski kapıya dönüp dönüp baktı.', requires: 'bed' }),
+      o('fix', 'Evi düzenle: sedir ve perde', 'Yer açılmaz ama herkes birkaç gün daha rahat eder.', '20 odun eve gitti; sedirle perde kuruluyor.', { cost: { wood: 20 } }),
+      o('wait', 'Bir süre daha idare edin', 'Sıkışık geçer; yakında belki bir çare bulunur.', '"İdare ederiz," dedi {who}.', { default: true }),
     ],
-    self: 'wait', selfText: '{who} tabureleri üst üste dizdi; ev bir parmak ferahladı.',
+    self: 'wait', selfText: '{who} "idare ederiz" dedi.',
   },
   pup: {
     name: 'Cebimdeki Sır', icon: 'paw',
@@ -159,11 +159,11 @@ export const TROUBLES = {
       elder: 'Yavru dediğin büyür, sorumluluk da büyür.',
     },
     opts: [
-      o('keep', 'Evde sen bak', ['Yavrular gece ağlar, evin sabrı ölçülür.', '{who} söz verirse tutar gibi.'], '{pet} artık evde kalıyor; {who} sabah ilk iş mama kabını dolduruyor.', { bad: '{pet} bütün gece ağladı; ev sabaha dek nöbet tuttu.' }),
-      o('town', 'Kasabanın olsun, herkes baksın', 'Herkesin {pet} olur; {who} paylaşmayı öğrenir.', '{pet} meydanın yeni sakini oldu; bakım sırası listesi asıldı.', { default: true }),
-      o('forest', 'Annesine geri götürelim', ['{who} ayrılığa pek hazır görünmüyor.', '{who} ormanın dilinden anlar.'], 'Yavru annesine kavuştu; {who} uzun uzun el salladı.', { bad: 'Yavruyu bıraktık; {who} yol boyunca burnunu çekti.' }),
+      o('keep', 'Evde sen bak', ['Yavrular gece ağlar, evin sabrı ölçülür.', '{who} söz verirse tutar gibi.'], '{pet} bu gece sizin evde. Bakalım nasıl geçecek.', { bad: '{pet} bu gece sizin evde. Pek huzursuz görünüyor.' }),
+      o('town', 'Kasabanın olsun, herkes baksın', 'Herkesin {pet} olur; {who} paylaşmayı öğrenir.', '{pet} artık kasabanın. Herkes sırayla bakacak.', { default: true }),
+      o('forest', 'Annesine geri götürelim', ['{who} ayrılığa pek hazır görünmüyor.', '{who} ormanın dilinden anlar.'], '{who} yavruyu annesine götürmeye razı oldu.', { bad: '{who} götürmeye razı oldu ama yüzü asıldı.' }),
     ],
-    self: 'town', selfText: '{pet} kendi başına meydana çıktı; kasaba onu sahiplendi.',
+    self: 'town', selfText: '{pet} artık kasabanın; herkes göz kulak olacak.',
   },
   purse: {
     name: 'Kesem Boş', icon: 'purse', private: true,
@@ -176,11 +176,11 @@ export const TROUBLES = {
       elder: 'Bu yaşta el açmak zor. Bir yolunu bilirsin belki.',
     },
     opts: [
-      o('tell', 'Dostuna usulca sen çıtlat', ['{who} bunu başkasından duymasını istemeyebilir.', '{who2} sorulmadan verenlerden.'], '{who2} akşam kapıya bir kese bıraktı: "Ben de zor günler gördüm."', { bad: '{who2} verdi; {who} aldı ama gözlerini kaçırdı.' }),
-      o('job', 'Akşamları kasaba işi ver', 'Alın teriyle kazanır; yorulur ama başı dik kalır.', '{who} iki akşam çit onardı; kese yeniden şıkırdadı.', { cost: { gold: 15 } }),
+      o('tell', 'Dostuna usulca sen çıtlat', ['{who} bunu başkasından duymasını istemeyebilir.', '{who2} sorulmadan verenlerden.'], '{who2:dat} usulca çıtlattın.', { bad: '{who2:dat} çıtlattın; {who} kulaklarına kadar kızardı.' }),
+      o('job', 'Akşamları kasaba işi ver', 'Alın teriyle kazanır; yorulur ama başı dik kalır.', '{who} iki akşam kasaba işinde çalışacak; kazancını iş bitince alacak.', { cost: { gold: 15 } }),
       o('loan', 'Kasadan küçük bir borç ver', 'Sır kalır; vakti gelince geri öder.', 'Kasadan küçük bir kese çıktı. {who} "Harmanda öderim" dedi.', { cost: { gold: 20 }, default: true }),
     ],
-    self: 'job', selfText: '{who} sabah erkenden odun taşıyıp kesesini kendisi doldurdu.',
+    self: 'job', selfText: '{who} kendi işini kendi gördü; kesesine birkaç akçe girdi.',
   },
   soup: {
     name: 'En İyi Çorba Kimin?', icon: 'food',
@@ -200,11 +200,11 @@ export const TROUBLES = {
       introvert: 'Ben sadece tadına bak istiyorum, o kadar.',
     },
     opts: [
-      o('a', '{who:gen} çorbası', ['{who2} yenilgiyi kolay yutmaz.', '{who2} gülüp geçecek biri.'], '{who} kazandı; {who2} tarifi istedi, ikisi güldü.', { bad: '{who} kazandı; {who2} tencereyi kapatıp söylendi.' }),
-      o('b', '{who2:gen} çorbası', ['{who} yenilgiyi kolay yutmaz.', '{who} gülüp geçecek biri.'], '{who2} kazandı; {who} "bir dahakine" deyip kepçeyi verdi.', { bad: '{who2} kazandı; {who} kazanını alıp somurttu.' }),
-      o('both', 'İkisi bir kazanda pişirsin', ['Birinciliğe oynayanlar ortaklığı sevmeyebilir.', 'İki kepçe bir kazanda iyi anlaşır.'], 'Tek kazanda iki tarif: kasaba tadına bayıldı.', { bad: '"Hakem kaçtı!" diye söylendiler; çorba yine de güzel oldu.', default: true }),
+      o('a', '{who:gen} çorbası', ['{who2} yenilgiyi kolay yutmaz.', '{who2} gülüp geçecek biri.'], 'Hakem kararını verdi: {who:gen} çorbası!', { bad: 'Hakem kararını verdi: {who:gen} çorbası! {who2} kaşını çattı.' }),
+      o('b', '{who2:gen} çorbası', ['{who} yenilgiyi kolay yutmaz.', '{who} gülüp geçecek biri.'], 'Hakem kararını verdi: {who2:gen} çorbası!', { bad: 'Hakem kararını verdi: {who2:gen} çorbası! {who} kaşını çattı.' }),
+      o('both', 'İkisi bir kazanda pişirsin', ['Birinciliğe oynayanlar ortaklığı sevmeyebilir.', 'İki kepçe bir kazanda iyi anlaşır.'], 'İkisi bir kazanda pişirecek.', { bad: 'İkisi bir kazanda pişirecek; ikisi de omuz silkti.', default: true }),
     ],
-    self: 'both', selfText: '{who} ile {who2} kazanları yan yana kurdu; tadan herkes iki kase içti.',
+    self: 'both', selfText: '{who} ile {who2} iddiayı kendi aralarında sürdürmeye karar verdi.',
   },
   retired: {
     name: 'Bir İşe Yaramak', icon: 'book',
@@ -216,11 +216,11 @@ export const TROUBLES = {
       introvert: 'Yük olmak istemem. Ama günler çok uzun geliyor.',
     },
     opts: [
-      o('tales', 'Akşamları masal anlatsın', ['Kalabalığa anlatmak {who:acc} çekindirebilir.', '{who} anlattıkça açılır.'], '{Kids} halka oldu; {who} üç masal anlattı, sesi kısıldı.', { bad: '{who} masalın ortasında sustu: "Sonunu unuttum."' }),
-      o('garden', 'Bahçede bir köşe senin', ['Dizleri eğilmeyi pek sevmiyor.', 'Toprakla arası iyi görünüyor.'], '{who} bir fidan dikti, adını koydu; her sabah suluyor.', { bad: '{who} bir sıra ekti, belini tuttu: "Toprak uzakta kalmış."' }),
-      o('teach', 'Gençlere ustalığını göstersin', 'Öğretmek yorar ama insanı ayakta tutar.', 'Gençler toplandı; {who} "önce dinle" diye başladı.', { default: true }),
+      o('tales', 'Akşamları masal anlatsın', ['Kalabalığa anlatmak {who:acc} çekindirebilir.', '{who} anlattıkça açılır.'], '{who} masal anlatmaya razı oldu; dinleyenler akşamı bekliyor.', { bad: '{who} razı oldu; "ya unutursam" diye mırıldandı.' }),
+      o('garden', 'Bahçede bir köşe senin', ['Dizleri eğilmeyi pek sevmiyor.', 'Toprakla arası iyi görünüyor.'], '{who} gülümsedi: "Toprağa el atalım bakalım."', { bad: '{who} "toprak uzak" diye söylense de razı oldu.' }),
+      o('teach', 'Gençlere ustalığını göstersin', 'Öğretmek yorar ama insanı ayakta tutar.', '{who} gençleri toplayacağını söyledi.', { default: true }),
     ],
-    self: 'teach', selfText: '{who} bankta oturup gelip geçene iş öğretmeye başladı.',
+    self: 'teach', selfText: '{who} "bir işe yararım elbet" deyip bankta oturmayı sürdürdü.',
   },
 };
 

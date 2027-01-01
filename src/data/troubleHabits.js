@@ -24,6 +24,7 @@ export const HABIT_KEYS = ['rest', 'early', 'quiet', 'walk', 'job', 'trial', 'se
 
 // Alışkanlığın kendi anı (kısa kart). {who} {who2} {pick} {craft} {su} {coins} {Kids}; ekli hâller {who:dat}
 export const HABIT_TEXT = {
+  supper: '{who} sofraya oturdu, sıcak sıcak yedi.',
   walk: '{who} fenerini alıp {su} doğru yürümeye çıktı.',
   jobDone: '{who} iki akşam kasabanın işinde çalıştı; kesesine {coins} akçe girdi.',
   jobHalf: '{who} bir akşam çalışabildi; kesesine {coins} akçe girdi.',
@@ -31,5 +32,10 @@ export const HABIT_TEXT = {
   stay: 'Bir mevsim doldu: {who} aile ocağında kalmayı seçti.',
   leave: 'Bir mevsim doldu: {who} aile ocağından ayrılıp {pick} çıraklığına geçti.',
 };
+
+// (57.1 düzeltme) Anın vakti [saat, saat): akşamın anı akşam, sabahın anı sabah. Cevap bu aralığın son saatinden önce verildiyse aynı gün,
+// değilse (ve 'morning' her zaman) ertesi gün. later: ikinci kart ertesi gün bu saatten sonra.
+export const MOMENT = { morning: [7, 12], evening: [17, 21], garden: [9, 12], teach: [14, 17] };
+export const LATER = { hour: 8, sleepLoss: 12 }; // sleepLoss: yavrunun ağladığı gece evdekilerin enerjisi
 
 export const SU = { river: 'dere kıyısına', road: 'kasaba yoluna' };

@@ -227,6 +227,7 @@ export class TroubleHabitSystem {
       if (h.n >= R.job.times) this.pay(h, c);
       return;
     }
+    if (e === 'early' && !h.n) { h.n = 1; this.tell('tired', HABIT_TEXT.supper, c); } // ilk sofra gerçekten yenince
     h.l = day;
   }
 

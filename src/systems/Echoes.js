@@ -362,7 +362,8 @@ export function sanitizeEchoes(data) {
     const out = { k: e.k, o: e.o, d: e.d, u: e.u };
     if (e.z) out.z = 1;
     if (Array.isArray(e.s)) { const s = e.s.filter(Number.isInteger).slice(0, 6); if (s.length) out.s = s; } // (57.1) anı görenler
-    for (const f of ['w', 'w2', 'r', 'hd']) if (int(e[f]) !== null) out[f] = e[f];
+    for (const f of ['w', 'w2', 'r', 'hd', 'dd', 'ld']) if (int(e[f]) !== null) out[f] = e[f]; // dd: anın günü, ld: sabah kartı
+    if (e.g) out.g = 1; // anın kartı verildi
     if (Array.isArray(e.n)) out.n = e.n.slice(0, 3).map((x) => str(x, 24));
     for (const f of ['p', 'p2']) { const v = pair(e[f]); if (v) out[f] = v; }
     if (Array.isArray(e.b)) { const b = e.b.filter(Number.isInteger).slice(0, 3); if (b.length) out.b = b; }

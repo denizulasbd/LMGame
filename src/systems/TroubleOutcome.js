@@ -3,7 +3,7 @@
 import { TROUBLE as R } from '../data/troubles.js';
 import { homeFor, moversOf, pathOf, helperFor, jobFor, petKindOf, petNameFor } from './Troubles.js';
 import { dueDay } from './Echoes.js';
-import { addCoins, payCoins } from './Citizens.js';
+import { addCoins } from './Citizens.js';
 
 export class TroubleOutcome {
   /** @param {{ relationships, family, behavior, apprenticeship, animals, echoes: () => object, habits: () => object }} services */
@@ -101,12 +101,7 @@ export class TroubleOutcome {
       case 'retired.teach': this.habit(option.id, who); break;
       case 'pup.keep':
       case 'pup.town': pet = this.adopt(who, pet); break;
-      case 'purse.tell': {
-        const amount = Math.max(0, Math.min(R.loan, (who2?.coins ?? 0) - R.poor));
-        if (amount && payCoins(who2, amount) !== false) { addCoins(who, amount); this.note(`${who2.name}, ${who.name} için ${amount} akçe verdi`); }
-        this.bond(who, who2, bad ? 3 : 8);
-        break;
-      }
+      case 'purse.tell': this.bond(who, who2, bad ? 3 : 8); break; // keseyi dostu o akşam bırakır (EchoSystem.gift)
       case 'purse.job': this.habit('job', who); break; // kazanç iki akşamın sonunda gelir
       case 'purse.loan': addCoins(who, R.loan); this.note(`${who.name} kasadan borç aldı`); break;
       case 'soup.a':

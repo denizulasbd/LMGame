@@ -326,7 +326,7 @@ export function windowDef(state, cur, petName = null) {
     const label = fillVars(o.label, vars) ?? o.label;
     return {
       id: o.id, label, detail: fillVars(hint, vars) ?? '', default: Boolean(o.default), cost: o.cost, bad,
-      ok: g.ok, reason: g.reason ?? null, result: fillVars(bad ? o.bad : o.ok, vars) ?? '', effect: effectOf({ who: bad ? 0 : 2 }),
+      ok: g.ok, reason: g.reason ?? null, result: fillVars(bad ? o.bad ?? o.ok : o.ok, vars) ?? '', effect: effectOf({ who: bad ? 0 : 2 }),
     };
   });
   const views = [{ id: who.id, t: say }, ...(other ? [{ id: who2.id, t: other }] : [])];
