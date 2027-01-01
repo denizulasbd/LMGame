@@ -362,13 +362,20 @@ const mishapRes = await page.evaluate(({ takvim, noKids, stepsPerHour }) => {
     game.state.restore(raw);
     if (offset) game.state.calendar = { offset };
     game.scenes.switchTo('town');
-    const sc = game.scenes.current;
+    // (57) Aynı kasabanın aynı saatine yeniden baştan gidilmez: son saatten önceki hâl bir kez oynanıp saklanır, son saat her seferinde oynanır
+    const key = [raw.time.day, raw.characters.length, offset, hours].join('/');
+    const saved = (window.__towns ??= {});
+    const run = (h) => { for (let i = 0; i < Math.round(h * stepsPerHour); i++) { game.state.time.paused = false; game.update(1 / 60); } };
     game.state.time.speed = 4;
-    game.state.time.paused = false;
-    for (let i = 0; i < Math.round(hours * stepsPerHour); i++) {
-      if (game.state.time.paused) game.state.time.paused = false;
-      game.update(1 / 60);
+    if (!saved[key]) {
+      run(hours - 1);
+      saved[key] = JSON.stringify({ ...game.scenes.current.saves.snapshot(), version: raw.version === 42 ? 43 : raw.version, savedAt: 1 });
     }
+    game.state.restore(JSON.parse(saved[key]));
+    game.scenes.switchTo('town');
+    game.state.time.speed = 4;
+    run(1);
+    const sc = game.scenes.current;
     sc.weather.force(weather);
     game.state.weather.rain = weather === 'rainy' ? 0.8 : 0;
     game.state.weather.cloud = weather === 'sunny' ? 0 : 0.9;
@@ -504,13 +511,21 @@ const polishRes = await page.evaluate(async ({ takvim, stepsPerHour }) => {
     game.state.restore(takvim);
     if (!winter) game.state.calendar = { offset: 14 };
     game.scenes.switchTo('town');
-    const sc = game.scenes.current;
+    // (57) Aynı kasabanın aynı saatine yeniden baştan gidilmez: son saatten önceki hâl bir kez oynanıp saklanır, son saat her seferinde oynanır
+    const raw = takvim;
+    const key = [raw.time.day, raw.characters.length, winter ? 0 : 14, hours].join('/');
+    const saved = (window.__towns ??= {});
+    const run = (h) => { for (let i = 0; i < Math.round(h * stepsPerHour); i++) { game.state.time.paused = false; game.update(1 / 60); } };
     game.state.time.speed = 4;
-    game.state.time.paused = false;
-    for (let i = 0; i < Math.round(hours * stepsPerHour); i++) {
-      if (game.state.time.paused) game.state.time.paused = false;
-      game.update(1 / 60);
+    if (!saved[key]) {
+      run(hours - 1);
+      saved[key] = JSON.stringify({ ...game.scenes.current.saves.snapshot(), version: raw.version === 42 ? 43 : raw.version, savedAt: 1 });
     }
+    game.state.restore(JSON.parse(saved[key]));
+    game.scenes.switchTo('town');
+    game.state.time.speed = 4;
+    run(1);
+    const sc = game.scenes.current;
     sc.weather.force(weather);
     game.state.weather.rain = weather === 'rainy' ? 0.8 : 0;
     game.state.weather.cloud = weather === 'sunny' ? 0 : 0.85;

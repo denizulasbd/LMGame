@@ -95,13 +95,13 @@ const res = await page.evaluate(async () => {
     'bond_meetup', 'bond_gift', 'bond_old_quarrel', 'bond_grateful', 'bond_admire', 'bond_jealous', 'bond_love',
     'bond_coworker', 'bond_kindred', 'bond_family',
     'town_newcomer', 'town_fire', 'town_raid', 'town_court', 'town_building', 'town_festival',
-    'town_year_wish', 'town_tax', 'town_petition', 'town_caravan', 'town_abundance', 'town_scarcity', 'town_tier', 'town_mahalle',
+    'town_year_wish', 'town_tax', 'town_petition', 'town_caravan', 'town_abundance', 'town_scarcity', 'town_tier', 'town_mahalle', 'town_decision',
     'third_baker_cook', 'third_masterwork', 'third_newlyweds', 'third_healer', 'third_elder', 'third_new_child', 'third_pet_friend',
     'daily_animals', 'daily_tired', 'daily_elder_memory', 'daily_child_question', 'daily_craft_nature', 'daily_evening',
   ];
   const falsePositives = mustNotFireWhenBare.filter((id) => bareTopics.has(id));
 
-  // 2) Her bir 53 konu uygun durumda seçilir, karşılık bulur ve bütün sözleri ≤ 45 harftir
+  // 2) Her bir 54 konu uygun durumda seçilir, karşılık bulur ve bütün sözleri ≤ 45 harftir
   const voices = ['grumpy', 'introvert', 'cheerful', 'glutton', 'ambitious', 'natureLover', 'elder', 'child'];
   const missingTopics = [];
   const over45Lines = [];
@@ -154,6 +154,7 @@ const res = await page.evaluate(async () => {
       case 'town_abundance': st.resources.food = 80; break;
       case 'town_scarcity': st.resources.food = 4; break;
       case 'town_tier': st.town.tier = 2; break;
+      case 'town_decision': st.echoes = { q: [{ k: 'refugees', o: 'feed', d: 19, u: 25 }] }; break; // (57)
       case 'town_mahalle': st.mahalle = { last: { neigh_musician: 20 }, recent: [{ k: 'neigh_musician', d: 20, h: 11, who: [3, 4], seen: [1, 3, 4], names: ['Zeynep', 'Osman'] }] }; break;
       case 'third_baker_cook': c3.workplaceId = 15; st.buildings = [{ id: 15, type: 'bakery', functional: true }]; break;
       case 'third_masterwork': st.masterworks.items = [{ makerId: 3, type: 'goldGoblet', name: 'Altın Kadeh' }]; break;
@@ -269,7 +270,7 @@ check(
   res.falsePositives.join(', '),
 );
 check(
-  '55.1: katalogdaki bütün 53 konu uygun durumda seçilir ve karşılık bulur',
+  '55.1: katalogdaki bütün 54 konu uygun durumda seçilir ve karşılık bulur',
   res.missingTopics.length === 0 && res.checkedTurns >= 106,
   `eksik=[${res.missingTopics.join(', ')}], denenenSöz=${res.checkedTurns}`,
 );

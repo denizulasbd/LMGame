@@ -191,9 +191,15 @@ export function makeCard(event, p = {}, ctx = {}) {
     }
     case 'dilemma:resolved': {
       // (30.4b) karar sonrası: sonucu anlatan kart (kişili olayda konu sakinin portresi)
-      if (!p.dilemma?.midgame || !p.result) return null;
+      if (!(p.dilemma?.midgame || p.place) || !p.result) return null; // (57) haritada karşılığı olan her kararın kartı var
       const chars = (p.targetIds ?? []).map((id) => state?.characters.find((c) => c.id === id)).filter(Boolean);
-      card = base(event, p.result, chars, { key: `dilemma:${p.id}:${day}` });
+      card = base(event, p.result, chars, { key: `dilemma:${p.id}:${day}`, ...(p.place ? { go: { kind: 'place', ...p.place }, once: true } : {}) });
+      break;
+    }
+    case 'echo:returned': {
+      // (57) eski kararın dönüşü: hangi karar, kaç gün önce, ne seçilmişti; "Git" haritadaki ana götürür
+      if (!p.text) return null;
+      card = base(event, p.text, p.people ?? [], { key: `echo:${p.echo.k}:${p.echo.d}`, once: true, go: p.place ? { kind: 'place', ...p.place } : null });
       break;
     }
     case 'crime:caught':

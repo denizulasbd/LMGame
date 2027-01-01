@@ -167,7 +167,7 @@ export class Hud {
     const freezing = state.heating.cold && heating > 0;
     // 11. aşama: hasta sakinler, seferdekiler, yaklaşan fırtına ve hasarlı yapılar da bu satırda
     const sick = state.characters.filter((c) => c.illness).map((c) => c.name);
-    const away = state.characters.filter((c) => c.away).map((c) => c.name);
+    const away = state.characters.filter((c) => c.away && !c.away.lost).map((c) => c.name);
     const storm = state.dilemma?.storm;
     const damaged = state.buildings.filter((b) => b.damaged && !b.isBurning).map((b) => b.name);
     // (23. aşama) yanan yapılar, bekleyen haydut baskını, hafif yaralılar
@@ -275,7 +275,7 @@ export class Hud {
           effect: 'Hasta sakin yavaş çalışır. Tıkla: ilk hasta sakine odaklan.',
         }, ' is-freezing', selectChar(firstSick?.id));
       }
-      if (away.length) add(2, 'map', `Seferde: ${away.length}`, { what: `Keşif seferindekiler: ${away.join(', ')}.`, why: 'Keşif seferine çıktılar.', left: 'Sefer bitince dönerler.', effect: 'Seferdekiler işe ve kasaba sayımına katılmaz. Tıkla: ilk sakine odaklan.' }, '', selectChar(state.characters.find((c) => c.away)?.id));
+      if (away.length) add(2, 'map', `Seferde: ${away.length}`, { what: `Keşif seferindekiler: ${away.join(', ')}.`, why: 'Keşif seferine çıktılar.', left: 'Sefer bitince dönerler.', effect: 'Seferdekiler işe ve kasaba sayımına katılmaz. Tıkla: ilk sakine odaklan.' }, '', selectChar(state.characters.find((c) => c.away && !c.away.lost)?.id));
       if (storm) {
         const label = storm.kind === 'wolves' ? 'Kurt tehlikesi' : 'Fırtına yaklaşıyor';
         add(2, storm.kind === 'wolves' ? 'wolf' : 'storm', `${label}${storm.fortified ? ' · hazır' : ''}`, {

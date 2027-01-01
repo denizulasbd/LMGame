@@ -37,6 +37,7 @@ import {
   charNewsCountToday,
 } from './SpeechFilter.js';
 import { newsForPair, pairDiscussedRecently } from './TalkNews.js';
+import { talkEcho } from './Echoes.js'; // (57)
 
 const FLOWER_TYPES = new Set(['flowerBed', 'flowerFence', 'flowerCart', 'planter', 'royalRoseGarden']);
 const LANTERN_TYPES = new Set(['lantern', 'ironLantern', 'goldenLantern', 'ancientTorch']);
@@ -305,6 +306,13 @@ function personVars(who, other = null) {
   return vars;
 }
 
+/** (57) Kararın adları, ekli hâlleriyle: {who}, {who:acc}, {dog:dat}... */
+function decisionVars(names) {
+  const out = {};
+  for (const [k, v] of Object.entries(names)) if (v) Object.assign(out, { [k]: v, [`${k}:gen`]: genitive(v), [`${k}:dat`]: dative(v), [`${k}:acc`]: accusative(v), [`${k}:abl`]: ablative(v) });
+  return out;
+}
+
 function wantOpenText(w) {
   if (!w) return '';
   const tpl = WANT_OPEN_PHRASES[w.key];
@@ -382,7 +390,7 @@ function yearWishLabel(wishKey) {
 }
 
 // -----------------------------------------------------------------------------
-// 53 konunun gerçek durum koşulları ve ağırlıkları (koşulu olmayan konu çıkmaz!)
+// 54 konunun gerçek durum koşulları ve ağırlıkları (koşulu olmayan konu çıkmaz!)
 // -----------------------------------------------------------------------------
 
 function evaluateTopic(topic, ctx) {
@@ -693,6 +701,13 @@ function evaluateTopic(topic, ctx) {
       const tierName = news?.news?.a ?? TOWN_TIERS[Math.min(tier - 1, TOWN_TIERS.length - 1)]?.name ?? 'Kasaba';
       return { weight: news?.learned ? 28 : 16, vars: { ...baseVars, place: tierName }, news };
     }
+    case 'town_decision': {
+      // (57) son günlerde verilen karar ya da dönüşü: yaşayanlar, beğenip beğenmediklerine göre konuşur
+      const hit = talkEcho(state, a, b);
+      if (!hit) return null;
+      const { who, who2, dog } = hit.vars;
+      return { weight: 24, variant: hit.variant, vars: { ...baseVars, ...decisionVars({ who, who2, dog }) } };
+    }
     case 'town_mahalle': {
       const recent = state.mahalle?.recent ?? [];
       if (!recent.length) return null;
@@ -916,7 +931,7 @@ function pickEntry(state, who, pool, env, vars, start, openTag = null, usedSet =
     if (!canUseTemplate(state, raw)) continue;
     const expanded = rawFill(raw, vars);
     // Tam yapı / eser / meslek / dilek adı 45 harfe sığmıyorsa kırpmak yerine adsız başka söz seç
-    if (expanded.length > TALK_RULES.maxChars && /\{(place|item|itemLower|job|want|wantDone)\}/.test(raw)) continue;
+    if (expanded.length > TALK_RULES.maxChars && /\{(place|item|itemLower|job|want|wantDone|who2?:\w+|dog(:\w+)?)\}/.test(raw)) continue;
     const text = clampSpeech(expanded, TALK_RULES.maxChars);
     if (usedSet?.has(text)) continue;
     if (canSayLine(state, who, text)) {

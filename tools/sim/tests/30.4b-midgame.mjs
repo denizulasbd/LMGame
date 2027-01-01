@@ -207,6 +207,7 @@ const open = async (opts) => {
       setup?.();
       d.maybeStart(id);
       const act = dl.active;
+      if (act) act.views = []; // (57) görüşü sorulanların +3 / -2'si kartın kendi etkisini gizlemesin (57.0'da denetlenir)
       const snap = { gold: st.resources.gold, food: st.resources.food };
       if (act) game.events.emit('ui:chooseDilemma', { optionId });
       return { act, dGold: st.resources.gold - snap.gold, dFood: st.resources.food - snap.food };
@@ -296,6 +297,7 @@ const open = async (opts) => {
     // lostChild
     {
       const kid = adults().at(-1);
+      const found = () => Object.assign(kid, { away: null, visible: true }); // (57) çocuk bulunana dek haritada yok; sonraki deneme için eve döner
       reset(); st.time.day = 22;
       const wasNone = d.eligible('lostChild');
       kid.growsUpAt = 999999; kid.ageInDays = 3; kid.parentIds = [a.id];
@@ -303,10 +305,11 @@ const open = async (opts) => {
       const L1 = [a.loyalty, b.loyalty, b.needs.energy];
       const noTower = d.optionStatus(D.DILEMMAS.lostChild.options[1]);
       const on = stub({ guardTower: 1 });
-      const q = play('lostChild', 'guards', 22);
+      const q = play('lostChild', 'guards', 22, found);
       const L2 = [a.loyalty, q.dGold];
       on();
-      play('lostChild', 'wait', 22);
+      play('lostChild', 'wait', 22, found);
+      found();
       c('lostChild: bir çocuk; herkes arasın (enerji −25, ebeveyn +12, herkes +3) · bekçiler (Gözcü Kulesi, altın −20, ebeveyn +6) · sabahı bekle (ebeveyn −15 ve shaken)', wasNone === false && p.act?.who === kid.id && L1.join() === '15,3,75' && !noTower.ok && L2.join() === '6,-20' && a.loyalty === -15 && a.moodlets.some((m) => m.key === 'shaken'), `${wasNone} ${L1} ${noTower.ok} ${L2} ${a.loyalty}`);
       kid.growsUpAt = null; kid.parentIds = [];
     }

@@ -15,6 +15,7 @@ import { CONFIG } from '../config.js';
 import { legacyTerrainToCoords } from '../world/TerrainSnapshot.js';
 import { STARTING_RESOURCES, BASE_STORAGE_CAPACITY } from '../data/resources.js';
 import { STARTING_WEATHER } from '../data/weather.js';
+import { DILEMMAS } from '../data/dilemmas.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { seasonOf, sanitizeCalendarOffset } from '../data/seasons.js';
 import { TOWN_NAMES, TOWN_NAME_MAX_LENGTH } from '../data/town.js';
@@ -51,6 +52,7 @@ import { sanitizeFestivalScene } from '../systems/FestivalScene.js'; // (53)
 import { sanitizeStall } from '../systems/Stall.js'; // (54.1)
 import { sanitizeTalk, pruneTalkForSave } from '../systems/TalkNews.js'; // (55)
 import { sanitizeMahalle, pruneMahalleForSave } from '../systems/Mahalle.js'; // (56)
+import { sanitizeEchoes, pruneEchoesForSave } from '../systems/Echoes.js'; // (57)
 import { sanitizeCurrentFestival } from '../systems/Fair.js';
 import { sanitizeCurrentFeast } from '../systems/Feast.js';
 import { emptyGuestBook, restoreGuestBook, sanitizeActiveGuest } from '../systems/Guest.js';
@@ -260,6 +262,7 @@ export class GameState {
     this.festivalScene = null; // (53) şenlik sahnesi { run, past } (FestivalScene.js); isteğe bağlı kayıt alanı
     this.stall = null; // (54.1) Şenlik Tezgâhı { open, bag, wear, gifts, last? } (biçimi Stall.js'in başında); isteğe bağlı kayıt alanı
     this.talk = null; // (55) sohbet haberleri ve kısa geçmişi (≤ 1,5 KB, TalkNews.js); isteğe bağlı kayıt alanı
+    this.echoes = null; // (57) kararların izi ve bekleyen dönüşü { q, day?, live? } (≤ 1 KB, Echoes.js); isteğe bağlı kayıt alanı
     this.mahalle = null; // (56) mahalle sahneleri kısa geçmişi (≤ 0,5 KB, Mahalle.js); isteğe bağlı kayıt alanı
     this.currentFestival = null; // (26.1) mevsimlik panayır (FairSystem): null | { type, day, phase: 'prep' | 'party', participants } (27.1: participants isteğe bağlı)
     // Kasaba seviyesi / prestij (TownLevelSystem, 10. aşama):
@@ -392,6 +395,7 @@ export class GameState {
       ...(this.festivalScene ? { festivalScene: this.festivalScene } : {}), // (53)
       ...(this.stall ? { stall: this.stall } : {}), // (54.1)
       ...((() => { const t = pruneTalkForSave(this.talk, this.characters, this.time?.day); return t ? { talk: t } : {}; })()), // (55)
+      ...((() => { const e = pruneEchoesForSave(this.echoes); return e ? { echoes: e } : {}; })()), // (57)
       ...((() => { const m = pruneMahalleForSave(this.mahalle, this.characters, this.time?.day); return m ? { mahalle: m } : {}; })()), // (56)
     };
   }
@@ -442,6 +446,7 @@ export class GameState {
     const rawSeen = data.dilemma?.seenSubjects;
     const cleanSeen = Array.isArray(rawSeen) ? [...new Set(rawSeen.filter((s) => typeof s === 'string' && s.length > 0 && s.length <= 64))].slice(-200) : [];
     next.dilemma = { ...next.dilemma, ...(data.dilemma ?? {}), history: { ...(data.dilemma?.history ?? {}) } };
+    if (!(DILEMMAS[next.dilemma.dusk?.id]?.hour && Number.isInteger(next.dilemma.dusk.day))) delete next.dilemma.dusk; // (57) akşam açılacak kart
     if (cleanSeen.length) next.dilemma.seenSubjects = cleanSeen;
     else delete next.dilemma.seenSubjects;
     next.animals = (data.animals ?? []).filter((a) => a && Number.isFinite(a.x) && Number.isFinite(a.y)).map((a) => Animal.fromJSON(a));
@@ -561,6 +566,7 @@ export class GameState {
     next.upkeep = sanitizeUpkeep(data.upkeep); // (40.3) yoksa null (o gün hepsi ödendi sayılır)
     next.yearbook = sanitizeYearbook(data.yearbook); // (52) yoksa null: defter yılın ortasında başlar
     next.talk = sanitizeTalk(data.talk, new Set(next.characters.map((c) => c.id)), next.time?.day); // (55) yoksa null
+    next.echoes = sanitizeEchoes(data.echoes); // (57) yoksa null
     next.mahalle = sanitizeMahalle(data.mahalle, new Set(next.characters.map((c) => c.id)), next.time?.day); // (56) yoksa null
     next.storyArcs = sanitizeStoryArcs(data.storyArcs); // (40.5) yoksa null; bozuk/bilinmeyen değerler güvenle temizlenir
     if (next.dilemma.active?.kind === 'arc') {

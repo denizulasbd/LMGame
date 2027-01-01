@@ -1,9 +1,12 @@
-// (55) Tüm sohbet konularının tek dizini: 5 aile, 53 konu, 650+ benzersiz söz.
+// (55) Tüm sohbet konularının tek dizini: 5 aile, 54 konu.
 import { SELF_TOPICS } from './self.js';
 import { BOND_TOPICS } from './bond.js';
-import { TOWN_TOPICS } from './town.js';
+import { TOWN_TOPICS as TOWN_NEWS } from './town.js';
+import { DECISION_TOPIC } from './decision.js'; // (57)
 import { THIRD_TOPICS } from './third.js';
 import { DAILY_TOPICS } from './daily.js';
+
+const TOWN_TOPICS = [...TOWN_NEWS, DECISION_TOPIC];
 
 export const TALK_FAMILIES = {
   self: { name: 'Kendi yaşadığı', topics: SELF_TOPICS },

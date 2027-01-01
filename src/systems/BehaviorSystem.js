@@ -948,6 +948,7 @@ export class BehaviorSystem {
 
   shouldStop(c, activity, hour) {
     if (activity.kind === 'work' && !isWorkHours(hour)) return true;
+    if (c.task?.hold) return false; // (57) bulunan kayıp çocuk, ailesine kavuşana dek uykuya gitmez
     return this.brain.hasUrgentNeed(c, hour);
   }
 

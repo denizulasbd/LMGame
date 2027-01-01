@@ -1,7 +1,7 @@
 // Aşama 53.1 testi: şenlik sahnesinin düzeni. 3 / 12 / 37 / 60 kişi; çeşme, kamp ateşi, han; Altın Çağ öncesi ve sonrası. Halka döner, kimse
 // suya / yapıya girmez, küsler yan yana gelmez, yaslı dans etmez, içine kapanık ortaya girmez, söz baloncukları örtüşmez.
 // Kullanım: node tools/sim/tests/53.1-scene.mjs [--verbose]
-import { createChecks } from '../lib.mjs';
+import { createChecks, FULL } from '../lib.mjs';
 import { festivalTown, openTownPage } from '../scene53.mjs';
 
 const { results, report } = createChecks();
@@ -112,7 +112,9 @@ const cases = [];
 for (const people of [3, 12, 37, 60]) ['fountain', 'campfire', 'inn'].forEach((venue, k) => cases.push({ people, venue, golden: (k + people) % 2 === 0 }));
 // Dolu kasabalardaki gibi dar meydan (bank, saksı, 3-4 karo ötede evler)
 for (const people of [12, 37, 60]) cases.push({ people, venue: 'fountain', golden: people === 37, cramped: true });
-const queue = cases.sort((a, b) => b.people - a.people);
+// (57) hızlı kapıda her kalabalık, her yer ve sıkışık meydan birer kez; 15 birleşimin tümü tam kapıda
+const QUICK = ['3 fountain', '12 campfire', '37 inn', '60 fountain dar'];
+const queue = cases.filter((c) => FULL || QUICK.includes(`${c.people} ${c.venue}${c.cramped ? ' dar' : ''}`)).sort((a, b) => b.people - a.people);
 await Promise.all(Array.from({ length: 4 }, async () => {
   while (queue.length) {
     const o = queue.shift();

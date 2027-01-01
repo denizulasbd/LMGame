@@ -349,7 +349,7 @@ const res = await page.evaluate(async ({ raw }) => {
   c3.parentIds = savedParentIds;
 
   // -------------------------------------------------------------------------
-  // 7) 53 KONUNUN TAMAMI GERÇEK SİSTEM ALAN ADLARIYLA AÇILABİLİR Mİ?
+  // 7) 54 KONUNUN TAMAMI GERÇEK SİSTEM ALAN ADLARIYLA AÇILABİLİR Mİ?
   // -------------------------------------------------------------------------
   const ensureBuilding = (type, idBase) => {
     let bldg = state.buildings.find((x) => x.type === type && x.functional && !x.underConstruction);
@@ -529,6 +529,10 @@ const res = await page.evaluate(async ({ raw }) => {
         state.town.tier = 2;
         break;
       }
+      case 'town_decision': {
+        state.echoes = { q: [{ k: 'bards', o: 'show', d: state.time.day - 1, u: state.time.day + 4 }] }; // (57)
+        break;
+      }
       case 'town_mahalle': {
         state.mahalle = { last: { neigh_musician: state.time.day }, recent: [{ k: 'neigh_musician', d: state.time.day, h: 11, who: [other.id], seen: [a.id, other.id], names: [other.name] }] };
         break;
@@ -655,7 +659,7 @@ check('55.3 (gezgin tüccar): gerçek EventSystem.spawnMerchant ile gezgin tücc
 check('55.3 (yetişkin evlat): okul/masal/uyku sözü ASLA çıkmaz, yetişkin evlat sözü çıkar', res.childChecks.adult.ok, JSON.stringify(res.childChecks.adult));
 check('55.3 (küçük evlat): çocuk evlat sözü çıkar, yetişkin sözü çıkmaz', res.childChecks.young.ok, JSON.stringify(res.childChecks.young));
 check(
-  `55.3 (53 konu gerçek alan adlarıyla): ${res.realFieldOpened}/${res.totalTopics} konu gerçek sistem alanlarıyla açılır`,
+  `55.3 (54 konu gerçek alan adlarıyla): ${res.realFieldOpened}/${res.totalTopics} konu gerçek sistem alanlarıyla açılır`,
   res.realFieldOpened === res.totalTopics && res.realFieldFailed.length === 0,
   `açılmayanlar: ${res.realFieldFailed.join(', ')}`,
 );

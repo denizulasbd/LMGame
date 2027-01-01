@@ -51,13 +51,13 @@ export class PopulationSystem {
     return null;
   }
 
-  /** @param {number} delayMinutes yola çıkmadan önce kasaba girişinde bekleme süresi */
-  spawnNewcomer(delayMinutes = 0) {
+  /** @param {number} delayMinutes yola çıkmadan önce kasaba girişinde bekleme süresi  @param {object|null} known (57) geri dönen eski sakin (ad, yaş, huy, görünüş) */
+  spawnNewcomer(delayMinutes = 0, known = null) {
     const home = this.findHome();
     const entry = this.world.findEntryTile(this.rng);
     if (!home || !entry) return null;
 
-    const def = this.pickResident();
+    const def = known ?? this.pickResident();
     const character = new Character({
       ...def,
       needs: Object.fromEntries(NEED_KEYS.map((k) => [k, this.rng.int(60, 90)])),

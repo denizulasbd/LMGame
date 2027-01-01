@@ -1200,7 +1200,8 @@ export class CharacterPanel {
       tags.push({ text: `Baharat ve kahve: %${Math.round((LUXURY_GOODS.spiceCrate.personal.workSpeed - 1) * 100)} hızlı`, icon: 'spice', cls: 'is-vigor' });
     }
     if ((character.buffs.vigor ?? -1) > now) tags.push({ text: `${VIGOR.name}: %${Math.round((VIGOR.workSpeed - 1) * 100)} hızlı`, icon: 'herb', cls: 'is-vigor' });
-    if (character.away) {
+    if (character.away?.lost) tags.push({ text: 'Eve dönmedi, aranıyor', icon: 'map', cls: 'is-warm' });
+    else if (character.away) {
       const back = character.away.until - now;
       tags.push({ text: `Keşif seferinde (~${Math.max(1, Math.ceil(back / 60))} sa sonra döner)`, icon: 'map', cls: 'is-warm' });
     }

@@ -13,6 +13,10 @@ import { RESOURCES } from '../../data/resources.js';
 import { getAnyIconURL, getIconDataURL } from '../../art/ui/index.js';
 import { getCharacterPortraitURL } from '../../art/sprites/index.js';
 import { el, setTitleText } from '../dom.js';
+import { ECHO_TEXT } from '../../data/echoes.js'; // (57)
+
+/** (57) Eski kararın dönüşündeki ikinci seçim: metin ve etkiler DilemmaSystem'in yazdığı alanlardan. */
+const echoDef = (active) => ({ icon: active.icon, title: active.title, text: active.text, options: (active.options ?? []).map((o) => ({ id: o.id, label: o.label, detail: o.detail, cost: o.cost, default: o.id === active.defaultId })) });
 
 export class DilemmaModal {
   constructor(game) {
@@ -25,6 +29,7 @@ export class DilemmaModal {
     this.title = el('h2', { className: 'dilemma-title' });
     this.text = el('p', { className: 'dilemma-text' });
     this.portraits = el('div', { className: 'dilemma-portraits' }); // (30.4b) kişili olayda konu sakinlerin portresi
+    this.views = el('div', { className: 'dilemma-views' }); // (57) "Sakinler ne diyor?"
     this.options = el('div', { className: 'dilemma-options' });
     this.timerFill = el('span', { className: 'dilemma-timer-fill' });
     this.timerText = el('span', { className: 'dilemma-timer-text' });
@@ -37,6 +42,7 @@ export class DilemmaModal {
         el('div', { className: 'dilemma-head' }, [el('div', { className: 'dilemma-icon-frame' }, [this.icon]), this.title]),
         this.text,
         this.portraits,
+        this.views,
         this.options,
         el('div', { className: 'dilemma-timer' }, [this.timerBar, this.timerText]),
       ]),
@@ -52,7 +58,7 @@ export class DilemmaModal {
     }
     const adventure = active.kind === 'adventure';
     const arc = active.kind === 'arc';
-    const def = adventure ? ADVENTURES[active.id] : arc ? arcChapterDef(active.arcId, active.chapter, active.traceId, active.variant ?? 0, active.vars ?? null) : DILEMMAS[active.id];
+    const def = adventure ? ADVENTURES[active.id] : arc ? arcChapterDef(active.arcId, active.chapter, active.traceId, active.variant ?? 0, active.vars ?? null) : active.kind === 'echo' ? echoDef(active) : DILEMMAS[active.id];
     if (!def) {
       this.element.hidden = true;
       return;
@@ -60,14 +66,17 @@ export class DilemmaModal {
     this.element.classList.toggle('is-adventure', adventure);
     const resources = game.state.resources;
     const statuses = def.options.map((o) => active.options?.find((x) => x.id === o.id) ?? { ok: true, reason: null });
-    const key = `${active.kind ?? ''}|${active.id}|${active.text ?? ''}|${statuses.map((s) => `${s.ok}${s.label ?? ''}${s.detail ?? ''}`).join(',')}|${Object.values(resources).join(',')}`;
+    const views = this.viewsOf(game.state, active);
+    const key = `${views.map((v) => v.id + v.t).join()}|${active.kind ?? ''}|${active.id}|${active.text ?? ''}|${statuses.map((s) => `${s.ok}${s.label ?? ''}${s.detail ?? ''}`).join(',')}|${Object.values(resources).join(',')}`;
     if (key !== this.lastKey) {
       this.lastKey = key;
       this.icon.src = getAnyIconURL(def.icon);
       setTitleText(this.title, adventure ? `Maceracı Günlüğü · ${def.title}` : active.title ?? def.title);
       this.text.textContent = active.text ?? def.text;
       this.portraits.replaceChildren(...(active.portraits ?? []).map((c) => this.portrait(c)));
-      this.options.replaceChildren(...def.options.map((option, i) => this.optionButton(option, statuses[i], resources)));
+      this.views.replaceChildren(...(views.length ? [el('div', { className: 'dilemma-views-title', text: ECHO_TEXT.viewsTitle }), ...views.map((v) => this.view(v, statuses.find((s) => s.id === v.o)?.label ?? def.options.find((o) => o.id === v.o)?.label ?? ''))] : []));
+      this.element.classList.toggle('has-views', views.length > 0);
+      this.options.replaceChildren(...def.options.map((option, i) => this.optionButton(option, statuses[i], resources, views.filter((v) => v.o === option.id))));
     }
     // (30.1) Süre yalnızca Ayarlar'da "30 saniye" seçiliyse işler; yoksa çubuk gizlenir ve pencere seçim yapılana dek bekler
     const timed = game.state.settings?.dilemmaTimer === true;
@@ -91,7 +100,23 @@ export class DilemmaModal {
     ]);
   }
 
-  optionButton(option, status, resources) {
+  /** (57) Pencerede konuşan sakinler: hâlâ kasabada olanlar. */
+  viewsOf(state, active) {
+    return (active.views ?? []).map((v) => ({ ...v, c: state.characters.find((c) => c.id === v.id) })).filter((v) => v.c);
+  }
+
+  /** (57) Bir görüş: küçük portre, ad, tek cümle; sağda istediği seçeneğin adı. */
+  view(v, label) {
+    return el('div', { className: 'dilemma-view' }, [
+      el('img', { className: `dilemma-view-img${v.c.isChild ? ' is-child' : ''}`, src: getCharacterPortraitURL(v.c.appearance, v.c.look), alt: '' }),
+      el('div', { className: 'dilemma-view-body' }, [
+        el('div', { className: 'dilemma-view-head' }, [el('b', { text: v.c.name }), el('span', { className: 'dilemma-view-want', text: `→ ${label}` })]),
+        el('div', { className: 'dilemma-view-text', text: v.t }),
+      ]),
+    ]);
+  }
+
+  optionButton(option, status, resources, fans = []) {
     const costs = Object.entries(status.cost ?? option.cost ?? {}).map(([r, v]) =>
       el('span', { className: `build-cost${(resources[r] ?? 0) < v ? ' is-missing' : ''}` }, [
         el('img', { src: getIconDataURL(RESOURCES[r].icon), alt: RESOURCES[r].name }),
@@ -99,7 +124,7 @@ export class DilemmaModal {
       ])
     );
     const button = el('button', { className: `dilemma-option${option.default ? ' is-default' : ''}`, type: 'button', tabIndex: -1 }, [
-      el('span', { className: 'dilemma-option-label', text: status.label ?? option.label }),
+      el('span', { className: 'dilemma-option-label' }, [status.label ?? option.label, ...fans.map((v) => el('img', { className: 'dilemma-option-fan', src: getCharacterPortraitURL(v.c.appearance, v.c.look), alt: v.c.name, title: v.c.name }))]),
       el('span', { className: 'dilemma-option-detail', text: status.ok ? status.detail ?? option.detail : `${status.detail ?? option.detail} · ${status.reason}` }),
       // (30.4b) yeni kartlarda bedel metni (Bedel: ...) açıklamada yazılı; kaynak bedeli yoksa "Bedelsiz" etiketi çıkmaz
       el('span', { className: 'build-costs' }, costs.length ? costs : status.label ? [] : [el('span', { className: 'build-cost', text: 'Bedelsiz' })]),

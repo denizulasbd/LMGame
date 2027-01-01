@@ -5977,6 +5977,31 @@ kbd {
 /* (30.4b) Kişili karar olayı: konu sakinlerin portresi */
 .dilemma-portraits { display: flex; justify-content: center; gap: 14px; margin: 6px 0 4px; }
 .dilemma-portraits:empty { display: none; }
+/* (57) "Sakinler ne diyor?": karar penceresinde en çok üç görüş */
+.dilemma-views { display: flex; flex-direction: column; gap: 4px; }
+.dilemma-views:empty { display: none; }
+.dilemma-views-title { font-size: 12px; font-weight: 700; color: #f3c44f; }
+.dilemma-view { display: flex; align-items: center; gap: 8px; padding: 3px 6px; background: rgba(0, 0, 0, 0.16); border-left: 3px solid var(--ui-wood); }
+.dilemma-view-img { flex: none; width: 34px; height: 34px; object-fit: cover; image-rendering: pixelated; background: var(--ui-card); border: 1px solid var(--ui-line); }
+.dilemma-view-body { min-width: 0; flex: 1; }
+.dilemma-view-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 1.2; }
+.dilemma-view-want { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.8; }
+.dilemma-view-text { font-size: 13px; line-height: 1.25; }
+.dilemma-option-fan { width: 18px; height: 18px; margin-left: 5px; vertical-align: -4px; object-fit: cover; image-rendering: pixelated; border: 1px solid var(--ui-line); background: var(--ui-card-hi); }
+@media (max-width: 520px) {
+  .dilemma.has-views .dilemma-panel { gap: 6px; padding: 10px 12px; width: calc(100% - 16px); max-height: calc(100% - 52px); }
+  .dilemma.has-views .dilemma-icon { width: 26px; height: 26px; }
+  .dilemma.has-views .dilemma-title { font-size: 19px; }
+  .dilemma.has-views .dilemma-text { font-size: 13px; line-height: 1.28; }
+  .dilemma.has-views .dilemma-portrait { flex-direction: row; gap: 6px; }
+  .dilemma.has-views .dilemma-portraits { margin: 0; }
+  .dilemma.has-views .dilemma-portrait-img { width: 34px; height: 34px; }
+  .dilemma.has-views .dilemma-views { gap: 3px; }
+  .dilemma.has-views .dilemma-view { padding: 2px 5px; gap: 6px; }
+  .dilemma.has-views .dilemma-view-img { width: 30px; height: 30px; }
+  .dilemma.has-views .dilemma-options { position: sticky; bottom: 0; gap: 5px; }
+  .dilemma.has-views .dilemma-option { padding: 5px 9px; }
+}
 .dilemma-portrait { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .dilemma-portrait-img { width: 56px; height: 56px; image-rendering: pixelated; object-fit: cover; background: var(--ui-card); border: 2px solid var(--ui-line); }
 .dilemma-portrait-name { font-size: 13px; }

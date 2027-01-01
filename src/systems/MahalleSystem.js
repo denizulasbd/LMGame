@@ -1348,7 +1348,7 @@ export class MahalleSystem {
     // Toplanırken dağılan ekmek sahnesinde ekmek ulaşmadı: günün hakkı gider, kişi başka gün alabilir
     if (!completed && scene.key === 'neigh_bread_gift' && scene.phase === 'gather') {
       const id = scene.members.find((m) => m.role === 'newcomer')?.id;
-      const entry = this.state.mahalle?.bread?.findLast((e) => e[0] === id);
+      const entry = [...(this.state.mahalle?.bread ?? [])].reverse().find((e) => e[0] === id); // (57) findLast eski iPhone'larda yok
       if (entry) entry[0] = 0;
     }
 

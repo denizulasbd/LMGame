@@ -124,11 +124,21 @@ export class NeedsSystem {
       if (def.funAura && b.functional && (!def.litHours || b.lit)) sources.push(b);
     }
     if (sources.length === 0) return;
+    // (57) Merkezler bir kez hesaplanır (sakin x kaynak döngüsünde her seferinde yeni nesne kurulmasın)
+    const points = (this.auraPoints ??= []);
+    points.length = sources.length * 2;
+    for (let i = 0; i < sources.length; i++) {
+      const at = sources[i].center;
+      points[i * 2] = at.x;
+      points[i * 2 + 1] = at.y;
+    }
     for (const c of this.world.characters) {
       if (!c.visible) continue;
-      for (const source of sources) {
-        const aura = BUILDINGS[source.type].funAura;
-        if (Math.hypot(source.center.x - c.x, source.center.y - c.y) <= aura.radius) {
+      for (let i = 0; i < sources.length; i++) {
+        const aura = BUILDINGS[sources[i].type].funAura;
+        const dx = points[i * 2] - c.x;
+        const dy = points[i * 2 + 1] - c.y;
+        if (dx * dx + dy * dy <= aura.radius * aura.radius) {
           c.needs.fun = clamp(c.needs.fun + aura.perMinute * minutes, 0, 100);
           if (aura.energyPerMinute) c.needs.energy = clamp(c.needs.energy + aura.energyPerMinute * minutes, 0, 100);
         }

@@ -1,7 +1,7 @@
 // Aşama 54.2 testi: kış şenliği (Işıklar Gecesi / Kış Dönümü Ateşi). Kardan adamı sakinler yapar, kartopu savaşı ve barışma, fener alayı,
 // ateş başında halka ve masal; kar yoksa saklambaç.
 // Kullanım: node tools/sim/tests/54.2-winter.mjs [--verbose]
-import { createChecks } from '../lib.mjs';
+import { createChecks, FULL } from '../lib.mjs';
 import { festivalTown, openTownPage } from '../scene53.mjs';
 import { playFestival, crowds, judgeRun, needsDiff, reloads, mourn } from '../scene54.mjs';
 
@@ -95,7 +95,7 @@ async function peaceAndHide() {
 const jobs = [
   ...runs, parts, peaceAndHide,
   async () => { const r = await reloads({ people: 24, venue: 'campfire', season }, [0.12, 0.3, 0.365, 0.52, 0.8]); all.push(...r.errors); check('54.2: perdenin ortasında kaydet / yükle: aynı perde sürer; kardan adam küçülmez, galip ve sözler yinelenmez', r.ok, JSON.stringify(r)); },
-  ...[false, true].map((golden) => async () => { const r = await needsDiff({ people: 24, venue: golden ? 'fountain' : 'campfire', golden, season }); all.push(...r.errors); check(`54.2: ${golden ? 'panayır' : 'mevsim şenliği'} sonunda ortalama ihtiyaçlar eskisinden en çok 5 puan farklı`, Object.values(r.diff).every((v) => Math.abs(v) <= 5), JSON.stringify(r.diff)); }),
+  ...(FULL ? [false, true] : []).map((golden) => async () => { const r = await needsDiff({ people: 24, venue: golden ? 'fountain' : 'campfire', golden, season }); all.push(...r.errors); check(`54.2: ${golden ? 'panayır' : 'mevsim şenliği'} sonunda ortalama ihtiyaçlar eskisinden en çok 5 puan farklı`, Object.values(r.diff).every((v) => Math.abs(v) <= 5), JSON.stringify(r.diff)); }),
 ];
 await Promise.all(Array.from({ length: 2 }, async () => { while (jobs.length) await jobs.shift()(); }));
 process.exit(report(all) ? 0 : 1);

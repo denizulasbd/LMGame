@@ -49,11 +49,13 @@ export class TownLevelSystem {
   update(tick) {
     const town = this.town;
     // Ortalama refah: yürüyen ortalama (ilk değer o anki refah)
-    const happiness = townHappiness(this.state);
-    if (town.welfare === null || !Number.isFinite(town.welfare)) town.welfare = happiness;
-    else if (tick.gameMinutes > 0) {
-      const k = 1 - Math.exp(-tick.gameMinutes / (TOWN_LEVEL.welfareHours * 60));
-      town.welfare += (happiness - town.welfare) * k;
+    // (57) Refah bütün sakinleri ve yapıları gezer: her adımda değil, oyun dakikası dolunca bir kez hesaplanır (ortalama aynı kalır)
+    this.pending = (this.pending ?? 0) + tick.gameMinutes;
+    if (town.welfare === null || !Number.isFinite(town.welfare)) town.welfare = townHappiness(this.state);
+    else if (this.pending >= 1) {
+      const k = 1 - Math.exp(-this.pending / (TOWN_LEVEL.welfareHours * 60));
+      town.welfare += (townHappiness(this.state) - town.welfare) * k;
+      this.pending = 0;
     }
     this.sinceCheck -= tick.gameMinutes;
     if (this.sinceCheck > 0) return;

@@ -93,6 +93,8 @@ import { LandscapeSystem } from '../systems/LandscapeSystem.js';
 import { SocialSystem } from '../systems/SocialSystem.js';
 import { TalkSystem } from '../systems/TalkSystem.js'; // (55)
 import { MahalleSystem } from '../systems/MahalleSystem.js'; // (56)
+import { EchoSystem } from '../systems/EchoSystem.js'; // (57)
+import { queueEchoes, collectEchoLights } from '../rendering/EchoProps.js'; // (57)
 import { WeddingConfetti } from '../rendering/WeddingConfetti.js';
 import { GoldenAgeSystem } from '../systems/GoldenAgeSystem.js';
 import { ChimeWaves } from '../rendering/ChimeWaves.js';
@@ -359,6 +361,7 @@ export class TownScene extends Scene {
     this.milestones = new MilestoneSystem(this.game, this.world, TILE_TYPES.cobble.id);
     this.townLevel = new TownLevelSystem(this.game, this.world, this.economy, { attract: this.attract });
     this.storyArcs = new StoryArcSystem(this.game, { dilemmas: () => this.dilemmas }, { attract: this.attract }); // (40.5) sabah 10:00'da normal ikilemden önce çalışır (arka arkaya pencere olmasın)
+    this.echoes = new EchoSystem(this.game, this.world, { loyalty: this.loyalty, behavior: this.behavior, population: this.population, mahalle: this.mahalle, dilemmas: () => this.dilemmas, townEvents: this.townEvents }, { attract: this.attract }); // (57) karar penceresi açılmadan önce kurulur (görüşler)
     this.dilemmas = new DilemmaSystem(this.game, this.world, new Random(life + 10), { economy: this.economy, population: this.population, loyalty: this.loyalty, chemistry: this.chemistry, moodlets: this.moodlets, health: this.health, desertion: this.desertion, relationships: this.relationships }, { attract: this.attract });
     this.expeditions = new ExpeditionSystem(this.game, this.world, { economy: this.economy, health: this.health, dilemmas: this.dilemmas }, new Random(life + 17));
     // (26.3) Gezgin Konuklar: Seyyar Ozan, Nadir Takasçı, Yaşlı Seyyah (kendi üreteci seed + 34; Altın Çağ'dan sonra)
@@ -440,6 +443,7 @@ export class TownScene extends Scene {
       this.fairSystem,
       this.stall, // (54.1) şenlik tezgâhı: sahneden hemen önce
       this.festivalScene, // (53) şenlik perdeleri: davranış ve şenlik sistemlerinden sonra
+      this.echoes, // (57) kararların aynı gün anı, akşamüstü anları ve dönüşleri
       this.mahalle, // (56) sıradan gün mahalle sahneleri (sohbet sisteminden önce: katılanlar sohbete alınmaz)
       this.talk, // (55) karşılıklı sohbetler (şenlik sahnesinden sonra: sahne varken susar)
       this.feastSystem,
@@ -496,6 +500,7 @@ export class TownScene extends Scene {
       this.social,
       this.talk, // (55)
       this.mahalle, // (56)
+      this.echoes, // (57)
       this.crafting,
       this.equipmentWear, // (40.1)
       this.marketCycle, // (40.2)
@@ -573,6 +578,7 @@ export class TownScene extends Scene {
     this.guestSelected = false; // (27.3) gezgin konuk kartı açık mı (konuğun kimliği sabittir: GUEST_ID)
     this.followId = null;
     this.focusId = null;
+    this.focusPlace = null; // (57)
     this.watch = new FestivalWatch(this.game, this.festivalScene); // (54.3) "İzle": kamera şenlik sahnesinde, hız 1x
     this.disposables.push(this.watch);
     this.expression = new ExpressionLayer(events); // (29.8) Duygu Katmanı (M) ve düşünce balonları
@@ -598,6 +604,9 @@ export class TownScene extends Scene {
         this.select(id);
         this.focusId = id; // listeden seçilince kamera bir kez karaktere kayar
       }),
+      // (57) karar kartındaki "Git": kamera olayın yerine bir kez kayar
+      events.on('ui:focusPlace', ({ x, y } = {}) => { this.setFollow(null); this.focusId = null; this.watch.release(); this.focusPlace = Number.isFinite(x) && Number.isFinite(y) ? { x: x * CONFIG.TILE_SIZE + 8, y: y * CONFIG.TILE_SIZE } : null; }),
+      events.on('camera:moved', () => (this.focusPlace = null)),
       events.on('ui:followCharacter', (id) => this.setFollow(id)),
       events.on('ui:selectBuilding', (id) => this.selectBuilding(id)),
       events.on('ui:selectGuest', (on) => this.selectGuest(on)), // (27.3)
@@ -807,7 +816,7 @@ export class TownScene extends Scene {
         }
       }
       // (27.1) Konuşma balonlarının süresi çizimde değil simülasyonda düşer (başsız ve çizimli koşu aynı adımda biter)
-      safely('konuşma balonları', () => updateSpeechBubbles(this.world.characters, this.world.guests, tick.dtSeconds));
+      safely('konuşma balonları', () => updateSpeechBubbles(this.world.characters, this.world.guests, tick.dtSeconds, this.world.travelers));
       safely('hava ve ortam', () => {
         const { renderer } = this.game;
         const season = getSeason(this.game.state.time.day);
@@ -1152,6 +1161,11 @@ export class TownScene extends Scene {
   /** Takip edilen (ya da listeden seçilip odaklanılan) karaktere kamerayı yumuşakça kaydırır. */
   updateCameraTarget(dt) {
     const targetId = this.followId ?? this.focusId;
+    if (targetId !== null) this.focusPlace = null;
+    if (this.focusPlace) {
+      this.glideTo(this.focusPlace, dt);
+      return;
+    }
     if (targetId === null) {
       if (this.watch.move(this.camera, this.game.renderer, dt)) this.clampCamera(this.camera); // (54.3)
       return;
@@ -1175,6 +1189,19 @@ export class TownScene extends Scene {
 
     // Tek seferlik odaklanma hedefe varınca biter
     if (this.focusId !== null && Math.hypot(tx - this.camera.x, ty - this.camera.y) < 1) this.focusId = null;
+  }
+
+  /** (57) Kamera verilen noktaya (dünya pikseli) yumuşakça kayar; varınca bırakır. */
+  glideTo(place, dt) {
+    const { camera, game: { renderer } } = this;
+    const k = 1 - Math.exp(-dt * FOLLOW_SMOOTHING);
+    const tx = place.x - renderer.width / camera.zoom / 2;
+    const ty = place.y - 8 - renderer.height / camera.zoom / 2;
+    const from = { x: camera.x, y: camera.y };
+    camera.x += (tx - camera.x) * k;
+    camera.y += (ty - camera.y) * k;
+    this.clampCamera(camera);
+    if (Math.hypot(tx - camera.x, ty - camera.y) < 1 || (dt > 0 && Math.hypot(from.x - camera.x, from.y - camera.y) < 0.02)) this.focusPlace = null;
   }
 
   updateHover(dt, hovered) {
@@ -1282,12 +1309,14 @@ export class TownScene extends Scene {
         this.guestFx.queue(queue, guest, this.game.state.activeGuest?.type, env.time);
       }
       for (const crew of this.world.crews) crew.queueDraw(queue); // (39.0) Kervan Ustaları
+      for (const t of this.world.travelers) t.queueDraw(queue); // (57)
       for (const animal of this.game.state.animals) animal.queueDraw(queue, env);
       for (const boat of this.world.boats ?? []) boat.queueDraw(queue, env);
     });
     layer('şenlik süsleri', 'world', () => {
       this.queueFestivalDecor(env);
       this.mahalle.queueDraw(queue, env); // (56) mahalle sahnelerinin küçük görselleri
+      queueEchoes(queue, this.echoes, this.world, env.time); // (57) kararların anı ve izi
     });
     layer('güneş gölgeleri', 'screen', () => this.gfx.beforeObjects(renderer, this.camera, queue, hour, weather)); // (G) gölgeler ve su aynası
     layer('derinlik kuyruğu', 'world', () => {
@@ -1324,6 +1353,7 @@ export class TownScene extends Scene {
       if (festivalVenue) this.festivalFx.collectLights(lights, festivalVenue, env.festivalTheme, this.game.state.seasonFestival);
       if (festivalVenue) this.festivalScene.collectLights(lights); // (54.0) sahnenin üstündeki fenerler
       this.collectStallLights(lights, hour);
+      collectEchoLights(lights, this.echoes, hour); // (57)
       const fair = currentFair(this.game.state);
       const fairSite = fair ? fairVenue(this.world) : null;
       if (fair && fairSite) this.fairDecor.collectLights(lights, fairSite, fair.type, fair.phase, currentFeastOf(this.game.state));
@@ -1374,6 +1404,7 @@ export class TownScene extends Scene {
       drawSpeechBubbles(renderer, this.camera, this.world.characters, budget, sel, 1);
       drawThoughtBubbles(renderer, this.camera, this.world.characters, minutes, budget, sel, 1);
       drawSpeechBubbles(renderer, this.camera, this.world.characters, budget, sel, 2);
+      if (this.world.travelers.length) drawSpeechBubbles(renderer, this.camera, this.world.travelers, budget, sel, 2); // (57)
       drawSpeechBubbles(renderer, this.camera, this.world.guests, budget, sel, 2); // (26.3) ozanın şarkıları, seyyahın masalları
       drawThoughtBubbles(renderer, this.camera, this.world.characters, minutes, budget, sel, 2);
       if (!this.cinematic) this.expression.draw(renderer, this.camera, this.game.state, this.animationTime, sel, this.hoveredCharacterId);

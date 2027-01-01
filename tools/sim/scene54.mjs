@@ -1,5 +1,6 @@
 // (54) Yaz, güz ve kış şenliği testlerinin ortak denetimleri: şenliği baştan sona oynatır, her perdede kimin ne yaptığını ve kuralları sayar.
 // 54.0-summer, 54.1-autumn ve 54.2-winter testleri kullanır; kurulum scene53.mjs'tedir.
+import { FULL } from './lib.mjs';
 import { festivalTown, openTownPage } from './scene53.mjs';
 
 /** Perdenin işi sayılan hareketler (festival-probe.mjs'teki WORK ile aynı anlamda). */
@@ -73,10 +74,11 @@ export async function playFestival(opts, prepare = null) {
 }
 
 /** Dört nüfus ve sıkışık meydan: [{ people, cramped?, golden, venue }]. */
+// (57) 60 kişilik ve 3 kişilik kasaba tam kapıda; hızlı kapıda mevsim şenliği (12) ve sıkışık panayır (37)
 export const crowds = (venue) => [
   { people: 60, golden: false, venue }, { people: 37, golden: true, cramped: true, venue: 'fountain' },
   { people: 12, golden: false, venue }, { people: 3, golden: true, venue: 'fountain' },
-];
+].filter((c) => FULL || c.people === 12 || c.people === 37);
 
 /** Ortak denetimler (ilk perdede kalabalık daha yoldadır: eşik yarı): perdeler sırayla, iş yapılıyor, kimse yapıda / suda değil, söz yinelenmiyor, sahne toplanıyor. */
 export function judgeRun(check, tag, o, r, plan) {
