@@ -3,7 +3,7 @@ import { SCENE_RULES as R, SCENE_LABELS } from '../../data/festivalScenes.js';
 import { yearInfo } from '../Yearbook.js';
 import { isOpen } from '../StageLayout.js';
 import { racersOf, flowersFor, raceWinner } from '../FestivalScene.js';
-import { FACE, announce } from './common.js';
+import { FACE, announce, playedHero } from './common.js';
 
 const T = 16;
 
@@ -15,6 +15,12 @@ export const flowerRace = {
   },
   turn: (sys, run, stage) => raceTurn(sys, run, stage),
   late: (sys, c, stage) => lateRacer(sys, c, stage),
+
+  lineup(sys, run, stage) {
+    const players = [...sys.parts].filter(([, p]) => p.racer).map(([id]) => id);
+    if (!stage.basket || !players.length || (players.length < 2 && stage.info.t < 0.3)) return null;
+    return { players };
+  },
 
   play(sys, c, part, stage, run) {
     if (!part.racer) return false;
@@ -129,10 +135,20 @@ export function fillRace(sys, stage) {
   }
 }
 
+/** (58.0) Oyunda belirlenen galip: sepetindeki çiçek oyundaki sayıdır, ötekiler onu geçmez. { c, n } ya da null. */
+function playedRace(sys, run) {
+  const c = playedHero(sys, run);
+  if (!c) return null;
+  const n = Math.max(1, run.play.n ?? run.race[c.id] ?? flowersFor(c));
+  for (const id of Object.keys(run.race)) run.race[id] = Math.min(run.race[id], n - 1);
+  run.race[c.id] = n;
+  return { c, n };
+}
+
 /** Yarış biter: birinci ilan edilir, yarışçılar seyircilere katılır, herkes yıldıza döner. */
 export function raceTurn(sys, run, stage) {
   if (!run.star && stage.info.t >= R.race.finish) {
-    const win = raceWinner(sys.state, run.race, sys.world.characters);
+    const win = playedRace(sys, run) ?? raceWinner(sys.state, run.race, sys.world.characters);
     if (win) {
       announce(sys, run, win.c, win.n);
     }

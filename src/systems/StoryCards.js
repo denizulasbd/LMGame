@@ -9,6 +9,8 @@ import { TROUBLE_TEXT } from '../data/troubles.js'; // (57.1)
 import { YEARBOOK, YEARBOOK_TEXT } from '../data/yearbook.js'; // (52)
 import { yearInfo } from './Yearbook.js'; // (52)
 import { STALL_TEXT } from '../data/stall.js'; // (54.1)
+import { MINIGAME_TEXT } from '../data/minigame.js'; // (58.0)
+import { canJoin } from './Minigame.js'; // (58.0)
 import { stallOf } from './Stall.js';
 import { SECURITY_TEXT } from '../data/security.js';
 import { defenseStatus } from './Crisis.js';
@@ -160,7 +162,7 @@ export function makeCard(event, p = {}, ctx = {}) {
     case 'festival:started':
       // (54.3) yalnızca adı olan büyük şenlikler (mevsim şenliği, panayır)
       if (!p.festival?.name) return null;
-      card = base(event, STORY_TEXT.festival(p.festival.name), [], { go: null, key: `festival:${day}`, once: true, front: true, action: { type: 'watch', id: day, label: STORY_ACTIONS.watch } });
+      card = base(event, STORY_TEXT.festival(p.festival.name), [], { go: null, key: `festival:${day}`, once: true, front: true, action: { type: 'watch', id: day, label: STORY_ACTIONS.watch }, second: { type: 'join', id: day, label: MINIGAME_TEXT.join } }); // (58.0) "Katıl": yalnızca oyunu olan yarışmada görünür
       break;
     case 'stall:opened':
       // (54.1) şenlik sabahı: bu yıl tezgâhta ne var?
@@ -497,10 +499,13 @@ export function restoreWatched(data) {
   return [...new Set(data.filter((x) => Number.isInteger(x) && x >= 0))].slice(0, L.watchedMax);
 }
 
-/** Eylem düğmesinin durumu: { show, enabled, reason }. Kart kullanıldıysa pasif. */
-export function actionStatus(state, card) {
-  const a = card.action;
+/** Eylem düğmesinin durumu: { show, enabled, reason }. Kart kullanıldıysa pasif. a: kartın eylemi ya da ikinci düğmesi. */
+export function actionStatus(state, card, a = card.action) {
   if (!a) return { show: false, enabled: false, reason: '' };
+  if (a.type === 'join') { // (58.0) yarışma bitene dek; yer ayrıldıysa pasif
+    const show = state.events.festival.lastDay === a.id && canJoin(state);
+    return { show, enabled: show && !card.joined, reason: '' };
+  }
   if (a.type === 'story') return { show: true, enabled: true, reason: '' };
   if (card.used) return { show: true, enabled: false, reason: 'Yapıldı' };
   if (a.type === 'gift') {

@@ -6,6 +6,7 @@ import { el } from '../dom.js';
 import { pointerMode, touchWords } from '../../core/PointerMode.js'; // (50.0)
 import { getAnyIconURL } from '../../art/ui/index.js';
 import { getCharacterPortraitURL } from '../../art/sprites/index.js';
+import { MINIGAME_TEXT } from '../../data/minigame.js'; // (58.0)
 import { actionStatus } from '../../systems/StoryCards.js';
 import { STORY_TEXT, STORY_LIMITS } from '../../data/storyCards.js';
 import { MOOD_MARKS, BOND_LINES, LINK_COLORS, markIconURL, readEmotionPref } from '../../rendering/ExpressionLayer.js';
@@ -97,19 +98,30 @@ export class StoryFeed {
     };
     const go = card.go ? btn(STORY_TEXT.go, 'story-go', () => this.events.emit('ui:storyGo', { uid: card.uid })) : null;
     const action = card.action ? btn(card.action.label, 'story-action', () => this.events.emit('ui:storyAction', { uid: card.uid })) : null;
+    const second = card.second ? btn(card.second.label, 'story-second', () => this.events.emit('ui:storyAction', { uid: card.uid, second: true })) : null; // (58.0)
     const close = el('button', { className: 'story-close', type: 'button', text: '✕', title: 'Kapat', tabIndex: -1 });
     close.addEventListener('mousedown', (e) => e.preventDefault());
     close.addEventListener('click', () => this.events.emit('ui:storyDismiss', { uid: card.uid }));
     const bar = el('i', { className: 'story-timer' });
     const root = el('div', { className: `panel story-card ui-interactive is-p${card.priority}${card.summary ? ' is-summary' : ''}`, role: 'status', dataset: { uid: String(card.uid), event: card.event } }, [
       el('div', { className: 'story-main' }, [portraits, el('div', { className: 'story-body' }, [text, story]), star, close]),
-      el('div', { className: 'story-buttons' }, [go, action].filter(Boolean)),
+      el('div', { className: 'story-buttons' }, [go, action, second].filter(Boolean)),
       bar,
     ]);
     void dir;
     // (57.1) kapını çalan komşunun kartına dokunmak da dinlemektir
     if (card.action?.type === 'trouble') root.addEventListener('click', (e) => { if (!e.target.closest('button')) this.events.emit('ui:storyAction', { uid: card.uid }); });
-    return { root, bar, action, star, story, text, last: '' };
+    return { root, bar, action, second, star, story, text, last: '' };
+  }
+
+  /** (58.0) "Katıl" düğmesi; davet ekrandaysa yarışma birkaç saniye bekler. */
+  updateSecond(game, card, n) {
+    const st = actionStatus(game.state, card, card.second);
+    const label = card.joined ? MINIGAME_TEXT.joined : card.second.label;
+    if (n.second.hidden === st.show) n.second.hidden = !st.show;
+    if (n.second.disabled === st.enabled) n.second.disabled = !st.enabled;
+    if (n.second.textContent !== label) n.second.textContent = label;
+    if (st.enabled) game.scenes.current?.minigame?.noteInvite();
   }
 
   render(game) {
@@ -142,6 +154,7 @@ export class StoryFeed {
       n.bar.style.width = `${Math.max(0, Math.min(100, (card.left / STORY_LIMITS.fadeSeconds) * 100))}%`;
       const watched = card.ids.some((id) => state.watched?.includes(id));
       if (n.star.hidden === watched) n.star.hidden = !watched;
+      if (n.second) this.updateSecond(game, card, n);
       const st = actionStatus(state, card);
       const sig = `${st.show}|${st.enabled}|${card.used}|${card.open}`;
       if (n.action && n.last !== sig) {

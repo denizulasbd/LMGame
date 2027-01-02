@@ -52,7 +52,8 @@ export function actAt(run, now) {
   const length = Math.max(1, run.e - run.s);
   let start = run.s;
   for (let i = 0; i < acts.length; i++) {
-    const end = i === acts.length - 1 ? run.e : start + acts[i].share * length;
+    // (58.0) w: davet ekrandayken toplanma perdesi biraz uzar (yarışma oyuncuyu bekler); sonraki perdeler yalnızca kayar
+    const end = i === acts.length - 1 ? run.e : start + acts[i].share * length + (i === 0 ? run.w ?? 0 : 0);
     if (now < end || i === acts.length - 1) return { i, act: acts[i], start, end, t: Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start))) };
     start = end;
   }
@@ -292,6 +293,19 @@ const tally = (v) => Object.fromEntries(Object.entries(v && typeof v === 'object
 const pairList = (v) => (Array.isArray(v) ? v : []).filter((p) => Array.isArray(p) && int(p[0]) !== null && int(p[1]) !== null).map((p) => [int(p[0]), int(p[1])]).slice(0, 400);
 
 /** Kayıttan: bozuk alanlar atılır; alan hiç yoksa null. */
+/** (58.0) Şenlik oyununun sonucu (bkz. Minigame.js); bozuksa yok sayılır ve yarışma kendi sonucuna gider. */
+export function sanitizePlay(p) {
+  if (!p || typeof p !== 'object' || int(p.w) === null) return null;
+  const small = (v) => int(v) !== null && v >= 0 && v < 1000;
+  return {
+    w: int(p.w), g: [0, 1, 2].includes(p.g) ? p.g : 0,
+    ...(small(p.n) ? { n: int(p.n) } : {}),
+    ...(p.s === 0 || p.s === 1 ? { s: p.s } : {}),
+    ...(int(p.h) !== null ? { h: int(p.h) } : {}),
+    ...(Array.isArray(p.m) ? { m: p.m.map(int).filter((id) => id !== null).slice(0, 8) } : {}),
+  };
+}
+
 export function sanitizeFestivalScene(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw.run;
@@ -307,6 +321,8 @@ export function sanitizeFestivalScene(raw) {
       ...(pairList(r.peace).length ? { peace: pairList(r.peace) } : {}),
       ...(Object.keys(tally(r.fish)).length ? { fish: tally(r.fish) } : {}),
       ...(int(r.snow) > 0 ? { snow: Math.min(4, int(r.snow)) } : {}),
+      ...(r.w > 0 && Number.isFinite(r.w) ? { w: Math.min(r.w, r.e - r.s) } : {}), // (58.0)
+      ...(sanitizePlay(r.play) ? { play: sanitizePlay(r.play) } : {}), // (58.0) oyunun sonucu
     };
   }
   const past = (Array.isArray(raw.past) ? raw.past : []).filter((p) => p && int(p.d) !== null)

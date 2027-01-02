@@ -288,6 +288,14 @@ export class FestivalSceneSystem {
     for (const c of ready) if (!this.parts.has(c.id) && here(c)) this.cast(c, stage, roles.get(c.id));
   }
 
+  /** (58.0) Süren yarışmanın katılanları (şenlik oyunu için); henüz yerlerinde değillerse null. */
+  lineup() {
+    const run = this.state.festivalScene?.run;
+    const stage = this.stage;
+    if (!run || !stage) return null;
+    return STAGES[stage.info.act.stage].lineup?.(this, run, stage) ?? null;
+  }
+
   /** Sakine süren perdede rol ve yer verir. */
   cast(c, stage, known = null) {
     const { act } = stage.info;

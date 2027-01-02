@@ -56,7 +56,7 @@ export function showStart(state, season) {
   const [key, t] = S.show.at[season];
   const i = key ? Math.max(0, acts.findIndex((a) => a.key === key)) : acts.length - 1;
   const before = acts.slice(0, i).reduce((n, a) => n + a.share, 0);
-  return run.s + (run.e - run.s) * (before + acts[i].share * t);
+  return run.s + (run.e - run.s) * (before + acts[i].share * t) + (i > 0 ? run.w ?? 0 : 0); // (58.0) w: toplanma uzadıysa
 }
 
 /** Bu akşama hâlâ yetişir mi? */

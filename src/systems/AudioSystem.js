@@ -14,6 +14,7 @@
 import { fireflyIntensity, isRainActive } from '../data/weather.js';
 import { getSeason } from '../data/seasons.js';
 import { BEAT_SECONDS } from '../data/gestures.js';
+import { MINIGAME_SFX } from '../data/minigame.js'; // (58.0)
 import { gestureClock } from '../rendering/Gestures.js'; // (53) ezgi ile dans adımları aynı saatten
 
 const NOTE = { C4: 262, E4: 330, G4: 392, A4: 440, B4: 494, C5: 523, D5: 587, E5: 659, G5: 784, A5: 880, C6: 1047 };
@@ -83,6 +84,7 @@ export class AudioSystem {
       on('harbor:boatDocked', () => this.playBell()),
       on('harbor:grandVoyage', () => this.playFanfare()),
       on('weather:lightning', () => this.playRumble()),
+      on('minigame:sfx', ({ name }) => this.playGameSfx(name)), // (58.0)
       on('pet:cheered', ({ animal }) => (animal.kind === 'cat' ? this.playMeow() : this.playBark())),
       on('rally:rung', () => this.playTownBell()),
       // (20. aşama) Ulu Saat Kulesi: sabah / akşam çanı ve Çağ Kutlaması
@@ -298,6 +300,12 @@ export class AudioSystem {
     this.lastChime = this.time; // aynı anda gelen günlük kaydı çanı üst üste binmesin
     this.sound.tone({ freq: 988, type: 'square', duration: 0.06, volume: 0.035 });
     this.sound.tone({ freq: 1319, type: 'square', duration: 0.16, volume: 0.035, delay: 0.07 });
+  }
+
+  /** (58.0) Şenlik oyunlarının kısa sesleri. */
+  playGameSfx(name) {
+    const [freq, to, type, duration, volume] = MINIGAME_SFX[name] ?? MINIGAME_SFX.tap;
+    this.sound.tone({ freq, to, type, duration, volume });
   }
 
   playFanfare() {
