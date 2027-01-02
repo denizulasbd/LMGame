@@ -58,10 +58,10 @@ export const capFrames = (page, fps) => page.addInitScript((gap) => {
  * fare ve gerçek zaman denetimlerine 20 kare yeter, simülasyon adımı (1/60 sn) değişmez.
  * globalThis.__LMGAME_ENGINES_OFF olarak enjekte edilir: Engines.js modül yüklenirken okur (açılışta bilinmesi gereken şalterler).
  */
-export async function openGame({ seed = 42, life = seed, path = '', viewport = { width: 1280, height: 800 }, randomSeed = seed, stopLoop = true, enginesOff = null, storage = null, fps = 0 } = {}) {
+export async function openGame({ seed = 42, life = seed, path = '', viewport = { width: 1280, height: 800 }, randomSeed = seed, stopLoop = true, enginesOff = null, storage = null, fps = 0, context = {} } = {}) {
   const { chromium } = require('playwright');
   const browser = await chromium.launch(LAUNCH);
-  const page = await browser.newPage({ viewport });
+  const page = await browser.newPage({ viewport, ...context }); // context: ör. deviceScaleFactor, hasTouch (ekran görüntüsü)
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.stack ?? e)));
   page.on('console', (m) => {

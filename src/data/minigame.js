@@ -20,6 +20,7 @@ export const MINIGAME = {
 export const MINIGAME_GAMES = { blossom: 'flower', sun: 'tug', harvest: 'pumpkin', lights: 'snowball' };
 
 export const MINIGAME_TEXT = {
+  quietMemory: 'seni de yanında görüp sevindi', // oyuncu hiç basmadıysa (anı, mevsim yerinin ardına)
   join: 'Katıl',
   joined: 'Yerin hazır ✓',
   skip: 'Atla',

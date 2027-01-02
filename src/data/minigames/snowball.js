@@ -29,7 +29,7 @@ export const SNOWBALL = {
     memory: { helped: 'siperde seninle kartopu oynadı', mate: 'siperde seninle kartopu oynadı' },
     journal: (h) => `Kartopunda ${h.name} ile aynı siperden attın`,
     idle: (h) => `Kartopunda ${h.gen} siperinde oturdun; topu o attı, sen güldün`,
-    talk: { open: ['Dün siperden atışların efsaneydi!'], reply: ['Boynuma kar girdi, unutmam!', 'Kardan adam bile şaşırdı!'], idle: ['Dün siperde üşümüşsün, gördüm!'] },
+    talk: { open: ['Dün siperden atışların efsaneydi!'], reply: ['Kartopları havada uçuştu resmen!', 'Kardan adam bile şaşırdı!'], idle: ['Dün siperde üşümüşsün, gördüm!'] },
   },
   lines: [
     { on: 'start', who: 'helped', text: 'Toplar bende, nişan sende!' },
@@ -58,7 +58,7 @@ export const SNOWBALL = {
       memory: { helped: 'saklananları seninle aradı', mate: 'saklambaçta senden saklandı' },
       journal: (h) => `Saklambaçta ${h.name} ile saklananları aradın`,
       idle: (h) => `Saklambaçta ${h.name} ile aramaya çıktın ama kimseyi ürkütmedin`,
-      talk: { open: ['Dün saklananları nasıl da aradın!'], reply: ['Ayaklarım uyuştu beklerken!', 'Fıçının arkası iyi yermiş!'], idle: ['Dün aramayı unuttun, bekledik!'] },
+      talk: { open: ['Dün saklananları nasıl da aradın!'], reply: ['Saklananlar zor bulundu valla!', 'Fıçının arkası iyi yermiş!'], idle: ['Dün aramayı unuttun, bekledik!'] },
     },
     title: 'Saklambaç',
     hint: { touch: 'Saklananları ara: kıpırdayan bir köşeye dokun.', keys: '← → ile köşe seç, Boşluk ile bak.' },
@@ -71,8 +71,8 @@ export const SNOWBALL = {
     empty: 'Boş!',
     spots: ['barrel', 'bush', 'tree', 'cart', 'hay', 'crate'],
     tell: {
-      all: (w) => `Herkesi buldun; en iyi saklanan ${w.name} oldu, Kartopu Ustası o!`,
-      some: (w) => `${w.name} öyle iyi saklandı ki bulunamadı; bu yılın Kartopu Ustası o.`,
+      all: (w) => `Herkesi buldun; en zor bulunan ${w.name} oldu, alkış ona!`,
+      some: (w) => `${w.name} öyle iyi saklandı ki bulunamadı; saklambacın galibi o.`,
       idle: (w) => `Saklananlar beklemekten sıkılıp güle güle çıktı; en sabırlısı ${w.name} alkışlandı.`,
     },
     lines: [
@@ -84,6 +84,7 @@ export const SNOWBALL = {
       { on: 'empty', who: 'helped', text: 'Burada yalnız kar var.' },
       { on: 'empty', who: 'grumpy', text: 'Orada kedi bile yok.' },
       { on: 'win', who: 'winner', text: 'Bulunamayan kazanır!' },
+      { on: 'last', who: 'winner', text: 'En son beni buldun, o da sayılır!' },
       { on: 'win', who: 'helped', text: 'Bir daha oynayalım mı?' },
       { on: 'win', who: 'any', text: 'Sıcak süt hazır, hadi!' },
     ],

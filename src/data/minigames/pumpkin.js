@@ -21,7 +21,7 @@ export const PUMPKIN = {
     memory: { helped: 'kabağını senin tartına koydu', mate: 'kabağını senin tartına koydu' },
     journal: (h, w) => `Kabak yarışında hakem sendin; seçtiğin kabak ${w.gen} kabağı`,
     idle: (h, w) => `Kabak yarışında hakemliği seyre daldın; jüri ${w.gen} kabağını seçti`,
-    talk: { open: ['Dün hakemliğin dillere destan!'], reply: ['Kabağımı iyi tarttın, sağ ol!', 'Bu akşam kabak çorbası var!'], idle: ['Dün hakemdin, tartıya baktın kaldın!'] },
+    talk: { open: ['Dün hakemliğin dillere destan!'], reply: ['Tartının başı pek kalabalıktı!', 'Masadaki kabaklar ne güzeldi!'], idle: ['Dün hakemdin, tartıya baktın kaldın!'] },
   },
   lines: [
     { on: 'start', who: 'any', text: 'Hakem bey, hakem hanım: buyurun tartın!' },

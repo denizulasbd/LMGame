@@ -90,16 +90,18 @@ function aftermath(page, before) {
   }, before);
 }
 
+// Orta oyuncu yalnızca --full'da (hızlı kapı kısa kalsın); iyi ve hiç basmayan her koşuda
+const LEVELS = FULL ? ['good', 'mid', 'none'] : ['good', 'none'];
 const out = {};
 await Promise.all(Object.keys(GAMES).map(async (id) => {
   out[id] = {};
-  for (const level of ['good', 'mid', 'none']) out[id][level] = await play(id, level);
+  for (const level of LEVELS) out[id][level] = await play(id, level);
 }));
 
 for (const [id, G] of Object.entries(GAMES)) {
   const r = out[id];
   const list = Object.values(r);
-  check(`58.1 ${G.title}: üç oyuncuyla da açılır ve biter, sonuç cümlesi ve tepkiler görünür`,
+  check(`58.1 ${G.title}: ${LEVELS.length} oyuncuyla da açılır ve biter, sonuç cümlesi ve tepkiler görünür`,
     list.every((x) => x.opened && x.session.key === G.key && (!G.hide || x.session.mode === 'hide') && x.phase === 'tell' && x.play && x.tell.length > 20 && x.reactions.length >= 2 && !x.open),
     JSON.stringify(list.map((x) => [x.opened, x.phase, x.tell, x.reactions?.length])));
   check(`58.1 ${G.title}: oyundaki galip haritada, günlükte ve Yıllık'ta aynı`,
@@ -118,7 +120,7 @@ for (const [id, G] of Object.entries(GAMES)) {
   }[G.key];
   check(`58.1 ${G.title}: iyi oyuncunun sonucu hiç basmayandan belirgin iyi; hiç basmayan da sıcak bir son görür`,
     good.play && none.play && better() && good.play.g === 2 && none.play.g === 0 && none.tell.length > 20,
-    JSON.stringify({ good: [good.play, good.tell], mid: [r.mid.play, r.mid.tell], none: [none.play, none.tell] }));
+    JSON.stringify({ good: [good.play, good.tell], mid: [r.mid?.play, r.mid?.tell], none: [none.play, none.tell] }));
 }
 check('58.1: sayfa hatası ve uyarı yok', all.length === 0, all.slice(0, 3).join(' | '));
 if (FULL) console.log(JSON.stringify(out, null, 1));

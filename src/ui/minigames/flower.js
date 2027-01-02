@@ -144,7 +144,7 @@ export const flower = {
 
       anchor(id) {
         if (id === helped.id) return { x, y: 108 };
-        if (rival && id === rival.id) return { x: 180, y: 70 };
+        if (rival && id === rival.id) return { x: 180, y: 54 };
         const i = crowd.findIndex((p) => p.id === id);
         return i >= 0 ? { x: 22 + i * 26, y: 54 } : { x: 100, y: 50 };
       },
@@ -180,9 +180,10 @@ export const flower = {
         }
         const basket = getFestivalProp('basket').sprite;
         if (rival) {
-          shadow(g, 180, 114, 20);
-          drawPerson(g, rival, 180, 114, { scale: 2, pose: sim.over ? 'cheer' : 'bend', t, rate: 2 });
-          drawBasket(g, basket, 163, 114, sim.rivalCount(), 2);
+          // rakip geride, yamaçta: senin sakinin sağa gittiğinde üst üste binmez
+          shadow(g, 180, 98, 20);
+          drawPerson(g, rival, 180, 98, { scale: 2, pose: sim.over ? 'cheer' : 'bend', t, rate: 2 });
+          drawBasket(g, basket, 163, 98, sim.rivalCount(), 2);
         }
         for (const f of fallen) if (f.t < 4) drawFlower(g, f.x, GROUND_Y + 1, PETALS[f.color], 0, f.t > 3 ? 0.4 : 0.8);
         const chase = stunned > 0;

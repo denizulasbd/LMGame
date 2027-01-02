@@ -3,7 +3,7 @@
 // huy, meslek: pullPower) gelir. Zar yok.
 import { TUG as D } from '../../data/minigames/tug.js';
 import { heroOf, pullPower } from '../../systems/FestivalGames.js';
-import { W, clamp, rect, shadow, label, drawBackdrop, drawWeather, drawPerson, createTalk } from './stage.js';
+import { H, W, clamp, rect, shadow, label, drawBackdrop, drawWeather, drawPerson, createTalk } from './stage.js';
 
 const ROPE_Y = 112;
 const FEET = 130;
@@ -109,9 +109,10 @@ export const tug = {
 
       anchor(id) {
         const i = mine.findIndex((p) => p.id === id);
-        if (i >= 0) return { x: clamp(82 + off - i * 15, 20, 180), y: i % 2 ? 72 : 88 };
+        // sözler ayakların altında: tempo halkasını ve "Tam!" yazısını örtmez
+        if (i >= 0) return { x: clamp(82 + off - i * 15, 20, 180), y: H - 2 };
         const j = theirs.findIndex((p) => p.id === id);
-        return { x: clamp(118 + off + Math.max(0, j) * 15, 20, 180), y: j % 2 ? 72 : 88 };
+        return { x: clamp(118 + off + Math.max(0, j) * 15, 20, 180), y: H - 2 };
       },
 
       result() {

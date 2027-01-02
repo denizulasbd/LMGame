@@ -1,6 +1,6 @@
 // Aşama 58.2 testi: dört oyun iki gerçek kasabada (save-v42, save-v42-takvim) mevsim şenliğinde ve panayırda baştan sona: davet, oyun,
 // sonuç, haritaya yansıma; dört ekran boyunda (telefon dik / yatay, masaüstü) taşma yok, hedefler en az 44 piksel; atlama tek dokunuş.
-// Hızlı kapıda her oyun bir kez (iki kasaba, iki tür karışık); --full hepsini (16 oyun) koşar.
+// Hızlı kapıda iki oyun (iki kasaba, iki tür); --full hepsini (16 oyun ve her oyunun atlanması) koşar.
 // Kullanım: node tools/sim/tests/58.2-real-towns.mjs [--full] [--verbose]
 import { createChecks, FULL } from '../lib.mjs';
 import { openTownPage } from '../scene53.mjs';
@@ -15,7 +15,7 @@ const SEASONS = { flower: 'spring', tug: 'summer', pumpkin: 'autumn', snowball: 
 const NAMES = { flower: 'çiçek yarışı', tug: 'halat çekme', pumpkin: 'kabak yarışı', snowball: 'kartopu' };
 const matrix = [];
 for (const town of ['v42', 'v42-takvim']) for (const golden of [false, true]) for (const key of Object.keys(SEASONS)) matrix.push({ town, golden, key });
-const quick = new Set(['v42|false|flower', 'v42-takvim|true|tug', 'v42|true|pumpkin', 'v42-takvim|false|snowball']);
+const quick = new Set(['v42|false|flower', 'v42-takvim|true|tug']);
 const runs = FULL ? matrix : matrix.filter((m) => quick.has(`${m.town}|${m.golden}|${m.key}`));
 
 async function sizes(page, resize) {
@@ -106,7 +106,7 @@ for (const r of done) {
     r.play_layout?.every((l) => l.ok) && r.end_layout?.every((l) => l.ok),
     JSON.stringify([r.play_layout, r.end_layout].map((list) => list?.filter((l) => !l.ok).slice(0, 2))));
 }
-for (const key of Object.keys(SEASONS)) {
+for (const key of FULL ? Object.keys(SEASONS) : []) { // atlama penceresi ortaktır; 58.0 her koşuda sınar
   const r = await skip(key);
   check(`58.2 ${NAMES[key]}: "Atla" tek dokunuşla 1 saniyeden kısa sürede kapatır; yarışma kendi kuralıyla biter`, r.opened && r.closed && r.ms < 1000 && r.star && !r.play, JSON.stringify(r));
 }

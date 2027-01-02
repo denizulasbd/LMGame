@@ -2,6 +2,14 @@
 
 Bundan sonraki aşama notları buraya yazılır: aşama başına en çok 10 satır (33.0'da 20'den indirildi). README'ye yeni aşama bölümü eklenmez.
 
+## Aşama 58 — Sen de Katıl (SAVE_VERSION 43 kalır; isteğe bağlı alan `festivalScene.run.play` ≤ 300 bayt)
+- Şenlik kartında "İzle" yanında "Katıl": yarışma başlayınca kısa bir oyun açılır ve kasaba durur; "Atla" (ya da Esc) her an kapatır, yarışma kendi sonucuna gider.
+- Dört oyun: çiçek yarışında sepet, halat çekmede tempo, kabak yarışında hakemlik, kartopunda nişan (kar yoksa saklambaç). Zar yok; sonuç hamleden ve sakinlerin özelliklerinden gelir.
+- Galip haritada, günlükte ve Yıllık'ta aynıdır; birlikte oynayanlara anı ve küçük sadakat, ertesi gün sohbette bir söz. Kaynak ve para ödülü yok.
+- Yeni oyun = bir veri dosyası (`data/minigames/`) + bir oyun dosyası (`ui/minigames/`). Altyapı `Minigame.js`, `MinigameSystem.js`, `MinigameModal.js`.
+- 57.1'den kalanlar: ödenemeyen borç bir kez daha anılıp kapanır, ortak kazan gerçekten kurulur, yaşa uymayan dönüş sözleri düzeldi.
+- Testler `58.0-bolum0`, `58.0-minigame-core`, `58.1-four-games`, `58.2-real-towns`; günlük `docs/playtest/58-oyunlar.md` (`minigame-log.mjs`), görüntüler `img58/`.
+
 ## Aşama 57.1 — Komşunun Gönlü (SAVE_VERSION 43 kalır; isteğe bağlı alanlar `state.echoes` içinde, toplam ≤ 1,5 KB)
 - Derdi olan sakin boş vaktinde meydana gelip bekler (altın "!", kart, "Git"); dokununca pencere açılır ve oyun ancak o zaman durur. Gelmezsen ertesi gün bir kez daha gelir, sonra kendi çözer. En çok 1 bekleyen; büyük karar, şenlik, kriz ve dönüş günleri beklenir.
 - 10 dert x 3 seçenek (`data/troubles.js`, sahne ve sözler `troubleStory.js`; kurallar `Troubles.js`, yürütme `TroubleSystem.js`): sonuç kişiye göre değişir; pencere ipucu verir.

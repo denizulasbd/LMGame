@@ -21,9 +21,10 @@ export async function openFestival({ view = [1000, 640], season = 'spring', gold
 }
 
 /** Karttaki "Katıl" düğmesine gerçek tıklama (önce kartın görünür olması beklenir). */
-export async function clickJoin(page) {
+export async function clickJoin(page, { touch = false } = {}) {
   await page.evaluate(() => { game.update(1 / 60); game.ui.render(); });
-  await page.locator('.story-second:visible').first().click({ timeout: 5000 });
+  const button = page.locator('.story-second:visible').first();
+  await (touch ? button.tap({ timeout: 5000 }) : button.click({ timeout: 5000 }));
 }
 
 /** Oyun açılana dek kasabayı ilerletir (kart her adımda çizilir: davet beklemesi işler). Dönüş: açıldı mı. */

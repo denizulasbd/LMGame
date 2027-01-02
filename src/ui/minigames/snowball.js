@@ -163,6 +163,8 @@ function snowGame(ctx) {
 
     draw(g) {
       drawBackdrop(g, { ...session, calm }, t, 66);
+      // bayraklar siperin arkasında: başını çıkaranın yüzünü kapatmaz
+      if (novelty === 'flags') for (const x of [14, 152]) { rect(g, x, FAR_Y - 16, 1, 16, '#5b3b22'); rect(g, x + 1, FAR_Y - 16, 8, 5, '#e8463c'); }
       theirs.forEach((p, i) => {
         const h = heads[i];
         const up = t >= h.from && t < h.until;
@@ -176,7 +178,6 @@ function snowGame(ctx) {
       });
       snowWall(g, 8, FAR_Y, 152, 12, session.year);
       snowman(g, HAT.x, FAR_Y + 12, hatThere(), t - hatAt, novelty === 'scarf');
-      if (novelty === 'flags') for (const x of [14, 152]) { rect(g, x, FAR_Y - 16, 1, 16, '#5b3b22'); rect(g, x + 1, FAR_Y - 16, 8, 5, '#e8463c'); }
       if (novelty === 'dog') dog(g, ((t * 30) % 250) - 25, 122, t);
       // karşıdan gelen kartopu
       if (back) {
@@ -200,10 +201,12 @@ function snowGame(ctx) {
       snowWall(g, 0, NEAR_Y, W, 18, session.year + 3);
       ball(g, 100, NEAR_Y - 2, t >= ready ? 5 : 2);
       // sayaç: kartopu simgeleri (dolu: isabet)
-      for (let i = 0; i < Math.max(need, hits); i++) {
-        const x = 6 + i * 9;
-        ball(g, x + 3, 10, 3.5, i < hits ? '#ffffff' : 'rgba(255,255,255,0.28)');
-        if (i === need - 1) rect(g, x + 8, 5, 1, 10, '#1b1423');
+      const count = Math.max(need, hits);
+      const step = Math.min(9, 136 / count); // çok isabette sayaç süre çubuğunun altına taşmaz
+      for (let i = 0; i < count; i++) {
+        const x = 6 + i * step;
+        ball(g, x + 3, 10, Math.min(3.5, step / 2.6), i < hits ? '#ffffff' : 'rgba(255,255,255,0.28)');
+        if (i === need - 1) rect(g, Math.round(x + step - 1), 5, 1, 10, '#1b1423');
       }
       const left = clamp(1 - t / D.seconds, 0, 1);
       rect(g, 150, 8, 44, 4, '#1b1423');
@@ -386,7 +389,7 @@ function hideGame(ctx) {
       talk.bubbles.length = 0;
       roles.winner = winner.id;
       const say = (on, by) => talk.say(on, t, { force: true, by });
-      const reactions = [say('win', winner.id), say('win', seeker.id), say('win', null)];
+      const reactions = [say(unfound.length ? 'win' : 'last', winner.id), say('win', seeker.id), say('win', null)];
       return { play, tell, reactions: reactions.filter(Boolean), winner: winner.id };
     },
 
