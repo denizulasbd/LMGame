@@ -84,7 +84,7 @@ export class StoryDirector {
     on('time:hour', (hour) => (this.pendingHour = Number.isFinite(hour) ? hour : this.state.time.hour));
     on('ui:toggleWatch', ({ id } = {}) => this.toggleWatch(id));
     on('ui:setStoryFilter', ({ filter } = {}) => this.setFilter(filter));
-    on('ui:storyAction', ({ uid } = {}) => this.act(uid));
+    on('ui:storyAction', ({ uid, second } = {}) => (second ? this.join(uid) : this.act(uid)));
     on('ui:storyGo', ({ uid } = {}) => this.go(uid));
     on('ui:storyDismiss', ({ uid } = {}) => this.dismiss(uid));
     for (const name of ['trouble:left', 'trouble:closed', 'trouble:chosen', 'trouble:resolved']) on(name, () => this.dropTrouble()); // (57.1)
@@ -280,6 +280,7 @@ export class StoryDirector {
 
   /** (30.6) Eylem düğmesi olan kart (armağan / taziye), eylem hâlâ geçerliyken ve yapılmamışken solmaz; oyuncu kapatana dek kalır. */
   holds(card) {
+    if (card.second && actionStatus(this.state, card, card.second).enabled) return true; // (58.0) "Katıl" açıkken kart solmaz
     if (!engineOn('novicePath') || !card.action || card.action.type === 'story' || card.action.type === 'case' || card.action.type === 'security' || card.used || card.watched) return false; // (32.2) dava kartı normal solar
     return actionStatus(this.state, card).enabled;
   }
@@ -345,6 +346,15 @@ export class StoryDirector {
       if (!this.state.buildings.some((b) => b.id === g.id)) return false;
       this.events.emit('ui:selectBuilding', g.id);
     } else if (g.kind === 'place') this.events.emit('ui:focusPlace', { x: g.x, y: g.y }); // (57)
+    return true;
+  }
+
+  /** (58.0) İkinci düğme: "Katıl" (şenlik yarışmasında yerin ayrılır). */
+  join(uid) {
+    const card = this.find(uid);
+    if (!card?.second || !actionStatus(this.state, card, card.second).enabled) return false;
+    card.joined = true;
+    this.events.emit('ui:joinFestival');
     return true;
   }
 

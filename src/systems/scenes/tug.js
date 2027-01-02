@@ -4,7 +4,7 @@ import { SCENE_RULES, SCENE_LABELS } from '../../data/festivalScenes.js';
 import { gestureClock } from '../../rendering/Gestures.js';
 import { ropeRow } from '../SceneGeometry.js';
 import { tugTeams, tugWinner, pullPower, heroOf, judgeOf } from '../FestivalGames.js';
-import { T, announce, claim, crowdAround, freeIn, joinable, reach } from './common.js';
+import { T, announce, claim, crowdAround, freeIn, joinable, playedHero, reach } from './common.js';
 
 const R = SCENE_RULES.tug;
 const L = SCENE_LABELS.tug;
@@ -38,6 +38,13 @@ export const tug = {
     return seat(sys, stage, c, s);
   },
 
+  /** (58.0) Oyun için iki takım. */
+  lineup(sys, run, stage) {
+    const teams = stage.rope?.teams.map((t) => t.filter(Boolean));
+    if (!teams || !teams[0].length || !teams[1].length || (teams.flat().length < 4 && stage.info.t < 0.2)) return null;
+    return { players: teams.flat(), teams };
+  },
+
   leave(sys, part) {
     if (part.tug) sys.stage.rope.teams[part.tug.side][part.tug.k] = null;
   },
@@ -59,7 +66,7 @@ export const tug = {
     const pullers = rope.teams.flat().filter(Boolean);
     const held = pullers.filter((id) => sys.parts.get(id)?.held).length;
     if (rope.from === null && pullers.length > 1 && (t >= R.ready || (t > 0.1 && held >= pullers.length * R.arrive))) rope.from = gestureClock.t;
-    if (!run.star && t >= R.finish && rope.from !== null && gestureClock.t - rope.from > 1.2) this.finish(sys, run, stage);
+    if (!run.star && t >= R.finish && (run.play || (rope.from !== null && gestureClock.t - rope.from > 1.2))) this.finish(sys, run, stage);
     const u = rope.from === null ? 0 : gestureClock.t - rope.from;
     if (rope.fallAt !== null) {
       const f = Math.min(1, (gestureClock.t - rope.fallAt) / 0.5);
@@ -75,12 +82,13 @@ export const tug = {
   finish(sys, run, stage) {
     const { rope } = stage;
     const teams = rope.teams.map((team) => team.filter(Boolean).map((id) => sys.world.getCharacter(id)).filter((c) => c && sys.parts.get(c.id)?.held));
-    if (!teams[0].length || !teams[1].length) return;
-    rope.won = tugWinner(sys.state, teams);
+    const played = playedHero(sys, run); // (58.0) oyunda belirlenen taraf ve pehlivan
+    if (!played && (!teams[0].length || !teams[1].length)) return;
+    rope.won = played ? run.play.s ?? 0 : tugWinner(sys.state, teams);
     rope.fallAt = gestureClock.t;
     rope.offAt = rope.off;
     for (const c of teams.flat()) run.race[c.id] = 1;
-    announce(sys, run, heroOf(sys.state, 'sun', teams[rope.won], pullPower), teams.flat().length);
+    announce(sys, run, played ?? heroOf(sys.state, 'sun', teams[rope.won], pullPower), Math.max(2, teams.flat().length));
   },
 
   play(sys, c, part, stage, run) {

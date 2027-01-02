@@ -184,7 +184,7 @@ export const TROUBLES = {
     opts: [
       o('tell', 'Dostuna usulca sen çıtlat', ['{who} bunu başkasından duymasını istemeyebilir.', '{who2} sorulmadan verenlerden.'], '{who2:dat} usulca çıtlattın.', { bad: '{who2:dat} çıtlattın; {who} kulaklarına kadar kızardı.' }),
       o('job', 'Akşamları kasaba işi ver', 'Alın teriyle kazanır; yorulur ama başı dik kalır.', '{who} iki akşam kasaba işinde çalışacak; kazancını iş bitince alacak.', { cost: { gold: 15 } }),
-      o('loan', 'Kasadan küçük bir borç ver', 'Sır kalır; vakti gelince geri öder.', 'Kasadan küçük bir kese çıktı. {who} "Harmanda öderim" dedi.', { cost: { gold: 20 }, default: true, secret: true }),
+      o('loan', 'Kasadan küçük bir borç ver', 'Sır kalır; vakti gelince geri öder.', 'Kasadan küçük bir kese çıktı. {who} "Elime geçince öderim" dedi.', { cost: { gold: 20 }, default: true, secret: true }),
     ],
     self: 'job', selfText: '{who} kendi işini kendi gördü; kesesine birkaç akçe girdi.',
   },

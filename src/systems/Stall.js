@@ -12,7 +12,7 @@ import { SCENES } from '../data/festivalScenes.js';
 import { FAIR } from '../data/fair.js';
 import { SEASON_FESTIVAL } from '../data/festivals.js';
 import { yearInfo } from './Yearbook.js';
-import { atOdds, seeksPeace, refusesPeace } from './FestivalScene.js';
+import { actSpans, atOdds, seeksPeace, refusesPeace } from './FestivalScene.js';
 import { getFriendship, isFamily } from './Friendship.js';
 
 const has = (c, t) => (c.traits ?? []).includes(t);
@@ -55,8 +55,8 @@ export function showStart(state, season) {
   if (!acts) return null;
   const [key, t] = S.show.at[season];
   const i = key ? Math.max(0, acts.findIndex((a) => a.key === key)) : acts.length - 1;
-  const before = acts.slice(0, i).reduce((n, a) => n + a.share, 0);
-  return run.s + (run.e - run.s) * (before + acts[i].share * t);
+  const span = actSpans(run)[i]; // (58.0) toplanma davet için uzadıysa sürpriz de perdesiyle kayar
+  return span.start + (span.end - span.start) * t;
 }
 
 /** Bu akşama hâlâ yetişir mi? */

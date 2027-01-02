@@ -3,7 +3,7 @@
 import { SCENE_RULES, SCENE_LABELS } from '../../data/festivalScenes.js';
 import { gestureClock } from '../../rendering/Gestures.js';
 import { heroOf } from '../FestivalGames.js';
-import { announce, scatter } from './common.js';
+import { announce, playedHero, scatter } from './common.js';
 
 const R = SCENE_RULES.hide;
 const L = SCENE_LABELS.snowball;
@@ -36,6 +36,14 @@ export const hide = {
 
   late: () => null,
 
+  /** (58.0) Oyun için saklananlar ve arayan. */
+  lineup(sys, run, stage) {
+    const seeker = [...sys.parts].find(([, p]) => p.role === 'seeker')?.[0];
+    if (!stage.hidden?.length || seeker === undefined) return null;
+    const hidden = stage.hidden.map((h) => h.id);
+    return { mode: 'hide', players: [seeker, ...hidden], seeker, hidden };
+  },
+
   turn(sys, run, stage) {
     // Çocuklar daha yoldaysa (kayıttan dönüş) toplanınca başlar
     if (!run.star && !stage.hidden && stage.info.t < R.seek[1] && sys.state.totalMinutes >= stage.hideAt) {
@@ -46,7 +54,7 @@ export const hide = {
     if (run.star || !stage.hidden?.length || stage.info.t < R.seek[1]) return;
     // En iyi saklanan (en son bulunan) kahraman olur
     const people = stage.hidden.map((h) => sys.world.getCharacter(h.id)).filter(Boolean);
-    const hero = heroOf(sys.state, 'lights', people, (c) => stage.hidden.findIndex((h) => h.id === c.id));
+    const hero = playedHero(sys, run) ?? heroOf(sys.state, 'lights', people, (c) => stage.hidden.findIndex((h) => h.id === c.id));
     if (hero) announce(sys, run, hero, 0);
   },
 

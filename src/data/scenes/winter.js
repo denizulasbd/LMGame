@@ -98,11 +98,11 @@ export const WINTER = {
     ],
   },
 
-  memories: { star: 'Kartopu Ustası seçildi', hidden: 'saklambaçta en son bulunan oldu', lead: 'fener alayının önünde yürüdü', score: 'kartopu savaşında {n} isabet kaydetti' },
+  memories: { star: 'Kartopu Ustası seçildi', hidden: 'saklambaçta en iyi saklanan oldu', lead: 'fener alayının önünde yürüdü', score: 'kartopu savaşında {n} isabet kaydetti' },
   star: {
     title: 'Kartopu Ustası', names: 'k', crown: 'snowCrown', icon: 'snowman',
     // n: isabet sayısı; 0 ise kartopu yerine saklambaç oynanmıştır
-    journal: (name, n) => (n === 0 ? `Saklambaçta en son ${name} bulundu; saklandığı yeri hâlâ söylemiyor` : `Kartopu savaşının en isabetli kolu ${name} çıktı; bu yılın Kartopu Ustası o`),
+    journal: (name, n) => (n === 0 ? `Saklambaçta en iyi saklanan ${name} oldu; saklandığı yeri hâlâ söylemiyor` : `Kartopu savaşının en isabetli kolu ${name} çıktı; bu yılın Kartopu Ustası o`),
     toast: (name, n) => (n === 0 ? `Saklambacın galibi: ${name}!` : `Bu yılın Kartopu Ustası: ${name}!`),
   },
 };

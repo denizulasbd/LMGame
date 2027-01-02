@@ -2,10 +2,10 @@
 // düşünür, birini seçer. Büyüklük ve seçim FestivalGames.js'te (zarsız).
 import { SCENE_RULES, SCENE_LABELS } from '../../data/festivalScenes.js';
 import { getFriendship } from '../Friendship.js';
-import { atOdds } from '../FestivalScene.js';
+import { atOdds, pastOf } from '../FestivalScene.js';
 import { tableStrips } from '../SceneGeometry.js';
 import { growersOf, pumpkinSize, judgeOf, heroOf } from '../FestivalGames.js';
-import { T, announce, claim, crowdAround, freeIn, joinable, reach, trailOf } from './common.js';
+import { T, announce, claim, crowdAround, freeIn, joinable, playedHero, reach, trailOf } from './common.js';
 
 const R = SCENE_RULES.pumpkin;
 const L = SCENE_LABELS.pumpkin;
@@ -49,6 +49,16 @@ export const pumpkin = {
     sys.parts.set(helper.id, { role: 'helper', fixed: true, giant });
   },
 
+  /** (58.0) Oyun için yarışan kabaklar ve gerçek ağırlıkları. Son iki yılın galibi, başka aday varsa bu yıl yarışmaz. */
+  lineup(sys, run, stage) {
+    const list = (stage.pumpkins ?? []).filter((p) => sys.parts.get(p.by)?.item);
+    if (!list.length || (list.length < 2 && stage.info.t < 0.3)) return null;
+    const recent = pastOf(sys.state, 'harvest').slice(-2).map((p) => p.star);
+    const fresh = list.filter((p) => !recent.includes(p.by));
+    const use = (fresh.length >= 2 ? fresh : list).slice(0, 5);
+    return { players: use.map((p) => p.by), sizes: use.map((p) => p.size), weights: use.map((p) => pumpkinSize(sys.state, sys.world.getCharacter(p.by))) };
+  },
+
   enter(sys, stage, c, slot, size) {
     const done = stage.info.t > R.place;
     const item = { by: c.id, slot, size, on: done };
@@ -71,10 +81,10 @@ export const pumpkin = {
     for (const p of stage.pumpkins) if (!p.on && (t > R.place + 0.04 || !sys.parts.get(p.by)?.item)) p.on = true;
     if (run.star || t < R.finish) return;
     const people = stage.pumpkins.map((p) => sys.world.getCharacter(p.by)).filter((c) => c && sys.parts.get(c.id)?.item);
-    const hero = heroOf(sys.state, 'harvest', people, (c) => pumpkinSize(sys.state, c));
+    const hero = playedHero(sys, run) ?? heroOf(sys.state, 'harvest', people, (c) => pumpkinSize(sys.state, c));
     if (!hero) return;
     for (const c of people) run.race[c.id] = 1;
-    announce(sys, run, hero, stage.pumpkins.find((p) => p.by === hero.id).size + 1);
+    announce(sys, run, hero, (stage.pumpkins.find((p) => p.by === hero.id)?.size ?? 2) + 1);
   },
 
   play(sys, c, part, stage, run) {
@@ -150,7 +160,7 @@ export const pumpkin = {
     const star = run.star ? list.find((p) => p.by === run.star.id) : null;
     const i = Math.max(0, Math.min(list.length - 1, Math.floor(((t - a) / (b - a)) * list.length)));
     // Dolaşma bitince seçeceği kabağa döner; karar anına dek başında bekler
-    const goal = star ?? (t > b ? this.pick(sys, stage, list) : list[i]);
+    const goal = star ?? (run.play ? list.find((p) => p.by === run.play.w) : null) ?? (t > b ? this.pick(sys, stage, list) : list[i]);
     const spot = { x: goal.slot.x, y: goal.slot.y + 1 };
     c.activityLabel = L.referee;
     c.gesture = null;

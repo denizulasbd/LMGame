@@ -7,6 +7,9 @@ export const T = 16;
 /** Bakış yönü: hedefe giden fark (piksel) -> 'left' | 'right' | 'up' | 'down'. */
 export const FACE = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
 
+/** (58.0) Oyuncunun şenlik oyununda belirlenen galip (run.play); oynanmadıysa ya da o kişi artık yoksa null. */
+export const playedHero = (sys, run) => (run.play ? sys.world.getCharacter(run.play.w) ?? null : null);
+
 /** Yarışmanın galibi ilan edilir: kayda yazılır (yüklemede tekrarlanmaz), günlük / Yıllık / bildirim haber alır. */
 export function announce(sys, run, hero, n) {
   const family = familyOf(run.k);

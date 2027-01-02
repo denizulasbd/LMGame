@@ -15,6 +15,7 @@ import { RESOURCES } from '../data/resources.js';
 import { TOWN_TIERS } from '../data/town.js';
 import { CALENDAR, calendarIndex, calendarOffsetOf } from '../data/seasons.js';
 import { CONFIG } from '../config.js';
+import { MINIGAME } from '../data/minigame.js';
 
 const YEAR = CALENDAR.daysPerYear;
 const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
@@ -231,7 +232,7 @@ export function pageOf(state, entry) {
 const int = (v, lo = 0, hi = 1e9) => (Number.isFinite(Number(v)) && v !== null ? Math.max(lo, Math.min(hi, Math.floor(Number(v)))) : null);
 const str = (v, max = 40) => (typeof v === 'string' ? v.slice(0, max) : null);
 const counts = (o) => Object.fromEntries([...Object.keys(COUNTERS), ...OWN].map((k) => [k, int(o?.[k])]).filter(([, v]) => v > 0));
-const nameLists = (o) => Object.fromEntries(['b', 'w', 'd', 's', 't', 'h', 'k', 'e'].map((k) => [k, Array.isArray(o?.[k]) ? o[k].map((n) => str(n, 80)).filter(Boolean).slice(0, YEARBOOK.maxNames) : []]).filter(([, v]) => v.length));
+const nameLists = (o) => Object.fromEntries(['b', 'w', 'd', 's', 't', 'h', 'k', 'e', 'o'].map((k) => [k, Array.isArray(o?.[k]) ? o[k].map((n) => str(n, 80)).filter(Boolean).slice(0, k === 'o' ? MINIGAME.yearTitles : YEARBOOK.maxNames) : []]).filter(([, v]) => v.length));
 const traces = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, n]) => FACE_POINTS[k] && int(n) > 0).map(([k, n]) => [k, int(n)]));
 const face = (o) => {
   if (!o || typeof o !== 'object' || !str(o.n) || !o.a || typeof o.a !== 'object') return null;

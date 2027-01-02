@@ -79,6 +79,7 @@ import { HarborSystem } from '../systems/HarborSystem.js';
 import { LuxurySystem } from '../systems/LuxurySystem.js';
 import { StatsSystem } from '../systems/StatsSystem.js';
 import { relicMask } from '../systems/Luxury.js';
+import { MinigameSystem } from '../systems/MinigameSystem.js'; // (58.0)
 import { FestivalSceneSystem } from '../systems/FestivalSceneSystem.js'; // (53)
 import { FestivalWatch } from '../systems/FestivalWatch.js'; // (54.3)
 import { StallSystem } from '../systems/StallSystem.js'; // (54.1)
@@ -331,6 +332,7 @@ export class TownScene extends Scene {
     this.fairSystem = new FairSystem(this.game, this.world, new Random(life + 32), { attract: this.attract });
     this.festivalScene = new FestivalSceneSystem(this.game, this.world, { relationships: this.relationships, conflicts: this.conflicts }, { attract: this.attract }); // (53)
     this.stall = new StallSystem(this.game, this.world, { economy: this.economy, relationships: this.relationships, conflicts: this.conflicts, seasonFestivals: this.seasonFestivals }, { attract: this.attract }); // (54.1)
+    this.minigame = new MinigameSystem(this.game, this.world, { festivalScene: this.festivalScene, loyalty: this.loyalty }, { attract: this.attract }); // (58.0) Sen de Katıl
     // (26.2) Büyük Ziyafet Sofrası (kendi üreteci seed + 33; panayır günlerinde)
     this.feastSystem = new FeastSystem(this.game, this.world, new Random(life + 33), { crisis: this.crisis, attract: this.attract });
     // (25.3) Mizaç kalıtımı ve yeni nesil huylar (kendi üreteci; Altın Çağ'da açılır)
@@ -452,6 +454,7 @@ export class TownScene extends Scene {
       this.fairSystem,
       this.stall, // (54.1) şenlik tezgâhı: sahneden hemen önce
       this.festivalScene, // (53) şenlik perdeleri: davranış ve şenlik sistemlerinden sonra
+      this.minigame, // (58.0) sahnenin yarışmacıları yerini aldıktan sonra
       this.echoes, // (57) kararların aynı gün anı, akşamüstü anları ve dönüşleri
       this.troubles, // (57.1) meydanda seni bekleyen komşu
       this.mahalle, // (56) sıradan gün mahalle sahneleri (sohbet sisteminden önce: katılanlar sohbete alınmaz)
@@ -528,6 +531,7 @@ export class TownScene extends Scene {
       this.stats,
       this.seasonFestivals,
       this.festivalScene, // (53)
+      this.minigame, // (58.0)
       this.stall, // (54.1)
       this.memories,
       this.goldenAge,
@@ -800,6 +804,8 @@ export class TownScene extends Scene {
   // ---------------------------------------------------------------------------
 
   update(dt) {
+    // (58.0) Şenlik oyunu açıkken kasaba durur: saat, sistemler, kamera ve girdi olduğu yerde bekler
+    if (this.minigame?.session) return this.drainInput();
     this.animationTime += dt;
     // (34.4) Döngü güvenliği: her bölüm kendi başına korunur; biri hata fırlatırsa o bölüm bu adım atlanır, oyun durmaz
     safely('kamera denetimi', () => this.validateCamera());

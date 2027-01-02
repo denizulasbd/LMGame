@@ -22,6 +22,7 @@ import { Toasts } from './components/Toasts.js';
 import { TownJournal } from './components/TownJournal.js';
 import { TradePanel } from './components/TradePanel.js';
 import { StallPanel } from './components/StallPanel.js'; // (54.1)
+import { MinigameModal } from './components/MinigameModal.js'; // (58.0)
 import { MilestonePanel } from './components/MilestonePanel.js';
 import { CelebrationModal } from './components/CelebrationModal.js';
 import { TitleMenu } from './components/TitleMenu.js';
@@ -88,6 +89,7 @@ export class UIManager {
       new CrisisModal(game),
       new CelebrationModal(game),
       new DilemmaModal(game),
+      new MinigameModal(game), // (58.0) şenlik oyunu
       new TitleMenu(game),
       new TabTakeoverOverlay(game), // (48.1) başka sekmede açık uyarısı
       new MapTooltip(game),

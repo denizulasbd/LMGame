@@ -614,6 +614,9 @@ function evaluateTopic(topic, ctx) {
       return { weight: news?.learned ? 27 : 16, vars: { ...baseVars, ...(place ? { place } : {}) }, news };
     }
     case 'town_festival': {
+      // (58.0) dün oyuncunun da katıldığı yarışma: birlikte oynayanlar anlatır
+      const played = state.talk?.news?.find((n) => n.k === 'played' && day - n.d === 1 && n.seen.includes(a.id));
+      if (topic.variants?.[played?.p]) return { weight: 60, vars: baseVars, variant: played.p };
       const news = newsMatch?.news?.k === 'festivalStar' ? newsMatch : null;
       const past = state.festivalScene?.past?.at(-1) ?? null;
       const held = Object.keys(state.seasonFestival?.held ?? {}).length > 0;

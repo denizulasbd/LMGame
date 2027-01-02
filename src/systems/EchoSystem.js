@@ -418,7 +418,7 @@ export class EchoSystem {
     if (!text) return;
     const people = [echo.w, echo.w2].map((id) => this.world.getCharacter(id)).filter(Boolean);
     this.log.push({ t: 'back', k: echo.k, o: echo.o, d: echo.d, day: echo.r, y: echo.y ?? null, text });
-    this.events.emit('echo:returned', { echo, name: ECHO_NAMES[echo.k], text, line, short: fillVars(ECHO_SHORT[keyOf(echo)], varsOf(this.state, echo)), people, place });
+    this.events.emit('echo:returned', { echo, name: ECHO_NAMES[echo.k], text, line, short: fillVars(returnFor(this.state, echo).short ?? ECHO_SHORT[keyOf(echo)], varsOf(this.state, echo)), people, place });
   }
 
   /** İkinci seçim yapıldı (bedeli ve etkisi DilemmaSystem'de uygulandı). */

@@ -9,7 +9,7 @@ import { TALK_RULES } from '../data/talk.js';
 export const NEWS_KINDS = new Set([
   'arrived', 'fire', 'raid', 'verdict', 'built', 'festivalStar',
   'yearWish', 'tax', 'petition', 'caravan', 'tierUp', 'married',
-  'childBorn', 'masterwork', 'reconciled', 'expedition', 'feast',
+  'childBorn', 'masterwork', 'reconciled', 'expedition', 'feast', 'played',
 ]);
 
 export function emptyTalkState() {

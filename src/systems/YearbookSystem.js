@@ -9,6 +9,7 @@
 //               şenlik (EventSystem'in akşam şenliği). Yetişmezse yıl sonunda sayfaya yazılır, hiçbir değer düşmez.
 // Zar çekmez. Durum: state.yearbook (isteğe bağlı kayıt alanı).
 import { SCENE_STARS } from '../data/festivalScenes.js'; // (54)
+import { MINIGAME } from '../data/minigame.js';
 import { YEARBOOK } from '../data/yearbook.js';
 import { YEAR_WISH, YEAR_WISHES, YEAR_WISH_TEXT } from '../data/yearWishes.js';
 import { FESTIVAL } from '../data/town.js';
@@ -58,6 +59,7 @@ export class YearbookSystem {
     on('petition:resolved', ({ outcome, character }) => { if (outcome === 'fulfilled') this.trace(character, 'petition'); this.checkWish(); });
     on('festival:star', ({ character, family }) => this.name(SCENE_STARS[family ?? 'blossom'].names, character.name)); // (53, 54)
     on('echo:returned', ({ name, short }) => short && this.name('e', `${name}: ${short}`)); // (57) karar ile dönüşü
+    on('minigame:result', ({ title }) => this.joined(title)); // (58.0) oyuncunun katıldığı yarışmalar
     on('population:died', ({ character, age }) => this.onDied(character, age));
     on('building:completed', () => this.checkWish());
     // Oyuncunun istekleri
@@ -97,6 +99,12 @@ export class YearbookSystem {
   name(kind, text) {
     const list = (this.book.cur.names[kind] ??= []);
     if (text && list.length < YEARBOOK.maxNames) list.push(text);
+  }
+
+  /** Oyuncunun katıldığı yarışma: her biri sayfada bir kez. */
+  joined(title) {
+    const list = (this.book.cur.names.o ??= []);
+    if (title && !list.includes(title) && list.length < MINIGAME.yearTitles) list.push(title);
   }
 
   onDied(c, age) {
