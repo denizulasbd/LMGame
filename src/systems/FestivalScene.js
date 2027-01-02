@@ -51,15 +51,29 @@ export function sceneStart(state) {
 export function actAt(run, now) {
   const acts = SCENES[run?.k]?.acts;
   if (!acts) return null;
+  const spans = actSpans(run);
+  const i = spans.findIndex((x, n) => now < x.end || n === spans.length - 1);
+  const { start, end } = spans[i];
+  return { i, act: acts[i], start, end, t: Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start))) };
+}
+
+/**
+ * Perdelerin başlangıç ve bitiş dakikaları. (58.0) run.w: davet ekrandayken toplanma uzar (yarışma oyuncuyu bekler);
+ * sonraki perdeler aynı oranda kısalır, hiçbiri düşmez (en çok yarılarına iner).
+ */
+export function actSpans(run) {
+  const acts = SCENES[run.k].acts;
   const length = Math.max(1, run.e - run.s);
+  const first = acts[0].share * length;
+  const rest = length - first;
+  const w = rest > 0 ? Math.min(run.w ?? 0, rest / 2) : 0;
   let start = run.s;
-  for (let i = 0; i < acts.length; i++) {
-    // (58.0) w: davet ekrandayken toplanma perdesi biraz uzar (yarışma oyuncuyu bekler); sonraki perdeler yalnızca kayar
-    const end = i === acts.length - 1 ? run.e : start + acts[i].share * length + (i === 0 ? run.w ?? 0 : 0);
-    if (now < end || i === acts.length - 1) return { i, act: acts[i], start, end, t: Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start))) };
+  return acts.map((a, i) => {
+    const end = i === acts.length - 1 ? run.e : start + (i ? (a.share * length * (rest - w)) / rest : first + w);
+    const span = { start, end };
     start = end;
-  }
-  return null;
+    return span;
+  });
 }
 
 // ------------------------------------------------------------------------------------------------------------------ kişiler ve roller

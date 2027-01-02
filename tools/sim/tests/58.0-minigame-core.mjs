@@ -190,19 +190,31 @@ async function touchAndPause() {
 async function slowFrames() {
   const seconds = async (perFrame) => {
     const o = await openFestival({ golden: true });
-    const s = await o.page.evaluate((per) => {
+    const s = await o.page.evaluate(async (per) => {
+      const { actAt } = await import('/src/systems/FestivalScene.js');
       game.state.time.speed = 4;
       const visible = () => [...document.querySelectorAll('.story-second')].some((b) => !b.hidden && !b.disabled && b.offsetParent);
       let n = 0;
       game.ui.render();
       while (visible() && n < 60 * 20) { for (let i = 0; i < per; i++, n++) game.update(1 / 60); game.ui.render(); }
-      return n / 60;
+      const button = n / 60;
+      // davet hiç basılmadan geçti: kalan perdeler yine de oynanır
+      const acts = {};
+      while (game.state.events.festival.active && n++ < 60 * 90) {
+        game.update(1 / 60);
+        const run = game.state.festivalScene?.run;
+        const info = run && actAt(run, game.state.totalMinutes);
+        if (info) acts[info.act.key] = (info.end - info.start) / (run.e - run.s) / info.act.share;
+        if (n % per === 0) game.ui.render();
+      }
+      return { button, acts };
     }, perFrame);
     await done(o);
     return s;
   };
   const [fluent, slow] = [await seconds(1), await seconds(4)];
-  check('58.0: davet süresi kare hızına bağlı değil (60 ve 15 kare/sn, 4x panayır)', fluent >= 5 && slow >= 5 && Math.abs(fluent - slow) < 0.4, `${fluent.toFixed(2)} sn ve ${slow.toFixed(2)} sn`);
+  check('58.0: davet süresi kare hızına bağlı değil (60 ve 15 kare/sn, 4x panayır)', fluent.button >= 5 && slow.button >= 5 && Math.abs(fluent.button - slow.button) < 0.4, `${fluent.button.toFixed(2)} sn ve ${slow.button.toFixed(2)} sn`);
+  check('58.0: "Katıl"a basılmasa da bütün perdeler oynanır, her biri süresinin en az yarısı kadar', ['race', 'halay', 'finale'].every((k) => fluent.acts[k] >= 0.5), JSON.stringify(fluent.acts));
 }
 
 /** Yarışma kurulamazsa (oynayacak kimse yok) tek bir kısa not çıkar, davet kalkar; kasaba sürer. */
