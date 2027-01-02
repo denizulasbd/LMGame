@@ -26,7 +26,7 @@ export function contestOver(run, now) {
 /** Şu an davet açık mı? */
 export function canJoin(state) {
   const run = state.festivalScene?.run;
-  return Boolean(run && gameKeyFor(run.k) && state.events.festival.active && !contestOver(run, state.totalMinutes));
+  return Boolean(run && !run.miss && gameKeyFor(run.k) && state.events.festival.active && !contestOver(run, state.totalMinutes));
 }
 
 /**

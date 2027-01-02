@@ -57,6 +57,6 @@ export const FLOWER = {
     { on: 'win', who: 'cheerful', text: 'Çiçek yağmuru gibiydi!' },
     { on: 'lose', who: 'helped', text: 'Olsun, sepeti tutman bile yetti.' },
     { on: 'lose', who: 'rival', text: 'Seneye rövanş, söz!' },
-    { on: 'lose', who: 'grumpy', text: 'Demedim mi, arı sizi bulur diye.' },
+    { on: 'lose', who: 'grumpy', text: 'Demedim mi, bu rüzgârda zor diye.' },
   ],
 };

@@ -113,8 +113,10 @@ export class MinigameSystem {
     this.events.emit('minigame:opened', { session: this.session });
   }
 
+  /** Yarışma kurulamadı (ör. oynayacak kimse yok): davet bu şenlikte bir daha görünmez. run.miss kayda yazılmaz. */
   miss() {
     this.reserved = null;
+    if (this.state.festivalScene?.run) this.state.festivalScene.run.miss = true;
     this.events.emit('toast', { text: MINIGAME_TEXT.missed, tone: 'info', icon: 'sparkle' });
   }
 

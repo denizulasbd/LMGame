@@ -140,7 +140,7 @@ const WHO = {
 
 /**
  * Sözler: data'daki { on, who, text } satırlarından, olaya ve o an sahnede olanlara uyan. who: huy, 'kid', 'elder', 'any' (yetişkin)
- * ya da 'helped' / 'rival' / 'judge' (rol). Aynı söz bir oyunda bir kez; {helped} ve {rival} adla değişir. Kişiliği tutan söz önce gelir.
+ * ya da 'helped' / 'rival' / 'judge' (rol); adult: çocuk söylemez. Aynı söz bir oyunda bir kez; {helped} ve {rival} adla değişir. Kişiliği tutan söz önce gelir.
  */
 export function createTalk(lines, cast, roles, year) {
   const used = new Set();
@@ -149,7 +149,7 @@ export function createTalk(lines, cast, roles, year) {
   const name = (key) => cast.find((p) => p.id === roles[key])?.name ?? '';
   function speakerFor(line, now) {
     const busy = new Set(bubbles.filter((b) => b.until > now).map((b) => b.id));
-    const free = cast.filter((p) => !busy.has(p.id));
+    const free = cast.filter((p) => !busy.has(p.id) && !(line.adult && p.child));
     if (line.who in roles) return free.find((p) => p.id === roles[line.who]) ?? null;
     const test = WHO[line.who];
     if (!test) return null;
@@ -166,7 +166,7 @@ export function createTalk(lines, cast, roles, year) {
       const order = pool.map((l, i) => ({ l, k: (l.who === 'any' ? 1000 : 0) + ((i + year) % pool.length) })).sort((a, b) => a.k - b.k);
       for (const { l } of order) {
         const p = by === null ? speakerFor(l, now) : cast.find((x) => x.id === by) ?? null;
-        if (!p || (by !== null && !(l.who in roles ? roles[l.who] === by : WHO[l.who]?.(p)))) continue;
+        if (!p || (l.adult && p.child) || (by !== null && !(l.who in roles ? roles[l.who] === by : WHO[l.who]?.(p)))) continue;
         used.add(l.text);
         const text = l.text.replace('{helped}', name('helped')).replace('{rival}', name('rival'));
         const b = { id: p.id, name: p.name, text, until: now + MINIGAME.bubbleSeconds };

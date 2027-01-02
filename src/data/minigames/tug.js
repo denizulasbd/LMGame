@@ -37,7 +37,7 @@ export const TUG = {
   lines: [
     { on: 'start', who: 'helped', text: 'Tempo sende, biz hazırız!' },
     { on: 'start', who: 'rival', text: 'Bu ip bizim tarafa gelecek!' },
-    { on: 'start', who: 'grumpy', text: 'Belim ağrıyor, baştan söyleyeyim.' },
+    { on: 'start', who: 'grumpy', adult: true, text: 'Belim ağrıyor, baştan söyleyeyim.' },
     { on: 'hit', who: 'helped', text: 'İşte böyle, birlikte!' },
     { on: 'hit', who: 'mate', text: 'Tam zamanında!' },
     { on: 'hit', who: 'cheerful', text: 'Hep beraber: asıl!' },
@@ -47,7 +47,7 @@ export const TUG = {
     { on: 'off', who: 'helped', text: 'Bir dakika, ayağım takıldı!' },
     { on: 'off', who: 'mate', text: 'Ben çektim, siz neredeydiniz?' },
     { on: 'off', who: 'sleepyhead', text: 'Ha? Başladık mı?' },
-    { on: 'off', who: 'grumpy', text: 'Dedim ben, belim...' },
+    { on: 'off', who: 'grumpy', adult: true, text: 'Dedim ben, belim...' },
     { on: 'off', who: 'rival', text: 'Rahat rahat geliyor!' },
     { on: 'late', who: 'introvert', text: 'Sessizce asılıyorum.' },
     { on: 'late', who: 'kid', text: 'Çek! Çek! Çek!' },

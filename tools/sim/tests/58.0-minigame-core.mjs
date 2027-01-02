@@ -186,6 +186,26 @@ async function touchAndPause() {
   await done(o);
 }
 
+/** Yarışma kurulamazsa (oynayacak kimse yok) tek bir kısa not çıkar, davet kalkar; kasaba sürer. */
+async function missed() {
+  const o = await openFestival();
+  const { page } = o;
+  await page.evaluate(() => { game.scenes.current.festivalScene.lineup = () => null; window.__toasts = 0; window.__off = game.events.on('toast', ({ text }) => { if (text.startsWith('Yarışma bu kez')) window.__toasts++; }); });
+  await clickJoin(page);
+  const r = await page.evaluate(() => {
+    let n = 0;
+    while (window.__toasts === 0 && n++ < 30000) { game.update(1 / 60); if (n % 6 === 0) game.ui.render(); }
+    for (let i = 0; i < 600; i++) { game.update(1 / 60); if (i % 6 === 0) game.ui.render(); }
+    game.ui.render();
+    const out = { toasts: window.__toasts, open: Boolean(game.scenes.current.minigame.session), button: [...document.querySelectorAll('.story-second')].some((b) => !b.hidden) };
+    window.__off();
+    delete game.scenes.current.festivalScene.lineup;
+    return out;
+  });
+  check('58.0: yarışma kurulamazsa davet kalkar, not bir kez çıkar, oyun açılmaz', r.toasts === 1 && !r.open && !r.button, JSON.stringify(r));
+  await done(o);
+}
+
 /** 4x hızda panayırda: "Katıl" gerçek zamanda yeterince ekranda kalır. */
 async function fast() {
   const o = await openFestival({ golden: true, fresh: true });
@@ -209,5 +229,6 @@ await save();
 await frameRates();
 await touchAndPause();
 await fast();
+await missed();
 check('58.0: sayfa hatası ve uyarı yok', all.length === 0, all.slice(0, 3).join(' | '));
 process.exit(report(all) ? 0 : 1);
