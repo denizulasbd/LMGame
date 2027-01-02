@@ -186,6 +186,25 @@ async function touchAndPause() {
   await done(o);
 }
 
+/** Yavaş telefon: tek çizime dört adım düşse de (15 kare/sn) davet aynı süre basılabilir. */
+async function slowFrames() {
+  const seconds = async (perFrame) => {
+    const o = await openFestival({ golden: true });
+    const s = await o.page.evaluate((per) => {
+      game.state.time.speed = 4;
+      const visible = () => [...document.querySelectorAll('.story-second')].some((b) => !b.hidden && !b.disabled && b.offsetParent);
+      let n = 0;
+      game.ui.render();
+      while (visible() && n < 60 * 20) { for (let i = 0; i < per; i++, n++) game.update(1 / 60); game.ui.render(); }
+      return n / 60;
+    }, perFrame);
+    await done(o);
+    return s;
+  };
+  const [fluent, slow] = [await seconds(1), await seconds(4)];
+  check('58.0: davet süresi kare hızına bağlı değil (60 ve 15 kare/sn, 4x panayır)', fluent >= 5 && slow >= 5 && Math.abs(fluent - slow) < 0.4, `${fluent.toFixed(2)} sn ve ${slow.toFixed(2)} sn`);
+}
+
 /** Yarışma kurulamazsa (oynayacak kimse yok) tek bir kısa not çıkar, davet kalkar; kasaba sürer. */
 async function missed() {
   const o = await openFestival();
@@ -229,6 +248,7 @@ await save();
 await frameRates();
 await touchAndPause();
 await fast();
+await slowFrames();
 await missed();
 check('58.0: sayfa hatası ve uyarı yok', all.length === 0, all.slice(0, 3).join(' | '));
 process.exit(report(all) ? 0 : 1);

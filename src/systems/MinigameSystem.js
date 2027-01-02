@@ -28,7 +28,7 @@ export class MinigameSystem {
     this.attract = attract;
     this.session = null; // açık oyunun bağlamı; varken kasaba durur
     this.reserved = null; // yeri ayrılan şenliğin günü
-    this.shown = false; // davet son adımdan beri ekranda çizildi mi
+    this.seen = 0; // davet en son çizildiğinden beri "ekranda" sayılacak kalan saniye
     this.held = 0; // davetin yarışmayı beklettiği gerçek saniye
     this.day = null;
     this.off = [
@@ -47,7 +47,7 @@ export class MinigameSystem {
 
   /** "Katıl" davetinin ekranda olduğunu arayüz haber verir (yalnızca o zaman beklenir). */
   noteInvite() {
-    this.shown = true;
+    this.seen = MINIGAME.inviteSeenSeconds;
   }
 
   join() {
@@ -58,8 +58,8 @@ export class MinigameSystem {
   }
 
   update(tick) {
-    const shown = this.shown;
-    this.shown = false;
+    const shown = this.seen > 0;
+    this.seen = Math.max(0, this.seen - tick.dtSeconds);
     if (this.attract) return;
     const run = this.state.festivalScene?.run;
     if (!run || !gameKeyFor(run.k)) {

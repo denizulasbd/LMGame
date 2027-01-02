@@ -8,6 +8,7 @@ export const MINIGAME = {
   maxSeconds: 30,         // oyunun en uzun süresi
   tellSeconds: 5,         // bitince tek cümlelik anlatım
   settleSeconds: 0.7,     // sekme ya da ekran döndükten sonra kısa bekleme
+  inviteSeenSeconds: 0.3, // davet çizildikten sonra bu kadar süre "ekranda" sayılır (yavaş karede tek çizime birkaç adım düşer)
   inviteHoldSeconds: 6,   // davet ekrandayken yarışma en çok bu kadar gerçek saniye bekler (4x'te de yetişilsin)
   openAt: 0.04,           // yarışma perdesinin bu payında oyun açılır
   openBy: 0.5,            // yarışmacılar hâlâ yerinde değilse bu paya kadar beklenir
