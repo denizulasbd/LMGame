@@ -6,6 +6,7 @@
 //          peace?: [[a, b]], said: [perde, [söz sıraları]] } ya da null
 //          (54) race: yarışma puanı (çiçek, balık, isabet; halatta ve kabakta katılan = 1), fish?: { kimlik: balık }, snow?: kardan adamın aşaması
 //   past : son şenlikler [{ d, k?, star?, name?, lead? }] (galip ve başı çeken her yıl değişsin; k: şenlik ailesi, yoksa çiçek)
+import { afterOf, playersOf } from '../data/minigames/index.js';
 import { SCENES, SCENE_KINDS, SHORE_VENUES, EVENING, SCENE_RULES as R, SCENE_ROLES, SCENE_LINES, MEMORIES_BY_FAMILY, familyOf } from '../data/festivalScenes.js';
 import { RECONCILE } from '../data/family.js';
 import { getFriendship, isFamily } from './Friendship.js';
@@ -279,6 +280,8 @@ export function sceneMemory(state, c) {
   if (run.star?.id === c.id) deed = (run.star.f === 0 && M.hidden) || M.star;
   else if (run.lead === c.id) deed = M.lead;
   else if (nameOf(other(run.peace))) deed = (M.peace ?? '{name} ile barıştı').replace('{name}', nameOf(other(run.peace)));
+  // (58.0) oyuncuyla birlikte oynayanlar
+  else if (run.play && playersOf(run.play).includes(c.id)) deed = afterOf(familyOf(run.k), run.play)?.memory[run.play.h === c.id ? 'helped' : 'mate'];
   else {
     const to = nameOf(run.gave.find(([a]) => a === c.id)?.[1]);
     if (to) deed = M.gave.replace('{to}', dative(to));

@@ -24,6 +24,13 @@ export const SNOWBALL = {
     idle: (h, r) => `Siperde kalakaldın; ${h.name} gülerek silkelendi, Kartopu Ustası ${r.name} oldu.`,
     solo: (h) => `${h.name} tek başına atıp durdu, yine de alkışlandı.`,
   },
+  after: {
+    title: 'kartopu',
+    memory: { helped: 'siperde seninle kartopu oynadı', mate: 'siperde seninle kartopu oynadı' },
+    journal: (h) => `Kartopunda ${h.name} ile aynı siperden attın`,
+    idle: (h) => `Kartopunda ${h.gen} siperinde oturdun; topu o attı, sen güldün`,
+    talk: { open: ['Dün siperden atışların efsaneydi!'], reply: ['Boynuma kar girdi, unutmam!', 'Kardan adam bile şaşırdı!'], idle: ['Dün siperde üşümüşsün, gördüm!'] },
+  },
   lines: [
     { on: 'start', who: 'helped', text: 'Toplar bende, nişan sende!' },
     { on: 'start', who: 'rival', text: 'Siperimiz sağlam, gelin bakalım!' },
@@ -46,6 +53,13 @@ export const SNOWBALL = {
     { on: 'win', who: 'elder', text: 'Bizim zamanımızda taş gibi olurdu toplar.' },
   ],
   hide: {
+    after: {
+      title: 'saklambaç',
+      memory: { helped: 'saklananları seninle aradı', mate: 'saklambaçta senden saklandı' },
+      journal: (h) => `Saklambaçta ${h.name} ile saklananları aradın`,
+      idle: (h) => `Saklambaçta ${h.name} ile aramaya çıktın ama kimseyi ürkütmedin`,
+      talk: { open: ['Dün saklananları nasıl da aradın!'], reply: ['Ayaklarım uyuştu beklerken!', 'Fıçının arkası iyi yermiş!'], idle: ['Dün aramayı unuttun, bekledik!'] },
+    },
     title: 'Saklambaç',
     hint: { touch: 'Saklananları ara: kıpırdayan bir köşeye dokun.', keys: '← → ile köşe seç, Boşluk ile bak.' },
     mouse: 'Saklananları ara: kıpırdayan bir köşeye tıkla.',

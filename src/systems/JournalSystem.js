@@ -247,6 +247,7 @@ export class JournalSystem {
       on('festival:ended', ({ theme } = {}) => !theme && this.log('Şenlik bitti; herkes yarına neşeyle başlayacak', 'sparkle')),
       // 14. aşama: mevsim festivalleri, toplanma zili
       on('festival:star', ({ character, flowers, family }) => { const d = SCENE_STARS[family ?? 'blossom']; this.log(d.journal(character.name, flowers), d.icon); }), // (53, 54)
+      on('minigame:result', ({ text, icon }) => this.log(text, icon)), // (58.0)
       // (54.1) Şenlik Tezgâhı
       on('stall:bought', ({ text, season }) => this.log(text, SEASON_FESTIVALS[season].icon)),
       on('stall:shown', ({ text, season }) => this.log(text, SEASON_FESTIVALS[season].icon)),

@@ -27,6 +27,13 @@ export const TUG = {
     lose: (h, w) => `İp kaydı gitti; ${h.gen} takımı gülerek yere serildi. Halat Pehlivanı ${w.name}.`,
     idle: (h, w) => `Tempo tutulmayınca takımlar kendi bildiğince asıldı; Halat Pehlivanı ${w.name} oldu.`,
   },
+  after: {
+    title: 'halat çekme',
+    memory: { helped: 'halatı senin temponla çekti', mate: 'halatı senin temponla çekti' },
+    journal: (h) => `Halat çekmede ${h.gen} takımının temposunu sen tuttun`,
+    idle: (h) => `Halat çekmede ${h.gen} takımına katıldın; tempo tutulmadı, gülüşüldü`,
+    talk: { open: ['Dün tempoyu sen tuttun ya!'], reply: ['Kollarım hâlâ ağrıyor valla!', 'Hep beraber nasıl asıldık ama!'], idle: ['Dün tempo tutacaktın, nerde kaldın?'] },
+  },
   lines: [
     { on: 'start', who: 'helped', text: 'Tempo sende, biz hazırız!' },
     { on: 'start', who: 'rival', text: 'Bu ip bizim tarafa gelecek!' },

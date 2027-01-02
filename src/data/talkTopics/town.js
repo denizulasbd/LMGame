@@ -2,6 +2,8 @@
 // Kulaktan kulağa haberlerle (TalkNews) bütünleşir: bilen "Duydun mu?" der, bilmeyen şaşırır, bilen "Duydum, üstelik..." der.
 // Her haberin gerçek sonucu (p alanı) kendi varyantıyla konuşulur; olmayan yapı (kule, kuyu, fırın, han...) anılmaz.
 
+import { PLAYED_VARIANTS } from '../minigames/index.js';
+
 export const TOWN_TOPICS = [
   {
     id: 'town_newcomer',
@@ -652,6 +654,7 @@ export const TOWN_TOPICS = [
     tone: 'cheer',
     memorable: true,
     newsKinds: ['festivalStar'],
+    variants: PLAYED_VARIANTS, // (58.0) dün oyuncunun katıldığı yarışma
     open: [
       { t: 'Son şenlikte ne eğlendik ama, değil mi?', tag: 'general' },
       { t: '{who} şenliğin yıldızı oldu, helal olsun!', req: 'hasWho', tag: 'star' },

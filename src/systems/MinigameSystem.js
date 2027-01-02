@@ -2,21 +2,29 @@
 // kasabayı durdurur). Oyun bitince sonuç süren sahnenin kaydına (run.play) yazılır ve yarışma onunla sonuçlanır. Atlanırsa hiçbir
 // şey yazılmaz: yarışma kendi kuralıyla biter. Davet ekrandayken yarışma en çok birkaç saniye bekler (run.w). Zar yok.
 //
-// Olaylar: 'ui:joinFestival', 'ui:minigamePlayed' { play }, 'ui:minigameClose' -> 'minigame:opened', 'minigame:played', 'minigame:closed'.
+// Sonuç ilan edilince birlikte oynayanların sadakati az artar (anıyı MemorySystem sceneMemory ile yazar), günlüğe ve Yıllık'a bir
+// satır düşer. Kaynak ve para ödülü yoktur.
+//
+// Olaylar: 'ui:joinFestival', 'ui:minigamePlayed' { play }, 'ui:minigameClose', 'festival:star' -> 'minigame:opened',
+// 'minigame:played', 'minigame:closed', 'minigame:result' { title, text, icon }.
 import { MINIGAME, MINIGAME_TEXT } from '../data/minigame.js';
-import { familyOf } from '../data/festivalScenes.js';
+import { familyOf, SCENE_STARS } from '../data/festivalScenes.js';
+import { afterOf, playedKey, playersOf } from '../data/minigames/index.js';
+import { pushNews } from './TalkNews.js';
+import { genitive } from '../utils/turkish.js';
 import { getSeason } from '../data/seasons.js';
 import { yearInfo } from './Yearbook.js';
 import { actAt, pastOf, sanitizePlay } from './FestivalScene.js';
 import { canJoin, contestIndex, contestOver, gameKeyFor, pickHelped } from './Minigame.js';
 
 export class MinigameSystem {
-  constructor(game, world, { festivalScene }, { attract = false } = {}) {
+  constructor(game, world, { festivalScene, loyalty }, { attract = false } = {}) {
     this.game = game;
     this.state = game.state;
     this.events = game.events;
     this.world = world;
     this.festivalScene = festivalScene;
+    this.loyalty = loyalty;
     this.attract = attract;
     this.session = null; // açık oyunun bağlamı; varken kasaba durur
     this.reserved = null; // yeri ayrılan şenliğin günü
@@ -28,6 +36,7 @@ export class MinigameSystem {
       game.events.on('ui:minigamePlayed', ({ play } = {}) => this.record(play)),
       game.events.on('ui:minigameClose', () => this.close()),
       game.events.on('festival:ended', () => (this.reserved = null)),
+      game.events.on('festival:star', () => this.remember()),
     ];
   }
 
@@ -116,6 +125,29 @@ export class MinigameSystem {
     if (!this.session || !run || run.d !== this.session.day || !clean || run.star) return;
     run.play = clean;
     this.events.emit('minigame:played', { play: clean, session: this.session });
+  }
+
+  /** Yarışma ilan edildi ve oyuncu da oynamıştı: birlikte oynayanlara küçük bir sadakat, günlüğe ve Yıllık'a bir satır. */
+  remember() {
+    const run = this.state.festivalScene?.run;
+    if (this.attract || !run?.play) return;
+    const family = familyOf(run.k);
+    const after = afterOf(family, run.play);
+    const person = (id) => {
+      const c = this.world.getCharacter(id);
+      return c ? { name: c.name, gen: genitive(c.name) } : null;
+    };
+    const helped = person(run.play.h) ?? person(run.play.w);
+    const winner = person(run.play.w) ?? helped;
+    if (!after || !helped) return;
+    for (const id of playersOf(run.play)) {
+      const c = this.world.getCharacter(id);
+      if (c) this.loyalty?.adjust(c, MINIGAME.loyalty, 'minigame');
+    }
+    const text = (run.play.g ? after.journal : after.idle)(helped, winner);
+    // Ertesi gün birlikte oynayanlar sohbette anar (haber birkaç günde kendiliğinden silinir)
+    pushNews(this.state, { k: 'played', a: winner.name, p: playedKey(family, run.play), witnesses: playersOf(run.play) });
+    this.events.emit('minigame:result', { title: after.title, text, icon: SCENE_STARS[family].icon });
   }
 
   close() {

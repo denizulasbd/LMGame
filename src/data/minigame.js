@@ -2,6 +2,8 @@
 // Yeni bir oyun eklemek: data/minigames/<ad>.js (veri) + ui/minigames/<ad>.js (oyun), ui/minigames/index.js'e bir satır ve aşağıya aile adı.
 
 export const MINIGAME = {
+  loyalty: 2,             // birlikte oynayanların sadakatine eklenen (küçük, sıcak)
+  yearTitles: 6,          // Yıllık'ta "Sen de katıldın" satırında en çok oyun
   step: 1 / 120,          // oyun adımı (sn): hamle hangi kare hızında verilirse verilsin sonuç aynı
   maxSeconds: 30,         // oyunun en uzun süresi
   tellSeconds: 5,         // bitince tek cümlelik anlatım

@@ -332,7 +332,7 @@ export class TownScene extends Scene {
     this.fairSystem = new FairSystem(this.game, this.world, new Random(life + 32), { attract: this.attract });
     this.festivalScene = new FestivalSceneSystem(this.game, this.world, { relationships: this.relationships, conflicts: this.conflicts }, { attract: this.attract }); // (53)
     this.stall = new StallSystem(this.game, this.world, { economy: this.economy, relationships: this.relationships, conflicts: this.conflicts, seasonFestivals: this.seasonFestivals }, { attract: this.attract }); // (54.1)
-    this.minigame = new MinigameSystem(this.game, this.world, { festivalScene: this.festivalScene }, { attract: this.attract }); // (58.0) Sen de Katıl
+    this.minigame = new MinigameSystem(this.game, this.world, { festivalScene: this.festivalScene, loyalty: this.loyalty }, { attract: this.attract }); // (58.0) Sen de Katıl
     // (26.2) Büyük Ziyafet Sofrası (kendi üreteci seed + 33; panayır günlerinde)
     this.feastSystem = new FeastSystem(this.game, this.world, new Random(life + 33), { crisis: this.crisis, attract: this.attract });
     // (25.3) Mizaç kalıtımı ve yeni nesil huylar (kendi üreteci; Altın Çağ'da açılır)

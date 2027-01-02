@@ -23,6 +23,14 @@ export const FLOWER = {
     idle: (h, r) => `Sen çiçeklere dalıp gittin; ${r.name} sepetini kendi doldurdu, ${h.name} da gülerek alkışladı.`,
     solo: (h) => `${h.name} sepetini tek başına doldurdu; seyirciler yine de alkışladı.`,
   },
+  // Sonradan kasabada: anı (mevsim yerinin ardına eklenir), günlük, Yıllık ve ertesi günün sohbeti. h: yardım edilen kişi.
+  after: {
+    title: 'çiçek yarışı',
+    memory: { helped: 'sepetini sana tutturup yarıştı', mate: 'seninle çiçek yarışını oynadı' },
+    journal: (h) => `Çiçek yarışında ${h.gen} sepetini sen tuttun`,
+    idle: (h) => `Çiçek yarışında ${h.gen} sepetini tuttun; sepet boş kaldı ama yüzler güldü`,
+    talk: { open: ['Dün sepeti sen tuttun ya, helal!'], reply: ['Evet, çiçek yağmuru gibiydi!', 'Sepet neredeyse taşacaktı!'], idle: ['Dün sepeti tuttun, arılara daldın!'] },
+  },
   lines: [
     { on: 'start', who: 'helped', text: 'Sepet sende, ben koşuyorum!' },
     { on: 'start', who: 'rival', text: 'Bu yıl beni geçemezsin!' },
