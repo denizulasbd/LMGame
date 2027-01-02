@@ -28,7 +28,7 @@ async function invite() {
     return { opened, star: Boolean(run.star), play: run.play ?? null, waited: run.w ?? 0, button: [...document.querySelectorAll('.story-second')].some((b) => !b.hidden) };
   });
   check('58.0: basılmazsa oyun kendiliğinden açılmaz; yarışma biter ve "Katıl" kalkar', !passed.opened && passed.star && !passed.play && !passed.button, JSON.stringify(passed));
-  check('58.0: davet ekrandayken yarışma kısa bir süre bekler (toplanma uzar)', passed.waited > 0 && passed.waited <= 6 * 16 + 1, `${passed.waited.toFixed(1)} oyun dakikası`);
+  check('58.0: davet zaten uzun görünüyorsa (1x) şenliğe dokunulmaz', passed.waited === 0, `${passed.waited.toFixed(1)} oyun dakikası`);
   await done(o);
 }
 
@@ -198,6 +198,7 @@ async function slowFrames() {
       game.ui.render();
       while (visible() && n < 60 * 20) { for (let i = 0; i < per; i++, n++) game.update(1 / 60); game.ui.render(); }
       const button = n / 60;
+      const waited = game.state.festivalScene.run?.w ?? 0;
       // davet hiç basılmadan geçti: kalan perdeler yine de oynanır
       const acts = {};
       while (game.state.events.festival.active && n++ < 60 * 90) {
@@ -207,13 +208,14 @@ async function slowFrames() {
         if (info) acts[info.act.key] = (info.end - info.start) / (run.e - run.s) / info.act.share;
         if (n % per === 0) game.ui.render();
       }
-      return { button, acts };
+      return { button, acts, waited };
     }, perFrame);
     await done(o);
     return s;
   };
   const [fluent, slow] = [await seconds(1), await seconds(4)];
   check('58.0: davet süresi kare hızına bağlı değil (60 ve 15 kare/sn, 4x panayır)', fluent.button >= 5 && slow.button >= 5 && Math.abs(fluent.button - slow.button) < 0.4, `${fluent.button.toFixed(2)} sn ve ${slow.button.toFixed(2)} sn`);
+  check('58.0: davet kısa kalacaksa (4x panayır) toplanma uzar, en çok 3 gerçek saniye', fluent.waited > 0 && fluent.waited <= 3 * 16 + 1, `${fluent.waited.toFixed(1)} oyun dakikası`);
   check('58.0: "Katıl"a basılmasa da bütün perdeler oynanır, her biri süresinin en az yarısı kadar', ['race', 'halay', 'finale'].every((k) => fluent.acts[k] >= 0.5), JSON.stringify(fluent.acts));
 }
 

@@ -5,7 +5,7 @@
 //   n?: sayı (çiçek, isabet), s?: halatta kazanan taraf, h?: oyuncunun yardım ettiği kişi, m?: [birlikte oynayanlar] }
 import { SCENES, SCENE_RULES, familyOf } from '../data/festivalScenes.js';
 import { MINIGAME_GAMES } from '../data/minigame.js';
-import { actAt, pastOf } from './FestivalScene.js';
+import { actAt, actSpans, pastOf } from './FestivalScene.js';
 
 /** Bu sahnenin oyunu: 'flower' | ... | null (sıradan akşam şenliğinde oyun yok). */
 export const gameKeyFor = (kind) => (SCENES[kind]?.big ? MINIGAME_GAMES[familyOf(kind)] ?? null : null);
@@ -13,6 +13,13 @@ export const gameKeyFor = (kind) => (SCENES[kind]?.big ? MINIGAME_GAMES[familyOf
 export const contestIndex = (kind) => SCENES[kind]?.acts.findIndex((a) => a.contest) ?? -1;
 
 const finishOf = (stage) => SCENE_RULES[stage]?.finish ?? 0.76;
+
+/** Yarışmanın ilan edildiği (davetin kalktığı) dakika. */
+export function contestEnd(run) {
+  const i = contestIndex(run.k);
+  const { start, end } = actSpans(run)[i];
+  return start + (end - start) * finishOf(SCENES[run.k].acts[i].stage);
+}
 
 /** Yarışma bitti mi (ilan edildi, oyunu oynandı ya da payı geçti)? */
 export function contestOver(run, now) {

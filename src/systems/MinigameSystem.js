@@ -15,7 +15,7 @@ import { genitive } from '../utils/turkish.js';
 import { getSeason } from '../data/seasons.js';
 import { yearInfo } from './Yearbook.js';
 import { actAt, pastOf, sanitizePlay } from './FestivalScene.js';
-import { canJoin, contestIndex, contestOver, gameKeyFor, pickHelped } from './Minigame.js';
+import { canJoin, contestEnd, contestIndex, contestOver, gameKeyFor, pickHelped } from './Minigame.js';
 
 export class MinigameSystem {
   constructor(game, world, { festivalScene, loyalty }, { attract = false } = {}) {
@@ -30,6 +30,7 @@ export class MinigameSystem {
     this.reserved = null; // yeri ayrılan şenliğin günü
     this.seen = 0; // davet en son çizildiğinden beri "ekranda" sayılacak kalan saniye
     this.held = 0; // davetin yarışmayı beklettiği gerçek saniye
+    this.visible = 0; // davetin ekranda kaldığı gerçek saniye
     this.day = null;
     this.off = [
       game.events.on('ui:joinFestival', () => this.join()),
@@ -69,15 +70,25 @@ export class MinigameSystem {
     if (this.day !== run.d) {
       this.day = run.d;
       this.held = 0;
+      this.visible = 0;
     }
-    if (shown && this.reserved !== run.d && this.held < MINIGAME.inviteHoldSeconds && tick.gameMinutes > 0) {
-      const info = actAt(run, this.state.totalMinutes);
-      if (info.i < contestIndex(run.k)) {
+    if (shown && this.reserved !== run.d && tick.gameMinutes > 0) this.hold(run, tick);
+    this.tryOpen();
+  }
+
+  /**
+   * Davet ekranda ve yarışma başlamadı: bu hızda davet yeterince uzun görünmeyecekse toplanma biraz uzar. Gerekmiyorsa
+   * şenliğe hiç dokunulmaz (uzayan toplanmada sakinler tezgâhtan daha çok alışveriş eder).
+   */
+  hold(run, tick) {
+    if (this.held < MINIGAME.inviteHoldSeconds && actAt(run, this.state.totalMinutes).i < contestIndex(run.k)) {
+      const left = ((contestEnd(run) - this.state.totalMinutes) * tick.dtSeconds) / tick.gameMinutes;
+      if (this.visible + left < MINIGAME.inviteSeconds) {
         run.w = (run.w ?? 0) + tick.gameMinutes;
         this.held += tick.dtSeconds;
       }
     }
-    this.tryOpen();
+    this.visible += tick.dtSeconds;
   }
 
   tryOpen() {

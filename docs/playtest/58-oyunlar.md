@@ -237,14 +237,14 @@ Görüntüler: [davet · masaüstü](img58/kartopu-davet-masaustu.png) · [davet
 
 - Davet kartı: Işıklar Gecesi ve Kardan Adam Şöleni başladı. [İzle] [Katıl]
 - Pencere: **Kartopu** — Başını çıkarana tıkla: kartopu at! Kardan adamın şapkası iki sayılır. _(Siperlere bayrak dikildi.)_
-- Yardım edilen: Nilay · oynayanlar: Su, Duru, Yağmur, Yaz, Emre, Ayşe, Defne, Çağla, Elif, Mert, Masal, Ege, Nilay
+- Yardım edilen: Nilay · oynayanlar: Su, Duru, Yağmur, Yaz, Emre, Ayşe, Elif Naz, Çağla, Elif, Mert, Masal, Ege, Nilay, Defne
 - Oyun sırasında sözler: 
   - 0. sn · Su: "Siperimiz sağlam, gelin bakalım!"
-  - 0. sn · Yağmur: "Kardan adamın şapkası uçtu!"
-  - 3. sn · Nilay: "Güzel atış!"
-  - 4. sn · Su: "Tamam tamam, isabet!"
-  - 6. sn · Nilay: "Ay! Geri geldi!"
-  - 8. sn · Yağmur: "Ensemden kar girdi!"
+  - 0. sn · Duru: "Kardan adamın şapkası uçtu!"
+  - 3. sn · Yağmur: "Tamam tamam, isabet!"
+  - 4. sn · Nilay: "Güzel atış!"
+  - 6. sn · Su: "Ensemden kar girdi!"
+  - 11. sn · Nilay: "Ay! Geri geldi!"
   - 15. sn · Su: "Son toplar!"
   - 20. sn · Nilay: "Usta kolu senmişsin!"
   - 20. sn · Su: "Sıcak bir çorba borçlandım."
@@ -261,7 +261,7 @@ Görüntüler: [davet · masaüstü](img58/kartopu-davet-masaustu.png) · [davet
 
 - Davet kartı: Işıklar Gecesi ve Kardan Adam Şöleni başladı. [İzle] [Katıl]
 - Pencere: **Kartopu** — Başını çıkarana tıkla: kartopu at! Kardan adamın şapkası iki sayılır. _(Siperlere bayrak dikildi.)_
-- Yardım edilen: Nilay · oynayanlar: Su, Duru, Yağmur, Yaz, Emre, Ayşe, Defne, Çağla, Elif, Mert, Masal, Ege, Nilay
+- Yardım edilen: Nilay · oynayanlar: Su, Duru, Yağmur, Yaz, Emre, Ayşe, Elif Naz, Çağla, Elif, Mert, Masal, Ege, Nilay, Defne
 - Oyun sırasında sözler: 
   - 0. sn · Su: "Siperimiz sağlam, gelin bakalım!"
   - 3. sn · Yağmur: "Tamam tamam, isabet!"
@@ -285,7 +285,7 @@ Görüntüler: [davet · masaüstü](img58/kartopu-davet-masaustu.png) · [davet
 
 - Davet kartı: Işıklar Gecesi ve Kardan Adam Şöleni başladı. [İzle] [Katıl]
 - Pencere: **Kartopu** — Başını çıkarana tıkla: kartopu at! Kardan adamın şapkası iki sayılır. _(Siperlere bayrak dikildi.)_
-- Yardım edilen: Nilay · oynayanlar: Su, Duru, Yağmur, Yaz, Emre, Ayşe, Defne, Çağla, Elif, Mert, Masal, Ege, Nilay
+- Yardım edilen: Nilay · oynayanlar: Su, Duru, Yağmur, Yaz, Emre, Ayşe, Elif Naz, Çağla, Elif, Mert, Masal, Ege, Nilay, Defne
 - Oyun sırasında sözler: 
   - 0. sn · Su: "Siperimiz sağlam, gelin bakalım!"
   - 6. sn · Nilay: "Ay! Geri geldi!"
