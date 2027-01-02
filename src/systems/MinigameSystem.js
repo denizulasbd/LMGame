@@ -7,7 +7,7 @@ import { MINIGAME, MINIGAME_TEXT } from '../data/minigame.js';
 import { familyOf } from '../data/festivalScenes.js';
 import { getSeason } from '../data/seasons.js';
 import { yearInfo } from './Yearbook.js';
-import { actAt, sanitizePlay } from './FestivalScene.js';
+import { actAt, pastOf, sanitizePlay } from './FestivalScene.js';
 import { canJoin, contestIndex, contestOver, gameKeyFor, pickHelped } from './Minigame.js';
 
 export class MinigameSystem {
@@ -98,6 +98,7 @@ export class MinigameSystem {
       season: getSeason(this.state.time.day).key,
       weather: this.state.weather?.type ?? 'sunny',
       helped: pickHelped(this.state, family, lineup.players, year),
+      past: pastOf(this.state, family).map((x) => ({ d: x.d, k: x.k, star: x.star })), // (58.0) galip her yıl değişsin
       ...lineup,
     };
     this.events.emit('minigame:opened', { session: this.session });

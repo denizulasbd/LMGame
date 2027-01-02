@@ -4,7 +4,7 @@
 import { FLOWER as D } from '../../data/minigames/flower.js';
 import { getFestivalProp } from '../../art/sprites/index.js';
 import { flowersFor } from '../../systems/FestivalScene.js';
-import { W, H, clamp, scatter, rect, shadow, drawBackdrop, drawWeather, drawPerson, createTalk } from './stage.js';
+import { W, H, clamp, scatter, rect, shadow, drawBackdrop, drawWeather, drawPerson, createTalk, freshOf } from './stage.js';
 
 const CATCH_Y = 119;
 const GROUND_Y = 160;
@@ -19,7 +19,7 @@ export const flower = {
     const { session, people, calm } = ctx;
     const helped = people.get(session.helped);
     const others = session.players.map((id) => people.get(id)).filter((p) => p && p.id !== helped.id);
-    const rival = [...others].sort((a, b) => flowersFor(b.c) - flowersFor(a.c) || a.id - b.id)[0] ?? null;
+    const rival = [...freshOf(others, session.past)].sort((a, b) => flowersFor(b.c) - flowersFor(a.c) || a.id - b.id)[0] ?? null;
     const need = rival ? D.need + flowersFor(rival.c) + (session.year % 2) : D.need + flowersFor(helped.c);
     const roles = { helped: helped.id, ...(rival ? { rival: rival.id } : {}) };
     const cast = [helped, ...(rival ? [rival] : []), ...others.filter((p) => p !== rival)].slice(0, 7);

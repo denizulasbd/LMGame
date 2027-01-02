@@ -4,6 +4,7 @@ import { getCharacterSprite, getFlowerCrownSprite } from '../../art/sprites/inde
 import { MINIGAME } from '../../data/minigame.js';
 import { scatter } from '../../systems/scenes/common.js';
 import { genitive } from '../../utils/turkish.js';
+import { canvasFont } from '../../rendering/CanvasFont.js';
 
 export { scatter };
 export const W = MINIGAME.view.w;
@@ -54,6 +55,28 @@ export const rect = (g, x, y, w, h, color) => {
   g.fillStyle = color;
   g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 };
+
+/** Geçen iki yılın galipleri dışındakiler (kalan yoksa hepsi). past: sahnenin eski galipleri. */
+export function freshOf(list, past, id = (x) => x.id) {
+  const recent = (past ?? []).slice(-2).map((p) => p.star);
+  const rest = list.filter((x) => !recent.includes(id(x)));
+  return rest.length ? rest : list;
+}
+
+/** Sahne yazısı: koyu kenarlı, okunaklı. */
+export function label(g, text, x, y, { size = 10, color = '#ffffff', align = 'center' } = {}) {
+  g.save();
+  g.font = canvasFont(size);
+  g.textAlign = align;
+  g.textBaseline = 'middle';
+  g.lineJoin = 'round';
+  g.lineWidth = 3;
+  g.strokeStyle = '#1b1423';
+  g.strokeText(text, x, y);
+  g.fillStyle = color;
+  g.fillText(text, x, y);
+  g.restore();
+}
 
 /** Yumuşak yer gölgesi. */
 export const shadow = (g, x, y, w) => rect(g, x - w / 2, y - 2, w, 3, 'rgba(30, 20, 30, 0.22)');

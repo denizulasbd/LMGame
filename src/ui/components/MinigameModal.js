@@ -248,7 +248,8 @@ export class MinigameModal {
       const half = node.offsetWidth / 2;
       const left = Math.max(half + 4, Math.min(width - half - 4, (a.x / W) * width));
       let top = Math.max(2, (a.y / H) * height - node.offsetHeight);
-      if (i && Math.abs(top - floor) < node.offsetHeight + 4) top = floor > height / 2 ? floor - node.offsetHeight - 4 : floor + this.bubbles.children[0].offsetHeight + 4;
+      // Üst üste binerse yer varsa yukarı (yüzler aşağıda), yoksa aşağı
+      if (i && Math.abs(top - floor) < node.offsetHeight + 4) top = floor - node.offsetHeight - 4 >= 2 ? floor - node.offsetHeight - 4 : floor + this.bubbles.children[0].offsetHeight + 4;
       floor = top;
       node.style.transform = `translate(${Math.round(left - half)}px, ${Math.round(Math.max(2, Math.min(height - node.offsetHeight - 2, top)))}px)`;
     });

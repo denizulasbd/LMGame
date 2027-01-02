@@ -15,7 +15,7 @@ export const MINIGAME = {
 };
 
 /** Şenlik ailesi (data/festivalScenes.js) -> oyun. Yazılı olmayan ailede davet çıkmaz. */
-export const MINIGAME_GAMES = { blossom: 'flower' };
+export const MINIGAME_GAMES = { blossom: 'flower', sun: 'tug', harvest: 'pumpkin', lights: 'snowball' };
 
 export const MINIGAME_TEXT = {
   join: 'Katıl',

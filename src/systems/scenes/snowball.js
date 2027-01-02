@@ -6,7 +6,7 @@ import { gestureClock } from '../../rendering/Gestures.js';
 import { getSeason } from '../../data/seasons.js';
 import { seeksPeace, refusesPeace } from '../FestivalScene.js';
 import { snowTeams, throwHits, throwSkill, heroOf, judgeOf } from '../FestivalGames.js';
-import { T, announce, claim, crowdAround, freeIn, joinable, reach } from './common.js';
+import { T, announce, claim, crowdAround, freeIn, joinable, playedHero, reach } from './common.js';
 import { hide } from './hide.js';
 
 const R = SCENE_RULES.snowball;
@@ -82,6 +82,14 @@ export const snowball = {
     return part;
   },
 
+  /** (58.0) Oyun için iki siper (kartopu yoksa saklambaç). */
+  lineup(sys, run, stage) {
+    if (stage.hide) return hide.lineup(sys, run, stage);
+    const F = stage.field;
+    if (!F?.teams[0].length || !F.teams[1].length) return null;
+    return { mode: 'snow', players: F.teams.flat(), teams: F.teams.map((t) => [...t]) };
+  },
+
   late(sys, c, stage) {
     if (stage.hide) return hide.late(sys, c, stage);
     if (!stage.field || sys.state.festivalScene.run.star || !joinable(stage, R.joinUntil) || c.isInjured || c.illness) return null;
@@ -139,8 +147,13 @@ export const snowball = {
 
   finish(sys, run, stage, crew) {
     const people = crew.flat().map((id) => sys.world.getCharacter(id));
-    const hero = heroOf(sys.state, 'lights', people, (c) => (run.race[c.id] ?? 0) * 100 + throwSkill(c));
+    const played = playedHero(sys, run); // (58.0) oyunda Usta seçilen kişi
+    const hero = played ?? heroOf(sys.state, 'lights', people, (c) => (run.race[c.id] ?? 0) * 100 + throwSkill(c));
     if (!hero) return;
+    if (played && run.play.n) {
+      for (const id of Object.keys(run.race)) run.race[id] = Math.min(run.race[id], Math.max(0, run.play.n - 1));
+      run.race[hero.id] = run.play.n;
+    }
     announce(sys, run, hero, Math.max(1, run.race[hero.id] ?? 0));
     // Karşı karşıya oynayan küsler: araları soğumuşsa barışırlar (var olan barışma kuralı, bir kez)
     for (const a of crew[0]) for (const b of crew[1]) {

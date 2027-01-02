@@ -5,11 +5,11 @@ import { festivalTown, openTownPage } from './scene53.mjs';
 /** Oyun penceresi bileşeni. */
 export const MODAL = "game.ui.components.find((c) => c.stage && c.bubbles)";
 
-export async function openFestival({ view = [1000, 640], season = 'spring', golden = false, people = 18, fresh = false, town = null } = {}) {
+export async function openFestival({ view = [1000, 640], season = 'spring', golden = false, people = 18, cramped = false, fresh = false, town = null } = {}) {
   const opened = await openTownPage({ view, fresh });
   const { page } = opened;
   if (town) await town(page);
-  else await festivalTown(page, { people, season, golden });
+  else await festivalTown(page, { people, season, golden, cramped });
   await page.evaluate(() => {
     window.__clock = 100000;
     const m = game.ui.components.find((c) => c.stage && c.bubbles);
@@ -70,4 +70,119 @@ export async function toucher(page) {
     end: () => send('touchEnd', []),
     async tap(x, y) { await send('touchStart', [{ x, y }]); await send('touchEnd', []); },
   };
+}
+
+/** Girdi: 'mouse' gerçek fare, 'touch' gerçek dokunma olayları (ikisi de tarayıcıda pointer olayı olur). */
+export async function inputs(page, kind = 'mouse') {
+  if (kind === 'touch') {
+    const t = await toucher(page);
+    let held = false;
+    return {
+      kind,
+      async tap(x, y) { await t.tap(x, y); },
+      async drag(x, y) { if (!held) { held = true; await t.start(x, y); } await t.move(x, y); },
+      async release() { if (held) { held = false; await t.end(); } },
+    };
+  }
+  let held = false;
+  return {
+    kind,
+    async tap(x, y) { await page.mouse.click(x, y); },
+    async drag(x, y) { await page.mouse.move(x, y); if (!held) { held = true; await page.mouse.down(); } },
+    async release() { if (held) { held = false; await page.mouse.up(); } },
+  };
+}
+
+const button = async (page, input) => {
+  const b = await page.locator('.minigame-action:visible').first().boundingBox();
+  if (b) await input.tap(b.x + b.width / 2, b.y + b.height / 2);
+};
+
+/**
+ * Üç yapay oyuncu: 'good' gördüğüne hemen ve doğru karşılık verir, 'mid' gecikir ve yarısını kaçırır, 'none' hiç basmaz.
+ * Yalnızca ekranda görünen bilgiyi (sim.debug) kullanır ve gerçek olaylar gönderir. `shot(page)`: oyunun ortasında bir kez.
+ * Dönüş: { play, tell, reactions, steps }.
+ */
+export async function playBot(page, key, level, { input = null, shot = null, shotAt = 6 } = {}) {
+  const io = input ?? (await inputs(page));
+  const at = async (x, y) => canvasPoint(page, x, y);
+  const tapAt = async (x, y) => { const p = await at(x, y); await io.tap(p.x, p.y); };
+  const STEP = 50;
+  let s = await simState(page);
+  let shotDone = false;
+  let i = 0;
+  let lastBeat = -1;
+  let lifted = [];
+  let liftedAt = -9;
+  let seen = {};
+  let lastTap = -9;
+  if (level === 'none') {
+    // Hiç basmayan: süre akar (oyunun ortasında görüntü istenirse orada durulur)
+    if (shot) { await frames(page, shotAt * 1000, 100); await shot(page); }
+    // Sonuç ekranı 5 sn sonra kendiliğinden kapanır: oyun biter bitmez dur
+    for (let k = 0; k < 80 && (s = await simState(page))?.phase === 'play'; k++) await frames(page, 500, 100);
+  }
+  while (s && s.phase === 'play' && !s.over && i++ < 900) {
+    {
+      if (key === 'flower') {
+        const air = (s.air ?? []).filter((f) => !f.bee && f.y < 134).sort((a, b) => b.y - a.y);
+        const bees = (s.air ?? []).filter((f) => f.bee && f.y > 90);
+        if ((level === 'good' || i % 14 === 0) && (air.length || !s.touched)) {
+          let x = air[0]?.x ?? 100;
+          if (level === 'mid') x += i % 28 === 0 ? 26 : 0;
+          if (level === 'good') for (const b of bees) if (Math.abs(b.x - x) < 14 && Math.abs(b.y - 125) < 25) x = b.x + (x > b.x ? 18 : -18);
+          const p = await at(Math.max(8, Math.min(192, x)), 148);
+          await io.drag(p.x, p.y);
+        }
+      } else if (key === 'tug') {
+        const k = s.beats.findIndex((b) => Math.abs(s.t - b) < 0.06);
+        if (k >= 0 && k !== lastBeat && s.judged[k] === null) {
+          lastBeat = k;
+          if (level === 'good' || k % 2 === 0) await button(page, io);
+        }
+      } else if (key === 'pumpkin') {
+        const count = level === 'good' ? s.weights.length : Math.min(2, s.weights.length);
+        if (s.chosen === null && s.t - liftedAt > (level === 'good' ? 1.6 : 4)) {
+          if (lifted.length < count) {
+            const k = lifted.length;
+            await tapAt(s.xs[k], 126);
+            lifted.push(k);
+            liftedAt = s.t;
+          } else {
+            const best = [...lifted].sort((a, b) => s.sags[b] - s.sags[a])[0];
+            if (s.lifted !== best) { await tapAt(s.xs[best], 126); liftedAt = s.t - 1; }
+            else await button(page, io);
+          }
+        }
+      } else if (key === 'snowball' && s.up) {
+        const wait = level === 'good' ? 0.66 : 2.2;
+        if (s.t - lastTap >= wait) {
+          const target = s.up.filter((u) => u.left > 0.45).sort((a, b) => b.left - a.left)[0];
+          if (target) { await tapAt(target.x + (level === 'mid' && i % 3 === 0 ? 24 : 0), target.y); lastTap = s.t; }
+          else if (s.hat && level === 'good' && s.t - lastTap > 1.2) { await tapAt(s.hat.x, s.hat.y); lastTap = s.t; }
+        }
+      } else if (key === 'snowball' && s.spots) {
+        if (s.t - lastTap >= (level === 'good' ? 0.8 : 3.5)) {
+          let k = level === 'good' ? s.spots.findIndex((p) => p.peek && !p.found) : -1;
+          if (k < 0 && (level === 'mid' || s.t > 9)) k = s.spots.findIndex((p, n) => !p.found && !seen[n]);
+          if (k >= 0) { seen[k] = true; lastTap = s.t; await tapAt(s.spots[k].x, s.spots[k].y - 10); }
+        }
+      }
+    }
+    await frames(page, STEP);
+    s = await simState(page);
+    if (shot && !shotDone && s && s.t >= shotAt) { shotDone = true; await shot(page); }
+  }
+  await io.release();
+  await frames(page, 100);
+  const out = await page.evaluate((expr) => {
+    const m = eval(expr);
+    const run = game.state.festivalScene.run;
+    return {
+      phase: m.phase, play: run.play ?? null,
+      tell: document.querySelector('.minigame-tell')?.textContent ?? '',
+      reactions: [...document.querySelectorAll('.minigame-reaction')].map((n) => n.textContent),
+    };
+  }, MODAL);
+  return { ...out, steps: i };
 }
