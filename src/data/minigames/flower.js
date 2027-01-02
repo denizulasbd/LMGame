@@ -1,3 +1,5 @@
+import { clitic } from '../../utils/turkish.js';
+
 // (58.0) Bahar, çiçek yarışı oyunu: oyuncu bir yarışmacının sepetini tutar; rüzgârda süzülen çiçekleri toplar, arılı çiçekten kaçar.
 export const FLOWER = {
   title: 'Çiçek Yarışı',
@@ -20,7 +22,7 @@ export const FLOWER = {
     good: (h) => `Sepet dolup taştı: bu yarış ${h.gen}!`,
     mid: (h) => `Sepet yeterince doldu: ${h.name} kıl payı öne geçti.`,
     lose: (h, r) => `Bu kez ${r.gen} sepeti ağır bastı; ${h.name} gülerek alkışladı.`,
-    idle: (h, r) => `Sen çiçeklere dalıp gittin; ${r.name} sepetini kendi doldurdu, ${h.name} da gülerek alkışladı.`,
+    idle: (h, r) => `Sen çiçeklere dalıp gittin; ${r.name} sepetini kendi doldurdu, ${clitic(h.name)} gülerek alkışladı.`,
     solo: (h) => `${h.name} sepetini tek başına doldurdu; seyirciler yine de alkışladı.`,
   },
   // Sonradan kasabada: anı (mevsim yerinin ardına eklenir), günlük, Yıllık ve ertesi günün sohbeti. h: yardım edilen kişi.
@@ -29,7 +31,8 @@ export const FLOWER = {
     memory: { helped: 'sepetini sana tutturup yarıştı', mate: 'seninle çiçek yarışını oynadı' },
     journal: (h) => `Çiçek yarışında ${h.gen} sepetini sen tuttun`,
     idle: (h) => `Çiçek yarışında ${h.gen} sepetini tuttun; sepet boş kaldı ama yüzler güldü`,
-    talk: { open: ['Dün sepeti sen tuttun ya, helal!'], reply: ['Evet, çiçek yağmuru gibiydi!', 'Sepet neredeyse taşacaktı!'], idle: ['Dün sepeti tuttun, arılara daldın!'] },
+    talk: { open: ['Dün sepeti sen tuttun ya, helal!'], reply: ['Evet, çiçek yağmuru gibiydi!', 'Sepet neredeyse taşacaktı!'], idle: ['Dün sepeti tuttun, arılara daldın!'],
+      mid: { open: ['Dün rüzgâr senin sepete amma takıldı!'], reply: ['Çiçekler bir o yana, bir bu yana uçtu.', 'Sepetin peşinden koşmak bile keyifliydi.'] } },
   },
   lines: [
     { on: 'start', who: 'helped', text: 'Sepet sende, ben koşuyorum!' },

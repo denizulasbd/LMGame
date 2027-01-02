@@ -6503,6 +6503,7 @@ kbd {
 .is-touch #ui-layer :is(input[type='text'], select) { font-size: 16px; min-height: 40px; } /* iOS 16 px altındaki kutuda sayfayı büyütür */
 .is-touch #ui-layer .resident-watch { opacity: 0.55; display: inline-flex; align-items: center; justify-content: center; }
 .is-touch #ui-layer .resident-row.is-watched .resident-watch { opacity: 1; }
+.is-touch #ui-layer .story-feed .story-card .story-buttons > button { min-height: 44px; } /* (58.1) Katıl, İzle, Git: parmağa 44 px */
 
 /* Kısayol harfleri klavyesi olmayana gösterilmez (Ayarlar'daki liste durur) */
 .is-touch #ui-layer kbd { display: none; }

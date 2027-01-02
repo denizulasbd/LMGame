@@ -31,6 +31,12 @@ export const MINIGAME_TEXT = {
   missed: 'Yarışma bu kez kurulamadı; bir dahaki şenliğe!',
 };
 
+// (58.1) Oyundan sonraki sohbet: hiç basılmayan oyunun karşılıkları ve keyfi olmayan dinleyicinin o oyuna bağlı sakin cevabı.
+export const PLAYED_TALK = {
+  idle: ['Olsun, yanımızda olman yetti.', 'Seneye bir daha dene, bekleriz!'],
+  low: ['Yorgunum ama {title} aklımda.', 'Halim yok ama {title} güzeldi.', 'Dünkü {title} hâlâ içimi ısıtıyor.'],
+};
+
 // Kısa sesler: [başlangıç Hz, bitiş Hz, dalga, süre (sn), ses]
 export const MINIGAME_SFX = {
   tap: [420, 420, 'triangle', 0.06, 0.05],

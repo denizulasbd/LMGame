@@ -616,7 +616,7 @@ function evaluateTopic(topic, ctx) {
     case 'town_festival': {
       // (58.0) dün oyuncunun da katıldığı yarışma: birlikte oynayanlar anlatır
       const played = state.talk?.news?.find((n) => n.k === 'played' && day - n.d === 1 && n.seen.includes(a.id));
-      if (topic.variants?.[played?.p]) return { weight: 60, vars: baseVars, variant: played.p };
+      if (topic.variants?.[played?.p]) return { weight: 60, vars: baseVars, variant: played.p, calm: true };
       const news = newsMatch?.news?.k === 'festivalStar' ? newsMatch : null;
       const past = state.festivalScene?.past?.at(-1) ?? null;
       const held = Object.keys(state.seasonFestival?.held ?? {}).length > 0;
@@ -961,6 +961,7 @@ function freshOpens(state, pool) {
 function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
   const { topic, vars, news, variant, envExtra } = cand;
   const decision = topic.id === 'town_decision'; // (57.1) her sözü o karara bağlı kalır
+  const bound = decision || Boolean(cand.calm); // (58.1) oyun sohbeti de konusundan kopmaz
   const block = (variant && topic.variants?.[variant]) ? topic.variants[variant] : topic;
 
   let speaker = a;
@@ -998,9 +999,9 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
   const voice = listenerVoice(listener);
   let replyEntry = null;
   let replyTone = topic.tone;
-  if (lowMood && decision) {
-    // Yorgun ya da dalgın komşu da o karardan söz ederek karşılık verir
-    replyEntry = pickEntry(state, listener, DECISION_LOW[variant.split(/[.|~]/)[0]], env, vListener, idx + 1, null, usedThisChat)
+  if (lowMood && bound) {
+    // Yorgun ya da dalgın komşu da o karardan (ya da dünkü oyundan) söz ederek karşılık verir
+    replyEntry = pickEntry(state, listener, decision ? DECISION_LOW[variant.split(/[.|~]/)[0]] : block.low, env, vListener, idx + 1, null, usedThisChat)
       ?? pickEntry(state, listener, block.reply?.default, env, vListener, idx + 1, openTag, usedThisChat);
     replyTone = 'gentle';
   } else if (lowMood) {
@@ -1034,8 +1035,8 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
   ];
 
   // Ruh hâli düşük dinleyici: dostu fark edip ilgilenir; tanışıklığı az olan da nazikçe kısa ilgi gösterip kapatır
-  const friendNoticed = lowMood && !decision && score >= 25 && targetLen >= 3;
-  const politeEnd = lowMood && !decision && score < 25;
+  const friendNoticed = lowMood && !bound && score >= 25 && targetLen >= 3;
+  const politeEnd = lowMood && !bound && score < 25;
   if (friendNoticed) {
     const t3 = pickEntry(state, speaker, LOW_MOOD_REPLIES.friendNotice, env, vSpeaker, idx + 2, null, usedThisChat);
     if (t3) turns.push({ who: speaker.id, to: listener.id, text: t3.text, tone: 'gentle' });
@@ -1060,7 +1061,7 @@ function realizeTopic(state, cand, a, b, third, targetLen, score, salt) {
     // 3 kişilik sohbette üçüncü kişi 3. sözde konuşur ki erken kapanışta bile söz hakkı boşa gitmesin
     let thirdAdded = false;
     if (targetLen >= 3) {
-      if (third && !decision) {
+      if (third && !bound) {
         const tv = listenerVoice(third);
         const t3 = pickEntry(state, third, TALK_THIRD_CHIMES[tv] ?? TALK_THIRD_CHIMES.default, env, { name: speaker.name }, idx + 2, null, usedThisChat)
           ?? pickEntry(state, third, TALK_THIRD_CHIMES.default, env, { name: speaker.name }, idx + 2, null, usedThisChat);

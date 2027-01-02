@@ -23,36 +23,53 @@ function endsWithHard(word) {
   return HARD.includes(word.toLocaleLowerCase('tr').slice(-1));
 }
 
-/** İyelik / tamlayan eki: "Emre'nin", "Ozan'ın", "Duru'nun", "Kemal'in". */
-export function genitive(name) {
+// (58.1) İyelik ekiyle biten ad tamlamaları ("Kraliyet Ziyafet Ekmeği", "Koyun Ağılı") hâl ekinden önce kaynaştırma n'si alır:
+// "Ekmeği'ni", "Ağılı'na". Sakin adları tek sözcüktür; yalın hâli ı/i/u/ü ile biten adlar ayrıca yazılır.
+const BARE_END = new Set(['kuyu', 'köprü', 'halı', 'arı', 'kedi', 'sürü', 'kapı', 'koru', 'çatı', 'yapı']);
+
+export function possessive(name) {
+  const words = name.toLocaleLowerCase('tr').trim().split(/\s+/);
+  const last = words.at(-1);
+  return words.length > 1 && 'ıiuü'.includes(last.slice(-1)) && !BARE_END.has(last);
+}
+
+/** Dört yönlü ünlü (ı i u ü) ve iki yönlü ünlü (a e). */
+function narrow(name) {
   const v = lastVowel(name);
-  const vowel = 'aı'.includes(v) || v === 'â' ? 'ı' : 'ou'.includes(v) || v === 'û' ? 'u' : 'öü'.includes(v) ? 'ü' : 'i';
-  return `${name}'${endsWithVowel(name) ? 'n' : ''}${vowel}n`;
+  return 'aı'.includes(v) || v === 'â' ? 'ı' : 'ou'.includes(v) || v === 'û' ? 'u' : 'öü'.includes(v) ? 'ü' : 'i';
+}
+const wide = (name) => (BACK.includes(lastVowel(name)) || 'âû'.includes(lastVowel(name)) ? 'a' : 'e');
+
+/** İyelik / tamlayan eki: "Emre'nin", "Ozan'ın", "Duru'nun", "Kemal'in", "Ekmeği'nin". */
+export function genitive(name) {
+  return `${name}'${endsWithVowel(name) ? 'n' : ''}${narrow(name)}n`;
 }
 
 /** "de / da" bağlacı (ayrı yazılır): "Doğa da", "Elif de". */
 export function clitic(name) {
-  const v = lastVowel(name);
-  return `${name} d${BACK.includes(v) || 'âû'.includes(v) ? 'a' : 'e'}`;
+  return `${name} d${wide(name)}`;
 }
 
-/** Ayrılma eki: "Leyla'dan", "Mert'ten", "Elif'ten", "Deniz'den". */
+/** Ayrılma eki: "Leyla'dan", "Mert'ten", "Elif'ten", "Deniz'den", "Ekmeği'nden". */
 export function ablative(name) {
-  const v = lastVowel(name);
-  const vowel = BACK.includes(v) || 'âû'.includes(v) ? 'a' : 'e';
-  return `${name}'${endsWithHard(name) ? 't' : 'd'}${vowel}n`;
+  const t = possessive(name) ? 'nd' : endsWithHard(name) ? 't' : 'd';
+  return `${name}'${t}${wide(name)}n`;
 }
 
-/** Belirtme eki: "Kemal'i", "Zeynep'i", "Ozan'ı", "Duru'yu", "Elif'i". */
+/** Bulunma eki: "Leyla'da", "Mert'te", "Kulübesi'nde". */
+export function locative(name) {
+  const t = possessive(name) ? 'nd' : endsWithHard(name) ? 't' : 'd';
+  return `${name}'${t}${wide(name)}`;
+}
+
+/** Belirtme eki: "Kemal'i", "Zeynep'i", "Ozan'ı", "Duru'yu", "Elif'i", "Ekmeği'ni". */
 export function accusative(name) {
-  const v = lastVowel(name);
-  const vowel = 'aı'.includes(v) || v === 'â' ? 'ı' : 'ou'.includes(v) || v === 'û' ? 'u' : 'öü'.includes(v) ? 'ü' : 'i';
-  return `${name}'${endsWithVowel(name) ? 'y' : ''}${vowel}`;
+  const buffer = possessive(name) ? 'n' : endsWithVowel(name) ? 'y' : '';
+  return `${name}'${buffer}${narrow(name)}`;
 }
 
-/** Yönelme eki: "Elif'e", "Leyla'ya", "Kemal'e", "Duru'ya". */
+/** Yönelme eki: "Elif'e", "Leyla'ya", "Kemal'e", "Duru'ya", "Ağılı'na". */
 export function dative(name) {
-  const v = lastVowel(name);
-  const vowel = BACK.includes(v) || 'âû'.includes(v) ? 'a' : 'e';
-  return `${name}'${endsWithVowel(name) ? 'y' : ''}${vowel}`;
+  const buffer = possessive(name) ? 'n' : endsWithVowel(name) ? 'y' : '';
+  return `${name}'${buffer}${wide(name)}`;
 }

@@ -32,7 +32,8 @@ export const TUG = {
     memory: { helped: 'halatı senin temponla çekti', mate: 'halatı senin temponla çekti' },
     journal: (h) => `Halat çekmede ${h.gen} takımının temposunu sen tuttun`,
     idle: (h) => `Halat çekmede ${h.gen} takımına katıldın; tempo tutulmadı, gülüşüldü`,
-    talk: { open: ['Dün tempoyu sen tuttun ya!'], reply: ['Meydandan seyretmek bile güzeldi!', 'Ne asılıştı ama, herkes güldü!'], idle: ['Dün tempo tutacaktın, nerde kaldın?'] },
+    talk: { open: ['Dün tempoyu sen tuttun ya!'], reply: ['Meydandan seyretmek bile güzeldi!', 'Ne asılıştı ama, herkes güldü!'], idle: ['Dün tempo tutacaktın, nerde kaldın?'],
+      mid: { open: ['Dün halat ne zorlu geçti ya!'], reply: ['İp bir o yana, bir bu yana gitti durdu.', 'Bağırmaktan sesim kısıldı.'] } },
   },
   lines: [
     { on: 'start', who: 'helped', text: 'Tempo sende, biz hazırız!' },

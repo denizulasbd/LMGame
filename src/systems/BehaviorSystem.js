@@ -74,7 +74,7 @@ import { INN_SHERBET } from '../data/refinery.js';
 import { PROFESSIONS } from '../data/apprenticeship.js';
 import { hasTag } from './Chemistry.js';
 import { MOOD_RULES, GRIEVE_LABEL, GRIEVE_FALLBACK } from '../data/moodlets.js';
-import { genitive } from '../utils/turkish.js';
+import { genitive, locative } from '../utils/turkish.js';
 import { TEMPERAMENT } from '../data/temperament.js';
 import { clubBellInterrupts } from './Clubs.js'; // (32.6a)
 import { fieldWorkLabel } from './Fields.js'; // (35.4)
@@ -455,7 +455,7 @@ export class BehaviorSystem {
     const building = task.buildingId ? this.world.getBuilding(task.buildingId) : null;
     let label = task.soloLabel ?? activity.label; // (47.4) buluşma yeri ve şenlik köşesi
     if (task.activity === 'sleep' && task.nap) label = activity.napLabel;
-    if (task.activity === 'sleep' && c.isVenerable) label = building ? `${building.name}'nde sabahlıyor (Saygın Büyük)` : 'Sabahlıyor'; // (28.3)
+    if (task.activity === 'sleep' && c.isVenerable) label = building ? `${locative(building.name)} sabahlıyor (Saygın Büyük)` : 'Sabahlıyor'; // (28.3)
     if (task.activity === 'meal' && building?.type === 'storage') label = task.bread ? activity.breadStorageLabel : activity.storageLabel;
     else if (task.activity === 'meal' && task.bread) label = activity.breadLabel;
     if ((task.activity === 'bake' || task.activity === 'weave' || task.activity === 'brewSherbet') && building?.idle) label = activity.idleLabel;

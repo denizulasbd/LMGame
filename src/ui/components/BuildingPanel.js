@@ -99,6 +99,7 @@ import { RITE_RULES } from '../../data/rites.js';
 import { engineOn } from '../../systems/Engines.js';
 import { missingText, missingHintText, upgradeSpecFor, hasFirstUpgradeDiscount } from '../../systems/UpgradeCost.js'; // (43.1)
 import { LINK_TEXT } from '../../data/links.js'; // (43.1)
+import { dative } from '../../utils/turkish.js';
 
 const thumbnailCache = new Map();
 
@@ -698,7 +699,7 @@ export class BuildingPanel {
       .filter((c) => !c.isChild && !c.away && c.workplaceId !== building.id)
       .map((c) => {
         const other = c.workplaceId !== null ? state.buildings.find((b) => b.id === c.workplaceId) : null;
-        return { character: c, level: skill ? skillLevel(c, skill).level : 1, pinnedTo: other ? `${other.name}'a sabit` : '' };
+        return { character: c, level: skill ? skillLevel(c, skill).level : 1, pinnedTo: other ? `${dative(other.name)} sabit` : '' };
       })
       .sort((a, b) => b.level - a.level || a.character.name.localeCompare(b.character.name, 'tr'));
   }
