@@ -2,7 +2,7 @@
 // kayıt, kare hızından bağımsızlık, klavye, sekme / ekran dönmesi, az hareket ve 4x hızda davetin yetişmesi.
 // Kullanım: node tools/sim/tests/58.0-minigame-core.mjs [--verbose]
 import { createChecks } from '../lib.mjs';
-import { MODAL, openFestival, clickJoin, runUntilOpen, runUntilStar, frames, simState, canvasPoint, toucher } from '../minigame-lib.mjs';
+import { openFestival, clickJoin, runUntilOpen, runUntilStar, frames, simState, canvasPoint, toucher, layout } from '../minigame-lib.mjs';
 
 const { results, report } = createChecks();
 const all = [];
@@ -185,15 +185,6 @@ async function touchAndPause() {
   check('58.0: yatay telefonda pencere taşmaz; "Atla" en az 44 piksel', land.ok, JSON.stringify(land));
   await done(o);
 }
-
-export const layout = (page) => page.evaluate(() => {
-  const box = document.querySelector('.minigame-box').getBoundingClientRect();
-  const skip = document.querySelector('.minigame-skip').getBoundingClientRect();
-  const canvas = document.querySelector('.minigame-canvas').getBoundingClientRect();
-  const inside = (r) => r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5;
-  const b = document.querySelector('.minigame-box');
-  return { ok: inside(box) && inside(skip) && inside(canvas) && skip.height >= 44 && skip.width >= 44 && b.scrollHeight <= b.clientHeight + 1, box: [box.left, box.top, box.width, box.height], skip: [skip.width, skip.height], canvas: [canvas.width, canvas.height], scroll: [b.scrollHeight, b.clientHeight], view: [innerWidth, innerHeight] };
-});
 
 /** 4x hızda panayırda: "Katıl" gerçek zamanda yeterince ekranda kalır. */
 async function fast() {

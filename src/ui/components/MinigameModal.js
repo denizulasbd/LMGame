@@ -123,6 +123,15 @@ export class MinigameModal {
   fit() {
     const height = window.innerHeight;
     const width = window.innerWidth;
+    // Yatay telefonda sonuç ekranı: sahne solda, sözler sağda (alt alta sığmaz)
+    const side = this.phase === 'tell' && height <= 460 && width >= 560;
+    this.box.classList.toggle('is-side', side);
+    if (side) {
+      const w = Math.floor(Math.max(200, Math.min(width - 280, ((height - 76) * W) / H)));
+      this.canvas.style.width = `${w}px`;
+      this.canvas.style.height = `${Math.floor((w * H) / W)}px`;
+      return;
+    }
     this.canvas.style.width = '0px';
     this.canvas.style.height = '0px';
     const others = this.box.offsetHeight + 24;

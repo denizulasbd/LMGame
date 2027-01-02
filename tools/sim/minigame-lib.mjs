@@ -186,3 +186,29 @@ export async function playBot(page, key, level, { input = null, shot = null, sho
   }, MODAL);
   return { ...out, steps: i };
 }
+
+/**
+ * Pencere ekrana sığıyor mu: kutu, tuval, "Atla" ve oyun düğmeleri görünür alanda; dokunma hedefleri en az 44 piksel; yazılar kesilmiyor;
+ * baloncuklar sahnenin içinde; kutu kaydırma istemiyor.
+ */
+export const layout = (page) => page.evaluate(() => {
+  const inside = (r, o = { left: 0, top: 0, right: innerWidth, bottom: innerHeight }) => r.left >= o.left - 0.5 && r.top >= o.top - 0.5 && r.right <= o.right + 0.5 && r.bottom <= o.bottom + 0.5;
+  const rect = (q) => document.querySelector(q)?.getBoundingClientRect();
+  const box = document.querySelector('.minigame-box');
+  const stage = rect('.minigame-stage');
+  const canvas = rect('.minigame-canvas');
+  const targets = [...document.querySelectorAll('.minigame-skip, .minigame-action')].filter((n) => n.offsetParent);
+  const texts = [...box.querySelectorAll('.minigame-title, .minigame-hint, .minigame-note, .minigame-tell, .minigame-reaction, .minigame-bubble, .hud-btn')].filter((n) => n.offsetParent);
+  const clipped = texts.filter((n) => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 2).map((n) => n.textContent.slice(0, 30));
+  const bubbles = [...document.querySelectorAll('.minigame-bubble')].filter((n) => !inside(n.getBoundingClientRect(), stage)).map((n) => n.textContent);
+  const bad = {
+    box: !inside(box.getBoundingClientRect()), canvas: !inside(canvas), scroll: box.scrollHeight > box.clientHeight + 1,
+    targets: targets.filter((n) => { const r = n.getBoundingClientRect(); return !inside(r) || r.width < 44 || r.height < 44; }).map((n) => n.textContent + ' ' + JSON.stringify(n.getBoundingClientRect())),
+    clipped, bubbles, small: canvas.width < 240,
+  };
+  const ok = !bad.box && !bad.canvas && !bad.scroll && !bad.targets.length && !bad.clipped.length && !bad.bubbles.length && !bad.small;
+  const at = (r) => [r.left, r.top, r.right, r.bottom].map(Math.round);
+  return { ok, view: `${innerWidth}x${innerHeight}`, canvas: [Math.round(canvas.width), Math.round(canvas.height)], ...(ok ? {} : { ...bad, at: { box: at(box.getBoundingClientRect()), canvas: at(canvas), screen: at(rect('.minigame-screen')) } }) };
+});
+
+export const VIEWS = [[390, 664], [360, 640], [664, 390], [1280, 800]];
